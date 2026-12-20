@@ -38,12 +38,8 @@
       <button data-g="f">👧 بنت</button>
     </div>
 
-    <div class="looks">
-      <div><div class="lbl">لون البشرة</div><div class="sw" id="swSkin"></div></div>
-      <div><div class="lbl">الشعر</div><div class="sw" id="swHair"></div></div>
-      <div><div class="lbl">التيشيرت</div><div class="sw" id="swShirt"></div></div>
-      <div><div class="lbl">البنطلون</div><div class="sw" id="swPants"></div></div>
-    </div>
+    <div class="lbl">اختار شكلك</div>
+    <div class="pick" id="pickModel"></div>
 
     <div id="savedHouse" class="saved hide">
       <button id="btnRejoin" class="btn primary">ادخل بيتنا <b id="savedCode"></b></button>
@@ -135,6 +131,6 @@
   addEventListener('error', function (e) { if (e.message) window.__fail(e.message); });
   addEventListener('unhandledrejection', function (e) { window.__fail((e.reason && e.reason.message) || e.reason); });
 </script>
-<script type="module" src="js/main.js?v=12"></script>
+<script type="module" src="js/main.js?v=14"></script>
 </body>
 </html>

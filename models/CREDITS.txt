@@ -1,0 +1,4 @@
+3D models are CC0 1.0 (public domain):
+- Mini Characters, Car Kit: Kenney (https://kenney.nl)
+- Cat, Shiba, Pug, trees, bushes, flowers: Quaternius (https://quaternius.com)
+Optimized copies taken from the @netforge/asset-library-files npm package.

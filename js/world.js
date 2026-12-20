@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import * as T from './textures.js?v=12';
+import * as T from './textures.js?v=14';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -716,6 +716,13 @@ export function placeShopItem(world, id) {
     cyl(g, .5, .2, .18, st, 0, 1.0, 0, 16);
     for (let i = 0; i < 18; i++) { const d = sph(g, .035, new THREE.MeshStandardMaterial({ color: '#9fe3ff', transparent: true, opacity: .8 }), 0, 1.3, 0); d.castShadow = false; world.drops.push({ d, ph: i / 18, a: i * 2.4 }); }
     add(g, 9.5, 8.5, 0, [2.4, 2.4], { id: 'fountain', name: 'النافورة ⛲', actions: [{ id: 'wish', label: 'ارمي عملة واتمنى 🪙' }], spots: [{ az: 1.6, ry: Math.PI }] });
+  }
+  if (id === 'car' && world.loadProp) {
+    const g = new THREE.Group();
+    world.loadProp('sedan', 1.5).then(p => { p.obj.rotation.y = 0; g.add(p.obj); p.obj.traverse(o => { if (o.isMesh) { o.userData.item = 'car'; world.pickables.push(o); } }); }).catch(() => { });
+    box(g, 1.7, .02, 3.6, M('#333'), 0, 0, 0, false).visible = false;
+    add(g, 12.3, 12.8, Math.PI, [1.9, 3.9], { id: 'car', name: 'العربية 🚗', actions: [{ id: 'drive', label: 'اركب 🚗' }], spots: [{ ax: 1.4, az: 0, px: .4, pz: -.1, py: .3, ry: 0 }] });
+    return;
   }
   if (id === 'car') {
     const g = new THREE.Group(), red = M('#c62f2f', { metalness: .4, roughness: .35 });

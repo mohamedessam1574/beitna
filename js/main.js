@@ -1,13 +1,14 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { Grid } from './path.js?v=12';
-import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=12';
-import { Character, SKIN, HAIR, SHIRT, PANTS } from './character.js?v=12';
-import { createNet, online, LocalNet } from './net.js?v=12';
-import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=12';
-import { playMini } from './minigames.js?v=12';
-import { initVersus } from './versus.js?v=12';
-import { initBaby } from './baby.js?v=12';
+import { Grid } from './path.js?v=14';
+import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=14';
+import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=14';
+import { Avatar as Character, MODELS, thumbOf, loadProp, SLEEP } from './avatar.js?v=14';
+import { createNet, online, LocalNet } from './net.js?v=14';
+import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=14';
+import { playMini } from './minigames.js?v=14';
+import { initVersus } from './versus.js?v=14';
+import { initBaby } from './baby.js?v=14';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -57,6 +58,7 @@ const moon = new THREE.DirectionalLight('#8fa8ff', 0); moon.position.set(-15, 25
 
 const grid = new Grid();
 const world = buildWorld(scene, grid);
+world.loadProp = loadProp;
 
 const lampLights = world.lamps.slice(0, 8).map(l => {
   const p = new THREE.PointLight(l.outdoor ? '#ffd9a0' : '#ffcf8a', 0, l.small ? 4 : 8, 2);
@@ -133,6 +135,12 @@ function swatches(id, list, key) {
   el.onclick = e => { const b = e.target.closest('button'); if (!b) return; profile.look[key] = b.dataset.c; mark(); previewLook(); sfx('click'); };
   mark();
 }
+function modelPicker(el, onPick) {
+  const list = MODELS[profile.g];
+  if (!list.includes(profile.look.model)) profile.look.model = list[0];
+  el.innerHTML = list.map(n => `<button data-m="${n}" class="${profile.look.model === n ? 'on' : ''}"><img src="${thumbOf(n)}" alt=""></button>`).join('');
+  el.onclick = e => { const b = e.target.closest('button'); if (!b) return; profile.look.model = b.dataset.m; el.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); sfx('click'); onPick && onPick(); };
+}
 let preview = null;
 function previewLook() {
   if (preview && preview.g !== profile.g) { scene.remove(preview.root); preview = null; }
@@ -143,10 +151,11 @@ function initLobby() {
   $('pName').value = profile.name || '';
   const gb = $('pGender').querySelectorAll('button');
   const markG = () => gb.forEach(b => b.classList.toggle('on', b.dataset.g === profile.g));
-  const buildSw = () => { swatches('swSkin', SKIN, 'skin'); swatches('swHair', HAIR, 'hair'); swatches('swShirt', SHIRT, 'shirt'); swatches('swPants', PANTS, 'pants'); };
+  const buildSw = () => modelPicker($('pickModel'), () => previewLook());
   gb.forEach(b => b.onclick = () => {
     profile.g = b.dataset.g;
-    if (profile.g === 'f' && profile.look.shirt === SHIRT[0] && profile.look.hair === HAIR[0]) { profile.look.shirt = SHIRT[5]; profile.look.hair = HAIR[1]; profile.look.pants = PANTS[3]; buildSw(); }
+    if (!MODELS[profile.g].includes(profile.look.model)) profile.look.model = MODELS[profile.g][0];
+    buildSw();
     markG(); previewLook(); sfx('pop');
   });
   markG(); buildSw();
@@ -629,7 +638,15 @@ function spawnCat(isOwned) {
   const m = makeCat();
   cat = { ...m, owned: isOwned, x: -4, z: 7.2, yaw: Math.PI, tx: null, tz: null, wait: 2, busy: 0, t: 0 };
   m.root.position.set(cat.x, 0, cat.z); scene.add(m.root);
-  m.root.traverse(o => { if (o.isMesh) { o.userData.item = 'cat'; world.pickables.push(o); } });
+  const reg = () => m.root.traverse(o => { if (o.isMesh) { o.userData.item = 'cat'; if (!world.pickables.includes(o)) world.pickables.push(o); } });
+  reg();
+  // موديل القطة الحقيقي
+  loadProp('cat', .42).then(p => {
+    if (!cat || cat.root !== m.root) return;
+    [...m.root.children].forEach(c => m.root.remove(c));
+    world.pickables = world.pickables.filter(o => o.userData.item !== 'cat');
+    m.root.add(p.obj); cat.mixer = p.mixer; cat.clips = p.clips; cat.acts = {}; reg();
+  }).catch(() => { });
   world.items.cat = { id: 'cat', name: 'القطة 🐱', actions: [{ id: 'pet', label: 'دلّعها 🥰' }, { id: 'feedcat', label: 'أكّلها 🐟' }], spots: [], x: 0, z: 0, ry: 0 };
 }
 function useCat(action) {
@@ -650,7 +667,10 @@ function useCat(action) {
 function updateCat(dt) {
   if (!cat) return;
   cat.t += dt; cat.busy -= dt;
-  if (cat.busy > 0) { cat.legs.forEach(l => (l.rotation.x = 0)); cat.tail.rotation.z = Math.sin(cat.t * 6) * .4; return; }
+  const catAnim = n => { if (!cat.mixer || !cat.clips[n] || cat.curA === n) return; const a = cat.acts[n] || (cat.acts[n] = cat.mixer.clipAction(cat.clips[n])); a.reset().play(); if (cat.curA) a.crossFadeFrom(cat.acts[cat.curA], .2, false); cat.curA = n; };
+  if (cat.mixer) cat.mixer.update(dt);
+  if (cat.busy > 0) { catAnim('Idle_Eating'); if (!cat.mixer) { cat.legs.forEach(l => (l.rotation.x = 0)); cat.tail.rotation.z = Math.sin(cat.t * 6) * .4; } return; }
+  catAnim(cat.tx != null && cat.path?.length ? 'Walk' : 'Idle');
   if (cat.tx == null) {
     cat.wait -= dt;
     if (cat.wait <= 0) {
@@ -805,13 +825,8 @@ function drawTV(t) {
 
 /* ============ الملابس ============ */
 function openWardrobe() {
-  const rows = [['البشرة', SKIN, 'skin'], ['الشعر', HAIR, 'hair'], ['التيشيرت', SHIRT, 'shirt'], [profile.g === 'f' ? 'الجيبة' : 'البنطلون', PANTS, 'pants']];
-  modal(`<h3 style="margin:0 0 6px">👕 غيّر لبسك</h3>` + rows.map(([l, list, k]) => `<div class="lbl">${l}</div><div class="sw" data-k="${k}">${list.map(c => `<button style="background:${c}" data-c="${c}" class="${profile.look[k] === c ? 'on' : ''}"></button>`).join('')}</div>`).join(''));
-  $('modalBody').querySelectorAll('.sw').forEach(sw => sw.onclick = e => {
-    const b = e.target.closest('button'); if (!b) return;
-    profile.look[sw.dataset.k] = b.dataset.c; sw.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
-    me.setLook(profile.look); store.set('profile', profile); publish({}); sfx('click');
-  });
+  modal(`<h3 style="margin:0 0 6px">👕 غيّر شكلك</h3><div class="pick" id="wardPick"></div>`);
+  modelPicker($('wardPick'), () => { me.setLook(profile.look); store.set('profile', profile); publish({}); });
 }
 
 /* ============ الشات ============ */
@@ -1133,6 +1148,6 @@ showInstallBtns();
   }
   $('loading').classList.add('hide');
   initLobby();
-  if (params.has('debug')) window.__g = { get me() { return me; }, world, useItem, emote, camera, controls, tap, scene, others, setTV, onPlayers, onChat, onEvent, get net() { return net; }, reward, completeTask, get todays() { return todays; }, openShop, openTasks, get versus() { return versus; }, get baby() { return babyApi; }, playMini, get evNow() { return evNow; }, joy, buy };
+  if (params.has('debug')) window.__g = { get me() { return me; }, world, useItem, emote, camera, controls, tap, scene, others, setTV, onPlayers, onChat, onEvent, get net() { return net; }, reward, completeTask, get todays() { return todays; }, openShop, openTasks, get versus() { return versus; }, get baby() { return babyApi; }, SLEEP, playMini, get evNow() { return evNow; }, joy, buy };
   if (params.has('auto')) { $('pName').value = params.get('auto'); $('btnCreate').click(); }
 })();

@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { Grid } from './path.js';
-import { buildWorld, updateWalls } from './world.js';
-import { Character, SKIN, HAIR, SHIRT, PANTS } from './character.js';
-import { createNet, online, LocalNet } from './net.js';
+import { Grid } from './path.js?v=4';
+import { buildWorld, updateWalls } from './world.js?v=4';
+import { Character, SKIN, HAIR, SHIRT, PANTS } from './character.js?v=4';
+import { createNet, online, LocalNet } from './net.js?v=4';
 
 const $ = id => document.getElementById(id);
 const store = {

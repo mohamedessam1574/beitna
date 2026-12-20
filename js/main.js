@@ -1,15 +1,15 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { Grid } from './path.js?v=15';
-import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=15';
-import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=15';
-import { Avatar as Character, MODELS, thumbOf, loadProp, SLEEP } from './avatar.js?v=15';
-import { createNet, online, LocalNet } from './net.js?v=15';
-import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=15';
-import { playMini } from './minigames.js?v=15';
-import { initVersus } from './versus.js?v=15';
-import { initBaby } from './baby.js?v=15';
-import { buildDests, PLACES } from './dest.js?v=15';
+import { Grid } from './path.js?v=16';
+import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=16';
+import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=16';
+import { Avatar as Character, MODELS, thumbOf, loadProp, SLEEP } from './avatar.js?v=16';
+import { createNet, online, LocalNet } from './net.js?v=16';
+import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=16';
+import { playMini } from './minigames.js?v=16';
+import { initVersus } from './versus.js?v=16';
+import { initBaby } from './baby.js?v=16';
+import { buildDests, PLACES } from './dest.js?v=16';
 
 const $ = id => document.getElementById(id);
 const store = {

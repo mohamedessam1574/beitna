@@ -1,5 +1,5 @@
 // الأونلاين: Firebase Realtime Database + وضع تجربة من غير نت
-import { firebaseConfig } from './config.js?v=15';
+import { firebaseConfig } from './config.js?v=16';
 
 const V = '10.12.2';
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -102,6 +102,9 @@ class FireNet {
       }
     });
     this.meRef = this.r(`players/${this.uid}`);
+    // نبض كل 30 ثانية عشان الحالة تفضل أونلاين صح
+    setInterval(() => { if (!document.hidden) D.set(this.r(`players/${this.uid}/on`), true); }, 30000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) D.set(this.r(`players/${this.uid}/on`), true); });
   }
   // عام
   on(path, cb) { return this.D.onValue(this.r(path), s => cb(s.val())); }

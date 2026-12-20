@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import * as T from './textures.js?v=26';
+import * as T from './textures.js?v=27';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص

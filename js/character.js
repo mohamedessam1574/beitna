@@ -53,6 +53,8 @@ export class Character {
     torso.scale.set(f ? 1.0 : 1.18, 1, .72);
     this.torso = torso;
     if (f) {
+      this.belly = m(new THREE.SphereGeometry(.17, 16, 12), M.shirt, B, 0, 1.0, .08);
+      this.belly.visible = false;
       const skirt = m(new THREE.CylinderGeometry(.2, .3, .42, 18, 1, true), M.pants, B, 0, .78, 0);
       skirt.material = M.pants; skirt.scale.z = .85;
       const sk2 = m(new THREE.CircleGeometry(.3, 18), M.pants, B, 0, .57, 0); sk2.rotation.x = Math.PI / 2; sk2.scale.y = .85;
@@ -108,6 +110,7 @@ export class Character {
     this.mats.pants.color.set(this.look.pants);
   }
 
+  setBelly(p) { if (!this.belly) return; this.belly.visible = p > .02; const k = .5 + p * .7; this.belly.scale.set(k, k, k * 1.1); this.belly.position.z = .02 + p * .12; }
   get pos() { return this.root.position; }
   place(x, z, yaw = this.yaw) { this.root.position.set(x, 0, z); this.yaw = this.targetYaw = yaw; this.root.rotation.y = yaw; }
 
@@ -254,7 +257,7 @@ export class Character {
         L.forEach(l => { l.hip.rotation.x = -Math.PI / 2; l.knee.rotation.x = Math.PI / 2; }); B.position.y = -.84;
         break;
       }
-      case 'pet': case 'feed': case 'clean': {
+      case 'pet': case 'feed': case 'clean': case 'bathe': case 'change': {
         L.forEach(l => { l.hip.rotation.x = -1.1; l.knee.rotation.x = 1.9; });
         B.position.y = -.3; B.rotation.x = .25;
         const k = Math.sin(t * (this.mode === 'clean' ? 10 : 5));
@@ -277,11 +280,28 @@ export class Character {
         A.forEach(a => { a.sh.rotation.x = -.4; a.el.rotation.x = -.8; });
         break;
       }
+      case 'crawl': {
+        const ph = t * 6;
+        B.rotation.x = 1.25; B.position.y = .25; B.position.z = -.55;
+        L.forEach((l, i) => { l.hip.rotation.x = -1.4 + Math.sin(ph + i * Math.PI) * .3; l.knee.rotation.x = 1.5; });
+        A.forEach((a, i) => { a.sh.rotation.x = -1.2 + Math.sin(ph + i * Math.PI + Math.PI) * .35; });
+        this.head.rotation.x = -.9;
+        break;
+      }
+      case 'rock': case 'feedb': case 'sing': {
+        B.rotation.z = Math.sin(t * 2) * .06; B.position.y = breath;
+        break;
+      }
       default: { // idle
         B.position.y = breath;
         A.forEach(a => { a.sh.rotation.z = a.side * .07; a.el.rotation.x = -.08; });
         this.head.rotation.y = Math.sin(t * .5) * .2;
       }
+    }
+    if (this.carry) { // شايل النونة
+      A[0].sh.rotation.set(-1.0, 0, .5); A[0].el.rotation.set(-.9, 0, 0);
+      A[1].sh.rotation.set(-1.0, 0, -.5); A[1].el.rotation.set(-.9, 0, 0);
+      if (this.mode === 'feedb') { A[1].sh.rotation.x = -1.5 + Math.sin(t * 3) * .1; }
     }
   }
 }

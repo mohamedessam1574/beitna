@@ -57,6 +57,10 @@ const SFX = {
   meow: () => { tone(700, .12, 'sine', .08, 1100); tone(1000, .3, 'sine', .07, 600, .12); },
   gift: () => [784, 988, 1175, 1568].forEach((f, i) => tone(f, .2, 'sine', .08, null, i * .07)),
   water: () => { for (let i = 0; i < 5; i++) tone(900 + Math.random() * 600, .06, 'sine', .04, 400, i * .05); },
+  cry: () => { for (let i = 0; i < 3; i++) tone(520 + Math.random() * 60, .32, 'sawtooth', .025, 420, i * .38); },
+  giggle: () => { for (let i = 0; i < 4; i++) tone(900 + i * 80, .09, 'sine', .07, 1300, i * .11); },
+  lullaby: () => [72, 76, 79, 76, 72, 74, 76, 72].forEach((n, i) => tone(midi(n), .5, 'sine', .06, null, i * .42)),
+  party: () => { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, .3, 'square', .05, null, i * .08)); noise(.4, .08, 3000, .5); },
   guitar: () => {
     const notes = [64, 67, 71, 72, 71, 67, 64, 62, 64];
     notes.forEach((n, i) => { tone(midi(n), .6, 'triangle', .07, null, i * .28); tone(midi(n + 12), .3, 'sine', .02, null, i * .28); });

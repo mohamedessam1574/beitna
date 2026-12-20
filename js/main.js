@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { Grid } from './path.js?v=8';
-import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=8';
-import { Character, SKIN, HAIR, SHIRT, PANTS } from './character.js?v=8';
-import { createNet, online, LocalNet } from './net.js?v=8';
-import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=8';
-import { playMini } from './minigames.js?v=8';
-import { initVersus } from './versus.js?v=8';
+import { Grid } from './path.js?v=10';
+import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=10';
+import { Character, SKIN, HAIR, SHIRT, PANTS } from './character.js?v=10';
+import { createNet, online, LocalNet } from './net.js?v=10';
+import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=10';
+import { playMini } from './minigames.js?v=10';
+import { initVersus } from './versus.js?v=10';
+import { initBaby } from './baby.js?v=10';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -122,7 +123,7 @@ const others = new Map();   // uid -> {char, data, seq, tag}
 let state = { act: null, obj: null, sp: 0, seq: 0, face: null, fx: null };
 let shared = { tv: false };
 let followHand = false, followTimer = 0, actTimer = null, inGame = false, busy = false;
-let versus = null;
+let versus = null, babyApi = null;
 
 /* ============ شاشة البداية ============ */
 function swatches(id, list, key) {
@@ -206,6 +207,16 @@ function enter(code, isNew) {
     net, myName: () => profile.name,
     partner: () => { const p = partner(); return p ? { uid: p.uid, name: p.data.name } : null; },
     toast, onResult: onVersusResult,
+  });
+  babyApi = initBaby({
+    net, world, scene, grid, params,
+    me: () => me, partner, myName: () => profile.name, myG: () => profile.g,
+    onlineUids: () => [...others.entries()].filter(([, o]) => o.data?.on).map(([u]) => u),
+    allChars: () => [me, ...[...others.values()].map(o => o.char)].filter(Boolean),
+    charOf: uid => uid === net.uid ? me : others.get(uid)?.char,
+    toast, reward, walkTo, publish, modal, openPanel, flyEmoji, makeTag, bubble, emote,
+    project: v => { v3.copy(v).project(camera); return { x: (v3.x * .5 + .5) * innerWidth, y: (-v3.y * .5 + .5) * innerHeight, vis: v3.z < 1 }; },
+    eco: () => eco, levelOf, setBusy: x => (busy = x), openBabyPanel: () => babyApi.panel(),
   });
   sfx('door');
   if (isNew && !net.offline) setTimeout(showCode, 600);
@@ -301,7 +312,7 @@ function applyRemote(o, d) {
 }
 
 /* ============ أفعال ============ */
-const EMO = { watch: '📺', nap: '💤', sleep: '💤', lie: '😌', dine: '🍽️', eat: '😋', drink: '🥤', cook: '🍳', dishes: '🧽', wash: '🪥', laundry: '🧺', water: '💧', shower: '🚿', toilet: '🚽', dance: '🎶', hug: '🤗', hand: '🤝', laugh: '😂', wave: '👋', guitar: '🎶', swing: '🥰', bbq: '🔥', fix: '🔧', clean: '🧹', pet: '🥰', feed: '🐟', open: '🎁', drive: '🚗' };
+const EMO = { feedb: '🍼', rock: '💤', bathe: '🛁', change: '🧷', sing: '🎵', watch: '📺', nap: '💤', sleep: '💤', lie: '😌', dine: '🍽️', eat: '😋', drink: '🥤', cook: '🍳', dishes: '🧽', wash: '🪥', laundry: '🧺', water: '💧', shower: '🚿', toilet: '🚽', dance: '🎶', hug: '🤗', hand: '🤝', laugh: '😂', wave: '👋', guitar: '🎶', swing: '🥰', bbq: '🔥', fix: '🔧', clean: '🧹', pet: '🥰', feed: '🐟', open: '🎁', drive: '🚗' };
 const actEmoji = a => EMO[a] || '';
 const TIMED = { eat: 5, drink: 4, wash: 5, shower: 7, toilet: 5, wave: 2.5, laugh: 3, hug: 5, guitar: 7, fix: 3, clean: 1.6, pet: 3, feed: 3, open: 1.5 };
 const SAY = { eat: 'يا سلام على الأكل 😋', shower: 'آآه انتعشت 🚿', guitar: 'عزفتلك أحلى لحن 🎶', pet: 'بتخرخر 😻' };
@@ -336,6 +347,8 @@ function useItem(item, action) {
   followHand = false;
   sfx('pop');
   if (item.id === 'cat') return useCat(action);
+  if (item.id === 'baby') return babyApi.act(action.id);
+  if (item.id === 'crib') return babyApi.crib(action.id);
   if (action.id === 'tvToggle') {
     walkTo(item.spots[0].ax, item.spots[0].az, () => { me.face(item.x, item.z); net.setShared('tv', !shared.tv); if (net.offline) setTV(!shared.tv); sfx('click'); publish({}); });
     return;
@@ -834,6 +847,7 @@ $('btnFollow').onclick = () => { follow = !follow; $('btnFollow').classList.togg
 $('btnCode').onclick = () => { showCode(); sfx('click'); };
 $('btnTasks').onclick = () => { sfx('click'); $('panel').classList.contains('hide') || $('panel').dataset.kind !== 'tasks' ? openTasks() : $('panel').classList.add('hide'); };
 $('btnShop').onclick = () => { sfx('click'); $('panel').classList.contains('hide') || $('panel').dataset.kind !== 'shop' ? openShop() : $('panel').classList.add('hide'); };
+$('btnBaby').onclick = () => { sfx('click'); $('panel').classList.contains('hide') || $('panel').dataset.kind !== 'baby' ? babyApi?.panel() : $('panel').classList.add('hide'); };
 $('btnGames').onclick = () => { sfx('pop'); $('panel').classList.add('hide'); versus && versus.open(); };
 const soundIcon = () => { $('btnSound').textContent = isMusic() ? '🔊' : isSfx() ? '🎵🚫' : '🔇'; };
 $('btnSound').onclick = () => {
@@ -1039,6 +1053,7 @@ function frame() {
   others.forEach(o => o.char.update(dt));
   updateFollow(dt);
   updateCat(dt);
+  babyApi && babyApi.update(dt);
   // خطوات
   if (me && me.mode === 'walk' && (stepT -= dt) <= 0) { stepT = .34; sfx('step'); }
   // المرجيحة
@@ -1084,6 +1099,6 @@ function frame() {
   }
   $('loading').classList.add('hide');
   initLobby();
-  if (params.has('debug')) window.__g = { get me() { return me; }, world, useItem, emote, camera, controls, tap, scene, others, setTV, onPlayers, onChat, onEvent, get net() { return net; }, reward, completeTask, get todays() { return todays; }, openShop, openTasks, get versus() { return versus; }, playMini, get evNow() { return evNow; }, joy, buy };
+  if (params.has('debug')) window.__g = { get me() { return me; }, world, useItem, emote, camera, controls, tap, scene, others, setTV, onPlayers, onChat, onEvent, get net() { return net; }, reward, completeTask, get todays() { return todays; }, openShop, openTasks, get versus() { return versus; }, get baby() { return babyApi; }, playMini, get evNow() { return evNow; }, joy, buy };
   if (params.has('auto')) { $('pName').value = params.get('auto'); $('btnCreate').click(); }
 })();

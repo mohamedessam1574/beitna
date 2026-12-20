@@ -1,10 +1,12 @@
 // ميني جيمز: طبخ، مواعين، ورد، غسيل
-import { sfx } from './audio.js?v=8';
+import { sfx } from './audio.js?v=10';
 
 const GAMES = {
   chop: { title: 'قطّع الخضار 🔪', hint: 'اسحب صباعك على الخضار عشان تقطّعه، وابعد عن الشبشب 🩴', time: 25, stars: [8, 16, 24] },
   scrub: { title: 'اغسل المواعين 🧽', hint: 'امسح الطبق بصباعك لحد ما يلمع', time: 30, stars: [1, 2, 4] },
   water: { title: 'اسقي الورد 💧', hint: 'دوس على الوردة اللي دبلت قبل ما تموت', time: 25, stars: [8, 15, 22] },
+  peek: { title: 'بيكابو 🙈', hint: 'دوس لما النونة تبان عشان تضحك', time: 15, stars: [3, 6, 9] },
+  rock: { title: 'هدهد النونة 💤', hint: 'دوس لما المؤشر يبقى في الأخضر', time: 15, stars: [4, 8, 12] },
   socks: { title: 'رتّب الغسيل 🧺', hint: 'اقلب الكروت ولاقي كل حاجة وأختها', time: 50, stars: [1, 2, 3] },
 };
 
@@ -40,7 +42,7 @@ export function playMini(type) {
       end.querySelector('button').onclick = () => { root.remove(); resolve({ stars, score: val }); };
     }
     root.querySelector('.mg-x').onclick = () => { over = true; clearInterval(tick); cancelAnimationFrame(raf); cleanup(); root.remove(); resolve({ stars: 0, score: 0, quit: true }); };
-    const fns = { chop, scrub, water, socks };
+    const fns = { chop, scrub, water, socks, peek, rock };
     requestAnimationFrame(() => { cleanup = fns[type](api, f => (raf = requestAnimationFrame(f))) || (() => { }); });
   });
 }
@@ -229,4 +231,47 @@ function socks(api) {
       }
     };
   });
+}
+
+/* 🙈 بيكابو */
+function peek(api) {
+  const area = api.area; area.classList.add('mg-peek');
+  const b = document.createElement('button'); b.className = 'peek'; b.textContent = '🙈'; area.appendChild(b);
+  let showing = false, timer = 0, done = false;
+  const cycle = () => {
+    if (api.over) return;
+    showing = !showing; done = false;
+    b.textContent = showing ? '👶' : '🙈';
+    timer = setTimeout(cycle, showing ? 600 + Math.random() * 400 : 500 + Math.random() * 1000);
+  };
+  b.onpointerdown = () => {
+    if (api.over) return;
+    if (showing && !done) { done = true; api.setScore(1); sfx('giggle'); b.textContent = '😆'; }
+    else if (!showing) { sfx('click'); }
+  };
+  timer = setTimeout(cycle, 700);
+  return () => clearTimeout(timer);
+}
+
+/* 💤 هدهدة */
+function rock(api, loop) {
+  const area = api.area; area.classList.add('mg-rock');
+  area.innerHTML = '<div class="rk-baby">👶</div><div class="rk-bar"><i class="rk-zone"></i><b class="rk-dot"></b></div><button class="btn primary rk-btn">هدهد 🤲</button>';
+  const zone = area.querySelector('.rk-zone'), dot = area.querySelector('.rk-dot'), baby = area.querySelector('.rk-baby');
+  let x = 0, dir = 1, w = 30, last = performance.now(), sp = 70;
+  const setZone = () => { zone.style.width = w + '%'; zone.style.left = (50 - w / 2) + '%'; };
+  setZone();
+  area.querySelector('.rk-btn').onpointerdown = () => {
+    if (api.over) return;
+    if (Math.abs(x - 50) <= w / 2) { api.setScore(1); sfx('lullaby'); w = Math.max(12, w - 2); sp += 6; setZone(); baby.textContent = api.score > 8 ? '😴' : '😊'; }
+    else { api.setScore(-1); sfx('cry'); baby.textContent = '😭'; }
+  };
+  const frame = now => {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    x += dir * sp * dt; if (x > 100) { x = 100; dir = -1; } if (x < 0) { x = 0; dir = 1; }
+    dot.style.left = x + '%';
+    baby.style.transform = `rotate(${(x - 50) * .3}deg)`;
+    if (!api.over) loop(frame);
+  };
+  loop(frame);
 }

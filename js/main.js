@@ -1,17 +1,17 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { Grid } from './path.js?v=27';
-import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=27';
-import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=27';
-import { Avatar as Character, MODELS, thumbOf, loadProp, SLEEP, FACE } from './avatar.js?v=27';
-import { createNet, online, LocalNet } from './net.js?v=27';
-import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=27';
-import { playMini } from './minigames.js?v=27';
-import { initVersus } from './versus.js?v=27';
-import { initBaby } from './baby.js?v=27';
-import { buildDests, PLACES } from './dest.js?v=27';
-import { initDrive } from './drive.js?v=27';
-import { initPrank } from './prank.js?v=27';
+import { Grid } from './path.js?v=28';
+import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=28';
+import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=28';
+import { Avatar as Character, MODELS, thumbOf, loadProp, SLEEP, FACE } from './avatar.js?v=28';
+import { createNet, online, LocalNet } from './net.js?v=28';
+import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=28';
+import { playMini } from './minigames.js?v=28';
+import { initVersus } from './versus.js?v=28';
+import { initBaby } from './baby.js?v=28';
+import { buildDests, PLACES } from './dest.js?v=28';
+import { initDrive } from './drive.js?v=28';
+import { initPrank } from './prank.js?v=28';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -160,17 +160,38 @@ function pickFace(done) {
     const f = inp.files && inp.files[0]; if (!f) return;
     toast('بنجهّز الصورة… 📸', 1500);
     const img = new Image();
-    img.onload = () => cropFace(img, done);
+    img.onload = () => cropFace(shrink(img), done);
     img.onerror = () => toast('مقدرتش أفتح الصورة دي 😕 جرّب صورة تانية أو سكرين شوت ليها');
     img.src = URL.createObjectURL(f);
   };
   inp.click();
 }
+// نصغّر الصور الكبيرة بجودة عالية قبل القص
+function shrink(img) {
+  let src = img, w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+  while (Math.max(w, h) > 1400) {
+    w = Math.round(w / 2); h = Math.round(h / 2);
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, w, h); src = c;
+  }
+  return src;
+}
+// نلاقي الوش لوحده (لو الموبايل بيدعم) وإلا نخمّن مكانه
+async function findFace(img) {
+  try {
+    if ('FaceDetector' in window) {
+      const f = await new FaceDetector({ fastMode: true, maxDetectedFaces: 1 }).detect(img);
+      if (f && f[0]) { const b = f[0].boundingBox; return { x: b.x + b.width / 2, y: b.y + b.height / 2, w: b.width }; }
+    }
+  } catch (e) {}
+  const W = img.width, H = img.height;
+  return { x: W / 2, y: H * (H > W * 1.1 ? .36 : .42), w: Math.min(W, H) * .42 };
+}
 function cropFace(img, done) {
-  modal(`<div class="cropwrap"><div class="crop"><canvas id="cropC" width="280" height="280"></canvas></div>
+  modal(`<div class="cropwrap"><div class="crop"><canvas id="cropC" width="560" height="560"></canvas></div>
     <div class="cropside"><h3 style="margin:0">📸 ظبّط وشّك في الدايرة</h3>
-    <p style="color:var(--muted);font-size:13px;margin:4px 0">اسحب الصورة بصباعك لحد ما وشّك يبقى في النص</p>
-    <label class="lbl" for="cropZ">كبّر وصغّر</label><input id="cropZ" type="range" min="1" max="4" step=".01" value="1.4">
+    <p style="color:var(--muted);font-size:13px;margin:4px 0">ظبطتها لوحدي 👌 ولو عايز تعدّل اسحبها بصباعك أو كبّر وصغّر</p>
+    <label class="lbl" for="cropZ">كبّر وصغّر</label><input id="cropZ" type="range" min="1" max="8" step=".01" value="1.4">
     <button class="btn primary" id="cropOk">تمام ✅</button></div></div>`);
   $('modalClose').classList.add('hide');
   const c = $('cropC'), g = c.getContext('2d'), Z = $('cropZ');
@@ -184,15 +205,20 @@ function cropFace(img, done) {
     ctx.restore();
     if (!out) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(S / 2, S / 2, S / 2 - 2, 0, 7); ctx.stroke(); }
   };
-  const redraw = () => draw(g, 280);
+  g.imageSmoothingQuality = 'high';
+  const redraw = () => draw(g, 560);
+  findFace(img).then(f => {
+    const z = Math.max(1, Math.min(8, 160 / (f.w * base)));
+    Z.value = z; ox = img.width * base * z / 2 - f.x * base * z; oy = img.height * base * z / 2 - f.y * base * z; redraw();
+  });
   c.onpointerdown = e => { drag = { x: e.clientX, y: e.clientY, ox, oy }; c.setPointerCapture(e.pointerId); };
   c.onpointermove = e => { if (!drag) return; const k = 280 / c.getBoundingClientRect().width; ox = drag.ox + (e.clientX - drag.x) * k; oy = drag.oy + (e.clientY - drag.y) * k; redraw(); };
   c.onpointerup = () => { drag = null; };
   Z.oninput = redraw; redraw();
   $('cropOk').onclick = () => {
-    const o = document.createElement('canvas'); o.width = o.height = 160;
-    const og = o.getContext('2d'); og.fillStyle = '#f1c2a4'; og.fillRect(0, 0, 160, 160); draw(og, 160, true);
-    const url = o.toDataURL('image/jpeg', .82);
+    const o = document.createElement('canvas'); o.width = o.height = 320;
+    const og = o.getContext('2d'); og.imageSmoothingQuality = 'high'; og.fillStyle = '#f1c2a4'; og.fillRect(0, 0, 320, 320); draw(og, 320, true);
+    const url = o.toDataURL('image/jpeg', .9);
     store.set('face', url); $('modal').classList.add('hide'); $('modalClose').classList.remove('hide'); sfx('success'); toast('اتحطت صورتك ✅😄');
     done && done(url);
   };

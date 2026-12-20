@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character } from './character.js?v=27';
+import { Character } from './character.js?v=28';
 
 export const MODELS = {
   m: ['a', 'b', 'c', 'd', 'e', 'f'].map(v => 'mini_male_' + v),
@@ -69,9 +69,9 @@ export class Avatar extends Character {
     this.faceURL = url;
     if (this.faceMesh) { this.faceMesh.parent && this.faceMesh.parent.remove(this.faceMesh); this.faceMesh = null; }
     if (!url || !this.head) return;
-    const tex = new THREE.TextureLoader().load(url); tex.colorSpace = THREE.SRGBColorSpace;
+    const tex = new THREE.TextureLoader().load(url); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
     const g = new THREE.Group();
-    const disc = new THREE.Mesh(new THREE.CircleGeometry(FACE.r, 40), new THREE.MeshBasicMaterial({ map: tex, color: '#eeeeee' }));
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(FACE.r, 48), new THREE.MeshBasicMaterial({ map: tex }));
     const rim = new THREE.Mesh(new THREE.RingGeometry(FACE.r, FACE.r * 1.08, 40), new THREE.MeshStandardMaterial({ color: '#ffffff' }));
     rim.position.z = -.001; g.add(disc, rim);
     g.position.set(0, FACE.y, FACE.z); this.head.add(g); this.faceMesh = g;

@@ -1,13 +1,13 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { Grid } from './path.js?v=10';
-import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=10';
-import { Character, SKIN, HAIR, SHIRT, PANTS } from './character.js?v=10';
-import { createNet, online, LocalNet } from './net.js?v=10';
-import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=10';
-import { playMini } from './minigames.js?v=10';
-import { initVersus } from './versus.js?v=10';
-import { initBaby } from './baby.js?v=10';
+import { Grid } from './path.js?v=11';
+import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=11';
+import { Character, SKIN, HAIR, SHIRT, PANTS } from './character.js?v=11';
+import { createNet, online, LocalNet } from './net.js?v=11';
+import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=11';
+import { playMini } from './minigames.js?v=11';
+import { initVersus } from './versus.js?v=11';
+import { initBaby } from './baby.js?v=11';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -220,6 +220,7 @@ function enter(code, isNew) {
   });
   sfx('door');
   if (isNew && !net.offline) setTimeout(showCode, 600);
+  if (!standalone && !store.get('installed', false) && !store.get('installAsked', false) && isMobile) setTimeout(() => { if (!$('modal').classList.contains('hide')) return; store.set('installAsked', true); install(); }, 25000);
   if (net.offline) setPartner(false, 'لوحدك (تجربة)');
   toast(isMobile ? 'حرّك الدايرة اللي تحت عشان تمشي، ودوس على أي حاجة تتفاعل معاها 👆' : 'امشي بـ WASD أو دوس على الأرض، ودوس على أي حاجة تتفاعل معاها 👆', 5000);
 }
@@ -1085,6 +1086,39 @@ function frame() {
   updateTags();
   requestAnimationFrame(frame);
 }
+
+/* ============ تثبيت على الشاشة الرئيسية ============ */
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const ua = navigator.userAgent, isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let installEvt = null;
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; showInstallBtns(); });
+addEventListener('appinstalled', () => { installEvt = null; store.set('installed', true); showInstallBtns(); toast('اتحطّت على الشاشة الرئيسية 🎉'); });
+function showInstallBtns() {
+  const show = !standalone && !store.get('installed', false);
+  ['btnInstall', 'btnInstall2'].forEach(id => $(id).classList.toggle('hide', !show));
+}
+async function install() {
+  sfx('pop');
+  if (installEvt) { installEvt.prompt(); const r = await installEvt.userChoice; if (r.outcome === 'accepted') store.set('installed', true); installEvt = null; showInstallBtns(); return; }
+  if (isIOS) {
+    const safari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
+    modal(`<h3 style="margin:0">📲 حطّها على الشاشة الرئيسية</h3>
+      ${safari ? '' : '<p style="color:var(--pri2);font-weight:700;margin:6px 0 0">الأحسن تفتح اللينك من Safari 🧭</p>'}
+      <div class="steps"><div><b>1</b>دوس على زرار المشاركة <i>⬆️</i> اللي تحت (أو فوق)</div>
+      <div><b>2</b>انزل واختار <span dir="ltr">"Add to Home Screen"</span> أو "إضافة إلى الشاشة الرئيسية" <i>➕</i></div>
+      <div><b>3</b>دوس <span dir="ltr">"Add"</span> أو "إضافة" فوق على اليمين ✅</div></div>
+      <p style="color:var(--muted);font-size:14px">هتلاقي أيقونة بيتنا 🏠 جنب تطبيقاتك، وتفتح ملو الشاشة زي أي تطبيق</p>`);
+  } else {
+    modal(`<h3 style="margin:0">📲 حطّها على الشاشة الرئيسية</h3>
+      <div class="steps"><div><b>1</b>افتح اللينك من Chrome <i>🌐</i></div>
+      <div><b>2</b>دوس على التلات نقط <i>⋮</i> اللي فوق</div>
+      <div><b>3</b>اختار <span dir="ltr">"Add to Home screen"</span> أو "تثبيت التطبيق" <i>➕</i></div></div>
+      <p style="color:var(--muted);font-size:14px">هتلاقي أيقونة بيتنا 🏠 جنب تطبيقاتك</p>`);
+  }
+}
+$('btnInstall').onclick = install; $('btnInstall2').onclick = install;
+showInstallBtns();
 
 /* ============ تشغيل ============ */
 (async () => {

@@ -54,6 +54,7 @@
       <button id="btnJoin" class="btn">ادخل</button>
     </div>
     <p id="lobbyMsg" class="msg"></p>
+    <button id="btnInstall" class="btn install hide">📲 حطّها على الشاشة الرئيسية</button>
     <p id="offlineNote" class="note hide">⚠️ وضع تجربة: الأونلاين لسه متفعّلش، فهتلعب لوحدك دلوقتي</p>
   </div>
 </section>
@@ -64,6 +65,7 @@
     <button id="btnCode" class="pill" title="كود البيت">🔑 <span id="hudCode"></span></button>
     <div class="pill" id="clock">--:--</div>
     <button id="btnSound" class="pill" title="الصوت">🔊</button>
+    <button id="btnInstall2" class="pill hide" title="حطّها على الشاشة الرئيسية">📲</button>
   </div>
   <div class="stats">
     <div class="pill st" id="stCoins">🪙 <b>0</b></div>
@@ -133,6 +135,6 @@
   addEventListener('error', function (e) { if (e.message) window.__fail(e.message); });
   addEventListener('unhandledrejection', function (e) { window.__fail((e.reason && e.reason.message) || e.reason); });
 </script>
-<script type="module" src="js/main.js?v=10"></script>
+<script type="module" src="js/main.js?v=11"></script>
 </body>
 </html>

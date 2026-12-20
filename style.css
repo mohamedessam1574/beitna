@@ -199,3 +199,9 @@ input:focus{border-color:var(--pri)}
 .preg .big{font-size:56px}
 .names{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
 .names button{border:0;background:#f5ede4;border-radius:999px;padding:8px 14px;font-weight:800;color:var(--ink)}
+
+.install{background:#1d2b3a;color:#fff}
+.steps{display:grid;gap:8px;margin:10px 0 0;text-align:start}
+.steps div{display:flex;gap:10px;align-items:center;background:#f5ede4;border-radius:14px;padding:10px 12px;font-weight:700;font-size:15px}
+.steps b{background:var(--pri);color:#fff;border-radius:50%;min-width:26px;height:26px;display:grid;place-items:center;font-size:14px}
+.steps i{font-style:normal;font-size:22px}

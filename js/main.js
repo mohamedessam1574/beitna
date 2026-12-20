@@ -1,14 +1,15 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { Grid } from './path.js?v=14';
-import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=14';
-import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=14';
-import { Avatar as Character, MODELS, thumbOf, loadProp, SLEEP } from './avatar.js?v=14';
-import { createNet, online, LocalNet } from './net.js?v=14';
-import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=14';
-import { playMini } from './minigames.js?v=14';
-import { initVersus } from './versus.js?v=14';
-import { initBaby } from './baby.js?v=14';
+import { Grid } from './path.js?v=15';
+import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=15';
+import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=15';
+import { Avatar as Character, MODELS, thumbOf, loadProp, SLEEP } from './avatar.js?v=15';
+import { createNet, online, LocalNet } from './net.js?v=15';
+import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=15';
+import { playMini } from './minigames.js?v=15';
+import { initVersus } from './versus.js?v=15';
+import { initBaby } from './baby.js?v=15';
+import { buildDests, PLACES } from './dest.js?v=15';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -56,9 +57,14 @@ sun.shadow.bias = -0.0005; sun.shadow.normalBias = .03;
 scene.add(sun, sun.target);
 const moon = new THREE.DirectionalLight('#8fa8ff', 0); moon.position.set(-15, 25, -10); scene.add(moon);
 
-const grid = new Grid();
-const world = buildWorld(scene, grid);
+const homeGrid = new Grid();
+let grid = homeGrid;
+const world = buildWorld(scene, homeGrid);
 world.loadProp = loadProp;
+const dests = buildDests(scene, world, loadProp);
+let place = 'home';
+const curItems = () => place === 'home' ? world.items : dests[place].items;
+const itemsOf = pl => !pl || pl === 'home' ? world.items : (dests[pl]?.items || {});
 
 const lampLights = world.lamps.slice(0, 8).map(l => {
   const p = new THREE.PointLight(l.outdoor ? '#ffd9a0' : '#ffcf8a', 0, l.small ? 4 : 8, 2);
@@ -106,7 +112,7 @@ function updateSky() {
   moon.intensity = (1 - day) * .45;
   stars.material.opacity = (1 - day) * .9;
   isNight = day < .5;
-  const lampOn = powerOut ? 0 : sstep(.6, .25, day);
+  const lampOn = powerOut || place !== 'home' ? 0 : sstep(.6, .25, day);
   lampLights.forEach(l => {
     l.light.intensity = lampOn * (l.outdoor ? 10 : l.small ? 3 : 7);
     l.shade.material.emissive.set(lampOn > .05 ? '#ffd28a' : '#000');
@@ -212,6 +218,7 @@ function enter(code, isNew) {
   controls.target.set(me.pos.x, 0, me.pos.z);
   if (isMobile) camera.position.set(me.pos.x + 4.5, 10, me.pos.z + 10); else camera.position.set(me.pos.x + 6, 13, me.pos.z + 13);
   initLife();
+  net.on('outing', onOuting);
   versus = initVersus({
     net, myName: () => profile.name,
     partner: () => { const p = partner(); return p ? { uid: p.uid, name: p.data.name } : null; },
@@ -243,7 +250,7 @@ function publish(extra) {
     x: +p.x.toFixed(2), z: +p.z.toFixed(2), ry: +me.yaw.toFixed(2),
     act: state.act || null, obj: state.obj || null, sp: state.sp || 0, seq: state.seq,
     path: extra.path ? extra.path.map(q => [+q[0].toFixed(2), +q[1].toFixed(2)]) : null,
-    joy: !!extra.joy, face: state.face || null, fx: state.fx || null,
+    joy: !!extra.joy, face: state.face || null, fx: state.fx || null, place,
   };
   net.me(data);
   if (!extra.path && !extra.joy) store.set('pos_' + store.get('house'), [data.x, data.z]);
@@ -252,6 +259,7 @@ function publish(extra) {
 
 /* ============ اللاعب التاني ============ */
 function partner() { for (const [uid, o] of others) if (o.data?.on) return { uid, ...o }; return null; }
+const partnerHere = () => { const p = partner(); return p && (p.data.place || 'home') === place ? p : null; };
 function setPartner(on, text) {
   $('partner').querySelector('.dot').classList.toggle('on', on);
   $('partner').querySelector('span').textContent = text;
@@ -286,6 +294,9 @@ function onPlayers(all) {
       if (!d.on) { sleepAway(o); continue; }
     }
     if (!d.on) continue;
+    const here = (d.place || 'home') === place;
+    o.char.root.visible = here; o.tag.el.classList.toggle('hide', !here);
+    if (!here) { if (d.seq !== o.seq) o.seq = -1; continue; }
     if (d.seq !== o.seq) { o.seq = d.seq; applyRemote(o, d); }
     if (d.fx && d.fx.n !== o.fxn) { if (o.fxn !== null) { flyEmoji(o.char, d.fx.e); sfx(d.fx.e === '😘' ? 'kiss' : 'pop'); } o.fxn = d.fx.n; }
   }
@@ -300,8 +311,9 @@ function sleepAway(o) {
 function applyRemote(o, d) {
   const c = o.char;
   const finish = () => {
-    if (d.act && d.obj && world.items[d.obj] && d.obj !== 'cat') {
-      const sp = world.items[d.obj].spots[d.sp || 0] || world.items[d.obj].spots[0];
+    const its = itemsOf(d.place);
+    if (d.act && d.obj && its[d.obj] && d.obj !== 'cat' && !its[d.obj].dyn) {
+      const sp = its[d.obj].spots[d.sp || 0] || its[d.obj].spots[0];
       c.setPose(d.act, sp);
       if (d.act === 'guitar') sfx('guitar');
     } else if (d.act) { c.act(d.act); if (d.face) c.face(d.face[0], d.face[1]); }
@@ -327,6 +339,7 @@ const actEmoji = a => EMO[a] || '';
 const TIMED = { eat: 5, drink: 4, wash: 5, shower: 7, toilet: 5, wave: 2.5, laugh: 3, hug: 5, guitar: 7, fix: 3, clean: 1.6, pet: 3, feed: 3, open: 1.5 };
 const SAY = { eat: 'يا سلام على الأكل 😋', shower: 'آآه انتعشت 🚿', guitar: 'عزفتلك أحلى لحن 🎶', pet: 'بتخرخر 😻' };
 const MINI = { cook: 'chop', dishes: 'scrub', water: 'water', laundry: 'socks', bbq: 'chop' };
+const EMO2 = { ride: '🎡', castle: '🏰' };
 
 function cancelTimed() { if (actTimer) { clearTimeout(actTimer); actTimer = null; } }
 function goIdle(pub = true) { cancelTimed(); me.clearPose(); me.mode = 'idle'; me.tag.emo.textContent = ''; if (pub) publish({ act: null, obj: null, face: null }); }
@@ -357,6 +370,7 @@ function useItem(item, action) {
   followHand = false;
   sfx('pop');
   if (item.id === 'cat') return useCat(action);
+  if (DEST_ACTS[action.id]) return DEST_ACTS[action.id](item, action);
   if (item.id === 'baby') return babyApi.act(action.id);
   if (item.id === 'crib') return babyApi.crib(action.id);
   if (action.id === 'tvToggle') {
@@ -378,7 +392,7 @@ function useItem(item, action) {
   let kind = action.id;
   const special = { opengift: 'open', feedfish: 'feed', wish: 'open' };
   const pose = special[kind] || kind;
-  if (kind === 'watch' && !shared.tv) { net.setShared('tv', true); if (net.offline) setTV(true); }
+  if (kind === 'watch' && !shared.tv && place === 'home') { net.setShared('tv', true); if (net.offline) setTV(true); }
   walkTo(spot.ax, spot.az, async () => {
     me.setPose(pose, spot);
     me.tag.emo.textContent = actEmoji(pose);
@@ -697,7 +711,7 @@ const SLOT = 7 * 60 * 1000;
 const DIRT = [[-6, 2], [-3.5, 4.8], [-1.5, 2.2], [2, 1.5], [5.5, 4.6], [6, 2.5], [-6.5, -1.8], [-2.5, -3], [1.5, -2], [4.5, -1.6], [-5.5, 4.2], [3, 4.6]];
 let evNow = null, evSlot = null, evUnsub = null, evData = {}, evTimer = null;
 function eventTick() {
-  if (!inGame) return;
+  if (!inGame || place !== 'home') return;
   const now = net.now(), slot = Math.floor(now / SLOT);
   if (slot === evSlot) return renderBanner();
   endEventVisuals();
@@ -794,6 +808,187 @@ function openGift() {
   finishEvent({ coins: amt, xp: 20, love: 2 }, `فتحتوا الهدية: ${amt} 🪙 🎉`);
 }
 
+/* ============ الخروجات ============ */
+let tripUI = null, rideT = 0, ballEnt = null;
+function openTrips() {
+  const p = partner();
+  const html = (place !== 'home' ? `<button class="btn primary" id="tripHome">🏠 نروّح البيت</button><p></p>` : '') +
+    `<p style="margin:0 2px 8px;color:var(--muted);font-weight:700">${owned.car ? 'بالعربية بتاعتكم 🚗 ببلاش' : 'بالتاكسي 🚕'} · ${p ? `هتاخد ${esc(p.data.name)} معاك ❤️` : 'هتروح لوحدك'}</p><div class="shop">` +
+    Object.entries(PLACES).map(([k, v]) => `<div class="item"><span class="ic">${v.icon}</span><b>${v.name}</b><button data-go="${k}" ${place === k ? 'disabled' : ''}>${place === k ? 'إنتو هنا 📍' : owned.car ? 'يلا 🚗' : `🪙 ${v.cost}`}</button></div>`).join('') + '</div>';
+  openPanel('trip', '🚗 خروجة', html);
+  $('tripHome')?.addEventListener('click', () => { $('panel').classList.add('hide'); goHome(); });
+  $('panelBody').querySelectorAll('[data-go]').forEach(b => b.onclick = () => askTrip(b.dataset.go));
+}
+async function payTrip(dest) {
+  if (owned.car) return true;
+  const c = PLACES[dest].cost;
+  const r = await net.tx('eco', cur => { cur = cur || { coins: 0, xp: 0, love: 0 }; if ((cur.coins || 0) < c) return undefined; return { ...cur, coins: cur.coins - c }; });
+  if (!r.committed) { toast(`محتاجين ${c} 🪙 للتاكسي، العبوا شوية الأول 😅`); sfx('fail'); return false; }
+  return true;
+}
+async function askTrip(dest) {
+  $('panel').classList.add('hide');
+  const p = partner();
+  if (!await payTrip(dest)) return;
+  if (p && !net.offline) {
+    net.set('outing', { id: Math.random().toString(36).slice(2), dest, by: net.uid, byName: profile.name, to: p.uid, status: 'invite', t: net.now() });
+    tripOverlay(`<h3>${PLACES[dest].icon}</h3><p class="vs-sub">مستني ${esc(p.data.name)} يوافق ييجي ${PLACES[dest].name}…</p><div class="spin dark"></div><button class="btn" data-solo>روح لوحدي</button><button class="btn" data-no>إلغاء</button>`);
+    tripUI.querySelector('[data-solo]').onclick = () => { net.set('outing', null); closeTripUI(); startTrip(dest); };
+    tripUI.querySelector('[data-no]').onclick = () => { net.set('outing', null); closeTripUI(); };
+  } else startTrip(dest);
+}
+function tripOverlay(html) {
+  if (!tripUI) { tripUI = document.createElement('div'); tripUI.className = 'vs'; document.body.appendChild(tripUI); }
+  tripUI.innerHTML = `<div class="vs-card">${html}</div>`;
+}
+function closeTripUI() { tripUI && tripUI.remove(); tripUI = null; }
+let lastOuting = null;
+function onOuting(o) {
+  if (!o) { if (tripUI && lastOuting?.status === 'invite' && lastOuting.to === net.uid) closeTripUI(); lastOuting = null; return; }
+  const prev = lastOuting; lastOuting = o;
+  if (o.status === 'invite' && o.to === net.uid && prev?.id !== o.id) {
+    sfx('ding');
+    tripOverlay(`<h3>${PLACES[o.dest].icon}</h3><p class="vs-sub"><b>${esc(o.byName)}</b> عاوز ياخدك ${PLACES[o.dest].name} 🚗💕</p><button class="btn primary" data-ok>يلا بينا 🔥</button><button class="btn" data-no>مش دلوقتي</button>`);
+    tripUI.querySelector('[data-ok]').onclick = () => { net.update('outing', { status: 'go' }); closeTripUI(); startTrip(o.dest); };
+    tripUI.querySelector('[data-no]').onclick = () => { net.set('outing', null); closeTripUI(); };
+  }
+  if (o.status === 'go' && o.by === net.uid && prev?.status !== 'go') { closeTripUI(); startTrip(o.dest); setTimeout(() => net.set('outing', null), 4000); }
+}
+async function startTrip(dest) {
+  cancelTimed(); followHand = false; me.clearPose(); me.mode = 'idle';
+  busy = true;
+  const r = await playMini('drive');
+  busy = false;
+  if (r.score > 0) reward({ coins: r.score * 3 }, `جمعت ${r.score * 3} 🪙 في السكة`);
+  enterPlace(dest);
+}
+function enterPlace(p) {
+  place = p;
+  world.root.visible = p === 'home';
+  Object.entries(dests).forEach(([k, d]) => (d.group.visible = k === p));
+  grid = p === 'home' ? homeGrid : dests[p].grid;
+  const sp = p === 'home' ? [-4, 13.5] : dests[p].spawn;
+  me.clearPose(); me.path = []; me.place(sp[0] + (profile.g === 'f' ? .6 : -.6), sp[1], Math.PI); me.mode = 'idle'; me.tag.emo.textContent = '';
+  if (cat) cat.root.visible = p === 'home';
+  babyApi && babyApi.setVisible && babyApi.setVisible(p === 'home');
+  $('btnHome').classList.toggle('hide', p === 'home');
+  $('banner').classList.add('hide');
+  controls.target.set(me.pos.x, 0, me.pos.z); camera.position.set(me.pos.x + 4, 9, me.pos.z + 9);
+  updateSky();
+  others.forEach(o => (o.seq = -1));
+  publish({ act: null, obj: null });
+  if (p !== 'home') {
+    sfx('party');
+    const with2 = partnerHere();
+    toast(`${PLACES[p].icon} وصلتوا ${PLACES[p].name}!`, 3000);
+    reward({ xp: 30, love: 4 });
+    net.tx('album/trip_' + p, cur => cur ? undefined : { text: `أول خروجة ${PLACES[p].name} ${PLACES[p].icon}`, t: net.now() }).then(r => r.committed && toast('📸 اتضافت للألبوم', 2500));
+  } else toast('🏠 رجعتوا البيت', 2000);
+}
+function goHome() { enterPlace('home'); }
+const FOOD = [['كشري', '🍝', 15], ['بيتزا', '🍕', 25], ['برجر', '🍔', 25], ['فطير', '🥞', 20], ['شاورما', '🌯', 20]];
+async function buyTreat(cost) {
+  const r = await net.tx('eco', cur => { cur = cur || { coins: 0, xp: 0, love: 0 }; if ((cur.coins || 0) < cost) return undefined; return { ...cur, coins: cur.coins - cost }; });
+  if (!r.committed) { toast('الفلوس مش مكفية 😅'); sfx('fail'); }
+  return r.committed;
+}
+function treatAt(item, emoji, cost, love) {
+  const s = item.spots[0];
+  walkTo(s.ax, s.az, async () => {
+    if (!await buyTreat(cost)) return;
+    me.setPose('eat', s); me.tag.emo.textContent = emoji; publish({ act: 'eat', obj: item.id });
+    sfx('coin'); flyEmoji(me, emoji);
+    startTimed('eat', () => reward({ xp: 10, love }, `${emoji} يمّي!`));
+  });
+}
+const DEST_ACTS = {
+  icecream: it => treatAt(it, '🍦', 10, 2),
+  popcorn: it => treatAt(it, '🍿', 10, 2),
+  candy: it => treatAt(it, '🍭', 10, 2),
+  photo: it => {
+    const s = it.spots[0];
+    walkTo(s.ax, s.az, () => {
+      me.face(it.x, it.z + 3); me.act('wave'); publish({ act: 'wave' });
+      const f = document.createElement('div'); f.style.cssText = 'position:fixed;inset:0;background:#fff;z-index:80;transition:opacity .6s'; document.body.appendChild(f);
+      sfx('click'); requestAnimationFrame(() => { f.style.opacity = '0'; }); setTimeout(() => f.remove(), 700);
+      const key = `photo_${place}_${today()}`;
+      net.tx('album/' + key, cur => cur ? undefined : { text: `صورة حلوة في ${PLACES[place].name} 📸${partnerHere() ? ' مع بعض 💕' : ''}`, t: net.now() })
+        .then(r => { if (r.committed) { reward({ xp: 15, love: 3 }, '📸 اتحفظت في الألبوم'); } else toast('📸 اتصورتوا! (صورة النهاردة متسجلة)'); });
+      startTimed('wave');
+    });
+  },
+  castle: async it => {
+    const s = it.spots[0];
+    walkTo(s.ax, s.az, async () => {
+      me.setPose('clean', s); me.tag.emo.textContent = '🏰'; publish({ act: 'clean', obj: it.id });
+      busy = true; const r = await playMini('castle'); busy = false;
+      goIdle();
+      if (r.quit) return;
+      const d = dests.beach; d.castle.scale.setScalar(.3 + r.stars * .25);
+      reward({ coins: 5 + r.stars * 8, xp: 15, love: r.stars ? 2 : 0 }, r.stars ? `قلعة ${'⭐'.repeat(r.stars)} 🏰` : null);
+    });
+  },
+  shoot: async it => {
+    const s = it.spots[0];
+    walkTo(s.ax, s.az, async () => {
+      me.face(it.x, it.z); busy = true; const r = await playMini('shoot'); busy = false;
+      if (r.quit) return;
+      reward({ coins: 5 + r.stars * 10, xp: 15 + r.stars * 5 }, r.stars ? `🎯 ${'⭐'.repeat(r.stars)} كسبت دبدوب! 🧸` : null);
+      if (r.stars === 3) net.tx('album/teddy', cur => cur ? undefined : { text: 'كسبنا دبدوب من النيشان 🧸🎯', t: net.now() });
+    });
+  },
+  order: it => {
+    modal(`<h3 style="margin:0 0 8px">🍽️ المنيو</h3><div class="shop">${FOOD.map(([n, e, c], i) => `<div class="item"><span class="ic">${e}</span><b>${n}</b><button data-f="${i}">🪙 ${c}</button></div>`).join('')}</div>`);
+    $('modalBody').querySelectorAll('[data-f]').forEach(b => b.onclick = async () => {
+      const [n, e, c] = FOOD[+b.dataset.f];
+      $('modal').classList.add('hide');
+      if (!await buyTreat(c)) return;
+      sfx('coin');
+      useItem(it, { id: 'dine' });
+      setTimeout(() => { flyEmoji(me, e); bubble(me, `${n} ${e} تسلم إيده الشيف!`); reward({ xp: 20, love: partnerHere() ? 5 : 2 }); }, 2500);
+    });
+  },
+  ride: it => {
+    const s = it.spots[0];
+    walkTo(s.ax, s.az, async () => {
+      if (!await buyTreat(10)) return;
+      me.setPose('ride', s); me.tag.emo.textContent = '🎡'; publish({ act: 'ride', obj: it.id });
+      sfx('party'); rideT = 22;
+    });
+  },
+  kick: it => {
+    const b = dests.beach.ball;
+    const dx = me.pos.x - b.x, dz = me.pos.z - b.z, L = Math.hypot(dx, dz) || 1;
+    walkTo(b.x + dx / L * .6, b.z + dz / L * .6, () => {
+      me.face(b.x, b.z);
+      const kx = (b.x - me.pos.x), kz = (b.z - me.pos.z), K = Math.hypot(kx, kz) || 1;
+      b.vx = kx / K * 7; b.vz = kz / K * 7; b.vy = 4; sfx('pop'); me.act('wave'); startTimed('wave');
+      reward({ xp: 3 });
+    });
+  },
+};
+const cabV = new THREE.Vector3();
+function updateTrip(dt, t) {
+  if (place === 'fair') {
+    const cab = dests.fair.wheel.cabs[0];
+    [me, ...[...others.values()].map(o => o.char)].forEach((c, i) => {
+      if (!c || c.mode !== 'ride') return;
+      cab.getWorldPosition(cabV); c.root.position.set(cabV.x + (i ? .3 : -.3), cabV.y - 1.2, cabV.z); c.yaw = c.targetYaw = 0; c.root.rotation.y = 0;
+    });
+    if (me.mode === 'ride' && (rideT -= dt) <= 0) { goIdle(); reward({ xp: 20, love: partnerHere() ? 6 : 2 }, '🎡 أحلى لفة!'); }
+  }
+  if (place === 'beach') {
+    const b = dests.beach.ball;
+    b.vy -= 12 * dt; b.y += b.vy * dt; if (b.y < .25) { b.y = .25; b.vy = Math.abs(b.vy) > 1 ? -b.vy * .5 : 0; }
+    const nx = b.x + b.vx * dt, nz = b.z + b.vz * dt;
+    if (nx < -12 || nx > 12) b.vx *= -.7; else b.x = nx;
+    if (nz < -2.8 || nz > 10.5) b.vz *= -.7; else b.z = nz;
+    const fr = b.y <= .26 ? 2.5 : .3; b.vx -= b.vx * fr * dt; b.vz -= b.vz * fr * dt;
+    b.m.position.set(b.x, b.y, b.z); b.m.rotation.x += b.vz * dt * 2; b.m.rotation.z -= b.vx * dt * 2;
+    const it = dests.beach.items.b_ball; it.x = b.x; it.z = b.z;
+  }
+}
+
 /* ============ التلفزيون ============ */
 let tvT = 0;
 function setTV(on) {
@@ -864,6 +1059,8 @@ $('btnCode').onclick = () => { showCode(); sfx('click'); };
 $('btnTasks').onclick = () => { sfx('click'); $('panel').classList.contains('hide') || $('panel').dataset.kind !== 'tasks' ? openTasks() : $('panel').classList.add('hide'); };
 $('btnShop').onclick = () => { sfx('click'); $('panel').classList.contains('hide') || $('panel').dataset.kind !== 'shop' ? openShop() : $('panel').classList.add('hide'); };
 $('btnBaby').onclick = () => { sfx('click'); $('panel').classList.contains('hide') || $('panel').dataset.kind !== 'baby' ? babyApi?.panel() : $('panel').classList.add('hide'); };
+$('btnTrip').onclick = () => { sfx('click'); $('panel').classList.contains('hide') || $('panel').dataset.kind !== 'trip' ? openTrips() : $('panel').classList.add('hide'); };
+$('btnHome').onclick = () => { sfx('door'); goHome(); };
 $('btnGames').onclick = () => { sfx('pop'); $('panel').classList.add('hide'); versus && versus.open(); };
 const soundIcon = () => { $('btnSound').textContent = isMusic() ? '🔊' : isSfx() ? '🎵🚫' : '🔇'; };
 $('btnSound').onclick = () => {
@@ -906,7 +1103,7 @@ function updateTags() {
   }
   // علامات المهام فوق الحاجات
   const want = new Map();
-  if (inGame) {
+  if (inGame && place === 'home') {
     todays.forEach(k => { const T = TASKS[k]; if (!doneMap[k] && T.item && world.items[T.item]) want.set(T.item, T.ic); });
     if (evNow && !evData.done) {
       if (evNow.type === 'power') want.set('fuse', '⚡');
@@ -953,13 +1150,14 @@ function tap(x, y) {
   $('emotes').classList.add('hide');
   ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1);
   ray.setFromCamera(ndc, camera);
-  const hits = ray.intersectObjects([...world.pickables, ...world.floors], false);
+  const W = place === 'home' ? world : dests[place];
+  const hits = ray.intersectObjects([...W.pickables, ...W.floors], false);
   for (const h of hits) {
     if (!shown(h.object)) continue;
     const id = h.object.userData.item;
-    if (id && world.items[id]) {
+    if (id && curItems()[id]) {
       if (id.startsWith('dirt')) { const i = +id.slice(4), it = world.items[id]; sfx('pop'); walkTo(it.spots[0].ax, it.spots[0].az, () => { me.setPose('clean', it.spots[0]); me.tag.emo.textContent = '🧹'; publish({ act: 'clean', obj: id }); startTimed('clean', () => cleanDirt(i)); }); return; }
-      showMenu(world.items[id], x, y); return;
+      showMenu(curItems()[id], x, y); return;
     }
     if (h.object.userData.floor) {
       followHand = false;
@@ -1091,7 +1289,9 @@ function frame() {
   controls.target.z = Math.max(-11, Math.min(17, controls.target.z));
   controls.target.y = 0;
   controls.update();
-  updateWalls(world, camera, dt);
+  if (place === 'home') updateWalls(world, camera, dt);
+  if (place !== 'home') dests[place].anims.forEach(f => f(dt, t));
+  updateTrip(dt, t);
   if (world.tv.on && (tvT += dt) > .08) { tvT = 0; drawTV(t); }
   tvLight.intensity = world.tv.on && !powerOut ? 1.5 + Math.sin(t * 7) * .4 : 0;
   if (world.pot) world.pot.position.y = .94 + .07 + ((me?.mode === 'cook' || [...others.values()].some(o => o.char.mode === 'cook')) ? Math.abs(Math.sin(t * 9)) * .012 : 0);
@@ -1148,6 +1348,6 @@ showInstallBtns();
   }
   $('loading').classList.add('hide');
   initLobby();
-  if (params.has('debug')) window.__g = { get me() { return me; }, world, useItem, emote, camera, controls, tap, scene, others, setTV, onPlayers, onChat, onEvent, get net() { return net; }, reward, completeTask, get todays() { return todays; }, openShop, openTasks, get versus() { return versus; }, get baby() { return babyApi; }, SLEEP, playMini, get evNow() { return evNow; }, joy, buy };
+  if (params.has('debug')) window.__g = { get me() { return me; }, world, useItem, emote, camera, controls, tap, scene, others, setTV, onPlayers, onChat, onEvent, get net() { return net; }, reward, completeTask, get todays() { return todays; }, openShop, openTasks, get versus() { return versus; }, get baby() { return babyApi; }, enterPlace, dests, get place() { return place; }, SLEEP, playMini, get evNow() { return evNow; }, joy, buy };
   if (params.has('auto')) { $('pName').value = params.get('auto'); $('btnCreate').click(); }
 })();

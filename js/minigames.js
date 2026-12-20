@@ -1,5 +1,5 @@
 // ميني جيمز: طبخ، مواعين، ورد، غسيل
-import { sfx } from './audio.js?v=14';
+import { sfx } from './audio.js?v=15';
 
 const GAMES = {
   chop: { title: 'قطّع الخضار 🔪', hint: 'اسحب صباعك على الخضار عشان تقطّعه، وابعد عن الشبشب 🩴', time: 25, stars: [8, 16, 24] },
@@ -7,6 +7,9 @@ const GAMES = {
   water: { title: 'اسقي الورد 💧', hint: 'دوس على الوردة اللي دبلت قبل ما تموت', time: 25, stars: [8, 15, 22] },
   peek: { title: 'بيكابو 🙈', hint: 'دوس لما النونة تبان عشان تضحك', time: 15, stars: [3, 6, 9] },
   rock: { title: 'هدهد النونة 💤', hint: 'دوس لما المؤشر يبقى في الأخضر', time: 15, stars: [4, 8, 12] },
+  drive: { title: 'سوق للمشوار 🚗', hint: 'دوس يمين أو شمال عشان تغيّر الحارة، اجمع الفلوس وابعد عن العربيات', time: 20, stars: [4, 9, 14] },
+  shoot: { title: 'نيشان الملاهي 🎯', hint: 'دوس على البط قبل ما يهرب', time: 20, stars: [8, 14, 20] },
+  castle: { title: 'ابنوا قلعة رمل 🏰', hint: 'دوس لما المؤشر يبقى في الأخضر عشان تحط دور جديد', time: 15, stars: [3, 6, 9] },
   socks: { title: 'رتّب الغسيل 🧺', hint: 'اقلب الكروت ولاقي كل حاجة وأختها', time: 50, stars: [1, 2, 3] },
 };
 
@@ -42,7 +45,7 @@ export function playMini(type) {
       end.querySelector('button').onclick = () => { root.remove(); resolve({ stars, score: val }); };
     }
     root.querySelector('.mg-x').onclick = () => { over = true; clearInterval(tick); cancelAnimationFrame(raf); cleanup(); root.remove(); resolve({ stars: 0, score: 0, quit: true }); };
-    const fns = { chop, scrub, water, socks, peek, rock };
+    const fns = { chop, scrub, water, socks, peek, rock, drive, shoot, castle };
     requestAnimationFrame(() => { cleanup = fns[type](api, f => (raf = requestAnimationFrame(f))) || (() => { }); });
   });
 }
@@ -271,6 +274,94 @@ function rock(api, loop) {
     x += dir * sp * dt; if (x > 100) { x = 100; dir = -1; } if (x < 0) { x = 0; dir = 1; }
     dot.style.left = x + '%';
     baby.style.transform = `rotate(${(x - 50) * .3}deg)`;
+    if (!api.over) loop(frame);
+  };
+  loop(frame);
+}
+
+/* 🚗 سواقة */
+function drive(api, loop) {
+  const { c, g, W, H } = canvasIn(api.area);
+  const L = 3, lw = W / L;
+  let lane = 1, cx = lw * 1.5, items = [], last = performance.now(), spawnT = .3, el = 0, flash = 0, off = 0;
+  const OBS = ['🚙', '🚌', '🛺', '🚕', '🚚'];
+  c.onpointerdown = e => { const x = e.clientX - c.getBoundingClientRect().left; lane = Math.max(0, Math.min(L - 1, lane + (x < W / 2 ? -1 : 1))); sfx('click'); };
+  const kd = e => { if (e.key === 'ArrowLeft') lane = Math.max(0, lane - 1); if (e.key === 'ArrowRight') lane = Math.min(L - 1, lane + 1); };
+  addEventListener('keydown', kd);
+  const frame = now => {
+    const dt = Math.min(.05, (now - last) / 1000); last = now; el += dt;
+    const sp = H * (.55 + el * .03);
+    spawnT -= dt;
+    if (spawnT <= 0) { const coin = Math.random() < .4; items.push({ lane: (Math.random() * L) | 0, y: -40, e: coin ? '🪙' : OBS[(Math.random() * OBS.length) | 0], coin }); spawnT = Math.max(.35, .8 - el * .02); }
+    cx += (lw * (lane + .5) - cx) * Math.min(1, dt * 14);
+    off = (off + sp * dt) % 60;
+    g.fillStyle = '#5b8f3a'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#4a4c50'; g.fillRect(8, 0, W - 16, H);
+    g.fillStyle = '#f2f2f2'; for (let i = 1; i < L; i++) for (let y = -60 + off; y < H; y += 60) g.fillRect(i * lw - 3, y, 6, 30);
+    g.font = '44px serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const py = H - 70;
+    for (const it of items) {
+      it.y += sp * dt * (it.coin ? 1 : .8);
+      const x = lw * (it.lane + .5);
+      if (!it.hit && Math.abs(it.y - py) < 40 && Math.abs(x - cx) < lw * .4) {
+        it.hit = true;
+        if (it.coin) { api.setScore(1); sfx('coin'); } else { api.setScore(-2); sfx('fail'); flash = 1; }
+      }
+      if (!it.hit) { g.save(); g.translate(x, it.y); if (!it.coin) g.rotate(Math.PI); g.fillText(it.e, 0, 0); g.restore(); }
+    }
+    items = items.filter(it => it.y < H + 50 && !it.hit);
+    g.save(); g.translate(cx, py); g.rotate(-Math.PI / 2); g.font = '52px serif'; g.fillText('🚗', 0, 0); g.restore();
+    if (flash > 0) { g.fillStyle = `rgba(226,87,76,${flash * .4})`; g.fillRect(0, 0, W, H); flash -= dt * 2; }
+    if (!api.over) loop(frame);
+  };
+  loop(frame);
+  return () => removeEventListener('keydown', kd);
+}
+
+/* 🎯 نيشان */
+function shoot(api, loop) {
+  const { c, g, W, H } = canvasIn(api.area);
+  let ducks = [], last = performance.now(), sp = .6, pops = [];
+  const rows = [H * .25, H * .45, H * .65];
+  c.onpointerdown = e => {
+    const r = c.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    let hit = false;
+    for (const d of ducks) if (!d.dead && Math.hypot(d.x - x, d.y - y) < 34) { d.dead = true; hit = true; api.setScore(d.gold ? 3 : 1); sfx(d.gold ? 'coin' : 'pop'); pops.push({ x: d.x, y: d.y, t: 0 }); break; }
+    if (!hit) sfx('click');
+  };
+  const frame = now => {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    sp -= dt; if (sp <= 0) { const r = (Math.random() * 3) | 0, dir = r % 2 ? -1 : 1; ducks.push({ x: dir > 0 ? -30 : W + 30, y: rows[r], v: dir * (110 + Math.random() * 90), gold: Math.random() < .12 }); sp = .45 + Math.random() * .4; }
+    g.fillStyle = '#2b1f4a'; g.fillRect(0, 0, W, H);
+    ['#e2574c', '#f2c14e', '#3b7be0'].forEach((col, i) => { g.fillStyle = col; g.fillRect(0, rows[i] + 26, W, 10); });
+    for (let i = 0; i < W; i += 30) { g.fillStyle = i % 60 ? '#e2574c' : '#fff'; g.fillRect(i, 0, 30, 26); }
+    g.font = '46px serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (const d of ducks) { d.x += d.v * dt; if (!d.dead) { g.save(); g.translate(d.x, d.y); if (d.v < 0) g.scale(-1, 1); g.fillText(d.gold ? '🐥' : '🦆', 0, 0); g.restore(); } }
+    ducks = ducks.filter(d => d.x > -60 && d.x < W + 60 && !d.dead);
+    pops.forEach(p => { p.t += dt; g.globalAlpha = Math.max(0, 1 - p.t * 2); g.fillText('💥', p.x, p.y - p.t * 40); });
+    g.globalAlpha = 1; pops = pops.filter(p => p.t < .5);
+    if (!api.over) loop(frame);
+  };
+  loop(frame);
+}
+
+/* 🏰 قلعة رمل */
+function castle(api, loop) {
+  const area = api.area; area.classList.add('mg-rock'); area.style.background = 'linear-gradient(#8fd3f4,#f6e0a8)';
+  area.innerHTML = '<div class="rk-baby" style="font-size:90px">🏖️</div><div class="rk-bar"><i class="rk-zone"></i><b class="rk-dot"></b></div><button class="btn primary rk-btn">حط دور 🪣</button>';
+  const zone = area.querySelector('.rk-zone'), dot = area.querySelector('.rk-dot'), top = area.querySelector('.rk-baby');
+  let x = 0, dir = 1, w = 28, last = performance.now(), sp = 80;
+  const setZone = () => { zone.style.width = w + '%'; zone.style.left = (50 - w / 2) + '%'; };
+  setZone();
+  area.querySelector('.rk-btn').onpointerdown = () => {
+    if (api.over) return;
+    if (Math.abs(x - 50) <= w / 2) { api.setScore(1); sfx('success'); w = Math.max(10, w - 2.5); sp += 10; setZone(); top.textContent = api.score >= 6 ? '🏰' : api.score >= 3 ? '🛖' : '⛱️'; }
+    else { api.setScore(-1); sfx('fail'); }
+  };
+  const frame = now => {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    x += dir * sp * dt; if (x > 100) { x = 100; dir = -1; } if (x < 0) { x = 0; dir = 1; }
+    dot.style.left = x + '%';
     if (!api.over) loop(frame);
   };
   loop(frame);

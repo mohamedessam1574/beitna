@@ -61,6 +61,7 @@
     <button id="btnCode" class="pill" title="كود البيت">🔑 <span id="hudCode"></span></button>
     <div class="pill" id="clock">--:--</div>
     <button id="btnSound" class="pill" title="الصوت">🔊</button>
+    <button id="btnHome" class="pill hide" title="روّح">🏠 روّح</button>
     <button id="btnInstall2" class="pill hide" title="حطّها على الشاشة الرئيسية">📲</button>
   </div>
   <div class="stats">
@@ -74,6 +75,7 @@
   <div id="joy" class="joy"><div class="knob"></div></div>
 
   <div class="side">
+    <button id="btnTrip" class="round" title="خروجة">🚗</button>
     <button id="btnBaby" class="round" title="النونة">👶</button>
     <button id="btnTasks" class="round" title="المهام">📋<i id="tasksBadge" class="badge hide">0</i></button>
     <button id="btnShop" class="round" title="المحل">🛍️</button>
@@ -131,6 +133,6 @@
   addEventListener('error', function (e) { if (e.message) window.__fail(e.message); });
   addEventListener('unhandledrejection', function (e) { window.__fail((e.reason && e.reason.message) || e.reason); });
 </script>
-<script type="module" src="js/main.js?v=14"></script>
+<script type="module" src="js/main.js?v=15"></script>
 </body>
 </html>

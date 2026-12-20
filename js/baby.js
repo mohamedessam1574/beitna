@@ -1,8 +1,8 @@
 // النونة: الطلب ← الحمل ← الولادة ← الاسم ← الرعاية والكبر
 import * as THREE from 'three';
-import { sfx } from './audio.js?v=14';
-import { playMini } from './minigames.js?v=14';
-import { Avatar as Character } from './avatar.js?v=14';
+import { sfx } from './audio.js?v=15';
+import { playMini } from './minigames.js?v=15';
+import { Avatar as Character } from './avatar.js?v=15';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NAMES = { f: ['ليلى', 'مريم', 'فريدة', 'حور', 'جنى', 'ملك', 'سلمى', 'كارما'], m: ['ياسين', 'آدم', 'يوسف', 'عمر', 'مالك', 'زين', 'سليم', 'حمزة'] };
@@ -355,5 +355,7 @@ export function initBaby(ctx) {
       .then(r => { if (r.committed) sfx('party'); });
   });
 
-  return { update, act, crib, panel, get stage() { return b.stage; } };
+  let shown = true;
+  function setVisible(v) { shown = v; if (ent) { ent.char.root.visible = v; ent.tag.el.classList.toggle('hide', !v); } }
+  return { update: dt => shown && update(dt), act, crib, panel, setVisible, get stage() { return b.stage; } };
 }

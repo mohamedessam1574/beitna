@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character } from './character.js?v=14';
+import { Character } from './character.js?v=15';
 
 export const MODELS = {
   m: ['a', 'b', 'c', 'd', 'e', 'f'].map(v => 'mini_male_' + v),
@@ -18,7 +18,7 @@ export const loadGLB = name => cache[name] || (cache[name] = new Promise((res, r
 const SCALE = 2.55;
 const CLIP = {
   idle: 'idle', walk: 'walk', hand: 'idle', shower: 'idle', wave: 'emote-yes', laugh: 'emote-yes', dance: 'emote-yes',
-  sit: 'sit', watch: 'sit', dine: 'sit', toilet: 'sit', guitar: 'sit', swing: 'sit', drive: 'drive',
+  sit: 'sit', ride: 'sit', watch: 'sit', dine: 'sit', toilet: 'sit', guitar: 'sit', swing: 'sit', drive: 'drive',
   sleep: 'die', lie: 'die', nap: 'die',
   hug: 'holding-both', rock: 'holding-both', sing: 'holding-both', feedb: 'holding-both',
   cook: 'interact-right', dishes: 'interact-right', wash: 'interact-right', laundry: 'interact-left', bbq: 'interact-right',
@@ -108,7 +108,7 @@ export class Avatar extends Character {
     const B = this.body; B.position.set(0, 0, 0); B.rotation.set(0, 0, 0);
     if (mode === 'dance') { B.position.y = Math.abs(Math.sin(this.t * 6)) * .12; B.rotation.y = Math.sin(this.t * 3) * .7; }
     if (['sleep', 'lie', 'nap'].includes(mode)) { B.position.y = SLEEP.y; B.rotation.y = SLEEP.r; B.position.z = SLEEP.z; }
-    if (['sit', 'watch', 'dine', 'toilet', 'guitar', 'swing'].includes(mode)) B.position.y = -.02;
+    if (['sit', 'watch', 'dine', 'toilet', 'guitar', 'swing', 'ride'].includes(mode)) B.position.y = -.02;
     if (mode === 'drive') B.position.y = -.1;
     if (mode === 'laugh') B.rotation.x = Math.sin(this.t * 16) * .05;
     this.blob.visible = !['sleep', 'lie', 'nap'].includes(mode);

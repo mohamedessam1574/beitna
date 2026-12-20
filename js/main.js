@@ -1,17 +1,17 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { Grid } from './path.js?v=23';
-import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=23';
-import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=23';
-import { Avatar as Character, MODELS, thumbOf, loadProp, SLEEP, FACE } from './avatar.js?v=23';
-import { createNet, online, LocalNet } from './net.js?v=23';
-import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=23';
-import { playMini } from './minigames.js?v=23';
-import { initVersus } from './versus.js?v=23';
-import { initBaby } from './baby.js?v=23';
-import { buildDests, PLACES } from './dest.js?v=23';
-import { initDrive } from './drive.js?v=23';
-import { initPrank } from './prank.js?v=23';
+import { Grid } from './path.js?v=24';
+import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=24';
+import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=24';
+import { Avatar as Character, MODELS, thumbOf, loadProp, SLEEP, FACE } from './avatar.js?v=24';
+import { createNet, online, LocalNet } from './net.js?v=24';
+import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=24';
+import { playMini } from './minigames.js?v=24';
+import { initVersus } from './versus.js?v=24';
+import { initBaby } from './baby.js?v=24';
+import { buildDests, PLACES } from './dest.js?v=24';
+import { initDrive } from './drive.js?v=24';
+import { initPrank } from './prank.js?v=24';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -152,22 +152,27 @@ function modelPicker(el, onPick) {
 /* ============ صورة الوش ============ */
 let faces = {};
 function pickFace(done) {
-  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+  document.getElementById('faceInput')?.remove();
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.id = 'faceInput';
+  inp.style.cssText = 'position:fixed;left:-1000px;top:0;opacity:0;width:1px;height:1px';
+  document.body.appendChild(inp);
   inp.onchange = () => {
     const f = inp.files && inp.files[0]; if (!f) return;
+    toast('بنجهّز الصورة… 📸', 1500);
     const img = new Image();
     img.onload = () => cropFace(img, done);
-    img.onerror = () => toast('مقدرتش أفتح الصورة دي 😕');
+    img.onerror = () => toast('مقدرتش أفتح الصورة دي 😕 جرّب صورة تانية أو سكرين شوت ليها');
     img.src = URL.createObjectURL(f);
   };
   inp.click();
 }
 function cropFace(img, done) {
-  modal(`<h3 style="margin:0 0 6px">📸 ظبّط وشّك في الدايرة</h3>
-    <div class="crop"><canvas id="cropC" width="280" height="280"></canvas></div>
+  modal(`<div class="cropwrap"><div class="crop"><canvas id="cropC" width="280" height="280"></canvas></div>
+    <div class="cropside"><h3 style="margin:0">📸 ظبّط وشّك في الدايرة</h3>
+    <p style="color:var(--muted);font-size:13px;margin:4px 0">اسحب الصورة بصباعك لحد ما وشّك يبقى في النص</p>
     <label class="lbl" for="cropZ">كبّر وصغّر</label><input id="cropZ" type="range" min="1" max="4" step=".01" value="1.4">
-    <p style="color:var(--muted);font-size:13px;margin:6px 0 0">اسحب الصورة بصباعك لحد ما وشّك يبقى في النص</p>
-    <button class="btn primary" id="cropOk">تمام ✅</button>`);
+    <button class="btn primary" id="cropOk">تمام ✅</button></div></div>`);
+  $('modalClose').classList.add('hide');
   const c = $('cropC'), g = c.getContext('2d'), Z = $('cropZ');
   const base = 280 / Math.min(img.width, img.height);
   let ox = 0, oy = 0, drag = null;
@@ -181,14 +186,14 @@ function cropFace(img, done) {
   };
   const redraw = () => draw(g, 280);
   c.onpointerdown = e => { drag = { x: e.clientX, y: e.clientY, ox, oy }; c.setPointerCapture(e.pointerId); };
-  c.onpointermove = e => { if (!drag) return; ox = drag.ox + (e.clientX - drag.x); oy = drag.oy + (e.clientY - drag.y); redraw(); };
+  c.onpointermove = e => { if (!drag) return; const k = 280 / c.getBoundingClientRect().width; ox = drag.ox + (e.clientX - drag.x) * k; oy = drag.oy + (e.clientY - drag.y) * k; redraw(); };
   c.onpointerup = () => { drag = null; };
   Z.oninput = redraw; redraw();
   $('cropOk').onclick = () => {
     const o = document.createElement('canvas'); o.width = o.height = 160;
     const og = o.getContext('2d'); og.fillStyle = '#f1c2a4'; og.fillRect(0, 0, 160, 160); draw(og, 160, true);
     const url = o.toDataURL('image/jpeg', .82);
-    store.set('face', url); $('modal').classList.add('hide'); sfx('success');
+    store.set('face', url); $('modal').classList.add('hide'); $('modalClose').classList.remove('hide'); sfx('success'); toast('اتحطت صورتك ✅😄');
     done && done(url);
   };
 }
@@ -1544,7 +1549,7 @@ function updateJoy(dt) {
 /* ============ رسائل ============ */
 let toastT = 0;
 function toast(t, ms = 2600) { const el = $('toast'); el.textContent = t; el.classList.remove('hide'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.add('hide'), ms); }
-function modal(html) { $('modalBody').innerHTML = html; $('modal').classList.remove('hide'); }
+function modal(html) { $('modalBody').innerHTML = html; $('modalClose').classList.remove('hide'); $('modal').classList.remove('hide'); }
 $('modalClose').onclick = () => { $('modal').classList.add('hide'); sfx('click'); };
 function showCode() {
   const code = store.get('house');
@@ -1585,7 +1590,7 @@ function autoCam(dt) {
   // الهدف
   lastT.copy(controls.target);
   tgtWant.set(tx, ty, tz);
-  controls.target.lerp(tgtWant, Math.min(1, dt * 3));
+  controls.target.lerp(tgtWant, Math.min(1, dt * 7));
   camera.position.add(camOff.copy(controls.target).sub(lastT));
   if (userCamT > 0) return;
   // المسافة والزاوية
@@ -1593,12 +1598,14 @@ function autoCam(dt) {
   const len = camOff.length() || 1;
   camOff.multiplyScalar(1 / len);
   if (yawDir) { camOff.x += (yawDir[0] - camOff.x) * Math.min(1, dt * 2); camOff.z += (yawDir[1] - camOff.z) * Math.min(1, dt * 2); }
+  const moving = me.mode === 'walk';
+  if (moving && !pitch) { camera.position.copy(controls.target).addScaledVector(camOff, len + (dist - len) * Math.min(1, dt * 4)); return; }
   const wantPitch = pitch ?? (CLOSE.has(me.mode) ? .5 : inside ? .75 : .62);
   const curPitch = Math.asin(Math.max(-1, Math.min(1, camOff.y)));
-  const np = curPitch + (wantPitch - curPitch) * Math.min(1, dt * 1.5);
+  const np = curPitch + (wantPitch - curPitch) * Math.min(1, dt * 4);
   const hz = Math.hypot(camOff.x, camOff.z) || 1;
   camOff.set(camOff.x / hz * Math.cos(np), Math.sin(np), camOff.z / hz * Math.cos(np));
-  const nl = len + (dist - len) * Math.min(1, dt * 1.8);
+  const nl = len + (dist - len) * Math.min(1, dt * 4);
   camera.position.copy(controls.target).addScaledVector(camOff, nl);
 }
 

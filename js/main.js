@@ -16,7 +16,9 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 /* ============ المشهد ============ */
 const canvas = $('view');
 const isMobile = matchMedia('(pointer:coarse)').matches;
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: params.has('shot') });
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: params.has('shot') }); }
+catch (e) { window.__fail('الجهاز أو المتصفح ده مش بيدعم الـ 3D (WebGL). جرّب Chrome أو Safari محدّث.'); throw e; }
 renderer.setPixelRatio(Math.min(devicePixelRatio, isMobile ? 1.75 : 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -593,10 +595,13 @@ function frame() {
 (async () => {
   updateSky();
   requestAnimationFrame(frame);
-  try { net = await createNet(); myUid = net.uid; }
+  try {
+    net = await Promise.race([createNet(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 15000))]);
+    myUid = net.uid;
+  }
   catch (e) {
     console.error(e);
-    $('lobbyMsg').textContent = 'مش قادر أتصل بالسيرفر، اتأكد من النت';
+    $('lobbyMsg').textContent = 'مش قادر أتصل بالسيرفر (' + (e.code || e.message) + ')، فهتلعب تجربة لوحدك. اتأكد من النت وجرّب تاني';
     net = new LocalNet();
   }
   $('loading').classList.add('hide');

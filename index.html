@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>بيتنا</title>
+<meta name="claude:search" content="A cozy 3D life-simulation game for two players set in a cutaway house with a garden, similar to The Sims. Players pick a boy or girl character, tap to walk, sit, sleep, cook, watch TV and chat with speech bubbles. Arabic interface with day and night following Cairo time.">
+<meta name="theme-color" content="#1d2b3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
+</script>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="labels"></div>
+
+<!-- شاشة البداية -->
+<section id="lobby" class="screen">
+  <div class="card lobby-card">
+    <h1 class="logo">بيتنا <span>🏠</span></h1>
+    <p class="sub">بيت واحد، إنتو الاتنين، وحياة كاملة</p>
+
+    <label class="lbl" for="pName">اسمك</label>
+    <input id="pName" maxlength="16" placeholder="اكتب اسمك" autocomplete="off">
+
+    <div class="lbl">إنت مين؟</div>
+    <div class="seg" id="pGender">
+      <button data-g="m" class="on">👦 واد</button>
+      <button data-g="f">👧 بنت</button>
+    </div>
+
+    <div class="looks">
+      <div><div class="lbl">لون البشرة</div><div class="sw" id="swSkin"></div></div>
+      <div><div class="lbl">الشعر</div><div class="sw" id="swHair"></div></div>
+      <div><div class="lbl">التيشيرت</div><div class="sw" id="swShirt"></div></div>
+      <div><div class="lbl">البنطلون</div><div class="sw" id="swPants"></div></div>
+    </div>
+
+    <div id="savedHouse" class="saved hide">
+      <button id="btnRejoin" class="btn primary">ادخل بيتنا <b id="savedCode"></b></button>
+    </div>
+    <button id="btnCreate" class="btn primary">اعمل بيت جديد ✨</button>
+    <div class="join">
+      <input id="joinCode" maxlength="6" placeholder="كود البيت" autocomplete="off" dir="ltr">
+      <button id="btnJoin" class="btn">ادخل</button>
+    </div>
+    <p id="lobbyMsg" class="msg"></p>
+    <p id="offlineNote" class="note hide">⚠️ وضع تجربة: الأونلاين لسه متفعّلش، فهتلعب لوحدك دلوقتي</p>
+  </div>
+</section>
+
+<!-- واجهة اللعب -->
+<section id="hud" class="hide">
+  <div class="top">
+    <button id="btnCode" class="pill" title="كود البيت">🔑 <span id="hudCode"></span></button>
+    <div class="pill" id="clock">--:--</div>
+    <div class="pill" id="partner"><i class="dot"></i><span>مستني حبيبك…</span></div>
+  </div>
+
+  <div class="bottom">
+    <button id="btnFollow" class="round" title="الكاميرا تمشي ورايا">🎯</button>
+    <button id="btnEmotes" class="round" title="حركات">💞</button>
+    <button id="btnChat" class="round big" title="شات">💬<i id="chatBadge" class="badge hide">0</i></button>
+  </div>
+
+  <div id="emotes" class="sheet hide">
+    <button data-e="hug">🤗<span>حضن</span></button>
+    <button data-e="hand">🤝<span>امسك إيد</span></button>
+    <button data-e="dance">💃<span>ارقص</span></button>
+    <button data-e="wave">👋<span>سلّم</span></button>
+    <button data-e="heart">❤️<span>قلوب</span></button>
+    <button data-e="kiss">😘<span>بوسة</span></button>
+    <button data-e="laugh">😂<span>ضحك</span></button>
+    <button data-e="stop">✋<span>بطّل</span></button>
+  </div>
+
+  <div id="chat" class="chat hide">
+    <div class="chat-head"><b>الشات</b><button id="chatClose" class="x">✕</button></div>
+    <div id="chatLog" class="chat-log"></div>
+    <form id="chatForm" class="chat-form">
+      <input id="chatInput" maxlength="300" placeholder="اكتب رسالة…" autocomplete="off">
+      <button class="btn primary" type="submit">ابعت</button>
+    </form>
+  </div>
+</section>
+
+<div id="menu" class="menu hide"></div>
+<div id="toast" class="toast hide"></div>
+
+<div id="modal" class="screen hide">
+  <div class="card">
+    <div id="modalBody"></div>
+    <button id="modalClose" class="btn">تمام</button>
+  </div>
+</div>
+
+<div id="loading" class="screen"><div class="spin"></div><p>بنجهّز البيت…</p></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

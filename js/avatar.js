@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character } from './character.js?v=20';
+import { Character } from './character.js?v=21';
 
 export const MODELS = {
   m: ['a', 'b', 'c', 'd', 'e', 'f'].map(v => 'mini_male_' + v),
@@ -25,6 +25,7 @@ const CLIP = {
   fix: 'interact-right', open: 'pick-up', eat: 'interact-right', drink: 'interact-right', water: 'interact-left',
   pet: 'crouch', feed: 'crouch', clean: 'crouch', bathe: 'crouch', change: 'crouch', crawl: 'crouch',
 };
+export const FACE = { r: .13, y: .17, z: .2 };
 export const SLEEP = { r: 0, z: 0, y: .08 };
 const ONCE = new Set(['die', 'pick-up']);
 
@@ -58,7 +59,22 @@ export class Avatar extends Character {
       this.belly.castShadow = true; this.torso.add(this.belly); this.belly.visible = false;
       this.setBelly(this.bellyP);
     }
+    this.head = null; m.traverse(o => { if (o.isBone && o.name === 'head') this.head = o; });
+    if (this.faceURL) this.setFace(this.faceURL, true);
     this.onModel && this.onModel(m);
+  }
+  // صورة الوش الحقيقية على راس الشخصية
+  setFace(url, force) {
+    if (!force && url === this.faceURL) return;
+    this.faceURL = url;
+    if (this.faceMesh) { this.faceMesh.parent && this.faceMesh.parent.remove(this.faceMesh); this.faceMesh = null; }
+    if (!url || !this.head) return;
+    const tex = new THREE.TextureLoader().load(url); tex.colorSpace = THREE.SRGBColorSpace;
+    const g = new THREE.Group();
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(FACE.r, 40), new THREE.MeshBasicMaterial({ map: tex, color: '#eeeeee' }));
+    const rim = new THREE.Mesh(new THREE.RingGeometry(FACE.r, FACE.r * 1.08, 40), new THREE.MeshStandardMaterial({ color: '#ffffff' }));
+    rim.position.z = -.001; g.add(disc, rim);
+    g.position.set(0, FACE.y, FACE.z); this.head.add(g); this.faceMesh = g;
   }
   setBelly(p) {
     this.bellyP = p;

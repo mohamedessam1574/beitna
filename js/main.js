@@ -1,16 +1,16 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { Grid } from './path.js?v=20';
-import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=20';
-import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=20';
-import { Avatar as Character, MODELS, thumbOf, loadProp, SLEEP } from './avatar.js?v=20';
-import { createNet, online, LocalNet } from './net.js?v=20';
-import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=20';
-import { playMini } from './minigames.js?v=20';
-import { initVersus } from './versus.js?v=20';
-import { initBaby } from './baby.js?v=20';
-import { buildDests, PLACES } from './dest.js?v=20';
-import { initDrive } from './drive.js?v=20';
+import { Grid } from './path.js?v=21';
+import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=21';
+import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=21';
+import { Avatar as Character, MODELS, thumbOf, loadProp, SLEEP, FACE } from './avatar.js?v=21';
+import { createNet, online, LocalNet } from './net.js?v=21';
+import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=21';
+import { playMini } from './minigames.js?v=21';
+import { initVersus } from './versus.js?v=21';
+import { initBaby } from './baby.js?v=21';
+import { buildDests, PLACES } from './dest.js?v=21';
+import { initDrive } from './drive.js?v=21';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -148,11 +148,61 @@ function modelPicker(el, onPick) {
   el.innerHTML = list.map(n => `<button data-m="${n}" class="${profile.look.model === n ? 'on' : ''}"><img src="${thumbOf(n)}" alt=""></button>`).join('');
   el.onclick = e => { const b = e.target.closest('button'); if (!b) return; profile.look.model = b.dataset.m; el.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); sfx('click'); onPick && onPick(); };
 }
+/* ============ صورة الوش ============ */
+let faces = {};
+function pickFace(done) {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = () => {
+    const f = inp.files && inp.files[0]; if (!f) return;
+    const img = new Image();
+    img.onload = () => cropFace(img, done);
+    img.onerror = () => toast('مقدرتش أفتح الصورة دي 😕');
+    img.src = URL.createObjectURL(f);
+  };
+  inp.click();
+}
+function cropFace(img, done) {
+  modal(`<h3 style="margin:0 0 6px">📸 ظبّط وشّك في الدايرة</h3>
+    <div class="crop"><canvas id="cropC" width="280" height="280"></canvas></div>
+    <label class="lbl" for="cropZ">كبّر وصغّر</label><input id="cropZ" type="range" min="1" max="4" step=".01" value="1.4">
+    <p style="color:var(--muted);font-size:13px;margin:6px 0 0">اسحب الصورة بصباعك لحد ما وشّك يبقى في النص</p>
+    <button class="btn primary" id="cropOk">تمام ✅</button>`);
+  const c = $('cropC'), g = c.getContext('2d'), Z = $('cropZ');
+  const base = 280 / Math.min(img.width, img.height);
+  let ox = 0, oy = 0, drag = null;
+  const draw = (ctx, S, out) => {
+    const z = +Z.value, w = img.width * base * z * S / 280, h = img.height * base * z * S / 280;
+    ctx.clearRect(0, 0, S, S);
+    ctx.save(); ctx.beginPath(); ctx.arc(S / 2, S / 2, S / 2, 0, 7); ctx.clip();
+    ctx.drawImage(img, S / 2 - w / 2 + ox * S / 280, S / 2 - h / 2 + oy * S / 280, w, h);
+    ctx.restore();
+    if (!out) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(S / 2, S / 2, S / 2 - 2, 0, 7); ctx.stroke(); }
+  };
+  const redraw = () => draw(g, 280);
+  c.onpointerdown = e => { drag = { x: e.clientX, y: e.clientY, ox, oy }; c.setPointerCapture(e.pointerId); };
+  c.onpointermove = e => { if (!drag) return; ox = drag.ox + (e.clientX - drag.x); oy = drag.oy + (e.clientY - drag.y); redraw(); };
+  c.onpointerup = () => { drag = null; };
+  Z.oninput = redraw; redraw();
+  $('cropOk').onclick = () => {
+    const o = document.createElement('canvas'); o.width = o.height = 160;
+    const og = o.getContext('2d'); og.fillStyle = '#f1c2a4'; og.fillRect(0, 0, 160, 160); draw(og, 160, true);
+    const url = o.toDataURL('image/jpeg', .82);
+    store.set('face', url); $('modal').classList.add('hide'); sfx('success');
+    done && done(url);
+  };
+}
+function applyMyFace(url) {
+  if (me) me.setFace(url);
+  if (preview) preview.setFace(url);
+  if (net && net.uid && inGame) net.set('faces/' + net.uid, url || null);
+  $('faceBtn') && ($('faceBtn').innerHTML = url ? `<img src="${url}" alt="">تغيير صورة وشّك` : '📸 حط صورة وشّك (اختياري)');
+}
 let preview = null;
 function previewLook() {
   if (preview && preview.g !== profile.g) { scene.remove(preview.root); preview = null; }
   if (!preview) { preview = new Character({ g: profile.g, look: profile.look }); preview.place(-4, 8.6, 0); scene.add(preview.root); }
   preview.setLook(profile.look); preview.mode = 'wave';
+  const fu = store.get('face', null); if (fu) preview.setFace(fu);
 }
 function initLobby() {
   $('pName').value = profile.name || '';
@@ -170,6 +220,7 @@ function initLobby() {
   if (saved) { $('savedHouse').classList.remove('hide'); $('savedCode').textContent = saved; }
   if (params.get('h')) $('joinCode').value = params.get('h').toUpperCase().slice(0, 6);
   if (!online) $('offlineNote').classList.remove('hide');
+  $('faceBtn').onclick = () => pickFace(applyMyFace); applyMyFace(store.get('face', null));
   previewLook();
 
   const ready = () => {
@@ -227,6 +278,8 @@ function enter(code, isNew) {
   if (isMobile) camera.position.set(me.pos.x + 4.5, 10, me.pos.z + 10); else camera.position.set(me.pos.x + 6, 13, me.pos.z + 13);
   initLife();
   net.on('outing', onOuting);
+  const myFace = store.get('face', null); if (myFace) { me.setFace(myFace); net.set('faces/' + net.uid, myFace); }
+  net.on('faces', v => { faces = v || {}; others.forEach((o, uid) => o.char.setFace(faces[uid] || null)); });
   versus = initVersus({
     net, myName: () => profile.name,
     partner: () => { const p = partner(); return p ? { uid: p.uid, name: p.data.name } : null; },
@@ -290,6 +343,7 @@ function onPlayers(all) {
       const char = new Character({ g: d.g, look: d.look, name: d.name });
       char.place(d.x ?? -4, d.z ?? 8, d.ry ?? 0); scene.add(char.root);
       o = { char, data: d, seq: -1, tag: makeTag(d.name), fxn: null, wasOn: null };
+      if (faces[uid]) char.setFace(faces[uid]);
       others.set(uid, o);
     }
     o.data = d;
@@ -1261,7 +1315,11 @@ function drawTV(t) {
 
 /* ============ الملابس ============ */
 function openWardrobe() {
-  modal(`<h3 style="margin:0 0 6px">👕 غيّر شكلك</h3><div class="pick" id="wardPick"></div>`);
+  modal(`<h3 style="margin:0 0 6px">👕 غيّر شكلك</h3><div class="pick" id="wardPick"></div>
+    <button class="btn" id="wardFace">📸 ${store.get('face', null) ? 'غيّر صورة وشّك' : 'حط صورة وشّك'}</button>
+    ${store.get('face', null) ? '<button class="btn" id="wardNoFace">شيل الصورة</button>' : ''}`);
+  $('wardFace').onclick = () => pickFace(applyMyFace);
+  $('wardNoFace')?.addEventListener('click', () => { store.set('face', null); applyMyFace(null); $('modal').classList.add('hide'); });
   modelPicker($('wardPick'), () => { me.setLook(profile.look); store.set('profile', profile); publish({}); });
 }
 
@@ -1271,7 +1329,8 @@ function onChat(m) {
   const mine = m.uid === net.uid;
   const el = document.createElement('div');
   el.className = 'm' + (mine ? ' me' : '');
-  el.innerHTML = `<small>${esc(m.name)}</small>`;
+  const fimg = faces[m.uid] || (mine ? store.get('face', null) : null);
+  el.innerHTML = `<small>${fimg && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(fimg) ? `<img class="cface" src="${fimg}" alt="">` : ''}${esc(m.name)}</small>`;
   el.appendChild(document.createTextNode(m.text));
   const log = $('chatLog'); log.appendChild(el); log.scrollTop = log.scrollHeight;
   const fresh = !m.t || Math.abs(net.now() - m.t) < 15000;
@@ -1597,6 +1656,6 @@ showInstallBtns();
   }
   $('loading').classList.add('hide');
   initLobby();
-  if (params.has('debug')) window.__g = { get me() { return me; }, world, useItem, emote, camera, controls, tap, scene, others, setTV, onPlayers, onChat, onEvent, get net() { return net; }, reward, completeTask, get todays() { return todays; }, openShop, openTasks, get versus() { return versus; }, get baby() { return babyApi; }, startTrip, get drive() { return drive; }, eventTick, get evNow2() { return evNow; }, enterPlace, dests, get place() { return place; }, SLEEP, playMini, get evNow() { return evNow; }, joy, buy };
+  if (params.has('debug')) window.__g = { get me() { return me; }, world, useItem, emote, camera, controls, tap, scene, others, setTV, onPlayers, onChat, onEvent, get net() { return net; }, reward, completeTask, get todays() { return todays; }, openShop, openTasks, get versus() { return versus; }, get baby() { return babyApi; }, FACE, applyMyFace, startTrip, get drive() { return drive; }, eventTick, get evNow2() { return evNow; }, enterPlace, dests, get place() { return place; }, SLEEP, playMini, get evNow() { return evNow; }, joy, buy };
   if (params.has('auto')) { $('pName').value = params.get('auto'); $('btnCreate').click(); }
 })();

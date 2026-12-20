@@ -260,3 +260,10 @@ input:focus{border-color:var(--pri)}
   .toast{top:56px}
   .banner{top:auto;bottom:10px;max-width:50vw}
 }
+
+.facebtn{display:flex;align-items:center;justify-content:center;gap:8px}
+.facebtn img{width:30px;height:30px;border-radius:50%;object-fit:cover;border:2px solid #fff}
+.crop{display:grid;place-items:center;background:#1d2b3a;border-radius:18px;padding:10px;margin:6px 0}
+.crop canvas{width:min(70vw,260px);height:auto;aspect-ratio:1;touch-action:none;cursor:grab}
+input[type=range]{padding:0;border:0;accent-color:var(--pri)}
+.cface{width:18px;height:18px;border-radius:50%;vertical-align:middle;margin-inline-end:4px;object-fit:cover}

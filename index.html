@@ -40,6 +40,7 @@
 
     <div class="lbl">اختار شكلك</div>
     <div class="pick" id="pickModel"></div>
+    <button id="faceBtn" class="btn facebtn" type="button">📸 حط صورة وشّك (اختياري)</button>
 
     <div id="savedHouse" class="saved hide">
       <button id="btnRejoin" class="btn primary">ادخل بيتنا <b id="savedCode"></b></button>
@@ -134,6 +135,6 @@
   addEventListener('error', function (e) { if (e.message) window.__fail(e.message); });
   addEventListener('unhandledrejection', function (e) { window.__fail((e.reason && e.reason.message) || e.reason); });
 </script>
-<script type="module" src="js/main.js?v=20"></script>
+<script type="module" src="js/main.js?v=21"></script>
 </body>
 </html>

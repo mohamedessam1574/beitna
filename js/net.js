@@ -38,7 +38,8 @@ class FireNet {
     ]);
     this.D = db;
     const app = initializeApp(firebaseConfig);
-    this.auth = auth.getAuth(app);
+    // ?fresh = هوية جديدة مؤقتة (للتجربة من نفس الجهاز كلاعب تاني)
+    this.auth = location.search.includes('fresh') ? auth.initializeAuth(app, { persistence: auth.inMemoryPersistence }) : auth.getAuth(app);
     this.db = db.getDatabase(app);
     await new Promise((res, rej) => {
       const un = auth.onAuthStateChanged(this.auth, u => { if (u) { un(); this.uid = u.uid; res(); } });

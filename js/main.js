@@ -1,17 +1,17 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { Grid } from './path.js?v=24';
-import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=24';
-import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=24';
-import { Avatar as Character, MODELS, thumbOf, loadProp, SLEEP, FACE } from './avatar.js?v=24';
-import { createNet, online, LocalNet } from './net.js?v=24';
-import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=24';
-import { playMini } from './minigames.js?v=24';
-import { initVersus } from './versus.js?v=24';
-import { initBaby } from './baby.js?v=24';
-import { buildDests, PLACES } from './dest.js?v=24';
-import { initDrive } from './drive.js?v=24';
-import { initPrank } from './prank.js?v=24';
+import { Grid } from './path.js?v=25';
+import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=25';
+import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=25';
+import { Avatar as Character, MODELS, thumbOf, loadProp, SLEEP, FACE } from './avatar.js?v=25';
+import { createNet, online, LocalNet } from './net.js?v=25';
+import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=25';
+import { playMini } from './minigames.js?v=25';
+import { initVersus } from './versus.js?v=25';
+import { initBaby } from './baby.js?v=25';
+import { buildDests, PLACES } from './dest.js?v=25';
+import { initDrive } from './drive.js?v=25';
+import { initPrank } from './prank.js?v=25';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -1369,7 +1369,7 @@ $('chatClose').onclick = () => $('chat').classList.add('hide');
 $('btnEmotes').onclick = () => { $('emotes').classList.toggle('hide'); $('chat').classList.add('hide'); $('panel').classList.add('hide'); sfx('click'); };
 $('emotes').onclick = e => { const b = e.target.closest('button'); if (b) emote(b.dataset.e); };
 let follow = true;
-$('btnFollow').onclick = () => { follow = !follow; $('btnFollow').classList.toggle('on', follow); toast(follow ? 'الكاميرا الذكية شغالة 🎥 بتظبط نفسها لوحدها' : 'الكاميرا حرة، حرّكها بصباعك'); sfx('click'); };
+$('btnFollow').onclick = () => { follow = !follow; $('btnFollow').classList.toggle('on', follow); toast(follow ? 'الكاميرا بتمشي وراك 🎯' : 'الكاميرا حرة، حرّكها بصباعك'); sfx('click'); };
 $('btnCode').onclick = () => { showCode(); sfx('click'); };
 $('btnTasks').onclick = () => { sfx('click'); $('panel').classList.contains('hide') || $('panel').dataset.kind !== 'tasks' ? openTasks() : $('panel').classList.add('hide'); };
 $('btnShop').onclick = () => { sfx('click'); $('panel').classList.contains('hide') || $('panel').dataset.kind !== 'shop' ? openShop() : $('panel').classList.add('hide'); };
@@ -1647,7 +1647,11 @@ function frame() {
     renderer.render(scene, camera); updateTags(); requestAnimationFrame(frame); return;
   }
   // الكاميرا
-  if (follow && me && inGame) autoCam(dt);
+  if (follow && me && inGame) {
+    lastT.copy(controls.target);
+    controls.target.lerp(v3.set(me.pos.x, 0, me.pos.z), Math.min(1, dt * 3));
+    camera.position.add(lastT.sub(controls.target).negate());
+  }
   controls.target.x = Math.max(-16, Math.min(16, controls.target.x));
   controls.target.z = Math.max(-11, Math.min(17, controls.target.z));
   controls.target.y = 0;

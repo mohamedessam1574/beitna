@@ -1,16 +1,17 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { Grid } from './path.js?v=21';
-import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=21';
-import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=21';
-import { Avatar as Character, MODELS, thumbOf, loadProp, SLEEP, FACE } from './avatar.js?v=21';
-import { createNet, online, LocalNet } from './net.js?v=21';
-import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=21';
-import { playMini } from './minigames.js?v=21';
-import { initVersus } from './versus.js?v=21';
-import { initBaby } from './baby.js?v=21';
-import { buildDests, PLACES } from './dest.js?v=21';
-import { initDrive } from './drive.js?v=21';
+import { Grid } from './path.js?v=23';
+import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=23';
+import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=23';
+import { Avatar as Character, MODELS, thumbOf, loadProp, SLEEP, FACE } from './avatar.js?v=23';
+import { createNet, online, LocalNet } from './net.js?v=23';
+import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=23';
+import { playMini } from './minigames.js?v=23';
+import { initVersus } from './versus.js?v=23';
+import { initBaby } from './baby.js?v=23';
+import { buildDests, PLACES } from './dest.js?v=23';
+import { initDrive } from './drive.js?v=23';
+import { initPrank } from './prank.js?v=23';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -132,7 +133,7 @@ const others = new Map();   // uid -> {char, data, seq, tag}
 let state = { act: null, obj: null, sp: 0, seq: 0, face: null, fx: null };
 let shared = { tv: false };
 let followHand = false, followTimer = 0, actTimer = null, inGame = false, busy = false;
-let versus = null, babyApi = null;
+let versus = null, babyApi = null, prank = null, wetT = null;
 
 /* ============ شاشة البداية ============ */
 function swatches(id, list, key) {
@@ -294,6 +295,13 @@ function enter(code, isNew) {
     toast, reward, walkTo, publish, modal, openPanel, flyEmoji, makeTag, bubble, emote,
     project: v => { v3.copy(v).project(camera); return { x: (v3.x * .5 + .5) * innerWidth, y: (-v3.y * .5 + .5) * innerHeight, vis: v3.z < 1 }; },
     eco: () => eco, levelOf, setBusy: x => (busy = x), openBabyPanel: () => babyApi.panel(),
+  });
+  prank = initPrank({
+    scene, net, sfx, toast, bubble, flyEmoji, walkTo, publish, reward, openPanel,
+    me: () => me, partner, partnerHere, myName: () => profile.name, cancel: cancelTimed,
+    addPick: obj => { const W = place === 'home' ? world : dests[place]; obj.traverse(o => { if (o.isMesh) W.pickables.push(o); }); },
+    removePick: id => { world.pickables = world.pickables.filter(o => o.userData.item !== id); Object.values(dests).forEach(d => (d.pickables = d.pickables.filter(o => o.userData.item !== id))); },
+    setWet: secs => { me.tag.emo.textContent = '💧'; clearTimeout(wetT); wetT = setTimeout(() => { if (me.tag.emo.textContent === '💧') me.tag.emo.textContent = ''; }, secs * 1000); },
   });
   sfx('door');
   if (isNew && !net.offline) setTimeout(showCode, 600);
@@ -491,6 +499,7 @@ function emote(e) {
   $('emotes').classList.add('hide');
   const p = partner();
   if (e === 'stop') { followHand = false; goIdle(); return; }
+  if (e === 'prank') return prank && prank.menu();
   if (e === 'heart' || e === 'kiss') {
     const em = e === 'heart' ? '❤️' : '😘';
     flyEmoji(me, em); sfx(e === 'kiss' ? 'kiss' : 'pop'); publish({ fx: { e: em, n: Math.random() } });
@@ -521,6 +530,7 @@ function emote(e) {
 }
 
 function onEvent(ev) {
+  if (ev.type === 'prank' || ev.type === 'prankEnd') return prank && prank.onPrank(ev);
   if (ev.type === 'hug') {
     cancelTimed(); me.clearPose(); me.path = [];
     me.face(ev.x, ev.z); me.act('hug'); me.tag.emo.textContent = '🤗'; sfx('hug');
@@ -1354,7 +1364,7 @@ $('chatClose').onclick = () => $('chat').classList.add('hide');
 $('btnEmotes').onclick = () => { $('emotes').classList.toggle('hide'); $('chat').classList.add('hide'); $('panel').classList.add('hide'); sfx('click'); };
 $('emotes').onclick = e => { const b = e.target.closest('button'); if (b) emote(b.dataset.e); };
 let follow = true;
-$('btnFollow').onclick = () => { follow = !follow; $('btnFollow').classList.toggle('on', follow); toast(follow ? 'الكاميرا ماشية وراك 🎯' : 'الكاميرا حرة، حرّكها بصباعين'); sfx('click'); };
+$('btnFollow').onclick = () => { follow = !follow; $('btnFollow').classList.toggle('on', follow); toast(follow ? 'الكاميرا الذكية شغالة 🎥 بتظبط نفسها لوحدها' : 'الكاميرا حرة، حرّكها بصباعك'); sfx('click'); };
 $('btnCode').onclick = () => { showCode(); sfx('click'); };
 $('btnTasks').onclick = () => { sfx('click'); $('panel').classList.contains('hide') || $('panel').dataset.kind !== 'tasks' ? openTasks() : $('panel').classList.add('hide'); };
 $('btnShop').onclick = () => { sfx('click'); $('panel').classList.contains('hide') || $('panel').dataset.kind !== 'shop' ? openShop() : $('panel').classList.add('hide'); };
@@ -1458,6 +1468,7 @@ function tap(x, y) {
   for (const h of hits) {
     if (!shown(h.object)) continue;
     const id = h.object.userData.item;
+    if (id === 'roach') { prank && prank.squash(); return; }
     if (id && curItems()[id]) {
       if (id.startsWith('dirt')) { const i = +id.slice(4), it = world.items[id]; sfx('pop'); walkTo(it.spots[0].ax, it.spots[0].az, () => { me.setPose('clean', it.spots[0]); me.tag.emo.textContent = '🧹'; publish({ act: 'clean', obj: id }); startTimed('clean', () => cleanDirt(i)); }); return; }
       showMenu(curItems()[id], x, y); return;
@@ -1549,6 +1560,48 @@ function showCode() {
   };
 }
 
+/* ============ كاميرا ذكية ============ */
+// بتقرّب وتبعد وتلف لوحدها على حسب الوضع، ولو حرّكتها بإيدك بتسيبك شوية
+let userCamT = 0;
+controls.addEventListener('start', () => { userCamT = 7; });
+const CLOSE = new Set(['sit', 'watch', 'dine', 'sleep', 'lie', 'nap', 'toilet', 'guitar', 'cook', 'dishes', 'wash', 'laundry', 'eat', 'drink', 'water', 'shower', 'feedb', 'rock', 'clean', 'pet', 'feed', 'bathe', 'change', 'sing', 'hug', 'fix', 'open', 'swing', 'drive', 'wet', 'slip', 'scared']);
+const camOff = new THREE.Vector3(), camWant = new THREE.Vector3(), tgtWant = new THREE.Vector3();
+function autoCam(dt) {
+  userCamT -= dt;
+  let tx = me.pos.x, tz = me.pos.z, ty = .8;
+  const inside = place === 'home' && Math.abs(me.pos.x) < 8.2 && Math.abs(me.pos.z) < 6.2;
+  let dist = place === 'home' ? (inside ? 9.5 : 13) : ({ beach: 11, cinema: 10, food: 8.5, fair: 14 }[place] || 11);
+  let pitch = null, yawDir = null;
+  if (CLOSE.has(me.mode)) dist = ['sleep', 'lie', 'nap'].includes(me.mode) ? 6 : 6.8;
+  if (me.mode === 'ride') { tx = 0; tz = -6; ty = 5; dist = 20; pitch = .25; }
+  if (place === 'cinema' && ['watch', 'sit'].includes(me.mode)) { yawDir = [0, 1]; pitch = .35; dist = 7; ty = 1.6; }
+  if (place === 'fair' && me.mode !== 'ride') ty = 1.5;
+  // لو حبيبك جنبك الكاميرا تجيبكم إنتو الاتنين
+  const p = partnerHere();
+  if (p && p.char.root.visible && me.mode !== 'ride') {
+    const px = p.char.pos.x, pz = p.char.pos.z, d = Math.hypot(px - me.pos.x, pz - me.pos.z);
+    if (d < 9) { tx = (tx + px) / 2; tz = (tz + pz) / 2; dist = Math.max(dist, d * 1.15 + 4.5); }
+  }
+  // الهدف
+  lastT.copy(controls.target);
+  tgtWant.set(tx, ty, tz);
+  controls.target.lerp(tgtWant, Math.min(1, dt * 3));
+  camera.position.add(camOff.copy(controls.target).sub(lastT));
+  if (userCamT > 0) return;
+  // المسافة والزاوية
+  camOff.copy(camera.position).sub(controls.target);
+  const len = camOff.length() || 1;
+  camOff.multiplyScalar(1 / len);
+  if (yawDir) { camOff.x += (yawDir[0] - camOff.x) * Math.min(1, dt * 2); camOff.z += (yawDir[1] - camOff.z) * Math.min(1, dt * 2); }
+  const wantPitch = pitch ?? (CLOSE.has(me.mode) ? .5 : inside ? .75 : .62);
+  const curPitch = Math.asin(Math.max(-1, Math.min(1, camOff.y)));
+  const np = curPitch + (wantPitch - curPitch) * Math.min(1, dt * 1.5);
+  const hz = Math.hypot(camOff.x, camOff.z) || 1;
+  camOff.set(camOff.x / hz * Math.cos(np), Math.sin(np), camOff.z / hz * Math.cos(np));
+  const nl = len + (dist - len) * Math.min(1, dt * 1.8);
+  camera.position.copy(controls.target).addScaledVector(camOff, nl);
+}
+
 /* ============ اللوب ============ */
 function resize() {
   renderer.setSize(innerWidth, innerHeight, false);
@@ -1587,11 +1640,7 @@ function frame() {
     renderer.render(scene, camera); updateTags(); requestAnimationFrame(frame); return;
   }
   // الكاميرا
-  if (follow && me && inGame) {
-    lastT.copy(controls.target);
-    controls.target.lerp(v3.set(me.pos.x, 0, me.pos.z), Math.min(1, dt * 3));
-    camera.position.add(lastT.sub(controls.target).negate());
-  }
+  if (follow && me && inGame) autoCam(dt);
   controls.target.x = Math.max(-16, Math.min(16, controls.target.x));
   controls.target.z = Math.max(-11, Math.min(17, controls.target.z));
   controls.target.y = 0;
@@ -1599,6 +1648,7 @@ function frame() {
   if (place === 'home') updateWalls(world, camera, dt);
   if (place !== 'home') dests[place].anims.forEach(f => f(dt, t));
   updateTrip(dt, t);
+  prank && prank.update(dt, t);
   if (place === 'home') { animFire(t); updateThief(dt); animRain(dt); updateMouse(dt); }
   if (world.tv.on && (tvT += dt) > .08) { tvT = 0; drawTV(t); }
   tvLight.intensity = world.tv.on && !powerOut ? 1.5 + Math.sin(t * 7) * .4 : 0;
@@ -1656,6 +1706,6 @@ showInstallBtns();
   }
   $('loading').classList.add('hide');
   initLobby();
-  if (params.has('debug')) window.__g = { get me() { return me; }, world, useItem, emote, camera, controls, tap, scene, others, setTV, onPlayers, onChat, onEvent, get net() { return net; }, reward, completeTask, get todays() { return todays; }, openShop, openTasks, get versus() { return versus; }, get baby() { return babyApi; }, FACE, applyMyFace, startTrip, get drive() { return drive; }, eventTick, get evNow2() { return evNow; }, enterPlace, dests, get place() { return place; }, SLEEP, playMini, get evNow() { return evNow; }, joy, buy };
+  if (params.has('debug')) window.__g = { get me() { return me; }, world, useItem, emote, camera, controls, tap, scene, others, setTV, onPlayers, onChat, onEvent, get net() { return net; }, reward, completeTask, get todays() { return todays; }, openShop, openTasks, get versus() { return versus; }, get baby() { return babyApi; }, get prank() { return prank; }, FACE, applyMyFace, startTrip, get drive() { return drive; }, eventTick, get evNow2() { return evNow; }, enterPlace, dests, get place() { return place; }, SLEEP, playMini, get evNow() { return evNow; }, joy, buy };
   if (params.has('auto')) { $('pName').value = params.get('auto'); $('btnCreate').click(); }
 })();

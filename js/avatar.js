@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character } from './character.js?v=21';
+import { Character } from './character.js?v=23';
 
 export const MODELS = {
   m: ['a', 'b', 'c', 'd', 'e', 'f'].map(v => 'mini_male_' + v),
@@ -17,7 +17,7 @@ export const loadGLB = name => cache[name] || (cache[name] = new Promise((res, r
 
 const SCALE = 2.55;
 const CLIP = {
-  idle: 'idle', walk: 'walk', hand: 'idle', shower: 'idle', wave: 'emote-yes', laugh: 'emote-yes', dance: 'emote-yes',
+  idle: 'idle', walk: 'walk', scared: 'jump', slip: 'die', wet: 'emote-no', hand: 'idle', shower: 'idle', wave: 'emote-yes', laugh: 'emote-yes', dance: 'emote-yes',
   sit: 'sit', ride: 'sit', watch: 'sit', dine: 'sit', toilet: 'sit', guitar: 'sit', swing: 'sit', drive: 'drive',
   sleep: 'die', lie: 'die', nap: 'die',
   hug: 'holding-both', rock: 'holding-both', sing: 'holding-both', feedb: 'holding-both',
@@ -27,7 +27,7 @@ const CLIP = {
 };
 export const FACE = { r: .13, y: .17, z: .2 };
 export const SLEEP = { r: 0, z: 0, y: .08 };
-const ONCE = new Set(['die', 'pick-up']);
+const ONCE = new Set(['die', 'pick-up', 'jump']);
 
 export class Avatar extends Character {
   build() {
@@ -127,6 +127,9 @@ export class Avatar extends Character {
     if (['sit', 'watch', 'dine', 'toilet', 'guitar', 'swing', 'ride'].includes(mode)) B.position.y = -.02;
     if (mode === 'drive') B.position.y = -.1;
     if (mode === 'laugh') B.rotation.x = Math.sin(this.t * 16) * .05;
+    if (mode === 'scared') { B.position.y = Math.abs(Math.sin(this.t * 14)) * .25; B.rotation.z = Math.sin(this.t * 25) * .08; }
+    if (mode === 'wet') B.rotation.z = Math.sin(this.t * 40) * .04;
+    if (mode === 'slip') B.position.y = .05;
     this.blob.visible = !['sleep', 'lie', 'nap'].includes(mode);
   }
 }

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character } from './character.js?v=25';
+import { Character } from './character.js?v=26';
 
 export const MODELS = {
   m: ['a', 'b', 'c', 'd', 'e', 'f'].map(v => 'mini_male_' + v),

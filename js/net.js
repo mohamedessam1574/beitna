@@ -1,5 +1,5 @@
 // الأونلاين: Firebase Realtime Database + وضع تجربة من غير نت
-import { firebaseConfig } from './config.js?v=5';
+import { firebaseConfig } from './config.js?v=7';
 
 const V = '10.12.2';
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -15,20 +15,41 @@ export async function createNet() {
   return online ? new FireNet().init() : new LocalNet();
 }
 
+/* ---------- وضع تجربة (محفوظ على الجهاز) ---------- */
 export class LocalNet {
-  constructor() { this.uid = 'me'; this.offline = true; this.h = { players: [], chat: [], ev: [], shared: [] }; this.shared = {}; }
-  async create(profile) { this.code = 'TAJRBA'; return this.code; }
+  constructor() {
+    this.uid = 'me'; this.offline = true; this.subs = [];
+    try { this.db = JSON.parse(localStorage.getItem('beitna_local') || '{}'); } catch { this.db = {}; }
+  }
+  async create() { this.code = 'TAJRBA'; return this.code; }
   async join(code) { this.code = code; return true; }
+  start() { }
+  now() { return Date.now(); }
+  _get(path) { return path.split('/').filter(Boolean).reduce((o, k) => (o == null ? undefined : o[k]), this.db); }
+  _put(path, v) {
+    const ks = path.split('/').filter(Boolean); let o = this.db;
+    while (ks.length > 1) { const k = ks.shift(); if (typeof o[k] !== 'object' || o[k] === null) o[k] = {}; o = o[k]; }
+    if (v === null || v === undefined) delete o[ks[0]]; else o[ks[0]] = JSON.parse(JSON.stringify(v));
+  }
+  _emit() {
+    try { const { players, chat, game, ...keep } = this.db; localStorage.setItem('beitna_local', JSON.stringify(keep)); } catch { }
+    setTimeout(() => this.subs.forEach(s => { const v = this._get(s.path); const j = JSON.stringify(v ?? null); if (j !== s.last) { s.last = j; s.cb(v ?? null); } }), 0);
+  }
+  on(path, cb) { const s = { path, cb, last: undefined }; this.subs.push(s); this._emit(); return () => { this.subs = this.subs.filter(x => x !== s); }; }
+  set(path, v) { this._put(path, v); this._emit(); return Promise.resolve(); }
+  update(path, obj) { for (const [k, v] of Object.entries(obj)) this._put(path + '/' + k, v); this._emit(); return Promise.resolve(); }
+  async tx(path, fn) { const cur = this._get(path) ?? null; const nv = fn(cur); if (nv === undefined) return { committed: false, value: cur }; this._put(path, nv); this._emit(); return { committed: true, value: nv }; }
   me(state) { }
-  onPlayers(f) { this.h.players.push(f); }
-  chat(text, name) { const m = { uid: this.uid, name, text, t: Date.now() }; setTimeout(() => this.h.chat.forEach(f => f(m)), 30); }
-  onChat(f) { this.h.chat.push(f); }
+  onPlayers(f) { }
+  chat(text, name) { const m = { uid: this.uid, name, text, t: Date.now() }; setTimeout(() => this.chatSubs?.forEach(f => f(m)), 30); }
+  onChat(f) { (this.chatSubs ||= []).push(f); }
   event(to, ev) { }
-  onEvent(f) { this.h.ev.push(f); }
-  setShared(k, v) { this.shared[k] = v; this.h.shared.forEach(f => f(k, v)); }
-  onShared(f) { this.h.shared.push(f); }
+  onEvent(f) { }
+  setShared(k, v) { this.set('shared/' + k, v); }
+  onShared(f) { this.on('shared', v => Object.entries(v || {}).forEach(([k, x]) => f(k, x))); }
 }
 
+/* ---------- Firebase ---------- */
 class FireNet {
   async init() {
     const [{ initializeApp }, auth, db] = await Promise.all([
@@ -41,12 +62,15 @@ class FireNet {
     // ?fresh = هوية جديدة مؤقتة (للتجربة من نفس الجهاز كلاعب تاني)
     this.auth = location.search.includes('fresh') ? auth.initializeAuth(app, { persistence: auth.inMemoryPersistence }) : auth.getAuth(app);
     this.db = db.getDatabase(app);
+    this.offset = 0;
+    db.onValue(db.ref(this.db, '.info/serverTimeOffset'), s => (this.offset = s.val() || 0));
     await new Promise((res, rej) => {
       const un = auth.onAuthStateChanged(this.auth, u => { if (u) { un(); this.uid = u.uid; res(); } });
       auth.signInAnonymously(this.auth).catch(rej);
     });
     return this;
   }
+  now() { return Date.now() + this.offset; }
   r(p) { return this.D.ref(this.db, `houses/${this.code}/${p}`); }
 
   async create(profile) {
@@ -70,22 +94,25 @@ class FireNet {
     } catch (e) { return false; }
   }
   start() {
-    const D = this.D, meRef = this.r(`players/${this.uid}`);
+    const D = this.D;
     D.onValue(D.ref(this.db, '.info/connected'), s => {
       if (s.val() === true) {
         D.onDisconnect(this.r(`players/${this.uid}/on`)).set(false);
         D.set(this.r(`players/${this.uid}/on`), true);
       }
     });
-    this.meRef = meRef;
+    this.meRef = this.r(`players/${this.uid}`);
   }
+  // عام
+  on(path, cb) { return this.D.onValue(this.r(path), s => cb(s.val())); }
+  set(path, v) { return this.D.set(this.r(path), v ?? null); }
+  update(path, obj) { return this.D.update(this.r(path), obj); }
+  async tx(path, fn) { try { const r = await this.D.runTransaction(this.r(path), fn); return { committed: r.committed, value: r.snapshot.val() }; } catch (e) { console.warn(e); return { committed: false }; } }
+  // اللاعبين والشات
   me(state) { if (this.meRef) this.D.update(this.meRef, { ...state, on: true, t: this.D.serverTimestamp() }); }
   onPlayers(f) { this.D.onValue(this.r('players'), s => f(s.val() || {})); }
   chat(text, name) { this.D.push(this.r('chat'), { uid: this.uid, name, text, t: this.D.serverTimestamp() }); }
-  onChat(f) {
-    const D = this.D;
-    D.onChildAdded(D.query(this.r('chat'), D.limitToLast(60)), s => f(s.val()));
-  }
+  onChat(f) { const D = this.D; D.onChildAdded(D.query(this.r('chat'), D.limitToLast(60)), s => f(s.val())); }
   event(to, ev) { this.D.set(this.r(`ev/${to}`), { ...ev, from: this.uid, n: Math.random() }); }
   onEvent(f) {
     let first = true;

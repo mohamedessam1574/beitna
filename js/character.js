@@ -6,6 +6,14 @@ export const SHIRT = ['#e2574c', '#3b7be0', '#2f9e6a', '#f2c14e', '#8e5bd6', '#f
 export const PANTS = ['#2f3e5c', '#1e1e1e', '#6b4f3a', '#c9b79c', '#7a8a99'];
 
 const mat = c => new THREE.MeshStandardMaterial({ color: c, roughness: .7 });
+let _blob = null;
+function blobTex() {
+  if (_blob) return _blob;
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(0,0,0,.35)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  return (_blob = new THREE.CanvasTexture(c));
+}
 function m(geo, material, parent, x = 0, y = 0, z = 0) {
   const o = new THREE.Mesh(geo, material); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; parent.add(o); return o;
 }
@@ -19,7 +27,10 @@ export class Character {
     this.mats = { skin: mat('#e9bf98'), hair: mat('#1f1a17'), shirt: mat('#e2574c'), pants: mat('#2f3e5c'), shoe: mat('#2a2a2a'), eye: mat('#1a1a1a'), white: mat('#ffffff'), lip: mat('#b5524a') };
     this.build();
     this.setLook(look);
-    this.path = []; this.speed = 1.7;
+    const blob = new THREE.Mesh(new THREE.CircleGeometry(.38, 24), new THREE.MeshBasicMaterial({ map: blobTex(), transparent: true, depthWrite: false }));
+    blob.rotation.x = -Math.PI / 2; blob.position.y = .025; this.root.add(blob); this.blob = blob;
+    this.blinkT = 2 + Math.random() * 3;
+    this.path = []; this.speed = 2.1;
     this.mode = 'idle'; this.t = Math.random() * 10; this.yaw = 0; this.targetYaw = 0;
     this.pose = null; this.onArrive = null;
   }
@@ -59,18 +70,23 @@ export class Character {
       return { sh, el, side };
     });
     // الراس
-    const head = new THREE.Group(); head.position.set(0, 1.6, 0); B.add(head); this.head = head;
+    const head = new THREE.Group(); head.position.set(0, 1.58, 0); head.scale.setScalar(1.2); B.add(head); this.head = head;
     m(new THREE.CylinderGeometry(.06, .07, .12, 10), M.skin, head, 0, -.02, 0);
     const skull = m(new THREE.SphereGeometry(.155, 22, 18), M.skin, head, 0, .13, 0); skull.scale.set(1, 1.08, 1);
+    this.eyes = [];
     [-1, 1].forEach(side => {
-      m(new THREE.SphereGeometry(.024, 10, 8), M.eye, head, side * .055, .15, .135);
-      m(new THREE.SphereGeometry(.008, 6, 6), M.white, head, side * .055 + .008, .157, .155);
-      const brow = m(new THREE.BoxGeometry(.05, .012, .01), M.hair, head, side * .056, .195, .142); brow.rotation.z = side * -.12;
+      const eye = new THREE.Group(); eye.position.set(side * .058, .15, .13); head.add(eye); this.eyes.push(eye);
+      const wh = m(new THREE.SphereGeometry(.034, 14, 10), M.white, eye, 0, 0, 0); wh.scale.set(1, 1.15, .5);
+      m(new THREE.SphereGeometry(.022, 12, 10), M.eye, eye, 0, -.002, .014).scale.set(1, 1.1, .6);
+      m(new THREE.SphereGeometry(.007, 6, 6), M.white, eye, .008, .01, .028);
+      if (f) [-.02, 0, .02].forEach((x, k) => { const l = m(new THREE.BoxGeometry(.006, .02, .004), M.eye, eye, x, .04, .01); l.rotation.z = (k - 1) * -.5 * side; });
+      const brow = m(new THREE.BoxGeometry(.05, .012, .01), M.hair, head, side * .058, .205, .142); brow.rotation.z = side * -.12;
       m(new THREE.SphereGeometry(.03, 8, 6), M.skin, head, side * .155, .13, 0).scale.set(.5, 1, .8);
       if (f) { const ch = m(new THREE.CircleGeometry(.025, 12), new THREE.MeshBasicMaterial({ color: '#f29b9b', transparent: true, opacity: .55 }), head, side * .085, .1, .147); ch.castShadow = false; }
     });
     m(new THREE.SphereGeometry(.018, 8, 6), M.skin, head, 0, .12, .155);
-    const mouth = m(new THREE.BoxGeometry(.05, .01, .01), f ? M.lip : mat('#7a3d33'), head, 0, .07, .145);
+    const mouth = m(new THREE.TorusGeometry(.026, .007, 6, 14, Math.PI), f ? M.lip : mat('#7a3d33'), head, 0, .078, .148);
+    mouth.rotation.z = Math.PI;
     this.mouth = mouth;
     // الشعر
     const capG = new THREE.SphereGeometry(.165, 22, 14, 0, Math.PI * 2, 0, Math.PI * .5);
@@ -151,6 +167,16 @@ export class Character {
     A.forEach(a => { a.sh.rotation.set(0, 0, 0); a.el.rotation.set(0, 0, 0); });
     this.head.rotation.set(0, 0, 0);
     const breath = Math.sin(t * 2) * .006;
+    // رمش وتعبيرات
+    this.blinkT -= dt;
+    let eyeY = 1;
+    if (this.blinkT < 0) { eyeY = .1; if (this.blinkT < -.12) this.blinkT = 2.5 + Math.random() * 3.5; }
+    if (['sleep', 'nap'].includes(this.mode)) eyeY = .1;
+    if (['laugh', 'hug', 'pet'].includes(this.mode)) eyeY = .35;
+    this.eyes.forEach(e => (e.scale.y = eyeY));
+    const happy = ['dance', 'hug', 'laugh', 'wave', 'eat', 'guitar', 'pet', 'swing', 'watch'].includes(this.mode);
+    this.mouth.scale.set(happy ? 1.35 : 1, happy ? 1.5 : 1, 1);
+    this.blob.visible = !this.pose || !['sleep', 'lie', 'nap'].includes(this.mode);
 
     switch (this.mode) {
       case 'walk': {
@@ -198,7 +224,7 @@ export class Character {
         A[1].sh.rotation.z = .25; A[1].sh.rotation.x = -.1; B.position.y = breath;
         break;
       }
-      case 'cook': case 'dishes': case 'wash': case 'laundry': {
+      case 'cook': case 'dishes': case 'wash': case 'laundry': case 'bbq': {
         const k = Math.sin(t * 7);
         A.forEach((a, i) => { a.sh.rotation.x = -.85 + (i ? k : -k) * .15; a.el.rotation.x = -.7; a.sh.rotation.y = -a.side * .25; });
         this.head.rotation.x = .3; B.position.y = breath;
@@ -218,6 +244,32 @@ export class Character {
       case 'shower': {
         A.forEach((a, i) => { a.sh.rotation.z = a.side * 2.4; a.el.rotation.z = a.side * (1.6 + Math.sin(t * 8 + i) * .3); });
         this.head.rotation.x = -.3; B.position.y = breath;
+        break;
+      }
+      case 'guitar': {
+        const k = Math.sin(t * 14);
+        A[0].sh.rotation.x = -.9; A[0].sh.rotation.z = -.5; A[0].el.rotation.x = -.9;
+        A[1].sh.rotation.x = -.5; A[1].el.rotation.x = -.9 + k * .25; A[1].sh.rotation.y = .4;
+        this.head.rotation.z = Math.sin(t * 3) * .12; B.position.y = breath;
+        L.forEach(l => { l.hip.rotation.x = -Math.PI / 2; l.knee.rotation.x = Math.PI / 2; }); B.position.y = -.84;
+        break;
+      }
+      case 'pet': case 'feed': case 'clean': {
+        L.forEach(l => { l.hip.rotation.x = -1.1; l.knee.rotation.x = 1.9; });
+        B.position.y = -.3; B.rotation.x = .25;
+        const k = Math.sin(t * (this.mode === 'clean' ? 10 : 5));
+        A.forEach((a, i) => { a.sh.rotation.x = -1.0 + (i ? k : -k) * .2; a.el.rotation.x = -.3; });
+        break;
+      }
+      case 'fix': case 'open': {
+        const k = Math.sin(t * 8);
+        A.forEach((a, i) => { a.sh.rotation.x = -1.4 + (i ? k : -k) * .15; a.el.rotation.x = -.4; });
+        B.position.y = breath;
+        break;
+      }
+      case 'swing': {
+        L.forEach(l => { l.hip.rotation.x = -Math.PI / 2 + Math.sin(t * 2.2) * .3; l.knee.rotation.x = Math.PI / 2 - Math.sin(t * 2.2) * .4; });
+        B.position.y = -.84; A.forEach(a => { a.sh.rotation.z = a.side * 2.7; a.el.rotation.z = a.side * .2; });
         break;
       }
       case 'laugh': {

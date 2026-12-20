@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import * as T from './textures.js?v=5';
+import * as T from './textures.js?v=7';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -593,9 +593,157 @@ export function buildWorld(scene, grid) {
   add(F.mailbox(), -2.3, 15.7, 0, [.3, .45], { id: 'mailbox', name: 'صندوق البريد 📬', actions: [{ id: 'soon2', label: 'الجوابات جاية في التحديث الجاي 💌', disabled: true }], spots: [{ az: -.7, ry: Math.PI }] });
   add(F.clothesline(), 0, -8.6, 0, [3.3, .8]);
 
+  // عداد الكهربا (بيتصلح وقت ما النور يقطع)
+  const fuse = new THREE.Group();
+  box(fuse, .45, .6, .14, M('#d8d8d8', { metalness: .4, roughness: .5 }), 0, 1.2, 0);
+  box(fuse, .3, .2, .02, M('#1d2b3a'), 0, 1.45, .075);
+  box(fuse, .06, .06, .02, M('#e2574c', { emissive: '#e2574c', emissiveIntensity: .6 }), .12, 1.32, .075);
+  add(fuse, 2.8, 6.17, 0, null, { id: 'fuse', name: 'عداد الكهربا ⚡', actions: [{ id: 'fix', label: 'صلّح الكهربا ⚡' }], spots: [{ az: .75, ry: Math.PI }] });
+  // هدية على الباب
+  const gift = new THREE.Group();
+  box(gift, .55, .45, .55, M('#e2574c'), 0, 0, 0);
+  box(gift, .6, .1, .6, M('#c8443a'), 0, .45, 0);
+  box(gift, .1, .56, .62, M('#f2c14e'), 0, 0, 0); box(gift, .62, .56, .1, M('#f2c14e'), 0, 0, 0);
+  [-1, 1].forEach(sd => { const b = mesh(new THREE.TorusGeometry(.1, .03, 6, 12), M('#f2c14e'), gift, sd * .09, .62, 0); b.rotation.y = Math.PI / 2; b.rotation.x = sd * .5; });
+  add(gift, -4, 7.5, .3, null, { id: 'gift', name: 'هدية 🎁', actions: [{ id: 'opengift', label: 'افتح الهدية 🎁' }], spots: [{ az: .8, ry: Math.PI }] });
+  gift.visible = false;
+
   world.ground = ground;
   world.local = local;
+  world.add = add; world.root = root; world.F = F; world.M = M; world.box = box; world.cyl = cyl; world.sph = sph; world.mesh = mesh;
+  world.wallBack = wb;
+  world.removeItem = id => {
+    const it = world.items[id]; if (!it) return;
+    root.remove(it.obj); delete world.items[id];
+    world.pickables = world.pickables.filter(o => o.userData.item !== id);
+  };
+  world.fairy = []; world.fish = []; world.drops = [];
   return world;
+}
+
+/* ---------------- حاجات المحل ---------------- */
+export const SHOP = [
+  { id: 'palm_in', name: 'نخلة للصالة', icon: '🌴', price: 60, lvl: 1 },
+  { id: 'painting', name: 'لوحة لأوضة النوم', icon: '🖼️', price: 100, lvl: 1 },
+  { id: 'lights', name: 'زينة وفوانيس', icon: '🏮', price: 150, lvl: 2 },
+  { id: 'guitar', name: 'جيتار', icon: '🎸', price: 200, lvl: 2 },
+  { id: 'cat', name: 'قطة', icon: '🐱', price: 250, lvl: 2 },
+  { id: 'aquarium', name: 'حوض سمك', icon: '🐠', price: 300, lvl: 3 },
+  { id: 'swing', name: 'مرجيحة', icon: '🪢', price: 400, lvl: 3 },
+  { id: 'bbq', name: 'شواية', icon: '🍖', price: 450, lvl: 4 },
+  { id: 'fountain', name: 'نافورة', icon: '⛲', price: 600, lvl: 5 },
+  { id: 'car', name: 'عربية', icon: '🚗', price: 1500, lvl: 6 },
+];
+
+export function placeShopItem(world, id) {
+  const { F, M, box, cyl, sph, mesh, add } = world;
+  if (id === 'palm_in') add(F.palm(.5), -.7, 5.3, 0, [.6, .6]);
+  if (id === 'painting') {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 180; const g = c.getContext('2d');
+    const gr = g.createLinearGradient(0, 0, 0, 180); gr.addColorStop(0, '#ffb36b'); gr.addColorStop(.6, '#f26b5b'); gr.addColorStop(1, '#5b3a6b');
+    g.fillStyle = gr; g.fillRect(0, 0, 256, 180);
+    g.fillStyle = '#ffe9a8'; g.beginPath(); g.arc(128, 110, 38, 0, 7); g.fill();
+    g.fillStyle = '#3a2a4a'; g.beginPath(); g.moveTo(0, 180); g.lineTo(0, 130); g.quadraticCurveTo(80, 100, 140, 140); g.quadraticCurveTo(200, 120, 256, 135); g.lineTo(256, 180); g.fill();
+    g.font = '40px serif'; g.textAlign = 'center'; g.fillText('❤', 128, 60);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    const fr = new THREE.Group();
+    box(fr, 1.5, 1.08, .05, M('#c9a24a', { metalness: .5, roughness: .4 }), 0, 0, 0);
+    const pic = new THREE.Mesh(new THREE.PlaneGeometry(1.36, .94), new THREE.MeshStandardMaterial({ map: t, roughness: .6 })); pic.position.set(0, .54, .03); fr.add(pic);
+    fr.position.set(-4.5, 1.45, -5.88); world.root.add(fr); world.wallBack.kids.push(fr);
+  }
+  if (id === 'lights') {
+    const cols = ['#ff5a5a', '#ffd24a', '#5ad1ff', '#7dff7a', '#ff8fe0'];
+    for (let i = 0; i <= 40; i++) {
+      const x = -8 + i * .4, y = 2.45 - Math.abs(Math.sin(i * .78)) * .18;
+      const b = sph(world.root, .05, new THREE.MeshStandardMaterial({ color: cols[i % 5], emissive: '#000' }), x, y, 6.15);
+      b.castShadow = false; world.fairy.push(b);
+    }
+    [-5, -3].forEach(x => {
+      const f = new THREE.Group();
+      cyl(f, .14, .1, .32, new THREE.MeshStandardMaterial({ color: '#f2b84e', emissive: '#000', transparent: true, opacity: .92 }), 0, 0, 0, 8);
+      cyl(f, .03, .14, .12, M('#b8862e', { metalness: .6 }), 0, .32, 0, 8);
+      f.position.set(x, 1.7, 6.35); world.root.add(f); world.fairy.push(f.children[0]);
+    });
+  }
+  if (id === 'guitar') {
+    const g = new THREE.Group(), w = M('#c0703a', { roughness: .4 });
+    const b1 = sph(g, .2, w, 0, .25, 0); b1.scale.z = .35; const b2 = sph(g, .15, w, 0, .5, 0); b2.scale.z = .35;
+    mesh(new THREE.CircleGeometry(.06, 16), M('#3a2010'), g, 0, .4, .075);
+    box(g, .06, .55, .04, M('#3a2a20'), 0, .6, 0);
+    box(g, .09, .14, .04, M('#3a2a20'), 0, 1.15, 0);
+    g.rotation.x = -.25;
+    add(g, -6.7, .35, 0, [.4, .3], { id: 'guitar', name: 'الجيتار 🎸', actions: [{ id: 'guitar', label: 'اعزف 🎶' }], spots: [{ az: .9, pz: .9 }] });
+  }
+  if (id === 'aquarium') {
+    const g = new THREE.Group();
+    box(g, 1.3, .75, .5, M('#2f2a28', { roughness: .5 }), 0, 0, 0);
+    const water = box(g, 1.25, .6, .45, new THREE.MeshStandardMaterial({ color: '#5ec8ff', transparent: true, opacity: .45, roughness: .05 }), 0, .75, 0, false); water.castShadow = false;
+    box(g, 1.2, .06, .4, M('#e8d39c'), 0, .76, 0);
+    [[-.4, '#3f8a3a'], [.35, '#57a64a']].forEach(([x, c]) => { const p = mesh(new THREE.ConeGeometry(.05, .4, 5), M(c), g, x, .98, -.08); });
+    [[-.64, 0], [.64, 0]].forEach(([x]) => box(g, .03, .62, .5, M('#222'), x, .75, 0));
+    ['#ff8a3d', '#ffd23f', '#ff5a8a', '#5ad1ff'].forEach((c, i) => {
+      const f = new THREE.Group();
+      const b = sph(f, .05, M(c), 0, 0, 0); b.scale.set(1.6, 1, .6);
+      const tl = mesh(new THREE.ConeGeometry(.04, .07, 4), M(c), f, -.09, 0, 0); tl.rotation.z = Math.PI / 2;
+      f.position.set(0, 1.05 + i * .06, 0); g.add(f); world.fish.push({ f, ph: i * 1.7, sp: .6 + i * .15 });
+    });
+    add(g, 2.4, 5.55, Math.PI, [1.3, .5], { id: 'aquarium', name: 'حوض السمك 🐠', actions: [{ id: 'feedfish', label: 'أكّل السمك 🐟' }], spots: [{ az: .8 }] });
+  }
+  if (id === 'swing') {
+    const g = new THREE.Group(), w = M('#8a5a33');
+    [-1, 1].forEach(sd => { [-.5, .5].forEach(z => { const p = box(g, .1, 2.5, .1, w, sd * .9, 0, z * .6); p.rotation.x = z * .35; }); });
+    const bar = box(g, 2.0, .1, .1, w, 0, 2.35, 0); bar.rotation.z = 0;
+    const pivot = new THREE.Group(); pivot.position.set(0, 2.35, 0); g.add(pivot);
+    [-.3, .3].forEach(x => cyl(pivot, .012, .012, 1.9, M('#ddd'), x, -1.9, 0, 4));
+    box(pivot, .75, .06, .35, M('#e2574c'), 0, -1.93, 0);
+    world.swing = { pivot, g };
+    add(g, -11, 3, Math.PI / 2, [2.0, 1.2], { id: 'swing', name: 'المرجيحة 🪢', actions: [{ id: 'swing', label: 'اتمرجح' }], spots: [{ ax: 0, az: 1.2, px: 0, pz: 0, py: .45 }] });
+  }
+  if (id === 'bbq') {
+    const g = new THREE.Group();
+    [[-.3, -.15], [.3, -.15], [-.3, .15], [.3, .15]].forEach(([x, z]) => box(g, .04, .7, .04, M('#333'), x, 0, z));
+    box(g, .8, .25, .45, M('#1e1e1e', { roughness: .4 }), 0, .7, 0);
+    for (let i = 0; i < 7; i++) box(g, .76, .015, .015, M('#888', { metalness: .8 }), 0, .96, -.18 + i * .06);
+    [[-.2, '#8b3a1a'], [0, '#a0451f'], [.2, '#8b3a1a']].forEach(([x, c]) => { const k = cyl(g, .05, .05, .22, M(c), x, .98, 0, 8); k.rotation.z = Math.PI / 2; k.position.y = 1.0; });
+    add(g, 5, -8.6, 0, [.8, .45], { id: 'bbq', name: 'الشواية 🍖', actions: [{ id: 'bbq', label: 'اشوي 🔥' }], spots: [{ az: .8, ry: 0 }] });
+    world.items.bbq.spots[0].ry = Math.PI; // يبص على الشواية
+  }
+  if (id === 'fountain') {
+    const g = new THREE.Group(), st = M('#d9d2c5');
+    const ring = mesh(new THREE.TorusGeometry(1.1, .15, 8, 28), st, g, 0, .2, 0); ring.rotation.x = Math.PI / 2;
+    cyl(g, 1.1, 1.1, .05, new THREE.MeshStandardMaterial({ color: '#5ec8ff', roughness: .05, transparent: true, opacity: .8 }), 0, .15, 0, 28);
+    cyl(g, .12, .18, 1.0, st, 0, 0, 0, 12);
+    cyl(g, .5, .2, .18, st, 0, 1.0, 0, 16);
+    for (let i = 0; i < 18; i++) { const d = sph(g, .035, new THREE.MeshStandardMaterial({ color: '#9fe3ff', transparent: true, opacity: .8 }), 0, 1.3, 0); d.castShadow = false; world.drops.push({ d, ph: i / 18, a: i * 2.4 }); }
+    add(g, 9.5, 8.5, 0, [2.4, 2.4], { id: 'fountain', name: 'النافورة ⛲', actions: [{ id: 'wish', label: 'ارمي عملة واتمنى 🪙' }], spots: [{ az: 1.6, ry: Math.PI }] });
+  }
+  if (id === 'car') {
+    const g = new THREE.Group(), red = M('#c62f2f', { metalness: .4, roughness: .35 });
+    box(g, 1.8, .55, 3.8, red, 0, .3, 0);
+    box(g, 1.6, .5, 1.9, red, 0, .85, -.2);
+    [[.81, 0], [-.81, 0]].forEach(([x]) => box(g, .02, .38, 1.7, M('#9fd0ea', { roughness: .05, metalness: .3 }), x, .9, -.2));
+    box(g, 1.5, .38, .02, M('#9fd0ea', { roughness: .05 }), 0, .9, .76);
+    box(g, 1.5, .38, .02, M('#9fd0ea', { roughness: .05 }), 0, .9, -1.16);
+    [[-.85, 1.2], [.85, 1.2], [-.85, -1.25], [.85, -1.25]].forEach(([x, z]) => { const w = cyl(g, .34, .34, .25, M('#1a1a1a'), x, .34, z, 16); w.rotation.z = Math.PI / 2; w.position.y = .34; });
+    [-.6, .6].forEach(x => box(g, .3, .12, .02, M('#fff6c0', { emissive: '#fff6c0', emissiveIntensity: .4 }), x, .5, 1.91));
+    add(g, 12.3, 12.8, Math.PI, [1.9, 3.9], { id: 'car', name: 'العربية 🚗', actions: [{ id: 'drive', label: 'اركب 🚗' }], spots: [{ ax: 1.4, az: 0, px: .4, pz: -.1, py: .3, ry: 0 }] });
+  }
+}
+
+/* ---------------- قطة ---------------- */
+export function makeCat(THREEref = THREE) {
+  const g = new THREE.Group(), o = new THREE.MeshStandardMaterial({ color: '#f0a050', roughness: .8 }), w = new THREE.MeshStandardMaterial({ color: '#fff4e6' });
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(.11, .25, 4, 10), o); body.rotation.x = Math.PI / 2; body.position.y = .2; body.castShadow = true; g.add(body);
+  const head = new THREE.Group(); head.position.set(0, .3, .2); g.add(head);
+  const hd = new THREE.Mesh(new THREE.SphereGeometry(.1, 14, 10), o); hd.castShadow = true; head.add(hd);
+  [-1, 1].forEach(sd => {
+    const ear = new THREE.Mesh(new THREE.ConeGeometry(.04, .07, 4), o); ear.position.set(sd * .055, .09, 0); head.add(ear);
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(.015, 8, 6), new THREE.MeshStandardMaterial({ color: '#2a2a2a' })); eye.position.set(sd * .04, .02, .088); head.add(eye);
+  });
+  const muz = new THREE.Mesh(new THREE.SphereGeometry(.04, 10, 8), w); muz.position.set(0, -.03, .08); muz.scale.z = .6; head.add(muz);
+  const legs = [[-.06, .14], [.06, .14], [-.06, -.14], [.06, -.14]].map(([x, z]) => { const l = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, .16, 6), o); l.position.set(x, .08, z); g.add(l); return l; });
+  const tail = new THREE.Mesh(new THREE.CylinderGeometry(.015, .02, .3, 6), o); tail.position.set(0, .3, -.27); tail.rotation.x = -.7; g.add(tail);
+  return { root: g, legs, tail, head };
 }
 
 /* قص الحيطان اللي قدام الكاميرا (زي The Sims) */

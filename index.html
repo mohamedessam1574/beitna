@@ -63,12 +63,24 @@
   <div class="top">
     <button id="btnCode" class="pill" title="كود البيت">🔑 <span id="hudCode"></span></button>
     <div class="pill" id="clock">--:--</div>
-    <div class="pill" id="partner"><i class="dot"></i><span>مستني حبيبك…</span></div>
+    <button id="btnSound" class="pill" title="الصوت">🔊</button>
   </div>
+  <div class="stats">
+    <div class="pill st" id="stCoins">🪙 <b>0</b></div>
+    <div class="pill st" id="stLevel">⭐ <b>1</b><i class="bar"><i></i></i></div>
+    <div class="pill st" id="stLove">❤️ <b>0%</b></div>
+    <div class="pill st" id="partner"><i class="dot"></i><span>مستني حبيبك…</span></div>
+  </div>
+  <div id="banner" class="banner hide"></div>
 
-  <div class="bottom">
-    <button id="btnFollow" class="round" title="الكاميرا تمشي ورايا">🎯</button>
+  <div id="joy" class="joy"><div class="knob"></div></div>
+
+  <div class="side">
+    <button id="btnTasks" class="round" title="المهام">📋<i id="tasksBadge" class="badge hide">0</i></button>
+    <button id="btnShop" class="round" title="المحل">🛍️</button>
+    <button id="btnGames" class="round" title="ألعاب">🎮</button>
     <button id="btnEmotes" class="round" title="حركات">💞</button>
+    <button id="btnFollow" class="round on" title="الكاميرا">🎯</button>
     <button id="btnChat" class="round big" title="شات">💬<i id="chatBadge" class="badge hide">0</i></button>
   </div>
 
@@ -90,6 +102,11 @@
       <input id="chatInput" maxlength="300" placeholder="اكتب رسالة…" autocomplete="off">
       <button class="btn primary" type="submit">ابعت</button>
     </form>
+  </div>
+
+  <div id="panel" class="panel hide">
+    <div class="chat-head"><b id="panelTitle"></b><button id="panelClose" class="x">✕</button></div>
+    <div id="panelBody" class="panel-body"></div>
   </div>
 </section>
 
@@ -115,6 +132,6 @@
   addEventListener('error', function (e) { if (e.message) window.__fail(e.message); });
   addEventListener('unhandledrejection', function (e) { window.__fail((e.reason && e.reason.message) || e.reason); });
 </script>
-<script type="module" src="js/main.js?v=5"></script>
+<script type="module" src="js/main.js?v=7"></script>
 </body>
 </html>

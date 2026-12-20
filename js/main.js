@@ -1,9 +1,12 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { Grid } from './path.js?v=5';
-import { buildWorld, updateWalls } from './world.js?v=5';
-import { Character, SKIN, HAIR, SHIRT, PANTS } from './character.js?v=5';
-import { createNet, online, LocalNet } from './net.js?v=5';
+import { Grid } from './path.js?v=7';
+import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=7';
+import { Character, SKIN, HAIR, SHIRT, PANTS } from './character.js?v=7';
+import { createNet, online, LocalNet } from './net.js?v=7';
+import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=7';
+import { playMini } from './minigames.js?v=7';
+import { initVersus } from './versus.js?v=7';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -12,6 +15,8 @@ const store = {
 };
 const params = new URLSearchParams(location.search);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const seeded = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const hashStr = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 
 /* ============ المشهد ============ */
 const canvas = $('view');
@@ -35,7 +40,7 @@ camera.position.set(7, 17, 21);
 const controls = new OrbitControls(camera, canvas);
 controls.target.set(0, 0, 1.5);
 controls.enableDamping = true; controls.dampingFactor = .08;
-controls.minDistance = 5; controls.maxDistance = 42;
+controls.minDistance = 4.5; controls.maxDistance = 40;
 controls.minPolarAngle = .3; controls.maxPolarAngle = 1.22;
 controls.screenSpacePanning = false;
 controls.autoRotate = true; controls.autoRotateSpeed = .6;
@@ -52,7 +57,6 @@ const moon = new THREE.DirectionalLight('#8fa8ff', 0); moon.position.set(-15, 25
 const grid = new Grid();
 const world = buildWorld(scene, grid);
 
-// لمبات الليل
 const lampLights = world.lamps.slice(0, 8).map(l => {
   const p = new THREE.PointLight(l.outdoor ? '#ffd9a0' : '#ffcf8a', 0, l.small ? 4 : 8, 2);
   p.position.set(...l.pos); scene.add(p);
@@ -60,7 +64,6 @@ const lampLights = world.lamps.slice(0, 8).map(l => {
 });
 const tvLight = new THREE.PointLight('#8fc4ff', 0, 5, 2); tvLight.position.set(-6.8, 1.2, 3.2); scene.add(tvLight);
 
-// النجوم
 const stars = (() => {
   const g = new THREE.BufferGeometry(), n = 500, a = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) {
@@ -75,6 +78,8 @@ const stars = (() => {
 /* ============ الوقت (ساعة مصر) ============ */
 const fmtH = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' });
 const fmtShow = new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', hour: 'numeric', minute: '2-digit' });
+const fmtDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' });
+const today = () => fmtDay.format(new Date());
 function cairoHour() {
   if (params.has('hour')) return +params.get('hour');
   const [h, m] = fmtH.format(new Date()).split(':').map(Number);
@@ -82,47 +87,49 @@ function cairoHour() {
 }
 const C = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t);
 const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-let isNight = false;
+let isNight = false, powerOut = false;
 function updateSky() {
   const h = cairoHour();
   const a = (h - 6) / 12 * Math.PI, el = Math.sin(a);
-  const day = sstep(-.12, .3, el);            // 0 ليل - 1 نهار
+  const day = sstep(-.12, .3, el);
   const dusk = Math.max(0, 1 - Math.abs(el) / .3) * (el > -.15 ? 1 : 0);
   const sky = C('#0b1424', '#8fc7ec', day).lerp(new THREE.Color('#f29a6b'), dusk * .55);
   scene.background = sky; scene.fog.color.copy(sky);
-  hemi.intensity = .28 + day * .8;
+  hemi.intensity = (.28 + day * .8) * (powerOut && day < .5 ? .5 : 1);
   hemi.color.copy(C('#5c6f9e', '#d6ecff', day));
   sun.intensity = day * 2.6;
   sun.color.copy(C('#ff9a5a', '#fff2dd', sstep(0, .5, el)));
   sun.position.set(-Math.cos(a) * 22, Math.max(el, .15) * 26 + 2, 12);
   moon.intensity = (1 - day) * .45;
-  moon.castShadow = false;
   stars.material.opacity = (1 - day) * .9;
   isNight = day < .5;
-  const lampOn = sstep(.6, .25, day);
+  const lampOn = powerOut ? 0 : sstep(.6, .25, day);
   lampLights.forEach(l => {
     l.light.intensity = lampOn * (l.outdoor ? 10 : l.small ? 3 : 7);
     l.shade.material.emissive.set(lampOn > .05 ? '#ffd28a' : '#000');
     l.shade.material.emissiveIntensity = lampOn * 1.2;
   });
   world.windows.forEach(g => { g.material.emissive.set(lampOn > .05 ? '#ffc870' : '#000'); g.material.emissiveIntensity = lampOn * .6; });
+  world.fairy.forEach(b => { b.material.emissive.copy(lampOn > .05 ? b.material.color : new THREE.Color('#000')); b.material.emissiveIntensity = lampOn * 1.5; });
   $('clock').textContent = (day > .5 ? '☀️ ' : '🌙 ') + fmtShow.format(new Date());
 }
 
 /* ============ الحالة ============ */
-let net = null, me = null, myUid = 'me';
+let net = null;
 let profile = store.get('profile', { name: '', g: 'm', look: { skin: SKIN[1], hair: HAIR[0], shirt: SHIRT[0], pants: PANTS[0] } });
+let me = null;
 const others = new Map();   // uid -> {char, data, seq, tag}
 let state = { act: null, obj: null, sp: 0, seq: 0, face: null, fx: null };
 let shared = { tv: false };
-let followHand = false, followTimer = 0, actTimer = null, inGame = false;
+let followHand = false, followTimer = 0, actTimer = null, inGame = false, busy = false;
+let versus = null;
 
 /* ============ شاشة البداية ============ */
 function swatches(id, list, key) {
   const el = $(id);
   el.innerHTML = list.map(c => `<button style="background:${c}" data-c="${c}" aria-label="${c}"></button>`).join('');
   const mark = () => el.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.c === profile.look[key]));
-  el.onclick = e => { const b = e.target.closest('button'); if (!b) return; profile.look[key] = b.dataset.c; mark(); previewLook(); };
+  el.onclick = e => { const b = e.target.closest('button'); if (!b) return; profile.look[key] = b.dataset.c; mark(); previewLook(); sfx('click'); };
   mark();
 }
 let preview = null;
@@ -135,14 +142,13 @@ function initLobby() {
   $('pName').value = profile.name || '';
   const gb = $('pGender').querySelectorAll('button');
   const markG = () => gb.forEach(b => b.classList.toggle('on', b.dataset.g === profile.g));
+  const buildSw = () => { swatches('swSkin', SKIN, 'skin'); swatches('swHair', HAIR, 'hair'); swatches('swShirt', SHIRT, 'shirt'); swatches('swPants', PANTS, 'pants'); };
   gb.forEach(b => b.onclick = () => {
     profile.g = b.dataset.g;
     if (profile.g === 'f' && profile.look.shirt === SHIRT[0] && profile.look.hair === HAIR[0]) { profile.look.shirt = SHIRT[5]; profile.look.hair = HAIR[1]; profile.look.pants = PANTS[3]; buildSw(); }
-    markG(); previewLook();
+    markG(); previewLook(); sfx('pop');
   });
-  markG();
-  const buildSw = () => { swatches('swSkin', SKIN, 'skin'); swatches('swHair', HAIR, 'hair'); swatches('swShirt', SHIRT, 'shirt'); swatches('swPants', PANTS, 'pants'); };
-  buildSw();
+  markG(); buildSw();
   const saved = store.get('house', null);
   if (saved) { $('savedHouse').classList.remove('hide'); $('savedCode').textContent = saved; }
   if (params.get('h')) $('joinCode').value = params.get('h').toUpperCase().slice(0, 6);
@@ -154,20 +160,20 @@ function initLobby() {
     if (!profile.name) { $('lobbyMsg').textContent = 'اكتب اسمك الأول ✍️'; $('pName').focus(); return false; }
     store.set('profile', profile); $('lobbyMsg').textContent = ''; return true;
   };
-  const busy = on => document.querySelectorAll('#lobby .btn').forEach(b => b.disabled = on);
+  const lock = on => document.querySelectorAll('#lobby .btn').forEach(b => b.disabled = on);
   $('btnCreate').onclick = async () => {
-    if (!ready()) return; busy(true); $('lobbyMsg').textContent = 'بنبني البيت… 🏗️';
+    if (!ready()) return; lock(true); $('lobbyMsg').textContent = 'بنبني البيت… 🏗️';
     try { const code = await net.create(profile); enter(code, true); }
     catch (e) { console.error(e); $('lobbyMsg').textContent = 'حصلت مشكلة في الاتصال، جرّب تاني'; }
-    busy(false);
+    lock(false);
   };
   const doJoin = async code => {
     if (!ready()) return;
     code = (code || '').trim().toUpperCase();
     if (code.length !== 6) { $('lobbyMsg').textContent = 'الكود 6 حروف'; return; }
-    busy(true); $('lobbyMsg').textContent = 'بندخل البيت…';
+    lock(true); $('lobbyMsg').textContent = 'بندخل البيت…';
     const ok = await net.join(code, profile);
-    busy(false);
+    lock(false);
     if (ok) enter(code); else $('lobbyMsg').textContent = 'الكود ده غلط أو البيت مش موجود 🤔';
   };
   $('btnJoin').onclick = () => doJoin($('joinCode').value);
@@ -193,11 +199,18 @@ function enter(code, isNew) {
   net.onChat(onChat);
   net.onEvent(onEvent);
   net.onShared((k, v) => { shared[k] = v; if (k === 'tv') setTV(v); });
-  controls.target.set(-1.5, 0, 3);
-  camera.position.set(-1.5 + 7, 15, 3 + 15);
+  controls.target.set(me.pos.x, 0, me.pos.z);
+  camera.position.set(me.pos.x + 6, 13, me.pos.z + 13);
+  initLife();
+  versus = initVersus({
+    net, myName: () => profile.name,
+    partner: () => { const p = partner(); return p ? { uid: p.uid, name: p.data.name } : null; },
+    toast, onResult: onVersusResult,
+  });
+  sfx('door');
   if (isNew && !net.offline) setTimeout(showCode, 600);
-  if (net.offline) { setPartner(false, 'لوحدك (وضع تجربة)'); toast('اضغط على الأرض عشان تمشي، وعلى أي حاجة عشان تتفاعل معاها 👆', 4500); }
-  else toast('اضغط على الأرض تمشي، وعلى أي حاجة تتفاعل معاها 👆', 4000);
+  if (net.offline) setPartner(false, 'لوحدك (تجربة)');
+  toast(isMobile ? 'حرّك الدايرة اللي تحت عشان تمشي، ودوس على أي حاجة تتفاعل معاها 👆' : 'امشي بـ WASD أو دوس على الأرض، ودوس على أي حاجة تتفاعل معاها 👆', 5000);
 }
 
 function publish(extra) {
@@ -209,10 +222,11 @@ function publish(extra) {
     x: +p.x.toFixed(2), z: +p.z.toFixed(2), ry: +me.yaw.toFixed(2),
     act: state.act || null, obj: state.obj || null, sp: state.sp || 0, seq: state.seq,
     path: extra.path ? extra.path.map(q => [+q[0].toFixed(2), +q[1].toFixed(2)]) : null,
-    face: state.face || null, fx: state.fx || null,
+    joy: !!extra.joy, face: state.face || null, fx: state.fx || null,
   };
   net.me(data);
-  if (!extra.path) store.set('pos_' + store.get('house'), [data.x, data.z]);
+  if (!extra.path && !extra.joy) store.set('pos_' + store.get('house'), [data.x, data.z]);
+  checkTogether();
 }
 
 /* ============ اللاعب التاني ============ */
@@ -236,17 +250,18 @@ function onPlayers(all) {
     o.data = d;
     o.char.setLook(d.look || {});
     o.tag.nm.textContent = d.name || '…';
-    if (d.on) { anyOn = true; label = `${d.name} في البيت ❤️`; }
+    if (d.on) { anyOn = true; label = `${d.name} هنا ❤️`; }
     if (o.wasOn !== d.on) {
-      if (o.wasOn === false && d.on) toast(`${d.name} دخل البيت 🏠`);
+      if (o.wasOn === false && d.on) { toast(`${d.name} دخل البيت 🏠`); sfx('door'); }
       o.wasOn = !!d.on; o.seq = -1;
       if (!d.on) { sleepAway(o); continue; }
     }
     if (!d.on) continue;
     if (d.seq !== o.seq) { o.seq = d.seq; applyRemote(o, d); }
-    if (d.fx && d.fx.n !== o.fxn) { if (o.fxn !== null) flyEmoji(o.char, d.fx.e); o.fxn = d.fx.n; }
+    if (d.fx && d.fx.n !== o.fxn) { if (o.fxn !== null) { flyEmoji(o.char, d.fx.e); sfx(d.fx.e === '😘' ? 'kiss' : 'pop'); } o.fxn = d.fx.n; }
   }
-  if (!net.offline) setPartner(anyOn, anyOn ? label : (others.size ? 'حبيبك مش أونلاين 💤' : 'ابعت الكود لحبيبك 🔑'));
+  if (!net.offline) setPartner(anyOn, anyOn ? label : (others.size ? 'مش أونلاين 💤' : 'ابعت الكود 🔑'));
+  checkTogether();
 }
 function sleepAway(o) {
   const bed = world.items.bed, sp = bed.spots[o.data.g === 'f' ? 1 : 0];
@@ -256,13 +271,15 @@ function sleepAway(o) {
 function applyRemote(o, d) {
   const c = o.char;
   const finish = () => {
-    if (d.act && d.obj && world.items[d.obj]) {
+    if (d.act && d.obj && world.items[d.obj] && d.obj !== 'cat') {
       const sp = world.items[d.obj].spots[d.sp || 0] || world.items[d.obj].spots[0];
       c.setPose(d.act, sp);
+      if (d.act === 'guitar') sfx('guitar');
     } else if (d.act) { c.act(d.act); if (d.face) c.face(d.face[0], d.face[1]); }
     else { c.clearPose(); c.mode = 'idle'; }
     o.tag.emo.textContent = actEmoji(d.act);
   };
+  if (d.joy) { c.clearPose(); c.walk([[c.pos.x, c.pos.z], [d.x, d.z]], finish); o.tag.emo.textContent = ''; return; }
   c.clearPose();
   if (d.path && d.path.length > 1) {
     const s = d.path[0];
@@ -276,16 +293,17 @@ function applyRemote(o, d) {
 }
 
 /* ============ أفعال ============ */
-const EMO = { sit: '', watch: '📺', nap: '💤', sleep: '💤', lie: '😌', dine: '🍽️', eat: '😋', drink: '🥤', cook: '🍳', dishes: '🧽', wash: '🪥', laundry: '🧺', water: '💧', shower: '🚿', toilet: '🚽', dance: '🎶', hug: '🤗', hand: '🤝', laugh: '😂', wave: '👋' };
+const EMO = { watch: '📺', nap: '💤', sleep: '💤', lie: '😌', dine: '🍽️', eat: '😋', drink: '🥤', cook: '🍳', dishes: '🧽', wash: '🪥', laundry: '🧺', water: '💧', shower: '🚿', toilet: '🚽', dance: '🎶', hug: '🤗', hand: '🤝', laugh: '😂', wave: '👋', guitar: '🎶', swing: '🥰', bbq: '🔥', fix: '🔧', clean: '🧹', pet: '🥰', feed: '🐟', open: '🎁', drive: '🚗' };
 const actEmoji = a => EMO[a] || '';
-const TIMED = { eat: 6, drink: 4, cook: 9, dishes: 8, wash: 5, laundry: 5, water: 5, shower: 8, toilet: 5, wave: 2.5, laugh: 3, hug: 5 };
-const SAY = { eat: 'تسلم إيدك يا تلاجة 😂', cook: 'ريحة الأكل تجنن!', shower: 'آآه انتعشت 🚿', water: 'الورد هيفرح 🌷', dishes: 'المطبخ بقى بيلمع ✨' };
+const TIMED = { eat: 5, drink: 4, wash: 5, shower: 7, toilet: 5, wave: 2.5, laugh: 3, hug: 5, guitar: 7, fix: 3, clean: 1.6, pet: 3, feed: 3, open: 1.5 };
+const SAY = { eat: 'يا سلام على الأكل 😋', shower: 'آآه انتعشت 🚿', guitar: 'عزفتلك أحلى لحن 🎶', pet: 'بتخرخر 😻' };
+const MINI = { cook: 'chop', dishes: 'scrub', water: 'water', laundry: 'socks', bbq: 'chop' };
 
 function cancelTimed() { if (actTimer) { clearTimeout(actTimer); actTimer = null; } }
 function goIdle(pub = true) { cancelTimed(); me.clearPose(); me.mode = 'idle'; me.tag.emo.textContent = ''; if (pub) publish({ act: null, obj: null, face: null }); }
-function startTimed(kind) {
+function startTimed(kind, then) {
   cancelTimed();
-  if (TIMED[kind]) actTimer = setTimeout(() => { actTimer = null; if (SAY[kind]) bubble(me, SAY[kind]); goIdle(); }, TIMED[kind] * 1000);
+  if (TIMED[kind]) actTimer = setTimeout(() => { actTimer = null; if (SAY[kind]) bubble(me, SAY[kind]); then && then(); goIdle(); }, TIMED[kind] * 1000);
 }
 
 function walkTo(x, z, then, extra = {}) {
@@ -300,17 +318,24 @@ function walkTo(x, z, then, extra = {}) {
   return true;
 }
 
+function canDo(item, a) {
+  if (a.disabled) return false;
+  if (a.id === 'fix') return powerOut;
+  return true;
+}
+
 function useItem(item, action) {
   followHand = false;
+  sfx('pop');
+  if (item.id === 'cat') return useCat(action);
   if (action.id === 'tvToggle') {
-    walkTo(item.spots[0].ax, item.spots[0].az, () => { me.face(item.x, item.z); net.setShared('tv', !shared.tv); if (net.offline) setTV(!shared.tv); publish({}); });
+    walkTo(item.spots[0].ax, item.spots[0].az, () => { me.face(item.x, item.z); net.setShared('tv', !shared.tv); if (net.offline) setTV(!shared.tv); sfx('click'); publish({}); });
     return;
   }
   if (action.id === 'outfit') {
     walkTo(item.spots[0].ax, item.spots[0].az, () => { me.face(item.x, item.z); openWardrobe(); publish({}); });
     return;
   }
-  // اختار مكان فاضي
   const p = partner();
   let sp = 0;
   if (item.spots.length > 1 && p && p.data.obj === item.id) sp = (p.data.sp || 0) === 0 ? 1 : 0;
@@ -320,13 +345,35 @@ function useItem(item, action) {
   }
   const spot = item.spots[sp];
   let kind = action.id;
+  const special = { opengift: 'open', feedfish: 'feed', wish: 'open' };
+  const pose = special[kind] || kind;
   if (kind === 'watch' && !shared.tv) { net.setShared('tv', true); if (net.offline) setTV(true); }
-  walkTo(spot.ax, spot.az, () => {
-    me.setPose(kind, spot);
-    me.tag.emo.textContent = actEmoji(kind);
-    publish({ act: kind, obj: item.id, sp });
-    startTimed(kind);
-  }, { act: kind, obj: item.id, sp });
+  walkTo(spot.ax, spot.az, async () => {
+    me.setPose(pose, spot);
+    me.tag.emo.textContent = actEmoji(pose);
+    publish({ act: pose, obj: item.id, sp });
+    if (pose === 'guitar') sfx('guitar');
+    if (pose === 'shower' || pose === 'wash') sfx('splash');
+    if (MINI[kind]) { await runMini(kind, item.id); goIdle(); return; }
+    if (kind === 'fix') return startTimed('fix', fixPower);
+    if (kind === 'opengift') return startTimed('open', openGift);
+    if (kind === 'feedfish') { sfx('water'); flyEmoji(me, '🐟'); return startTimed('feed', () => reward({ coins: 3, xp: 5 }, 'السمك فرحان 🐠')); }
+    if (kind === 'wish') { sfx('coin'); flyEmoji(me, '✨'); return startTimed('open', () => reward({ love: 1, xp: 5 }, 'اتمنيت أمنية حلوة 💫')); }
+    if (kind.startsWith('clean')) return;
+    startTimed(pose, () => completeByAct(pose, item.id));
+    if (!TIMED[pose]) completeByAct(pose, item.id);
+  }, { act: pose, obj: item.id, sp });
+}
+
+async function runMini(kind, itemId) {
+  busy = true;
+  const r = await playMini(MINI[kind]);
+  busy = false;
+  if (r.quit) return;
+  const s = r.stars;
+  const done = await completeByAct(kind, itemId, s > 0);
+  reward({ coins: 5 + s * 8, xp: 8 + s * 6 }, s ? `${'⭐'.repeat(s)} +${5 + s * 8} 🪙` : null);
+  if (!done && s === 0) toast('المرة الجاية هتعملها أحسن 💪');
 }
 
 function emote(e) {
@@ -335,7 +382,7 @@ function emote(e) {
   if (e === 'stop') { followHand = false; goIdle(); return; }
   if (e === 'heart' || e === 'kiss') {
     const em = e === 'heart' ? '❤️' : '😘';
-    flyEmoji(me, em); publish({ fx: { e: em, n: Math.random() } });
+    flyEmoji(me, em); sfx(e === 'kiss' ? 'kiss' : 'pop'); publish({ fx: { e: em, n: Math.random() } });
     return;
   }
   if (e === 'dance' || e === 'wave' || e === 'laugh') {
@@ -347,13 +394,12 @@ function emote(e) {
   const ppos = pc.pose ? { x: pc.pose.backX, z: pc.pose.backZ } : pc.pos;
   if (e === 'hug') {
     followHand = false;
-    let dx = me.pos.x - ppos.x, dz = me.pos.z - ppos.z, L = Math.hypot(dx, dz) || 1;
-    const tx = ppos.x + dx / L * .5, tz = ppos.z + dz / L * .5;
-    walkTo(tx, tz, () => {
-      me.face(ppos.x, ppos.z); me.act('hug'); me.tag.emo.textContent = '🤗';
+    const dx = me.pos.x - ppos.x, dz = me.pos.z - ppos.z, L = Math.hypot(dx, dz) || 1;
+    walkTo(ppos.x + dx / L * .5, ppos.z + dz / L * .5, () => {
+      me.face(ppos.x, ppos.z); me.act('hug'); me.tag.emo.textContent = '🤗'; sfx('hug');
       publish({ act: 'hug', face: [ppos.x, ppos.z] });
       net.event(p.uid, { type: 'hug', x: me.pos.x, z: me.pos.z, name: profile.name });
-      startTimed('hug');
+      startTimed('hug'); completeTask('hug');
     });
   }
   if (e === 'hand') {
@@ -366,12 +412,12 @@ function emote(e) {
 function onEvent(ev) {
   if (ev.type === 'hug') {
     cancelTimed(); me.clearPose(); me.path = [];
-    me.face(ev.x, ev.z); me.act('hug'); me.tag.emo.textContent = '🤗';
+    me.face(ev.x, ev.z); me.act('hug'); me.tag.emo.textContent = '🤗'; sfx('hug');
     publish({ act: 'hug', obj: null, face: [ev.x, ev.z] });
     startTimed('hug');
     toast(`${ev.name} حضنك 🤗`);
   }
-  if (ev.type === 'hand') toast(`${ev.name} مسك إيدك 🤝`);
+  if (ev.type === 'hand') { toast(`${ev.name} مسك إيدك 🤝`); sfx('pop'); }
 }
 
 function updateFollow(dt) {
@@ -387,6 +433,324 @@ function updateFollow(dt) {
   } else if (me.mode === 'idle' || me.mode === 'hand') { me.mode = 'hand'; me.targetYaw = pc.yaw; }
 }
 
+/* ============ الفلوس والمهام واللفلات ============ */
+const TASKS = {
+  cook: { t: 'اطبخوا الأكل', ic: '🍳', item: 'stove', act: 'cook', r: { coins: 35, xp: 30 } },
+  dishes: { t: 'اغسلوا المواعين', ic: '🍽️', item: 'ksink', act: 'dishes', r: { coins: 30, xp: 25 } },
+  flowers: { t: 'اسقوا الورد اللي في الجنينة', ic: '🌷', item: 'flowers', act: 'water', r: { coins: 25, xp: 20 } },
+  plant: { t: 'اسقوا زرعة الصالة', ic: '🪴', item: 'plant1', act: 'water', r: { coins: 20, xp: 15 } },
+  laundry: { t: 'رتّبوا الغسيل', ic: '🧺', item: 'washer', act: 'laundry', r: { coins: 30, xp: 25 } },
+  shower: { t: 'خدوا شاور', ic: '🚿', item: 'shower', act: 'shower', r: { coins: 15, xp: 15 } },
+  sleep: { t: 'ريّحوا على السرير شوية', ic: '😴', item: 'bed', act: ['sleep', 'lie'], r: { coins: 15, xp: 15 } },
+  dine: { t: 'اتغدوا سوا على السفرة', ic: '🥘', item: 'table', act: 'dine', together: true, r: { coins: 40, xp: 35, love: 5 } },
+  tv: { t: 'اتفرجوا على التلفزيون سوا', ic: '📺', item: 'sofa', act: 'watch', together: true, r: { coins: 35, xp: 30, love: 5 } },
+  dance: { t: 'ارقصوا مع بعض', ic: '💃', act: 'dance', together: true, r: { coins: 30, xp: 30, love: 5 } },
+  hug: { t: 'احضنوا بعض', ic: '🤗', r: { coins: 20, xp: 20, love: 6 } },
+  play: { t: 'العبوا لعبة مع بعض', ic: '🎮', r: { coins: 30, xp: 30, love: 4 } },
+};
+let eco = { coins: 0, xp: 0, love: 0 }, ecoLoaded = false, owned = {}, placed = {}, dayKey = null, todays = [], doneMap = {}, unDone = null;
+
+function levelOf(xp) { let l = 1, need = 100; xp = xp || 0; while (xp >= need) { xp -= need; l++; need = 100 * l; } return { l, cur: xp, need }; }
+function pickTasks(day) {
+  const rnd = seeded(hashStr(day + store.get('house'))), keys = Object.keys(TASKS);
+  const out = [];
+  while (out.length < 5) { const k = keys[(rnd() * keys.length) | 0]; if (!out.includes(k)) out.push(k); }
+  return out;
+}
+function initLife() {
+  net.on('eco', v => {
+    const before = levelOf(eco.xp).l;
+    eco = { coins: 0, xp: 0, love: 0, ...(v || {}) };
+    const after = levelOf(eco.xp).l;
+    updateStats();
+    if (ecoLoaded && after > before) levelUp(after);
+    ecoLoaded = true;
+  });
+  net.on('owned', v => {
+    owned = v || {};
+    for (const id of Object.keys(owned)) if (!placed[id]) { placed[id] = true; if (id === 'cat') spawnCat(true); else placeShopItem(world, id); }
+    updateSky();
+    if (!$('panel').classList.contains('hide') && $('panel').dataset.kind === 'shop') openShop();
+  });
+  setDay();
+  setInterval(() => { if (today() !== dayKey) setDay(); }, 30000);
+  setInterval(eventTick, 5000); eventTick();
+}
+function setDay() {
+  dayKey = today(); todays = pickTasks(dayKey);
+  unDone && unDone();
+  unDone = net.on('done/' + dayKey, v => { doneMap = v || {}; updateTasksUI(); });
+}
+function updateStats() {
+  const L = levelOf(eco.xp);
+  $('stCoins').querySelector('b').textContent = eco.coins;
+  $('stLevel').querySelector('b').textContent = L.l;
+  $('stLevel').querySelector('.bar i').style.width = (L.cur / L.need * 100) + '%';
+  $('stLove').querySelector('b').textContent = Math.round(eco.love || 0) + '%';
+}
+function levelUp(l) {
+  sfx('level');
+  const unlocked = SHOP.filter(s => s.lvl === l);
+  modal(`<div style="text-align:center"><div style="font-size:60px">🎉</div><h3 style="margin:0">لفل ${l}!</h3>
+    <p style="color:var(--muted)">${unlocked.length ? 'فتحتوا في المحل: ' + unlocked.map(s => s.icon + ' ' + s.name).join('، ') : 'بيتكم بيكبر ❤️'}</p></div>`);
+}
+async function reward(r, msg) {
+  const res = await net.tx('eco', cur => {
+    cur = cur || { coins: 0, xp: 0, love: 0 };
+    return { coins: (cur.coins || 0) + (r.coins || 0), xp: (cur.xp || 0) + (r.xp || 0), love: Math.min(100, (cur.love || 0) + (r.love || 0)) };
+  });
+  if (!res.committed) return;
+  if (r.coins) { sfx('coin'); coinFly(r.coins); }
+  if (r.love) flyEmoji(me, '❤️');
+  if (msg) toast(msg);
+}
+function coinFly(n) {
+  const target = $('stCoins').getBoundingClientRect();
+  for (let i = 0; i < Math.min(6, Math.ceil(n / 8)); i++) setTimeout(() => {
+    const el = document.createElement('div'); el.className = 'coinfly'; el.textContent = '🪙';
+    el.style.left = innerWidth / 2 + 'px'; el.style.top = innerHeight / 2 + 'px';
+    document.body.appendChild(el);
+    requestAnimationFrame(() => { el.style.transform = `translate(${target.left - innerWidth / 2}px, ${target.top - innerHeight / 2}px) scale(.6)`; el.style.opacity = '.3'; });
+    setTimeout(() => el.remove(), 850);
+  }, i * 90);
+}
+async function completeTask(id) {
+  const T = TASKS[id];
+  if (!T || !todays.includes(id) || doneMap[id]) return false;
+  const res = await net.tx(`done/${dayKey}/${id}`, cur => cur ? undefined : (net.uid || 'me'));
+  if (!res.committed) return false;
+  sfx('success');
+  await reward(T.r, `✅ ${T.t} +${T.r.coins} 🪙`);
+  const all = todays.every(k => k === id || doneMap[k]);
+  if (all) setTimeout(() => { reward({ coins: 100, xp: 80, love: 10 }); modal(`<div style="text-align:center"><div style="font-size:60px">🏆</div><h3 style="margin:0">خلصتوا كل مهام النهاردة!</h3><p style="color:var(--muted)">+100 🪙 و +10 ❤️ هدية. بكرة في مهام جديدة 😉</p></div>`); sfx('win'); }, 1400);
+  return true;
+}
+async function completeByAct(act, itemId, ok = true) {
+  if (!ok) return false;
+  for (const id of todays) {
+    const T = TASKS[id];
+    if (T.together || !T.item || T.item !== itemId) continue;
+    const acts = [].concat(T.act);
+    if (acts.includes(act) || (MINI[act] && acts.includes(act))) { return completeTask(id); }
+  }
+  return false;
+}
+function checkTogether() {
+  if (!me || !dayKey) return;
+  const p = partner(), solo = net.offline;
+  const both = (a, obj) => me.mode !== 'walk' && state.act === a && (!obj || state.obj === obj) && (solo || (p && p.data.act === a && (!obj || p.data.obj === obj)));
+  if (both('watch', 'sofa')) completeTask('tv');
+  if (both('dine', 'table')) completeTask('dine');
+  if (both('dance')) completeTask('dance');
+}
+function onVersusResult(type, winner, bot) {
+  if (!bot) { reward({ coins: winner === 'draw' ? 20 : 35, xp: 30, love: 3 }); completeTask('play'); }
+  else { reward(winner === net.uid ? { coins: 15, xp: 15 } : { coins: 5, xp: 5 }); if (net.offline) completeTask('play'); }
+}
+
+function updateTasksUI() {
+  const left = todays.filter(k => !doneMap[k]).length;
+  $('tasksBadge').textContent = left; $('tasksBadge').classList.toggle('hide', !left);
+  if (!$('panel').classList.contains('hide') && $('panel').dataset.kind === 'tasks') openTasks();
+}
+function openPanel(kind, title, html) {
+  $('panel').dataset.kind = kind; $('panelTitle').textContent = title; $('panelBody').innerHTML = html;
+  $('panel').classList.remove('hide'); $('chat').classList.add('hide'); $('emotes').classList.add('hide');
+}
+$('panelClose').onclick = () => { $('panel').classList.add('hide'); sfx('click'); };
+function openTasks() {
+  const L = levelOf(eco.xp);
+  const html = `<div class="lvlbox"><b>⭐ لفل ${L.l}</b> · ${L.cur}/${L.need} XP<i class="bar"><i style="width:${L.cur / L.need * 100}%"></i></i></div>` +
+    todays.map(k => { const T = TASKS[k], d = doneMap[k];
+      return `<div class="task ${d ? 'done' : ''}"><span class="ic">${T.ic}</span><span class="tx">${T.t}<small>+${T.r.coins} 🪙${T.r.love ? ` · +${T.r.love} ❤️` : ''}${T.together ? ' · مع بعض 💑' : ''}</small></span>${d ? '✅' : `<button data-go="${k}">يلا</button>`}</div>`; }).join('') +
+    `<p style="color:var(--muted);font-size:13px;margin:6px 2px 0">المهام بتتجدد كل يوم الساعة 12 بالليل 🌙</p>`;
+  openPanel('tasks', '📋 مهام النهاردة', html);
+  $('panelBody').querySelectorAll('[data-go]').forEach(b => b.onclick = () => goTask(b.dataset.go));
+}
+function goTask(k) {
+  $('panel').classList.add('hide');
+  const T = TASKS[k];
+  if (k === 'play') return versus.open();
+  if (k === 'hug') return emote('hug');
+  if (k === 'dance') return emote('dance');
+  const it = world.items[T.item]; if (!it) return;
+  const act = it.actions.find(a => [].concat(T.act).includes(a.id)) || it.actions[0];
+  useItem(it, act);
+}
+function openShop() {
+  const L = levelOf(eco.xp);
+  const html = `<p style="margin:0 2px 8px;color:var(--muted);font-weight:700">معاكم 🪙 ${eco.coins} · لفل ${L.l}</p><div class="shop">` +
+    SHOP.map(s => {
+      const own = owned[s.id], locked = L.l < s.lvl, poor = eco.coins < s.price;
+      return `<div class="item ${own ? 'own' : ''}"><span class="ic">${s.icon}</span><b>${s.name}</b>
+        <button data-buy="${s.id}" ${own || locked || poor ? 'disabled' : ''}>${own ? 'عندكم ✅' : locked ? `🔒 لفل ${s.lvl}` : `🪙 ${s.price}`}</button></div>`;
+    }).join('') + '</div>';
+  openPanel('shop', '🛍️ المحل', html);
+  $('panelBody').querySelectorAll('[data-buy]').forEach(b => b.onclick = () => buy(b.dataset.buy));
+}
+async function buy(id) {
+  const s = SHOP.find(x => x.id === id); if (!s || owned[id]) return;
+  const res = await net.tx('eco', cur => { cur = cur || { coins: 0, xp: 0, love: 0 }; if ((cur.coins || 0) < s.price) return undefined; return { ...cur, coins: cur.coins - s.price }; });
+  if (!res.committed) { toast('الفلوس مش مكفية 😅'); sfx('fail'); return; }
+  await net.set('owned/' + id, true);
+  sfx('gift'); toast(`اشتريتوا ${s.icon} ${s.name}! 🎉`);
+  $('panel').classList.add('hide');
+  const it = world.items[id];
+  if (it) { controls.target.set(it.x, 0, it.z); follow = false; $('btnFollow').classList.remove('on'); }
+}
+
+/* ============ القطة ============ */
+let cat = null;
+function spawnCat(isOwned) {
+  if (cat) { cat.owned = cat.owned || isOwned; return; }
+  const m = makeCat();
+  cat = { ...m, owned: isOwned, x: -4, z: 7.2, yaw: Math.PI, tx: null, tz: null, wait: 2, busy: 0, t: 0 };
+  m.root.position.set(cat.x, 0, cat.z); scene.add(m.root);
+  m.root.traverse(o => { if (o.isMesh) { o.userData.item = 'cat'; world.pickables.push(o); } });
+  world.items.cat = { id: 'cat', name: 'القطة 🐱', actions: [{ id: 'pet', label: 'دلّعها 🥰' }, { id: 'feedcat', label: 'أكّلها 🐟' }], spots: [], x: 0, z: 0, ry: 0 };
+}
+function useCat(action) {
+  if (!cat) return;
+  cat.busy = 6;
+  const dx = me.pos.x - cat.x, dz = me.pos.z - cat.z, L = Math.hypot(dx, dz) || 1;
+  const kind = action.id === 'feedcat' ? 'feed' : 'pet';
+  walkTo(cat.x + dx / L * .6, cat.z + dz / L * .6, () => {
+    me.face(cat.x, cat.z); me.act(kind); me.tag.emo.textContent = actEmoji(kind);
+    publish({ act: kind, face: [cat.x, cat.z] });
+    sfx('meow'); flyEmoji(me, kind === 'feed' ? '🐟' : '💕');
+    startTimed(kind, () => {
+      if (!cat.owned && evNow && evNow.type === 'cat') { cat.owned = true; net.set('owned/cat', true).then(() => finishEvent()); toast('القطة بقت بتاعتكم 🐱❤️'); reward({ coins: 20, xp: 20, love: 3 }); }
+      else reward({ xp: 5, love: 1 }, kind === 'feed' ? 'القطة شبعت 😻' : null);
+    });
+  });
+}
+function updateCat(dt) {
+  if (!cat) return;
+  cat.t += dt; cat.busy -= dt;
+  if (cat.busy > 0) { cat.legs.forEach(l => (l.rotation.x = 0)); cat.tail.rotation.z = Math.sin(cat.t * 6) * .4; return; }
+  if (cat.tx == null) {
+    cat.wait -= dt;
+    if (cat.wait <= 0) {
+      let p;
+      if (me && Math.random() < .35) p = [me.pos.x + (Math.random() - .5) * 2, me.pos.z + (Math.random() - .5) * 2];
+      else p = [-10 + Math.random() * 20, -5 + Math.random() * 15];
+      const f = grid.nearestFree(p[0], p[1], 3);
+      if (f) { const path = grid.find(cat.x, cat.z, f[0], f[1]); if (path) { cat.path = path.slice(1); cat.tx = 1; } }
+      cat.wait = 3 + Math.random() * 5;
+    }
+  }
+  if (cat.tx != null && cat.path?.length) {
+    const [tx, tz] = cat.path[0], dx = tx - cat.x, dz = tz - cat.z, d = Math.hypot(dx, dz), st = 1.1 * dt;
+    if (d < st) { cat.x = tx; cat.z = tz; cat.path.shift(); if (!cat.path.length) cat.tx = null; }
+    else { cat.x += dx / d * st; cat.z += dz / d * st; cat.yaw = Math.atan2(dx, dz); }
+    cat.legs.forEach((l, i) => (l.rotation.x = Math.sin(cat.t * 14 + (i % 2 ? Math.PI : 0) + (i > 1 ? Math.PI : 0)) * .5));
+  } else cat.legs.forEach(l => (l.rotation.x = 0));
+  cat.tail.rotation.z = Math.sin(cat.t * 3) * .3;
+  cat.root.position.set(cat.x, 0, cat.z); cat.root.rotation.y = cat.yaw;
+}
+
+/* ============ المفاجآت ============ */
+const SLOT = 7 * 60 * 1000;
+const DIRT = [[-6, 2], [-3.5, 4.8], [-1.5, 2.2], [2, 1.5], [5.5, 4.6], [6, 2.5], [-6.5, -1.8], [-2.5, -3], [1.5, -2], [4.5, -1.6], [-5.5, 4.2], [3, 4.6]];
+let evNow = null, evSlot = null, evUnsub = null, evData = {}, evTimer = null;
+function eventTick() {
+  if (!inGame) return;
+  const now = net.now(), slot = Math.floor(now / SLOT);
+  if (slot === evSlot) return renderBanner();
+  endEventVisuals();
+  evSlot = slot;
+  const r = seeded(slot * 7919 + hashStr(store.get('house') || ''));
+  let type = null;
+  const force = params.get('evt');
+  if (force) type = force;
+  else if (r() < .6) type = ['mom', 'power', 'gift', 'cat', 'mom', 'gift'][(r() * 6) | 0];
+  if (type === 'power' && !isNight && !force) type = 'gift';
+  if (type === 'cat' && (owned.cat || cat)) type = 'gift';
+  if (!type) { evNow = null; renderBanner(); return; }
+  evNow = { type, slot, start: slot * SLOT, end: slot * SLOT + (type === 'mom' ? 150000 : SLOT - 5000), r };
+  evUnsub && evUnsub();
+  let first = true;
+  evUnsub = net.on('evt/' + slot, v => {
+    evData = v || {};
+    if (evData.done) { endEventVisuals(); evNow = null; renderBanner(); return; }
+    if (first) { first = false; startEventVisuals(); }
+    else updateEventVisuals();
+  });
+}
+const EVT = {
+  mom: { ic: '🧹', t: 'الحماة جاية زيارة! نضّفوا البيت بسرعة' },
+  power: { ic: '⚡', t: 'النور قطع! صلّحوا عداد الكهربا اللي برة جنب الباب' },
+  gift: { ic: '🎁', t: 'في هدية مستنياكم على الباب!' },
+  cat: { ic: '🐱', t: 'قطة صغيرة جت على الباب، أكّلوها!' },
+};
+function startEventVisuals() {
+  if (!evNow) return;
+  const e = evNow;
+  if (net.now() > e.end) { if (e.type === 'mom') net.set('evt/' + e.slot + '/done', 'late'); evNow = null; return; }
+  sfx(e.type === 'power' ? 'power' : e.type === 'cat' ? 'meow' : 'ding');
+  toast(`${EVT[e.type].ic} ${EVT[e.type].t}`, 4500);
+  if (e.type === 'mom') {
+    const r = seeded(e.slot * 31), pool = [...DIRT], pick = [];
+    while (pick.length < 6) pick.push(pool.splice((r() * pool.length) | 0, 1)[0]);
+    e.dirt = pick;
+    pick.forEach(([x, z], i) => {
+      if (evData.c && evData.c[i]) return;
+      const g = new THREE.Group();
+      [[0, 0, .32], [.2, .12, .18], [-.18, -.1, .2]].forEach(([dx, dz, rr]) => { const m = new THREE.Mesh(new THREE.CircleGeometry(rr, 14), new THREE.MeshStandardMaterial({ color: '#6b4a2a', roughness: 1, transparent: true, opacity: .85 })); m.rotation.x = -Math.PI / 2; m.position.set(dx, .07, dz); g.add(m); });
+      const crumbs = world.mesh(new THREE.DodecahedronGeometry(.06), world.M('#4a3020'), g, .1, .1, -.05);
+      world.add(g, x, z, r() * 6, null, { id: 'dirt' + i, name: 'وساخة 🧹', actions: [{ id: 'clean' + i, label: 'نضّف 🧹' }], spots: [{ az: .55, ry: Math.PI }] });
+    });
+  }
+  if (e.type === 'power') { powerOut = true; updateSky(); }
+  if (e.type === 'gift') world.items.gift.obj.visible = true;
+  if (e.type === 'cat') spawnCat(false);
+  renderBanner();
+}
+function updateEventVisuals() {
+  if (!evNow || evNow.type !== 'mom' || !evNow.dirt) return;
+  evNow.dirt.forEach((_, i) => { if (evData.c && evData.c[i]) world.removeItem('dirt' + i); });
+  renderBanner();
+}
+function endEventVisuals() {
+  for (let i = 0; i < 6; i++) world.removeItem('dirt' + i);
+  if (powerOut) { powerOut = false; updateSky(); }
+  if (world.items.gift) world.items.gift.obj.visible = false;
+  if (cat && !cat.owned) { scene.remove(cat.root); world.pickables = world.pickables.filter(o => o.userData.item !== 'cat'); delete world.items.cat; cat = null; }
+  evData = {};
+}
+async function finishEvent(rew, msg) {
+  if (!evNow) return;
+  const res = await net.tx('evt/' + evNow.slot + '/done', cur => cur ? undefined : (net.uid || 'me'));
+  if (res.committed && rew) { sfx('win'); reward(rew, msg); }
+}
+function renderBanner() {
+  const b = $('banner');
+  if (!evNow || evData.done) { b.classList.add('hide'); return; }
+  const e = evNow, left = Math.max(0, Math.round((e.end - net.now()) / 1000));
+  let extra = '';
+  if (e.type === 'mom' && e.dirt) {
+    const n = Object.keys(evData.c || {}).length;
+    extra = `<small>نضّفتوا ${n}/6 · فاضل ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}</small>`;
+    if (left <= 0) { net.set('evt/' + e.slot + '/done', 'late'); toast('الحماة وصلت والبيت مكركب 😤 المرة الجاية أسرع!', 4000); sfx('fail'); }
+  }
+  b.innerHTML = `${EVT[e.type].ic} ${EVT[e.type].t}${extra}`;
+  b.classList.remove('hide');
+}
+// بيتنده من useItem للتنضيف
+async function cleanDirt(i) {
+  if (!evNow || evNow.type !== 'mom') return;
+  await net.set(`evt/${evNow.slot}/c/${i}`, true);
+  sfx('success'); world.removeItem('dirt' + i);
+  const n = Object.keys({ ...(evData.c || {}), [i]: true }).length;
+  if (n >= 6) finishEvent({ coins: 80, xp: 60, love: 4 }, 'الحماة مبسوطة منكم 😍 +80 🪙');
+}
+function fixPower() { finishEvent({ coins: 40, xp: 30 }, 'النور رجع ⚡ +40 🪙'); powerOut = false; updateSky(); }
+function openGift() {
+  const amt = 30 + Math.floor((evNow ? evNow.r() : Math.random()) * 70);
+  sfx('gift'); flyEmoji(me, '🎁');
+  finishEvent({ coins: amt, xp: 20, love: 2 }, `فتحتوا الهدية: ${amt} 🪙 🎉`);
+}
+
 /* ============ التلفزيون ============ */
 let tvT = 0;
 function setTV(on) {
@@ -398,18 +762,18 @@ function setTV(on) {
 function drawTV(t) {
   const { ctx: g, canvas: c, texture } = world.tv.scr, W = c.width, Hh = c.height;
   const sc = Math.floor(t / 6) % 3;
-  if (sc === 0) { // كرتون: سما وشمس
+  if (sc === 0) {
     const gr = g.createLinearGradient(0, 0, 0, Hh); gr.addColorStop(0, '#5ec8ff'); gr.addColorStop(1, '#c9f0ff'); g.fillStyle = gr; g.fillRect(0, 0, W, Hh);
     g.fillStyle = '#ffd23f'; g.beginPath(); g.arc(200, 34, 20, 0, 7); g.fill();
     g.fillStyle = '#4caf50'; g.fillRect(0, 110, W, 34);
     const x = (t * 60) % (W + 60) - 30; g.fillStyle = '#e2574c'; g.fillRect(x, 86, 40, 24); g.fillStyle = '#222'; g.beginPath(); g.arc(x + 9, 112, 6, 0, 7); g.arc(x + 31, 112, 6, 0, 7); g.fill();
-  } else if (sc === 1) { // ماتش
+  } else if (sc === 1) {
     g.fillStyle = '#2e8b3a'; g.fillRect(0, 0, W, Hh);
     g.strokeStyle = '#fff'; g.lineWidth = 2; g.strokeRect(8, 8, W - 16, Hh - 16); g.beginPath(); g.moveTo(W / 2, 8); g.lineTo(W / 2, Hh - 8); g.stroke(); g.beginPath(); g.arc(W / 2, Hh / 2, 18, 0, 7); g.stroke();
     const bx = W / 2 + Math.sin(t * 1.3) * 90, by = Hh / 2 + Math.cos(t * 1.9) * 40;
     g.fillStyle = '#fff'; g.beginPath(); g.arc(bx, by, 4, 0, 7); g.fill();
     g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(8, 8, 60, 16); g.fillStyle = '#fff'; g.font = 'bold 12px sans-serif'; g.fillText('1 - 0', 20, 20);
-  } else { // أغاني
+  } else {
     g.fillStyle = '#1b1030'; g.fillRect(0, 0, W, Hh);
     for (let i = 0; i < 16; i++) { const h = (Math.sin(t * 5 + i * .7) + 1) * 30 + 6; g.fillStyle = `hsl(${(i * 22 + t * 40) % 360},80%,60%)`; g.fillRect(10 + i * 15, Hh - 12 - h, 10, h); }
   }
@@ -423,7 +787,7 @@ function openWardrobe() {
   $('modalBody').querySelectorAll('.sw').forEach(sw => sw.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
     profile.look[sw.dataset.k] = b.dataset.c; sw.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
-    me.setLook(profile.look); store.set('profile', profile); publish({});
+    me.setLook(profile.look); store.set('profile', profile); publish({}); sfx('click');
   });
 }
 
@@ -436,28 +800,40 @@ function onChat(m) {
   el.innerHTML = `<small>${esc(m.name)}</small>`;
   el.appendChild(document.createTextNode(m.text));
   const log = $('chatLog'); log.appendChild(el); log.scrollTop = log.scrollHeight;
-  const fresh = !m.t || Math.abs(Date.now() - m.t) < 15000;
+  const fresh = !m.t || Math.abs(net.now() - m.t) < 15000;
   if (!fresh) return;
-  const ch = mine ? me : [...others.entries()].find(([u]) => u === m.uid)?.[1]?.char;
+  const ch = mine ? me : others.get(m.uid)?.char;
   if (ch) bubble(ch, m.text);
+  if (!mine) sfx('ding');
   if (!mine && $('chat').classList.contains('hide')) { unread++; $('chatBadge').textContent = unread; $('chatBadge').classList.remove('hide'); }
 }
 $('chatForm').onsubmit = e => {
   e.preventDefault();
   const t = $('chatInput').value.trim(); if (!t) return;
-  net.chat(t.slice(0, 300), profile.name); $('chatInput').value = '';
+  net.chat(t.slice(0, 300), profile.name); $('chatInput').value = ''; sfx('pop');
 };
 $('btnChat').onclick = () => {
-  $('chat').classList.toggle('hide'); $('emotes').classList.add('hide');
+  $('chat').classList.toggle('hide'); $('emotes').classList.add('hide'); $('panel').classList.add('hide'); sfx('click');
   unread = 0; $('chatBadge').classList.add('hide');
   if (!$('chat').classList.contains('hide')) { const l = $('chatLog'); l.scrollTop = l.scrollHeight; if (!isMobile) $('chatInput').focus(); }
 };
 $('chatClose').onclick = () => $('chat').classList.add('hide');
-$('btnEmotes').onclick = () => { $('emotes').classList.toggle('hide'); $('chat').classList.add('hide'); };
+$('btnEmotes').onclick = () => { $('emotes').classList.toggle('hide'); $('chat').classList.add('hide'); $('panel').classList.add('hide'); sfx('click'); };
 $('emotes').onclick = e => { const b = e.target.closest('button'); if (b) emote(b.dataset.e); };
-let follow = false;
-$('btnFollow').onclick = () => { follow = !follow; $('btnFollow').classList.toggle('on', follow); toast(follow ? 'الكاميرا ماشية وراك 🎯' : 'الكاميرا حرة'); };
-$('btnCode').onclick = () => showCode();
+let follow = true;
+$('btnFollow').onclick = () => { follow = !follow; $('btnFollow').classList.toggle('on', follow); toast(follow ? 'الكاميرا ماشية وراك 🎯' : 'الكاميرا حرة، حرّكها بصباعين'); sfx('click'); };
+$('btnCode').onclick = () => { showCode(); sfx('click'); };
+$('btnTasks').onclick = () => { sfx('click'); $('panel').classList.contains('hide') || $('panel').dataset.kind !== 'tasks' ? openTasks() : $('panel').classList.add('hide'); };
+$('btnShop').onclick = () => { sfx('click'); $('panel').classList.contains('hide') || $('panel').dataset.kind !== 'shop' ? openShop() : $('panel').classList.add('hide'); };
+$('btnGames').onclick = () => { sfx('pop'); $('panel').classList.add('hide'); versus && versus.open(); };
+const soundIcon = () => { $('btnSound').textContent = isMusic() ? '🔊' : isSfx() ? '🎵🚫' : '🔇'; };
+$('btnSound').onclick = () => {
+  if (isMusic()) { setMusic(false); toast('المزيكا اتقفلت'); }
+  else if (isSfx()) { setSfx(false); toast('الصوت كله اتقفل 🔇'); }
+  else { setSfx(true); setMusic(true); toast('الصوت رجع 🔊'); sfx('pop'); }
+  soundIcon();
+};
+soundIcon();
 
 /* ============ الأسماء والفقاعات فوق الراس ============ */
 function makeTag(name) {
@@ -474,17 +850,42 @@ function bubble(ch, text) {
   clearTimeout(t.timer); t.timer = setTimeout(() => t.bub.classList.add('hide'), 6000);
 }
 const v3 = new THREE.Vector3();
-function screenOf(ch, y = 2.05) {
-  v3.set(ch.pos.x, (ch.pose && ['sleep', 'lie', 'nap'].includes(ch.mode)) ? ch.pos.y + .7 : ch.pos.y + y * (ch.g === 'f' ? .95 : 1) - (['sit', 'watch', 'dine', 'toilet'].includes(ch.mode) ? .45 : 0), ch.pos.z);
+const SITS = ['sit', 'watch', 'dine', 'toilet', 'guitar', 'swing', 'drive'];
+function screenOf(ch, y = 2.15) {
+  const lying = ['sleep', 'lie', 'nap'].includes(ch.mode);
+  v3.set(ch.pos.x, lying ? ch.pos.y + .7 : ch.pos.y + y * (ch.g === 'f' ? .95 : 1) - (SITS.includes(ch.mode) ? .5 : ['pet', 'feed', 'clean'].includes(ch.mode) ? .3 : 0), ch.pos.z);
   v3.project(camera);
   return { x: (v3.x * .5 + .5) * innerWidth, y: (-v3.y * .5 + .5) * innerHeight, vis: v3.z < 1 };
 }
+const marks = new Map();
 function updateTags() {
   const list = me ? [[me, me.tag], ...[...others.values()].map(o => [o.char, o.tag])] : [];
   for (const [ch, t] of list) {
     const s = screenOf(ch);
     t.el.style.display = s.vis ? '' : 'none';
     t.el.style.transform = `translate(${s.x}px, ${s.y}px) translate(-50%,-100%)`;
+  }
+  // علامات المهام فوق الحاجات
+  const want = new Map();
+  if (inGame) {
+    todays.forEach(k => { const T = TASKS[k]; if (!doneMap[k] && T.item && world.items[T.item]) want.set(T.item, T.ic); });
+    if (evNow && !evData.done) {
+      if (evNow.type === 'power') want.set('fuse', '⚡');
+      if (evNow.type === 'gift') want.set('gift', '🎁');
+      if (evNow.type === 'mom' && evNow.dirt) evNow.dirt.forEach((_, i) => world.items['dirt' + i] && want.set('dirt' + i, '🧹'));
+      if (evNow.type === 'cat' && cat) want.set('cat', '🐱');
+    }
+  }
+  for (const [id, el] of marks) if (!want.has(id)) { el.remove(); marks.delete(id); }
+  for (const [id, ic] of want) {
+    let el = marks.get(id);
+    if (!el) { el = document.createElement('div'); el.className = 'mark'; $('labels').appendChild(el); marks.set(id, el); }
+    el.textContent = ic;
+    const it = world.items[id];
+    const x = id === 'cat' ? cat.x : it.x, z = id === 'cat' ? cat.z : it.z;
+    v3.set(x, id.startsWith('dirt') ? .8 : 2.0, z).project(camera);
+    el.style.display = v3.z < 1 ? '' : 'none';
+    el.style.transform = `translate(${(v3.x * .5 + .5) * innerWidth}px, ${(-v3.y * .5 + .5) * innerHeight}px) translate(-50%,-100%)`;
   }
 }
 function flyEmoji(ch, e) {
@@ -500,7 +901,7 @@ function flyEmoji(ch, e) {
 /* ============ الضغط على الشاشة ============ */
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 let down = null;
-canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId }; hideMenu(); });
+canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; hideMenu(); });
 canvas.addEventListener('pointerup', e => {
   if (!down || !inGame) return;
   const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y), dt = performance.now() - down.t;
@@ -508,15 +909,19 @@ canvas.addEventListener('pointerup', e => {
   if (moved > 10 || dt > 450) return;
   tap(e.clientX, e.clientY);
 });
+const shown = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
 function tap(x, y) {
   $('emotes').classList.add('hide');
   ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1);
   ray.setFromCamera(ndc, camera);
   const hits = ray.intersectObjects([...world.pickables, ...world.floors], false);
   for (const h of hits) {
-    if (!h.object.visible) continue;
+    if (!shown(h.object)) continue;
     const id = h.object.userData.item;
-    if (id) { showMenu(world.items[id], x, y); return; }
+    if (id && world.items[id]) {
+      if (id.startsWith('dirt')) { const i = +id.slice(4), it = world.items[id]; sfx('pop'); walkTo(it.spots[0].ax, it.spots[0].az, () => { me.setPose('clean', it.spots[0]); me.tag.emo.textContent = '🧹'; publish({ act: 'clean', obj: id }); startTimed('clean', () => cleanDirt(i)); }); return; }
+      showMenu(world.items[id], x, y); return;
+    }
     if (h.object.userData.floor) {
       followHand = false;
       walkTo(h.point.x, h.point.z, () => { me.tag.emo.textContent = ''; publish({}); });
@@ -526,8 +931,9 @@ function tap(x, y) {
   }
 }
 function showMenu(item, x, y) {
+  sfx('pop');
   const m = $('menu');
-  m.innerHTML = `<h4>${esc(item.name)}</h4>` + item.actions.map((a, i) => `<button data-i="${i}" ${a.disabled ? 'disabled' : ''}>${esc(a.label)}</button>`).join('');
+  m.innerHTML = `<h4>${esc(item.name)}</h4>` + item.actions.map((a, i) => `<button data-i="${i}" ${canDo(item, a) ? '' : 'disabled'}>${esc(a.id === 'fix' && !powerOut ? 'العداد شغال تمام ✅' : a.label)}</button>`).join('');
   m.classList.remove('hide');
   const w = m.offsetWidth, h = m.offsetHeight;
   const cx = Math.min(Math.max(x, w / 2 + 8), innerWidth - w / 2 - 8), cy = Math.min(Math.max(y, h / 2 + 60), innerHeight - h / 2 - 90);
@@ -535,17 +941,60 @@ function showMenu(item, x, y) {
   m.onclick = e => { const b = e.target.closest('button[data-i]'); if (!b) return; hideMenu(); useItem(item, item.actions[+b.dataset.i]); };
 }
 function hideMenu() { $('menu').classList.add('hide'); }
-// علامة مكان الضغطة
 const ringM = new THREE.Mesh(new THREE.RingGeometry(.18, .26, 24), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false }));
 ringM.rotation.x = -Math.PI / 2; scene.add(ringM);
 let ringT = 0;
 function ripple(p) { ringM.position.set(p.x, .07, p.z); ringT = 1; }
 
+/* ============ الجويستيك والكيبورد ============ */
+const joy = { x: 0, y: 0, active: false, id: null };
+(() => {
+  const base = $('joy'), knob = base.querySelector('.knob');
+  const setK = (dx, dy) => { knob.style.transform = `translate(${dx}px, ${dy}px)`; };
+  const move = e => {
+    const r = base.getBoundingClientRect(), R = r.width / 2;
+    let dx = e.clientX - (r.left + R), dy = e.clientY - (r.top + R);
+    const L = Math.hypot(dx, dy); if (L > R * .8) { dx = dx / L * R * .8; dy = dy / L * R * .8; }
+    setK(dx, dy); joy.x = dx / (R * .8); joy.y = dy / (R * .8);
+  };
+  base.addEventListener('pointerdown', e => { joy.active = true; joy.id = e.pointerId; base.setPointerCapture(e.pointerId); move(e); hideMenu(); });
+  base.addEventListener('pointermove', e => { if (joy.active && e.pointerId === joy.id) move(e); });
+  const up = e => { if (e.pointerId !== joy.id) return; joy.active = false; joy.x = joy.y = 0; setK(0, 0); };
+  base.addEventListener('pointerup', up); base.addEventListener('pointercancel', up);
+})();
+const keys = {};
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; keys[e.code] = true; });
+addEventListener('keyup', e => { keys[e.code] = false; });
+let joyWas = false, joyPub = 0, stepT = 0;
+const fwd = new THREE.Vector3();
+function updateJoy(dt) {
+  if (!me || !inGame || busy) return;
+  let jx = joy.x, jy = joy.y;
+  if (keys.KeyW || keys.ArrowUp) jy = -1; if (keys.KeyS || keys.ArrowDown) jy = 1;
+  if (keys.KeyA || keys.ArrowLeft) jx = -1; if (keys.KeyD || keys.ArrowRight) jx = 1;
+  const mag = Math.min(1, Math.hypot(jx, jy));
+  if (mag > .15) {
+    if (!joyWas) { cancelTimed(); followHand = false; me.clearPose(); me.path = []; me.onArrive = null; me.tag.emo.textContent = ''; state.act = null; state.obj = null; }
+    joyWas = true;
+    camera.getWorldDirection(fwd); fwd.y = 0; fwd.normalize();
+    const rx = -fwd.z, rz = fwd.x;
+    let dx = fwd.x * -jy + rx * jx, dz = fwd.z * -jy + rz * jx;
+    const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
+    const sp = 2.6 * mag * dt, p = me.pos;
+    if (grid.freeAt(p.x + dx * sp, p.z)) p.x += dx * sp;
+    if (grid.freeAt(p.x, p.z + dz * sp)) p.z += dz * sp;
+    me.targetYaw = Math.atan2(dx, dz); me.mode = 'walk';
+    if ((joyPub -= dt) <= 0) { joyPub = .2; publish({ joy: true }); }
+  } else if (joyWas) {
+    joyWas = false; me.mode = 'idle'; publish({});
+  }
+}
+
 /* ============ رسائل ============ */
 let toastT = 0;
 function toast(t, ms = 2600) { const el = $('toast'); el.textContent = t; el.classList.remove('hide'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.add('hide'), ms); }
 function modal(html) { $('modalBody').innerHTML = html; $('modal').classList.remove('hide'); }
-$('modalClose').onclick = () => $('modal').classList.add('hide');
+$('modalClose').onclick = () => { $('modal').classList.add('hide'); sfx('click'); };
 function showCode() {
   const code = store.get('house');
   const link = location.origin + location.pathname + '?h=' + code;
@@ -571,23 +1020,42 @@ addEventListener('resize', resize); resize();
 
 const clock = new THREE.Clock();
 let skyT = 0;
+const seatV = new THREE.Vector3(), lastT = new THREE.Vector3();
 function frame() {
   const dt = Math.min(clock.getDelta(), .1), t = clock.elapsedTime;
   if ((skyT -= dt) <= 0) { updateSky(); skyT = 5; }
+  updateJoy(dt);
   if (me) me.update(dt);
   if (preview) preview.update(dt);
   others.forEach(o => o.char.update(dt));
   updateFollow(dt);
-  if (follow && me) { controls.target.lerp(v3.set(me.pos.x, 0, me.pos.z), Math.min(1, dt * 3)); }
-  // ميتعداش حدود الجنينة
+  updateCat(dt);
+  // خطوات
+  if (me && me.mode === 'walk' && (stepT -= dt) <= 0) { stepT = .34; sfx('step'); }
+  // المرجيحة
+  if (world.swing) {
+    const swingers = [me, ...[...others.values()].map(o => o.char)].filter(c => c && c.mode === 'swing');
+    const target = swingers.length ? Math.sin(t * 2.2) * .4 : 0;
+    world.swing.pivot.rotation.x += (target - world.swing.pivot.rotation.x) * Math.min(1, dt * 6);
+    swingers.forEach(c => { seatV.set(0, -1.9, 0); world.swing.pivot.localToWorld(seatV); c.root.position.set(seatV.x, seatV.y + .02, seatV.z); });
+  }
+  world.fish.forEach(f => { const x = Math.sin(t * f.sp + f.ph) * .45; f.f.position.x = x; f.f.rotation.y = Math.cos(t * f.sp + f.ph) > 0 ? 0 : Math.PI; f.f.position.y = 1.05 + Math.sin(t * 1.3 + f.ph) * .05 + f.ph * .03; });
+  world.drops.forEach(d => { const p = (t * .7 + d.ph) % 1, r = p * .95; d.d.position.set(Math.cos(d.a) * r, 1.25 + p * 1.1 - p * p * 1.6, Math.sin(d.a) * r); });
+  // الكاميرا
+  if (follow && me && inGame) {
+    lastT.copy(controls.target);
+    controls.target.lerp(v3.set(me.pos.x, 0, me.pos.z), Math.min(1, dt * 3));
+    camera.position.add(lastT.sub(controls.target).negate());
+  }
   controls.target.x = Math.max(-16, Math.min(16, controls.target.x));
   controls.target.z = Math.max(-11, Math.min(17, controls.target.z));
   controls.target.y = 0;
   controls.update();
   updateWalls(world, camera, dt);
   if (world.tv.on && (tvT += dt) > .08) { tvT = 0; drawTV(t); }
-  tvLight.intensity = world.tv.on ? 1.5 + Math.sin(t * 7) * .4 : 0;
-  if (world.pot) world.pot.position.y = .94 + 0.07 + ((me?.mode === 'cook' || [...others.values()].some(o => o.char.mode === 'cook')) ? Math.abs(Math.sin(t * 9)) * .01 : 0);
+  tvLight.intensity = world.tv.on && !powerOut ? 1.5 + Math.sin(t * 7) * .4 : 0;
+  if (world.pot) world.pot.position.y = .94 + .07 + ((me?.mode === 'cook' || [...others.values()].some(o => o.char.mode === 'cook')) ? Math.abs(Math.sin(t * 9)) * .012 : 0);
+  if (world.items.gift?.obj.visible) world.items.gift.obj.position.y = Math.abs(Math.sin(t * 3)) * .12;
   if (ringT > 0) { ringT -= dt * 1.6; ringM.material.opacity = Math.max(0, ringT); ringM.scale.setScalar(1 + (1 - ringT) * .8); }
   renderer.render(scene, camera);
   updateTags();
@@ -599,16 +1067,14 @@ function frame() {
   updateSky();
   requestAnimationFrame(frame);
   try {
-    net = await Promise.race([createNet(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 15000))]);
-    myUid = net.uid;
-  }
-  catch (e) {
+    net = params.has('local') ? new LocalNet() : await Promise.race([createNet(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 15000))]);
+  } catch (e) {
     console.error(e);
     $('lobbyMsg').textContent = 'مش قادر أتصل بالسيرفر (' + (e.code || e.message) + ')، فهتلعب تجربة لوحدك. اتأكد من النت وجرّب تاني';
     net = new LocalNet();
   }
   $('loading').classList.add('hide');
   initLobby();
-  if (params.has('debug')) window.__g = { get me() { return me; }, world, useItem, emote, camera, controls, tap, scene, others, setTV, onPlayers, onChat, onEvent, get net() { return net; } };
+  if (params.has('debug')) window.__g = { get me() { return me; }, world, useItem, emote, camera, controls, tap, scene, others, setTV, onPlayers, onChat, onEvent, get net() { return net; }, reward, completeTask, get todays() { return todays; }, openShop, openTasks, get versus() { return versus; }, playMini, get evNow() { return evNow; }, joy, buy };
   if (params.has('auto')) { $('pName').value = params.get('auto'); $('btnCreate').click(); }
 })();

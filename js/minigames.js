@@ -1,5 +1,5 @@
 // ميني جيمز: طبخ، مواعين، ورد، غسيل
-import { sfx } from './audio.js?v=16';
+import { sfx } from './audio.js?v=18';
 
 const GAMES = {
   chop: { title: 'قطّع الخضار 🔪', hint: 'اسحب صباعك على الخضار عشان تقطّعه، وابعد عن الشبشب 🩴', time: 25, stars: [8, 16, 24] },
@@ -10,6 +10,7 @@ const GAMES = {
   drive: { title: 'سوق للمشوار 🚗', hint: 'دوس يمين أو شمال عشان تغيّر الحارة، اجمع الفلوس وابعد عن العربيات', time: 20, stars: [4, 9, 14] },
   shoot: { title: 'نيشان الملاهي 🎯', hint: 'دوس على البط قبل ما يهرب', time: 20, stars: [8, 14, 20] },
   castle: { title: 'ابنوا قلعة رمل 🏰', hint: 'دوس لما المؤشر يبقى في الأخضر عشان تحط دور جديد', time: 15, stars: [3, 6, 9] },
+  fire: { title: 'اطفي الحريقة 🧯', hint: 'دوس على النار بسرعة عشان تطفيها قبل ما تكبر', time: 15, stars: [10, 18, 26] },
   socks: { title: 'رتّب الغسيل 🧺', hint: 'اقلب الكروت ولاقي كل حاجة وأختها', time: 50, stars: [1, 2, 3] },
 };
 
@@ -45,7 +46,7 @@ export function playMini(type) {
       end.querySelector('button').onclick = () => { root.remove(); resolve({ stars, score: val }); };
     }
     root.querySelector('.mg-x').onclick = () => { over = true; clearInterval(tick); cancelAnimationFrame(raf); cleanup(); root.remove(); resolve({ stars: 0, score: 0, quit: true }); };
-    const fns = { chop, scrub, water, socks, peek, rock, drive, shoot, castle };
+    const fns = { chop, scrub, water, socks, peek, rock, drive, shoot, castle, fire };
     requestAnimationFrame(() => { cleanup = fns[type](api, f => (raf = requestAnimationFrame(f))) || (() => { }); });
   });
 }
@@ -362,6 +363,32 @@ function castle(api, loop) {
     const dt = Math.min(.05, (now - last) / 1000); last = now;
     x += dir * sp * dt; if (x > 100) { x = 100; dir = -1; } if (x < 0) { x = 0; dir = 1; }
     dot.style.left = x + '%';
+    if (!api.over) loop(frame);
+  };
+  loop(frame);
+}
+
+/* 🧯 إطفاء */
+function fire(api, loop) {
+  const { c, g, W, H } = canvasIn(api.area);
+  let flames = [], last = performance.now(), sp = 0, puffs = [];
+  for (let i = 0; i < 4; i++) flames.push({ x: W * (.2 + Math.random() * .6), y: H * (.3 + Math.random() * .55), s: .6 });
+  c.onpointerdown = e => {
+    const r = c.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    sfx('spray'); puffs.push({ x, y, t: 0 });
+    for (const f of flames) if (!f.dead && Math.hypot(f.x - x, f.y - y) < 30 + f.s * 26) { f.s -= .5; if (f.s <= .2) { f.dead = true; api.setScore(1); sfx('pop'); } break; }
+  };
+  const frame = now => {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    sp -= dt; if (sp <= 0) { flames.push({ x: W * (.1 + Math.random() * .8), y: H * (.2 + Math.random() * .7), s: .5 }); sp = .35; }
+    flames.forEach(f => { if (!f.dead) f.s = Math.min(1.8, f.s + dt * .25); });
+    flames = flames.filter(f => !f.dead);
+    const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#3a2a2a'); gr.addColorStop(1, '#6b4a3a'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    const heat = Math.min(1, flames.length / 14); g.fillStyle = `rgba(255,90,20,${heat * .35})`; g.fillRect(0, 0, W, H);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    flames.forEach(f => { g.font = `${40 + f.s * 34}px serif`; g.fillText('🔥', f.x, f.y + Math.sin(now / 90 + f.x) * 3); });
+    puffs.forEach(p => { p.t += dt; g.globalAlpha = Math.max(0, 1 - p.t * 2.5); g.font = '44px serif'; g.fillText('💨', p.x, p.y - p.t * 30); });
+    g.globalAlpha = 1; puffs = puffs.filter(p => p.t < .4);
     if (!api.over) loop(frame);
   };
   loop(frame);

@@ -61,6 +61,11 @@ const SFX = {
   giggle: () => { for (let i = 0; i < 4; i++) tone(900 + i * 80, .09, 'sine', .07, 1300, i * .11); },
   lullaby: () => [72, 76, 79, 76, 72, 74, 76, 72].forEach((n, i) => tone(midi(n), .5, 'sine', .06, null, i * .42)),
   party: () => { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, .3, 'square', .05, null, i * .08)); noise(.4, .08, 3000, .5); },
+  alarm: () => { for (let i = 0; i < 4; i++) { tone(880, .18, 'square', .05, null, i * .4); tone(660, .18, 'square', .05, null, i * .4 + .2); } },
+  thunder: () => { noise(1.6, .25, 120, 0, .4); noise(.6, .15, 400, .05, .6); },
+  crackle: () => { for (let i = 0; i < 4; i++) noise(.04, .08, 2500 + Math.random() * 2000, i * .05, 3); },
+  squeak: () => { tone(2200, .08, 'sine', .06, 2800); tone(2400, .08, 'sine', .05, 3000, .1); },
+  spray: () => noise(.25, .08, 5000, 0, .5),
   guitar: () => {
     const notes = [64, 67, 71, 72, 71, 67, 64, 62, 64];
     notes.forEach((n, i) => { tone(midi(n), .6, 'triangle', .07, null, i * .28); tone(midi(n + 12), .3, 'sine', .02, null, i * .28); });

@@ -1,15 +1,15 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { Grid } from './path.js?v=16';
-import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=16';
-import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=16';
-import { Avatar as Character, MODELS, thumbOf, loadProp, SLEEP } from './avatar.js?v=16';
-import { createNet, online, LocalNet } from './net.js?v=16';
-import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=16';
-import { playMini } from './minigames.js?v=16';
-import { initVersus } from './versus.js?v=16';
-import { initBaby } from './baby.js?v=16';
-import { buildDests, PLACES } from './dest.js?v=16';
+import { Grid } from './path.js?v=18';
+import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=18';
+import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=18';
+import { Avatar as Character, MODELS, thumbOf, loadProp, SLEEP } from './avatar.js?v=18';
+import { createNet, online, LocalNet } from './net.js?v=18';
+import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=18';
+import { playMini } from './minigames.js?v=18';
+import { initVersus } from './versus.js?v=18';
+import { initBaby } from './baby.js?v=18';
+import { buildDests, PLACES } from './dest.js?v=18';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -371,6 +371,10 @@ function useItem(item, action) {
   sfx('pop');
   if (item.id === 'cat') return useCat(action);
   if (DEST_ACTS[action.id]) return DEST_ACTS[action.id](item, action);
+  if (action.id === 'extinguish') return extinguish(item);
+  if (action.id === 'chase') { chasing = true; chaseT = 0; toast('اجري وراه!! 🏃💨', 1500); return; }
+  if (action.id === 'catchmouse') return catchMouse();
+  if (action.id === 'gather') { if (rain) return gatherClothes(); return toast('الغسيل ناشف وتمام ☀️'); }
   if (item.id === 'baby') return babyApi.act(action.id);
   if (item.id === 'crib') return babyApi.crib(action.id);
   if (action.id === 'tvToggle') {
@@ -707,7 +711,8 @@ function updateCat(dt) {
 }
 
 /* ============ المفاجآت ============ */
-const SLOT = 7 * 60 * 1000;
+const SLOT = 4 * 60 * 1000;
+const DEAD = { mom: 150, fire: 75, thief: 70, rain: 90, mouse: 120 };
 const DIRT = [[-6, 2], [-3.5, 4.8], [-1.5, 2.2], [2, 1.5], [5.5, 4.6], [6, 2.5], [-6.5, -1.8], [-2.5, -3], [1.5, -2], [4.5, -1.6], [-5.5, 4.2], [3, 4.6]];
 let evNow = null, evSlot = null, evUnsub = null, evData = {}, evTimer = null;
 function eventTick() {
@@ -720,11 +725,11 @@ function eventTick() {
   let type = null;
   const force = params.get('evt');
   if (force) type = force;
-  else if (r() < .6) type = ['mom', 'power', 'gift', 'cat', 'mom', 'gift'][(r() * 6) | 0];
+  else if (r() < .8) type = ['mom', 'power', 'gift', 'cat', 'fire', 'thief', 'rain', 'mouse', 'fire', 'thief', 'mouse', 'gift'][(r() * 12) | 0];
   if (type === 'power' && !isNight && !force) type = 'gift';
   if (type === 'cat' && (owned.cat || cat)) type = 'gift';
   if (!type) { evNow = null; renderBanner(); return; }
-  evNow = { type, slot, start: slot * SLOT, end: slot * SLOT + (type === 'mom' ? 150000 : SLOT - 5000), r };
+  evNow = { type, slot, start: slot * SLOT, end: slot * SLOT + (DEAD[type] ? DEAD[type] * 1000 : SLOT - 5000), r };
   evUnsub && evUnsub();
   let first = true;
   evUnsub = net.on('evt/' + slot, v => {
@@ -739,12 +744,31 @@ const EVT = {
   power: { ic: '⚡', t: 'النور قطع! صلّحوا عداد الكهربا اللي برة جنب الباب' },
   gift: { ic: '🎁', t: 'في هدية مستنياكم على الباب!' },
   cat: { ic: '🐱', t: 'قطة صغيرة جت على الباب، أكّلوها!' },
+  fire: { ic: '🔥', t: 'حريقة في المطبخ!! اطفوها بسرعة' },
+  thief: { ic: '🦹', t: 'في حرامي في الجنينة! امسكوه قبل ما يدخل البيت' },
+  rain: { ic: '⛈️', t: 'عاصفة جاية! لمّوا الغسيل اللي ورا البيت بسرعة' },
+  mouse: { ic: '🐭', t: 'في فار في البيت!! امسكوه' },
+};
+const FAIL = {
+  mom: ['الحماة وصلت والبيت مكركب 😤 المرة الجاية أسرع!', 0],
+  fire: ['المطبخ اتحرق شوية 😱 تصليحه كلّفكم 30 🪙', 30],
+  thief: ['الحرامي هرب ومعاه 40 🪙 😭', 40],
+  rain: ['الغسيل اتبل كله 💦', 0],
+  mouse: ['الفار هرب واستخبى 🐭 هيرجع تاني!', 0],
 };
 function startEventVisuals() {
   if (!evNow) return;
   const e = evNow;
-  if (net.now() > e.end) { if (e.type === 'mom') net.set('evt/' + e.slot + '/done', 'late'); evNow = null; return; }
-  sfx(e.type === 'power' ? 'power' : e.type === 'cat' ? 'meow' : 'ding');
+  if (DEAD[e.type]) {
+    // العدّاد بيبدأ من أول ما حد يشوف الحدث، ولو مفيش وقت كفاية في الفترة دي نستنى اللي بعدها
+    const now = net.now(), slotEnd = e.start + SLOT;
+    let st = evData.st;
+    if (!st) { if (slotEnd - now < DEAD[e.type] * 1000 + 5000 && !params.get('evt')) { evNow = null; return; } st = now; net.tx('evt/' + e.slot + '/st', cur => cur ? undefined : now); }
+    e.end = st + DEAD[e.type] * 1000;
+    if (now > e.end) { evNow = null; return; }
+  } else if (net.now() > e.end) { evNow = null; return; }
+  sfx({ power: 'power', cat: 'meow', fire: 'alarm', thief: 'alarm', rain: 'thunder', mouse: 'squeak' }[e.type] || 'ding');
+  if (navigator.vibrate && ['fire', 'thief'].includes(e.type)) try { navigator.vibrate([200, 100, 200]); } catch { }
   toast(`${EVT[e.type].ic} ${EVT[e.type].t}`, 4500);
   if (e.type === 'mom') {
     const r = seeded(e.slot * 31), pool = [...DIRT], pick = [];
@@ -761,6 +785,10 @@ function startEventVisuals() {
   if (e.type === 'power') { powerOut = true; updateSky(); }
   if (e.type === 'gift') world.items.gift.obj.visible = true;
   if (e.type === 'cat') spawnCat(false);
+  if (e.type === 'fire') startFire();
+  if (e.type === 'thief') startThief();
+  if (e.type === 'rain') startRain();
+  if (e.type === 'mouse') startMouse();
   renderBanner();
 }
 function updateEventVisuals() {
@@ -773,6 +801,7 @@ function endEventVisuals() {
   if (powerOut) { powerOut = false; updateSky(); }
   if (world.items.gift) world.items.gift.obj.visible = false;
   if (cat && !cat.owned) { scene.remove(cat.root); world.pickables = world.pickables.filter(o => o.userData.item !== 'cat'); delete world.items.cat; cat = null; }
+  stopFire(); stopThief(); stopRain(); stopMouse();
   evData = {};
 }
 async function finishEvent(rew, msg) {
@@ -785,14 +814,173 @@ function renderBanner() {
   if (!evNow || evData.done) { b.classList.add('hide'); return; }
   const e = evNow, left = Math.max(0, Math.round((e.end - net.now()) / 1000));
   let extra = '';
-  if (e.type === 'mom' && e.dirt) {
+  if (DEAD[e.type]) {
     const n = Object.keys(evData.c || {}).length;
-    extra = `<small>نضّفتوا ${n}/6 · فاضل ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}</small>`;
-    if (left <= 0) { net.set('evt/' + e.slot + '/done', 'late'); toast('الحماة وصلت والبيت مكركب 😤 المرة الجاية أسرع!', 4000); sfx('fail'); }
+    extra = `<small>${e.type === 'mom' && e.dirt ? `نضّفتوا ${n}/6 · ` : ''}فاضل ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} ⏱️</small>`;
+    if (left <= 0) failEvent();
   }
   b.innerHTML = `${EVT[e.type].ic} ${EVT[e.type].t}${extra}`;
   b.classList.remove('hide');
 }
+async function failEvent() {
+  if (!evNow) return;
+  const e = evNow;
+  const r = await net.tx('evt/' + e.slot + '/done', cur => cur ? undefined : 'late');
+  const [msg, loss] = FAIL[e.type] || ['فاتت 😅', 0];
+  toast(msg, 4500); sfx('fail');
+  if (r.committed && loss) net.tx('eco', cur => cur ? { ...cur, coins: Math.max(0, (cur.coins || 0) - loss) } : undefined);
+}
+// العدّاد بيتحدّث كل ثانية وقت الخطر
+setInterval(() => { if (evNow && DEAD[evNow.type] && !evData.done && place === 'home') renderBanner(); }, 1000);
+
+/* 🔥 الحريقة */
+let fireFx = null;
+function startFire() {
+  const st = world.items.stove; if (!st) return;
+  const g = new THREE.Group(); const flames = [];
+  for (let i = 0; i < 9; i++) {
+    const f = new THREE.Mesh(new THREE.ConeGeometry(.12 + Math.random() * .1, .5 + Math.random() * .4, 7), new THREE.MeshBasicMaterial({ color: i % 2 ? '#ff7a1a' : '#ffcc33', transparent: true, opacity: .9 }));
+    f.position.set((Math.random() - .5) * .9, 1.1, (Math.random() - .5) * .5); g.add(f); flames.push(f);
+  }
+  const smoke = []; for (let i = 0; i < 8; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(.18, 8, 6), new THREE.MeshBasicMaterial({ color: '#555', transparent: true, opacity: .4 })); g.add(s); smoke.push({ s, ph: i / 8 }); }
+  const light = new THREE.PointLight('#ff7a1a', 6, 6, 2); light.position.set(0, 1.6, 0); g.add(light);
+  g.position.set(st.x, 0, st.z); scene.add(g);
+  world.items.fire = { id: 'fire', name: 'الحريقة 🔥', actions: [{ id: 'extinguish', label: 'اطفي الحريقة 🧯' }], spots: st.spots, x: st.x, z: st.z, ry: st.ry, obj: g };
+  g.traverse(o => { if (o.isMesh) { o.userData.item = 'fire'; world.pickables.push(o); } });
+  fireFx = { g, flames, smoke, light };
+}
+function stopFire() { if (!fireFx) return; scene.remove(fireFx.g); world.pickables = world.pickables.filter(o => o.userData.item !== 'fire'); delete world.items.fire; fireFx = null; }
+function animFire(t) {
+  if (!fireFx) return;
+  fireFx.flames.forEach((f, i) => { f.scale.y = .7 + Math.abs(Math.sin(t * 9 + i)) * .7; f.position.y = 1.1 + f.scale.y * .2; f.rotation.y = t * 2 + i; });
+  fireFx.smoke.forEach(o => { const p = (t * .35 + o.ph) % 1; o.s.position.set(Math.sin(o.ph * 9) * .3, 1.5 + p * 2, Math.cos(o.ph * 9) * .2); o.s.scale.setScalar(.6 + p * 1.4); o.s.material.opacity = .45 * (1 - p); });
+  fireFx.light.intensity = 5 + Math.sin(t * 20) * 2;
+  if (Math.random() < .02) sfx('crackle');
+}
+
+/* 🦹 الحرامي */
+let thief = null;
+function startThief() {
+  const c = new Character({ g: 'm', look: { model: 'mini_male_b' } });
+  c.root.userData.pick = 'thief';
+  c.place(10, -9, 0); c.speed = 1.0; scene.add(c.root);
+  const reg = () => c.root.traverse(o => { if (o.isMesh) { o.userData.item = 'thief'; if (!world.pickables.includes(o)) world.pickables.push(o); } });
+  c.onModel = reg; reg();
+  const tag = makeTag('حرامي 🦹'); tag.emo.textContent = '💰';
+  world.items.thief = { id: 'thief', name: 'الحرامي 🦹', actions: [{ id: 'chase', label: 'امسكه!! 🏃' }], spots: [], x: 10, z: -9, ry: 0, dyn: true };
+  thief = { c, tag, state: 'sneak', t: 0 };
+  const p = grid.find(10, -9, -4, 7.2); if (p) c.walk(p, () => { thief && thief.state === 'sneak' && failEvent(); });
+}
+function stopThief() { if (!thief) return; scene.remove(thief.c.root); thief.tag.el.remove(); world.pickables = world.pickables.filter(o => o.userData.item !== 'thief'); delete world.items.thief; thief = null; chasing = false; }
+let chasing = false, chaseT = 0;
+function updateThief(dt) {
+  if (!thief) return;
+  const c = thief.c; c.update(dt);
+  const it = world.items.thief; it.x = c.pos.x; it.z = c.pos.z;
+  const s = screenOf(c); thief.tag.el.style.display = s.vis ? '' : 'none'; thief.tag.el.style.transform = `translate(${s.x}px, ${s.y}px) translate(-50%,-100%)`;
+  if (!me) return;
+  const d = Math.hypot(me.pos.x - c.pos.x, me.pos.z - c.pos.z);
+  // لو قرّبت منه يجري
+  if (d < 3.2 && thief.state === 'sneak') { thief.state = 'flee'; c.speed = 1.75; bubble(c, 'يا نهار أبيض! 😱'); sfx('alarm'); }
+  if (thief.state === 'flee' && c.path.length < 2) {
+    const ax = c.pos.x + (c.pos.x - me.pos.x) * 2 + (Math.random() - .5) * 4, az = c.pos.z + (c.pos.z - me.pos.z) * 2 + (Math.random() - .5) * 4;
+    const f = grid.nearestFree(Math.max(-14, Math.min(14, ax)), Math.max(-10, Math.min(15, az)), 3);
+    const p = f && grid.find(c.pos.x, c.pos.z, f[0], f[1]); if (p) c.walk(p, null);
+  }
+  if (chasing && (chaseT -= dt) <= 0) {
+    chaseT = .4;
+    const p = grid.find(me.pos.x, me.pos.z, c.pos.x, c.pos.z);
+    if (p) { me.clearPose(); me.walk(p, null); publish({ path: p }); }
+  }
+  if (d < .9) {
+    chasing = false; me.path = []; me.mode = 'idle'; me.act('hug'); startTimed('hug');
+    sfx('win'); bubble(c, 'خلاص خلاص مسكتوني 😭');
+    finishEvent({ coins: 70, xp: 50, love: 3 }, 'مسكتوا الحرامي 🦸 +70 🪙');
+    setTimeout(stopThief, 1500);
+  }
+}
+
+/* ⛈️ العاصفة */
+let rain = null;
+function startRain() {
+  const n = 1500, g = new THREE.BufferGeometry(), a = new Float32Array(n * 6);
+  for (let i = 0; i < n; i++) { const x = (Math.random() - .5) * 50, y = Math.random() * 25, z = (Math.random() - .5) * 50; a.set([x, y, z, x + .05, y - .5, z], i * 6); }
+  g.setAttribute('position', new THREE.BufferAttribute(a, 3));
+  const lines = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: '#a8c8ff', transparent: true, opacity: .5 }));
+  scene.add(lines);
+  const cl = world.items.clothes;
+  rain = { lines, a, n, flash: 0, next: 2 };
+}
+function stopRain() { if (!rain) return; scene.remove(rain.lines); rain = null; scene.fog.far = 90; }
+function animRain(dt) {
+  if (!rain) return;
+  const a = rain.a;
+  for (let i = 0; i < rain.n; i++) { let y = a[i * 6 + 1] - 22 * dt; if (y < 0) y += 25; a[i * 6 + 1] = y; a[i * 6 + 4] = y - .5; }
+  rain.lines.geometry.attributes.position.needsUpdate = true;
+  if ((rain.next -= dt) <= 0) { rain.next = 3 + Math.random() * 5; rain.flash = 1; sfx('thunder'); }
+  if (rain.flash > 0) { rain.flash -= dt * 4; hemi.intensity = 1.2 + rain.flash * 2; } else hemi.intensity = Math.min(hemi.intensity, .55);
+  scene.fog.far = 45;
+}
+
+/* 🐭 الفار */
+let mouse = null;
+function startMouse() {
+  const g = new THREE.Group(), m = world.M('#8a8a8a');
+  const b = world.sph(g, .1, m, 0, .09, 0); b.scale.set(.8, .7, 1.4);
+  world.sph(g, .06, m, 0, .12, .14);
+  [-1, 1].forEach(sd => world.sph(g, .035, world.M('#f2a0a0'), sd * .04, .19, .12));
+  const tail = world.cyl(g, .008, .004, .3, world.M('#f2a0a0'), 0, .07, -.26, 4); tail.rotation.x = 1.3;
+  g.scale.setScalar(1.6);
+  const start = grid.nearestFree(1, 3, 3) || [1, 3];
+  g.position.set(start[0], 0, start[1]); scene.add(g);
+  g.traverse(o => { if (o.isMesh) { o.userData.item = 'mouse'; world.pickables.push(o); } });
+  world.items.mouse = { id: 'mouse', name: 'الفار 🐭', actions: [{ id: 'catchmouse', label: 'امسكه 🫳' }], spots: [], x: start[0], z: start[1], ry: 0, dyn: true };
+  mouse = { g, x: start[0], z: start[1], path: [], wait: 0, sp: 2.6 };
+}
+function stopMouse() { if (!mouse) return; scene.remove(mouse.g); world.pickables = world.pickables.filter(o => o.userData.item !== 'mouse'); delete world.items.mouse; mouse = null; }
+function updateMouse(dt) {
+  if (!mouse) return;
+  const near = me && Math.hypot(me.pos.x - mouse.x, me.pos.z - mouse.z) < 2.2;
+  if (!mouse.path.length && ((mouse.wait -= dt) <= 0 || near)) {
+    let tx = -7 + Math.random() * 14, tz = -5.5 + Math.random() * 11;
+    if (near) { tx = mouse.x + (mouse.x - me.pos.x) * 3; tz = mouse.z + (mouse.z - me.pos.z) * 3; }
+    const f = grid.nearestFree(Math.max(-7.5, Math.min(7.5, tx)), Math.max(-5.5, Math.min(5.5, tz)), 3);
+    const p = f && grid.find(mouse.x, mouse.z, f[0], f[1]); if (p) mouse.path = p.slice(1);
+    mouse.wait = 1 + Math.random() * 2.5; if (near) sfx('squeak');
+  }
+  if (mouse.path.length) {
+    const [tx, tz] = mouse.path[0], dx = tx - mouse.x, dz = tz - mouse.z, d = Math.hypot(dx, dz), st = mouse.sp * dt * (near ? 1.3 : .7);
+    if (d < st) { mouse.x = tx; mouse.z = tz; mouse.path.shift(); } else { mouse.x += dx / d * st; mouse.z += dz / d * st; mouse.g.rotation.y = Math.atan2(dx, dz); }
+  }
+  mouse.g.position.set(mouse.x, Math.abs(Math.sin(performance.now() / 60)) * .03, mouse.z);
+  const it = world.items.mouse; it.x = mouse.x; it.z = mouse.z;
+}
+function catchMouse() {
+  if (!mouse) return;
+  // ضربة سريعة: لو قريب كفاية يتمسك، غير كده يهرب
+  const d = Math.hypot(me.pos.x - mouse.x, me.pos.z - mouse.z);
+  walkTo(mouse.x, mouse.z, () => {
+    if (!mouse) return;
+    const d2 = Math.hypot(me.pos.x - mouse.x, me.pos.z - mouse.z);
+    me.act('clean'); startTimed('clean');
+    if (d2 < 1.1 || Math.random() < .25) { sfx('win'); stopMouse(); finishEvent({ coins: 45, xp: 40, love: 2 }, 'مسكتوا الفار 🐭✅ +45 🪙'); }
+    else { sfx('squeak'); toast('هرب منك! 🐭💨 حاول تاني', 1500); }
+  });
+}
+async function extinguish(it) {
+  const s = world.items.stove.spots[0];
+  walkTo(s.ax, s.az, async () => {
+    me.face(it.x, it.z); busy = true; const r = await playMini('fire'); busy = false;
+    if (r.quit) return;
+    if (r.stars) { stopFire(); finishEvent({ coins: 30 + r.stars * 15, xp: 50, love: 3 }, `طفيتوا الحريقة 🧯 ${'⭐'.repeat(r.stars)}`); }
+    else toast('النار لسه والعة!! حاول تاني بسرعة 🔥', 2500);
+  });
+}
+function gatherClothes() {
+  const it = world.items.clothes, s = it.spots[0];
+  walkTo(s.ax, s.az, () => { me.setPose('laundry', s); me.tag.emo.textContent = '🧺'; publish({ act: 'laundry', obj: 'clothes' }); startTimed('laundry', () => finishEvent({ coins: 35, xp: 30 }, 'لمّيتوا الغسيل قبل ما يتبل 🧺✅')); });
+}
+
 // بيتنده من useItem للتنضيف
 async function cleanDirt(i) {
   if (!evNow || evNow.type !== 'mom') return;
@@ -1110,6 +1298,9 @@ function updateTags() {
       if (evNow.type === 'gift') want.set('gift', '🎁');
       if (evNow.type === 'mom' && evNow.dirt) evNow.dirt.forEach((_, i) => world.items['dirt' + i] && want.set('dirt' + i, '🧹'));
       if (evNow.type === 'cat' && cat) want.set('cat', '🐱');
+      if (evNow.type === 'fire' && world.items.fire) want.set('fire', '🧯');
+      if (evNow.type === 'rain' && world.items.clothes) want.set('clothes', '🧺');
+      if (evNow.type === 'mouse' && world.items.mouse) want.set('mouse', '🐭');
     }
   }
   for (const [id, el] of marks) if (!want.has(id)) { el.remove(); marks.delete(id); }
@@ -1160,7 +1351,7 @@ function tap(x, y) {
       showMenu(curItems()[id], x, y); return;
     }
     if (h.object.userData.floor) {
-      followHand = false;
+      followHand = false; chasing = false;
       walkTo(h.point.x, h.point.z, () => { me.tag.emo.textContent = ''; publish({}); });
       ripple(h.point);
       return;
@@ -1211,7 +1402,7 @@ function updateJoy(dt) {
   if (keys.KeyA || keys.ArrowLeft) jx = -1; if (keys.KeyD || keys.ArrowRight) jx = 1;
   const mag = Math.min(1, Math.hypot(jx, jy));
   if (mag > .15) {
-    if (!joyWas) { cancelTimed(); followHand = false; me.clearPose(); me.path = []; me.onArrive = null; me.tag.emo.textContent = ''; state.act = null; state.obj = null; }
+    if (!joyWas) { cancelTimed(); followHand = false; chasing = false; me.clearPose(); me.path = []; me.onArrive = null; me.tag.emo.textContent = ''; state.act = null; state.obj = null; }
     joyWas = true;
     camera.getWorldDirection(fwd); fwd.y = 0; fwd.normalize();
     const rx = -fwd.z, rz = fwd.x;
@@ -1292,6 +1483,7 @@ function frame() {
   if (place === 'home') updateWalls(world, camera, dt);
   if (place !== 'home') dests[place].anims.forEach(f => f(dt, t));
   updateTrip(dt, t);
+  if (place === 'home') { animFire(t); updateThief(dt); animRain(dt); updateMouse(dt); }
   if (world.tv.on && (tvT += dt) > .08) { tvT = 0; drawTV(t); }
   tvLight.intensity = world.tv.on && !powerOut ? 1.5 + Math.sin(t * 7) * .4 : 0;
   if (world.pot) world.pot.position.y = .94 + .07 + ((me?.mode === 'cook' || [...others.values()].some(o => o.char.mode === 'cook')) ? Math.abs(Math.sin(t * 9)) * .012 : 0);
@@ -1348,6 +1540,6 @@ showInstallBtns();
   }
   $('loading').classList.add('hide');
   initLobby();
-  if (params.has('debug')) window.__g = { get me() { return me; }, world, useItem, emote, camera, controls, tap, scene, others, setTV, onPlayers, onChat, onEvent, get net() { return net; }, reward, completeTask, get todays() { return todays; }, openShop, openTasks, get versus() { return versus; }, get baby() { return babyApi; }, enterPlace, dests, get place() { return place; }, SLEEP, playMini, get evNow() { return evNow; }, joy, buy };
+  if (params.has('debug')) window.__g = { get me() { return me; }, world, useItem, emote, camera, controls, tap, scene, others, setTV, onPlayers, onChat, onEvent, get net() { return net; }, reward, completeTask, get todays() { return todays; }, openShop, openTasks, get versus() { return versus; }, get baby() { return babyApi; }, eventTick, get evNow2() { return evNow; }, enterPlace, dests, get place() { return place; }, SLEEP, playMini, get evNow() { return evNow; }, joy, buy };
   if (params.has('auto')) { $('pName').value = params.get('auto'); $('btnCreate').click(); }
 })();

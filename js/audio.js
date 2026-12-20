@@ -2,7 +2,7 @@
 let ctx = null, master, sfxBus, musicBus, musicTimer = null, nextT = 0, step = 0;
 const get = (k, d) => { try { const v = localStorage.getItem('beitna_' + k); return v === null ? d : JSON.parse(v); } catch { return d; } };
 const put = (k, v) => { try { localStorage.setItem('beitna_' + k, JSON.stringify(v)); } catch { } };
-let musicOn = get('music', true), sfxOn = get('sfx', true);
+let musicOn = false, sfxOn = get('sfx', true);
 
 function init() {
   if (ctx) return;
@@ -85,6 +85,7 @@ export function sfx(name) { try { SFX[name] && SFX[name](); } catch { } }
 const CH = [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [48, 52, 55, 59]];
 const PENTA = [72, 74, 76, 79, 81, 84];
 function startMusic() {
+  return; // المزيكا اتشالت
   if (musicTimer || !ctx) return;
   nextT = ctx.currentTime + .2;
   const beat = 60 / 74;

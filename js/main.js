@@ -1,17 +1,17 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { Grid } from './path.js?v=31';
-import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=31';
-import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=31';
-import { Avatar as Character, MODELS, thumbOf, loadProp, SLEEP, FACE } from './avatar.js?v=31';
-import { createNet, online, LocalNet } from './net.js?v=31';
-import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=31';
-import { playMini } from './minigames.js?v=31';
-import { initVersus } from './versus.js?v=31';
-import { initBaby } from './baby.js?v=31';
-import { buildDests, PLACES } from './dest.js?v=31';
-import { initDrive } from './drive.js?v=31';
-import { initPrank } from './prank.js?v=31';
+import { Grid } from './path.js?v=32';
+import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=32';
+import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=32';
+import { Avatar as Character, MODELS, thumbOf, loadProp, SLEEP, FACE } from './avatar.js?v=32';
+import { createNet, online, LocalNet } from './net.js?v=32';
+import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=32';
+import { playMini } from './minigames.js?v=32';
+import { initVersus } from './versus.js?v=32';
+import { initBaby } from './baby.js?v=32';
+import { buildDests, PLACES } from './dest.js?v=32';
+import { initDrive } from './drive.js?v=32';
+import { initPrank } from './prank.js?v=32';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -1417,11 +1417,10 @@ $('btnBaby').onclick = () => { sfx('click'); $('panel').classList.contains('hide
 $('btnTrip').onclick = () => { sfx('click'); $('panel').classList.contains('hide') || $('panel').dataset.kind !== 'trip' ? openTrips() : $('panel').classList.add('hide'); };
 $('btnHome').onclick = () => { sfx('door'); goHome(); };
 $('btnGames').onclick = () => { sfx('pop'); $('panel').classList.add('hide'); versus && versus.open(); };
-const soundIcon = () => { $('btnSound').textContent = isMusic() ? '🔊' : isSfx() ? '🎵🚫' : '🔇'; };
+const soundIcon = () => { $('btnSound').textContent = isSfx() ? '🔊' : '🔇'; };
 $('btnSound').onclick = () => {
-  if (isMusic()) { setMusic(false); toast('المزيكا اتقفلت'); }
-  else if (isSfx()) { setSfx(false); toast('الصوت كله اتقفل 🔇'); }
-  else { setSfx(true); setMusic(true); toast('الصوت رجع 🔊'); sfx('pop'); }
+  if (isSfx()) { setSfx(false); toast('الصوت اتقفل 🔇'); }
+  else { setSfx(true); toast('الصوت رجع 🔊'); sfx('pop'); }
   soundIcon();
 };
 soundIcon();

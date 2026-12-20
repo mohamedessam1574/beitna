@@ -1,15 +1,16 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { Grid } from './path.js?v=18';
-import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=18';
-import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=18';
-import { Avatar as Character, MODELS, thumbOf, loadProp, SLEEP } from './avatar.js?v=18';
-import { createNet, online, LocalNet } from './net.js?v=18';
-import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=18';
-import { playMini } from './minigames.js?v=18';
-import { initVersus } from './versus.js?v=18';
-import { initBaby } from './baby.js?v=18';
-import { buildDests, PLACES } from './dest.js?v=18';
+import { Grid } from './path.js?v=20';
+import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=20';
+import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=20';
+import { Avatar as Character, MODELS, thumbOf, loadProp, SLEEP } from './avatar.js?v=20';
+import { createNet, online, LocalNet } from './net.js?v=20';
+import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=20';
+import { playMini } from './minigames.js?v=20';
+import { initVersus } from './versus.js?v=20';
+import { initBaby } from './baby.js?v=20';
+import { buildDests, PLACES } from './dest.js?v=20';
+import { initDrive } from './drive.js?v=20';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -197,7 +198,14 @@ function initLobby() {
 }
 
 /* ============ دخول البيت ============ */
+async function goLandscape() {
+  if (!isMobile) return;
+  try { if (!document.fullscreenElement && document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch { }
+  try { await screen.orientation.lock('landscape'); } catch { }
+}
+document.addEventListener('click', () => { if (inGame) goLandscape(); }, { once: false, passive: true });
 function enter(code, isNew) {
+  goLandscape();
   store.set('house', code);
   if (preview) { scene.remove(preview.root); preview = null; }
   $('lobby').classList.add('hide'); $('hud').classList.remove('hide');
@@ -1037,21 +1045,66 @@ function onOuting(o) {
   if (o.status === 'invite' && o.to === net.uid && prev?.id !== o.id) {
     sfx('ding');
     tripOverlay(`<h3>${PLACES[o.dest].icon}</h3><p class="vs-sub"><b>${esc(o.byName)}</b> عاوز ياخدك ${PLACES[o.dest].name} 🚗💕</p><button class="btn primary" data-ok>يلا بينا 🔥</button><button class="btn" data-no>مش دلوقتي</button>`);
-    tripUI.querySelector('[data-ok]').onclick = () => { net.update('outing', { status: 'go' }); closeTripUI(); startTrip(o.dest); };
+    tripUI.querySelector('[data-ok]').onclick = () => { net.update('outing', { status: 'go' }); closeTripUI(); waitRide(o.dest); };
     tripUI.querySelector('[data-no]').onclick = () => { net.set('outing', null); closeTripUI(); };
   }
-  if (o.status === 'go' && o.by === net.uid && prev?.status !== 'go') { closeTripUI(); startTrip(o.dest); setTimeout(() => net.set('outing', null), 4000); }
+  if (o.status === 'go' && o.by === net.uid && prev?.status !== 'go') { closeTripUI(); startTrip(o.dest, true); setTimeout(() => net.set('outing', null), 4000); }
 }
-async function startTrip(dest) {
-  cancelTimed(); followHand = false; me.clearPose(); me.mode = 'idle';
-  busy = true;
-  const r = await playMini('drive');
-  busy = false;
-  if (r.score > 0) reward({ coins: r.score * 3 }, `جمعت ${r.score * 3} 🪙 في السكة`);
-  enterPlace(dest);
+let drive = null;
+function ensureDrive() {
+  if (drive) return drive;
+  drive = initDrive({
+    scene, camera, controls, net, world, loadProp, toast, sfx,
+    seatChars: () => {
+      const r = rideInfo; if (!r) return [me];
+      const drv = r.driver === net.uid ? me : others.get(r.driver)?.char;
+      const p = partner(); const pass = r.driver === net.uid ? (p && p.data.place === 'road' ? p.char : null) : me;
+      return [drv, pass];
+    },
+    onArrive: res => {
+      rideInfo = null;
+      if (res.quit) { enterPlace('home'); return; }
+      enterPlace(res.dest);
+      if (res.driver) reward({ coins: Math.max(5, 25 - res.crashes * 4), xp: 30 }, res.crashes ? `وصلتوا! 🚗 ${res.crashes} خبطة 😅` : 'وصلتوا من غير ولا خبطة! 🏆 يا أسطى');
+    },
+  });
+  return drive;
+}
+let rideInfo = null;
+async function startTrip(dest, isDriver = true) {
+  cancelTimed(); followHand = false; me.clearPose(); me.mode = 'idle'; me.path = [];
+  if (isDriver) {
+    rideInfo = { driver: net.uid, dest, seed: (Math.random() * 1e6) | 0, t0: net.now() };
+    await net.set('ride', { ...rideInfo, x: 2.1, z: 6, yaw: Math.PI, v: 0, arrived: false });
+  }
+  beginDrive();
+}
+function beginDrive() {
+  const r = rideInfo; if (!r) return;
+  place = 'road';
+  world.root.visible = false; Object.values(dests).forEach(d => (d.group.visible = false));
+  if (cat) cat.root.visible = false;
+  babyApi && babyApi.setVisible && babyApi.setVisible(false);
+  $('hud').classList.add('hide'); $('banner').classList.add('hide');
+  updateSky();
+  publish({ act: null, obj: null });
+  const P = PLACES[r.dest];
+  ensureDrive().start({ dest: r.dest, name: P.name, icon: P.icon, driver: r.driver === net.uid, seed: r.seed, t0: r.t0 });
+  drive.setNight(isNight);
+}
+function waitRide(dest) {
+  toast('مستني السواق يطلع بالعربية… 🚗', 3000);
+  let un = null;
+  un = net.on('ride', v => {
+    if (!v || v.dest !== dest || v.arrived || net.now() - v.t0 > 120000 || rideInfo) return;
+    rideInfo = { driver: v.driver, dest: v.dest, seed: v.seed, t0: v.t0 };
+    setTimeout(() => un && un(), 0);
+    beginDrive();
+  });
 }
 function enterPlace(p) {
   place = p;
+  $('hud').classList.remove('hide');
   world.root.visible = p === 'home';
   Object.entries(dests).forEach(([k, d]) => (d.group.visible = k === p));
   grid = p === 'home' ? homeGrid : dests[p].grid;
@@ -1396,7 +1449,7 @@ addEventListener('keyup', e => { keys[e.code] = false; });
 let joyWas = false, joyPub = 0, stepT = 0;
 const fwd = new THREE.Vector3();
 function updateJoy(dt) {
-  if (!me || !inGame || busy) return;
+  if (!me || !inGame || busy || (drive && drive.active)) return;
   let jx = joy.x, jy = joy.y;
   if (keys.KeyW || keys.ArrowUp) jy = -1; if (keys.KeyS || keys.ArrowDown) jy = 1;
   if (keys.KeyA || keys.ArrowLeft) jx = -1; if (keys.KeyD || keys.ArrowRight) jx = 1;
@@ -1470,6 +1523,10 @@ function frame() {
   }
   world.fish.forEach(f => { const x = Math.sin(t * f.sp + f.ph) * .45; f.f.position.x = x; f.f.rotation.y = Math.cos(t * f.sp + f.ph) > 0 ? 0 : Math.PI; f.f.position.y = 1.05 + Math.sin(t * 1.3 + f.ph) * .05 + f.ph * .03; });
   world.drops.forEach(d => { const p = (t * .7 + d.ph) % 1, r = p * .95; d.d.position.set(Math.cos(d.a) * r, 1.25 + p * 1.1 - p * p * 1.6, Math.sin(d.a) * r); });
+  if (drive && drive.active) {
+    drive.update(dt, t);
+    renderer.render(scene, camera); updateTags(); requestAnimationFrame(frame); return;
+  }
   // الكاميرا
   if (follow && me && inGame) {
     lastT.copy(controls.target);
@@ -1540,6 +1597,6 @@ showInstallBtns();
   }
   $('loading').classList.add('hide');
   initLobby();
-  if (params.has('debug')) window.__g = { get me() { return me; }, world, useItem, emote, camera, controls, tap, scene, others, setTV, onPlayers, onChat, onEvent, get net() { return net; }, reward, completeTask, get todays() { return todays; }, openShop, openTasks, get versus() { return versus; }, get baby() { return babyApi; }, eventTick, get evNow2() { return evNow; }, enterPlace, dests, get place() { return place; }, SLEEP, playMini, get evNow() { return evNow; }, joy, buy };
+  if (params.has('debug')) window.__g = { get me() { return me; }, world, useItem, emote, camera, controls, tap, scene, others, setTV, onPlayers, onChat, onEvent, get net() { return net; }, reward, completeTask, get todays() { return todays; }, openShop, openTasks, get versus() { return versus; }, get baby() { return babyApi; }, startTrip, get drive() { return drive; }, eventTick, get evNow2() { return evNow; }, enterPlace, dests, get place() { return place; }, SLEEP, playMini, get evNow() { return evNow; }, joy, buy };
   if (params.has('auto')) { $('pName').value = params.get('auto'); $('btnCreate').click(); }
 })();

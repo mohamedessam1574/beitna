@@ -66,6 +66,9 @@ const SFX = {
   crackle: () => { for (let i = 0; i < 4; i++) noise(.04, .08, 2500 + Math.random() * 2000, i * .05, 3); },
   squeak: () => { tone(2200, .08, 'sine', .06, 2800); tone(2400, .08, 'sine', .05, 3000, .1); },
   spray: () => noise(.25, .08, 5000, 0, .5),
+  horn: () => { tone(415, .45, 'square', .06); tone(523, .45, 'square', .05); },
+  crash: () => { noise(.5, .3, 300, 0, .5); noise(.3, .2, 1500, .02, .8); tone(90, .3, 'sawtooth', .08, 40); },
+  engine: () => { tone(80, .8, 'sawtooth', .05, 160); },
   guitar: () => {
     const notes = [64, 67, 71, 72, 71, 67, 64, 62, 64];
     notes.forEach((n, i) => { tone(midi(n), .6, 'triangle', .07, null, i * .28); tone(midi(n + 12), .3, 'sine', .02, null, i * .28); });

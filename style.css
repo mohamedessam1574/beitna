@@ -238,7 +238,7 @@ input:focus{border-color:var(--pri)}
 #rotate .ph{font-size:80px;animation:rot 1.8s ease-in-out infinite}
 #rotate b{font-size:22px}
 @keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
-@media (orientation:portrait) and (pointer:coarse){#rotate{display:flex}}
+@media (orientation:portrait){.joy{left:36px;bottom:calc(env(safe-area-inset-bottom) + 36px)}}
 /* ترتيب الواجهة بالعرض */
 @media (orientation:landscape) and (max-height:520px){
   .side{display:grid;grid-template-columns:repeat(2,44px);gap:6px;bottom:calc(env(safe-area-inset-bottom) + 8px)}

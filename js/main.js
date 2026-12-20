@@ -1,17 +1,17 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { Grid } from './path.js?v=28';
-import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=28';
-import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=28';
-import { Avatar as Character, MODELS, thumbOf, loadProp, SLEEP, FACE } from './avatar.js?v=28';
-import { createNet, online, LocalNet } from './net.js?v=28';
-import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=28';
-import { playMini } from './minigames.js?v=28';
-import { initVersus } from './versus.js?v=28';
-import { initBaby } from './baby.js?v=28';
-import { buildDests, PLACES } from './dest.js?v=28';
-import { initDrive } from './drive.js?v=28';
-import { initPrank } from './prank.js?v=28';
+import { Grid } from './path.js?v=29';
+import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=29';
+import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=29';
+import { Avatar as Character, MODELS, thumbOf, loadProp, SLEEP, FACE } from './avatar.js?v=29';
+import { createNet, online, LocalNet } from './net.js?v=29';
+import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=29';
+import { playMini } from './minigames.js?v=29';
+import { initVersus } from './versus.js?v=29';
+import { initBaby } from './baby.js?v=29';
+import { buildDests, PLACES } from './dest.js?v=29';
+import { initDrive } from './drive.js?v=29';
+import { initPrank } from './prank.js?v=29';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -32,9 +32,12 @@ catch (e) {
   if (params.has('nogl')) renderer = { setPixelRatio() { }, setSize() { }, render() { }, shadowMap: {}, domElement: canvas }; // للاختبار بس
   else { window.__fail('الجهاز أو المتصفح ده مش بيدعم الـ 3D (WebGL). جرّب Chrome أو Safari محدّث.'); throw e; }
 }
-renderer.setPixelRatio(Math.min(devicePixelRatio, isMobile ? 1.75 : 2));
+// جودة بتتظبط لوحدها حسب سرعة الموبايل
+const DPR_MAX = Math.min(devicePixelRatio, isMobile ? 2.5 : 2);
+let dpr = Math.min(DPR_MAX, isMobile ? 2 : 2);
+renderer.setPixelRatio(dpr);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = isMobile ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 
@@ -68,11 +71,22 @@ let place = 'home';
 const curItems = () => place === 'home' ? world.items : dests[place].items;
 const itemsOf = pl => !pl || pl === 'home' ? world.items : (dests[pl]?.items || {});
 
-const lampLights = world.lamps.slice(0, 8).map(l => {
-  const p = new THREE.PointLight(l.outdoor ? '#ffd9a0' : '#ffcf8a', 0, l.small ? 4 : 8, 2);
-  p.position.set(...l.pos); scene.add(p);
-  return { ...l, light: p };
-});
+// عدد ثابت من النور بيتنقل لأقرب أباجورات للكاميرا (أخف كتير على الموبايل)
+const lampLights = world.lamps.map(l => ({ ...l }));
+const lightPool = Array.from({ length: isMobile ? 4 : 6 }, () => { const p = new THREE.PointLight('#ffcf8a', 0, 8, 2); scene.add(p); return p; });
+let lampOnNow = 0, poolT = 0;
+function updateLightPool(dt) {
+  if ((poolT -= dt) > 0) return; poolT = .4;
+  const tx = controls.target.x, tz = controls.target.z;
+  const near = lampOnNow > .02 ? lampLights.slice().sort((a, b) => ((a.pos[0] - tx) ** 2 + (a.pos[2] - tz) ** 2) - ((b.pos[0] - tx) ** 2 + (b.pos[2] - tz) ** 2)) : [];
+  lightPool.forEach((p, i) => {
+    const l = near[i];
+    if (!l) { p.intensity = 0; return; }
+    p.position.set(...l.pos); p.distance = l.small ? 4 : 8; p.color.set(l.outdoor ? '#ffd9a0' : '#ffcf8a');
+    p.intensity = lampOnNow * (l.outdoor ? 10 : l.small ? 3 : 7);
+  });
+}
+const fireLight = new THREE.PointLight('#ff7a1a', 0, 6, 2); scene.add(fireLight);
 const tvLight = new THREE.PointLight('#8fc4ff', 0, 5, 2); tvLight.position.set(-6.8, 1.2, 3.2); scene.add(tvLight);
 
 const stars = (() => {
@@ -115,8 +129,8 @@ function updateSky() {
   stars.material.opacity = (1 - day) * .9;
   isNight = day < .5;
   const lampOn = powerOut || place !== 'home' ? 0 : sstep(.6, .25, day);
+  lampOnNow = lampOn; poolT = 0;
   lampLights.forEach(l => {
-    l.light.intensity = lampOn * (l.outdoor ? 10 : l.small ? 3 : 7);
     l.shade.material.emissive.set(lampOn > .05 ? '#ffd28a' : '#000');
     l.shade.material.emissiveIntensity = lampOn * 1.2;
   });
@@ -284,7 +298,7 @@ function initLobby() {
 async function goLandscape() {
   if (!isMobile) return;
   try { if (!document.fullscreenElement && document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch { }
-  try { await screen.orientation.lock('landscape'); } catch { }
+  // اللعب بالطول أو بالعرض براحتك
 }
 document.addEventListener('click', () => { if (inGame) goLandscape(); }, { once: false, passive: true });
 function enter(code, isNew) {
@@ -946,13 +960,13 @@ function startFire() {
     f.position.set((Math.random() - .5) * .9, 1.1, (Math.random() - .5) * .5); g.add(f); flames.push(f);
   }
   const smoke = []; for (let i = 0; i < 8; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(.18, 8, 6), new THREE.MeshBasicMaterial({ color: '#555', transparent: true, opacity: .4 })); g.add(s); smoke.push({ s, ph: i / 8 }); }
-  const light = new THREE.PointLight('#ff7a1a', 6, 6, 2); light.position.set(0, 1.6, 0); g.add(light);
+  const light = fireLight; light.position.set(st.x, 1.6, st.z); light.intensity = 6;
   g.position.set(st.x, 0, st.z); scene.add(g);
   world.items.fire = { id: 'fire', name: 'الحريقة 🔥', actions: [{ id: 'extinguish', label: 'اطفي الحريقة 🧯' }], spots: st.spots, x: st.x, z: st.z, ry: st.ry, obj: g };
   g.traverse(o => { if (o.isMesh) { o.userData.item = 'fire'; world.pickables.push(o); } });
   fireFx = { g, flames, smoke, light };
 }
-function stopFire() { if (!fireFx) return; scene.remove(fireFx.g); world.pickables = world.pickables.filter(o => o.userData.item !== 'fire'); delete world.items.fire; fireFx = null; }
+function stopFire() { if (!fireFx) return; fireLight.intensity = 0; scene.remove(fireFx.g); world.pickables = world.pickables.filter(o => o.userData.item !== 'fire'); delete world.items.fire; fireFx = null; }
 function animFire(t) {
   if (!fireFx) return;
   fireFx.flames.forEach((f, i) => { f.scale.y = .7 + Math.abs(Math.sin(t * 9 + i)) * .7; f.position.y = 1.1 + f.scale.y * .2; f.rotation.y = t * 2 + i; });
@@ -1647,8 +1661,21 @@ addEventListener('resize', resize); resize();
 const clock = new THREE.Clock();
 let skyT = 0;
 const seatV = new THREE.Vector3(), lastT = new THREE.Vector3();
+let fpsN = 0, fpsT = 0, lowN = 0;
+function adaptQuality(rawDt) {
+  fpsN++; fpsT += rawDt;
+  if (fpsT < 2) return;
+  const fps = fpsN / fpsT; fpsN = 0; fpsT = 0;
+  if (document.hidden) return;
+  let nd = dpr;
+  if (fps < 40) { nd = Math.max(1, dpr - .25); lowN++; }
+  else if (fps > 56 && lowN < 3) nd = Math.min(DPR_MAX, dpr + .25);
+  if (fps < 26 && sun.shadow.mapSize.x > 512) { sun.shadow.mapSize.set(512, 512); sun.shadow.map?.dispose(); sun.shadow.map = null; }
+  if (nd !== dpr) { dpr = nd; renderer.setPixelRatio(dpr); resize(); }
+}
 function frame() {
-  const dt = Math.min(clock.getDelta(), .1), t = clock.elapsedTime;
+  const rawDt = clock.getDelta(), dt = Math.min(rawDt, .1), t = clock.elapsedTime;
+  adaptQuality(rawDt);
   if ((skyT -= dt) <= 0) { updateSky(); skyT = 5; }
   updateJoy(dt);
   if (me) me.update(dt);
@@ -1683,6 +1710,7 @@ function frame() {
   controls.target.y = 0;
   controls.update();
   if (place === 'home') updateWalls(world, camera, dt);
+  updateLightPool(dt);
   if (place !== 'home') dests[place].anims.forEach(f => f(dt, t));
   updateTrip(dt, t);
   prank && prank.update(dt, t);

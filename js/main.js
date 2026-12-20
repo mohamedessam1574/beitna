@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { Grid } from './path.js?v=7';
-import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=7';
-import { Character, SKIN, HAIR, SHIRT, PANTS } from './character.js?v=7';
-import { createNet, online, LocalNet } from './net.js?v=7';
-import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=7';
-import { playMini } from './minigames.js?v=7';
-import { initVersus } from './versus.js?v=7';
+import { Grid } from './path.js?v=8';
+import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=8';
+import { Character, SKIN, HAIR, SHIRT, PANTS } from './character.js?v=8';
+import { createNet, online, LocalNet } from './net.js?v=8';
+import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=8';
+import { playMini } from './minigames.js?v=8';
+import { initVersus } from './versus.js?v=8';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -200,7 +200,7 @@ function enter(code, isNew) {
   net.onEvent(onEvent);
   net.onShared((k, v) => { shared[k] = v; if (k === 'tv') setTV(v); });
   controls.target.set(me.pos.x, 0, me.pos.z);
-  camera.position.set(me.pos.x + 6, 13, me.pos.z + 13);
+  if (isMobile) camera.position.set(me.pos.x + 4.5, 10, me.pos.z + 10); else camera.position.set(me.pos.x + 6, 13, me.pos.z + 13);
   initLife();
   versus = initVersus({
     net, myName: () => profile.name,
@@ -237,8 +237,16 @@ function setPartner(on, text) {
 }
 function onPlayers(all) {
   let anyOn = false, label = 'مستني حبيبك…';
-  for (const [uid, d] of Object.entries(all)) {
-    if (uid === net.uid) continue;
+  // اللي مش أونلاين: نعرض أحدث واحد بس (عشان لو حد دخل من موبايل تاني ميفضلش شبح نايم)
+  const ents = Object.entries(all).filter(([u]) => u !== net.uid);
+  const onNames = new Set(ents.filter(([, d]) => d.on).map(([, d]) => d.name).concat(profile.name));
+  const offKeep = ents.filter(([, d]) => !d.on && !onNames.has(d.name)).sort((a, b) => (b[1].t || 0) - (a[1].t || 0))[0]?.[0];
+  for (const [uid, o] of others) {
+    const d = all[uid];
+    if (!d || (!d.on && uid !== offKeep)) { scene.remove(o.char.root); o.tag.el.remove(); others.delete(uid); }
+  }
+  for (const [uid, d] of ents) {
+    if (!d.on && uid !== offKeep) continue;
     let o = others.get(uid);
     if (o && o.char.g !== d.g) { scene.remove(o.char.root); o.tag.el.remove(); others.delete(uid); o = null; }
     if (!o) {
@@ -570,6 +578,7 @@ function openTasks() {
 function goTask(k) {
   $('panel').classList.add('hide');
   const T = TASKS[k];
+  if (T.together && !partner() && !net.offline) toast('المهمة دي لازم تعملوها مع بعض، فحبيبك لازم يكون أونلاين ❤️', 3500);
   if (k === 'play') return versus.open();
   if (k === 'hug') return emote('hug');
   if (k === 'dance') return emote('dance');

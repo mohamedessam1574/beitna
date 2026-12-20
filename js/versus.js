@@ -1,5 +1,5 @@
 // ألعاب ضد بعض: XO، مين أسرع، حجرة ورقة مقص (أونلاين أو ضد الكمبيوتر)
-import { sfx } from './audio.js?v=7';
+import { sfx } from './audio.js?v=8';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const TYPES = {
@@ -126,7 +126,7 @@ export function initVersus(ctx) {
       const sym = { [g.a]: 'X', [g.b]: 'O' };
       const myTurn = g.turn === uid() && !done;
       overlay(head + `<p class="vs-sub">${done ? '' : myTurn ? 'دورك ✨ (إنت ' + sym[uid()] + ')' : 'دور ' + esc(nameOf(g.turn)) + '…'}</p>
-        <div class="xo">${[...g.board].map((c, i) => `<button data-i="${i}" class="${c === 'X' ? 'x' : c === 'O' ? 'o' : ''}">${c === '.' ? '' : c === 'X' ? '❌' : '⭕'}</button>`).join('')}</div>` + (done ? resultHtml : '<button class="btn" data-x>خروج</button>'));
+        <div class="xo">${[...g.board].map((c, i) => `<button data-i="${i}" class="${c === 'X' ? 'cx' : c === 'O' ? 'co' : ''}">${c === '.' ? '' : c === 'X' ? '❌' : '⭕'}</button>`).join('')}</div>` + (done ? resultHtml : '<button class="btn" data-x>خروج</button>'));
       root.querySelectorAll('.xo button').forEach(b => b.onclick = () => {
         const i = +b.dataset.i;
         if (done || g.turn !== uid() || g.board[i] !== '.') return;

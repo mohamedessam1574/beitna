@@ -237,8 +237,9 @@ input:focus{border-color:var(--pri)}
 #rotate{position:fixed;inset:0;z-index:200;background:#1d2b3a;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;font-family:Cairo,sans-serif}
 #rotate .ph{font-size:80px;animation:rot 1.8s ease-in-out infinite}
 #rotate b{font-size:22px}
-@keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@keyframes rot{0%,30%{transform:rotate(-90deg)}60%,100%{transform:rotate(0)}}
 @media (orientation:portrait){.joy{left:36px;bottom:calc(env(safe-area-inset-bottom) + 36px)}}
+@media (orientation:landscape) and (pointer:coarse) and (max-height:600px){#rotate{display:flex}}
 /* ترتيب الواجهة بالعرض */
 @media (orientation:landscape) and (max-height:520px){
   .side{display:grid;grid-template-columns:repeat(2,44px);gap:6px;bottom:calc(env(safe-area-inset-bottom) + 8px)}

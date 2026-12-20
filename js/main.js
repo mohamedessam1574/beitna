@@ -1,13 +1,13 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { Grid } from './path.js?v=11';
-import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=11';
-import { Character, SKIN, HAIR, SHIRT, PANTS } from './character.js?v=11';
-import { createNet, online, LocalNet } from './net.js?v=11';
-import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=11';
-import { playMini } from './minigames.js?v=11';
-import { initVersus } from './versus.js?v=11';
-import { initBaby } from './baby.js?v=11';
+import { Grid } from './path.js?v=12';
+import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=12';
+import { Character, SKIN, HAIR, SHIRT, PANTS } from './character.js?v=12';
+import { createNet, online, LocalNet } from './net.js?v=12';
+import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=12';
+import { playMini } from './minigames.js?v=12';
+import { initVersus } from './versus.js?v=12';
+import { initBaby } from './baby.js?v=12';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -1105,15 +1105,15 @@ async function install() {
     const safari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
     modal(`<h3 style="margin:0">📲 حطّها على الشاشة الرئيسية</h3>
       ${safari ? '' : '<p style="color:var(--pri2);font-weight:700;margin:6px 0 0">الأحسن تفتح اللينك من Safari 🧭</p>'}
-      <div class="steps"><div><b>1</b>دوس على زرار المشاركة <i>⬆️</i> اللي تحت (أو فوق)</div>
-      <div><b>2</b>انزل واختار <span dir="ltr">"Add to Home Screen"</span> أو "إضافة إلى الشاشة الرئيسية" <i>➕</i></div>
-      <div><b>3</b>دوس <span dir="ltr">"Add"</span> أو "إضافة" فوق على اليمين ✅</div></div>
+      <div class="steps"><div><b>1</b><span style="flex:1">دوس على زرار المشاركة <i>⬆️</i> اللي تحت (أو فوق)</span></div>
+      <div><b>2</b><span style="flex:1">انزل واختار <span dir="ltr">"Add to Home Screen"</span> أو "إضافة إلى الشاشة الرئيسية" <i>➕</i></span></div>
+      <div><b>3</b><span style="flex:1">دوس <span dir="ltr">"Add"</span> أو "إضافة" فوق على اليمين ✅</span></div></div>
       <p style="color:var(--muted);font-size:14px">هتلاقي أيقونة بيتنا 🏠 جنب تطبيقاتك، وتفتح ملو الشاشة زي أي تطبيق</p>`);
   } else {
     modal(`<h3 style="margin:0">📲 حطّها على الشاشة الرئيسية</h3>
-      <div class="steps"><div><b>1</b>افتح اللينك من Chrome <i>🌐</i></div>
-      <div><b>2</b>دوس على التلات نقط <i>⋮</i> اللي فوق</div>
-      <div><b>3</b>اختار <span dir="ltr">"Add to Home screen"</span> أو "تثبيت التطبيق" <i>➕</i></div></div>
+      <div class="steps"><div><b>1</b><span style="flex:1">افتح اللينك من Chrome <i>🌐</i></span></div>
+      <div><b>2</b><span style="flex:1">دوس على التلات نقط <i>⋮</i> اللي فوق</span></div>
+      <div><b>3</b><span style="flex:1">اختار <span dir="ltr">"Add to Home screen"</span> أو "تثبيت التطبيق" <i>➕</i></span></div></div>
       <p style="color:var(--muted);font-size:14px">هتلاقي أيقونة بيتنا 🏠 جنب تطبيقاتك</p>`);
   }
 }

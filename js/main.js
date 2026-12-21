@@ -1,19 +1,19 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { Grid } from './path.js?v=46';
-import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=46';
-import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=46';
-import { Avatar as Character, MODELS, thumbOf, loadProp, SLEEP, FACE } from './avatar.js?v=46';
-import { createNet, online, LocalNet } from './net.js?v=46';
-import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=46';
-import { playMini } from './minigames.js?v=46';
-import { initVersus } from './versus.js?v=46';
-import { initBaby } from './baby.js?v=46';
-import { buildDests, PLACES } from './dest.js?v=46';
-import { initDrive } from './drive.js?v=46';
-import { initPrank } from './prank.js?v=46';
-import { initBuild } from './build.js?v=46';
-import { initStory } from './story.js?v=46';
+import { Grid } from './path.js?v=50';
+import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=50';
+import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=50';
+import { Avatar as Character, MODELS, thumbOf, loadProp, SLEEP, FACE } from './avatar.js?v=50';
+import { createNet, online, LocalNet } from './net.js?v=50';
+import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=50';
+import { playMini } from './minigames.js?v=50';
+import { initVersus } from './versus.js?v=50';
+import { initBaby } from './baby.js?v=50';
+import { buildDests, PLACES } from './dest.js?v=50';
+import { initDrive } from './drive.js?v=50';
+import { initPrank } from './prank.js?v=50';
+import { initBuild } from './build.js?v=50';
+import { initStory } from './story.js?v=50';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -143,9 +143,10 @@ function updateSky() {
 
 /* ============ الحالة ============ */
 let net = null;
-let profile = store.get('profile', { name: '', g: 'm', look: { skin: SKIN[1], hair: HAIR[0], shirt: SHIRT[0], pants: PANTS[0] } });
+let profile = store.get('profile', { name: '', g: 'm', look: { skin: SKIN[0], hair: HAIR[0], shirt: SHIRT[0], pants: PANTS[0] } });
 // الشخصيات الواقعية بقت هي الأساس
 if (!store.get('realV1', false)) { profile.look = profile.look || {}; if (!profile.look.model || /^mini_/.test(profile.look.model)) profile.look.model = profile.g === 'f' ? 'real_f_a' : 'real_m_a'; store.set('profile', profile); store.set('realV1', true); }
+if (!store.get('realV2', false)) { if (profile.look && (!profile.look.skin || profile.look.skin === SKIN[1])) { profile.look.skin = SKIN[0]; store.set('profile', profile); } store.set('realV2', true); }
 let me = null;
 const others = new Map();   // uid -> {char, data, seq, tag}
 let state = { act: null, obj: null, sp: 0, seq: 0, face: null, fx: null };

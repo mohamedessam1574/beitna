@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character } from './character.js?v=46';
+import { Character } from './character.js?v=50';
 
 // شخصيات واقعية (Quaternius Universal Base Characters - CC0) + الكرتونية القديمة
 export const MODELS = {
@@ -31,7 +31,10 @@ function dressReal(ch, m) {
           vec3 mk = texture2D(uMask, vMapUv).rgb;
           float lum = dot(diffuseColor.rgb, vec3(.299, .587, .114));
           float sh2 = mix(1.0, clamp(lum / 0.42, 0.7, 1.2), 0.1);
-          vec3 base = diffuseColor.rgb * uSkin;
+          float det = clamp(pow(lum / 0.30, 0.85), 0.5, 1.35);
+          vec3 hueAdj = clamp((diffuseColor.rgb / max(lum, 1e-3)) / vec3(1.73, .75, .37), vec3(.5), vec3(2.2));
+          vec3 base = uSkin * det * mix(vec3(1.0), hueAdj, .35);
+          totalEmissiveRadiance += uSkin * 0.1 * (1.0 - clamp(mk.r + mk.g + mk.b, 0.0, 1.0));
           base = mix(base, uShirt * sh2, mk.r);
           base = mix(base, uPants * sh2, mk.g);
           base = mix(base, uShoe * sh2, mk.b);
@@ -58,8 +61,7 @@ function applyRealLook(ch) {
   const U = ch.realU; if (!U) return;
   const L = ch.look || {};
   U.uShirt.value.set(L.shirt || '#e2574c'); U.uPants.value.set(L.pants || '#2f3e5c'); U.uHair.value.set(L.hair || '#1f1a17');
-  const sk = new THREE.Color(L.skin || '#e9bf98');
-  U.uSkin.value.setRGB(Math.min(1.25, sk.r / REF_SKIN.r), Math.min(1.25, sk.g / REF_SKIN.g), Math.min(1.25, sk.b / REF_SKIN.b));
+  U.uSkin.value.set(L.skin || '#f6d7bf');
 }
 
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);

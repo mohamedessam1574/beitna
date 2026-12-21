@@ -1,19 +1,19 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { Grid } from './path.js?v=58';
-import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=58';
-import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=58';
-import { Avatar as Character, MODELS, thumbOf, loadProp, SLEEP, FACE } from './avatar.js?v=58';
-import { createNet, online, LocalNet } from './net.js?v=58';
-import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=58';
-import { playMini } from './minigames.js?v=58';
-import { initVersus } from './versus.js?v=58';
-import { initBaby } from './baby.js?v=58';
-import { buildDests, PLACES } from './dest.js?v=58';
-import { initDrive } from './drive.js?v=58';
-import { initPrank } from './prank.js?v=58';
-import { initBuild } from './build.js?v=58';
-import { initStory } from './story.js?v=58';
+import { Grid } from './path.js?v=61';
+import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=61';
+import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=61';
+import { Avatar as Character, MODELS, thumbOf, loadProp, SLEEP, FACE } from './avatar.js?v=61';
+import { createNet, online, LocalNet } from './net.js?v=61';
+import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=61';
+import { playMini } from './minigames.js?v=61';
+import { initVersus } from './versus.js?v=61';
+import { initBaby } from './baby.js?v=61';
+import { buildDests, PLACES } from './dest.js?v=61';
+import { initDrive } from './drive.js?v=61';
+import { initPrank } from './prank.js?v=61';
+import { initBuild } from './build.js?v=61';
+import { initStory } from './story.js?v=61';
 
 const $ = id => document.getElementById(id);
 const store = {

@@ -1,19 +1,19 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { Grid } from './path.js?v=45';
-import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=45';
-import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=45';
-import { Avatar as Character, MODELS, thumbOf, loadProp, SLEEP, FACE } from './avatar.js?v=45';
-import { createNet, online, LocalNet } from './net.js?v=45';
-import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=45';
-import { playMini } from './minigames.js?v=45';
-import { initVersus } from './versus.js?v=45';
-import { initBaby } from './baby.js?v=45';
-import { buildDests, PLACES } from './dest.js?v=45';
-import { initDrive } from './drive.js?v=45';
-import { initPrank } from './prank.js?v=45';
-import { initBuild } from './build.js?v=45';
-import { initStory } from './story.js?v=45';
+import { Grid } from './path.js?v=46';
+import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=46';
+import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=46';
+import { Avatar as Character, MODELS, thumbOf, loadProp, SLEEP, FACE } from './avatar.js?v=46';
+import { createNet, online, LocalNet } from './net.js?v=46';
+import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=46';
+import { playMini } from './minigames.js?v=46';
+import { initVersus } from './versus.js?v=46';
+import { initBaby } from './baby.js?v=46';
+import { buildDests, PLACES } from './dest.js?v=46';
+import { initDrive } from './drive.js?v=46';
+import { initPrank } from './prank.js?v=46';
+import { initBuild } from './build.js?v=46';
+import { initStory } from './story.js?v=46';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -246,6 +246,7 @@ function applyMyFace(url) {
   if (preview) preview.setFace(url);
   if (net && net.uid && inGame) net.set('faces/' + net.uid, url || null);
   $('faceBtn') && ($('faceBtn').innerHTML = url ? `<img src="${url}" alt="">تغيير صورة وشّك` : '📸 حط صورة وشّك (اختياري)');
+  $('faceDel') && $('faceDel').classList.toggle('hide', !url);
 }
 let preview = null;
 function previewLook() {
@@ -271,6 +272,7 @@ function initLobby() {
   if (params.get('h')) $('joinCode').value = params.get('h').toUpperCase().slice(0, 6);
   if (!online) $('offlineNote').classList.remove('hide');
   $('faceBtn').onclick = () => pickFace(applyMyFace); applyMyFace(store.get('face', null));
+  $('faceDel').onclick = () => { store.set('face', null); applyMyFace(null); sfx('click'); toast('اتشالت الصورة ✅'); };
   previewLook();
 
   const ready = () => {
@@ -1513,6 +1515,14 @@ $('btnShop').onclick = () => { sfx('click'); $('panel').classList.contains('hide
 $('btnBaby').onclick = () => { sfx('click'); $('panel').classList.contains('hide') || $('panel').dataset.kind !== 'baby' ? babyApi?.panel() : $('panel').classList.add('hide'); };
 $('btnMore').onclick = () => { sfx('click'); $('moreSheet').classList.toggle('hide'); $('emotes').classList.add('hide'); $('chat').classList.add('hide'); };
 $('moreSheet').addEventListener('click', e => { if (e.target.closest('button')) $('moreSheet').classList.add('hide'); }, true);
+$('btnFace').onclick = () => {
+  sfx('click'); const has = store.get('face', null);
+  modal(`<div style="text-align:center"><div style="font-size:50px">📸</div><h3 style="margin:4px 0">صورة وشّك</h3>
+    <button class="btn primary" id="fcNew">${has ? 'غيّر الصورة' : 'حط صورة وشّك'}</button>
+    ${has ? '<button class="btn" id="fcDel" style="margin-top:8px">🗑️ شيل الصورة</button>' : ''}</div>`);
+  $('fcNew').onclick = () => { $('modal').classList.add('hide'); pickFace(applyMyFace); };
+  $('fcDel')?.addEventListener('click', () => { store.set('face', null); applyMyFace(null); $('modal').classList.add('hide'); toast('اتشالت الصورة ✅'); });
+};
 $('btnStory').onclick = () => { sfx('click'); if (!story) return; $('panel').classList.contains('hide') || $('panel').dataset.kind !== 'story' ? story.panel() : $('panel').classList.add('hide'); };
 $('btnBuild').onclick = () => {
   sfx('click'); $('panel').classList.add('hide'); $('chat').classList.add('hide'); $('emotes').classList.add('hide');

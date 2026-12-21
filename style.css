@@ -346,3 +346,5 @@ body.building .side, body.building .joy, body.building #emotes{display:none!impo
 .wedbar button.done{background:#2f9e6a}
 .flash{position:fixed;inset:0;background:#fff;z-index:300;animation:flashA .7s ease-out forwards;pointer-events:none}
 @keyframes flashA{to{opacity:0}}
+
+.facerow{display:flex;gap:8px}.facerow .facebtn{flex:1}.facedel{width:auto!important;padding:0 14px;background:#fde3e1;color:#c0392b}

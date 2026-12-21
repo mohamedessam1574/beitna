@@ -16,6 +16,7 @@ export async function run(c) {
   };
   try {
     await until(() => me().model, 20000, 'model');
+    c.setOutfit('out'); await wait(2500);
     const before = me().look.outfit; log('outfit before', before);
     c.useItem(bed, bed.actions.find(a => a.id === 'sleep'));
     await until(() => me().look.outfit === 'pj', 20000, 'pj'); log('✓ pajamas on (behind screen), holder visible', me().holder.visible);

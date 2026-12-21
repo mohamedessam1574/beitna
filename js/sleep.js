@@ -66,7 +66,7 @@ export function initSleep(ctx) {
     Bd.rotation.order = 'XYZ';
     Bd.rotation.set(-Math.PI / 2 + s.tilt, s.phi, 0);
     // في الحضن: بيقربوا من بعض لنص السرير
-    Bd.position.set(-e.side * s.cud * (little ? .17 : .26), 0, .3);
+    Bd.position.set(-e.side * s.cud * (little ? .17 : .32), 0, .3);
     c.root.updateMatrixWorld(true);
     // الجسم على المرتبة بالظبط
     const pel = wp(c, 'Bip01_Pelvis', _a) || wp(c, 'Bip01_Spine', _a); if (!pel) return;

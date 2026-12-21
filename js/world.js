@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as T from './textures.js?v=95';
+import * as T from './textures.js?v=96';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -183,8 +183,8 @@ const F = {
     const b = box(g, 1.86, .1, 1.35, M(blanket), 0, .5, .36);
     box(g, 1.86, .3, .06, M(blanket), 0, .25, 1.04);
     box(g, 1.86, .12, .3, M(new THREE.Color(blanket).offsetHSL(0, 0, .12).getStyle()), 0, .52, -.28);
-    [-.45, .45].forEach(x => { const p = box(g, .7, .14, .4, M('#ffffff'), x, .54, -.78); p.rotation.x = -.25; });
-    g.userData.blanket = b;
+    [-.45, .45].forEach(x => { const p = box(g, .7, .14, .4, M('#ffffff'), x, .54, -.78); p.rotation.x = -.25; p.userData.pillow = 1; });
+    g.userData.blanket = b; g.userData.dyn = 1;   // المخدات بتتشال في حرب المخدات، فمش بندمج السرير
     return g;
   },
   nightstand() {
@@ -474,6 +474,7 @@ export function buildWorld(scene, grid) {
   door.position.set(-3.45, 1.05, 6.55); door.rotation.y = -Math.PI / 2.3;
   door.geometry = door.geometry.clone(); door.geometry.translate(.55, 0, 0);
   wf2.kids.push(door);
+  world.door = door;
 
   // سقف بلكونة صغيرة فوق الباب
   /* ------------- إضافة حاجة للعالم ------------- */
@@ -736,7 +737,7 @@ export function buildWorld(scene, grid) {
     };
     // 1) كل حتة عفش لوحدها
     root.children.slice().forEach(ch => {
-      if (skip.has(ch) || !ch.isGroup || ch.userData.shade || ch.userData.screen || ch.userData.pot || ch.userData.glass) return;
+      if (skip.has(ch) || !ch.isGroup || ch.userData.shade || ch.userData.screen || ch.userData.pot || ch.userData.glass || ch.userData.dyn) return;
       let dyn = false; ch.traverse(o => { if (o !== ch && (o.userData.shade || o.userData.screen || o.userData.pot || o.isLight || o.isSkinnedMesh)) dyn = true; });
       if (dyn) return;
       const meshes = []; ch.traverse(o => { if (o.isMesh) meshes.push(o); });

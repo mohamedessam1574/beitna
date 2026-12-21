@@ -760,5 +760,5 @@ export function initKitchen(ctx) {
   });
   net.on('album', v => { album = v || {}; if (ctx.panelKind() === 'album') albumPanel(); });
 
-  return { act, onEvent, onDine, update, marks, albumPanel, hasBottle, useBottle, ateSnack, cancel: () => { flow++; }, hunger: () => hungerOf(uid()) };
+  return { act, onEvent, onDine, update, marks, albumPanel, hasBottle, useBottle, ateSnack, cancel: () => { flow++; }, hunger: () => hungerOf(uid()), holdProp: placeProp };
 }

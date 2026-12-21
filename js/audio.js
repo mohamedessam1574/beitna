@@ -1,6 +1,6 @@
 // أصوات حقيقية متسجلة (ملفات صغيرة في sounds/) بتتحمّل وقت الحاجة بس
 // كل صوت ممكن يتشغل في مكان معيّن: بيعلى ويوطى حسب بُعده عنك، ويروح يمين أو شمال
-const VER = 83;
+const VER = 84;
 let ctx = null, master, sfxBus;
 const get = (k, d) => { try { const v = localStorage.getItem('beitna_' + k); return v === null ? d : JSON.parse(v); } catch { return d; } };
 const put = (k, v) => { try { localStorage.setItem('beitna_' + k, JSON.stringify(v)); } catch { } };

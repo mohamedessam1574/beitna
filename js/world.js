@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import * as T from './textures.js?v=78';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import * as T from './textures.js?v=80';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -669,6 +670,48 @@ export function buildWorld(scene, grid) {
     world.pickables = world.pickables.filter(o => o.userData.item !== id);
   };
   world.fairy = []; world.fish = []; world.drops = [];
+  // تخفيف: بندمج الحتت الصغيرة جوه كل حاجة عشان الموبايل يرسم أقل
+  world.optimize = () => {
+    root.updateMatrixWorld(true);
+    const skip = new Set();
+    world.walls.forEach(w => { skip.add(w.mesh); skip.add(w.cap); w.kids.forEach(k => skip.add(k)); });
+    world.floors.forEach(f => skip.add(f));
+    const pickSet = new Set(world.pickables);
+    const mergeInto = (holder, meshes, castOK) => {
+      holder.updateMatrixWorld(true);
+      const inv = new THREE.Matrix4().copy(holder.matrixWorld).invert(), mm = new THREE.Matrix4();
+      const by = new Map();
+      for (const o of meshes) {
+        if (Array.isArray(o.material) || o.isSkinnedMesh || o.isInstancedMesh) continue;
+        let g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+        for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k);
+        if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
+        if (!g.attributes.normal) g.computeVertexNormals();
+        g.applyMatrix4(mm.multiplyMatrices(inv, o.matrixWorld));
+        const key = o.material.uuid + '|' + (o.userData.item || '') + '|' + (o.userData.mov || '') + '|' + (o.userData.floor ? 1 : 0);
+        if (!by.has(key)) by.set(key, { mat: o.material, ud: { ...o.userData }, list: [], cast: false, pick: false });
+        const e = by.get(key); e.list.push(g); e.cast = e.cast || o.castShadow; e.pick = e.pick || pickSet.has(o);
+        o.parent.remove(o); if (pickSet.has(o)) pickSet.delete(o);
+      }
+      by.forEach(e => {
+        const geo = mergeGeometries(e.list, false); e.list.forEach(x => x.dispose()); if (!geo) return;
+        const m = new THREE.Mesh(geo, e.mat); m.userData = e.ud; m.castShadow = castOK && e.cast; m.receiveShadow = true;
+        holder.add(m); if (e.pick) pickSet.add(m);
+      });
+    };
+    // 1) كل حتة عفش لوحدها
+    root.children.slice().forEach(ch => {
+      if (skip.has(ch) || !ch.isGroup || ch.userData.shade || ch.userData.screen || ch.userData.pot || ch.userData.glass) return;
+      let dyn = false; ch.traverse(o => { if (o !== ch && (o.userData.shade || o.userData.screen || o.userData.pot || o.isLight || o.isSkinnedMesh)) dyn = true; });
+      if (dyn) return;
+      const meshes = []; ch.traverse(o => { if (o.isMesh) meshes.push(o); });
+      if (meshes.length > 1) mergeInto(ch, meshes, true);
+    });
+    // 2) الحاجات الصغيرة الثابتة (السور، حجارة الممر، خطوط الشارع...)
+    const loose = root.children.filter(o => o.isMesh && !skip.has(o) && !o.userData.item && !o.userData.mov && !pickSet.has(o));
+    if (loose.length > 1) { const holder = new THREE.Group(); root.add(holder); mergeInto(holder, loose, false); }
+    world.pickables = [...pickSet];
+  };
   return world;
 }
 

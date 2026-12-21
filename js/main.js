@@ -1,21 +1,21 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { Grid } from './path.js?v=78';
-import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=78';
-import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=78';
-import { Avatar as Character, MODELS, thumbOf, loadProp, loadGLB, SLEEP, FACE } from './avatar.js?v=78';
-import { createNet, online, LocalNet } from './net.js?v=78';
-import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=78';
-import { playMini } from './minigames.js?v=78';
-import { initVersus } from './versus.js?v=78';
-import { initBaby } from './baby.js?v=78';
-import { buildDests, PLACES } from './dest.js?v=78';
-import { initDrive } from './drive.js?v=78';
-import { initPrank } from './prank.js?v=78';
-import { initBuild } from './build.js?v=78';
-import { initFun } from './fun.js?v=78';
-import { initStory } from './story.js?v=78';
+import { Grid } from './path.js?v=80';
+import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=80';
+import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=80';
+import { Avatar as Character, MODELS, thumbOf, loadProp, loadGLB, SLEEP, FACE } from './avatar.js?v=80';
+import { createNet, online, LocalNet } from './net.js?v=80';
+import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=80';
+import { playMini } from './minigames.js?v=80';
+import { initVersus } from './versus.js?v=80';
+import { initBaby } from './baby.js?v=80';
+import { buildDests, PLACES } from './dest.js?v=80';
+import { initDrive } from './drive.js?v=80';
+import { initPrank } from './prank.js?v=80';
+import { initBuild } from './build.js?v=80';
+import { initFun } from './fun.js?v=80';
+import { initStory } from './story.js?v=80';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -109,6 +109,7 @@ async function upgradeObj(obj, model, { k = 1, rot = 0, dy = 0, shadow = true, f
   obj.add(w);
 }
 function realHouse() {
+  try { world.optimize(); } catch (e) { console.warn('optimize', e); }
   realFloors();
   if (world.items.sofa) upgradeObj(world.items.sofa.obj, 'sofa_velvet', { fabric: '#3b4f8c', k: 1.02, rot: window.__sofaRot ?? Math.PI });
   if (world.items.armchair) upgradeObj(world.items.armchair.obj, 'chair_sheen', { k: 1.05 });

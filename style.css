@@ -449,3 +449,30 @@ body.building .pfscore{display:none!important}
 #stCoins{display:inline-flex;align-items:center;gap:5px}
 #stCoins.bump{animation:egpBump .45s ease}
 @keyframes egpBump{40%{transform:scale(1.18)}}
+/* 🛍️ المحل الواقعي (نسخة 97) */
+.shtabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.shtabs::-webkit-scrollbar{display:none}
+.shtabs button{flex:0 0 auto;border:0;border-radius:999px;padding:8px 12px;font-weight:800;background:#f1e6da;color:#5a4a3c;font-family:inherit;font-size:14px}
+.shtabs button.on{background:var(--pri);color:#fff}
+.dealbar{background:linear-gradient(90deg,#ff7a3d,#ff4d6d);color:#fff;border-radius:12px;padding:8px 10px;font-weight:800;font-size:13px;margin-bottom:8px}
+.orders{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+.orders div{display:flex;justify-content:space-between;align-items:center;background:#eef6ff;border-radius:12px;padding:7px 10px;font-size:18px}
+.orders span{font-size:13px;font-weight:800;color:#2a5a8a}
+.shnote{margin:0 2px 8px;color:var(--muted);font-size:13px}
+.item{position:relative}
+.item small{font-size:11.5px;color:var(--muted);line-height:1.35}
+.item.deal{outline:2px solid #ff5a5a;background:#fff0ec}
+.item .dealtag{position:absolute;top:6px;left:6px;background:#ff4d4d;color:#fff;font-style:normal;font-weight:900;font-size:12px;border-radius:8px;padding:2px 6px}
+.item button s{opacity:.7;font-weight:600}
+.psui{position:fixed;inset:0;z-index:60;background:rgba(10,14,20,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px;touch-action:none}
+.psui canvas{width:auto;height:min(78vh,56vw);aspect-ratio:5/3;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.5);background:#2f8f3e}
+.pshead{display:flex;align-items:center;gap:12px;color:#fff;font-weight:800;width:min(96vw,620px);justify-content:center;position:relative}
+.pshead .pssc{font-size:26px;background:#000;border-radius:10px;padding:2px 14px;direction:ltr}
+.pshead .psx{position:absolute;left:0;border:0;border-radius:50%;width:38px;height:38px;background:#e2574c;color:#fff;font-size:18px}
+.pspad{position:absolute;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:flex-end;padding:0 max(14px,env(safe-area-inset-left));direction:ltr;pointer-events:none}
+.pspad>*{pointer-events:auto}
+.psjoy{width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.3);position:relative;touch-action:none}
+.psjoy i{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#fff;opacity:.85}
+.pskick{border:0;border-radius:50%;width:96px;height:96px;background:#2f6fe0;color:#fff;font-weight:900;font-size:16px;box-shadow:0 4px 0 #1d4aa0;touch-action:none}
+.pskick:active{transform:translateY(3px);box-shadow:0 1px 0 #1d4aa0}
+@media (orientation:portrait){.psui canvas{width:96vw;height:auto}.psui{justify-content:flex-start;padding-top:max(40px,env(safe-area-inset-top))}}

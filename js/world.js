@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as T from './textures.js?v=98';
+import * as T from './textures.js?v=99';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -846,6 +846,53 @@ function placeShopItem0(world, id) {
     cyl(g, .5, .2, .18, st, 0, 1.0, 0, 16);
     for (let i = 0; i < 18; i++) { const d = sph(g, .035, new THREE.MeshStandardMaterial({ color: '#9fe3ff', transparent: true, opacity: .8 }), 0, 1.3, 0); d.castShadow = false; world.drops.push({ d, ph: i / 18, a: i * 2.4 }); }
     add(g, 9.5, 8.5, 0, [2.4, 2.4], { id: 'fountain', name: 'النافورة ⛲', actions: [{ id: 'wish', label: 'ارمي عملة واتمنى 🪙' }], spots: [{ az: 1.6, ry: Math.PI }] });
+  }
+  if (id === 'micro') {
+    // ميكروويف على الرخامة اللي جنب الرخامة الكبيرة
+    const g = new THREE.Group(), body = M('#e9e9ea', { roughness: .35, metalness: .2 }), dark = M('#1b1d21', { roughness: .2 });
+    box(g, .5, .3, .36, body, 0, 0, 0);
+    const door = box(g, .34, .24, .01, new THREE.MeshStandardMaterial({ color: '#202428', roughness: .1, transparent: true, opacity: .85 }), -.06, .03, .181);
+    door.castShadow = false;
+    box(g, .1, .24, .01, dark, .19, .03, .181);
+    const light = box(g, .3, .2, .3, new THREE.MeshStandardMaterial({ color: '#2a2a24', emissive: '#ffcf70', emissiveIntensity: 0 }), -.06, .05, 0, false);
+    const plate = cyl(g, .1, .1, .01, M('#dfe6ea', { roughness: .1 }), -.06, .05, 0, 16); plate.castShadow = false;
+    [0, 1, 2].forEach(i => box(g, .05, .015, .005, M('#9fd0ea', { emissive: '#3a8acb', emissiveIntensity: .6 }), .19, .2 - i * .04, .187, false));
+    g.userData.light = light; g.userData.plate = plate;
+    add(g, 7.62, 5.4, -Math.PI / 2, null, { id: 'micro', name: 'الميكروويف ♨️', actions: [], spots: [{ az: .72 }] }, .94);
+  }
+  if (id === 'ps') {
+    // البلايستيشن تحت التلفزيون ودراعين
+    const tv = world.items.tv; if (!tv) return;
+    const g = new THREE.Group(), blk = M('#15161a', { roughness: .35 }), wht = M('#eceef2', { roughness: .3 });
+    box(g, .36, .07, .26, wht, 0, 0, 0); box(g, .3, .075, .2, blk, 0, 0, 0);
+    box(g, .2, .004, .004, M('#4aa3ff', { emissive: '#2a7aff', emissiveIntensity: 1 }), 0, .072, .131, false);
+    [-.13, .13].forEach(x => { const p = new THREE.Group(); box(p, .14, .025, .06, blk, 0, 0, 0); p.position.set(x + .38, 0, .05); p.rotation.y = x * 2; g.add(p); });
+    g.position.set(0, .5, .02); tv.obj.add(g);
+    // نخلي الضغط عليه ينفع
+    world.items.ps = { id: 'ps', name: 'البلايستيشن 🎮', actions: [], spots: tv.spots.map(s => Object.defineProperty({ ...s }, 'obj', { value: tv.obj })), x: tv.x, z: tv.z, ry: tv.ry, obj: g };
+    g.traverse(o => { if (o.isMesh) { o.userData.item = 'ps'; world.pickables.push(o); } });
+  }
+  if (id === 'ac') {
+    // تكييف سبليت على حيطة الصالة الشمال
+    const wl = world.walls.find(w => w.ax === 'z' && w.pos === -8);
+    const g = new THREE.Group(), body = M('#f4f5f6', { roughness: .3 });
+    const b = box(g, .95, .3, .22, body, 0, 0, 0);
+    box(g, .95, .02, .01, M('#d6d9dc'), 0, .2, .111, false);
+    const flap = new THREE.Group(); flap.position.set(0, .03, .1); box(flap, .85, .015, .07, M('#e6e8ea'), 0, 0, .035, false); g.add(flap);
+    box(g, .05, .015, .005, M('#7fe07f', { emissive: '#3aff3a', emissiveIntensity: .5 }), .38, .06, .111, false);
+    g.userData.flap = flap;
+    add(g, -7.86, 4.95, Math.PI / 2, null, { id: 'ac', name: 'التكييف', actions: [], spots: [{ az: 2.4 }] }, 2.05);
+    if (wl) wl.kids.push(g);
+  }
+  if (id === 'tv55') {
+    // شاشة أكبر: نكبّر الإطار والشاشة نفسها (القنوات واليوتيوب بيمشوا معاها)
+    const tv = world.items.tv; if (!tv) return;
+    const scr = tv.obj.userData.screen; if (!scr || scr.userData.big) return;
+    scr.userData.big = 1;
+    const K = 1.45;
+    const bez = tv.obj.children.find(o => o.isMesh && o.geometry.parameters && Math.abs(o.geometry.parameters.width - 1.5) < .01 && Math.abs(o.geometry.parameters.height - .88) < .01);
+    if (bez) { bez.scale.set(K, K, 1); bez.position.y = .62 + .88 * K / 2; bez.material = M('#0b0b0d', { roughness: .25, metalness: .3 }); }
+    scr.scale.set(K, K, 1); scr.position.y = .62 + .88 * K / 2 - (.66 + .44 - 1.1) * K;
   }
   if (id === 'car' && world.loadProp) {
     const g = new THREE.Group();

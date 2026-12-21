@@ -581,7 +581,7 @@ export function initGuests(ctx) {
   /* ======================= الصوت والباب ======================= */
   function updateDoor(dt) {
     if (!world.door) return;
-    doorTarget = V && V.st === 'ring' ? 0 : 1;
+    doorTarget = (V && V.st === 'ring') || (ctx.ringing && ctx.ringing()) ? 0 : 1;
     if (Math.abs(doorK - doorTarget) < .001) return;
     const was = doorK;
     doorK += Math.sign(doorTarget - doorK) * Math.min(Math.abs(doorTarget - doorK), dt * (doorTarget > doorK ? 1.4 : 2.2));

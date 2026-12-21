@@ -73,7 +73,7 @@ export function initKitchen(ctx) {
   function refresh() {
     const h = hold(), ps = potState(), drinks = [A('tea', 'اعمل شاي 🍵'), A('coffee', 'اعمل قهوة ☕')];
     if (baby()) drinks.push(A('bottle', 'حضّر ببرونة للنونة 🍼'));
-    if (I.fridge) I.fridge.actions = [A('cook', 'طلّع مكونات واطبخ 🥕🍳'), ...base.fridge];
+    if (I.fridge) I.fridge.actions = [A('cook', 'طلّع مكونات واطبخ 🥕🍳'), ...(ctx.shop() ? ctx.shop().fridgeActs() : []), ...base.fridge];
     if (I.stove) {
       const a = [];
       if (h && (h.t === 'ingr' || h.t === 'chop')) a.push(A('potput', `حط ال${DISHES[h.d]?.n || 'أكل'} على النار 🔥`));
@@ -139,14 +139,18 @@ export function initKitchen(ctx) {
     if (h && (h.t === 'ingr' || h.t === 'chop')) return toast('معاك مكونات في إيدك، حطّها على النار الأول 🔥');
     if (h) return toast('إيدك مشغولة، خلّص اللي معاك الأول ✋');
     const html = `<p style="margin:0 0 8px;color:var(--muted)">هتطلّع المكونات من التلاجة، تقطّعها على الرخامة، وتطبخها على البوتاجاز. الأكل بياخد وقته، ولو سبته كتير يتحرق 🔥</p>` +
-      Object.entries(DISHES).map(([k, d]) => `<div class="task"><span class="ic">${d.ic}</span><span class="tx">${esc(d.n)}<small>${d.ing.join(' ')} · ${d.cook} ثانية · شبع +${d.h}</small></span><button data-dish="${k}">اطبخ</button></div>`).join('');
+      Object.entries(DISHES).filter(([, d]) => !d.micro).map(([k, d]) => { const ms = ctx.shop() ? ctx.shop().missTxt(k) : ''; return `<div class="task"><span class="ic">${d.ic}</span><span class="tx">${esc(d.n)}<small>${d.ing.join(' ')} · ${d.cook} ثانية · شبع +${d.h}${ms ? ` · <b style="color:#c0392b">ناقص ${ms}</b>` : ''}</small></span><button data-dish="${k}" ${ms ? 'disabled' : ''}>اطبخ</button></div>`; }).join('') +
+      (ctx.shop() ? `<button class="btn" data-mkt="1" style="width:100%;margin-top:6px">🛒 اطلب من السوبرماركت</button>` : '');
     ctx.openPanel('recipes', '🍳 هتطبخ إيه؟', html);
-    ctx.$('panelBody').onclick = e => { const b = e.target.closest('[data-dish]'); if (!b) return; ctx.$('panel').classList.add('hide'); sfx('click'); startDish(b.dataset.dish, ++flow); };
+    ctx.$('panelBody').onclick = e => { if (e.target.closest('[data-mkt]')) { sfx('click'); return ctx.shop().act('shopmkt'); } const b = e.target.closest('[data-dish]'); if (!b || b.disabled) return; ctx.$('panel').classList.add('hide'); sfx('click'); startDish(b.dataset.dish, ++flow); };
   }
   function startDish(k, tok) {
     const d = DISHES[k]; if (!d) return;
+    const S = ctx.shop();
+    if (S && S.missing(k).length) return toast(`ناقص ${S.missTxt(k)} في التلاجة 🛒 اطلبوا من السوبرماركت`, 3000);
     goPose('fridge', 'take', async () => {
       await wait(1700); if (!alive(tok, 'take')) return;
+      if (S && !(await S.use(k))) { ctx.goIdle(); return toast('المكونات خلصت 🛒'); }
       sfx('drawer', { at: at('fridge'), vol: .6 });
       setHold('ingr:' + k);
       ctx.goIdle();
@@ -221,8 +225,11 @@ export function initKitchen(ctx) {
   }
   function brew(k, tok) {
     const dr = DRINKS[k]; if (hold()) return toast('إيدك مشغولة ✋');
+    const S = ctx.shop();
+    if (S && S.missing(k).length) return toast(`خلص ال${k === 'tea' ? 'شاي' : 'بن'} ${S.missTxt(k)} 🛒 اطلبوا من السوبرماركت`, 3000);
     goPose('stove', 'brew', async () => {
       await wait(dr.t * 1000); if (!alive(tok, 'brew')) return;
+      if (S && !(await S.use(k))) { ctx.goIdle(); return toast('خلص 🛒'); }
       sfx('pour', { at: at('stove') });
       await wait(900); if (!alive(tok, 'brew')) return;
       setHold('cup:' + k);
@@ -232,8 +239,11 @@ export function initKitchen(ctx) {
   }
   function makeBottle(tok) {
     if (hold()) return toast('إيدك مشغولة ✋');
+    const S = ctx.shop();
+    if (S && S.missing('bottle').length) return toast('خلص اللبن 🍼 اطلبوا لبن أطفال من السوبرماركت 🛒', 3000);
     goPose('stove', 'brew', async () => {
       await wait(5000); if (!alive(tok, 'brew')) return;
+      if (S && !(await S.use('bottle'))) { ctx.goIdle(); return toast('خلص اللبن 🛒'); }
       sfx('pour', { at: at('stove') });
       setHold('bottle');
       ctx.goIdle();
@@ -505,7 +515,7 @@ export function initKitchen(ctx) {
       const r = new THREE.Mesh(G.ring, mat('#7fc4ff')); r.position.y = .135;
       const n = new THREE.Mesh(G.nip, mat('#e6b48a', { roughness: .6 })); n.position.y = .17;
       g.add(b, r, n);
-    }
+    } else if (ctx.extraProp) { const x = ctx.extraProp(h); if (x) g.add(x); }
     return shad(g);
   }
   function makeSpoon() {
@@ -525,7 +535,7 @@ export function initKitchen(ctx) {
     if (!c._kb.L || !c._kb.R) c._kb = null;
     return c._kb;
   }
-  const BOTH = new Set(['plate', 'empty', 'ingr', 'chop']);
+  const BOTH = new Set(['plate', 'empty', 'ingr', 'chop', 'box', 'bag']);
   const _n = new THREE.Vector3(), _l = new THREE.Vector3(), _f = new THREE.Vector3(), _t = new THREE.Vector3(), _t2 = new THREE.Vector3(), _pl = new THREE.Vector3(), _pr = new THREE.Vector3();
   const neckOf = c => { const b = c.model && (c._kn !== undefined ? c._kn : (c._kn = c.model.getObjectByName('Bip01_Neck') || null)); return b ? b.getWorldPosition(_n) : null; };
   const mouthOf = (c, out) => { const b = c.model && c.model.getObjectByName('Bip01_Head'); if (!b) return null; b.getWorldPosition(out); return out.add(_t2.set(Math.sin(c.yaw) * .11, -.07, Math.cos(c.yaw) * .11)); };

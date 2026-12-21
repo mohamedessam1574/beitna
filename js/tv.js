@@ -360,7 +360,7 @@ export function initTV(ctx) {
     chars.forEach(c => placeRemote(c, c === holder, t));
     remotes.forEach((r, c) => { if (!chars.includes(c)) placeRemote(c, false, t); });
     // لوحة الريموت تظهر وانت قاعد قدام التلفزيون
-    const show = watching(me) && ctx.home();
+    const show = watching(me) && ctx.home() && !(ctx.uiBusy && ctx.uiBusy());
     if (show !== uiShown) { ui.classList.toggle('hide', !show); uiShown = show; if (!show && big) setBig(false); }
     if (show && uiCh !== ch) { uiCh = ch; ui.querySelector('.tvch b').textContent = world.tv.on ? ch + 1 : '⏻'; ui.querySelector('.tvch span').textContent = CHANNELS[ch].name; }
     const ask = needTap || needPlay;

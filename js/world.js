@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as T from './textures.js?v=88';
+import * as T from './textures.js?v=89';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -137,6 +137,11 @@ const F = {
       box(g, .54, .02, .36, M('#8b9196', { metalness: .7, roughness: .3 }), 0, .905, 0);
       cyl(g, .02, .02, .3, M('#c0c0c0', { metalness: .9, roughness: .2 }), 0, .91, -.24, 8);
       box(g, .03, .03, .18, M('#c0c0c0', { metalness: .9, roughness: .2 }), 0, 1.2, -.16);
+    }
+    if (kind === 'board') { // لوح تقطيع وسكينة
+      box(g, .42, .025, .28, M('#c89a62', { roughness: .7 }), -.1, .885, -.04);
+      box(g, .2, .006, .035, M('#d5d8db', { metalness: .9, roughness: .2 }), .2, .89, .08);
+      box(g, .09, .016, .025, M('#2b2b2b'), .34, .89, .08);
     }
     if (kind === 'stove') {
       box(g, .62, .02, .55, M('#111', { roughness: .2 }), 0, .91, 0);
@@ -552,8 +557,8 @@ export function buildWorld(scene, grid) {
     spots: [{ az: 1.2 }],
   });
   add(F.sofa('#5b7fa6'), -2.9, 3.2, -Math.PI / 2, [2.3, .95], {
-    id: 'sofa', name: 'الكنبة 🛋️', actions: [{ id: 'sit', label: 'اقعد' }, { id: 'watch', label: 'اقعد اتفرج على التلفزيون' }, { id: 'nap', label: 'نام شوية' }],
-    spots: [{ ax: -.18, az: .95, px: -.18, pz: .05, py: .42 }, { ax: .45, az: .95, px: .45, pz: .05, py: .42 }, { ax: 0, az: .95, px: 0, pz: -.05, py: .42 }],
+    id: 'sofa', name: 'الكنبة 🛋️', actions: [{ id: 'sit', label: 'اقعد' }, { id: 'watch', label: 'اقعد اتفرج على التلفزيون' }, { id: 'cuddle', c: 1, label: 'اقعدوا لازقين قدام التلفزيون 🥰' }, { id: 'nap', label: 'نام شوية' }],
+    spots: [{ ax: -.18, az: .95, px: -.18, pz: .05, py: .42 }, { ax: .45, az: .95, px: .45, pz: .05, py: .42 }, { ax: 0, az: .95, px: 0, pz: -.05, py: .42 }, { ax: -.02, az: .95, px: -.02, pz: .05, py: .42 }, { ax: .33, az: .95, px: .33, pz: .05, py: .42 }],
   });
   add(F.coffeeTable(), -5.0, 3.2, Math.PI / 2, [1.2, .65]);
   add(F.armchair(), -6.7, 5.15, Math.PI * .8, [.95, .9], {
@@ -578,7 +583,9 @@ export function buildWorld(scene, grid) {
     id: 'stove', name: 'البوتاجاز 🍳', actions: [{ id: 'cook', label: 'اطبخ' }], spots: [{ az: .72 }],
   });
   world.pot = stove.userData.pot;
-  add(F.counter(1.2), 7.6, 4.3, -Math.PI / 2, [1.2, .62]);
+  add(F.counter(1.2, 'board'), 7.6, 4.3, -Math.PI / 2, [1.2, .62], {
+    id: 'kcounter', name: 'الرخامة 🔪', actions: [{ id: 'cook', k: 1, label: 'اطبخ أكلة 🍳' }], spots: [{ az: .72 }],
+  });
   add(F.counter(1.0), 7.6, 5.4, -Math.PI / 2, [1.0, .62]);
   add(F.upperCab(4.6), 7.75, 3.6, -Math.PI / 2, null, null, 1.55);
   // الكراسي جزء من السفرة: بتتنقل وتتلف معاها
@@ -652,6 +659,15 @@ export function buildWorld(scene, grid) {
     spots: [{ ax: -.4, az: .75, px: -.4, pz: -.02, py: .47 }, { ax: .4, az: .75, px: .4, pz: -.02, py: .47 }],
   });
   [[-5, 15.6], [-3, 15.6], [-5.2, 9]].forEach(([x, z]) => { const l = add(F.lampPost(), x, z, 0, [.3, .3]); world.lamps.push({ shade: l.userData.shade, pos: [x, 2.7, z], outdoor: true }); });
+  // بطانية على النجيلة: تناموا عليها وتتفرجوا على النجوم بالليل
+  {
+    const pc = new THREE.Group(), cv = document.createElement('canvas'); cv.width = cv.height = 64;
+    const x = cv.getContext('2d'); x.fillStyle = '#3d6fb6'; x.fillRect(0, 0, 64, 64); x.fillStyle = 'rgba(255,255,255,.5)'; for (let i = 0; i < 64; i += 16) { x.fillRect(i, 0, 6, 64); x.fillRect(0, i, 64, 6); }
+    const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 4); t.colorSpace = THREE.SRGBColorSpace;
+    box(pc, 1.75, .025, 2.15, new THREE.MeshStandardMaterial({ map: t, roughness: .95 }), 0, 0, 0);
+    [-.32, .32].forEach(px => { const p = box(pc, .48, .1, .3, M('#f4efe6', { roughness: .9 }), px, .02, -.83); p.scale.y = 1; });
+    add(pc, -11.5, -7.5, 0, null, { id: 'picnic', name: 'بطانية النجوم 🌌', actions: [{ id: 'lie', label: 'نام واتفرج على السما 🌌' }], spots: [{ ax: -1.15, az: .62, px: -.32, pz: .62, py: .05, ry: 0 }, { ax: 1.15, az: .62, px: .32, pz: .62, py: .05, ry: 0 }] });
+  }
   add(F.mailbox(), -2.3, 15.7, 0, [.3, .45], { id: 'mailbox', name: 'صندوق البريد 📬', actions: [{ id: 'soon2', label: 'الجوابات جاية في التحديث الجاي 💌', disabled: true }], spots: [{ az: -.7, ry: Math.PI }] });
   add(F.clothesline(), 0, -8.6, 0, [3.3, .8], { id: 'clothes', name: 'حبل الغسيل 👕', actions: [{ id: 'gather', label: 'لمّ الغسيل 🧺' }], spots: [{ az: 1.0, ry: Math.PI }] });
 

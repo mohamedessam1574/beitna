@@ -1,21 +1,21 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { Grid } from './path.js?v=84';
-import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=84';
-import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=84';
-import { Avatar as Character, MODELS, thumbOf, loadProp, loadGLB, SLEEP, FACE } from './avatar.js?v=84';
-import { createNet, online, LocalNet } from './net.js?v=84';
-import { sfx, isMusic, setMusic, isSfx, setSfx, setListener, loopOn, loopOff, loopSet, tickAudio, voiceMode, recMode } from './audio.js?v=84';
-import { playMini } from './minigames.js?v=84';
-import { initVersus } from './versus.js?v=84';
-import { initBaby } from './baby.js?v=84';
-import { buildDests, PLACES } from './dest.js?v=84';
-import { initDrive } from './drive.js?v=84';
-import { initPrank } from './prank.js?v=84';
-import { initBuild } from './build.js?v=84';
-import { initFun } from './fun.js?v=84';
-import { initStory } from './story.js?v=84';
+import { Grid } from './path.js?v=85';
+import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=85';
+import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=85';
+import { Avatar as Character, MODELS, thumbOf, loadProp, loadGLB, SLEEP, FACE } from './avatar.js?v=85';
+import { createNet, online, LocalNet } from './net.js?v=85';
+import { sfx, isMusic, setMusic, isSfx, setSfx, setListener, loopOn, loopOff, loopSet, tickAudio, voiceMode, recMode } from './audio.js?v=85';
+import { playMini } from './minigames.js?v=85';
+import { initVersus } from './versus.js?v=85';
+import { initBaby } from './baby.js?v=85';
+import { buildDests, PLACES } from './dest.js?v=85';
+import { initDrive } from './drive.js?v=85';
+import { initPrank } from './prank.js?v=85';
+import { initBuild } from './build.js?v=85';
+import { initFun } from './fun.js?v=85';
+import { initStory } from './story.js?v=85';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -36,11 +36,14 @@ catch (e) {
   if (params.has('nogl')) renderer = { setPixelRatio() { }, setSize() { }, render() { }, shadowMap: {}, domElement: canvas }; // للاختبار بس
   else { window.__fail('الجهاز أو المتصفح ده مش بيدعم الـ 3D (WebGL). جرّب Chrome أو Safari محدّث.'); throw e; }
 }
-// جودة بتتظبط لوحدها حسب سرعة الموبايل
-const DPR_MAX = Math.min(devicePixelRatio, isMobile ? 2.5 : 2);
-let dpr = Math.min(DPR_MAX, isMobile ? 1.6 : 2);
+// جودة بتتظبط لوحدها حسب سرعة الموبايل، و«الوضع الخفيف» للموبايلات اللي بتسخن أو بتهنّج
+let lite = (() => { try { return JSON.parse(localStorage.getItem('beitna_lite')) === true; } catch { return false; } })();
+const DPR_MAX = Math.min(devicePixelRatio, isMobile ? 2 : 2);
+let dpr = lite ? 1 : Math.min(DPR_MAX, isMobile ? 1.5 : 2);
 renderer.setPixelRatio(dpr);
 renderer.shadowMap.enabled = true;
+// على الموبايل الضل بيتحسب كل فريم والتاني بس (نص الشغل وفرق مش باين)
+if (isMobile || lite) renderer.shadowMap.autoUpdate = false;
 renderer.shadowMap.type = isMobile ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
@@ -58,10 +61,13 @@ controls.minDistance = 4.5; controls.maxDistance = 40;
 controls.minPolarAngle = .3; controls.maxPolarAngle = 1.22;
 controls.screenSpacePanning = false;
 controls.autoRotate = true; controls.autoRotateSpeed = .6;
+// باللمس: صباع واحد يلف، وصباعين يقرّبوا ويلفّوا (من غير ما الكاميرا تتزحلق بالغلط)
+controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_ROTATE };
+if (isMobile) { controls.rotateSpeed = .75; controls.zoomSpeed = 1.2; }
 
 const hemi = new THREE.HemisphereLight('#cfe8ff', '#6b5a45', 1.0); scene.add(hemi);
 const sun = new THREE.DirectionalLight('#fff2dd', 2.6);
-sun.castShadow = true;
+sun.castShadow = !lite;
 sun.shadow.mapSize.set(isMobile ? 1024 : 2048, isMobile ? 1024 : 2048);
 Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 1, far: 80 });
 sun.shadow.bias = -0.0005; sun.shadow.normalBias = .03;
@@ -92,7 +98,7 @@ const itemsOf = pl => !pl || pl === 'home' ? world.items : (dests[pl]?.items || 
 const lampLights = world.lamps.map(l => ({ ...l }));
 /* ============ البيت الواقعي ============ */
 const TL = new THREE.TextureLoader();
-const rtex = (f, srgb, rep) => { const t = TL.load('textures/' + f + '?v=1'); t.wrapS = t.wrapT = THREE.RepeatWrapping; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (rep) t.repeat.set(...rep); return t; };
+const rtex = (f, srgb, rep) => { const t = TL.load('textures/' + f + '?v=1'); t.wrapS = t.wrapT = THREE.RepeatWrapping; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = isMobile ? 4 : 8; if (rep) t.repeat.set(...rep); return t; };
 function realFloors() {
   const wood = (f, tint) => {
     const [rx, ry] = f.userData.rep || [1, 1];
@@ -129,7 +135,7 @@ function realHouse() {
   setTimeout(() => { try { renderer.compileAsync && renderer.compileAsync(scene, camera); } catch { } }, 4000);
 }
 realHouse();
-const lightPool = Array.from({ length: isMobile ? 4 : 6 }, () => { const p = new THREE.PointLight('#ffcf8a', 0, 8, 2); scene.add(p); return p; });
+const lightPool = Array.from({ length: lite ? 2 : isMobile ? 4 : 6 }, () => { const p = new THREE.PointLight('#ffcf8a', 0, 8, 2); scene.add(p); return p; });
 let lampOnNow = 0, poolT = 0;
 function updateLightPool(dt) {
   if ((poolT -= dt) > 0) return; poolT = .4;
@@ -1622,6 +1628,8 @@ $('chatClose').onclick = () => $('chat').classList.add('hide');
 $('btnEmotes').onclick = () => { $('moreSheet').classList.add('hide'); $('emotes').classList.toggle('hide'); $('chat').classList.add('hide'); $('panel').classList.add('hide'); sfx('click'); };
 $('emotes').onclick = e => { const b = e.target.closest('button'); if (b) emote(b.dataset.e); };
 let follow = true;
+$('btnLite').classList.toggle('on', lite);
+$('btnLite').onclick = () => { setLite(!lite); $('btnLite').classList.toggle('on', lite); toast(lite ? 'الوضع الخفيف اشتغل 🪶 الموبايل هيسخن أقل والحركة أنعم' : 'رجعنا للجودة العادية ✨', 3500); sfx('click'); };
 $('btnFollow').onclick = () => { follow = !follow; $('btnFollow').classList.toggle('on', follow); toast(follow ? 'الكاميرا بتمشي وراك 🎯' : 'الكاميرا حرة، حرّكها بصباعك'); sfx('click'); };
 $('btnCode').onclick = () => { showCode(); sfx('click'); };
 $('btnTasks').onclick = () => { sfx('click'); $('panel').classList.contains('hide') || $('panel').dataset.kind !== 'tasks' ? openTasks() : $('panel').classList.add('hide'); };
@@ -1678,12 +1686,21 @@ function screenOf(ch, y = 2.15) {
   return { x: (v3.x * .5 + .5) * innerWidth, y: (-v3.y * .5 + .5) * innerHeight, vis: v3.z < 1 };
 }
 const marks = new Map();
+// بنحرّك العلامة بس لو اتحركت فعلاً (كتابة الصفحة كل فريم بتتقّل الموبايل)
+function setPos(el, vis, x, y) {
+  const d = vis ? '' : 'none';
+  if (el._d !== d) { el._d = d; el.style.display = d; }
+  if (!vis) return;
+  x = Math.round(x); y = Math.round(y);
+  if (el._x === x && el._y === y) return;
+  el._x = x; el._y = y;
+  el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%,-100%)`;
+}
 function updateTags() {
   const list = me ? [[me, me.tag], ...[...others.values()].map(o => [o.char, o.tag])] : [];
   for (const [ch, t] of list) {
     const s = screenOf(ch);
-    t.el.style.display = s.vis && !ch.root.userData.hideTag ? '' : 'none';
-    t.el.style.transform = `translate(${s.x}px, ${s.y}px) translate(-50%,-100%)`;
+    setPos(t.el, s.vis && !ch.root.userData.hideTag, s.x, s.y);
   }
   // علامات المهام فوق الحاجات
   const want = new Map();
@@ -1703,12 +1720,11 @@ function updateTags() {
   for (const [id, ic] of want) {
     let el = marks.get(id);
     if (!el) { el = document.createElement('div'); el.className = 'mark'; $('labels').appendChild(el); marks.set(id, el); }
-    el.textContent = ic;
+    if (el._ic !== ic) { el._ic = ic; el.textContent = ic; }
     const it = world.items[id];
     const x = id === 'cat' ? cat.x : it.x, z = id === 'cat' ? cat.z : it.z;
     v3.set(x, id.startsWith('dirt') ? .8 : 2.0, z).project(camera);
-    el.style.display = v3.z < 1 ? '' : 'none';
-    el.style.transform = `translate(${(v3.x * .5 + .5) * innerWidth}px, ${(-v3.y * .5 + .5) * innerHeight}px) translate(-50%,-100%)`;
+    setPos(el, v3.z < 1, (v3.x * .5 + .5) * innerWidth, (-v3.y * .5 + .5) * innerHeight);
   }
 }
 function flyEmoji(ch, e) {
@@ -1729,11 +1745,24 @@ canvas.addEventListener('pointerup', e => {
   if (!down || !inGame) return;
   const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y), dt = performance.now() - down.t;
   down = null;
-  if (moved > 10 || dt > 450) return;
-  tap(e.clientX, e.clientY);
+  if (moved > (e.pointerType === 'touch' ? 16 : 10) || dt > 550) return;
+  tap(e.clientX, e.clientY, e.pointerType === 'touch');
 });
 const shown = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
-function tap(x, y) {
+// لو الصباع نزل جنب حاجة صغيرة (كوباية، قطة، لمبة) بنعتبره داس عليها
+function nearItem(x, y, W) {
+  const R = 18;
+  for (let i = 0; i < 8; i++) {
+    const a = i / 8 * Math.PI * 2;
+    ndc.set((x + Math.cos(a) * R) / innerWidth * 2 - 1, -((y + Math.sin(a) * R) / innerHeight) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    const h = ray.intersectObjects([...W.pickables, ...W.floors], false).find(h => shown(h.object));
+    const id = h && h.object.userData.item;
+    if (id && curItems()[id] && !id.startsWith('dirt') && id !== 'roach') return id;
+  }
+  return null;
+}
+function tap(x, y, touch) {
   $('emotes').classList.add('hide');
   if (build && build.active) { build.tap(x, y); return; }
   if (fun && fun.horror) {
@@ -1755,6 +1784,8 @@ function tap(x, y) {
       showMenu(curItems()[id], x, y); return;
     }
     if (h.object.userData.floor) {
+      const nid = touch && nearItem(x, y, W);
+      if (nid) { showMenu(curItems()[nid], x, y); return; }
       followHand = false; chasing = false;
       walkTo(h.point.x, h.point.z, () => { me.tag.emo.textContent = ''; publish({}); });
       ripple(h.point);
@@ -1764,6 +1795,7 @@ function tap(x, y) {
 }
 function showMenu(item, x, y) {
   sfx('pop');
+  try { navigator.vibrate && navigator.vibrate(10); } catch { }
   const m = $('menu');
   m.innerHTML = `<h4>${esc(item.name)}</h4>` + item.actions.map((a, i) => `<button data-i="${i}" ${canDo(item, a) ? '' : 'disabled'}>${esc(a.id === 'fix' && !powerOut ? 'العداد شغال تمام ✅' : a.label)}</button>`).join('');
   m.classList.remove('hide');
@@ -1781,18 +1813,32 @@ function ripple(p) { ringM.position.set(p.x, .07, p.z); ringT = 1; }
 /* ============ الجويستيك والكيبورد ============ */
 const joy = { x: 0, y: 0, active: false, id: null };
 (() => {
+  // جويستيك عايم: تلمس في أي حتة جنبه فيجي تحت صباعك، ولو صباعك خرج برّه بيمشي معاه
   const base = $('joy'), knob = base.querySelector('.knob');
-  const setK = (dx, dy) => { knob.style.transform = `translate(${dx}px, ${dy}px)`; };
+  let home = null, ox = 0, oy = 0;
+  const setK = (dx, dy) => { knob.style.transform = `translate3d(${dx}px, ${dy}px, 0)`; };
+  const setB = () => { base.style.transform = ox || oy ? `translate3d(${ox}px, ${oy}px, 0)` : ''; };
   const move = e => {
-    const r = base.getBoundingClientRect(), R = r.width / 2;
-    let dx = e.clientX - (r.left + R), dy = e.clientY - (r.top + R);
-    const L = Math.hypot(dx, dy); if (L > R * .8) { dx = dx / L * R * .8; dy = dy / L * R * .8; }
-    setK(dx, dy); joy.x = dx / (R * .8); joy.y = dy / (R * .8);
+    const R = home.width / 2, cx = home.left + R + ox, cy = home.top + R + oy;
+    let dx = e.clientX - cx, dy = e.clientY - cy;
+    const L = Math.hypot(dx, dy), M = R * .8;
+    if (L > M * 1.35) { const k = (L - M * 1.35) / L; ox += dx * k; oy += dy * k; dx -= dx * k; dy -= dy * k; setB(); }
+    const L2 = Math.hypot(dx, dy); if (L2 > M) { dx = dx / L2 * M; dy = dy / L2 * M; }
+    setK(dx, dy); joy.x = dx / M; joy.y = dy / M;
   };
-  base.addEventListener('pointerdown', e => { joy.active = true; joy.id = e.pointerId; base.setPointerCapture(e.pointerId); move(e); hideMenu(); });
+  base.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    base.style.transform = ''; home = base.getBoundingClientRect();
+    const R = home.width / 2;
+    ox = e.clientX - (home.left + R); oy = e.clientY - (home.top + R);
+    if (Math.hypot(ox, oy) < R * .5) ox = oy = 0; // لو لمست الجويستيك نفسه يفضل مكانه
+    setB(); base.classList.add('on');
+    joy.active = true; joy.id = e.pointerId; base.setPointerCapture(e.pointerId); move(e); hideMenu();
+    try { navigator.vibrate && navigator.vibrate(8); } catch { }
+  });
   base.addEventListener('pointermove', e => { if (joy.active && e.pointerId === joy.id) move(e); });
-  const up = e => { if (e.pointerId !== joy.id) return; joy.active = false; joy.x = joy.y = 0; setK(0, 0); };
-  base.addEventListener('pointerup', up); base.addEventListener('pointercancel', up);
+  const up = e => { if (e.pointerId !== joy.id) return; joy.active = false; joy.x = joy.y = 0; setK(0, 0); ox = oy = 0; setB(); base.classList.remove('on'); };
+  base.addEventListener('pointerup', up); base.addEventListener('pointercancel', up); base.addEventListener('lostpointercapture', up);
 })();
 const keys = {};
 addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; keys[e.code] = true; });
@@ -1899,18 +1945,28 @@ addEventListener('resize', resize); resize();
 const clock = new THREE.Clock();
 let skyT = 0;
 const seatV = new THREE.Vector3(), lastT = new THREE.Vector3();
-let fpsN = 0, fpsT = 0, lowN = 0;
+let fpsN = 0, fpsT = 0, lowN = 0, slowN = 0, cap30 = lite, shadowN = 0, lastFrame = 0;
 function adaptQuality(rawDt) {
   fpsN++; fpsT += rawDt;
   if (fpsT < 2) return;
   const fps = fpsN / fpsT; fpsN = 0; fpsT = 0;
-  if (document.hidden) return;
+  if (document.hidden || rawDt > .5) return;
+  if (lite) return;
   let nd = dpr;
-  if (fps < 40) { nd = Math.max(1, dpr - .25); lowN++; }
-  else if (fps > 56 && lowN < 3) nd = Math.min(DPR_MAX, dpr + .25);
+  if (fps < (cap30 ? 26 : 40)) { nd = Math.max(1, dpr - .25); lowN++; }
+  else if (fps > 56 && lowN < 3 && !cap30) nd = Math.min(DPR_MAX, dpr + .25);
   if (fps < 26 && sun.shadow.mapSize.x > 512) { sun.shadow.mapSize.set(512, 512); sun.shadow.map?.dispose(); sun.shadow.map = null; }
   else if (fps < 24 && sun.castShadow && dpr <= 1.25) { sun.castShadow = false; } // آخر حل: من غير ضل
+  // لو الموبايل فضل بيقطّع حتى بعد ما وطّينا الجودة: 30 فريم ثابتين أنعم من 40 بيتهزّوا
+  if (isMobile && !cap30 && fps < 42 && dpr <= 1.25) { if (++slowN >= 3) cap30 = true; } else if (fps >= 42) slowN = 0;
   if (nd !== dpr) { dpr = nd; renderer.setPixelRatio(dpr); resize(); }
+}
+function setLite(on) {
+  lite = on; try { localStorage.setItem('beitna_lite', JSON.stringify(on)); } catch { }
+  cap30 = on; dpr = on ? 1 : Math.min(DPR_MAX, isMobile ? 1.5 : 2); renderer.setPixelRatio(dpr); resize();
+  sun.castShadow = !on; renderer.shadowMap.autoUpdate = !(isMobile || on); renderer.shadowMap.needsUpdate = true;
+  lightPool.forEach((p, i) => (p.visible = !on || i < 2));
+  lowN = slowN = 0;
 }
 /* ============ الأصوات الحقيقية حسب اللي بيحصل ============ */
 // كل شخصية (إنت وحبيبك) ليها صوت حسب اللي بتعمله وفين، وكل ما تبعد الصوت يوطى
@@ -1947,7 +2003,7 @@ function poseStart(c, s, m, at, info) {
     case 'shower': sfx('tapOn', o); loopOn(s.key, 'shower', { at, far: 12 }); break;
     case 'laundry': sfx('switch', o); loopOn(s.key, 'washer', { at, far: 13 }); break;
     case 'water': sfx('pour', o); break;
-    case 'feed': sfx('bubble', o); later(350, 'splash', { vol: .5 }); break;
+    case 'feed': if (obj !== 'aquarium') { sfx('bubble', o); later(350, 'splash', { vol: .5 }); } break; // حوض السمك من غير صوت
     case 'guitar': sfx('guitar', { at, far: 18 }); break;
     case 'pet': sfx('meow', o); loopOn(s.key, 'purr', { at, far: 8 }); break;
     case 'laugh': sfx('laugh', { at, g: info.g }); break;
@@ -2009,7 +2065,7 @@ function envAudio(dt) {
   const I = world.items;
   em('em_tv', home && world.tv.on && !powerOut, 'tv', I.tv, { far: 13 });
   em('em_fridge', home && !powerOut, 'fridge_hum', I.fridge, { far: 6, near: 1 });
-  em('em_fish', home && !powerOut, 'bubbles', I.aquarium, { far: 7, near: 1 });
+  loopOff('em_fish', .3); // حوض السمك من غير صوت خالص (طلب محمد)
   em('em_fountain', home, 'fountain', I.fountain, { far: 16 });
   em('em_fire', home && !!fireFx, 'fire', I.fire, { far: 16, vol: 1.2 });
   if (home && fireFx && (alarmT -= .25) <= 0) { alarmT = 3.5; sfx('smokeAlarm', { at: { x: I.fire.x, z: I.fire.z }, far: 18 }); }
@@ -2048,7 +2104,10 @@ function soundUpdate(dt) {
   tickAudio(dt);
 }
 
-function frame() {
+function frame(ts) {
+  if (cap30 && ts && ts - lastFrame < 30) { requestAnimationFrame(frame); return; }
+  lastFrame = ts || 0;
+  if (!renderer.shadowMap.autoUpdate && (++shadowN % 2 === 0 || cap30)) renderer.shadowMap.needsUpdate = true;
   const rawDt = clock.getDelta(), dt = Math.min(rawDt, .1), t = clock.elapsedTime;
   adaptQuality(rawDt);
   if ((skyT -= dt) <= 0) { updateSky(); skyT = 5; }

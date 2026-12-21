@@ -367,3 +367,19 @@ body.building .side, body.building .joy, body.building #emotes{display:none!impo
 .vs-list button.hot{background:linear-gradient(135deg,#ff8f6b,#e2574c);color:#fff}
 .drv-count{position:absolute;top:34%;left:50%;transform:translate(-50%,-50%);font:900 110px Cairo,sans-serif;color:#fff;text-shadow:0 6px 24px rgba(0,0,0,.6)}
 .drv-rv{position:absolute;top:2px;width:22px;height:22px;border-radius:50%;background:#3b7be0;border:2px solid #fff;transform:translateX(50%)}
+
+/* ===== الموبايل: أخف وأسهل في اللمس (نسخة 85) ===== */
+/* البلور ورا الزراير بيتعاد حسابه مع كل فريم 3D، فعلى الموبايل بنستبدله بلون أتقل شوية */
+@media (pointer:coarse){
+  *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  :root{--glass:rgba(20,26,36,.78)}
+  .joy{background:rgba(20,26,36,.42)}
+}
+#hud,.menu,.side,.more,.sheet,.joy,#labels{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{touch-action:manipulation}
+/* الجويستيك: مساحة اللمس أكبر من الدايرة نفسها */
+.joy::before{content:'';position:absolute;inset:-46px;border-radius:50%}
+.joy.on{border-color:rgba(255,255,255,.7)}
+.joy .knob{transition:none;will-change:transform}
+#labels>*{will-change:transform}
+.task.sk-ok{background:#e3f4ea}

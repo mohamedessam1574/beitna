@@ -1,13 +1,42 @@
 // النونة: الطلب ← الحمل ← الولادة ← الاسم ← الرعاية والكبر
 import * as THREE from 'three';
-import { sfx } from './audio.js?v=84';
-import { playMini } from './minigames.js?v=84';
-import { Avatar as Character } from './avatar.js?v=84';
+import { sfx } from './audio.js?v=85';
+import { playMini } from './minigames.js?v=85';
+import { Avatar as Character } from './avatar.js?v=85';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NAMES = { f: ['ليلى', 'مريم', 'فريدة', 'حور', 'جنى', 'ملك', 'سلمى', 'كارما'], m: ['ياسين', 'آدم', 'يوسف', 'عمر', 'مالك', 'زين', 'سليم', 'حمزة'] };
-const STAGE_TXT = { infant: 'رضيعة', crawl: 'بتحبي', walk: 'بتمشي', child: 'طفلة' };
-const SCALE = { infant: .34, crawl: .42, walk: .5, child: .62 };
+// النونة بتكبر بالأيام الحقيقية: رضيع ← بيحبي ← بيمشي ← طفل ← بيروح المدرسة ← كبير
+const STAGES = ['infant', 'crawl', 'walk', 'child', 'kid', 'big'];
+const STAGE_DAY = { infant: 0, crawl: 2, walk: 4, child: 7, kid: 14, big: 30 };
+const STAGE_TXT = {
+  f: { infant: 'رضيعة', crawl: 'بتحبي', walk: 'بتمشي', child: 'طفلة', kid: 'بتروح المدرسة', big: 'كبرت' },
+  m: { infant: 'رضيع', crawl: 'بيحبي', walk: 'بيمشي', child: 'طفل', kid: 'بيروح المدرسة', big: 'كبر' },
+};
+const SCALE = { infant: .34, crawl: .42, walk: .5, child: .62, kid: .74, big: .86 };
+const atLeast = (st, min) => STAGES.indexOf(st) >= STAGES.indexOf(min);
+// الحاجات اللي النونة بتتعلمها منكم: كل مهارة ليها سن، وبتحتاج كذا مرة تعليم منكم انتوا الاتنين
+const SKILLS = [
+  { k: 'smile', st: 'infant', ic: '😊', f: 'تضحك لما تشوفكم', m: 'يضحك لما يشوفكم', n: 2 },
+  { k: 'grab', st: 'infant', ic: '✋', f: 'تمسك صباعكم', m: 'يمسك صباعكم', n: 2 },
+  { k: 'clap', st: 'crawl', ic: '👏', f: 'تسقّف', m: 'يسقّف', n: 3 },
+  { k: 'bye', st: 'crawl', ic: '👋', f: 'تعمل باي باي', m: 'يعمل باي باي', n: 3 },
+  { k: 'names', st: 'walk', ic: '🗣️', f: 'تنادي بابا وماما بأساميهم', m: 'ينادي بابا وماما بأساميهم', n: 3 },
+  { k: 'dance', st: 'walk', ic: '💃', f: 'ترقص', m: 'يرقص', n: 3 },
+  { k: 'ball', st: 'walk', ic: '⚽', f: 'تلعب كورة', m: 'يلعب كورة', n: 3 },
+  { k: 'love', st: 'child', ic: '❤️', f: 'تقول «بحبكم»', m: 'يقول «بحبكم»', n: 3 },
+  { k: 'count', st: 'child', ic: '🔢', f: 'تعد لحد 10', m: 'يعد لحد 10', n: 4 },
+  { k: 'colors', st: 'child', ic: '🎨', f: 'تعرف الألوان', m: 'يعرف الألوان', n: 4 },
+  { k: 'draw', st: 'child', ic: '🖍️', f: 'ترسم', m: 'يرسم', n: 4 },
+  { k: 'read', st: 'kid', ic: '📖', f: 'تقرا', m: 'يقرا', n: 5 },
+  { k: 'bike', st: 'kid', ic: '🚲', f: 'تسوق عجلة', m: 'يسوق عجلة', n: 5 },
+  { k: 'help', st: 'kid', ic: '🧹', f: 'تساعد في البيت', m: 'يساعد في البيت', n: 5 },
+  { k: 'swim', st: 'kid', ic: '🏊', f: 'تعوم', m: 'يعوم', n: 5 },
+  { k: 'english', st: 'big', ic: '🔤', f: 'تتكلم إنجليزي', m: 'يتكلم إنجليزي', n: 6 },
+  { k: 'cook', st: 'big', ic: '🍳', f: 'تطبخ معاكم', m: 'يطبخ معاكم', n: 6 },
+  { k: 'guitar', st: 'big', ic: '🎸', f: 'تعزف جيتار', m: 'يعزف جيتار', n: 6 },
+];
+const TEACH_GAP = 120000; // دقيقتين بين كل درس والتاني لنفس المهارة
 
 export function initBaby(ctx) {
   const { net, world, scene, grid } = ctx;
@@ -16,7 +45,12 @@ export function initBaby(ctx) {
   let b = { stage: 'none' }, album = {}, ent = null, namingOpen = null, lastCry = 0, hostT = 0, wishBusy = false;
   const now = () => net.now();
   const isF = () => b.g === 'f';
-  const stageOf = () => { const d = (now() - (b.born || now())) / DAY; return d < 2 ? 'infant' : d < 4 ? 'crawl' : d < 7 ? 'walk' : 'child'; };
+  const ageDays = () => (now() - (b.born || now())) / DAY;
+  const stageOf = () => { const d = ageDays(); let st = 'infant'; for (const x of STAGES) if (d >= STAGE_DAY[x]) st = x; return st; };
+  const stageTxt = st => STAGE_TXT[b.g === 'm' ? 'm' : 'f'][st];
+  const big = st => atLeast(st, 'child'); // من سن الطفل وطالع: مبيعيطش ومبيتشالش
+  const learned = k => !!(b.learn && b.learn[k] && b.learn[k].done);
+  const skTxt = sk => b.g === 'm' ? sk.m : sk.f;
   const dayKey = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date());
   const them = () => (b.g === 'f' ? 'ها' : 'ه');
   const nm = () => b.name || 'النونة';
@@ -45,7 +79,11 @@ export function initBaby(ctx) {
     }
     if (b.stage === 'baby') {
       const st = stageOf();
-      if (st === 'walk' || st === 'child') first('steps', `${nm()} مشي/مشيت أول خطوة 👣`);
+      if (atLeast(st, 'walk')) first('steps', `${nm()} ${b.g === 'f' ? 'مشيت' : 'مشي'} أول خطوة 👣`);
+      // ذكرى لكل مرحلة جديدة
+      if (atLeast(st, 'child')) first('st_child', `${nm()} بقى${b.g === 'f' ? 'ت' : ''} ${b.g === 'f' ? 'طفلة كبيرة' : 'طفل كبير'} 🧒`);
+      if (atLeast(st, 'kid')) first('st_kid', `أول يوم مدرسة لـ${nm()} 🎒`);
+      if (atLeast(st, 'big')) first('st_big', `${nm()} كبر${b.g === 'f' ? 'ت' : ''} وبقى${b.g === 'f' ? 'ت' : ''} ${b.g === 'f' ? 'صبية' : 'شاب صغير'} 🌟`);
       // التعب بيحصل بس وإنتو أونلاين، وواحد بس بيحسبه
       const ids = [net.uid, ...ctx.onlineUids()].sort();
       if (ids[0] === net.uid && (hostT -= 5) <= 0) {
@@ -53,13 +91,13 @@ export function initBaby(ctx) {
         net.tx('baby/needs', cur => {
           if (!cur) return undefined;
           const el = Math.min(25000, now() - (cur.t || now())) / 60000;
-          const k = st === 'child' ? .6 : 1;
+          const k = { child: .6, kid: .5, big: .4 }[st] || 1;
           const c = v => Math.max(0, Math.min(100, v));
           return { h: c(cur.h - 2.4 * el * k), s: c(cur.s - 1.7 * el * k), c: c(cur.c - 1.4 * el * k), f: c(cur.f - 2 * el * k), t: now() };
         });
       }
       const n = b.needs || {};
-      if (Math.min(n.h ?? 100, n.s ?? 100, n.c ?? 100, n.f ?? 100) < 22 && now() - lastCry > 12000 && st !== 'child') { lastCry = now(); sfx('cry'); }
+      if (Math.min(n.h ?? 100, n.s ?? 100, n.c ?? 100, n.f ?? 100) < 22 && now() - lastCry > 12000 && !big(st)) { lastCry = now(); sfx('cry'); }
     }
     bellies(); refresh(true);
   }
@@ -138,7 +176,7 @@ export function initBaby(ctx) {
     const reg = () => char.root.traverse(o => { if (o.isMesh) { o.userData.item = 'baby'; if (!world.pickables.includes(o)) world.pickables.push(o); } });
     char.onModel = reg; reg();
     world.items.baby = { id: 'baby', name: '👶', actions: [], spots: [], x: 0, z: 0, ry: 0 };
-    ent = { char, g: b.g, tag: ctx.makeTag(''), x: crib.x, z: crib.z, path: [], wait: 3, t: 0 };
+    ent = { char, g: b.g, tag: ctx.makeTag(''), x: crib.x, z: crib.z, path: [], wait: 3, t: 0, trick: 0, trickT: 8 };
   }
   function removeEnt() {
     if (!ent) return;
@@ -165,41 +203,50 @@ export function initBaby(ctx) {
       const crib = world.items.crib;
       c.root.position.set(crib.x - .3, .42, crib.z); c.yaw = c.targetYaw = -Math.PI / 2; c.root.rotation.y = c.yaw;
       c.mode = b.napUntil > now() ? 'sleep' : 'lie';
+      if ((ent.trickT -= dt) <= 0) { ent.trickT = 18 + Math.random() * 25; if (b.napUntil < now()) doTrick(); }
       ent.x = crib.x; ent.z = crib.z + .7;
     } else {
       // بتتحرك في البيت
-      const sp = st === 'crawl' ? .35 : st === 'walk' ? .7 : 1.2;
-      if (!ent.path.length) {
+      const sp = st === 'crawl' ? .35 : st === 'walk' ? .7 : st === 'child' ? 1.2 : 1.5;
+      if (ent.trick > 0) { ent.trick -= dt; if (ent.trick <= 0) c.mode = 'idle'; }
+      else if (!ent.path.length && (ent.trickT -= dt) <= 0) { ent.trickT = 14 + Math.random() * 22; doTrick(); }
+      if (ent.trick > 0) { /* بيعمل حاجة اتعلمها */ }
+      else if (!ent.path.length) {
         ent.wait -= dt;
         if (ent.wait <= 0) {
           const m = ctx.me();
           let tx, tz;
           if (m && Math.random() < .4) { tx = m.pos.x + (Math.random() - .5) * 1.5; tz = m.pos.z + (Math.random() - .5) * 1.5; }
-          else { tx = -7 + Math.random() * 14; tz = -5.3 + Math.random() * (st === 'child' ? 16 : 10.6); }
+          else { tx = -7 + Math.random() * 14; tz = -5.3 + Math.random() * (big(st) ? 16 : 10.6); }
           const f = grid.nearestFree(tx, tz, 3);
           const p = f && grid.find(ent.x, ent.z, f[0], f[1]);
           if (p && p.length < 40) ent.path = p.slice(1);
           ent.wait = 2 + Math.random() * 5;
         }
       }
-      if (ent.path.length) {
+      if (ent.trick > 0) { }
+      else if (ent.path.length) {
         const [tx, tz] = ent.path[0], dx = tx - ent.x, dz = tz - ent.z, d = Math.hypot(dx, dz), step = sp * dt;
         if (d < step) { ent.x = tx; ent.z = tz; ent.path.shift(); } else { ent.x += dx / d * step; ent.z += dz / d * step; c.targetYaw = Math.atan2(dx, dz); }
         c.mode = st === 'crawl' ? 'crawl' : 'walk';
       } else c.mode = st === 'crawl' ? 'crawl' : (b.napUntil > now() ? 'sit' : 'idle');
       c.root.position.set(ent.x, 0, ent.z);
       if (c.mode === 'sit') c.root.position.y = .3;
+      if (c.mode === 'sitread') { c.mode = 'sit'; c.root.position.y = .3; }
     }
     c.update(dt);
     // الاسم والحالة فوق راسها
     const n = b.needs || {};
     const low = Math.min(n.h ?? 100, n.s ?? 100, n.c ?? 100, n.f ?? 100);
-    ent.tag.nm.textContent = (b.name || '👶');
-    ent.tag.emo.textContent = low < 22 && st !== 'child' ? '😭' : (n.h ?? 100) < 35 ? '🍼' : (n.s ?? 100) < 35 ? '🥱' : (n.c ?? 100) < 35 ? '🧷' : b.napUntil > now() ? '💤' : '';
+    const nmT = b.name || '👶';
+    if (ent.tag.nm.textContent !== nmT) ent.tag.nm.textContent = nmT;
+    const emoT = low < 22 && !big(st) ? '😭' : (n.h ?? 100) < 35 ? '🍼' : (n.s ?? 100) < 35 ? '🥱' : (n.c ?? 100) < 35 ? '🧷' : b.napUntil > now() ? '💤' : '';
+    if (ent.tag.emo.textContent !== emoT) ent.tag.emo.textContent = emoT;
     c.root.getWorldPosition(V); V.y += st === 'infant' ? .45 : 1.15 * SCALE[st] + .25;
     const s = ctx.project(V);
-    ent.tag.el.style.display = s.vis ? '' : 'none';
-    ent.tag.el.style.transform = `translate(${s.x}px, ${s.y}px) translate(-50%,-100%)`;
+    const d = s.vis ? '' : 'none', tr = `translate3d(${Math.round(s.x)}px, ${Math.round(s.y)}px, 0) translate(-50%,-100%)`;
+    if (ent.tag.el.style.display !== d) ent.tag.el.style.display = d;
+    if (s.vis && ent._tr !== tr) { ent._tr = tr; ent.tag.el.style.transform = tr; }
     const it = world.items.baby; if (it) { it.x = ent.x; it.z = ent.z; it.name = (b.name || 'النونة') + ' 👶'; it.actions = actionsList(); }
   }
 
@@ -207,11 +254,13 @@ export function initBaby(ctx) {
   function actionsList() {
     const st = stageOf(), held = b.holder === net.uid;
     const a = [];
-    if (st !== 'child') a.push(held ? { id: 'putdown', label: st === 'infant' ? 'حطّ' + them() + ' في السرير 🛏️' : 'نزّل' + them() + ' 🤲' } : { id: 'hold', label: 'شيل' + them() + ' 🤱' });
-    a.push({ id: 'feed', label: st === 'infant' ? 'رضّع' + them() + ' 🍼' : 'أكّل' + them() + ' 🥣' });
-    a.push({ id: 'rock', label: st === 'child' ? 'نيّم' + them() + ' بحدوتة 📖' : 'هدهد' + them() + ' عشان ين' + (b.g === 'f' ? 'ا' : 'ا') + 'م 💤' });
+    if (!big(st)) a.push(held ? { id: 'putdown', label: st === 'infant' ? 'حطّ' + them() + ' في السرير 🛏️' : 'نزّل' + them() + ' 🤲' } : { id: 'hold', label: 'شيل' + them() + ' 🤱' });
+    a.push({ id: 'teach', label: 'علّم' + them() + ' حاجة جديدة 📚' });
+    if (SKILLS.some(sk => learned(sk.k))) a.push({ id: 'show', label: 'خلّي' + them() + (b.g === 'f' ? ' توريكم اتعلّمت' : ' يوريكم اتعلّم') + ' إيه ⭐' });
+    a.push({ id: 'feed', label: st === 'infant' ? 'رضّع' + them() + ' 🍼' : atLeast(st, 'kid') ? 'اعمل' + them() + ' أكلة حلوة 🍝' : 'أكّل' + them() + ' 🥣' });
+    a.push({ id: 'rock', label: big(st) ? 'نيّم' + them() + ' بحدوتة 📖' : 'هدهد' + them() + (b.g === 'f' ? ' عشان تنام' : ' عشان ينام') + ' 💤' });
     a.push({ id: 'play', label: 'العب مع' + them() + ' 🙈' });
-    a.push({ id: 'bathe', label: 'حمّي' + them() + ' 🛁' });
+    a.push({ id: 'bathe', label: st === 'big' ? 'خلّي' + them() + (b.g === 'f' ? ' تاخد' : ' ياخد') + ' شاور 🚿' : 'حمّي' + them() + ' 🛁' });
     if (st === 'infant' || st === 'crawl') a.push({ id: 'change', label: 'غيّرل' + them() + ' 🧷' });
     a.push({ id: 'sing', label: 'غنّيل' + them() + ' 🎵' });
     return a;
@@ -227,7 +276,9 @@ export function initBaby(ctx) {
   }
   const bump = (patch) => net.tx('baby/needs', cur => { cur = cur || { h: 50, s: 50, c: 50, f: 50, t: now() }; const o = { ...cur }; for (const k in patch) o[k] = Math.max(0, Math.min(100, (o[k] || 0) + patch[k])); return o; });
   function busyAct(kind, secs, done) {
-    const m = ctx.me(); m.act(kind); m.tag.emo.textContent = { feedb: '🍼', rock: '💤', bathe: '🛁', change: '🧷', sing: '🎵' }[kind] || '';
+    const m = ctx.me();
+    if (kind === 'teach') { const st = stageOf(); kind = !big(st) ? 'rock' : st === 'big' ? 'hand' : 'kneel'; m.act(kind); m.tag.emo.textContent = '📚'; ctx.publish({ act: kind, obj: null }); setTimeout(() => { m.mode = 'idle'; m.tag.emo.textContent = ''; ctx.publish({ act: null }); done && done(); }, secs * 1000); return; }
+    m.act(kind); m.tag.emo.textContent = { feedb: '🍼', rock: '💤', bathe: '🛁', change: '🧷', sing: '🎵', teach: '📚' }[kind] || '';
     ctx.publish({ act: kind, obj: null });
     setTimeout(() => { m.mode = 'idle'; m.tag.emo.textContent = ''; ctx.publish({ act: null }); done && done(); }, secs * 1000);
   }
@@ -235,14 +286,17 @@ export function initBaby(ctx) {
     if (!ent && !['wish', 'prep', 'pamper'].includes(id)) return;
     const m = ctx.me();
     sfx('pop');
+    if (id === 'teach') return teachPanel();
+    if (id === 'show') return goToBaby(() => { if (!doTrick(true)) ctx.toast('لسه متعلّم' + (b.g === 'f' ? 'تش' : 'ش') + ' حاجة، علّم' + them() + ' 📚'); });
+    if (id.startsWith('teach:')) return teach(id.slice(6));
     if (id === 'hold') return goToBaby(() => { net.update('baby', { holder: net.uid }); sfx('giggle'); ctx.toast(`شايل ${nm()} 🤱 تقدر تمشي بي${them()}`); });
     if (id === 'putdown') { await net.update('baby', { holder: null }); m.carry = false; if (stageOf() !== 'infant') { ent.x = m.pos.x + Math.sin(m.yaw) * .5; ent.z = m.pos.z + Math.cos(m.yaw) * .5; const f = grid.nearestFree(ent.x, ent.z, 2); if (f) [ent.x, ent.z] = f; } return; }
-    if (id === 'feed') return goToBaby(() => { if (stageOf() !== 'child') net.update('baby', { holder: net.uid }); busyAct('feedb', 5, () => { bump({ h: 45 }); ctx.reward({ xp: 12, love: 1 }, `${nm()} شبع${b.g === 'f' ? 'ت' : ''} 😋`); careWord(); }); });
+    if (id === 'feed') return goToBaby(() => { if (!big(stageOf())) net.update('baby', { holder: net.uid }); busyAct('feedb', 5, () => { bump({ h: 45 }); ctx.reward({ xp: 12, love: 1 }, `${nm()} شبع${b.g === 'f' ? 'ت' : ''} 😋`); careWord(); }); });
     if (id === 'change') return goToBaby(() => busyAct('change', 4, () => { bump({ c: 35 }); ctx.reward({ xp: 10 }, 'نضيف ومبسوط ✨'); careWord(); }));
     if (id === 'bathe') return goToBaby(() => { sfx('splash'); busyAct('bathe', 5, () => { bump({ c: 55, f: 5 }); sfx('giggle'); ctx.reward({ xp: 12, love: 1 }, 'حمّام دافي 🛁'); careWord(); }); });
     if (id === 'sing') return goToBaby(() => { sfx('lullaby'); busyAct('sing', 4, () => { bump({ s: 10, f: 12 }); ctx.reward({ xp: 8, love: 1 }); careWord(); }); });
     if (id === 'rock') return goToBaby(async () => {
-      if (stageOf() !== 'child') net.update('baby', { holder: net.uid });
+      if (!big(stageOf())) net.update('baby', { holder: net.uid });
       ctx.setBusy(true); const r = await playMini('rock'); ctx.setBusy(false);
       if (r.quit) return;
       bump({ s: 20 + r.stars * 18 });
@@ -257,6 +311,94 @@ export function initBaby(ctx) {
       if ((plays.value || 0) >= 3) first('laugh', `${nm()} ضحك${b.g === 'f' ? 'ت' : ''} أول ضحكة 😆`);
       ctx.reward({ xp: 10 + r.stars * 5, love: 2 }); careWord();
     });
+  }
+  /* ---------------- التعليم والمهارات ---------------- */
+  const lockTxt = st => {
+    const f = b.g === 'f';
+    return { crawl: f ? 'لما تبدأ تحبي' : 'لما يبدأ يحبي', walk: f ? 'لما تبدأ تمشي' : 'لما يبدأ يمشي', child: f ? 'لما تكمّل 7 أيام' : 'لما يكمّل 7 أيام', kid: f ? 'لما تروح المدرسة (14 يوم)' : 'لما يروح المدرسة (14 يوم)', big: f ? 'لما تكبر (30 يوم)' : 'لما يكبر (30 يوم)' }[st] + ' 🔒';
+  };
+  function teachPanel() {
+    panelOpen = true;
+    const st = stageOf();
+    const rows = SKILLS.map(sk => {
+      const L = (b.learn || {})[sk.k] || {}, done = !!L.done, can = atLeast(st, sk.st);
+      const wait = !done && L.t && now() - L.t < TEACH_GAP;
+      const dots = Array.from({ length: sk.n }, (_, i) => i < (L.n || 0) || done ? '●' : '○').join('');
+      const sub = done ? 'اتعلّم' + (b.g === 'f' ? 'ت' : '') + 'ها ✅' : !can ? lockTxt(sk.st) : wait ? 'استنى دقيقتين وعلّم' + them() + ' تاني ⏳' : dots + ' · كل واحد فيكم يقدر يعلّم';
+      return `<div class="task${done ? ' sk-ok' : ''}" style="${can || done ? '' : 'opacity:.5'}"><span class="ic">${sk.ic}</span><span class="tx">${esc(skTxt(sk))}<small>${sub}</small></span>${!done && can ? `<button data-t="${sk.k}" ${wait ? 'disabled' : ''}>علّم</button>` : ''}</div>`;
+    }).join('');
+    ctx.openPanel('babyteach', '📚 علّم ' + esc(nm()), `<p style="margin:0 0 8px;color:var(--muted)">كل ما تعلّموا ${esc(nm())} حاجة ${b.g === 'f' ? 'هتعملها' : 'هيعملها'} لوحد${them()} في البيت. وكل ما ${b.g === 'f' ? 'تكبر' : 'يكبر'} في حاجات جديدة بتفتح.</p>${rows}`);
+    document.querySelectorAll('#panelBody [data-t]').forEach(x => x.onclick = () => { document.getElementById('panel').classList.add('hide'); panelOpen = false; teach(x.dataset.t); });
+  }
+  function teach(k) {
+    const sk = SKILLS.find(s => s.k === k); if (!sk || !ent) return;
+    if (!atLeast(stageOf(), sk.st) || learned(k)) return;
+    const L = (b.learn || {})[k] || {};
+    if (L.t && now() - L.t < TEACH_GAP) return ctx.toast(`${nm()} محتاج${b.g === 'f' ? 'ة' : ''} يرتاح شوية، علّم${them()} تاني بعد دقيقتين ⏳`);
+    goToBaby(() => {
+      if (!big(stageOf())) net.update('baby', { holder: net.uid });
+      busyAct('teach', 5, async () => {
+        const r = await net.tx('baby/learn/' + k, cur => {
+          cur = cur || { n: 0 };
+          if (cur.done || (cur.t && now() - cur.t < TEACH_GAP)) return undefined;
+          const n = (cur.n || 0) + 1;
+          return n >= sk.n ? { n, t: now(), done: now() } : { n, t: now() };
+        });
+        if (!r.committed) return ctx.toast('حبيبك لسه معلّم' + them() + ' دلوقتي، استنى شوية ⏳');
+        bump({ f: 12 });
+        if (r.value.done) {
+          sfx('win');
+          first('sk_' + k, `${nm()} اتعلّم${b.g === 'f' ? 'ت' : ''}: ${skTxt(sk)} ${sk.ic}`);
+          ctx.reward({ xp: 30, love: 3, coins: 15 }, `${nm()} اتعلّم${b.g === 'f' ? 'ت' : ''} ${sk.ic}`);
+          setTimeout(() => doTrick(true, k), 900);
+        } else {
+          sfx('giggle');
+          ctx.reward({ xp: 10, love: 1 }, `${sk.ic} قرّب${b.g === 'f' ? 'ت' : ''} ${b.g === 'f' ? 'تتعلمها' : 'يتعلمها'}… ${r.value.n}/${sk.n}`);
+        }
+        careWord();
+      });
+    });
+  }
+  const parentNames = () => {
+    const me = ctx.myName(), p = ctx.partner()?.data?.name;
+    const mine = ctx.myG() === 'm' ? { dad: me, mom: p } : { mom: me, dad: p };
+    return { dad: mine.dad || 'بابا', mom: mine.mom || 'ماما' };
+  };
+  // النونة بتعمل لوحدها حاجة من اللي اتعلمتها (كل جهاز بيشوفها بتعمل حاجات، مش لازم نفس اللحظة)
+  function doTrick(force, only) {
+    if (!ent) return false;
+    const st = stageOf(), c = ent.char;
+    const list = SKILLS.filter(sk => learned(sk.k) && (!only || sk.k === only)).map(sk => sk.k);
+    if (learned('word') || album.word) list.push('word');
+    if (!list.length) return false;
+    if (!force && Math.random() < .35) return false;
+    const k = list[(Math.random() * list.length) | 0];
+    const say = t => ctx.bubble(c, t), fly = e => ctx.flyEmoji(c, e);
+    const free = !b.holder && st !== 'infant';
+    const pose = (m, secs) => { if (free) { c.mode = m; ent.trick = secs; ent.path = []; } };
+    const P = parentNames();
+    switch (k) {
+      case 'smile': say('😊'); fly('💕'); sfx('giggle'); break;
+      case 'grab': say('✋🥹'); break;
+      case 'word': say(Math.random() < .5 ? 'بابا!' : 'ماما!'); break;
+      case 'clap': fly('👏'); pose('laugh', 2); sfx('giggle'); break;
+      case 'bye': say('باي باي 👋'); pose('wave', 2); break;
+      case 'names': say(Math.random() < .5 ? `يا ${P.dad}! 🗣️` : `يا ${P.mom}! 🗣️`); break;
+      case 'dance': fly('🎵'); pose('dance', 4); break;
+      case 'ball': fly('⚽'); pose('laugh', 1.5); say('جووون! ⚽'); break;
+      case 'love': say('بحبكم أوي ❤️'); fly('❤️'); break;
+      case 'count': say(['1، 2، 3… 🔢', '4، 5، 6، 7… 🔢', '8، 9، 10! 🎉'][(Math.random() * 3) | 0]); break;
+      case 'colors': say(['ده أحمر! 🔴', 'ده أزرق! 🔵', 'ده أخضر! 🟢', 'ده أصفر! 🟡'][(Math.random() * 4) | 0]); break;
+      case 'draw': say('رسمتلكم بيتنا 🖍️🏠'); pose('clean', 3); break;
+      case 'read': say('كان يا ما كان… 📖'); pose('sitread', 5); break;
+      case 'bike': fly('🚲'); say('بصّوا من غير إيدين! 🚲'); break;
+      case 'help': say('أنا بساعدكم 🧹'); pose('clean', 4); break;
+      case 'swim': say('عايز' + (b.g === 'f' ? 'ة' : '') + ' أروح البحر أعوم 🏊'); break;
+      case 'english': say(['Hello! 👋', 'I love you ❤️', 'Good morning ☀️'][(Math.random() * 3) | 0]); break;
+      case 'cook': say('أنا هعملكم الأكل النهاردة 🍳'); break;
+      case 'guitar': fly('🎸'); pose('dance', 3); break;
+    }
+    return true;
   }
   function careWord() { if (stageOf() !== 'infant') first('word', ctx.myG() === 'm' ? 'أول كلمة: "بابا" 🥹' : 'أول كلمة: "ماما" 🥹'); }
 
@@ -312,8 +454,12 @@ export function initBaby(ctx) {
         <div class="task"><span class="ic">🧸</span><span class="tx">جهّزوا أوضة النونة<small>مرة كل يوم · +5 ❤️</small></span><button data-a="prep">يلا</button></div>
         <div class="task"><span class="ic">💐</span><span class="tx">دلّعوا بعض<small>حضن أو بوسة مرة كل يوم · +5 ❤️</small></span><button data-a="pamper">يلا</button></div>`;
     } else {
-      const st = stageOf(), age = (now() - b.born) / DAY;
-      html = `<div class="preg"><div class="big">${b.g === 'f' ? '👧' : '👦'}</div><b style="font-size:20px">${esc(nm())}</b><div style="color:var(--muted);font-weight:700">${STAGE_TXT[st]} · عند${them()} ${age < 1 ? 'أقل من يوم' : Math.floor(age) + ' يوم'}</div></div>
+      const st = stageOf(), age = ageDays(), i = STAGES.indexOf(st), nx = STAGES[i + 1];
+      const grow = nx ? Math.min(100, (age - STAGE_DAY[st]) / (STAGE_DAY[nx] - STAGE_DAY[st]) * 100) : 100;
+      const nSk = SKILLS.filter(sk => learned(sk.k)).length;
+      html = `<div class="preg"><div class="big">${b.g === 'f' ? '👧' : '👦'}</div><b style="font-size:20px">${esc(nm())}</b><div style="color:var(--muted);font-weight:700">${stageTxt(st)} · عند${them()} ${age < 1 ? 'أقل من يوم' : Math.floor(age) + ' يوم'}</div>
+        ${nx ? `<div style="font-size:12px;color:var(--muted);margin-top:6px">${b.g === 'f' ? 'هتبقى' : 'هيبقى'} «${stageTxt(nx)}» بعد ${fmtLeft(b.born + STAGE_DAY[nx] * DAY - now())}</div><div class="nb" style="height:8px;border-radius:9px;background:#f3d3dd;margin-top:4px;overflow:hidden"><i style="display:block;height:100%;background:#2f9e6a;width:${grow}%"></i></div>` : ''}
+        <div style="font-size:13px;font-weight:700;margin-top:6px">📚 اتعلّم${b.g === 'f' ? 'ت' : ''} ${nSk} من ${SKILLS.length} حاجة</div></div>
         ${bars()}<div class="bacts">${actionsList().map(a => `<button data-a="${a.id}"><span>${a.label.match(/\p{Extended_Pictographic}/u)?.[0] || '👶'}</span>${esc(a.label.replace(/\s*\p{Extended_Pictographic}.*/u, ''))}</button>`).join('')}</div>`;
     }
     html += albumHtml();

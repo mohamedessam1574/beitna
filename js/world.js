@@ -659,6 +659,15 @@ export function buildWorld(scene, grid) {
     spots: [{ ax: -.4, az: .75, px: -.4, pz: -.02, py: .47 }, { ax: .4, az: .75, px: .4, pz: -.02, py: .47 }],
   });
   [[-5, 15.6], [-3, 15.6], [-5.2, 9]].forEach(([x, z]) => { const l = add(F.lampPost(), x, z, 0, [.3, .3]); world.lamps.push({ shade: l.userData.shade, pos: [x, 2.7, z], outdoor: true }); });
+  // بطانية على النجيلة: تناموا عليها وتتفرجوا على النجوم بالليل
+  {
+    const pc = new THREE.Group(), cv = document.createElement('canvas'); cv.width = cv.height = 64;
+    const x = cv.getContext('2d'); x.fillStyle = '#3d6fb6'; x.fillRect(0, 0, 64, 64); x.fillStyle = 'rgba(255,255,255,.5)'; for (let i = 0; i < 64; i += 16) { x.fillRect(i, 0, 6, 64); x.fillRect(0, i, 64, 6); }
+    const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 4); t.colorSpace = THREE.SRGBColorSpace;
+    box(pc, 1.75, .025, 2.15, new THREE.MeshStandardMaterial({ map: t, roughness: .95 }), 0, 0, 0);
+    [-.32, .32].forEach(px => { const p = box(pc, .48, .1, .3, M('#f4efe6', { roughness: .9 }), px, .02, -.83); p.scale.y = 1; });
+    add(pc, -11.5, -7.5, 0, null, { id: 'picnic', name: 'بطانية النجوم 🌌', actions: [{ id: 'lie', label: 'نام واتفرج على السما 🌌' }], spots: [{ ax: -1.15, az: .62, px: -.32, pz: .62, py: .05, ry: 0 }, { ax: 1.15, az: .62, px: .32, pz: .62, py: .05, ry: 0 }] });
+  }
   add(F.mailbox(), -2.3, 15.7, 0, [.3, .45], { id: 'mailbox', name: 'صندوق البريد 📬', actions: [{ id: 'soon2', label: 'الجوابات جاية في التحديث الجاي 💌', disabled: true }], spots: [{ az: -.7, ry: Math.PI }] });
   add(F.clothesline(), 0, -8.6, 0, [3.3, .8], { id: 'clothes', name: 'حبل الغسيل 👕', actions: [{ id: 'gather', label: 'لمّ الغسيل 🧺' }], spots: [{ az: 1.0, ry: Math.PI }] });
 

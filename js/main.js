@@ -445,6 +445,7 @@ function enter(code, isNew) {
     inside: (x, z) => insideHouse(x, z), sfxOn: () => isSfx(), night: () => isNight,
     setOn: on => { net.setShared('tv', on); if (net.offline) setTV(on); },
   });
+  if (params.has('tvtest') && params.has('local')) setTimeout(() => import('./tvtest.js?v=91').then(m => m.run({ tv: tvApi, world, me: () => me, useItem, goIdle, shared, evNow: () => evNow, evData: () => evData, $ })), 2500);
   if (build && build.active) build.exit();
   build = initBuild({ scene, camera, controls, world, net, $, toast, sfx, canvas, onPlaced: () => story && story.flag('decor') });
   build.listen();

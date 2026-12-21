@@ -1,7 +1,7 @@
 // سواقة حقيقية: شارع واسع بأربع حارات وفيه لفّات، دركسيون حقيقي، وعربيات رايحة وجاية
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { asphalt } from './textures.js?v=66';
+import { asphalt } from './textures.js?v=67';
 
 const ROAD_LEN = 1100;           // طول المشوار بالمتر
 const LANE = 3.5, HALF = LANE * 2 + .3; // 4 حارات + جزيرة في النص
@@ -300,7 +300,7 @@ export function initDrive(ctx) {
       if (off < .2 && off > -.9) { st.shake = Math.max(st.shake, .3); st.v *= 1 - dt * 2; }
       st.z = Math.min(st.z, 14);
       // تصادم مع العربيات
-      for (let i = 0; i < built.traffic.length; i++) {
+      for (let i = 0; i < (st.race ? 0 : built.traffic.length); i++) {
         const tr = trafficAt(i, st.el, st.seed);
         if (Math.abs(tr.z - st.z) < 4.2 && Math.abs(tr.x - st.x) < 1.85) {
           hit(t); st.v *= tr.off < 0 ? -.2 : .3; st.x += (st.x - tr.x) > 0 ? .5 : -.5;
@@ -320,7 +320,7 @@ export function initDrive(ctx) {
     car.rotation.x = st.in.brake && st.v > 2 ? .02 : st.in.gas ? -.012 : 0;
     st.shake = Math.max(0, st.shake - dt * 2);
     // الزحمة
-    built.traffic.forEach((o, i) => { const tr = trafficAt(i, st.el, st.seed); o.visible = Math.abs(tr.z - st.z) < 160; if (!o.visible) return; o.position.set(tr.x, 0, tr.z); o.rotation.y = tr.yaw; });
+    built.traffic.forEach((o, i) => { if (st.race) { o.visible = false; return; } const tr = trafficAt(i, st.el, st.seed); o.visible = Math.abs(tr.z - st.z) < 160; if (!o.visible) return; o.position.set(tr.x, 0, tr.z); o.rotation.y = tr.yaw; });
     // الركاب جوه العربية
     const seats = ctx.seatChars();
     seats.forEach((c, i) => {

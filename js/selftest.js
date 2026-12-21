@@ -49,6 +49,43 @@ export async function run(c) {
     await until(() => c.world.items.stove.actions[0].id === 'trash', 20000, 'burnt'); log('✓ burnt detected');
     c.kitchen.act('trash'); await until(() => c.world.items.stove.actions[0].id === 'cook', 20000, 'trashed'); log('✓ trashed');
     c.kitchen.albumPanel(); log('album rows', document.querySelectorAll('#panelBody .album div').length);
-    log('DONE ✅');
+    // ===== حبيب وهمي عشان نجرّب الحاجات اللي بينكم =====
+    const pc = new c.Character({ g: 'f', look: { model: 'rb_f_1' }, name: 'رارا' });
+    const m0 = c.me(); pc.place(m0.pos.x + 1.2, m0.pos.z, 0); c.scene.add(pc.root);
+    const pd = { name: 'رارا', g: 'f', on: true, place: 'home', act: null, obj: null, sp: 0 };
+    c.others.set('p', { char: pc, data: pd, seq: -1, tag: c.makeTag('رارا'), fxn: null, wasOn: true });
+    await until(() => c.world.items.mate, 3000, 'mate item'); log('✓ fake partner, mate:', c.world.items.mate.name);
+    c.kitchen.act('cook'); await until(() => document.querySelector('[data-dish="eggs"]'), 3000); document.querySelector('[data-dish="eggs"]').click();
+    await until(() => c.world.items.stove.actions[0].id === 'plate', 40000, 'ready4'); c.kitchen.act('plate');
+    await until(() => H().startsWith('plate:eggs'), 20000, 'plated4');
+    await until(() => c.world.items.mate.actions.some(a => a.id === 'feed'), 3000, 'feed action');
+    await btn('feed');
+    await until(() => c.me().mode === 'feedp', 20000, 'feeding'); log('✓ feeding pose');
+    await until(() => H() === 'empty', 20000, 'fed'); log('✓ fed partner');
+    await btn('drop');
+    c.kitchen.act('coffee'); await until(() => H() === 'cup:coffee', 20000, 'coffee'); await btn('give');
+    await until(() => H() === '-', 20000, 'gave'); log('✓ gave coffee');
+    const bed = c.world.items.bed; pc.setPose('lie', bed.spots[1]); pd.act = 'lie'; pd.obj = 'bed'; pd.sp = 1;
+    await until(() => c.world.items.mate.actions.some(a => a.id === 'cover'), 3000, 'cover action');
+    c.kitchen.act('cover'); await until(() => c.me().mode === 'give', 20000, 'covering'); await wait(2000); log('✓ covered partner');
+    pc.clearPose(); pc.mode = 'idle'; pd.act = null; pd.obj = null; pc.place(c.me().pos.x + 1, c.me().pos.z, 0);
+    c.emote('hug'); await until(() => c.me().mode === 'hug', 15000, 'hug'); pc.mode = 'hug'; await wait(2500); log('✓ hug, me', c.me().mode);
+    pc.mode = 'idle';
+    c.couple.toggleHand(); await until(() => c.state().hand === 'p', 3000, 'hand'); log('✓ holding hand');
+    pc.walk([[pc.pos.x, pc.pos.z], [pc.pos.x - 3, pc.pos.z]]); await wait(2500);
+    log('  follow dist', Math.hypot(pc.pos.x - c.me().pos.x, pc.pos.z - c.me().pos.z).toFixed(2), 'me mode', c.me().mode);
+    c.couple.letGo(true); await until(() => !c.state().hand, 3000, 'letgo'); log('✓ let go');
+    c.couple.slow(); pd.act = 'slow'; pc.mode = 'slow'; await until(() => c.me().mode === 'slow', 15000, 'slow'); await wait(2000); log('✓ slow dance');
+    c.emote('stop'); pd.act = null; pc.mode = 'idle';
+    const sofa = c.world.items.sofa; c.useItem(sofa, sofa.actions.find(a => a.id === 'cuddle'));
+    await until(() => c.state().obj === 'sofa' && [3, 4].includes(c.state().sp) && c.me().mode === 'watch', 15000, 'cuddle'); log('✓ cuddle seat', c.state().sp);
+    // اللي بيوصل من حبيبك
+    c.emote('stop'); await wait(300);
+    c.kitchen.onEvent({ type: 'feedme', dish: 'pasta', name: 'رارا', g: 'f', x: pc.pos.x, z: pc.pos.z, n: 2 }); await wait(500); log('✓ got fed, mode', c.me().mode);
+    await wait(5000);
+    c.kitchen.onEvent({ type: 'drink', k: 'tea', name: 'رارا', g: 'f' }); await until(() => H() === 'cup:tea', 2000, 'got tea'); await until(() => H() === '-', 9000, 'tea done'); log('✓ got tea and drank');
+    c.couple.onEvent({ type: 'hug', x: pc.pos.x, z: pc.pos.z, name: 'رارا' }); log('✓ got hug, mode', c.me().mode);
+    const pic = c.world.items.picnic; c.useItem(pic, pic.actions[0]); await until(() => c.me().mode === 'lie', 15000, 'picnic'); log('✓ lying on picnic');
+    log('DONE2 ✅');
   } catch (e) { log('❌ ERROR', e && e.stack || e); }
 }

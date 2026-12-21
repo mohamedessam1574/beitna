@@ -428,7 +428,7 @@ function enter(code, isNew) {
     joying: () => joyWas, isNight: () => isNight, isBusy: () => busy, sitAt, tvOn: () => { if (!shared.tv) { net.setShared('tv', true); if (net.offline) setTV(true); } },
     hugStarted: () => { startTimed('hug'); completeTask('hug'); story && story.count('hug'); },
   });
-  if (selfTest) setTimeout(() => import('./selftest.js?v=89').then(m => m.run({ kitchen, couple, world, me: () => me, state: () => state, useItem, $ })), 1500);
+  if (selfTest) setTimeout(() => import('./selftest.js?v=89').then(m => m.run({ kitchen, couple, world, me: () => me, state: () => state, useItem, $, others, Character, makeTag, scene, emote, partner })), 1500);
   kitchen = initKitchen({
     scene, net, world, $, toast, sfx, loopOn, loopOff, esc, reward, completeTask, completeByAct, walkTo, publish, goIdle, cancelTimed, flyEmoji, bubble, openPanel, today,
     playMini: selfTest ? async () => ({ stars: 2 }) : playMini, fast: selfTest,
@@ -465,7 +465,7 @@ function enter(code, isNew) {
   if (isNew && !net.offline) setTimeout(showCode, 600);
   if (!standalone && !store.get('installed', false) && !store.get('installAsked', false) && isMobile) setTimeout(() => { if (!$('modal').classList.contains('hide')) return; store.set('installAsked', true); install(); }, 25000);
   if (net.offline) setPartner(false, 'لوحدك (تجربة)');
-  toast(isMobile ? 'حرّك الدايرة اللي تحت عشان تمشي، ودوس على أي حاجة تتفاعل معاها 👆' : 'امشي بـ WASD أو دوس على الأرض، ودوس على أي حاجة تتفاعل معاها 👆', 5000);
+  toast(isMobile ? 'حرّك الدايرة اللي تحت عشان تمشي، ودوس على أي حاجة تتفاعل معاها 👆' : 'امشي بـ WASD أو بالدايرة اللي تحت، ودوس على أي حاجة تتفاعل معاها 👆', 5000);
 }
 
 function publish(extra) {

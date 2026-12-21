@@ -1,20 +1,21 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { Grid } from './path.js?v=70';
-import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=70';
-import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=70';
-import { Avatar as Character, MODELS, thumbOf, loadProp, SLEEP, FACE } from './avatar.js?v=70';
-import { createNet, online, LocalNet } from './net.js?v=70';
-import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=70';
-import { playMini } from './minigames.js?v=70';
-import { initVersus } from './versus.js?v=70';
-import { initBaby } from './baby.js?v=70';
-import { buildDests, PLACES } from './dest.js?v=70';
-import { initDrive } from './drive.js?v=70';
-import { initPrank } from './prank.js?v=70';
-import { initBuild } from './build.js?v=70';
-import { initFun } from './fun.js?v=70';
-import { initStory } from './story.js?v=70';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { Grid } from './path.js?v=75';
+import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=75';
+import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=75';
+import { Avatar as Character, MODELS, thumbOf, loadProp, loadGLB, SLEEP, FACE } from './avatar.js?v=75';
+import { createNet, online, LocalNet } from './net.js?v=75';
+import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=75';
+import { playMini } from './minigames.js?v=75';
+import { initVersus } from './versus.js?v=75';
+import { initBaby } from './baby.js?v=75';
+import { buildDests, PLACES } from './dest.js?v=75';
+import { initDrive } from './drive.js?v=75';
+import { initPrank } from './prank.js?v=75';
+import { initBuild } from './build.js?v=75';
+import { initFun } from './fun.js?v=75';
+import { initStory } from './story.js?v=75';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -45,6 +46,8 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 
 const scene = new THREE.Scene();
+// إضاءة واقعية: انعكاسات من بيئة أوضة
+try { const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .4; pm.dispose(); } catch (e) { }
 scene.fog = new THREE.Fog('#9cc9e8', 45, 90);
 const camera = new THREE.PerspectiveCamera(38, 1, .1, 200);
 camera.position.set(7, 17, 21);
@@ -76,6 +79,42 @@ const itemsOf = pl => !pl || pl === 'home' ? world.items : (dests[pl]?.items || 
 
 // عدد ثابت من النور بيتنقل لأقرب أباجورات للكاميرا (أخف كتير على الموبايل)
 const lampLights = world.lamps.map(l => ({ ...l }));
+/* ============ البيت الواقعي ============ */
+const TL = new THREE.TextureLoader();
+const rtex = (f, srgb, rep) => { const t = TL.load('textures/' + f + '?v=1'); t.wrapS = t.wrapT = THREE.RepeatWrapping; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (rep) t.repeat.set(...rep); return t; };
+function realFloors() {
+  const wood = (f, tint) => {
+    const [rx, ry] = f.userData.rep || [1, 1];
+    const m = f.material; m.map = rtex('wood_d.jpg', true, [rx * 1.5, ry * 1.5]); m.bumpMap = rtex('wood_b.jpg', false, [rx * 1.5, ry * 1.5]); m.bumpScale = 1.2;
+    m.roughnessMap = rtex('wood_r.jpg', false, [rx * 1.5, ry * 1.5]); m.roughness = 1; m.color.set(tint); m.needsUpdate = true; f.userData.realWood = true;
+  };
+  wood(world.floors[1], '#c9a17c'); wood(world.floors[3], '#9a7358');
+  const g = world.floors[0].material; g.map = rtex('grass.jpg', true, [26, 26]); g.color.set('#a9c08a'); g.needsUpdate = true;
+}
+const _inv = new THREE.Matrix4(), _mm = new THREE.Matrix4();
+async function upgradeObj(obj, model, { k = 1, rot = 0, dy = 0 } = {}) {
+  let gl; try { gl = await loadGLB(model); } catch { return; }
+  obj.updateMatrixWorld(true); _inv.copy(obj.matrixWorld).invert();
+  const ob = new THREE.Box3(), meta = {};
+  obj.traverse(o => { if (o.isMesh && !o.userData.up) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); ob.union(o.geometry.boundingBox.clone().applyMatrix4(_mm.multiplyMatrices(_inv, o.matrixWorld))); if (o.userData.item) meta.item = o.userData.item; if (o.userData.mov) meta.mov = o.userData.mov; } });
+  const m = gl.scene.clone(true); m.rotation.y = rot;
+  const w = new THREE.Group(); w.add(m); w.updateMatrixWorld(true);
+  const nb = new THREE.Box3().setFromObject(w), ns = nb.getSize(new THREE.Vector3()), os = ob.getSize(new THREE.Vector3());
+  const sc = Math.min(os.x / ns.x, os.z / ns.z) * k; w.scale.setScalar(sc); w.updateMatrixWorld(true);
+  const nb2 = new THREE.Box3().setFromObject(w), c1 = ob.getCenter(new THREE.Vector3()), c2 = nb2.getCenter(new THREE.Vector3());
+  w.position.set(c1.x - c2.x, ob.min.y - nb2.min.y + dy, c1.z - c2.z);
+  obj.children.forEach(c => { if (!c.userData.up) c.visible = false; });
+  w.userData.up = 1;
+  w.traverse(o => { o.userData.up = 1; if (o.isMesh) { o.castShadow = o.receiveShadow = true; if (meta.item) { o.userData.item = meta.item; world.pickables.push(o); } if (meta.mov) o.userData.mov = meta.mov; } });
+  obj.add(w);
+}
+function realHouse() {
+  realFloors();
+  if (world.items.sofa) upgradeObj(world.items.sofa.obj, 'sofa_velvet', { k: 1.02, rot: window.__sofaRot ?? Math.PI });
+  if (world.items.armchair) upgradeObj(world.items.armchair.obj, 'chair_sheen', { k: 1.05 });
+  Object.values(world.movables).forEach(e => { if (e.obj.userData.kind === 'plant') upgradeObj(e.obj, 'plant_pot', { k: 1.6 }); });
+}
+realHouse();
 const lightPool = Array.from({ length: isMobile ? 4 : 6 }, () => { const p = new THREE.PointLight('#ffcf8a', 0, 8, 2); scene.add(p); return p; });
 let lampOnNow = 0, poolT = 0;
 function updateLightPool(dt) {
@@ -124,7 +163,8 @@ function updateSky() {
   const sky = C('#0b1424', '#8fc7ec', day).lerp(new THREE.Color('#f29a6b'), dusk * .55);
   if (forceDark) sky.set('#05070d');
   scene.background = sky; scene.fog.color.copy(sky);
-  hemi.intensity = forceDark ? .07 : (.28 + day * .8) * (powerOut && day < .5 ? .5 : 1);
+  scene.environmentIntensity = forceDark ? .03 : .08 + day * .2;
+  hemi.intensity = forceDark ? .07 : .62 * (.28 + day * .8) * (powerOut && day < .5 ? .5 : 1);
   hemi.color.copy(C('#5c6f9e', '#d6ecff', day));
   sun.intensity = forceDark ? 0 : day * 2.6;
   sun.color.copy(C('#ff9a5a', '#fff2dd', sstep(0, .5, el)));

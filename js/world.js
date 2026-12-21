@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import * as T from './textures.js?v=70';
+import * as T from './textures.js?v=75';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -83,7 +83,7 @@ const F = {
     return g;
   },
   plant(s = 1) {
-    const g = new THREE.Group();
+    const g = new THREE.Group(); g.userData.kind = 'plant';
     cyl(g, .2 * s, .15 * s, .35 * s, M('#c4683d'), 0, 0, 0, 14);
     cyl(g, .19 * s, .19 * s, .02, M('#4a3020'), 0, .34 * s, 0, 14);
     const lf = M('#3f8a3a', { flatShading: true }), lf2 = M('#57a64a', { flatShading: true });

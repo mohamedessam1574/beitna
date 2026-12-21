@@ -459,6 +459,7 @@ function enter(code, isNew) {
   });
   if (params.has('seatprobe') && params.has('local')) import('./seatprobe.js?v=96').then(m => m.run({ world, me: () => me, useItem, goIdle }));
   if (params.has('tvtest') && params.has('local')) setTimeout(() => import('./tvtest.js?v=96').then(m => m.run({ tv: tvApi, world, me: () => me, useItem, goIdle, shared, evNow: () => evNow, evData: () => evData, $ })), 2500);
+  if (params.has('moneytest') && params.has('local')) setTimeout(async () => { const log = []; const L = m => { log.push(m); document.title = log.join(' | '); }; try { L('c0=' + $('stCoins').textContent); await reward({ coins: 40 }, 'test +40 ج'); setTimeout(() => L('flyNotes=' + document.querySelectorAll('.coinfly .egp').length + ' after=' + $('stCoins').textContent), 300); setTimeout(async () => { const s = SHOP.filter(x => !owned[x.id] && x.price <= 400).sort((a, b) => a.price - b.price)[0]; L('buy=' + (s && s.id + ':' + s.price)); if (s) await buy(s.id); setTimeout(() => L('payFx=' + !!(payFx && payFx.t0) + ' noteVis=' + !!(payFx && payFx.g.visible) + ' notes=' + document.querySelectorAll('.coinfly').length + ' c=' + $('stCoins').textContent), 700); setTimeout(() => L('end payFx=' + !!(payFx && payFx.t0)), 2200); }, 1500); } catch (e) { L('ERR ' + e.message); } }, 3000);
   rooms = initRooms({
     scene, net, world, toast, sfx, walkTo, publish, goIdle, me: () => me, place: () => place, isNight: () => isNight, inGame: () => inGame,
     onLight: () => { poolT = 0; updateSky(); },

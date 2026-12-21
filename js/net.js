@@ -1,5 +1,5 @@
 // الأونلاين: Firebase Realtime Database + وضع تجربة من غير نت
-import { firebaseConfig } from './config.js?v=34';
+import { firebaseConfig } from './config.js?v=36';
 
 const V = '10.12.2';
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -32,7 +32,7 @@ export class LocalNet {
     if (v === null || v === undefined) delete o[ks[0]]; else o[ks[0]] = JSON.parse(JSON.stringify(v));
   }
   _emit() {
-    try { const { players, chat, game, ...keep } = this.db; localStorage.setItem('beitna_local', JSON.stringify(keep)); } catch { }
+    try { const { players, chat, game, voice, ...keep } = this.db; localStorage.setItem('beitna_local', JSON.stringify(keep)); } catch { }
     setTimeout(() => this.subs.forEach(s => { const v = this._get(s.path); const j = JSON.stringify(v ?? null); if (j !== s.last) { s.last = j; s.cb(v ?? null); } }), 0);
   }
   on(path, cb) { const s = { path, cb, last: undefined }; this.subs.push(s); this._emit(); return () => { this.subs = this.subs.filter(x => x !== s); }; }
@@ -41,7 +41,7 @@ export class LocalNet {
   async tx(path, fn) { const cur = this._get(path) ?? null; const nv = fn(cur); if (nv === undefined) return { committed: false, value: cur }; this._put(path, nv); this._emit(); return { committed: true, value: nv }; }
   me(state) { }
   onPlayers(f) { }
-  chat(text, name) { const m = { uid: this.uid, name, text, t: Date.now() }; setTimeout(() => this.chatSubs?.forEach(f => f(m)), 30); }
+  chat(text, name, extra) { const m = { uid: this.uid, name, text, t: Date.now(), ...(extra || {}) }; setTimeout(() => this.chatSubs?.forEach(f => f(m)), 30); }
   onChat(f) { (this.chatSubs ||= []).push(f); }
   event(to, ev) { }
   onEvent(f) { }
@@ -114,7 +114,7 @@ class FireNet {
   // اللاعبين والشات
   me(state) { if (this.meRef) this.D.update(this.meRef, { ...state, on: true, t: this.D.serverTimestamp() }); }
   onPlayers(f) { this.D.onValue(this.r('players'), s => f(s.val() || {})); }
-  chat(text, name) { this.D.push(this.r('chat'), { uid: this.uid, name, text, t: this.D.serverTimestamp() }); }
+  chat(text, name, extra) { this.D.push(this.r('chat'), { uid: this.uid, name, text, t: this.D.serverTimestamp(), ...(extra || {}) }); }
   onChat(f) { const D = this.D; D.onChildAdded(D.query(this.r('chat'), D.limitToLast(60)), s => f(s.val())); }
   event(to, ev) { this.D.set(this.r(`ev/${to}`), { ...ev, from: this.uid, n: Math.random() }); }
   onEvent(f) {

@@ -152,7 +152,7 @@ input:focus{border-color:var(--pri)}
 .m{max-width:80%;padding:7px 12px;border-radius:16px;background:#efe5da;align-self:flex-end;word-wrap:break-word;overflow-wrap:anywhere}
 .m.me{background:var(--pri);color:#fff;align-self:flex-start}
 .m small{display:block;font-size:11px;opacity:.7;font-weight:700}
-.chat-form{display:grid;grid-template-columns:1fr auto;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.chat-form{position:relative;display:grid;grid-template-columns:auto 1fr auto;gap:8px;padding:10px;border-top:1px solid var(--line)}
 .chat-form .btn{margin:0;width:auto;padding:0 18px}
 
 /* labels above characters */
@@ -286,3 +286,37 @@ input[type=range]{padding:0;border:0;accent-color:var(--pri)}
 .drv-ped .brake{width:72px;height:76px}
 .drv-horn{position:absolute;right:calc(env(safe-area-inset-right) + 14px);bottom:calc(env(safe-area-inset-bottom) + 150px);width:62px;height:62px;border-radius:50%;border:0;background:#f2c14e;font-size:28px;box-shadow:0 6px 16px rgba(0,0,0,.3)}
 .drv-prog{width:min(46vw,260px)}
+
+/* تعديل البيت */
+body.building .side, body.building .joy, body.building #emotes{display:none!important}
+.bld{position:fixed;left:0;right:0;bottom:0;z-index:16;padding:10px 12px calc(env(safe-area-inset-bottom) + 12px);font-family:Cairo,sans-serif;pointer-events:none;display:flex;flex-direction:column;gap:8px;align-items:center}
+.bld>*{pointer-events:auto}
+.bld-top{background:rgba(20,26,36,.8);color:#fff;border-radius:16px;padding:6px 14px;text-align:center;max-width:94vw}
+.bld-top b{display:block;font-size:15px}.bld-hint{font-size:12px;opacity:.85}
+.bld-row{display:flex;gap:8px}
+.bld-row button,.bld-floors button{border:0;border-radius:14px;padding:10px 14px;font:800 15px Cairo,sans-serif;background:#fff;color:#1d2b3a;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.bld-row button.ok{background:#2f9e6a;color:#fff}
+.bld-row button:disabled{opacity:.45}
+.bld-pick{background:rgba(255,255,255,.97);border-radius:18px;padding:10px;max-width:94vw;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.bld-ph{display:flex;justify-content:space-between;align-items:center;font-weight:800;color:#1d2b3a;margin-bottom:8px;gap:10px}
+.bld-ph button{border:0;background:#eee;border-radius:50%;width:30px;height:30px}
+.bld-cols{display:grid;grid-template-columns:repeat(5,44px);gap:8px}
+.bld-cols button{width:44px;height:44px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #ccc}
+.bld-floors{display:flex;flex-wrap:wrap;gap:6px;max-width:330px;justify-content:center}
+.bld-floors button{padding:8px 10px;font-size:13px;box-shadow:0 0 0 1px #ddd}
+.bld-floors button.on{background:#2f9e6a;color:#fff}
+
+/* رسايل صوتية */
+.mic{width:44px;height:44px;border-radius:50%;border:0;background:#eef2f6;font-size:20px}
+.recbar{position:absolute;inset:6px 8px;background:#fff;border-radius:14px;display:flex;align-items:center;gap:8px;padding:0 6px;font-size:13px;color:#555}
+.recbar #recCancel{border:0;background:#fde3e1;color:#c0392b;width:36px;height:36px;border-radius:50%;font-size:16px}
+.recbar b{font-size:16px;color:#c0392b;min-width:38px}
+.recbar span:not(.dot){flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recbar .btn{margin:0;width:auto;padding:0 14px;height:38px}
+.recbar .dot{width:10px;height:10px;border-radius:50%;background:#e2574c;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.vmsg{display:flex;align-items:center;gap:8px;margin-top:2px}
+.vmsg button{border:0;width:36px;height:36px;border-radius:50%;background:#2f9e6a;color:#fff;font-size:15px;flex:none}
+.vmsg .wave{flex:1;height:6px;border-radius:6px;background:rgba(0,0,0,.12);overflow:hidden;min-width:90px}
+.vmsg .wave i{display:block;height:100%;width:0;background:#2f9e6a}
+.vmsg small{font-size:12px;opacity:.7}

@@ -1,17 +1,18 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { Grid } from './path.js?v=34';
-import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=34';
-import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=34';
-import { Avatar as Character, MODELS, thumbOf, loadProp, SLEEP, FACE } from './avatar.js?v=34';
-import { createNet, online, LocalNet } from './net.js?v=34';
-import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=34';
-import { playMini } from './minigames.js?v=34';
-import { initVersus } from './versus.js?v=34';
-import { initBaby } from './baby.js?v=34';
-import { buildDests, PLACES } from './dest.js?v=34';
-import { initDrive } from './drive.js?v=34';
-import { initPrank } from './prank.js?v=34';
+import { Grid } from './path.js?v=36';
+import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=36';
+import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=36';
+import { Avatar as Character, MODELS, thumbOf, loadProp, SLEEP, FACE } from './avatar.js?v=36';
+import { createNet, online, LocalNet } from './net.js?v=36';
+import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=36';
+import { playMini } from './minigames.js?v=36';
+import { initVersus } from './versus.js?v=36';
+import { initBaby } from './baby.js?v=36';
+import { buildDests, PLACES } from './dest.js?v=36';
+import { initDrive } from './drive.js?v=36';
+import { initPrank } from './prank.js?v=36';
+import { initBuild } from './build.js?v=36';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -147,7 +148,7 @@ const others = new Map();   // uid -> {char, data, seq, tag}
 let state = { act: null, obj: null, sp: 0, seq: 0, face: null, fx: null };
 let shared = { tv: false };
 let followHand = false, followTimer = 0, actTimer = null, inGame = false, busy = false;
-let versus = null, babyApi = null, prank = null, wetT = null;
+let versus = null, babyApi = null, prank = null, wetT = null, build = null;
 
 /* ============ شاشة البداية ============ */
 function swatches(id, list, key) {
@@ -341,6 +342,9 @@ function enter(code, isNew) {
     project: v => { v3.copy(v).project(camera); return { x: (v3.x * .5 + .5) * innerWidth, y: (-v3.y * .5 + .5) * innerHeight, vis: v3.z < 1 }; },
     eco: () => eco, levelOf, setBusy: x => (busy = x), openBabyPanel: () => babyApi.panel(),
   });
+  if (build && build.active) build.exit();
+  build = initBuild({ scene, camera, controls, world, net, $, toast, sfx, canvas });
+  build.listen();
   prank = initPrank({
     scene, net, sfx, toast, bubble, flyEmoji, walkTo, publish, reward, openPanel,
     me: () => me, partner, partnerHere, myName: () => profile.name, cancel: cancelTimed,
@@ -635,6 +639,7 @@ function initLife() {
   net.on('owned', v => {
     owned = v || {};
     for (const id of Object.keys(owned)) if (!placed[id]) { placed[id] = true; if (id === 'cat') spawnCat(true); else placeShopItem(world, id); }
+    build && build.applyLayout();
     updateSky();
     if (!$('panel').classList.contains('hide') && $('panel').dataset.kind === 'shop') openShop();
   });
@@ -1386,15 +1391,90 @@ function onChat(m) {
   el.className = 'm' + (mine ? ' me' : '');
   const fimg = faces[m.uid] || (mine ? store.get('face', null) : null);
   el.innerHTML = `<small>${fimg && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(fimg) ? `<img class="cface" src="${fimg}" alt="">` : ''}${esc(m.name)}</small>`;
-  el.appendChild(document.createTextNode(m.text));
+  let vm = null;
+  if (m.voice && /^[\w-]+$/.test(m.voice)) vm = voiceEl(el, m); else el.appendChild(document.createTextNode(m.text));
   const log = $('chatLog'); log.appendChild(el); log.scrollTop = log.scrollHeight;
   const fresh = !m.t || Math.abs(net.now() - m.t) < 15000;
   if (!fresh) return;
   const ch = mine ? me : others.get(m.uid)?.char;
-  if (ch) bubble(ch, m.text);
+  if (ch) bubble(ch, vm ? '🎤 …' : m.text);
+  if (vm && !mine && isSfx()) setTimeout(() => vm.play(ch), 400);
   if (!mine) sfx('ding');
   if (!mine && $('chat').classList.contains('hide')) { unread++; $('chatBadge').textContent = unread; $('chatBadge').classList.remove('hide'); }
 }
+/* ============ الرسايل الصوتية ============ */
+const voiceCache = {};
+function loadVoice(id) {
+  if (voiceCache[id]) return Promise.resolve(voiceCache[id]);
+  return new Promise(res => { let off = null; off = net.on('voice/' + id, v => { if (!v) return; voiceCache[id] = v; res(v); setTimeout(() => off && off(), 0); }); setTimeout(() => res(voiceCache[id] || null), 9000); });
+}
+let curAudio = null;
+function voiceEl(el, m) {
+  const d = Math.max(1, Math.round(m.dur || 1));
+  const box = document.createElement('div'); box.className = 'vmsg';
+  box.innerHTML = `<button type="button">▶</button><div class="wave"><i></i></div><small>${Math.floor(d / 60)}:${String(d % 60).padStart(2, '0')}</small>`;
+  el.appendChild(box);
+  const btn = box.querySelector('button'), bar = box.querySelector('i');
+  const api = {
+    async play(ch) {
+      if (curAudio) { curAudio.pause(); curAudio.onended && curAudio.onended(); }
+      btn.textContent = '…';
+      const url = await loadVoice(m.voice);
+      if (!url || !/^data:audio\/[\w.+-]+(;[\w=.+-]+)*;base64,[A-Za-z0-9+/=]+$/.test(url)) { btn.textContent = '▶'; toast('الرسالة الصوتية مش موجودة 😕'); return; }
+      const a = new Audio(url); curAudio = a; btn.textContent = '⏸';
+      const ch2 = ch || (m.uid === net.uid ? me : others.get(m.uid)?.char);
+      if (ch2) { ch2.tag.emo.textContent = '🗣️'; }
+      a.ontimeupdate = () => { bar.style.width = Math.min(100, a.currentTime / (a.duration && isFinite(a.duration) ? a.duration : d) * 100) + '%'; };
+      a.onended = () => { btn.textContent = '▶'; bar.style.width = '0'; if (ch2 && ch2.tag.emo.textContent === '🗣️') ch2.tag.emo.textContent = ''; if (curAudio === a) curAudio = null; };
+      a.play().catch(() => { btn.textContent = '▶'; });
+    },
+  };
+  btn.onclick = () => { if (curAudio && btn.textContent === '⏸') { curAudio.pause(); curAudio.onended(); return; } api.play(); };
+  return api;
+}
+let rec = null;
+async function startRec() {
+  if (rec) return;
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { toast('الموبايل ده مش بيدعم تسجيل الصوت من المتصفح 😕'); return; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+  catch { toast('لازم تسمح للعبة تستخدم المايك 🎤 من إعدادات المتصفح'); return; }
+  const type = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'].find(t => MediaRecorder.isTypeSupported?.(t)) || '';
+  const mr = new MediaRecorder(stream, type ? { mimeType: type, audioBitsPerSecond: 32000 } : { audioBitsPerSecond: 32000 });
+  const chunks = [];
+  rec = { mr, stream, chunks, t0: performance.now(), send: false };
+  mr.ondataavailable = e => e.data.size && chunks.push(e.data);
+  mr.onstop = () => finishRec();
+  mr.start();
+  $('recBar').classList.remove('hide'); sfx('pop');
+  rec.timer = setInterval(() => {
+    const s = (performance.now() - rec.t0) / 1000;
+    $('recTime').textContent = `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+    if (s >= 30) stopRec(true);
+  }, 250);
+}
+function stopRec(send) { if (!rec) return; rec.send = send; clearInterval(rec.timer); try { rec.mr.state !== 'inactive' ? rec.mr.stop() : finishRec(); } catch { finishRec(); } }
+function finishRec() {
+  const r = rec; if (!r) return; rec = null;
+  r.stream.getTracks().forEach(t => t.stop());
+  $('recBar').classList.add('hide');
+  const dur = (performance.now() - r.t0) / 1000;
+  if (!r.send) { toast('اتلغت 🗑️', 1200); return; }
+  if (dur < .8) { toast('الرسالة قصيرة أوي، سجّل تاني 🎤'); return; }
+  const blob = new Blob(r.chunks, { type: r.mr.mimeType || r.chunks[0]?.type || 'audio/mp4' });
+  if (blob.size > 400000) { toast('الرسالة كبيرة أوي 😅 خليها أقصر'); return; }
+  const fr = new FileReader();
+  fr.onload = () => {
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    voiceCache[id] = fr.result;
+    Promise.resolve(net.set('voice/' + id, fr.result)).then(() => net.chat('🎤 رسالة صوتية', profile.name, { voice: id, dur: Math.round(dur) }));
+    sfx('pop');
+  };
+  fr.readAsDataURL(blob);
+}
+$('micBtn').onclick = () => startRec();
+$('recSend').onclick = () => stopRec(true);
+$('recCancel').onclick = () => stopRec(false);
 $('chatForm').onsubmit = e => {
   e.preventDefault();
   const t = $('chatInput').value.trim(); if (!t) return;
@@ -1414,6 +1494,11 @@ $('btnCode').onclick = () => { showCode(); sfx('click'); };
 $('btnTasks').onclick = () => { sfx('click'); $('panel').classList.contains('hide') || $('panel').dataset.kind !== 'tasks' ? openTasks() : $('panel').classList.add('hide'); };
 $('btnShop').onclick = () => { sfx('click'); $('panel').classList.contains('hide') || $('panel').dataset.kind !== 'shop' ? openShop() : $('panel').classList.add('hide'); };
 $('btnBaby').onclick = () => { sfx('click'); $('panel').classList.contains('hide') || $('panel').dataset.kind !== 'baby' ? babyApi?.panel() : $('panel').classList.add('hide'); };
+$('btnBuild').onclick = () => {
+  sfx('click'); $('panel').classList.add('hide'); $('chat').classList.add('hide'); $('emotes').classList.add('hide');
+  if (place !== 'home') { toast('ارجع البيت الأول عشان تعدّل فيه 🏠'); return; }
+  build && (build.active ? build.exit() : build.enter());
+};
 $('btnTrip').onclick = () => { sfx('click'); $('panel').classList.contains('hide') || $('panel').dataset.kind !== 'trip' ? openTrips() : $('panel').classList.add('hide'); };
 $('btnHome').onclick = () => { sfx('door'); goHome(); };
 $('btnGames').onclick = () => { sfx('pop'); $('panel').classList.add('hide'); versus && versus.open(); };
@@ -1505,6 +1590,7 @@ canvas.addEventListener('pointerup', e => {
 const shown = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
 function tap(x, y) {
   $('emotes').classList.add('hide');
+  if (build && build.active) { build.tap(x, y); return; }
   ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1);
   ray.setFromCamera(ndc, camera);
   const W = place === 'home' ? world : dests[place];
@@ -1701,7 +1787,7 @@ function frame() {
     renderer.render(scene, camera); updateTags(); requestAnimationFrame(frame); return;
   }
   // الكاميرا
-  if (follow && me && inGame) {
+  if (follow && me && inGame && !(build && build.active)) {
     lastT.copy(controls.target);
     controls.target.lerp(v3.set(me.pos.x, 0, me.pos.z), Math.min(1, dt * 3));
     camera.position.add(lastT.sub(controls.target).negate());

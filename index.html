@@ -81,6 +81,7 @@
     <button id="btnBaby" class="round" title="النونة">👶</button>
     <button id="btnTasks" class="round" title="المهام">📋<i id="tasksBadge" class="badge hide">0</i></button>
     <button id="btnShop" class="round" title="المحل">🛍️</button>
+    <button id="btnBuild" class="round" title="تعديل البيت">🏗️</button>
     <button id="btnGames" class="round" title="ألعاب">🎮</button>
     <button id="btnEmotes" class="round" title="حركات">💞</button>
     <button id="btnFollow" class="round on" title="الكاميرا">🎯</button>
@@ -103,8 +104,10 @@
     <div class="chat-head"><b>الشات</b><button id="chatClose" class="x">✕</button></div>
     <div id="chatLog" class="chat-log"></div>
     <form id="chatForm" class="chat-form">
+      <button id="micBtn" class="mic" type="button" title="رسالة صوتية">🎤</button>
       <input id="chatInput" maxlength="300" placeholder="اكتب رسالة…" autocomplete="off">
       <button class="btn primary" type="submit">ابعت</button>
+      <div id="recBar" class="recbar hide"><button type="button" id="recCancel">✖</button><span class="dot"></span><b id="recTime">0:00</b><span>بيسجّل… دوس إرسال لما تخلص</span><button type="button" id="recSend" class="btn primary">إرسال 🎤</button></div>
     </form>
   </div>
 
@@ -136,7 +139,7 @@
   addEventListener('error', function (e) { if (e.message) window.__fail(e.message); });
   addEventListener('unhandledrejection', function (e) { window.__fail((e.reason && e.reason.message) || e.reason); });
 </script>
-<script type="module" src="js/main.js?v=34"></script>
+<script type="module" src="js/main.js?v=36"></script>
 <div id="rotate"><div class="ph">📱</div><b>لف الموبايل بالطول 🔄</b><span>اللعبة شغالة بالطول بس</span></div>
 </body>
 </html>

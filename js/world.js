@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import * as T from './textures.js?v=34';
+import * as T from './textures.js?v=36';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -367,7 +367,7 @@ const F = {
 
 /* ---------------- بناء العالم ---------------- */
 export function buildWorld(scene, grid) {
-  const world = { walls: [], items: {}, pickables: [], floors: [], lamps: [], glows: [], windows: [] };
+  const world = { walls: [], items: {}, pickables: [], floors: [], lamps: [], glows: [], windows: [], movables: {}, keyPrefix: 'm', keyN: {} };
   const root = new THREE.Group(); scene.add(root);
 
   // الأرض والجنينة
@@ -405,6 +405,7 @@ export function buildWorld(scene, grid) {
     const t = tex.clone(); t.needsUpdate = true; t.repeat.set(w / 3, d / 3);
     const m = new THREE.Mesh(BG(w, .06, d), new THREE.MeshStandardMaterial({ map: t, roughness: .7 }));
     m.position.set((x0 + x1) / 2, .03, (z0 + z1) / 2); m.receiveShadow = true; m.userData.floor = true;
+    m.userData.rep = [w / 3, d / 3]; m.userData.room = world.floors.length;
     root.add(m); world.floors.push(m);
   };
   const oak = T.wood('#b88552'), tile = T.tiles('#ece7df', '#bdb6aa', 4), bath = T.tiles('#d9ecef', '#9fbcc2', 6),
@@ -419,13 +420,14 @@ export function buildWorld(scene, grid) {
   box(root, 1.4, .08, 1.2, M('#cfc6b8'), -4, 0, 6.7, false);
 
   // الحيطان
-  const wallInner = M('#f1e7d8'), wallTop = M('#8a7f73');
+  const wallInner = new THREE.MeshStandardMaterial({ color: '#f1e7d8', roughness: .75 }), wallTop = M('#8a7f73');
+  world.wallPaint = wallInner;
   const wall = (x1, z1, x2, z2, col) => {
     const ax = z1 === z2 ? 'x' : 'z';
     const L = ax === 'x' ? Math.abs(x2 - x1) : Math.abs(z2 - z1);
     const geo = new THREE.BoxGeometry(ax === 'x' ? L + .15 : .15, H, ax === 'x' ? .15 : L + .15);
     geo.translate(0, H / 2, 0);
-    const m = new THREE.Mesh(geo, col ? M(col) : wallInner);
+    const m = new THREE.Mesh(geo, wallInner);
     m.position.set((x1 + x2) / 2, 0, (z1 + z2) / 2);
     m.castShadow = true; m.receiveShadow = true;
     root.add(m);
@@ -468,17 +470,66 @@ export function buildWorld(scene, grid) {
   const add = (obj, x, z, ry = 0, foot = null, def = null, y = 0) => {
     obj.position.set(x, y, z); obj.rotation.y = ry; root.add(obj);
     if (foot) grid.blockRect(x, z, foot[0], foot[1], ry, foot[2] ?? .18);
+    let it = null;
     if (def) {
-      const it = { ...def, obj, x, z, ry };
-      it.spots = (def.spots || [{}]).map(s => {
-        const [ax, az] = local(it, s.ax ?? 0, s.az ?? 0);
-        const [px, pz] = local(it, s.px ?? s.ax ?? 0, s.pz ?? s.az ?? 0);
-        return { ax, az, px, pz, py: s.py ?? 0, ry: ry + (s.ry ?? 0), pose: s.pose };
-      });
+      it = { ...def, obj, x, z, ry };
+      calcSpots(it, def);
       world.items[def.id] = it;
       obj.traverse(o => { if (o.isMesh) { o.userData.item = def.id; world.pickables.push(o); } });
     }
+    if (foot) {
+      const pre = world.keyPrefix, n = world.keyN[pre] = (world.keyN[pre] || 0) + 1, key = pre + n;
+      const e = { key, obj, foot, x, z, ry, def, it };
+      world.movables[key] = e;
+      obj.traverse(o => { if (o.isMesh) o.userData.mov = key; });
+    }
     return obj;
+  };
+  const calcSpots = (it, def) => {
+    it.spots = (def.spots || [{}]).map(s => {
+      const [ax, az] = local(it, s.ax ?? 0, s.az ?? 0);
+      const [px, pz] = local(it, s.px ?? s.ax ?? 0, s.pz ?? s.az ?? 0);
+      return { ax, az, px, pz, py: s.py ?? 0, ry: it.ry + (s.ry ?? 0), pose: s.pose };
+    });
+  };
+  // تحريك حتة عفش لمكان جديد
+  world.canPlace = (e, x, z, ry) => {
+    const m = e.foot[2] ?? .18;
+    grid.unblockRect(e.x, e.z, e.foot[0], e.foot[1], e.ry, m);
+    const ok = x > -15.3 && x < 15.3 && z > -10.4 && z < 16 && grid.rectFree(x, z, e.foot[0], e.foot[1], ry, -.12);
+    grid.blockRect(e.x, e.z, e.foot[0], e.foot[1], e.ry, m);
+    return ok;
+  };
+  world.moveItem = (key, x, z, ry) => {
+    const e = world.movables[key]; if (!e) return;
+    const m = e.foot[2] ?? .18;
+    grid.unblockRect(e.x, e.z, e.foot[0], e.foot[1], e.ry, m);
+    const ox = e.x, oz = e.z, ory = e.ry;
+    e.x = x; e.z = z; e.ry = ry;
+    e.obj.position.x = x; e.obj.position.z = z; e.obj.rotation.y = ry;
+    grid.blockRect(x, z, e.foot[0], e.foot[1], ry, m);
+    if (e.it) { e.it.x = x; e.it.z = z; e.it.ry = ry; calcSpots(e.it, e.def); }
+    // النور اللي على الحتة دي يتنقل معاها
+    world.lamps.forEach(l => {
+      if (!l.mov) { let p = l.shade; while (p && p !== root) { if (p === e.obj) { l.mov = key; break; } p = p.parent; } if (!l.mov) return; const c = Math.cos(-ory), s2 = Math.sin(-ory), dx = l.pos[0] - ox, dz = l.pos[2] - oz; l.off = [dx * c + dz * s2, -dx * s2 + dz * c]; }
+      if (l.mov !== key) return;
+      const c = Math.cos(ry), s2 = Math.sin(ry);
+      l.pos[0] = x + l.off[0] * c + l.off[1] * s2; l.pos[2] = z - l.off[0] * s2 + l.off[1] * c;
+    });
+  };
+  // ألوان الحيطان والأرضيات
+  world.FLOORS = {
+    oak: () => T.wood('#b88552'), walnut: () => T.wood('#8f6440'), pale: () => T.wood('#d8b98e'),
+    tile: () => T.tiles('#ece7df', '#bdb6aa', 4), marble: () => T.tiles('#f4f4f2', '#d9d6cf', 2), dark: () => T.tiles('#5a5f66', '#3d4247', 3),
+    blue: () => T.tiles('#d9ecef', '#9fbcc2', 6), pink: () => T.noise('#f3dde3', .04), grey: () => T.noise('#c9ccd1', .05),
+  };
+  const floorTex = {};
+  world.paintWalls = col => { world.wallPaint.color.set(col); };
+  world.setFloor = (room, kind) => {
+    const f = world.floors[room], mk = world.FLOORS[kind]; if (!f || !mk) return;
+    const base = floorTex[kind] || (floorTex[kind] = mk());
+    const t = base.clone(); t.needsUpdate = true; t.repeat.set(...f.userData.rep);
+    f.material.map = t; f.material.needsUpdate = true;
   };
 
   const tvScr = T.screen();
@@ -636,6 +687,10 @@ export const SHOP = [
 ];
 
 export function placeShopItem(world, id) {
+  world.keyPrefix = 's_' + id + '_';
+  try { placeShopItem0(world, id); } finally { world.keyPrefix = 'm'; }
+}
+function placeShopItem0(world, id) {
   const { F, M, box, cyl, sph, mesh, add } = world;
   if (id === 'palm_in') add(F.palm(.5), -.7, 5.3, 0, [.6, .6]);
   if (id === 'painting') {

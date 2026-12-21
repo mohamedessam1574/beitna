@@ -22,9 +22,23 @@ export class Grid {
       const [x, z] = this.toWorld(i, j);
       const dx = x - cx, dz = z - cz;
       const lx = dx * c - dz * s, lz = dx * s + dz * c;
-      if (Math.abs(lx) <= hw && Math.abs(lz) <= hd) this.block[j * this.n + i] = 1;
+      if (Math.abs(lx) <= hw && Math.abs(lz) <= hd) this.block[j * this.n + i] = Math.min(250, this.block[j * this.n + i] + 1);
     }
   }
+  // بيعدّي على خانات المستطيل
+  eachRect(cx, cz, w, d, rot, margin, fn) {
+    const c = Math.cos(rot), s = Math.sin(rot);
+    const hw = w / 2 + margin, hd = d / 2 + margin, r = Math.hypot(hw, hd);
+    const [i0, j0] = this.toCell(cx - r, cz - r), [i1, j1] = this.toCell(cx + r, cz + r);
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      if (!this.inside(i, j)) { fn(-1); continue; }
+      const [x, z] = this.toWorld(i, j), dx = x - cx, dz = z - cz;
+      const lx = dx * c - dz * s, lz = dx * s + dz * c;
+      if (Math.abs(lx) <= hw && Math.abs(lz) <= hd) fn(j * this.n + i);
+    }
+  }
+  unblockRect(cx, cz, w, d, rot = 0, margin = 0.2) { this.eachRect(cx, cz, w, d, rot, margin, k => { if (k >= 0 && this.block[k] > 0) this.block[k]--; }); }
+  rectFree(cx, cz, w, d, rot = 0, margin = 0) { let ok = true; this.eachRect(cx, cz, w, d, rot, margin, k => { if (k < 0 || this.block[k]) ok = false; }); return ok; }
   // يقفل حيطة (خط)
   blockSeg(x1, z1, x2, z2, rad = 0.3) {
     const [i0, j0] = this.toCell(Math.min(x1, x2) - rad, Math.min(z1, z2) - rad);

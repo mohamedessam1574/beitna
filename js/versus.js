@@ -1,5 +1,5 @@
 // ألعاب ضد بعض: XO، مين أسرع، حجرة ورقة مقص (أونلاين أو ضد الكمبيوتر)
-import { sfx } from './audio.js?v=62';
+import { sfx } from './audio.js?v=66';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const TYPES = {
@@ -64,10 +64,11 @@ export function initVersus(ctx) {
   function openMenu() {
     const p = ctx.partner();
     overlay(`<h3>🎮 ألعاب</h3><p class="vs-sub">${p ? `هتلعب مع <b>${esc(p.name)}</b> ❤️` : 'حبيبك مش أونلاين، هتلعب مع الكمبيوتر 🤖'}</p>
-      <div class="vs-list">${Object.entries(TYPES).map(([k, t]) => `<button data-t="${k}"><span>${t.icon}</span>${t.name}</button>`).join('')}</div>
+      <div class="vs-list">${(ctx.extras || []).map((t, i) => `<button data-xt="${i}" class="hot"><span>${t.icon}</span>${t.name}</button>`).join('')}${Object.entries(TYPES).map(([k, t]) => `<button data-t="${k}"><span>${t.icon}</span>${t.name}</button>`).join('')}</div>
       <button class="btn" data-x>رجوع</button>`);
     root.querySelector('[data-x]').onclick = close;
     root.querySelectorAll('[data-t]').forEach(b => b.onclick = () => start(b.dataset.t));
+    root.querySelectorAll('[data-xt]').forEach(b => b.onclick = () => { close(); sfx('pop'); ctx.extras[+b.dataset.xt].fn(); });
   }
 
   function start(type) {

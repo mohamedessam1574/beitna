@@ -353,3 +353,17 @@ body.building .side, body.building .joy, body.building #emotes{display:none!impo
 .drv-wheel svg{width:100%;height:100%;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}
 .drv-wheel svg circle:first-child{stroke:#1c1c1c}
 .drv-cam{position:absolute;top:calc(env(safe-area-inset-top) + 58px);left:12px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(20,26,36,.6);color:#fff;font-size:18px}
+
+/* إثارة */
+.funbar{position:fixed;top:calc(env(safe-area-inset-top) + 172px);left:50%;transform:translateX(-50%);z-index:14;background:rgba(20,26,36,.85);color:#fff;font:800 15px Cairo,sans-serif;padding:7px 16px;border-radius:999px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.blind{position:fixed;inset:0;z-index:40;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-family:Cairo,sans-serif}
+.blind b{display:block;font-size:80px;line-height:1}.blind span{opacity:.8}
+.jumpscare{position:fixed;inset:0;z-index:300;background:radial-gradient(circle,#1b0000,#000);display:flex;align-items:center;justify-content:center;pointer-events:none}
+.jumpscare div{font-size:60vmin;filter:drop-shadow(0 0 40px #f00)}
+.jumpscare.go div{animation:jsA .9s ease-out}
+@keyframes jsA{0%{transform:scale(.2) rotate(-20deg)}30%{transform:scale(1.25) rotate(8deg)}100%{transform:scale(1) rotate(0)}}
+.hsgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hsgrid button{border:0;border-radius:14px;padding:12px 8px;background:#f3ede4;font:800 14px Cairo,sans-serif}
+.vs-list button.hot{background:linear-gradient(135deg,#ff8f6b,#e2574c);color:#fff}
+.drv-count{position:absolute;top:34%;left:50%;transform:translate(-50%,-50%);font:900 110px Cairo,sans-serif;color:#fff;text-shadow:0 6px 24px rgba(0,0,0,.6)}
+.drv-rv{position:absolute;top:2px;width:22px;height:22px;border-radius:50%;background:#3b7be0;border:2px solid #fff;transform:translateX(50%)}

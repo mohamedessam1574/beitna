@@ -1,19 +1,20 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { Grid } from './path.js?v=62';
-import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=62';
-import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=62';
-import { Avatar as Character, MODELS, thumbOf, loadProp, SLEEP, FACE } from './avatar.js?v=62';
-import { createNet, online, LocalNet } from './net.js?v=62';
-import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=62';
-import { playMini } from './minigames.js?v=62';
-import { initVersus } from './versus.js?v=62';
-import { initBaby } from './baby.js?v=62';
-import { buildDests, PLACES } from './dest.js?v=62';
-import { initDrive } from './drive.js?v=62';
-import { initPrank } from './prank.js?v=62';
-import { initBuild } from './build.js?v=62';
-import { initStory } from './story.js?v=62';
+import { Grid } from './path.js?v=66';
+import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=66';
+import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=66';
+import { Avatar as Character, MODELS, thumbOf, loadProp, SLEEP, FACE } from './avatar.js?v=66';
+import { createNet, online, LocalNet } from './net.js?v=66';
+import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=66';
+import { playMini } from './minigames.js?v=66';
+import { initVersus } from './versus.js?v=66';
+import { initBaby } from './baby.js?v=66';
+import { buildDests, PLACES } from './dest.js?v=66';
+import { initDrive } from './drive.js?v=66';
+import { initPrank } from './prank.js?v=66';
+import { initBuild } from './build.js?v=66';
+import { initFun } from './fun.js?v=66';
+import { initStory } from './story.js?v=66';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -121,16 +122,17 @@ function updateSky() {
   const day = sstep(-.12, .3, el);
   const dusk = Math.max(0, 1 - Math.abs(el) / .3) * (el > -.15 ? 1 : 0);
   const sky = C('#0b1424', '#8fc7ec', day).lerp(new THREE.Color('#f29a6b'), dusk * .55);
+  if (forceDark) sky.set('#05070d');
   scene.background = sky; scene.fog.color.copy(sky);
-  hemi.intensity = (.28 + day * .8) * (powerOut && day < .5 ? .5 : 1);
+  hemi.intensity = forceDark ? .07 : (.28 + day * .8) * (powerOut && day < .5 ? .5 : 1);
   hemi.color.copy(C('#5c6f9e', '#d6ecff', day));
-  sun.intensity = day * 2.6;
+  sun.intensity = forceDark ? 0 : day * 2.6;
   sun.color.copy(C('#ff9a5a', '#fff2dd', sstep(0, .5, el)));
   sun.position.set(-Math.cos(a) * 22, Math.max(el, .15) * 26 + 2, 12);
-  moon.intensity = (1 - day) * .45;
+  moon.intensity = forceDark ? .12 : (1 - day) * .45;
   stars.material.opacity = (1 - day) * .9;
   isNight = day < .5;
-  const lampOn = powerOut || place !== 'home' ? 0 : sstep(.6, .25, day);
+  const lampOn = powerOut || forceDark || place !== 'home' ? 0 : sstep(.6, .25, day);
   lampOnNow = lampOn; poolT = 0;
   lampLights.forEach(l => {
     l.shade.material.emissive.set(lampOn > .05 ? '#ffd28a' : '#000');
@@ -153,7 +155,7 @@ const others = new Map();   // uid -> {char, data, seq, tag}
 let state = { act: null, obj: null, sp: 0, seq: 0, face: null, fx: null };
 let shared = { tv: false };
 let followHand = false, followTimer = 0, actTimer = null, inGame = false, busy = false;
-let versus = null, babyApi = null, prank = null, wetT = null, build = null, story = null;
+let versus = null, babyApi = null, prank = null, wetT = null, build = null, story = null, fun = null, forceDark = false;
 
 /* ============ شاشة البداية ============ */
 function swatches(id, list, key) {
@@ -335,6 +337,11 @@ function enter(code, isNew) {
   const myFace = store.get('face', null); if (myFace) { me.setFace(myFace); net.set('faces/' + net.uid, myFace); }
   net.on('faces', v => { faces = v || {}; others.forEach((o, uid) => o.char.setFace(faces[uid] || null)); });
   versus = initVersus({
+    extras: [
+      { icon: '🙈', name: 'استغماية', fn: () => fun && fun.hsMenu() },
+      { icon: '🏎️', name: 'سباق عربيات', fn: () => startRace() },
+      { icon: '👻', name: 'ليلة رعب', fn: () => fun && fun.horrorMenu() },
+    ],
     net, myName: () => profile.name,
     partner: () => { const p = partner(); return p ? { uid: p.uid, name: p.data.name } : null; },
     toast, onResult: onVersusResult,
@@ -352,6 +359,13 @@ function enter(code, isNew) {
   if (build && build.active) build.exit();
   build = initBuild({ scene, camera, controls, world, net, $, toast, sfx, canvas, onPlaced: () => story && story.flag('decor') });
   build.listen();
+  fun = initFun({
+    scene, net, $, toast, sfx, world, reward, modal, openPanel, flyEmoji, walkTo, publish,
+    me: () => me, partner, partnerHere, place: () => place,
+    setDark: on => { forceDark = on; updateSky(); },
+  });
+  fun.listen();
+  net.on('race', onRace);
   story = initStory({
     scene, net, $, toast, sfx, world, reward, modal, openPanel, flyEmoji, bubble, walkTo, publish,
     me: () => me, partner, partnerHere, myName: () => profile.name, myG: () => profile.g, eco: () => eco, place: () => place,
@@ -1202,6 +1216,7 @@ function ensureDrive() {
     },
     onArrive: res => {
       rideInfo = null;
+      if (res.race) { raceInfo = null; enterPlace('home'); raceResult(res); return; }
       if (res.quit) { enterPlace('home'); return; }
       enterPlace(res.dest);
       if (res.driver) reward({ coins: Math.max(5, 25 - res.crashes * 4), xp: 30 }, res.crashes ? `وصلتوا! 🚗 ${res.crashes} خبطة 😅` : 'وصلتوا من غير ولا خبطة! 🏆 يا أسطى');
@@ -1209,7 +1224,45 @@ function ensureDrive() {
   });
   return drive;
 }
-let rideInfo = null;
+let rideInfo = null, raceInfo = null;
+/* ============ 🏎️ سباق العربيات ============ */
+function startRace() {
+  if (place !== 'home') { toast('ارجع البيت الأول 🏠'); return; }
+  const p = partnerHere();
+  if (!p) { goRace({ id: Date.now(), a: net.uid || 'me', b: 'bot', go: net.now() + 4500, seed: (Math.random() * 1e6) | 0 }); return; }
+  net.set('race', { id: Date.now(), a: net.uid, an: profile.name, b: p.uid, status: 'invite', seed: (Math.random() * 1e6) | 0, t: net.now() });
+  net.set('race/win', null);
+  toast(`مستني ${p.data.name} يقبل التحدي… 🏎️`, 3000);
+}
+function onRace(v) {
+  if (!v || raceInfo) return;
+  if (v.status === 'invite' && v.b === net.uid && net.now() - v.t < 30000) {
+    modal(`<div style="text-align:center"><div style="font-size:60px">🏎️</div><h3 style="margin:4px 0">${esc(v.an)} بيتحداك في سباق عربيات!</h3><p style="color:var(--muted)">اللي يوصل خط النهاية الأول يكسب 🏁</p><button class="btn primary" id="rcYes">يلا نتسابق 😈</button><button class="btn" id="rcNo" style="margin-top:8px">مش دلوقتي</button></div>`);
+    $('rcYes').onclick = () => { $('modal').classList.add('hide'); net.update('race', { status: 'go', go: net.now() + 5000 }); };
+    $('rcNo').onclick = () => { $('modal').classList.add('hide'); net.set('race', null); };
+  }
+  if (v.status === 'go' && (v.a === net.uid || v.b === net.uid) && net.now() < v.go + 3000) goRace(v);
+}
+function goRace(v) {
+  if (raceInfo || drive?.active) return;
+  raceInfo = v; cancelTimed(); followHand = false; me.clearPose(); me.mode = 'idle'; me.path = [];
+  place = 'road';
+  world.root.visible = false; Object.values(dests).forEach(d => (d.group.visible = false));
+  if (cat) cat.root.visible = false;
+  babyApi && babyApi.setVisible && babyApi.setVisible(false);
+  $('hud').classList.add('hide'); $('banner').classList.add('hide'); $('modal').classList.add('hide');
+  updateSky(); publish({ act: null, obj: null });
+  const iA = v.a === (net.uid || 'me');
+  ensureDrive().start({ dest: 'race', name: 'خط النهاية', icon: '🏁', driver: true, seed: v.seed, t0: v.go, race: { rival: v.b === 'bot' ? 'bot' : (iA ? v.b : v.a), lane: iA ? 0 : 1, go: v.go } });
+  drive.setNight(isNight);
+}
+function raceResult(res) {
+  const won = res.winner === (net.uid || 'me');
+  if (won) { sfx('win'); reward({ coins: 60, xp: 40, love: 2 }); } else sfx('fail');
+  modal(`<div style="text-align:center"><div style="font-size:64px">${won ? '🏆' : '🥈'}</div><h3 style="margin:4px 0">${won ? 'كسبت السباق!! 🏁' : 'المرة دي خسرت 😅'}</h3>${won ? '<p style="font-weight:800">+60 🪙</p>' : '<p style="color:var(--muted)">اطلب ثأر 😈</p>'}<button class="btn primary" id="rcAgain">سباق تاني 🔁</button></div>`);
+  $('rcAgain').onclick = () => { $('modal').classList.add('hide'); startRace(); };
+  if (raceInfo?.a === net.uid) setTimeout(() => net.set('race', null), 2000);
+}
 async function startTrip(dest, isDriver = true) {
   cancelTimed(); followHand = false; me.clearPose(); me.mode = 'idle'; me.path = [];
   if (isDriver) {
@@ -1576,7 +1629,7 @@ function updateTags() {
   const list = me ? [[me, me.tag], ...[...others.values()].map(o => [o.char, o.tag])] : [];
   for (const [ch, t] of list) {
     const s = screenOf(ch);
-    t.el.style.display = s.vis ? '' : 'none';
+    t.el.style.display = s.vis && !ch.root.userData.hideTag ? '' : 'none';
     t.el.style.transform = `translate(${s.x}px, ${s.y}px) translate(-50%,-100%)`;
   }
   // علامات المهام فوق الحاجات
@@ -1630,6 +1683,11 @@ const shown = o => { for (; o; o = o.parent) if (!o.visible) return false; retur
 function tap(x, y) {
   $('emotes').classList.add('hide');
   if (build && build.active) { build.tap(x, y); return; }
+  if (fun && fun.horror) {
+    ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
+    const gh = ray.intersectObjects(fun.ghostMeshes(), false)[0];
+    if (gh && fun.tapGhost(gh.object)) return;
+  }
   ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1);
   ray.setFromCamera(ndc, camera);
   const W = place === 'home' ? world : dests[place];
@@ -1842,6 +1900,7 @@ function frame() {
   updateTrip(dt, t);
   prank && prank.update(dt, t);
   story && story.update(dt, t);
+  fun && fun.update(dt, t);
   if (place === 'home') { animFire(t); updateThief(dt); animRain(dt); updateMouse(dt); }
   if (world.tv.on && (tvT += dt) > .08) { tvT = 0; drawTV(t); }
   tvLight.intensity = world.tv.on && !powerOut ? 1.5 + Math.sin(t * 7) * .4 : 0;
@@ -1899,6 +1958,6 @@ showInstallBtns();
   }
   $('loading').classList.add('hide');
   initLobby();
-  if (params.has('debug')) window.__g = { get me() { return me; }, world, useItem, emote, camera, controls, tap, scene, others, setTV, onPlayers, onChat, onEvent, get net() { return net; }, reward, completeTask, get todays() { return todays; }, openShop, openTasks, get versus() { return versus; }, get baby() { return babyApi; }, get prank() { return prank; }, get story() { return story; }, FACE, applyMyFace, startTrip, get drive() { return drive; }, eventTick, get evNow2() { return evNow; }, enterPlace, dests, get place() { return place; }, SLEEP, playMini, get evNow() { return evNow; }, joy, buy };
+  if (params.has('debug')) window.__g = { get me() { return me; }, world, useItem, emote, camera, controls, tap, scene, others, setTV, onPlayers, onChat, onEvent, get net() { return net; }, reward, completeTask, get todays() { return todays; }, openShop, openTasks, get versus() { return versus; }, get baby() { return babyApi; }, get prank() { return prank; }, get story() { return story; }, get fun() { return fun; }, FACE, applyMyFace, startTrip, get drive() { return drive; }, eventTick, get evNow2() { return evNow; }, enterPlace, dests, get place() { return place; }, SLEEP, playMini, get evNow() { return evNow; }, joy, buy };
   if (params.has('auto')) { $('pName').value = params.get('auto'); $('btnCreate').click(); }
 })();

@@ -1,7 +1,7 @@
 // سواقة حقيقية: شارع واسع بأربع حارات وفيه لفّات، دركسيون حقيقي، وعربيات رايحة وجاية
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { asphalt } from './textures.js?v=62';
+import { asphalt } from './textures.js?v=66';
 
 const ROAD_LEN = 1100;           // طول المشوار بالمتر
 const LANE = 3.5, HALF = LANE * 2 + .3; // 4 حارات + جزيرة في النص
@@ -120,6 +120,9 @@ export function initDrive(ctx) {
     // عربيتك
     const car = new THREE.Group(); g.add(car); built.car = car;
     ctx.loadProp('sedan', 1.5).then(p => { car.add(p.obj); }).catch(() => box(car, 1.8, 1.2, 4.2, M('#c62f2f'), 0, .2, 0));
+    // عربية المنافس في السباق
+    const rival = new THREE.Group(); rival.visible = false; g.add(rival); built.rival = rival;
+    ctx.loadProp('sedan_sports', 1.5).then(p => rival.add(p.obj)).catch(() => box(rival, 1.8, 1.2, 4.2, M('#3b7be0'), 0, .2, 0));
     // الزحمة
     built.traffic = [];
     const models = ['suv', 'taxi', 'hatchback_sports', 'sedan', 'van', 'police_car', 'truck', 'sedan_sports', 'suv_luxury', 'delivery_van'];
@@ -218,16 +221,25 @@ export function initDrive(ctx) {
 
   /* ---------------- البداية والنهاية ---------------- */
   let unsub = null, unHonk = null;
-  function start({ dest, name, icon, driver, seed, t0 }) {
+  let unRace = null;
+  function start({ dest, name, icon, driver, seed, t0, race }) {
     if (!built) build();
     ctx.icon = icon;
     built.g.visible = true; signText(`${icon} ${name}`);
     const z = 6;
-    st = { dest, driver, seed, t0, x: cx(z) + LANES[0], z, yaw: roadYaw(z), v: 0, wheel: 0, steer: 0, in: {}, crashes: 0, pubT: 0, arrived: false, shake: 0, remote: null, el: 0, cam: 0, gear: 1 };
+    const lane = race ? LANES[race.lane] : LANES[0];
+    st = { race, dest, driver, seed, t0, x: cx(z) + lane, z, yaw: roadYaw(z), v: 0, wheel: 0, steer: 0, in: {}, crashes: 0, pubT: 0, arrived: false, shake: 0, remote: null, el: 0, cam: 0, gear: 1 };
     built.car.position.set(st.x, 0, st.z); built.car.rotation.y = st.yaw;
     controls.enabled = false;
     showHud(driver);
     hud.querySelector('.drv-dest').textContent = `${icon} ${name}`;
+    built.rival.visible = !!race;
+    if (race) {
+      st.rv = { x: cx(z) + LANES[1 - race.lane], z, yaw: roadYaw(z), v: 0 };
+      hud.querySelector('.drv-prog').insertAdjacentHTML('beforeend', '<b class="drv-rv"></b>');
+      hud.insertAdjacentHTML('beforeend', '<div class="drv-count"></div>');
+      if (race.rival !== 'bot') unRace = net.on('race/p/' + race.rival, v => { if (v && st) st.rvRemote = v; });
+    }
     if (!driver) unsub = net.on('ride', v => { if (!v || !st) return; st.remote = v; if (v.arrived && !st.arrived) finish(); });
     unHonk = net.on('ride/honk', v => { if (v && st && !st.driver) ctx.sfx('horn'); });
     ctx.sfx('engine');
@@ -241,7 +253,8 @@ export function initDrive(ctx) {
     setTimeout(() => stop(res), 600);
   }
   function stop(res) {
-    unsub && unsub(); unHonk && unHonk(); unsub = unHonk = null;
+    unsub && unsub(); unHonk && unHonk(); unRace && unRace(); unsub = unHonk = unRace = null;
+    if (built) built.rival.visible = false;
     hideHud();
     if (built) built.g.visible = false;
     controls.enabled = true;
@@ -258,9 +271,11 @@ export function initDrive(ctx) {
     if (!st) return;
     st.el = (net.now() - st.t0) / 1000;
     const car = built.car;
+    const holding = st.race && net.now() < st.race.go;
+    if (st.race) raceTick(dt, t, holding);
     if (st.driver) {
-      const I = st.in;
-      const gas = I.gas || keys.ArrowUp || keys.KeyW, brake = I.brake || keys.ArrowDown || keys.KeyS;
+      const I = holding ? {} : st.in;
+      const gas = !holding && (I.gas || keys.ArrowUp || keys.KeyW), brake = holding || I.brake || keys.ArrowDown || keys.KeyS;
       const kL = keys.ArrowLeft || keys.KeyA || I.left, kR = keys.ArrowRight || keys.KeyD || I.right;
       if (kL || kR) { st.wheel += ((kL ? 1 : 0) - (kR ? 1 : 0) - st.wheel) * Math.min(1, dt * 4); }
       else if (!st.wheelHeld) st.wheel -= st.wheel * Math.min(1, dt * 2.5); // الدركسيون بيرجع لوحده
@@ -270,6 +285,7 @@ export function initDrive(ctx) {
       else if (brake) st.v -= (st.v > .5 ? 14 : 3.5) * dt;
       else st.v -= Math.sign(st.v) * Math.min(sp, (1 + sp * .03) * dt);
       st.v = Math.max(-6, Math.min(MAXV, st.v));
+      if (holding) st.v = 0;
       // لفّ حقيقي: كل ما تسرع الدركسيون يبقى أتقل
       const maxSteer = .55 / (1 + sp * .06);
       st.steer += (st.wheel * maxSteer - st.steer) * Math.min(1, dt * 8);
@@ -290,8 +306,9 @@ export function initDrive(ctx) {
           hit(t); st.v *= tr.off < 0 ? -.2 : .3; st.x += (st.x - tr.x) > 0 ? .5 : -.5;
         }
       }
-      if ((st.pubT -= dt) <= 0) { st.pubT = .1; net.update('ride', { x: +st.x.toFixed(2), z: +st.z.toFixed(2), yaw: +st.yaw.toFixed(3), v: +st.v.toFixed(1) }); }
-      if (st.z < -ROAD_LEN) finish();
+      if (st.race) { if ((st.pubT -= dt) <= 0) { st.pubT = .1; net.set('race/p/' + (net.uid || 'me'), { x: +st.x.toFixed(2), z: +st.z.toFixed(2), yaw: +st.yaw.toFixed(3) }); } }
+      else if ((st.pubT -= dt) <= 0) { st.pubT = .1; net.update('ride', { x: +st.x.toFixed(2), z: +st.z.toFixed(2), yaw: +st.yaw.toFixed(3), v: +st.v.toFixed(1) }); }
+      if (st.z < -ROAD_LEN) { if (st.race) raceDone(net.uid || 'me'); else finish(); }
       if (hud && hud.wheelEl) hud.wheelEl.style.transform = `rotate(${-st.wheel * 150}deg)`;
     } else if (st.remote) {
       const R = st.remote;
@@ -334,6 +351,36 @@ export function initDrive(ctx) {
       hud.querySelector('.drv-prog i').style.width = Math.max(0, Math.min(100, (6 - st.z) / (ROAD_LEN + 6) * 100)) + '%';
     }
     ctx.engine && ctx.engine(Math.abs(st.v) / MAXV);
+  }
+  // السباق
+  function raceTick(dt, t, holding) {
+    const R = st.rv, race = st.race;
+    if (race.rival === 'bot') {
+      if (!holding) {
+        const want = 27 + Math.sin(t * .3) * 3;
+        R.v += (want - R.v) * Math.min(1, dt * .5);
+        R.z -= R.v * dt; R.x = cx(R.z) + LANES[1 - race.lane] + Math.sin(t * .7) * .3; R.yaw = roadYaw(R.z);
+        if (R.z < -ROAD_LEN) raceDone('bot');
+      }
+    } else if (st.rvRemote) {
+      const V = st.rvRemote; R.x += (V.x - R.x) * Math.min(1, dt * 8); R.z += (V.z - R.z) * Math.min(1, dt * 8);
+      let dy = V.yaw - R.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); R.yaw += dy * Math.min(1, dt * 8);
+    }
+    built.rival.position.set(R.x, 0, R.z); built.rival.rotation.y = R.yaw;
+    if (hud) {
+      const c = hud.querySelector('.drv-count'), left = (race.go - net.now()) / 1000;
+      if (c) { if (left > 0) { c.textContent = Math.ceil(left); c.style.display = ''; if (st.lastC !== Math.ceil(left)) { st.lastC = Math.ceil(left); ctx.sfx('tick'); } } else if (left > -1) { c.textContent = 'انطلق! 🏁'; if (!st.goSnd) { st.goSnd = 1; ctx.sfx('horn'); } } else c.style.display = 'none'; }
+      const rb = hud.querySelector('.drv-rv'); if (rb) rb.style.insetInlineStart = Math.max(0, Math.min(100, (6 - R.z) / (ROAD_LEN + 6) * 100)) + '%';
+    }
+    // تخبيط في المنافس
+    if (Math.abs(R.z - st.z) < 4 && Math.abs(R.x - st.x) < 1.8) { hit(t, 'خبطت في المنافس 😈'); st.v *= .6; st.x += st.x > R.x ? .4 : -.4; }
+  }
+  function raceDone(who) {
+    if (!st || st.arrived) return;
+    st.arrived = true;
+    const fin = w => setTimeout(() => stop({ race: true, winner: w, crashes: st?.crashes || 0, quit: false, dest: 'race' }), 900);
+    if (st.race.rival === 'bot') fin(who);
+    else net.tx('race/win', x => x || who).then(r => fin(r.value ?? who));
   }
   function hit(t, msg) {
     if (st.hitT && t - st.hitT < 1.2) return;

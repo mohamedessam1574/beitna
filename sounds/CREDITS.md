@@ -33,6 +33,10 @@ Used in: `door_open`, `door_close`, `st_wood1-4`, `st_grass1-4`, `st_hard1-4`, `
 | `giggles` | Group giggling (OpenGameArt) | Nocturnal_Vanguard | CC0 1.0 |
 | `blanket`, `yawn`, `drink`, `gulp`, `whistle`, `shower`, `amb_night`, drums in `zaffa` | Sound Effects Pack (OpenGameArt) | OwlishMedia | CC0 1.0 |
 | `spray` | Public domain SFX (OpenGameArt) | Jan Schupke | CC0 1.0 |
+| `hairdryer` (Small Fan sped up, mixed with an air rush), `tubfill` (Sink and Faucet) | Fans and Drones (Jul 2021), lavender-cc0-sounds | Ben Burnes | CC0 1.0 |
+| air rush in `hairdryer`, `slosh`, `drain` | 100 CC0 SFX 2 / 40 CC0 water SFX, lavender-cc0-sounds | lavender.pet | CC0 1.0 |
+| `brush` (short scratches played fast, like a toothbrush) | Interface Sounds | Kenney (kenney.nl) | CC0 1.0 |
+| `lswitch_on`, `lswitch_off` | SoundKit (Soundza) | Soundza contributors | CC0 1.0 |
 
 The CC0 and public-domain files were collected through the Robj1925/free-sfx-library, JanTheLynx/free-game-sfx and zuujis-cc0 OpenGameArt mirror repositories, which keep each pack's original license text.
 

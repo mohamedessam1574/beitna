@@ -137,6 +137,7 @@ export function initKitchen(ctx) {
     if (ps) return toast(`في ${DISHES[pot.dish].n} على النار لسه ${DISHES[pot.dish].ic}`);
     const h = hold();
     if (h && (h.t === 'ingr' || h.t === 'chop')) return toast('معاك مكونات في إيدك، حطّها على النار الأول 🔥');
+    if (h) return toast('إيدك مشغولة، خلّص اللي معاك الأول ✋');
     const html = `<p style="margin:0 0 8px;color:var(--muted)">هتطلّع المكونات من التلاجة، تقطّعها على الرخامة، وتطبخها على البوتاجاز. الأكل بياخد وقته، ولو سبته كتير يتحرق 🔥</p>` +
       Object.entries(DISHES).map(([k, d]) => `<div class="task"><span class="ic">${d.ic}</span><span class="tx">${esc(d.n)}<small>${d.ing.join(' ')} · ${d.cook} ثانية · شبع +${d.h}</small></span><button data-dish="${k}">اطبخ</button></div>`).join('');
     ctx.openPanel('recipes', '🍳 هتطبخ إيه؟', html);
@@ -441,14 +442,14 @@ export function initKitchen(ctx) {
   bar.addEventListener('click', e => { const b = e.target.closest('button[data-h]'); if (b) holdBtn(b.dataset.h); });
   function drawBar() {
     const h = hold(), p = mate(), b = baby();
-    const sig = [st().hold, p && p.data.name, b && b.name, ctx.place()].join('|');
+    const sig = [st().hold, p && p.data.name, b && b.name, ctx.place(), !!table].join('|');
     if (sig === barSig) return; barSig = sig;
     if (!h || ctx.place() !== 'home') { bar.classList.add('hide'); return; }
     const d = DISHES[h.d], dr = DRINKS[h.d], nm = p ? esc(p.data.name) : '';
     let title = '', btns = [];
     if (h.t === 'ingr') { title = `${d.ing.join('')} مكونات ال${d.n}`; btns = [['next', d.chop ? '🔪 قطّعهم' : '🔥 على النار'], ['back', '↩️ رجّعهم']]; }
     else if (h.t === 'chop') { title = `🔪 ${d.n} متقطّعة`; btns = [['next', '🔥 على النار'], ['back', '↩️ رجّعهم']]; }
-    else if (h.t === 'plate') { title = `${d.ic} طبق ${d.n}`; btns = [...(p ? [['feed', `🥄 أكّل ${nm}`]] : []), ['eat', '😋 كُله انت'], ['table', '🍽️ على السفرة']]; }
+    else if (h.t === 'plate') { title = `${d.ic} طبق ${d.n}`; btns = [...(p ? [['feed', `🥄 أكّل ${nm}`]] : []), ['eat', '😋 كُله انت'], ...(table ? [] : [['table', '🍽️ على السفرة']])]; }
     else if (h.t === 'empty') { title = '🍽️ طبق فاضي'; btns = [['sink', '🧽 ودّيه الحوض'], ['drop', '✋ سيبه']]; }
     else if (h.t === 'cup') { title = `${dr.ic} ${dr.n}`; btns = [...(p ? [['give', `${dr.ic} ودّيه لـ${nm}`]] : []), ['sip', '😋 اشربه انت']]; }
     else if (h.t === 'bottle') { title = '🍼 ببرونة دافية'; btns = [...(b ? [['baby', `🍼 رضّع ${esc(b.name)}`]] : []), ['drop', '✋ سيبها']]; }

@@ -1,23 +1,24 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { Grid } from './path.js?v=89';
-import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=89';
-import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=89';
-import { Avatar as Character, MODELS, thumbOf, loadProp, loadGLB, SLEEP, FACE } from './avatar.js?v=89';
-import { createNet, online, LocalNet } from './net.js?v=89';
-import { sfx, isMusic, setMusic, isSfx, setSfx, setListener, loopOn, loopOff, loopSet, tickAudio, voiceMode, recMode } from './audio.js?v=89';
-import { playMini } from './minigames.js?v=89';
-import { initVersus } from './versus.js?v=89';
-import { initBaby } from './baby.js?v=89';
-import { buildDests, PLACES } from './dest.js?v=89';
-import { initDrive } from './drive.js?v=89';
-import { initPrank } from './prank.js?v=89';
-import { initBuild } from './build.js?v=89';
-import { initFun } from './fun.js?v=89';
-import { initStory } from './story.js?v=89';
-import { initKitchen } from './kitchen.js?v=89';
-import { initCouple } from './couple.js?v=89';
+import { Grid } from './path.js?v=91';
+import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=91';
+import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=91';
+import { Avatar as Character, MODELS, thumbOf, loadProp, loadGLB, SLEEP, FACE } from './avatar.js?v=91';
+import { createNet, online, LocalNet } from './net.js?v=91';
+import { sfx, isMusic, setMusic, isSfx, setSfx, setListener, loopOn, loopOff, loopSet, tickAudio, voiceMode, recMode } from './audio.js?v=91';
+import { playMini } from './minigames.js?v=91';
+import { initVersus } from './versus.js?v=91';
+import { initBaby } from './baby.js?v=91';
+import { buildDests, PLACES } from './dest.js?v=91';
+import { initDrive } from './drive.js?v=91';
+import { initPrank } from './prank.js?v=91';
+import { initBuild } from './build.js?v=91';
+import { initFun } from './fun.js?v=91';
+import { initStory } from './story.js?v=91';
+import { initKitchen } from './kitchen.js?v=91';
+import { initCouple } from './couple.js?v=91';
+import { initTV } from './tv.js?v=91';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -34,7 +35,8 @@ const hashStr = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ 
 const canvas = $('view');
 const isMobile = matchMedia('(pointer:coarse)').matches;
 let renderer;
-try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: params.has('shot') }); }
+// alpha: الشاشة بتتخرم والفيديو الحقيقي (يوتيوب) بيبان من وراها
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: params.has('shot') }); }
 catch (e) {
   if (params.has('nogl')) renderer = { setPixelRatio() { }, setSize() { }, render() { }, shadowMap: {}, domElement: canvas }; // للاختبار بس
   else { window.__fail('الجهاز أو المتصفح ده مش بيدعم الـ 3D (WebGL). جرّب Chrome أو Safari محدّث.'); throw e; }
@@ -219,7 +221,7 @@ const others = new Map();   // uid -> {char, data, seq, tag}
 let state = { act: null, obj: null, sp: 0, seq: 0, face: null, fx: null };
 let shared = { tv: false };
 let followHand = false, followTimer = 0, actTimer = null, inGame = false, busy = false;
-let kitchen = null, couple = null;
+let kitchen = null, couple = null, tvApi = null;
 let versus = null, babyApi = null, prank = null, wetT = null, build = null, story = null, fun = null, forceDark = false;
 
 /* ============ شاشة البداية ============ */
@@ -394,7 +396,7 @@ function enter(code, isNew) {
   net.onPlayers(onPlayers);
   net.onChat(onChat);
   net.onEvent(onEvent);
-  net.onShared((k, v) => { shared[k] = v; if (k === 'tv') setTV(v); });
+  net.onShared((k, v) => { shared[k] = v; if (k === 'tv') setTV(v); tvApi && tvApi.onShared(k, v); });
   controls.target.set(me.pos.x, 0, me.pos.z);
   if (isMobile) camera.position.set(me.pos.x + 4.5, 10, me.pos.z + 10); else camera.position.set(me.pos.x + 6, 13, me.pos.z + 13);
   initLife();
@@ -428,7 +430,7 @@ function enter(code, isNew) {
     joying: () => joyWas, isNight: () => isNight, isBusy: () => busy, sitAt, tvOn: () => { if (!shared.tv) { net.setShared('tv', true); if (net.offline) setTV(true); } },
     hugStarted: () => { startTimed('hug'); completeTask('hug'); story && story.count('hug'); },
   });
-  if (selfTest) setTimeout(() => import('./selftest.js?v=89').then(m => m.run({ kitchen, couple, world, me: () => me, state: () => state, useItem, $, others, Character, makeTag, scene, emote, partner })), 1500);
+  if (selfTest) setTimeout(() => import('./selftest.js?v=91').then(m => m.run({ kitchen, couple, world, me: () => me, state: () => state, useItem, $, others, Character, makeTag, scene, emote, partner })), 1500);
   kitchen = initKitchen({
     scene, net, world, $, toast, sfx, loopOn, loopOff, esc, reward, completeTask, completeByAct, walkTo, publish, goIdle, cancelTimed, flyEmoji, bubble, openPanel, today,
     playMini: selfTest ? async () => ({ stars: 2 }) : playMini, fast: selfTest,
@@ -436,6 +438,12 @@ function enter(code, isNew) {
     myName: () => profile.name, myG: () => profile.g, place: () => place, inGame: () => inGame, grid: () => grid, mobile: isMobile,
     setBusy: x => (busy = x), emo: actEmoji, panelKind: () => $('panel').classList.contains('hide') ? null : $('panel').dataset.kind,
     baby: () => babyApi && babyApi.info, mateExtra: p => couple ? couple.mateActions(p) : [], babyAct: id => babyApi && babyApi.act(id), get story() { return story; },
+  });
+  if (!tvApi) tvApi = initTV({
+    scene, camera, world, canvas, sfx, toast, net: () => net,
+    me: () => me, others: () => others, home: () => place === 'home' && inGame && !(drive && drive.active), powerOut: () => powerOut,
+    inside: (x, z) => insideHouse(x, z), sfxOn: () => isSfx(), night: () => isNight,
+    setOn: on => { net.setShared('tv', on); if (net.offline) setTV(on); },
   });
   if (build && build.active) build.exit();
   build = initBuild({ scene, camera, controls, world, net, $, toast, sfx, canvas, onPlaced: () => story && story.flag('decor') });
@@ -626,6 +634,10 @@ function useItem(item, action) {
   if (item.id === 'crib') return babyApi.crib(action.id);
   if (action.id === 'tvToggle') {
     walkTo(item.spots[0].ax, item.spots[0].az, () => { me.face(item.x, item.z); net.setShared('tv', !shared.tv); if (net.offline) setTV(!shared.tv); sfx('tvOn', { at: { x: item.x, z: item.z } }); publish({}); });
+    return;
+  }
+  if (action.id === 'tvNext') {
+    walkTo(item.spots[0].ax, item.spots[0].az, () => { me.face(item.x, item.z); tvApi && tvApi.press(1); publish({}); });
     return;
   }
   if (action.id === 'outfit') {
@@ -1529,12 +1541,15 @@ function updateTrip(dt, t) {
 /* ============ التلفزيون ============ */
 let tvT = 0;
 function setTV(on) {
+  const was = world.tv.on;
   world.tv.on = on;
+  if (tvApi && was !== !!on) tvApi.onOff(!!on);
   const m = world.tv.mat;
   if (on) { m.map = world.tv.scr.texture; m.color.set('#ffffff'); } else { m.map = null; m.color.set('#0a0a0a'); }
   m.needsUpdate = true;
 }
 function drawTV(t) {
+  if (tvApi && tvApi.draw(t, world.tv.scr)) return;
   const { ctx: g, canvas: c, texture } = world.tv.scr, W = c.width, Hh = c.height;
   const sc = Math.floor(t / 6) % 3;
   if (sc === 0) {
@@ -1989,7 +2004,8 @@ addEventListener('resize', resize); resize();
 const clock = new THREE.Clock();
 let skyT = 0;
 const seatV = new THREE.Vector3(), lastT = new THREE.Vector3();
-let fpsN = 0, fpsT = 0, lowN = 0, slowN = 0, cap30 = lite, shadowN = 0, lastFrame = 0;
+let fpsN = 0, fpsT = 0, lowN = 0, slowN = 0, shadowN = 0, lastFrame = 0;
+const cap30 = false;
 function adaptQuality(rawDt) {
   fpsN++; fpsT += rawDt;
   if (fpsT < 2) return;
@@ -2001,8 +2017,7 @@ function adaptQuality(rawDt) {
   else if (fps > 56 && lowN < 3 && !cap30) nd = Math.min(DPR_MAX, dpr + .25);
   if (fps < 26 && sun.shadow.mapSize.x > 512) { sun.shadow.mapSize.set(512, 512); sun.shadow.map?.dispose(); sun.shadow.map = null; }
   else if (fps < 24 && sun.castShadow && dpr <= 1.25) { sun.castShadow = false; } // آخر حل: من غير ضل
-  // لو الموبايل فضل بيقطّع حتى بعد ما وطّينا الجودة: 30 فريم ثابتين أنعم من 40 بيتهزّوا
-  if (isMobile && !cap30 && fps < 42 && dpr <= 1.25) { if (++slowN >= 3) cap30 = true; } else if (fps >= 42) slowN = 0;
+  // اللعبة دايماً على أعلى فريم الشاشة بتاعتك بتدعمه (60 أو 120)، من غير قفل على 30 (طلب محمد)
   if (nd !== dpr) { dpr = nd; renderer.setPixelRatio(dpr); resize(); }
 }
 /* ============ الأصوات الحقيقية حسب اللي بيحصل ============ */
@@ -2103,7 +2118,7 @@ function envAudio(dt) {
   const inside = home && insideHouse(lx, lz);
   const em = (key, on, name, it, o = {}) => on && it ? loopOn(key, name, { at: { x: it.x, z: it.z }, ...o }) : loopOff(key, .6);
   const I = world.items;
-  em('em_tv', home && world.tv.on && !powerOut, 'tv', I.tv, { far: 13 });
+  em('em_tv', home && world.tv.on && !powerOut && !(tvApi && tvApi.real()), 'tv', I.tv, { far: 13 });
   em('em_fridge', home && !powerOut, 'fridge_hum', I.fridge, { far: 6, near: 1 });
   loopOff('em_fish', .3); // حوض السمك من غير صوت خالص (طلب محمد)
   em('em_fountain', home, 'fountain', I.fountain, { far: 16 });
@@ -2186,6 +2201,7 @@ function frame(ts) {
   world.drops.forEach(d => { const p = (t * .7 + d.ph) % 1, r = p * .95; d.d.position.set(Math.cos(d.a) * r, 1.25 + p * 1.1 - p * p * 1.6, Math.sin(d.a) * r); });
   if (drive && drive.active) {
     drive.update(dt, t);
+    tvApi && tvApi.update(dt, t, tvLight);
     renderer.render(scene, camera); updateTags(); requestAnimationFrame(frame); return;
   }
   // الكاميرا
@@ -2207,7 +2223,7 @@ function frame(ts) {
   fun && fun.update(dt, t);
   if (place === 'home') { animFire(t); updateThief(dt); animRain(dt); updateMouse(dt); }
   if (world.tv.on && (tvT += dt) > .08) { tvT = 0; drawTV(t); }
-  tvLight.intensity = world.tv.on && !powerOut ? 1.5 + Math.sin(t * 7) * .4 : 0;
+  if (tvApi) tvApi.update(dt, t, tvLight); else tvLight.intensity = world.tv.on && !powerOut ? 1.5 + Math.sin(t * 7) * .4 : 0;
   if (world.pot) world.pot.position.y = .94 + .07 + ((me?.mode === 'cook' || [...others.values()].some(o => o.char.mode === 'cook')) ? Math.abs(Math.sin(t * 9)) * .012 : 0);
   if (world.items.gift?.obj.visible) world.items.gift.obj.position.y = Math.abs(Math.sin(t * 3)) * .12;
   if (ringT > 0) { ringT -= dt * 1.6; ringM.material.opacity = Math.max(0, ringT); ringM.scale.setScalar(1 + (1 - ringT) * .8); }

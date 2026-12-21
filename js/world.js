@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as T from './textures.js?v=89';
+import * as T from './textures.js?v=91';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -553,7 +553,7 @@ export function buildWorld(scene, grid) {
   /* الصالة */
   add(F.rug(T.rug('#c0694e', '#f3e1c7', '#7a3b2a'), 3.6, 2.6), -5.1, 3.2, Math.PI / 2);
   add(F.tvStand(scrMat), -7.6, 3.2, Math.PI / 2, [1.9, .5], {
-    id: 'tv', name: 'التلفزيون 📺', actions: [{ id: 'tvToggle', label: 'شغّل / اقفل التلفزيون' }],
+    id: 'tv', name: 'التلفزيون 📺', actions: [{ id: 'tvToggle', label: 'شغّل / اقفل التلفزيون' }, { id: 'tvNext', label: 'قلّب القناة 📺' }],
     spots: [{ az: 1.2 }],
   });
   add(F.sofa('#5b7fa6'), -2.9, 3.2, -Math.PI / 2, [2.3, .95], {

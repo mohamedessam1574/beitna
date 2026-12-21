@@ -1,8 +1,0 @@
-<!doctype html><meta charset=utf-8><body style="font:13px sans-serif">
-<div id=log></div><div id=box></div>
-<script>
-const V=[['ctrl-sample','M7lc1UVf-VE'],['ctrl-aljaz','bNyUyrR0PHo'],['ctrl-france24','93g513Uth98'],['qahera','AzJ2LvNa1Zs'],['extra','Y0qnNZq8Abw'],['zaman','RpOyP0JmtVs'],['drama','oEUNOgvim1s']];
-const L=s=>{log.innerHTML+=s+'<br>'};
-window.onYouTubeIframeAPIReady=()=>{V.forEach(([n,id])=>{const d=document.createElement('div');box.appendChild(d);
-new YT.Player(d,{width:240,height:135,videoId:id,playerVars:{autoplay:1,mute:1,playsinline:1,controls:0,origin:location.origin},events:{onReady:e=>{L(n+' ready playable='+e.target.getVideoData().isPlayable+' '+e.target.getVideoData().errorCode)},onStateChange:e=>L(n+' state '+e.data),onError:e=>L(n+' ERROR '+e.data)}});});};
-</script><script src="https://www.youtube.com/iframe_api"></script>

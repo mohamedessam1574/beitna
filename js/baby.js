@@ -36,7 +36,7 @@ const SKILLS = [
   { k: 'cook', st: 'big', ic: '🍳', f: 'تطبخ معاكم', m: 'يطبخ معاكم', n: 6 },
   { k: 'guitar', st: 'big', ic: '🎸', f: 'تعزف جيتار', m: 'يعزف جيتار', n: 6 },
 ];
-const TEACH_GAP = 120000; // دقيقتين بين كل درس والتاني لنفس المهارة
+let TEACH_GAP = 120000; // دقيقتين بين كل درس والتاني لنفس المهارة
 
 export function initBaby(ctx) {
   const { net, world, scene, grid } = ctx;
@@ -64,6 +64,12 @@ export function initBaby(ctx) {
   });
   net.on('album', v => { album = v || {}; refresh(); });
   setInterval(tick, 5000); setTimeout(tick, 1500);
+  // للتجربة بس (وضع التجربة من غير نت): ?babyseed=عدد الأيام بيعمل نونة جاهزة بالسن ده
+  if (ctx.params.has('babytest')) TEACH_GAP = 5000;
+  if (net.offline && ctx.params.has('babyseed')) setTimeout(() => {
+    const d = +ctx.params.get('babyseed') || 0, g = ctx.params.get('babyg') === 'm' ? 'm' : 'f';
+    net.set('baby', { stage: 'baby', born: now() - d * DAY, g, name: 'تجربة', look: { skin: '#e8c4a0', hair: '#2a1f18', shirt: g === 'f' ? '#ffb3cc' : '#9fd3f2', pants: '#ffffff' }, needs: { h: 80, s: 80, c: 80, f: 80, t: now() }, plays: 0 });
+  }, 800);
 
   /* ---------------- الوقت ---------------- */
   async function tick() {

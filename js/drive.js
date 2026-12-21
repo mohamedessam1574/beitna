@@ -1,7 +1,7 @@
 // سواقة حقيقية: شارع واسع بأربع حارات وفيه لفّات، دركسيون حقيقي، وعربيات رايحة وجاية
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { asphalt } from './textures.js?v=61';
+import { asphalt } from './textures.js?v=62';
 
 const ROAD_LEN = 1100;           // طول المشوار بالمتر
 const LANE = 3.5, HALF = LANE * 2 + .3; // 4 حارات + جزيرة في النص
@@ -187,7 +187,7 @@ export function initDrive(ctx) {
     hud = document.createElement('div'); hud.className = 'drv';
     hud.innerHTML = `<button class="drv-x" data-quit>✕</button><button class="drv-cam" data-cam>🎥</button>
       <div class="drv-top"><div class="drv-spd"><b>0</b><small>كم/س</small></div><div class="drv-prog"><i></i><span class="drv-dest"></span></div></div>
-      ${driver ? `<div class="drv-wheel"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#222" stroke-width="10"/><circle cx="50" cy="50" r="44" fill="none" stroke="#444" stroke-width="4"/><path d="M8 52 Q50 40 92 52" stroke="#222" stroke-width="9" fill="none"/><path d="M50 56 L50 92" stroke="#222" stroke-width="9"/><circle cx="50" cy="54" r="12" fill="#333"/><circle cx="50" cy="8" r="4" fill="#e2574c"/></svg></div>
+      ${driver ? `<div class="drv-steer"><button data-k="left">◀</button><button data-k="right">▶</button></div>
       <button data-k="horn" class="drv-horn">📯</button><div class="drv-ped"><button data-k="brake" class="brake">فرامل</button><button data-k="gas" class="gas">بنزين</button></div>` : `<div class="drv-pass">${ctx.icon} قاعد جنب السواق 😎</div>`}`;
     document.body.appendChild(hud);
     hud.querySelector('[data-quit]').onclick = () => { if (st && st.driver) net.update('ride', { arrived: true }); quit(); };
@@ -261,7 +261,7 @@ export function initDrive(ctx) {
     if (st.driver) {
       const I = st.in;
       const gas = I.gas || keys.ArrowUp || keys.KeyW, brake = I.brake || keys.ArrowDown || keys.KeyS;
-      const kL = keys.ArrowLeft || keys.KeyA, kR = keys.ArrowRight || keys.KeyD;
+      const kL = keys.ArrowLeft || keys.KeyA || I.left, kR = keys.ArrowRight || keys.KeyD || I.right;
       if (kL || kR) { st.wheel += ((kL ? 1 : 0) - (kR ? 1 : 0) - st.wheel) * Math.min(1, dt * 4); }
       else if (!st.wheelHeld) st.wheel -= st.wheel * Math.min(1, dt * 2.5); // الدركسيون بيرجع لوحده
       // موتور وفرامل

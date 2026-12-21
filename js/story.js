@@ -22,7 +22,7 @@ export const STAGES = [
     { k: 'propose', t: 'اطلب الإيد قدام الكل 😍', n: 1, ic: '💐' },
   ] },
   { id: 'prep', name: 'تجهيز الفرح', ic: '🎀', goals: [
-    { k: 'save', t: 'حوّشوا 400 🪙 في حصّالة الفرح', n: 400, ic: '🐷' },
+    { k: 'save', t: 'حوّشوا 400 ج في حصّالة الفرح', n: 400, ic: '🐷' },
     { k: 'decor', t: 'جهّزوا عش الزوجية (غيّروا حاجة في تعديل البيت 🏗️)', n: 1, ic: '🏠' },
   ] },
   { id: 'wedding', name: 'الفرح', ic: '👰', goals: [
@@ -71,7 +71,7 @@ export function initStory(ctx) {
     ctx.reward({ coins: 60 + prev * 40, xp: 80, love: 6 });
     net.tx('album/story_' + done.id, x => x ? undefined : { text: `${done.ic} خلّصنا مرحلة ${done.name}`, t: net.now() });
     ctx.modal(`<div style="text-align:center"><div style="font-size:64px">${done.ic}</div><h3 style="margin:4px 0">خلّصتوا مرحلة «${done.name}»! 🎉</h3>
-      <p style="color:var(--muted)">+${60 + prev * 40} 🪙 هدية</p>
+      <p style="color:var(--muted)">+${60 + prev * 40} ج هدية</p>
       ${next ? `<p style="font-weight:800">المرحلة الجاية: ${next.ic} ${next.name}</p>` : `<p style="font-weight:800">💍 مبروك يا عرسان! انتوا رسمي متجوزين ❤️</p>`}
       <button class="btn primary" id="stGo">يلا نكمّل 💕</button></div>`);
     $('stGo').onclick = () => { $('modal').classList.add('hide'); panel(); };
@@ -97,9 +97,9 @@ export function initStory(ctx) {
       html += `<h3 style="margin:8px 2px">${s.ic} مرحلة ${s.name}</h3>` + s.goals.map(g => {
         const v = Math.min(val(g), g.n), d = goalDone(g);
         let btn = d ? '✅' : '';
-        if (!d && g.k === 'ring') btn = `<button data-st="ring">🪙 ${g.buy}</button>`;
+        if (!d && g.k === 'ring') btn = `<button data-st="ring">${g.buy} ج</button>`;
         if (!d && g.k === 'propose') btn = `<button data-st="propose">💍 يلا</button>`;
-        if (!d && g.k === 'save') btn = `<button data-st="save">+50 🪙</button>`;
+        if (!d && g.k === 'save') btn = `<button data-st="save">+50 ج</button>`;
         if (!d && g.k === 'decor') btn = `<button data-st="decor">🏗️</button>`;
         if (!d && g.k === 'wed') btn = `<button data-st="wed">🎉 يلا</button>`;
         return `<div class="task ${d ? 'done' : ''}"><span class="ic">${g.ic}</span><span class="tx">${g.k === 'propose' ? (ctx.myG() === 'f' ? `اطلبي إيد ${pn} 😍` : `اطلب إيد ${pn} 😍`) : g.t}${g.n > 1 ? `<small>${v}/${g.n}</small>` : ''}</span>${btn}</div>`;
@@ -118,7 +118,7 @@ export function initStory(ctx) {
   async function act(k) {
     sfx('click');
     if (k === 'ring') { if (await pay(200)) { await net.set('story/c/ring', 1); sfx('gift'); toast('اشتريتوا الدبلة 💍✨'); } }
-    if (k === 'save') { if (await pay(50)) { count('save', 50); sfx('coin'); toast('+50 🪙 في حصّالة الفرح 🐷'); } }
+    if (k === 'save') { if (await pay(50)) { count('save', 50); sfx('coin'); toast('+50 ج في حصّالة الفرح 🐷'); } }
     if (k === 'decor') { $('panel').classList.add('hide'); ctx.openBuild(); }
     if (k === 'propose') propose();
     if (k === 'wed') startWedding();

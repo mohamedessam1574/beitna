@@ -393,3 +393,4 @@ button{touch-action:manipulation}
 body.building .holdbar{display:none!important}
 .st.low{background:rgba(214,64,64,.82)}
 @media (max-width:400px){#partner{max-width:22vw}.st{padding:4px 7px;font-size:12px}}
+.coupbar{bottom:calc(env(safe-area-inset-bottom) + 290px);z-index:12}

@@ -77,7 +77,7 @@ const CLIP = {
   hug: 'holding-both', rock: 'holding-both', sing: 'holding-both', feedb: 'holding-both',
   cook: 'interact-right', dishes: 'interact-right', wash: 'interact-right', laundry: 'interact-left', bbq: 'interact-right',
   fix: 'interact-right', open: 'pick-up', take: 'interact-right', chop: 'interact-right', brew: 'interact-right', feedp: 'interact-right', give: 'interact-right', eat: 'interact-right', drink: 'interact-right', water: 'interact-left',
-  kneel: 'crouch', hide: 'crouch', pet: 'crouch', feed: 'crouch', clean: 'crouch', bathe: 'crouch', change: 'crouch', crawl: 'crouch',
+  slow: 'idle', push: 'holding-both', kneel: 'crouch', hide: 'crouch', pet: 'crouch', feed: 'crouch', clean: 'crouch', bathe: 'crouch', change: 'crouch', crawl: 'crouch',
 };
 export const FACE = { r: .13, y: .17, z: .2 };
 export const SLEEP = { r: 0, z: 0, y: .08 };
@@ -158,7 +158,7 @@ export class Avatar extends Character {
     this.holder.add(m); this.model = m;
     this.mixer = new THREE.AnimationMixer(m);
     this.clips = {}; g.animations.forEach(c => (this.clips[c.name] = c));
-    this.actions = {}; this.cur = null; this.armA = null; this._armOn = false;
+    this.actions = {}; this.cur = null; this.armA = null; this._armOn = false; this.armBones = null; this._lb = null;
     this.torso = null; m.traverse(o => { if (o.isBone && (o.name === 'torso' || o.name === 'spine_01' || o.name === 'Bip01 Spine1')) this.torso = o; });
     if (this.g === 'f' && this.torso) {
       this.belly = new THREE.Mesh(new THREE.SphereGeometry(.11, 16, 12), new THREE.MeshStandardMaterial({ color: '#f1c2a4', roughness: .7 }));
@@ -229,6 +229,33 @@ export class Avatar extends Character {
       aim(c, _u1.subVectors(F3, K3).normalize(), _u2.subVectors(T, K3).normalize());
     }
   }
+  // دراع بيوصل لنقطة (إيد في إيد، حضن، رقص): IK بعضمتين زي الرجلين، والكوع بيتجه ناحية pole
+  armIK(side, T, pole) {
+    const A = this.armBones || (this.armBones = (() => { if (!this.model) return null; const b = {}; this.model.traverse(o => { if (o.isBone) b[o.name] = o; }); const g = s => [b[`Bip01_${s}_UpperArm`], b[`Bip01_${s}_Forearm`], b[`Bip01_${s}_Hand`]]; return b.Bip01_L_UpperArm ? { L: g('L'), R: g('R') } : null; })());
+    if (!A) return false;
+    const [u, f, h] = A[side];
+    this.root.updateMatrixWorld(true);
+    const H = u.getWorldPosition(_HP), K = f.getWorldPosition(_KP), F = h.getWorldPosition(_FP);
+    const L1 = H.distanceTo(K), L2 = K.distanceTo(F);
+    const d = _D.subVectors(T, H), D = THREE.MathUtils.clamp(d.length(), .05, L1 + L2 - .003); d.normalize();
+    const a = Math.acos(THREE.MathUtils.clamp((L1 * L1 + D * D - L2 * L2) / (2 * L1 * D), -1, 1));
+    const bend = _N.copy(pole).addScaledVector(d, -pole.dot(d)); if (bend.lengthSq() < 1e-6) bend.set(0, -1, 0); bend.normalize();
+    const K2 = _K2.copy(H).addScaledVector(d, Math.cos(a) * L1).addScaledVector(bend, Math.sin(a) * L1);
+    aim(u, _u1.subVectors(K, H).normalize(), _u2.subVectors(K2, H).normalize());
+    const K3 = f.getWorldPosition(_KP), F3 = h.getWorldPosition(_FP), T2 = _TP.copy(H).addScaledVector(d, D);
+    aim(f, _u1.subVectors(F3, K3).normalize(), _u2.subVectors(T2, K3).normalize());
+    return true;
+  }
+  // نميل عضمة (الضهر أو الراس) بزاوية ناحية اتجاه في العالم
+  lean(boneName, dir, ang) {
+    if (!this.model) return;
+    this._lb = this._lb || {};
+    const b = this._lb[boneName] !== undefined ? this._lb[boneName] : (this._lb[boneName] = this.model.getObjectByName(boneName) || null);
+    if (!b) return;
+    this.root.updateMatrixWorld(true);
+    const up = _u1.set(0, 1, 0), to = _u2.copy(up).addScaledVector(dir, Math.tan(ang)).normalize();
+    aim(b, up, to);
+  }
   play(name) {
     if (!this.mixer || !this.clips[name] || this.cur === name) return;
     let a = this.actions[name];
@@ -291,6 +318,8 @@ export class Avatar extends Character {
     if (this.rb && SEATED.has(mode)) { B.position.y = .01 - BUTT; this.fixLegs(); }
     else if (['sit', 'watch', 'dine', 'toilet', 'guitar', 'swing', 'ride'].includes(mode)) { B.position.y = this.rb ? .16 : -.02; if (this.rb) B.position.z = -.08; }
     if (mode === 'drive') B.position.y = this.rb ? .05 : -.1;
+    if (mode === 'slow') { B.rotation.z = Math.sin(this.t * 1.7) * .035; B.position.y = Math.abs(Math.sin(this.t * 1.7)) * .012; }
+    if (mode === 'push') { B.rotation.x = .12; }
     if (mode === 'laugh') B.rotation.x = Math.sin(this.t * 16) * .05;
     if (mode === 'scared') { B.position.y = Math.abs(Math.sin(this.t * 14)) * .25; B.rotation.z = Math.sin(this.t * 25) * .08; }
     if (mode === 'wet') B.rotation.z = Math.sin(this.t * 40) * .04;

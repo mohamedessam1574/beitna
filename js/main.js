@@ -1,19 +1,19 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { Grid } from './path.js?v=54';
-import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=54';
-import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=54';
-import { Avatar as Character, MODELS, thumbOf, loadProp, SLEEP, FACE } from './avatar.js?v=54';
-import { createNet, online, LocalNet } from './net.js?v=54';
-import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=54';
-import { playMini } from './minigames.js?v=54';
-import { initVersus } from './versus.js?v=54';
-import { initBaby } from './baby.js?v=54';
-import { buildDests, PLACES } from './dest.js?v=54';
-import { initDrive } from './drive.js?v=54';
-import { initPrank } from './prank.js?v=54';
-import { initBuild } from './build.js?v=54';
-import { initStory } from './story.js?v=54';
+import { Grid } from './path.js?v=57';
+import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=57';
+import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=57';
+import { Avatar as Character, MODELS, thumbOf, loadProp, SLEEP, FACE } from './avatar.js?v=57';
+import { createNet, online, LocalNet } from './net.js?v=57';
+import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=57';
+import { playMini } from './minigames.js?v=57';
+import { initVersus } from './versus.js?v=57';
+import { initBaby } from './baby.js?v=57';
+import { buildDests, PLACES } from './dest.js?v=57';
+import { initDrive } from './drive.js?v=57';
+import { initPrank } from './prank.js?v=57';
+import { initBuild } from './build.js?v=57';
+import { initStory } from './story.js?v=57';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -569,7 +569,14 @@ function emote(e) {
     return;
   }
   if (e === 'dance' || e === 'wave' || e === 'laugh') {
-    followHand = false; cancelTimed(); me.clearPose(); me.act(e); me.tag.emo.textContent = actEmoji(e);
+    followHand = false; cancelTimed(); me.clearPose();
+    if (e === 'dance') {
+      if (me.mode === 'dance') me.danceClip = null; // دوسة تانية = رقصة جديدة
+      const ph = partnerHere(), pc = ph?.char;
+      if (pc && Math.hypot(pc.pos.x - me.pos.x, pc.pos.z - me.pos.z) < 3) { me.face(pc.pos.x, pc.pos.z); if (pc.mode === 'dance') toast('💃🕺 بترقصوا مع بعض!', 2000); }
+      me._lm = null;
+    }
+    me.act(e); me.tag.emo.textContent = actEmoji(e);
     publish({ act: e, obj: null }); startTimed(e); return;
   }
   if (!p) { toast(net.offline ? 'محتاج حبيبك يكون أونلاين 💔' : 'حبيبك مش أونلاين دلوقتي 💔'); return; }

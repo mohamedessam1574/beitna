@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character } from './character.js?v=54';
+import { Character } from './character.js?v=57';
 
 // شخصيات واقعية (Quaternius Universal Base Characters - CC0) + الكرتونية القديمة
 export const MODELS = {
@@ -67,7 +67,7 @@ function applyRealLook(ch) {
 
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
 const cache = {};
-export const loadGLB = name => cache[name] || (cache[name] = new Promise((res, rej) => loader.load(`models/${name}.glb?v=2`, res, undefined, rej)));
+export const loadGLB = name => cache[name] || (cache[name] = new Promise((res, rej) => loader.load(`models/${name}.glb?v=4`, res, undefined, rej)));
 
 const SCALE = 2.55;
 const CLIP = {
@@ -192,6 +192,11 @@ export class Avatar extends Character {
     const mode = this.mode;
     let clip = CLIP[mode] || 'idle';
     if (this.real && REALX[mode] && this.clips[REALX[mode]]) clip = REALX[mode];
+    if (mode === 'dance' && this.rb) {
+      if (this._lm !== 'dance' || !this.danceClip) { const opts = ['dance', 'dance2', 'dance3'].filter(c => this.clips[c]); this.danceClip = opts[(Math.random() * opts.length) | 0]; }
+      clip = this.danceClip;
+    }
+    this._lm = mode;
     if (this.carry && (mode === 'idle' || mode === 'hand')) clip = 'holding-both';
     this.play(clip);
     if (this.actions[clip]) this.actions[clip].timeScale = clip === 'walk' ? 1.35 : 1;
@@ -199,6 +204,7 @@ export class Avatar extends Character {
 
     // لمسات إضافية
     const B = this.body; B.position.set(0, 0, 0); B.rotation.set(0, 0, 0);
+    if (mode === 'dance' && this.rb) { B.position.y = Math.abs(Math.sin(this.t * 5.2)) * .05; B.rotation.y = Math.sin(this.t * 2.6) * .3; }
     if (mode === 'dance' && !this.real) { B.position.y = Math.abs(Math.sin(this.t * 6)) * .12; B.rotation.y = Math.sin(this.t * 3) * .7; }
     if (this.rb && ['sleep', 'lie', 'nap', 'slip'].includes(mode)) { B.rotation.x = -Math.PI / 2; B.position.y = .12; B.position.z = mode === 'slip' ? .9 : .3; }
     else if (['sleep', 'lie', 'nap'].includes(mode)) { B.position.y = this.real ? .02 : SLEEP.y; B.rotation.y = SLEEP.r; B.position.z = this.real ? -.45 : SLEEP.z; }

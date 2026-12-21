@@ -2027,7 +2027,9 @@ function envAudio(dt) {
   if (!driving) { loopOff('eng_lo', .4); loopOff('eng_hi', .4); }
 }
 // صوت موتور العربية بيعلى ويتقل مع السرعة
+let engT = 0;
 function carEngine(r) {
+  const now = performance.now(); if (now - engT < 90) return; engT = now; // 10 مرات في الثانية كفاية
   r = Math.max(0, Math.min(1, r || 0));
   loopOn('eng_lo', 'eng_lo', { vol: 1 - r * .75, rate: .8 + r * .9 });
   loopOn('eng_hi', 'eng_hi', { vol: Math.pow(r, .9) * .95, rate: .75 + r * .55 });

@@ -1774,11 +1774,15 @@ function setPos(el, vis, x, y) {
   el._x = x; el._y = y;
   el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%,-100%)`;
 }
+const LYING_M = new Set(['sleep', 'lie', 'nap']);
 function updateTags() {
   const list = me ? [[me, me.tag], ...[...others.values()].map(o => [o.char, o.tag])] : [];
   for (const [ch, t] of list) {
     const s = screenOf(ch);
     setPos(t.el, s.vis && !ch.root.userData.hideTag, s.x, s.y);
+    // من غير إيموجي واحنا نايمين (سرير، كنبة، بطانية الجنينة) — طلب محمد
+    const lying = LYING_M.has(ch.mode);
+    if (t.lying !== lying) { t.lying = lying; t.emo.style.display = lying ? 'none' : ''; }
   }
   // علامات المهام فوق الحاجات
   const want = new Map();

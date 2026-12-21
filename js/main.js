@@ -1,23 +1,23 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { Grid } from './path.js?v=89';
-import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=89';
-import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=89';
-import { Avatar as Character, MODELS, thumbOf, loadProp, loadGLB, SLEEP, FACE } from './avatar.js?v=89';
-import { createNet, online, LocalNet } from './net.js?v=89';
-import { sfx, isMusic, setMusic, isSfx, setSfx, setListener, loopOn, loopOff, loopSet, tickAudio, voiceMode, recMode } from './audio.js?v=89';
-import { playMini } from './minigames.js?v=89';
-import { initVersus } from './versus.js?v=89';
-import { initBaby } from './baby.js?v=89';
-import { buildDests, PLACES } from './dest.js?v=89';
-import { initDrive } from './drive.js?v=89';
-import { initPrank } from './prank.js?v=89';
-import { initBuild } from './build.js?v=89';
-import { initFun } from './fun.js?v=89';
-import { initStory } from './story.js?v=89';
-import { initKitchen } from './kitchen.js?v=89';
-import { initCouple } from './couple.js?v=89';
+import { Grid } from './path.js?v=90';
+import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=90';
+import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=90';
+import { Avatar as Character, MODELS, thumbOf, loadProp, loadGLB, SLEEP, FACE } from './avatar.js?v=90';
+import { createNet, online, LocalNet } from './net.js?v=90';
+import { sfx, isMusic, setMusic, isSfx, setSfx, setListener, loopOn, loopOff, loopSet, tickAudio, voiceMode, recMode } from './audio.js?v=90';
+import { playMini } from './minigames.js?v=90';
+import { initVersus } from './versus.js?v=90';
+import { initBaby } from './baby.js?v=90';
+import { buildDests, PLACES } from './dest.js?v=90';
+import { initDrive } from './drive.js?v=90';
+import { initPrank } from './prank.js?v=90';
+import { initBuild } from './build.js?v=90';
+import { initFun } from './fun.js?v=90';
+import { initStory } from './story.js?v=90';
+import { initKitchen } from './kitchen.js?v=90';
+import { initCouple } from './couple.js?v=90';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -428,7 +428,7 @@ function enter(code, isNew) {
     joying: () => joyWas, isNight: () => isNight, isBusy: () => busy, sitAt, tvOn: () => { if (!shared.tv) { net.setShared('tv', true); if (net.offline) setTV(true); } },
     hugStarted: () => { startTimed('hug'); completeTask('hug'); story && story.count('hug'); },
   });
-  if (selfTest) setTimeout(() => import('./selftest.js?v=89').then(m => m.run({ kitchen, couple, world, me: () => me, state: () => state, useItem, $, others, Character, makeTag, scene, emote, partner })), 1500);
+  if (selfTest) setTimeout(() => import('./selftest.js?v=90').then(m => m.run({ kitchen, couple, world, me: () => me, state: () => state, useItem, $, others, Character, makeTag, scene, emote, partner })), 1500);
   kitchen = initKitchen({
     scene, net, world, $, toast, sfx, loopOn, loopOff, esc, reward, completeTask, completeByAct, walkTo, publish, goIdle, cancelTimed, flyEmoji, bubble, openPanel, today,
     playMini: selfTest ? async () => ({ stars: 2 }) : playMini, fast: selfTest,
@@ -1989,7 +1989,8 @@ addEventListener('resize', resize); resize();
 const clock = new THREE.Clock();
 let skyT = 0;
 const seatV = new THREE.Vector3(), lastT = new THREE.Vector3();
-let fpsN = 0, fpsT = 0, lowN = 0, slowN = 0, cap30 = lite, shadowN = 0, lastFrame = 0;
+let fpsN = 0, fpsT = 0, lowN = 0, slowN = 0, shadowN = 0, lastFrame = 0;
+const cap30 = false;
 function adaptQuality(rawDt) {
   fpsN++; fpsT += rawDt;
   if (fpsT < 2) return;
@@ -2001,8 +2002,7 @@ function adaptQuality(rawDt) {
   else if (fps > 56 && lowN < 3 && !cap30) nd = Math.min(DPR_MAX, dpr + .25);
   if (fps < 26 && sun.shadow.mapSize.x > 512) { sun.shadow.mapSize.set(512, 512); sun.shadow.map?.dispose(); sun.shadow.map = null; }
   else if (fps < 24 && sun.castShadow && dpr <= 1.25) { sun.castShadow = false; } // آخر حل: من غير ضل
-  // لو الموبايل فضل بيقطّع حتى بعد ما وطّينا الجودة: 30 فريم ثابتين أنعم من 40 بيتهزّوا
-  if (isMobile && !cap30 && fps < 42 && dpr <= 1.25) { if (++slowN >= 3) cap30 = true; } else if (fps >= 42) slowN = 0;
+  // اللعبة دايماً على أعلى فريم الشاشة بتاعتك بتدعمه (60 أو 120)، من غير قفل على 30 (طلب محمد)
   if (nd !== dpr) { dpr = nd; renderer.setPixelRatio(dpr); resize(); }
 }
 /* ============ الأصوات الحقيقية حسب اللي بيحصل ============ */

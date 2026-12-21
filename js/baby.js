@@ -1,8 +1,8 @@
 // النونة: الطلب ← الحمل ← الولادة ← الاسم ← الرعاية والكبر
 import * as THREE from 'three';
-import { sfx } from './audio.js?v=87';
-import { playMini } from './minigames.js?v=87';
-import { Avatar as Character } from './avatar.js?v=87';
+import { sfx } from './audio.js?v=88';
+import { playMini } from './minigames.js?v=88';
+import { Avatar as Character } from './avatar.js?v=88';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NAMES = { f: ['ليلى', 'مريم', 'فريدة', 'حور', 'جنى', 'ملك', 'سلمى', 'كارما'], m: ['ياسين', 'آدم', 'يوسف', 'عمر', 'مالك', 'زين', 'سليم', 'حمزة'] };
@@ -87,9 +87,9 @@ export function initBaby(ctx) {
       const st = stageOf();
       if (atLeast(st, 'walk')) first('steps', `${nm()} ${b.g === 'f' ? 'مشيت' : 'مشي'} أول خطوة 👣`);
       // ذكرى لكل مرحلة جديدة
-      if (atLeast(st, 'child')) first('st_child', `${nm()} بقى${b.g === 'f' ? 'ت' : ''} ${b.g === 'f' ? 'طفلة كبيرة' : 'طفل كبير'} 🧒`);
+      if (atLeast(st, 'child')) first('st_child', `${nm()} ${b.g === 'f' ? 'بقت طفلة كبيرة' : 'بقى طفل كبير'} 🧒`);
       if (atLeast(st, 'kid')) first('st_kid', `أول يوم مدرسة لـ${nm()} 🎒`);
-      if (atLeast(st, 'big')) first('st_big', `${nm()} كبر${b.g === 'f' ? 'ت' : ''} وبقى${b.g === 'f' ? 'ت' : ''} ${b.g === 'f' ? 'صبية' : 'شاب صغير'} 🌟`);
+      if (atLeast(st, 'big')) first('st_big', `${nm()} ${b.g === 'f' ? 'كبرت وبقت صبية' : 'كبر وبقى شاب صغير'} 🌟`);
       // التعب بيحصل بس وإنتو أونلاين، وواحد بس بيحسبه
       const ids = [net.uid, ...ctx.onlineUids()].sort();
       if (ids[0] === net.uid && (hostT -= 5) <= 0) {

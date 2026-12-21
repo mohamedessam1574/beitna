@@ -1,21 +1,21 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { Grid } from './path.js?v=87';
-import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=87';
-import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=87';
-import { Avatar as Character, MODELS, thumbOf, loadProp, loadGLB, SLEEP, FACE } from './avatar.js?v=87';
-import { createNet, online, LocalNet } from './net.js?v=87';
-import { sfx, isMusic, setMusic, isSfx, setSfx, setListener, loopOn, loopOff, loopSet, tickAudio, voiceMode, recMode } from './audio.js?v=87';
-import { playMini } from './minigames.js?v=87';
-import { initVersus } from './versus.js?v=87';
-import { initBaby } from './baby.js?v=87';
-import { buildDests, PLACES } from './dest.js?v=87';
-import { initDrive } from './drive.js?v=87';
-import { initPrank } from './prank.js?v=87';
-import { initBuild } from './build.js?v=87';
-import { initFun } from './fun.js?v=87';
-import { initStory } from './story.js?v=87';
+import { Grid } from './path.js?v=88';
+import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=88';
+import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=88';
+import { Avatar as Character, MODELS, thumbOf, loadProp, loadGLB, SLEEP, FACE } from './avatar.js?v=88';
+import { createNet, online, LocalNet } from './net.js?v=88';
+import { sfx, isMusic, setMusic, isSfx, setSfx, setListener, loopOn, loopOff, loopSet, tickAudio, voiceMode, recMode } from './audio.js?v=88';
+import { playMini } from './minigames.js?v=88';
+import { initVersus } from './versus.js?v=88';
+import { initBaby } from './baby.js?v=88';
+import { buildDests, PLACES } from './dest.js?v=88';
+import { initDrive } from './drive.js?v=88';
+import { initPrank } from './prank.js?v=88';
+import { initBuild } from './build.js?v=88';
+import { initFun } from './fun.js?v=88';
+import { initStory } from './story.js?v=88';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -36,8 +36,9 @@ catch (e) {
   if (params.has('nogl')) renderer = { setPixelRatio() { }, setSize() { }, render() { }, shadowMap: {}, domElement: canvas }; // للاختبار بس
   else { window.__fail('الجهاز أو المتصفح ده مش بيدعم الـ 3D (WebGL). جرّب Chrome أو Safari محدّث.'); throw e; }
 }
-// جودة بتتظبط لوحدها حسب سرعة الموبايل، و«الوضع الخفيف» للموبايلات اللي بتسخن أو بتهنّج
-let lite = (() => { try { return JSON.parse(localStorage.getItem('beitna_lite')) === true; } catch { return false; } })();
+// جودة بتتظبط لوحدها حسب سرعة الموبايل
+const lite = false;
+try { localStorage.removeItem('beitna_lite'); } catch { }
 const DPR_MAX = Math.min(devicePixelRatio, isMobile ? 2 : 2);
 let dpr = lite ? 1 : Math.min(DPR_MAX, isMobile ? 1.5 : 2);
 renderer.setPixelRatio(dpr);
@@ -1628,8 +1629,6 @@ $('chatClose').onclick = () => $('chat').classList.add('hide');
 $('btnEmotes').onclick = () => { $('moreSheet').classList.add('hide'); $('emotes').classList.toggle('hide'); $('chat').classList.add('hide'); $('panel').classList.add('hide'); sfx('click'); };
 $('emotes').onclick = e => { const b = e.target.closest('button'); if (b) emote(b.dataset.e); };
 let follow = true;
-$('btnLite').classList.toggle('on', lite);
-$('btnLite').onclick = () => { setLite(!lite); $('btnLite').classList.toggle('on', lite); toast(lite ? 'الوضع الخفيف اشتغل 🪶 الموبايل هيسخن أقل والحركة أنعم' : 'رجعنا للجودة العادية ✨', 3500); sfx('click'); };
 $('btnFollow').onclick = () => { follow = !follow; $('btnFollow').classList.toggle('on', follow); toast(follow ? 'الكاميرا بتمشي وراك 🎯' : 'الكاميرا حرة، حرّكها بصباعك'); sfx('click'); };
 $('btnCode').onclick = () => { showCode(); sfx('click'); };
 $('btnTasks').onclick = () => { sfx('click'); $('panel').classList.contains('hide') || $('panel').dataset.kind !== 'tasks' ? openTasks() : $('panel').classList.add('hide'); };
@@ -1960,13 +1959,6 @@ function adaptQuality(rawDt) {
   // لو الموبايل فضل بيقطّع حتى بعد ما وطّينا الجودة: 30 فريم ثابتين أنعم من 40 بيتهزّوا
   if (isMobile && !cap30 && fps < 42 && dpr <= 1.25) { if (++slowN >= 3) cap30 = true; } else if (fps >= 42) slowN = 0;
   if (nd !== dpr) { dpr = nd; renderer.setPixelRatio(dpr); resize(); }
-}
-function setLite(on) {
-  lite = on; try { localStorage.setItem('beitna_lite', JSON.stringify(on)); } catch { }
-  cap30 = on; dpr = on ? 1 : Math.min(DPR_MAX, isMobile ? 1.5 : 2); renderer.setPixelRatio(dpr); resize();
-  sun.castShadow = !on; renderer.shadowMap.autoUpdate = !(isMobile || on); renderer.shadowMap.needsUpdate = true;
-  lightPool.forEach((p, i) => (p.visible = !on || i < 2));
-  lowN = slowN = 0;
 }
 /* ============ الأصوات الحقيقية حسب اللي بيحصل ============ */
 // كل شخصية (إنت وحبيبك) ليها صوت حسب اللي بتعمله وفين، وكل ما تبعد الصوت يوطى

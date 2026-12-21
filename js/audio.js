@@ -128,7 +128,7 @@ export function sfx(name, o = {}) {
   if (name === 'scream') name = o.g === 'm' ? 'screamM' : 'screamF';
   if (name === 'laugh') name = o.g === 'f' ? 'laughF' : 'laughM';
   const d = S[name];
-  if (!d) { try { SYN[name] && SYN[name](); } catch { } return; }
+  if (!d) { try { SYN[name] && SYN[name](o); } catch { } return; }
   const vol = (o.vol ?? 1) * d.v, at = o.at || null, near = o.near ?? 1.6, far = o.far ?? 16;
   if (at && spatial(at, near, far).g < .004) return; // بعيد أوي
   const rate = (o.rate || 1) * (d.r ? 1 + (Math.random() * 2 - 1) * d.r : 1);
@@ -216,6 +216,10 @@ function tone(f, dur, type = 'sine', vol = .1, f2 = null, delay = 0) {
 const SYN = {
   zaghrouta: () => { for (let i = 0; i < 22; i++) tone(1300 + (i % 2) * 260, .07, 'sine', .05, null, i * .07); tone(1500, .6, 'sine', .05, 1900, 1.55); },
   cry: () => { for (let i = 0; i < 3; i++) tone(520 + Math.random() * 60, .32, 'sawtooth', .025, 420, i * .38); },
+  // دقة قلب (لب-دب) لما الحرامي قريب
+  heart: (o = {}) => { const v = Math.min(1, o.vol ?? .7); tone(95, .16, 'sine', .32 * v, 48); tone(190, .07, 'triangle', .05 * v, 90); tone(85, .18, 'sine', .26 * v, 44, .2); tone(170, .07, 'triangle', .04 * v, 80, .2); },
+  // سارينة البوليس
+  siren: () => { for (let i = 0; i < 2; i++) { tone(640, .5, 'triangle', .045, 1250, i * 1.0); tone(1250, .5, 'triangle', .045, 640, i * 1.0 + .5); } },
 };
 
 export function isMusic() { return false; }

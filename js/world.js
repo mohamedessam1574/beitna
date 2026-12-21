@@ -365,7 +365,7 @@ const F = {
     const g = new THREE.Group(), m = M('#888');
     [-1.6, 1.6].forEach(x => { cyl(g, .04, .04, 1.8, m, x, 0, 0, 8); box(g, .05, .05, .8, m, x, 1.78, 0); });
     [-.3, .3].forEach(z => box(g, 3.2, .01, .01, M('#ddd'), 0, 1.78, z));
-    [['#e74c3c', -1], ['#3498db', -.3], ['#f1c40f', .5], ['#ffffff', 1.1]].forEach(([c, x]) => box(g, .45, .55, .02, M(c, { side: THREE.DoubleSide }), x, 1.22, .3));
+    g.userData.wear = [['#e74c3c', -1], ['#3498db', -.3], ['#f1c40f', .5], ['#ffffff', 1.1]].map(([c, x]) => box(g, .45, .55, .02, M(c, { side: THREE.DoubleSide }), x, 1.22, .3));
     return g;
   },
   window(w = 1.2, h = 1.1) {

@@ -4,3 +4,6 @@
 
 - العب من هنا: https://mohamedessam1574.github.io/beitna/
 - الأونلاين شغال بـ Firebase Realtime Database، والـ Rules موجودة في `database.rules.json`.
+
+## Credits
+- Realistic characters: Universal Base Characters & Universal Animation Library by Quaternius (CC0)

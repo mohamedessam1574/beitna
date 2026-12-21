@@ -3,17 +3,68 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character } from './character.js?v=38';
+import { Character } from './character.js?v=45';
 
+// شخصيات واقعية (Quaternius Universal Base Characters - CC0) + الكرتونية القديمة
 export const MODELS = {
-  m: ['a', 'b', 'c', 'd', 'e', 'f'].map(v => 'mini_male_' + v),
-  f: ['b', 'c', 'd', 'e', 'f'].map(v => 'mini_female_' + v),
+  m: ['real_m_a', 'real_m_b', ...['a', 'b', 'c', 'd', 'e', 'f'].map(v => 'mini_male_' + v)],
+  f: ['real_f_a', 'real_f_b', ...['b', 'c', 'd', 'e', 'f'].map(v => 'mini_female_' + v)],
 };
 export const thumbOf = name => 'icons/' + name.replace('mini_male_', 'm_').replace('mini_female_', 'f_') + '.png';
+const isReal = n => n && n.startsWith('real_');
+const texL = new THREE.TextureLoader(), masks = {};
+const maskOf = g => masks[g] || (masks[g] = (() => { const t = texL.load(`models/real_${g}_mask.png?v=3`); t.flipY = false; t.colorSpace = THREE.NoColorSpace; return t; })());
+const REF_SKIN = new THREE.Color('#e9bf98');
+// لبس الشخصية الواقعية: بنلوّن التيشيرت والبنطلون والجزمة فوق الجسم
+function dressReal(ch, m) {
+  const g = ch.g === 'f' ? 'f' : 'm';
+  ch.realU = { uShirt: { value: new THREE.Color() }, uPants: { value: new THREE.Color() }, uShoe: { value: new THREE.Color('#2e2e30') }, uSkin: { value: new THREE.Color(1, 1, 1) }, uHair: { value: new THREE.Color() }, uMask: { value: maskOf(g) } };
+  const U = ch.realU;
+  m.traverse(o => {
+    if (!o.isMesh) return;
+    const n = o.material.name || '';
+    if (/Superhero/i.test(n)) {
+      const mt = o.material.clone();
+      mt.onBeforeCompile = sh => {
+        Object.assign(sh.uniforms, { uMask: U.uMask, uShirt: U.uShirt, uPants: U.uPants, uShoe: U.uShoe, uSkin: U.uSkin });
+        sh.fragmentShader = 'uniform sampler2D uMask; uniform vec3 uShirt; uniform vec3 uPants; uniform vec3 uShoe; uniform vec3 uSkin;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+          vec3 mk = texture2D(uMask, vMapUv).rgb;
+          float lum = dot(diffuseColor.rgb, vec3(.299, .587, .114));
+          float sh2 = mix(1.0, clamp(lum / 0.42, 0.7, 1.2), 0.1);
+          vec3 base = diffuseColor.rgb * uSkin;
+          base = mix(base, uShirt * sh2, mk.r);
+          base = mix(base, uPants * sh2, mk.g);
+          base = mix(base, uShoe * sh2, mk.b);
+          diffuseColor.rgb = base;
+          float cloth = clamp(mk.r + mk.g + mk.b, 0.0, 1.0);`).replace('mapN.xy *= normalScale;', 'mapN.xy *= normalScale * (1.0 - 0.92 * cloth);');
+      };
+      mt.customProgramCacheKey = () => 'realbody';
+      o.material = mt;
+    } else if (/Hair/i.test(n)) {
+      const mt = o.material.clone();
+      mt.onBeforeCompile = sh => {
+        sh.uniforms.uHair = U.uHair;
+        sh.fragmentShader = 'uniform vec3 uHair;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+          float hl = dot(diffuseColor.rgb, vec3(.299, .587, .114));
+          diffuseColor.rgb = uHair * clamp(hl * 2.6, 0.35, 1.6);`);
+      };
+      mt.customProgramCacheKey = () => 'realhair';
+      o.material = mt;
+    }
+  });
+  applyRealLook(ch);
+}
+function applyRealLook(ch) {
+  const U = ch.realU; if (!U) return;
+  const L = ch.look || {};
+  U.uShirt.value.set(L.shirt || '#e2574c'); U.uPants.value.set(L.pants || '#2f3e5c'); U.uHair.value.set(L.hair || '#1f1a17');
+  const sk = new THREE.Color(L.skin || '#e9bf98');
+  U.uSkin.value.setRGB(Math.min(1.25, sk.r / REF_SKIN.r), Math.min(1.25, sk.g / REF_SKIN.g), Math.min(1.25, sk.b / REF_SKIN.b));
+}
 
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
 const cache = {};
-export const loadGLB = name => cache[name] || (cache[name] = new Promise((res, rej) => loader.load(`models/${name}.glb?v=1`, res, undefined, rej)));
+export const loadGLB = name => cache[name] || (cache[name] = new Promise((res, rej) => loader.load(`models/${name}.glb?v=2`, res, undefined, rej)));
 
 const SCALE = 2.55;
 const CLIP = {
@@ -27,7 +78,8 @@ const CLIP = {
 };
 export const FACE = { r: .13, y: .17, z: .2 };
 export const SLEEP = { r: 0, z: 0, y: .08 };
-const ONCE = new Set(['die', 'pick-up', 'jump']);
+const ONCE = new Set(['die', 'pick-up', 'jump', 'consume']);
+const REALX = { slip: 'fall', dance: 'dance', eat: 'consume', drink: 'consume', wave: 'wave', fold: 'folded' };
 
 export class Avatar extends Character {
   build() {
@@ -39,6 +91,7 @@ export class Avatar extends Character {
     const list = MODELS[this.g] || MODELS.m;
     this.look.model = list.includes(l.model) ? l.model : list[0];
     if (this.look.model !== this.modelName) this.loadModel(this.look.model);
+    else applyRealLook(this);
   }
   async loadModel(name) {
     this.modelName = name;
@@ -47,19 +100,24 @@ export class Avatar extends Character {
     if (this.modelName !== name) return;
     this.holder.clear();
     const m = cloneSkinned(g.scene);
-    m.scale.setScalar(SCALE);
+    this.real = isReal(name);
+    if (this.real) {
+      const box = new THREE.Box3().setFromObject(m), h = box.getSize(new THREE.Vector3()).y;
+      const k = (this.g === 'f' ? 1.66 : 1.76) / h; m.scale.set(k * .9, k, k * .9);
+      dressReal(this, m);
+    } else { m.scale.setScalar(SCALE); this.realU = null; }
     m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; if (this.root.userData.pick) o.userData.item = this.root.userData.pick; } });
     this.holder.add(m); this.model = m;
     this.mixer = new THREE.AnimationMixer(m);
     this.clips = {}; g.animations.forEach(c => (this.clips[c.name] = c));
     this.actions = {}; this.cur = null;
-    this.torso = null; m.traverse(o => { if (o.isBone && o.name === 'torso') this.torso = o; });
+    this.torso = null; m.traverse(o => { if (o.isBone && (o.name === 'torso' || o.name === 'spine_01')) this.torso = o; });
     if (this.g === 'f' && this.torso) {
       this.belly = new THREE.Mesh(new THREE.SphereGeometry(.11, 16, 12), new THREE.MeshStandardMaterial({ color: '#f1c2a4', roughness: .7 }));
       this.belly.castShadow = true; this.torso.add(this.belly); this.belly.visible = false;
       this.setBelly(this.bellyP);
     }
-    this.head = null; m.traverse(o => { if (o.isBone && o.name === 'head') this.head = o; });
+    this.head = null; m.traverse(o => { if (o.isBone && (o.name === 'head' || o.name === 'Head')) this.head = o; });
     if (this.faceURL) this.setFace(this.faceURL, true);
     this.onModel && this.onModel(m);
   }
@@ -74,6 +132,18 @@ export class Avatar extends Character {
     const disc = new THREE.Mesh(new THREE.CircleGeometry(FACE.r, 48), new THREE.MeshBasicMaterial({ map: tex }));
     const rim = new THREE.Mesh(new THREE.RingGeometry(FACE.r, FACE.r * 1.08, 40), new THREE.MeshStandardMaterial({ color: '#ffffff' }));
     rim.position.z = -.001; g.add(disc, rim);
+    if (this.real) {
+      // الراس الواقعي بمقاس ووضع مختلف: بنحسب المكان في العالم
+      this.root.updateMatrixWorld(true);
+      const hp = new THREE.Vector3(), hq = new THREE.Quaternion(), hs = new THREE.Vector3(), rq = new THREE.Quaternion();
+      this.head.getWorldPosition(hp); this.head.getWorldQuaternion(hq); this.head.getWorldScale(hs); this.root.getWorldQuaternion(rq);
+      const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(rq);
+      const tgt = hp.clone().addScaledVector(fwd, .13).add(new THREE.Vector3(0, .075, 0));
+      this.head.add(g); g.position.copy(this.head.worldToLocal(tgt));
+      g.quaternion.copy(hq.invert().multiply(rq));
+      g.scale.setScalar(.64 / hs.x);
+      this.faceMesh = g; return;
+    }
     g.position.set(0, FACE.y, FACE.z); this.head.add(g); this.faceMesh = g;
   }
   setBelly(p) {
@@ -115,6 +185,7 @@ export class Avatar extends Character {
 
     const mode = this.mode;
     let clip = CLIP[mode] || 'idle';
+    if (this.real && REALX[mode] && this.clips[REALX[mode]]) clip = REALX[mode];
     if (this.carry && (mode === 'idle' || mode === 'hand')) clip = 'holding-both';
     this.play(clip);
     if (this.actions[clip]) this.actions[clip].timeScale = clip === 'walk' ? 1.35 : 1;
@@ -122,8 +193,8 @@ export class Avatar extends Character {
 
     // لمسات إضافية
     const B = this.body; B.position.set(0, 0, 0); B.rotation.set(0, 0, 0);
-    if (mode === 'dance') { B.position.y = Math.abs(Math.sin(this.t * 6)) * .12; B.rotation.y = Math.sin(this.t * 3) * .7; }
-    if (['sleep', 'lie', 'nap'].includes(mode)) { B.position.y = SLEEP.y; B.rotation.y = SLEEP.r; B.position.z = SLEEP.z; }
+    if (mode === 'dance' && !this.real) { B.position.y = Math.abs(Math.sin(this.t * 6)) * .12; B.rotation.y = Math.sin(this.t * 3) * .7; }
+    if (['sleep', 'lie', 'nap'].includes(mode)) { B.position.y = this.real ? .02 : SLEEP.y; B.rotation.y = SLEEP.r; B.position.z = this.real ? -.45 : SLEEP.z; }
     if (['sit', 'watch', 'dine', 'toilet', 'guitar', 'swing', 'ride'].includes(mode)) B.position.y = -.02;
     if (mode === 'drive') B.position.y = -.1;
     if (mode === 'laugh') B.rotation.x = Math.sin(this.t * 16) * .05;

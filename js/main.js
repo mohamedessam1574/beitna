@@ -1,19 +1,19 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { Grid } from './path.js?v=38';
-import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=38';
-import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=38';
-import { Avatar as Character, MODELS, thumbOf, loadProp, SLEEP, FACE } from './avatar.js?v=38';
-import { createNet, online, LocalNet } from './net.js?v=38';
-import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=38';
-import { playMini } from './minigames.js?v=38';
-import { initVersus } from './versus.js?v=38';
-import { initBaby } from './baby.js?v=38';
-import { buildDests, PLACES } from './dest.js?v=38';
-import { initDrive } from './drive.js?v=38';
-import { initPrank } from './prank.js?v=38';
-import { initBuild } from './build.js?v=38';
-import { initStory } from './story.js?v=38';
+import { Grid } from './path.js?v=45';
+import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=45';
+import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=45';
+import { Avatar as Character, MODELS, thumbOf, loadProp, SLEEP, FACE } from './avatar.js?v=45';
+import { createNet, online, LocalNet } from './net.js?v=45';
+import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=45';
+import { playMini } from './minigames.js?v=45';
+import { initVersus } from './versus.js?v=45';
+import { initBaby } from './baby.js?v=45';
+import { buildDests, PLACES } from './dest.js?v=45';
+import { initDrive } from './drive.js?v=45';
+import { initPrank } from './prank.js?v=45';
+import { initBuild } from './build.js?v=45';
+import { initStory } from './story.js?v=45';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -144,6 +144,8 @@ function updateSky() {
 /* ============ الحالة ============ */
 let net = null;
 let profile = store.get('profile', { name: '', g: 'm', look: { skin: SKIN[1], hair: HAIR[0], shirt: SHIRT[0], pants: PANTS[0] } });
+// الشخصيات الواقعية بقت هي الأساس
+if (!store.get('realV1', false)) { profile.look = profile.look || {}; if (!profile.look.model || /^mini_/.test(profile.look.model)) profile.look.model = profile.g === 'f' ? 'real_f_a' : 'real_m_a'; store.set('profile', profile); store.set('realV1', true); }
 let me = null;
 const others = new Map();   // uid -> {char, data, seq, tag}
 let state = { act: null, obj: null, sp: 0, seq: 0, face: null, fx: null };
@@ -1812,7 +1814,7 @@ function frame() {
   }
   controls.target.x = Math.max(-16, Math.min(16, controls.target.x));
   controls.target.z = Math.max(-11, Math.min(17, controls.target.z));
-  controls.target.y = 0;
+  controls.target.y = window.__camY || 0;
   controls.update();
   if (place === 'home') updateWalls(world, camera, dt);
   updateLightPool(dt);

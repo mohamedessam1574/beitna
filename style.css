@@ -395,7 +395,7 @@ body.building .holdbar{display:none!important}
 @media (max-width:400px){#partner{max-width:22vw}.st{padding:4px 7px;font-size:12px}}
 .coupbar{bottom:calc(env(safe-area-inset-bottom) + 290px);z-index:12}
 /* 📺 التلفزيون (نسخة 91): الفيديو ورا الـ canvas والشاشة بتتخرم */
-#tvbox{position:fixed;left:0;top:0;width:480px;height:270px;transform-origin:0 0;pointer-events:none;background:#000;opacity:0;will-change:transform}
+#tvbox{position:fixed;left:0;top:0;width:480px;height:270px;transform-origin:0 0;pointer-events:none;background:#000;will-change:transform}
 #tvbox iframe{display:block;width:480px;height:270px;border:0}
 #tvbox.big{z-index:60;pointer-events:auto;border-radius:6px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6)}
 .tvbigbar{position:fixed;left:50%;transform:translateX(-50%);z-index:61;display:none;gap:8px;align-items:center;background:rgba(20,26,36,.9);color:#fff;border-radius:999px;padding:6px 8px;font-family:Cairo,sans-serif;max-width:94vw}
@@ -411,3 +411,5 @@ body.building .holdbar{display:none!important}
 #tvRemote button:active{transform:translateY(2px);box-shadow:0 1px 0 #0b0c0f}
 #tvRemote button.sm{height:38px;font-size:18px;background:#2d6fd6}
 #tvRemote button.hide{display:none}
+#tvRemote button.pulse{animation:tvpulse 1s ease-in-out infinite}
+@keyframes tvpulse{50%{background:#e2574c;box-shadow:0 0 0 6px rgba(226,87,76,.35)}}

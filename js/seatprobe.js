@@ -21,6 +21,7 @@ export async function run(c) {
     const list = []; (function walk(n) { if (!n.visible) return; if (n.isMesh && !n.isSkinnedMesh) list.push(n); n.children.forEach(walk); })(I[id].obj);
     const rc = new THREE.Raycaster();
     for (const y of [.55, .65, .8]) { rc.set(new THREE.Vector3(me.root.position.x, y, me.root.position.z), new THREE.Vector3(-fx, 0, -fz)); rc.far = 1.5; const h = rc.intersectObjects(list, false)[0]; log('   backrest from root at y', y, h ? h.distance.toFixed(2) : 'none'); }
+    log('   lean ang', (me._la||0).toFixed(2), 'tag', me.tag.el.style.transform, 'hud bottom', document.querySelector('#hud .stats').getBoundingClientRect().bottom.toFixed(0));
     me.clearPose && c.goIdle(); await wait(800);
   }
   log('DONE');

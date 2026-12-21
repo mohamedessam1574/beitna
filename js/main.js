@@ -1,26 +1,26 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { Grid } from './path.js?v=94';
-import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=94';
-import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=94';
-import { Avatar as Character, MODELS, thumbOf, loadProp, loadGLB, SLEEP, FACE } from './avatar.js?v=94';
-import { createNet, online, LocalNet } from './net.js?v=94';
-import { sfx, isMusic, setMusic, isSfx, setSfx, setListener, loopOn, loopOff, loopSet, tickAudio, voiceMode, recMode } from './audio.js?v=94';
-import { playMini } from './minigames.js?v=94';
-import { initVersus } from './versus.js?v=94';
-import { initBaby } from './baby.js?v=94';
-import { buildDests, PLACES } from './dest.js?v=94';
-import { initDrive } from './drive.js?v=94';
-import { initPrank } from './prank.js?v=94';
-import { initBuild } from './build.js?v=94';
-import { initFun } from './fun.js?v=94';
-import { initStory } from './story.js?v=94';
-import { initKitchen } from './kitchen.js?v=94';
-import { initCouple } from './couple.js?v=94';
-import { initTV } from './tv.js?v=94';
-import { initBath } from './bath.js?v=94';
-import { initRooms } from './rooms.js?v=94';
+import { Grid } from './path.js?v=95';
+import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=95';
+import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=95';
+import { Avatar as Character, MODELS, thumbOf, loadProp, loadGLB, SLEEP, FACE } from './avatar.js?v=95';
+import { createNet, online, LocalNet } from './net.js?v=95';
+import { sfx, isMusic, setMusic, isSfx, setSfx, setListener, loopOn, loopOff, loopSet, tickAudio, voiceMode, recMode } from './audio.js?v=95';
+import { playMini } from './minigames.js?v=95';
+import { initVersus } from './versus.js?v=95';
+import { initBaby } from './baby.js?v=95';
+import { buildDests, PLACES } from './dest.js?v=95';
+import { initDrive } from './drive.js?v=95';
+import { initPrank } from './prank.js?v=95';
+import { initBuild } from './build.js?v=95';
+import { initFun } from './fun.js?v=95';
+import { initStory } from './story.js?v=95';
+import { initKitchen } from './kitchen.js?v=95';
+import { initCouple } from './couple.js?v=95';
+import { initTV } from './tv.js?v=95';
+import { initBath } from './bath.js?v=95';
+import { initRooms } from './rooms.js?v=95';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -433,8 +433,8 @@ function enter(code, isNew) {
     joying: () => joyWas, isNight: () => isNight, isBusy: () => busy, sitAt, tvOn: () => { if (!shared.tv) { net.setShared('tv', true); if (net.offline) setTV(true); } },
     hugStarted: () => { startTimed('hug'); completeTask('hug'); story && story.count('hug'); },
   });
-  if (params.has('bathtest') && params.has('local')) setTimeout(() => import('./bathtest.js?v=94').then(m => m.run({ bath, rooms, world, me: () => me, state: () => state, useItem, others, Character, makeTag, scene, params, walkTo, now: () => net.now(), bathDbg: () => bath.dbg() })), 2500);
-  if (selfTest) setTimeout(() => import('./selftest.js?v=94').then(m => m.run({ kitchen, couple, world, me: () => me, state: () => state, useItem, $, others, Character, makeTag, scene, emote, partner })), 1500);
+  if (params.has('bathtest') && params.has('local')) setTimeout(() => import('./bathtest.js?v=95').then(m => m.run({ bath, rooms, world, me: () => me, state: () => state, useItem, others, Character, makeTag, scene, params, walkTo, now: () => net.now(), bathDbg: () => bath.dbg() })), 2500);
+  if (selfTest) setTimeout(() => import('./selftest.js?v=95').then(m => m.run({ kitchen, couple, world, me: () => me, state: () => state, useItem, $, others, Character, makeTag, scene, emote, partner })), 1500);
   kitchen = initKitchen({
     scene, net, world, $, toast, sfx, loopOn, loopOff, esc, reward, completeTask, completeByAct, walkTo, publish, goIdle, cancelTimed, flyEmoji, bubble, openPanel, today,
     playMini: selfTest ? async () => ({ stars: 2 }) : playMini, fast: selfTest,
@@ -455,8 +455,8 @@ function enter(code, isNew) {
     uiBusy: () => !$('chat').classList.contains('hide') || !$('panel').classList.contains('hide') || !$('modal').classList.contains('hide'),
     setOn: on => { net.setShared('tv', on); if (net.offline) setTV(on); },
   });
-  if (params.has('seatprobe') && params.has('local')) import('./seatprobe.js?v=94').then(m => m.run({ world, me: () => me, useItem, goIdle }));
-  if (params.has('tvtest') && params.has('local')) setTimeout(() => import('./tvtest.js?v=94').then(m => m.run({ tv: tvApi, world, me: () => me, useItem, goIdle, shared, evNow: () => evNow, evData: () => evData, $ })), 2500);
+  if (params.has('seatprobe') && params.has('local')) import('./seatprobe.js?v=95').then(m => m.run({ world, me: () => me, useItem, goIdle }));
+  if (params.has('tvtest') && params.has('local')) setTimeout(() => import('./tvtest.js?v=95').then(m => m.run({ tv: tvApi, world, me: () => me, useItem, goIdle, shared, evNow: () => evNow, evData: () => evData, $ })), 2500);
   rooms = initRooms({
     scene, net, world, toast, sfx, walkTo, publish, goIdle, me: () => me, place: () => place, isNight: () => isNight, inGame: () => inGame,
     onLight: () => { poolT = 0; updateSky(); },
@@ -1810,6 +1810,13 @@ const v3 = new THREE.Vector3();
 const SITS = ['sit', 'watch', 'dine', 'toilet', 'swing'];
 function screenOf(ch, y = 2.15) {
   const lying = ['sleep', 'lie', 'nap'].includes(ch.mode);
+  // الاسم فوق الراس بالظبط (من عضمة الراس) عشان ميطلعش فوق خالص لما الكاميرا قريبة (نسخة 95)
+  const hb = !lying && ch.model && ch.root.visible && (ch._hbM === ch.model ? ch._hb : (ch._hbM = ch.model, ch._hb = ch.model.getObjectByName('Bip01_Head') || null));
+  if (hb) {
+    hb.getWorldPosition(v3); v3.y += .3;
+    v3.project(camera);
+    return { x: (v3.x * .5 + .5) * innerWidth, y: (-v3.y * .5 + .5) * innerHeight, vis: v3.z < 1 };
+  }
   const k = ch.g === 'f' ? .95 : 1;
   v3.set(ch.pos.x, lying ? ch.pos.y + .7 : SITS.includes(ch.mode) && ch.rb ? ch.pos.y + 1.35 * k : ch.pos.y + y * k - (SITS.includes(ch.mode) || ch.mode === 'drive' ? .5 : ['pet', 'feed', 'clean'].includes(ch.mode) ? .3 : 0), ch.pos.z);
   v3.project(camera);
@@ -1827,11 +1834,34 @@ function setPos(el, vis, x, y) {
   el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%,-100%)`;
 }
 const LYING_M = new Set(['sleep', 'lie', 'nap']);
+let hudT = 0, hudBottom = 0;
+// القعدة على الكنبة والفوتيه: الضهر بيرجع لورا على المسند بدل ما يبقى قاعد على الطرف (نسخة 95)
+const _sl = new THREE.Vector3(), _sd = new THREE.Vector3(), _sf = new THREE.Vector3(), _slr = new THREE.Raycaster();
+function seatLean(c) {
+  if (!c || !c.model || !c.lean || !c.root.visible || !(c.mode === 'sit' || c.mode === 'watch')) { if (c) c._lk = null; return; }
+  const p = c.root.position, key = c.mode + p.x.toFixed(2) + p.z.toFixed(2);
+  const bx = -Math.sin(c.yaw), bz = -Math.cos(c.yaw);
+  if (c._lk !== key) {
+    c._lk = key; c._la = 0;
+    const it = ['sofa', 'armchair'].map(id => world.items[id]).find(i => i && Math.hypot(i.x - p.x, i.z - p.z) < 1.7);
+    const sp = it && c.model.getObjectByName('Bip01_Spine2');
+    if (sp) {
+      const meshes = []; it.obj.traverse(o => { if (o.isMesh && o.visible) meshes.push(o); });
+      sp.getWorldPosition(_sl); _slr.set(_sl, _sd.set(bx, 0, bz)); _slr.far = 1;
+      const h = _slr.intersectObjects(meshes, false)[0];
+      c._la = h ? THREE.MathUtils.clamp(Math.atan2(h.distance - .13, .34), 0, .3) : .2;
+    }
+  }
+  if (c._la > .01) { c.lean('Bip01_Spine', _sd.set(bx, 0, bz), c._la); c.lean('Bip01_Head', _sf.set(-bx, 0, -bz), c._la * .8); }
+}
 function updateTags() {
   updateStandBtn();
   const list = me ? [[me, me.tag], ...[...others.values()].map(o => [o.char, o.tag])] : [];
+  // الاسم ميطلعش فوق أزرار ونقط الشاشة اللي فوق
+  if ((hudT -= 1) <= 0) { hudT = 60; const st = document.querySelector('#hud .stats'); hudBottom = st && !$('hud').classList.contains('hide') ? st.getBoundingClientRect().bottom + 6 : 0; }
   for (const [ch, t] of list) {
     const s = screenOf(ch);
+    if (hudBottom) { if (!t.hT || (t.hN = (t.hN || 0) + 1) % 30 === 0) t.hT = t.el.offsetHeight || 40; if (s.y - t.hT < hudBottom) s.y = hudBottom + t.hT; }
     setPos(t.el, s.vis && !ch.root.userData.hideTag, s.x, s.y);
     // من غير إيموجي واحنا نايمين (سرير، كنبة، بطانية الجنينة) — طلب محمد
     const lying = LYING_M.has(ch.mode);
@@ -2247,6 +2277,7 @@ function frame(ts) {
   if (preview) preview.update(dt);
   others.forEach(o => o.char.update(dt));
   couple && couple.post(dt, t);
+  if (place === 'home') { seatLean(me); others.forEach(o => seatLean(o.char)); }
   kitchen && kitchen.update(dt, t);
   bath && bath.update(dt, t);
   rooms && rooms.update(dt);

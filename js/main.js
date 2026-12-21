@@ -1,21 +1,21 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { Grid } from './path.js?v=85';
-import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=85';
-import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=85';
-import { Avatar as Character, MODELS, thumbOf, loadProp, loadGLB, SLEEP, FACE } from './avatar.js?v=85';
-import { createNet, online, LocalNet } from './net.js?v=85';
-import { sfx, isMusic, setMusic, isSfx, setSfx, setListener, loopOn, loopOff, loopSet, tickAudio, voiceMode, recMode } from './audio.js?v=85';
-import { playMini } from './minigames.js?v=85';
-import { initVersus } from './versus.js?v=85';
-import { initBaby } from './baby.js?v=85';
-import { buildDests, PLACES } from './dest.js?v=85';
-import { initDrive } from './drive.js?v=85';
-import { initPrank } from './prank.js?v=85';
-import { initBuild } from './build.js?v=85';
-import { initFun } from './fun.js?v=85';
-import { initStory } from './story.js?v=85';
+import { Grid } from './path.js?v=86';
+import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=86';
+import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=86';
+import { Avatar as Character, MODELS, thumbOf, loadProp, loadGLB, SLEEP, FACE } from './avatar.js?v=86';
+import { createNet, online, LocalNet } from './net.js?v=86';
+import { sfx, isMusic, setMusic, isSfx, setSfx, setListener, loopOn, loopOff, loopSet, tickAudio, voiceMode, recMode } from './audio.js?v=86';
+import { playMini } from './minigames.js?v=86';
+import { initVersus } from './versus.js?v=86';
+import { initBaby } from './baby.js?v=86';
+import { buildDests, PLACES } from './dest.js?v=86';
+import { initDrive } from './drive.js?v=86';
+import { initPrank } from './prank.js?v=86';
+import { initBuild } from './build.js?v=86';
+import { initFun } from './fun.js?v=86';
+import { initStory } from './story.js?v=86';
 
 const $ = id => document.getElementById(id);
 const store = {

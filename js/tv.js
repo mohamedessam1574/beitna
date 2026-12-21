@@ -6,10 +6,10 @@ import * as THREE from 'three';
 // القنوات: بس البث الرسمي اللي القنوات نفسها منزلاه لايف على يوتيوب
 // c = رقم القناة على يوتيوب (بيجيب اللايف الحالي حتى لو البث اتعاد)، v = رقم الفيديو اللايف (احتياطي)
 export const CHANNELS = [
-  { name: 'ماسبيرو زمان', sub: 'مسلسلات زمان', col: '#c99a3a', src: [{ c: 'UColf1L4k9OVGwzuwNkzEOLg' }, { v: 'RpOyP0JmtVs' }] },
-  { name: 'ماسبيرو دراما', sub: 'دراما مصرية', col: '#8a5bd6', src: [{ c: 'UCrIy5XTmRPwZPOlilXDWacA' }, { v: 'oEUNOgvim1s' }] },
+  { name: 'ماسبيرو زمان', sub: 'مسلسلات زمان', col: '#c99a3a', src: [{ v: 'RpOyP0JmtVs' }, { c: 'UColf1L4k9OVGwzuwNkzEOLg' }] },
+  { name: 'ماسبيرو دراما', sub: 'دراما مصرية', col: '#8a5bd6', src: [{ v: 'oEUNOgvim1s' }, { c: 'UCrIy5XTmRPwZPOlilXDWacA' }] },
   { name: 'القاهرة الإخبارية', sub: 'أخبار', col: '#d8433a', src: [{ v: 'AzJ2LvNa1Zs' }, { c: 'UCktyejXTxWaKfrgp1Oq7CMQ' }] },
-  { name: 'إكسترا نيوز', sub: 'أخبار', col: '#3b7be0', src: [{ c: 'UC65F33K2cXk9hGDbOQYhTOw' }, { v: 'Y0qnNZq8Abw' }] },
+  { name: 'إكسترا نيوز', sub: 'أخبار', col: '#3b7be0', src: [{ v: 'Y0qnNZq8Abw' }, { c: 'UC65F33K2cXk9hGDbOQYhTOw' }] },
 ];
 const W = 480, H = 270;                       // مقاس الفيديو الأصلي (صغير عشان النت)
 const WATCHING = new Set(['watch', 'sit']);
@@ -22,7 +22,7 @@ export function initTV(ctx) {
   let ch = 0, chN = null, chBy = null;
   let api = null, apiState = 'none';            // none | loading | ok | fail
   let player = null, box = null, frame = null, srcI = 0, pstate = 'off'; // off | load | play | fail
-  let switchT = 0, osdT = 0, idleT = 0, big = false, needTap = false, lastVol = -1, lastMut = null, lastCss = '', unmuteChk = 0, unmuteAt = 0, gen = 0;
+  let switchT = 0, osdT = 0, idleT = 0, big = false, needTap = false, lastVol = -1, lastMut = null, lastCss = '', unmuteChk = 0, unmuteAt = 0, gen = 0, failT = 0, playerCh = -1, ready = false, loadT = 0, needPlay = false, withSnd = false;
   const pressT = new Map();                      // char -> وقت الدوسة على الريموت
 
   /* ---------- الشاشة: خرم شفاف + شريط رقم القناة ---------- */
@@ -77,45 +77,59 @@ export function initTV(ctx) {
     gen++;
     if (player) { try { player.destroy(); } catch { } }
     player = null; if (frame) { frame.remove(); frame = null; }
-    pstate = 'off'; lastVol = -1; lastMut = null; needTap = false;
+    pstate = 'off'; lastVol = -1; lastMut = null; needTap = false; needPlay = false; loadT = 0; ready = false;
   }
-  async function start() {
+  async function start(sound = false) {
     kill();
+    withSnd = sound;
     pstate = 'load';
     const g0 = ++gen;
     const ok = await loadApi();
     if (g0 !== gen) return;
     if (!ok) { pstate = 'fail'; return; }
     ensureBox();
-    const my = ch, s = CHANNELS[ch].src[srcI];
+    playerCh = ch; ready = false;
+    const s = CHANNELS[ch].src[srcI];
     if (!s) { pstate = 'fail'; return; }
-    const q = `enablejsapi=1&autoplay=1&mute=1&playsinline=1&controls=0&disablekb=1&fs=0&rel=0&iv_load_policy=3&origin=${encodeURIComponent(location.origin)}`;
+    // ساكت الأول عشان الموبايل يسمح يشتغل لوحده؛ في العرض الكبير بصوت وبأزرار يوتيوب عشان دوسة واحدة تشغّله
+    const q = `enablejsapi=1&autoplay=1&mute=${sound ? 0 : 1}&playsinline=1&controls=${sound ? 1 : 0}&disablekb=1&fs=0&rel=0&iv_load_policy=3&origin=${encodeURIComponent(location.origin)}`;
     frame = document.createElement('iframe');
     frame.width = W; frame.height = H; frame.title = CHANNELS[ch].name;
     frame.allow = 'autoplay; encrypted-media; picture-in-picture';
     frame.referrerPolicy = 'strict-origin-when-cross-origin';
     frame.src = s.c ? `https://www.youtube.com/embed/live_stream?channel=${s.c}&${q}` : `https://www.youtube.com/embed/${s.v}?${q}`;
     box.appendChild(frame);
-    const next = () => { if (ch !== my) return; srcI++; if (srcI < CHANNELS[ch].src.length) start(); else { kill(); pstate = 'fail'; } };
+    const next = () => { if (ch !== playerCh) return; srcI++; tune(); };
     player = new window.YT.Player(frame, {
       events: {
         onReady: e => {
-          if (ch !== my) return;
+          ready = true;
+          if (ch !== playerCh) return;
           let d = {}; try { d = e.target.getVideoData() || {}; } catch { }
           if (d.isPlayable === false) return next();
           try { e.target.playVideo(); } catch { }
           applySound(true);
         },
         onStateChange: e => {
-          if (ch !== my) return;
-          if (e.data === 1) { pstate = 'play'; }
-          if (e.data === 2 && !lastMut && performance.now() - unmuteAt < 3500) {          // المتصفح وقّفه عشان الصوت ← نكمّله ساكت ونطلب دوسة
+          if (ch !== playerCh) return;
+          if (e.data === 1) { pstate = 'play'; needPlay = false; }
+          if (e.data === 2 && !big && !lastMut && performance.now() - unmuteAt < 3500) {          // المتصفح وقّفه عشان الصوت ← نكمّله ساكت ونطلب دوسة
             needTap = true; try { e.target.mute(); e.target.playVideo(); } catch { } lastMut = true;
           }
         },
         onError: () => next(),
       },
     });
+  }
+  // تقليب القناة: لو المشغّل موجود بنغيّر الفيديو جوّاه (الآيفون بيفتكر إنك سمحت بالصوت)، غير كده مشغّل جديد
+  function tune() {
+    const s = CHANNELS[ch].src[srcI];
+    if (!s) { kill(); pstate = 'fail'; return; }
+    if (player && ready && s.v && player.loadVideoById) {
+      playerCh = ch; pstate = 'load'; loadT = 0; needPlay = false;
+      try { player.loadVideoById(s.v); if (frame) frame.title = CHANNELS[ch].name; return; } catch { }
+    }
+    start(withSnd || big);
   }
   function applySound(force) {
     if (!player || !player.setVolume) return;
@@ -132,15 +146,16 @@ export function initTV(ctx) {
   }
   function soundTap() {
     needTap = false; unmuteAt = 0;
-    try { player && player.unMute(); player && player.playVideo(); lastMut = false; } catch { }
     if (!big) setBig(true);
-    toast('لو لسه مفيش صوت، دوس على الفيديو نفسه مرة 🔊', 2600);
+    else { try { player && player.unMute(); player && player.playVideo(); lastMut = false; } catch { } }
   }
   function setBig(on) {
     big = on; lastCss = '';
     if (!box) return;
     box.classList.toggle('big', on); box.bar.classList.toggle('on', on);
     if (on) box.bar.querySelector('b').textContent = `${ch + 1} • ${CHANNELS[ch].name}`;
+    // الآيفون مش بيسمح يشتغل بصوت إلا بدوسة على الفيديو نفسه: نفتحه بصوت وبزرار التشغيل بتاع يوتيوب
+    if (on && (pstate !== 'play' || needTap || lastMut || !withSnd)) { srcI = 0; start(true); toast('لو الفيديو واقف، دوس ▶ عليه مرة واحدة', 2600); }
   }
 
   /* ---------- القناة ---------- */
@@ -150,7 +165,7 @@ export function initTV(ctx) {
     ch = i; chBy = by || null; if (n !== undefined) chN = n;
     switchT = .75; osdT = 3.2; drawOsd();
     if (box && big) box.bar.querySelector('b').textContent = `${ch + 1} • ${CHANNELS[ch].name}`;
-    if (changed) { srcI = 0; if (pstate !== 'off' || active()) start(); }
+    if (changed) { srcI = 0; if (pstate !== 'off' || active()) tune(); }
   }
   function press(dir) {
     const it = world.items.tv; if (!it) return;
@@ -178,7 +193,7 @@ export function initTV(ctx) {
   function targetVol() {
     if (!ctx.sfxOn() || !active()) return 0;
     const m = ctx.me(), d = distMe();
-    let v = d < 2.6 ? 1 : Math.max(0, 1 - (d - 2.6) / 9);
+    let v = d < 5 ? 1 : Math.max(0, 1 - (d - 5) / 9);
     if (!ctx.inside(m.pos.x, m.pos.z)) v *= .35;
     return v * .85;
   }
@@ -223,7 +238,7 @@ export function initTV(ctx) {
     <button data-t="next" aria-label="القناة اللي بعدها">▲</button>
     <button data-t="prev" aria-label="القناة اللي قبلها">▼</button>
     <button data-t="big" class="sm" aria-label="اتفرج كبير">⛶</button>
-    <button data-t="snd" class="sm hide" aria-label="شغّل الصوت">🔊</button>`;
+    <button data-t="snd" class="sm hide" aria-label="شغّل بالصوت">▶</button>`;
   ui.onclick = e => {
     const t = e.target.closest('button')?.dataset.t; if (!t) return;
     if (t === 'next') press(1); else if (t === 'prev') press(-1);
@@ -264,7 +279,9 @@ export function initTV(ctx) {
         P8[i * 2] = (_v.x + 1) / 2 * cw; P8[i * 2 + 1] = (1 - _v.y) / 2 * chh;
       }
       css = ok ? homography(P8) : null;
-      if (!css) css = 'translate(-9999px,0)';
+      // لو الشاشة برا الكادر، الفيديو يفضل جوه الشاشة (مستخبي ورا اللعبة) عشان الموبايل ميوقفوش
+      if (css) { const cx = (P8[0] + P8[2] + P8[4] + P8[6]) / 4, cy = (P8[1] + P8[3] + P8[5] + P8[7]) / 4; if (cx < -50 || cy < -50 || cx > cw + 50 || cy > chh + 50) css = null; }
+      if (!css) css = 'translate(8px,8px) scale(0.25)';
     }
     if (css !== lastCss) { box.style.transform = css; lastCss = css; }
   }
@@ -279,6 +296,12 @@ export function initTV(ctx) {
       g.font = 'bold 40px Cairo, sans-serif'; g.fillText(String(ch + 1), w / 2, h / 2 - 22);
       g.font = 'bold 20px Cairo, sans-serif'; g.fillText(k.name, w / 2, h / 2 + 20);
       g.font = '600 13px Cairo, sans-serif'; g.fillStyle = 'rgba(255,255,255,.8)'; g.fillText('🔴 مباشر', w / 2, h / 2 + 46);
+    } else if (needPlay && pstate === 'load') {
+      g.fillStyle = '#101218'; g.fillRect(0, 0, w, h);
+      g.fillStyle = CHANNELS[ch].col; g.beginPath(); g.arc(w / 2, h / 2 - 16, 24, 0, 7); g.fill();
+      g.fillStyle = '#fff'; g.beginPath(); g.moveTo(w / 2 - 8, h / 2 - 30); g.lineTo(w / 2 + 13, h / 2 - 16); g.lineTo(w / 2 - 8, h / 2 - 2); g.fill();
+      g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = 'bold 15px Cairo, sans-serif';
+      g.fillText(`${ch + 1} ${CHANNELS[ch].name}: دوس ⛶ وشغّل`, w / 2, h / 2 + 30);
     } else if (switchT > 0 || pstate === 'load' || pstate === 'off') {
       const im = g.createImageData(w >> 1, h >> 1), d = im.data;
       for (let i = 0; i < d.length; i += 4) { const v = Math.random() * 255 | 0; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; }
@@ -299,9 +322,10 @@ export function initTV(ctx) {
     const s = screenMesh();
     const act = active();
     // تحميل وإيقاف حسب القرب (عشان النت): بيتقفل بعد 20 ثانية بعيد
-    if (act) { idleT = 0; if (pstate === 'off') start(); }
+    if (act) { idleT = 0; if (pstate === 'off') start(); else if (pstate === 'fail' && apiState !== 'fail' && (failT += dt) > 30) { failT = 0; srcI = 0; start(); } }
     else if (pstate !== 'off') { idleT += dt; if (idleT > 20 || !world.tv.on || ctx.powerOut() || document.hidden) { kill(); if (big) setBig(false); } }
     if (switchT > 0) switchT -= dt;
+    if (pstate === 'load' && player) { if ((loadT += dt) > 6 && !needPlay) { needPlay = true; uiSnd = null; } } else if (pstate !== 'load') loadT = 0;
     if (osdT > 0) osdT -= dt;
     if (unmuteChk > 0 && (unmuteChk -= dt) <= 0 && player && !lastMut) {
       try { if (player.isMuted && player.isMuted()) { needTap = true; lastMut = true; } } catch { }
@@ -314,7 +338,7 @@ export function initTV(ctx) {
       osd.visible = world.tv.on && osdT > 0 && act;
       if (osd.visible) osd.material.opacity = Math.min(1, osdT / .4);
     }
-    if (box) { box.style.opacity = showVideo || big ? '1' : '0'; layout(); }
+    if (box) layout();
     if (player && (t * 4 | 0) !== ((t - dt) * 4 | 0)) applySound(false);
     // نور الشاشة على الأوضة
     if (tvLight && s && tvPos(_p)) {
@@ -339,15 +363,18 @@ export function initTV(ctx) {
     const show = watching(me) && ctx.home();
     if (show !== uiShown) { ui.classList.toggle('hide', !show); uiShown = show; if (!show && big) setBig(false); }
     if (show && uiCh !== ch) { uiCh = ch; ui.querySelector('.tvch b').textContent = world.tv.on ? ch + 1 : '⏻'; ui.querySelector('.tvch span').textContent = CHANNELS[ch].name; }
-    if (show && uiSnd !== needTap) { uiSnd = needTap; ui.querySelector('[data-t=snd]').classList.toggle('hide', !needTap); }
+    const ask = needTap || needPlay;
+    if (show && uiSnd !== ask) { uiSnd = ask; ui.querySelector('[data-t=snd]').classList.toggle('hide', !ask); ui.querySelector('[data-t=big]').classList.toggle('pulse', ask); }
   }
   const _tmpC = new THREE.Color();
   function onOff(on) { uiCh = -1; if (!on) { kill(); if (big) setBig(false); osdT = 0; } else { switchT = .75; osdT = 3.2; drawOsd(); uiCh = -1; } }
 
   return {
     update, draw, onShared, press, onOff,
+    fake: () => apiState === 'fail',
+    openBig: () => { if (!world.tv.on) press(0); setBig(true); },
     real: () => pstate === 'play' && world.tv.on && lastMut === false,
-    dbg: () => ({ pstate, apiState, srcI, ch, src: frame && frame.src, css: lastCss, big, remotes: remotes.size, needTap, vol: lastVol, mut: lastMut, hole: screenMesh() && screenMesh().material === holeMat }),
+    dbg: () => ({ pstate, apiState, srcI, ch, src: frame && frame.src, css: lastCss, big, remotes: remotes.size, needTap, needPlay, withSnd, vol: lastVol, mut: lastMut, hole: screenMesh() && screenMesh().material === holeMat }),
     channel: () => ch, CHANNELS,
   };
 }

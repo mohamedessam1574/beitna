@@ -1,24 +1,24 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { Grid } from './path.js?v=91';
-import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=91';
-import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=91';
-import { Avatar as Character, MODELS, thumbOf, loadProp, loadGLB, SLEEP, FACE } from './avatar.js?v=91';
-import { createNet, online, LocalNet } from './net.js?v=91';
-import { sfx, isMusic, setMusic, isSfx, setSfx, setListener, loopOn, loopOff, loopSet, tickAudio, voiceMode, recMode } from './audio.js?v=91';
-import { playMini } from './minigames.js?v=91';
-import { initVersus } from './versus.js?v=91';
-import { initBaby } from './baby.js?v=91';
-import { buildDests, PLACES } from './dest.js?v=91';
-import { initDrive } from './drive.js?v=91';
-import { initPrank } from './prank.js?v=91';
-import { initBuild } from './build.js?v=91';
-import { initFun } from './fun.js?v=91';
-import { initStory } from './story.js?v=91';
-import { initKitchen } from './kitchen.js?v=91';
-import { initCouple } from './couple.js?v=91';
-import { initTV } from './tv.js?v=91';
+import { Grid } from './path.js?v=92';
+import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=92';
+import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=92';
+import { Avatar as Character, MODELS, thumbOf, loadProp, loadGLB, SLEEP, FACE } from './avatar.js?v=92';
+import { createNet, online, LocalNet } from './net.js?v=92';
+import { sfx, isMusic, setMusic, isSfx, setSfx, setListener, loopOn, loopOff, loopSet, tickAudio, voiceMode, recMode } from './audio.js?v=92';
+import { playMini } from './minigames.js?v=92';
+import { initVersus } from './versus.js?v=92';
+import { initBaby } from './baby.js?v=92';
+import { buildDests, PLACES } from './dest.js?v=92';
+import { initDrive } from './drive.js?v=92';
+import { initPrank } from './prank.js?v=92';
+import { initBuild } from './build.js?v=92';
+import { initFun } from './fun.js?v=92';
+import { initStory } from './story.js?v=92';
+import { initKitchen } from './kitchen.js?v=92';
+import { initCouple } from './couple.js?v=92';
+import { initTV } from './tv.js?v=92';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -430,7 +430,7 @@ function enter(code, isNew) {
     joying: () => joyWas, isNight: () => isNight, isBusy: () => busy, sitAt, tvOn: () => { if (!shared.tv) { net.setShared('tv', true); if (net.offline) setTV(true); } },
     hugStarted: () => { startTimed('hug'); completeTask('hug'); story && story.count('hug'); },
   });
-  if (selfTest) setTimeout(() => import('./selftest.js?v=91').then(m => m.run({ kitchen, couple, world, me: () => me, state: () => state, useItem, $, others, Character, makeTag, scene, emote, partner })), 1500);
+  if (selfTest) setTimeout(() => import('./selftest.js?v=92').then(m => m.run({ kitchen, couple, world, me: () => me, state: () => state, useItem, $, others, Character, makeTag, scene, emote, partner })), 1500);
   kitchen = initKitchen({
     scene, net, world, $, toast, sfx, loopOn, loopOff, esc, reward, completeTask, completeByAct, walkTo, publish, goIdle, cancelTimed, flyEmoji, bubble, openPanel, today,
     playMini: selfTest ? async () => ({ stars: 2 }) : playMini, fast: selfTest,
@@ -445,7 +445,7 @@ function enter(code, isNew) {
     inside: (x, z) => insideHouse(x, z), sfxOn: () => isSfx(), night: () => isNight,
     setOn: on => { net.setShared('tv', on); if (net.offline) setTV(on); },
   });
-  if (params.has('tvtest') && params.has('local')) setTimeout(() => import('./tvtest.js?v=91').then(m => m.run({ tv: tvApi, world, me: () => me, useItem, goIdle, shared, evNow: () => evNow, evData: () => evData, $ })), 2500);
+  if (params.has('tvtest') && params.has('local')) setTimeout(() => import('./tvtest.js?v=92').then(m => m.run({ tv: tvApi, world, me: () => me, useItem, goIdle, shared, evNow: () => evNow, evData: () => evData, $ })), 2500);
   if (build && build.active) build.exit();
   build = initBuild({ scene, camera, controls, world, net, $, toast, sfx, canvas, onPlaced: () => story && story.flag('decor') });
   build.listen();
@@ -637,6 +637,7 @@ function useItem(item, action) {
     walkTo(item.spots[0].ax, item.spots[0].az, () => { me.face(item.x, item.z); net.setShared('tv', !shared.tv); if (net.offline) setTV(!shared.tv); sfx('tvOn', { at: { x: item.x, z: item.z } }); publish({}); });
     return;
   }
+  if (action.id === 'tvBig') return tvApi && tvApi.openBig();
   if (action.id === 'tvNext') {
     walkTo(item.spots[0].ax, item.spots[0].az, () => { me.face(item.x, item.z); tvApi && tvApi.press(1); publish({}); });
     return;
@@ -2142,7 +2143,7 @@ function envAudio(dt) {
   const inside = home && insideHouse(lx, lz);
   const em = (key, on, name, it, o = {}) => on && it ? loopOn(key, name, { at: { x: it.x, z: it.z }, ...o }) : loopOff(key, .6);
   const I = world.items;
-  em('em_tv', home && world.tv.on && !powerOut && !(tvApi && tvApi.real()), 'tv', I.tv, { far: 13 });
+  em('em_tv', home && world.tv.on && !powerOut && !(tvApi && !tvApi.fake()), 'tv', I.tv, { far: 13 }); // المزيكا القديمة بس لو يوتيوب مش متاح
   em('em_fridge', home && !powerOut, 'fridge_hum', I.fridge, { far: 6, near: 1 });
   loopOff('em_fish', .3); // حوض السمك من غير صوت خالص (طلب محمد)
   em('em_fountain', home, 'fountain', I.fountain, { far: 16 });

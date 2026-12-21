@@ -34,7 +34,7 @@ export async function run(c) {
     log('partner flipped -> ch', c.tv.channel(), 'label', R.querySelector('.tvch').textContent.trim());
     await wait(4000); log('dbg', D());
     R.querySelector('[data-t=big]').click(); await wait(500);
-    log('big:', c.tv.dbg().big, 'box', document.getElementById('tvbox').style.transform);
+    log('big:', c.tv.dbg().big, 'box', document.getElementById('tvbox').style.transform); await wait(1500); log('big dbg', D());
     document.querySelector('.tvbigbar [data-t=close]').click(); await wait(300); log('big closed:', !c.tv.dbg().big);
     c.goIdle(); await wait(500);
     log('stood up, remote ui hidden:', R.classList.contains('hide'), 'remotes in hands', c.tv.dbg().remotes);

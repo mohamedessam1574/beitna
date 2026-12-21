@@ -394,3 +394,20 @@ body.building .holdbar{display:none!important}
 .st.low{background:rgba(214,64,64,.82)}
 @media (max-width:400px){#partner{max-width:22vw}.st{padding:4px 7px;font-size:12px}}
 .coupbar{bottom:calc(env(safe-area-inset-bottom) + 290px);z-index:12}
+/* 📺 التلفزيون (نسخة 91): الفيديو ورا الـ canvas والشاشة بتتخرم */
+#tvbox{position:fixed;left:0;top:0;width:480px;height:270px;transform-origin:0 0;pointer-events:none;background:#000;opacity:0;will-change:transform}
+#tvbox iframe{display:block;width:480px;height:270px;border:0}
+#tvbox.big{z-index:60;pointer-events:auto;border-radius:6px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.tvbigbar{position:fixed;left:50%;transform:translateX(-50%);z-index:61;display:none;gap:8px;align-items:center;background:rgba(20,26,36,.9);color:#fff;border-radius:999px;padding:6px 8px;font-family:Cairo,sans-serif;max-width:94vw}
+.tvbigbar.on{display:flex}
+.tvbigbar b{font-size:15px;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tvbigbar button{border:0;border-radius:50%;width:42px;height:42px;background:rgba(255,255,255,.14);color:#fff;font-size:18px}
+#tvRemote{position:fixed;left:calc(env(safe-area-inset-left) + 12px);top:50%;transform:translateY(-50%);z-index:12;display:flex;flex-direction:column;align-items:center;gap:8px;background:linear-gradient(#2a2c33,#17181c);border-radius:26px;padding:12px 9px;box-shadow:0 12px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12);font-family:Cairo,sans-serif;width:74px}
+#tvRemote.hide{display:none}
+#tvRemote .tvch{color:#fff;text-align:center;line-height:1.1;max-width:62px}
+#tvRemote .tvch b{display:block;font-size:24px;color:#7fe3a0;font-variant-numeric:tabular-nums;text-shadow:0 0 8px rgba(127,227,160,.6)}
+#tvRemote .tvch span{display:block;font-size:10px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tvRemote button{border:0;width:54px;height:48px;border-radius:14px;background:#3a3d46;color:#fff;font-size:22px;box-shadow:0 3px 0 #0b0c0f}
+#tvRemote button:active{transform:translateY(2px);box-shadow:0 1px 0 #0b0c0f}
+#tvRemote button.sm{height:38px;font-size:18px;background:#2d6fd6}
+#tvRemote button.hide{display:none}

@@ -1,0 +1,353 @@
+// 📺 التلفزيون: بث لايف رسمي لقنوات مصرية من يوتيوب + ريموت + القناة واحدة عند الاتنين (نسخة 91)
+// الفيديو نفسه iframe يوتيوب رسمي ورا الـ canvas، والشاشة في اللعبة بتتخرم (شفافة) فالفيديو يبان مكانها بالظبط
+// وأي حاجة قدام التلفزيون (شخصية، حيطة) بتغطيه طبيعي.
+import * as THREE from 'three';
+
+// القنوات: بس البث الرسمي اللي القنوات نفسها منزلاه لايف على يوتيوب
+// c = رقم القناة على يوتيوب (بيجيب اللايف الحالي حتى لو البث اتعاد)، v = رقم الفيديو اللايف (احتياطي)
+export const CHANNELS = [
+  { name: 'ماسبيرو زمان', sub: 'مسلسلات زمان', col: '#c99a3a', src: [{ c: 'UColf1L4k9OVGwzuwNkzEOLg' }, { v: 'RpOyP0JmtVs' }] },
+  { name: 'ماسبيرو دراما', sub: 'دراما مصرية', col: '#8a5bd6', src: [{ c: 'UCrIy5XTmRPwZPOlilXDWacA' }, { v: 'oEUNOgvim1s' }] },
+  { name: 'القاهرة الإخبارية', sub: 'أخبار', col: '#d8433a', src: [{ v: 'AzJ2LvNa1Zs' }, { c: 'UCktyejXTxWaKfrgp1Oq7CMQ' }] },
+  { name: 'إكسترا نيوز', sub: 'أخبار', col: '#3b7be0', src: [{ c: 'UC65F33K2cXk9hGDbOQYhTOw' }, { v: 'Y0qnNZq8Abw' }] },
+];
+const W = 480, H = 270;                       // مقاس الفيديو الأصلي (صغير عشان النت)
+const WATCHING = new Set(['watch', 'sit']);
+const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+export function initTV(ctx) {
+  const { scene, camera, world, canvas, sfx, toast } = ctx;
+  const net = new Proxy({}, { get: (_, k) => { const n = ctx.net(); const v = n[k]; return typeof v === 'function' ? v.bind(n) : v; } });
+  const N = CHANNELS.length;
+  let ch = 0, chN = null, chBy = null;
+  let api = null, apiState = 'none';            // none | loading | ok | fail
+  let player = null, box = null, frame = null, srcI = 0, pstate = 'off'; // off | load | play | fail
+  let switchT = 0, osdT = 0, idleT = 0, big = false, needTap = false, lastVol = -1, lastMut = null, lastCss = '', unmuteChk = 0, unmuteAt = 0, gen = 0, failT = 0;
+  const pressT = new Map();                      // char -> وقت الدوسة على الريموت
+
+  /* ---------- الشاشة: خرم شفاف + شريط رقم القناة ---------- */
+  const screenMesh = () => world.items.tv?.obj?.userData.screen;
+  const holeMat = new THREE.MeshBasicMaterial({ color: 0x000000, opacity: 0, blending: THREE.NoBlending, toneMapped: false, fog: false });
+  const osdC = document.createElement('canvas'); osdC.width = 512; osdC.height = 288;
+  const osdG = osdC.getContext('2d');
+  const osdTex = new THREE.CanvasTexture(osdC); osdTex.colorSpace = THREE.SRGBColorSpace;
+  const osd = new THREE.Mesh(new THREE.PlaneGeometry(1.42, .8), new THREE.MeshBasicMaterial({ map: osdTex, transparent: true, depthWrite: false, toneMapped: false, fog: false }));
+  osd.position.z = .004; osd.visible = false; osd.renderOrder = 2;
+  let osdParent = null;
+  function drawOsd() {
+    const c = CHANNELS[ch];
+    osdG.clearRect(0, 0, 512, 288);
+    osdG.fillStyle = 'rgba(0,0,0,.62)'; rr(osdG, 18, 16, 250, 74, 16); osdG.fill();
+    osdG.fillStyle = c.col; rr(osdG, 18, 16, 74, 74, 16); osdG.fill();
+    osdG.fillStyle = '#fff'; osdG.textAlign = 'center'; osdG.textBaseline = 'middle';
+    osdG.font = 'bold 46px Cairo, sans-serif'; osdG.fillText(String(ch + 1), 55, 55);
+    osdG.textAlign = 'right'; osdG.font = 'bold 30px Cairo, sans-serif'; osdG.fillText(c.name, 258, 42);
+    osdG.font = '600 20px Cairo, sans-serif'; osdG.fillStyle = '#ffd7d2'; osdG.fillText('🔴 مباشر • ' + c.sub, 258, 72);
+    osdTex.needsUpdate = true;
+  }
+  function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+
+  /* ---------- مكتبة يوتيوب الرسمية (بتتحمّل بس لما تحتاجها) ---------- */
+  function loadApi() {
+    if (api) return api;
+    apiState = 'loading';
+    api = new Promise(res => {
+      if (window.YT && window.YT.Player) { apiState = 'ok'; return res(true); }
+      const prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => { prev && prev(); apiState = 'ok'; res(true); };
+      const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.async = true;
+      s.onerror = () => { apiState = 'fail'; api = null; res(false); };
+      document.head.appendChild(s);
+      setTimeout(() => { if (apiState === 'loading') { apiState = 'fail'; api = null; res(false); } }, 15000);
+    });
+    return api;
+  }
+
+  /* ---------- المشغّل ---------- */
+  function ensureBox() {
+    if (box) return;
+    box = document.createElement('div'); box.id = 'tvbox';
+    canvas.parentNode.insertBefore(box, canvas);   // قبل الـ canvas = وراه
+    const bar = document.createElement('div'); bar.className = 'tvbigbar';
+    bar.innerHTML = `<button data-t="prev">▼</button><b></b><button data-t="next">▲</button><button data-t="snd">🔊</button><button data-t="close">✕</button>`;
+    bar.onclick = e => { const t = e.target.closest('button')?.dataset.t; if (t === 'prev') press(-1); else if (t === 'next') press(1); else if (t === 'snd') soundTap(); else if (t === 'close') setBig(false); };
+    document.body.appendChild(bar); box.bar = bar;
+  }
+  function kill() {
+    gen++;
+    if (player) { try { player.destroy(); } catch { } }
+    player = null; if (frame) { frame.remove(); frame = null; }
+    pstate = 'off'; lastVol = -1; lastMut = null; needTap = false;
+  }
+  async function start() {
+    kill();
+    pstate = 'load';
+    const g0 = ++gen;
+    const ok = await loadApi();
+    if (g0 !== gen) return;
+    if (!ok) { pstate = 'fail'; return; }
+    ensureBox();
+    const my = ch, s = CHANNELS[ch].src[srcI];
+    if (!s) { pstate = 'fail'; return; }
+    const q = `enablejsapi=1&autoplay=1&mute=1&playsinline=1&controls=0&disablekb=1&fs=0&rel=0&iv_load_policy=3&origin=${encodeURIComponent(location.origin)}`;
+    frame = document.createElement('iframe');
+    frame.width = W; frame.height = H; frame.title = CHANNELS[ch].name;
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture';
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    frame.src = s.c ? `https://www.youtube.com/embed/live_stream?channel=${s.c}&${q}` : `https://www.youtube.com/embed/${s.v}?${q}`;
+    box.appendChild(frame);
+    const next = () => { if (ch !== my) return; srcI++; if (srcI < CHANNELS[ch].src.length) start(); else { kill(); pstate = 'fail'; } };
+    player = new window.YT.Player(frame, {
+      events: {
+        onReady: e => {
+          if (ch !== my) return;
+          let d = {}; try { d = e.target.getVideoData() || {}; } catch { }
+          if (d.isPlayable === false) return next();
+          try { e.target.playVideo(); } catch { }
+          applySound(true);
+        },
+        onStateChange: e => {
+          if (ch !== my) return;
+          if (e.data === 1) { pstate = 'play'; }
+          if (e.data === 2 && !lastMut && performance.now() - unmuteAt < 3500) {          // المتصفح وقّفه عشان الصوت ← نكمّله ساكت ونطلب دوسة
+            needTap = true; try { e.target.mute(); e.target.playVideo(); } catch { } lastMut = true;
+          }
+        },
+        onError: () => next(),
+      },
+    });
+  }
+  function applySound(force) {
+    if (!player || !player.setVolume) return;
+    const v = targetVol();
+    const mute = v < (ios ? .12 : .02) || needTap;
+    const vol = Math.round(v * 20) * 5;
+    try {
+      if (force || mute !== lastMut) {
+        if (mute) player.mute(); else { player.unMute(); unmuteChk = 1.6; unmuteAt = performance.now(); }
+        lastMut = mute;
+      }
+      if (force || vol !== lastVol) { player.setVolume(vol); lastVol = vol; }
+    } catch { }
+  }
+  function soundTap() {
+    needTap = false; unmuteAt = 0;
+    try { player && player.unMute(); player && player.playVideo(); lastMut = false; } catch { }
+    if (!big) setBig(true);
+    toast('لو لسه مفيش صوت، دوس على الفيديو نفسه مرة 🔊', 2600);
+  }
+  function setBig(on) {
+    big = on; lastCss = '';
+    if (!box) return;
+    box.classList.toggle('big', on); box.bar.classList.toggle('on', on);
+    if (on) box.bar.querySelector('b').textContent = `${ch + 1} • ${CHANNELS[ch].name}`;
+  }
+
+  /* ---------- القناة ---------- */
+  function setChannel(i, by, n) {
+    i = ((i % N) + N) % N;
+    const changed = i !== ch || pstate === 'off' || pstate === 'fail';
+    ch = i; chBy = by || null; if (n !== undefined) chN = n;
+    switchT = .75; osdT = 3.2; drawOsd();
+    if (box && big) box.bar.querySelector('b').textContent = `${ch + 1} • ${CHANNELS[ch].name}`;
+    if (changed) { srcI = 0; if (pstate !== 'off' || active()) start(); }
+  }
+  function press(dir) {
+    const it = world.items.tv; if (!it) return;
+    pressT.set(ctx.me(), performance.now());
+    sfx('switch', { at: { x: it.x, z: it.z }, vol: .5 });
+    if (!world.tv.on) { ctx.setOn(true); }
+    const i = ((ch + dir) % N + N) % N, n = Date.now() % 1e9 + Math.random();
+    setChannel(i, net.uid, n);
+    net.setShared('tvch', { i, n, by: net.uid });
+    loadApi();
+  }
+  function onShared(k, v) {
+    if (k !== 'tvch' || !v || v.n === chN) return;
+    if (v.by && v.by !== net.uid) { const o = ctx.others().get(v.by); if (o) pressT.set(o.char, performance.now()); }
+    setChannel(v.i | 0, v.by, v.n);
+  }
+
+  /* ---------- مين شغّال؟ ---------- */
+  const _p = new THREE.Vector3(), _q = new THREE.Vector3(), _n = new THREE.Vector3(), _v = new THREE.Vector3();
+  function tvPos(out) { const s = screenMesh(); if (!s) return null; s.getWorldPosition(out); return out; }
+  function distMe() { const m = ctx.me(); if (!m || !tvPos(_p)) return 99; return Math.hypot(m.pos.x - _p.x, m.pos.z - _p.z); }
+  function active() {
+    return !!(world.tv.on && ctx.home() && !ctx.powerOut() && ctx.me() && !document.hidden && distMe() < 14);
+  }
+  function targetVol() {
+    if (!ctx.sfxOn() || !active()) return 0;
+    const m = ctx.me(), d = distMe();
+    let v = d < 5 ? 1 : Math.max(0, 1 - (d - 5) / 9);
+    if (!ctx.inside(m.pos.x, m.pos.z)) v *= .35;
+    return v * .85;
+  }
+  const watching = c => c && c.root.visible && WATCHING.has(c.mode) && tvPos(_p) && Math.hypot(c.pos.x - _p.x, c.pos.z - _p.z) < 6.5;
+
+  /* ---------- الريموت في الإيد ---------- */
+  const remoteMat = new THREE.MeshStandardMaterial({ color: '#1c1d21', roughness: .45, metalness: .2 });
+  function makeRemote() {
+    const g = new THREE.Group();
+    const b = new THREE.Mesh(new THREE.BoxGeometry(.045, .018, .17), remoteMat); g.add(b);
+    const bt = (c, x, z, r = .007) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, .006, 8), new THREE.MeshBasicMaterial({ color: c })); m.position.set(x, .011, z); g.add(m); };
+    bt('#e2574c', 0, .06, .009); bt('#ddd', -.011, .025); bt('#ddd', .011, .025); bt('#ddd', -.011, 0); bt('#ddd', .011, 0); bt('#7fc4ff', 0, -.035, .01);
+    g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    return g;
+  }
+  const remotes = new Map();
+  function placeRemote(c, on, t) {
+    let r = remotes.get(c);
+    if (!on) { if (r) { scene.remove(r); remotes.delete(c); } return; }
+    if (!r) { r = makeRemote(); scene.add(r); remotes.set(c, r); }
+    const yaw = c.yaw || 0, fx = Math.sin(yaw), fz = Math.cos(yaw);
+    const pt = pressT.get(c), k = pt ? Math.max(0, 1 - (performance.now() - pt) / 650) : 0;
+    // الدراع اليمين بيترفع ويوجّه الريموت ناحية التلفزيون وهو بيقلّب
+    if (k > 0 && c.armIK && c.model) {
+      const nb = c.model.getObjectByName('Bip01_Neck');
+      if (nb) {
+        nb.getWorldPosition(_q);
+        const lx = Math.cos(yaw), lz = -Math.sin(yaw), up = Math.sin(Math.min(1, k * 1.6) * Math.PI / 2);
+        _v.set(_q.x + fx * (.28 + .14 * up) - lx * .14, _q.y - .38 + .2 * up, _q.z + fz * (.28 + .14 * up) - lz * .14);
+        try { c.armIK('R', _v, _n.set(-lx * .7, -.5, -lz * .7).normalize()); } catch { }
+      }
+    }
+    const hand = c.model && (c._tvHand !== undefined && c._tvHandM === c.model ? c._tvHand : (c._tvHandM = c.model, c._tvHand = c.model.getObjectByName('Bip01_R_Hand') || null));
+    if (hand) { hand.getWorldPosition(_v); r.position.copy(_v).add(_q.set(fx * .05, -.01, fz * .05)); }
+    else r.position.set(c.pos.x + fx * .3 - Math.cos(yaw) * .12, c.pos.y + .68, c.pos.z + fz * .3 + Math.sin(yaw) * .12);
+    r.rotation.set(-.35 - k * .6, yaw, 0, 'YXZ');
+  }
+
+  /* ---------- لوحة الريموت على الشاشة ---------- */
+  const ui = document.createElement('div'); ui.id = 'tvRemote'; ui.className = 'hide';
+  ui.innerHTML = `<div class="tvch"><b>1</b><span></span></div>
+    <button data-t="next" aria-label="القناة اللي بعدها">▲</button>
+    <button data-t="prev" aria-label="القناة اللي قبلها">▼</button>
+    <button data-t="big" class="sm" aria-label="اتفرج كبير">⛶</button>
+    <button data-t="snd" class="sm hide" aria-label="شغّل الصوت">🔊</button>`;
+  ui.onclick = e => {
+    const t = e.target.closest('button')?.dataset.t; if (!t) return;
+    if (t === 'next') press(1); else if (t === 'prev') press(-1);
+    else if (t === 'big') { if (!world.tv.on) press(0); setBig(!big); }
+    else if (t === 'snd') soundTap();
+  };
+  document.body.appendChild(ui);
+  let uiShown = false, uiCh = -1, uiSnd = null;
+
+  /* ---------- كل فريم ---------- */
+  function homography(P) {
+    const [x0, y0, x1, y1, x2, y2, x3, y3] = P;
+    const dx1 = x1 - x2, dx2 = x3 - x2, dy1 = y1 - y2, dy2 = y3 - y2, sx = x0 - x1 + x2 - x3, sy = y0 - y1 + y2 - y3;
+    const den = dx1 * dy2 - dx2 * dy1; if (Math.abs(den) < 1e-9) return null;
+    const g = (sx * dy2 - dx2 * sy) / den, h = (dx1 * sy - sx * dy1) / den;
+    const a = x1 - x0 + g * x1, b = x3 - x0 + h * x3, d = y1 - y0 + g * y1, e = y3 - y0 + h * y3;
+    const f = n => +n.toFixed(6);
+    return `matrix3d(${f(a / W)},${f(d / W)},0,${f(g / W)},${f(b / H)},${f(e / H)},0,${f(h / H)},0,0,1,0,${f(x0)},${f(y0)},0,1)`;
+  }
+  const CORN = [[-.717, .405], [.717, .405], [.717, -.405], [-.717, -.405]], P8 = new Array(8);
+  function layout() {
+    if (!box) return;
+    let css;
+    if (big) {
+      const vw = innerWidth, vh = innerHeight, s = Math.min(vw * .94 / W, vh * .62 / H);
+      const top = vh * .4 - H * s / 2;
+      css = `translate(${((vw - W * s) / 2).toFixed(1)}px,${top.toFixed(1)}px) scale(${s.toFixed(4)})`;
+      box.bar.style.top = (top + H * s + 10).toFixed(0) + 'px';
+    } else {
+      const s = screenMesh(); if (!s) return;
+      camera.updateMatrixWorld(); s.updateWorldMatrix(true, false);
+      const cw = canvas.clientWidth || innerWidth, chh = canvas.clientHeight || innerHeight;
+      let ok = true;
+      for (let i = 0; i < 4; i++) {
+        _v.set(CORN[i][0], CORN[i][1], 0).applyMatrix4(s.matrixWorld);
+        _q.copy(_v).applyMatrix4(camera.matrixWorldInverse); if (_q.z > -camera.near) { ok = false; break; }
+        _v.project(camera);
+        P8[i * 2] = (_v.x + 1) / 2 * cw; P8[i * 2 + 1] = (1 - _v.y) / 2 * chh;
+      }
+      css = ok ? homography(P8) : null;
+      if (!css) css = 'translate(-9999px,0)';
+    }
+    if (css !== lastCss) { box.style.transform = css; lastCss = css; }
+  }
+  // بيرجع true لو الشاشة بترسم حاجة التلفزيون الحقيقي (تشويش/تحميل/قناة واقفة)
+  function draw(t, scr) {
+    if (apiState === 'fail' && pstate !== 'play') return false;     // مفيش نت ليوتيوب: الرسوم القديمة
+    const { ctx: g, canvas: c, texture } = scr, w = c.width, h = c.height;
+    if (pstate === 'off' && !active()) {                             // محدش قريب: كارت القناة بس (من غير نت)
+      const k = CHANNELS[ch];
+      const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, k.col); gr.addColorStop(1, '#101218'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = 'bold 40px Cairo, sans-serif'; g.fillText(String(ch + 1), w / 2, h / 2 - 22);
+      g.font = 'bold 20px Cairo, sans-serif'; g.fillText(k.name, w / 2, h / 2 + 20);
+      g.font = '600 13px Cairo, sans-serif'; g.fillStyle = 'rgba(255,255,255,.8)'; g.fillText('🔴 مباشر', w / 2, h / 2 + 46);
+    } else if (switchT > 0 || pstate === 'load' || pstate === 'off') {
+      const im = g.createImageData(w >> 1, h >> 1), d = im.data;
+      for (let i = 0; i < d.length; i += 4) { const v = Math.random() * 255 | 0; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; }
+      g.putImageData(im, 0, 0); g.drawImage(c, 0, 0, w >> 1, h >> 1, 0, 0, w, h);
+      g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, h - 40, w, 40);
+      g.fillStyle = '#fff'; g.font = 'bold 22px Cairo, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(`${ch + 1}  ${CHANNELS[ch].name}`, w / 2, h - 20);
+    } else if (pstate === 'fail') {
+      g.fillStyle = '#15161b'; g.fillRect(0, 0, w, h);
+      g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = 'bold 20px Cairo, sans-serif'; g.fillText(`📡 ${CHANNELS[ch].name}`, w / 2, h / 2 - 16);
+      g.font = '600 15px Cairo, sans-serif'; g.fillStyle = '#bbb'; g.fillText('مش شغالة دلوقتي، قلّب القناة', w / 2, h / 2 + 16);
+    } else return true;
+    texture.needsUpdate = true;
+    return true;
+  }
+  function update(dt, t, tvLight) {
+    const s = screenMesh();
+    const act = active();
+    // تحميل وإيقاف حسب القرب (عشان النت): بيتقفل بعد 20 ثانية بعيد
+    if (act) { idleT = 0; if (pstate === 'off') start(); else if (pstate === 'fail' && apiState !== 'fail' && (failT += dt) > 30) { failT = 0; srcI = 0; start(); } }
+    else if (pstate !== 'off') { idleT += dt; if (idleT > 20 || !world.tv.on || ctx.powerOut() || document.hidden) { kill(); if (big) setBig(false); } }
+    if (switchT > 0) switchT -= dt;
+    if (osdT > 0) osdT -= dt;
+    if (unmuteChk > 0 && (unmuteChk -= dt) <= 0 && player && !lastMut) {
+      try { if (player.isMuted && player.isMuted()) { needTap = true; lastMut = true; } } catch { }
+    }
+    const showVideo = world.tv.on && pstate === 'play' && switchT <= 0 && act;
+    if (s) {
+      const want = showVideo ? holeMat : world.tv.mat;
+      if (s.material !== want) s.material = want;
+      if (osdParent !== s) { osdParent && osdParent.remove(osd); s.add(osd); osdParent = s; }
+      osd.visible = world.tv.on && osdT > 0 && act;
+      if (osd.visible) osd.material.opacity = Math.min(1, osdT / .4);
+    }
+    if (box) { box.style.opacity = showVideo || big ? '1' : '0'; layout(); }
+    if (player && (t * 4 | 0) !== ((t - dt) * 4 | 0)) applySound(false);
+    // نور الشاشة على الأوضة
+    if (tvLight && s && tvPos(_p)) {
+      s.getWorldDirection(_n);
+      tvLight.position.set(_p.x + _n.x * .8, _p.y + .1, _p.z + _n.z * .8);
+      const on = world.tv.on && !ctx.powerOut();
+      const flick = showVideo ? .75 + Math.sin(t * 1.7) * .12 + Math.sin(t * 5.3 + 1) * .08 + Math.sin(t * 13.1) * .05 : .9 + Math.sin(t * 7) * .25;
+      tvLight.intensity = on ? (ctx.night() ? 2.6 : 1.6) * flick : 0;
+      tvLight.distance = ctx.night() ? 6.5 : 5;
+      tvLight.color.set(showVideo ? CHANNELS[ch].col : '#8fc4ff').lerp(_tmpC.set('#cfe3ff'), .55);
+    }
+    // الريموت
+    const me = ctx.me();
+    const chars = [me, ...[...ctx.others().values()].filter(o => o.data?.on).map(o => o.char)].filter(Boolean);
+    const watchers = ctx.home() ? chars.filter(watching) : [];
+    let holder = null;
+    if (watchers.length === 1) holder = watchers[0];
+    else if (watchers.length > 1) holder = watchers.find(c => (c === me ? net.uid : [...ctx.others()].find(([, o]) => o.char === c)?.[0]) === chBy) || watchers[0];
+    chars.forEach(c => placeRemote(c, c === holder, t));
+    remotes.forEach((r, c) => { if (!chars.includes(c)) placeRemote(c, false, t); });
+    // لوحة الريموت تظهر وانت قاعد قدام التلفزيون
+    const show = watching(me) && ctx.home();
+    if (show !== uiShown) { ui.classList.toggle('hide', !show); uiShown = show; if (!show && big) setBig(false); }
+    if (show && uiCh !== ch) { uiCh = ch; ui.querySelector('.tvch b').textContent = world.tv.on ? ch + 1 : '⏻'; ui.querySelector('.tvch span').textContent = CHANNELS[ch].name; }
+    if (show && uiSnd !== needTap) { uiSnd = needTap; ui.querySelector('[data-t=snd]').classList.toggle('hide', !needTap); }
+  }
+  const _tmpC = new THREE.Color();
+  function onOff(on) { uiCh = -1; if (!on) { kill(); if (big) setBig(false); osdT = 0; } else { switchT = .75; osdT = 3.2; drawOsd(); uiCh = -1; } }
+
+  return {
+    update, draw, onShared, press, onOff,
+    real: () => pstate === 'play' && world.tv.on && lastMut === false,
+    dbg: () => ({ pstate, apiState, srcI, ch, src: frame && frame.src, css: lastCss, big, remotes: remotes.size, needTap, vol: lastVol, mut: lastMut, hole: screenMesh() && screenMesh().material === holeMat }),
+    channel: () => ch, CHANNELS,
+  };
+}

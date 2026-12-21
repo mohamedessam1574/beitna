@@ -3,12 +3,12 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character } from './character.js?v=67';
+import { Character } from './character.js?v=70';
 
 // شخصيات واقعية (Quaternius Universal Base Characters - CC0) + الكرتونية القديمة
 export const MODELS = {
-  m: ['rb_m_1', 'rb_m_2', 'rb_m_3', 'rb_m_4', 'real_m_a', 'real_m_b', ...['a', 'b', 'c', 'd', 'e', 'f'].map(v => 'mini_male_' + v)],
-  f: ['rb_f_1', 'rb_f_2', 'rb_f_3', 'rb_f_4', 'rb_f_5', 'real_f_a', 'real_f_b', ...['b', 'c', 'd', 'e', 'f'].map(v => 'mini_female_' + v)],
+  m: ['rb_m_1', 'rb_m_2', 'rb_m_3', 'rb_m_4'],
+  f: ['rb_f_1', 'rb_f_2', 'rb_f_3', 'rb_f_4', 'rb_f_5'],
 };
 export const thumbOf = name => 'icons/' + name.replace('mini_male_', 'm_').replace('mini_female_', 'f_') + '.png';
 const isReal = n => n && (n.startsWith('real_') || n.startsWith('rb_'));
@@ -82,6 +82,7 @@ const CLIP = {
 export const FACE = { r: .13, y: .17, z: .2 };
 export const SLEEP = { r: 0, z: 0, y: .08 };
 const ONCE = new Set(['die', 'pick-up', 'jump', 'consume']);
+const NAP = [-Math.PI / 2, -.8, .25, -.05];
 const REALX = { laugh: 'laugh', slip: 'fall', dance: 'dance', eat: 'consume', drink: 'consume', wave: 'wave', fold: 'folded' };
 
 export class Avatar extends Character {
@@ -108,7 +109,7 @@ export class Avatar extends Character {
       m.updateMatrixWorld(true);
       const box = new THREE.Box3().setFromObject(m, true), h = box.getSize(new THREE.Vector3()).y;
       this.rb = isRb(name);
-      const k = (this.g === 'f' ? 1.66 : 1.76) / h;
+      const k = (this.rb ? (this.g === 'f' ? 1.9 : 2.0) : (this.g === 'f' ? 1.66 : 1.76)) / h;
       if (this.rb) { m.scale.setScalar(k); this.realU = null; m.traverse(o => { if (o.isMesh && o.material.map) o.material.map.anisotropy = 4; }); }
       else { m.scale.set(k * .9, k, k * .9); dressReal(this, m); }
     } else { m.scale.setScalar(SCALE); this.realU = null; }
@@ -206,7 +207,8 @@ export class Avatar extends Character {
     const B = this.body; B.position.set(0, 0, 0); B.rotation.set(0, 0, 0);
     if (mode === 'dance' && this.rb) { B.position.y = Math.abs(Math.sin(this.t * 5.2)) * .05; B.rotation.y = Math.sin(this.t * 2.6) * .3; }
     if (mode === 'dance' && !this.real) { B.position.y = Math.abs(Math.sin(this.t * 6)) * .12; B.rotation.y = Math.sin(this.t * 3) * .7; }
-    if (this.rb && ['sleep', 'lie', 'nap', 'slip'].includes(mode)) { B.rotation.x = -Math.PI / 2; B.position.y = .12; B.position.z = mode === 'slip' ? .9 : .3; }
+    if (this.rb && mode === 'nap') { const N = window.__nap || NAP; B.rotation.order = 'YXZ'; B.rotation.set(-Math.PI / 2, N[0], 0); B.position.set(N[1], N[2], N[3]); }
+    else if (this.rb && ['sleep', 'lie', 'slip'].includes(mode)) { B.rotation.order = 'YXZ'; B.rotation.set(-Math.PI / 2, 0, 0); B.position.y = .12; B.position.z = mode === 'slip' ? .9 : .3; }
     else if (['sleep', 'lie', 'nap'].includes(mode)) { B.position.y = this.real ? .02 : SLEEP.y; B.rotation.y = SLEEP.r; B.position.z = this.real ? -.45 : SLEEP.z; }
     if (['sit', 'watch', 'dine', 'toilet', 'guitar', 'swing', 'ride'].includes(mode)) { B.position.y = this.rb ? .16 : -.02; if (this.rb) B.position.z = -.08; }
     if (mode === 'drive') B.position.y = this.rb ? .05 : -.1;

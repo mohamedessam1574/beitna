@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character } from './character.js?v=92';
+import { Character } from './character.js?v=94';
 
 // شخصيات واقعية (Quaternius Universal Base Characters - CC0) + الكرتونية القديمة
 export const MODELS = {
@@ -65,6 +65,48 @@ function applyRealLook(ch) {
   U.uSkin.value.set(L.skin || '#f6d7bf');
 }
 
+// 👕 لبس الشخصيات: بنلوّن الهدوم بس (الجلد زي ما هو) بماسك متعمل لكل شخصية من الـUV وعضم الجسم
+export const OUTFITS = {
+  home: { n: 'لبس البيت', ic: '🏠' },
+  out: { n: 'لبس خروج', ic: '👔', m: ['#22314f', '#c9b48c', '#4a3426'], f: ['#7d2440', '#1c1c22', '#141414'] },
+  pj: { n: 'بيجامة', ic: '🌙', m: ['#86a9d6', '#86a9d6', '#d8d2c8'], f: ['#f0a6c2', '#f0a6c2', '#ece3d9'], pat: 1 },
+  sport: { n: 'لبس رياضة', ic: '🏃', m: ['#ececec', '#2a2b31', '#f4f4f4'], f: ['#3fb0b0', '#2a2b31', '#f4f4f4'] },
+};
+const CLOTH_REF = { rb_m_1: [.307, .169, .337], rb_m_2: [.14, .357, .303], rb_m_3: [.329, .345, .327], rb_m_4: [.255, .403, .453], rb_f_1: [.494, .316, .158], rb_f_2: [.486, .279, .141], rb_f_3: [.522, .541, .365], rb_f_4: [.668, .331, .205], rb_f_5: [.368, .321, .214] };
+const clothMasks = {};
+const clothMaskOf = n => clothMasks[n] || (clothMasks[n] = (() => { const t = texL.load(`models/${n}_cloth.png?v=1`); t.flipY = false; t.colorSpace = THREE.NoColorSpace; return t; })());
+function dressRb(ch, m, name) {
+  const ref = CLOTH_REF[name] || [.33, .33, .3];
+  const U = ch.rbU = { uCM: { value: clothMaskOf(name) }, uTop: { value: new THREE.Color() }, uBot: { value: new THREE.Color() }, uShoe: { value: new THREE.Color() }, uK: { value: 0 }, uPat: { value: 0 }, uRef: { value: new THREE.Vector3(...ref) } };
+  ch.hairMats = [];
+  m.traverse(o => {
+    if (!o.isMesh || !o.material) return;
+    const n = o.material.name || '';
+    if (/_opacity$/.test(n)) { o.material = o.material.clone(); ch.hairMats.push(o.material); }
+    if (!/_body$/.test(n)) return;
+    const mt = o.material.clone();
+    mt.onBeforeCompile = sh => {
+      Object.assign(sh.uniforms, U);
+      sh.fragmentShader = 'uniform sampler2D uCM; uniform vec3 uTop; uniform vec3 uBot; uniform vec3 uShoe; uniform float uK; uniform float uPat; uniform vec3 uRef;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+        if (uK > 0.5) {
+          vec3 ck = texture2D(uCM, vMapUv).rgb;
+          float lum = dot(diffuseColor.rgb, vec3(.299, .587, .114));
+          vec3 tp = uTop, bt = uBot;
+          if (uPat > 0.5) {
+            tp = mix(tp, vec3(1.0), step(.62, fract(vMapUv.x * 46.0)) * .6);
+            float c = step(.5, fract(vMapUv.x * 34.0)) + step(.5, fract(vMapUv.y * 34.0));
+            bt = mix(bt, vec3(1.0), (1.0 - abs(c - 1.0)) * .35);
+          }
+          diffuseColor.rgb = mix(diffuseColor.rgb, tp * clamp(lum / uRef.x, .55, 1.3), ck.r);
+          diffuseColor.rgb = mix(diffuseColor.rgb, bt * clamp(lum / uRef.y, .55, 1.3), ck.g);
+          diffuseColor.rgb = mix(diffuseColor.rgb, uShoe * clamp(lum / uRef.z, .5, 1.3), ck.b);
+        }`);
+    };
+    mt.customProgramCacheKey = () => 'rbcloth';
+    o.material = mt;
+  });
+}
+
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
 const cache = {};
 export const loadGLB = name => cache[name] || (cache[name] = new Promise((res, rej) => loader.load(`models/${name}.glb?v=6`, res, undefined, rej)));
@@ -77,7 +119,7 @@ const CLIP = {
   hug: 'holding-both', rock: 'holding-both', sing: 'holding-both', feedb: 'holding-both',
   cook: 'interact-right', dishes: 'interact-right', wash: 'interact-right', laundry: 'interact-left', bbq: 'interact-right',
   fix: 'interact-right', open: 'pick-up', take: 'interact-right', chop: 'interact-right', brew: 'interact-right', feedp: 'interact-right', give: 'interact-right', eat: 'interact-right', drink: 'interact-right', water: 'interact-left',
-  slow: 'idle', push: 'holding-both', kneel: 'crouch', hide: 'crouch', pet: 'crouch', feed: 'crouch', clean: 'crouch', bathe: 'crouch', change: 'crouch', crawl: 'crouch',
+  slow: 'idle', push: 'holding-both', soak: 'sit', fill: 'interact-right', robe: 'interact-right', switch: 'interact-right', kneel: 'crouch', hide: 'crouch', pet: 'crouch', feed: 'crouch', clean: 'crouch', bathe: 'crouch', change: 'crouch', crawl: 'crouch',
 };
 export const FACE = { r: .13, y: .17, z: .2 };
 export const SLEEP = { r: 0, z: 0, y: .08 };
@@ -135,8 +177,27 @@ export class Avatar extends Character {
     super.setLook(l);
     const list = MODELS[this.g] || MODELS.m;
     this.look.model = list.includes(l.model) ? l.model : list[0];
+    this.look.outfit = OUTFITS[l.outfit] ? l.outfit : 'home';
     if (this.look.model !== this.modelName) this.loadModel(this.look.model);
-    else applyRealLook(this);
+    else { applyRealLook(this); this.applyOutfit(); }
+  }
+  // تغيير اللبس: ورا برافان صغير (Avatar.outfitFx) عشان التغيير يبان حقيقي ومحترم
+  applyOutfit(instant) {
+    const want = this.look?.outfit || 'home';
+    if (!this.rbU || this._outfitOn === want) return;
+    const go = () => {
+      const o = OUTFITS[want], c = o && o[this.g === 'f' ? 'f' : 'm'], U = this.rbU;
+      U.uK.value = c ? 1 : 0; U.uPat.value = o && o.pat ? 1 : 0;
+      if (c) { U.uTop.value.set(c[0]); U.uBot.value.set(c[1]); U.uShoe.value.set(c[2]); }
+    };
+    const first = this._outfitOn === null || instant;
+    this._outfitOn = want;
+    if (!first && Avatar.outfitFx && this.root.visible) Avatar.outfitFx(this, go); else go();
+  }
+  // الشعر المبلول بيغمق ويلمع
+  setWetHair(k) {
+    if (!this.hairMats || this._wetK === k) return; this._wetK = k;
+    this.hairMats.forEach(mt => { if (!mt.userData.c0) mt.userData.c0 = mt.color.clone(); mt.color.copy(mt.userData.c0).multiplyScalar(1 - .45 * k); if (mt.roughness !== undefined) mt.roughness = Math.max(.25, (mt.userData.r0 ??= mt.roughness) - .5 * k); });
   }
   async loadModel(name) {
     this.modelName = name;
@@ -151,7 +212,7 @@ export class Avatar extends Character {
       const box = new THREE.Box3().setFromObject(m, true), h = box.getSize(new THREE.Vector3()).y;
       this.rb = isRb(name);
       const k = (this.rb ? (this.g === 'f' ? 1.9 : 2.0) : (this.g === 'f' ? 1.66 : 1.76)) / h;
-      if (this.rb) { m.scale.setScalar(k); this.realU = null; m.traverse(o => { if (o.isMesh && o.material.map) o.material.map.anisotropy = 4; }); }
+      if (this.rb) { m.scale.setScalar(k); this.realU = null; m.traverse(o => { if (o.isMesh && o.material.map) o.material.map.anisotropy = 4; }); try { dressRb(this, m, name); } catch (e) { console.warn('dress', e); } }
       else { m.scale.set(k * .9, k, k * .9); dressReal(this, m); }
     } else { m.scale.setScalar(SCALE); this.realU = null; }
     m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; if (this.root.userData.pick) o.userData.item = this.root.userData.pick; } });
@@ -167,6 +228,7 @@ export class Avatar extends Character {
     }
     this.head = null; m.traverse(o => { if (o.isBone && (o.name === 'head' || o.name === 'Head' || o.name === 'Bip01 Head')) this.head = o; });
     if (this.faceURL) this.setFace(this.faceURL, true);
+    this._outfitOn = null; this.applyOutfit(true);
     this.onModel && this.onModel(m);
   }
   // صورة الوش الحقيقية على راس الشخصية
@@ -315,7 +377,7 @@ export class Avatar extends Character {
     if (this.rb && mode === 'nap') { const N = window.__nap || NAP; B.rotation.order = 'YXZ'; B.rotation.set(-Math.PI / 2, N[0], 0); B.position.set(N[1], N[2], N[3]); }
     else if (this.rb && ['sleep', 'lie', 'slip'].includes(mode)) { B.rotation.order = 'YXZ'; B.rotation.set(-Math.PI / 2, 0, 0); B.position.y = .12; B.position.z = mode === 'slip' ? .9 : .3; }
     else if (['sleep', 'lie', 'nap'].includes(mode)) { B.position.y = this.real ? .02 : SLEEP.y; B.rotation.y = SLEEP.r; B.position.z = this.real ? -.45 : SLEEP.z; }
-    if (this.rb && SEATED.has(mode)) { B.position.y = .01 - BUTT; this.fixLegs(); }
+    if (this.rb && (SEATED.has(mode) || mode === 'soak')) { B.position.y = .01 - BUTT; this.fixLegs(); }
     else if (['sit', 'watch', 'dine', 'toilet', 'guitar', 'swing', 'ride'].includes(mode)) { B.position.y = this.rb ? .16 : -.02; if (this.rb) B.position.z = -.08; }
     if (mode === 'drive') B.position.y = this.rb ? .05 : -.1;
     if (mode === 'slow') { B.rotation.z = Math.sin(this.t * 1.7) * .035; B.position.y = Math.abs(Math.sin(this.t * 1.7)) * .012; }

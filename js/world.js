@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as T from './textures.js?v=92';
+import * as T from './textures.js?v=94';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -607,7 +607,16 @@ export function buildWorld(scene, grid) {
     id: 'bed', name: 'السرير 🛏️', actions: [{ id: 'sleep', label: 'نام 😴' }, { id: 'lie', label: 'ريّح شوية' }],
     spots: [{ ax: -1.25, az: .2, px: -.42, pz: .72, py: .55, ry: 0 }, { ax: 1.25, az: .2, px: .42, pz: .72, py: .55, ry: 0 }],
   });
-  [-5.85, -3.15].forEach(x => { const n = add(F.nightstand(), x, -5.55, 0, [.5, .42]); world.lamps.push({ shade: n.userData.shade, pos: [x, 1.0, -5.5], small: true }); });
+  [-5.85, -3.15].forEach(x => { const n = add(F.nightstand(), x, -5.55, 0, [.5, .42]); n.userData.shade.material = n.userData.shade.material.clone(); world.lamps.push({ shade: n.userData.shade, pos: [x, 1.0, -5.5], small: true, room: 'bed' }); });
+  // نجفة أوضة النوم (بيتحكم فيها مفتاح النور جنب الباب)
+  {
+    const pl = new THREE.Group(), brass = M('#b8955a', { metalness: .7, roughness: .35 });
+    cyl(pl, .06, .06, .03, brass, 0, H - .03, 0, 14);
+    cyl(pl, .006, .006, .42, M('#333'), 0, H - .45, 0, 6);
+    const shade = cyl(pl, .14, .26, .2, new THREE.MeshStandardMaterial({ color: '#f6ecd8', roughness: .8, side: THREE.DoubleSide }), 0, H - .66, 0, 24);
+    shade.castShadow = false; pl.userData.shade = shade;
+    add(pl, -4.5, -2.9); world.lamps.push({ shade, pos: [-4.5, 1.9, -2.9], room: 'bed' });
+  }
   add(F.wardrobe(), -7.6, -2.4, Math.PI / 2, [1.5, .62], {
     id: 'wardrobe', name: 'الدولاب 👕', actions: [{ id: 'outfit', label: 'غيّر لبسك' }], spots: [{ az: .8 }],
   });
@@ -616,13 +625,13 @@ export function buildWorld(scene, grid) {
 
   /* الحمام */
   add(F.shower(), 2.35, -5.35, 0, [1.1, 1.1], {
-    id: 'shower', name: 'الدُش 🚿', actions: [{ id: 'shower', label: 'خد شاور' }], spots: [{ az: 1.0, pz: 0, ry: Math.PI }],
+    id: 'shower', name: 'الدُش 🚿', actions: [{ id: 'shower', label: 'خد شاور 🚿', b: 1 }], spots: [{ az: 1.0, px: .12, pz: -.16, ry: Math.PI }, { az: 1.0, px: .12, pz: .3, ry: Math.PI }],
   });
   add(F.toilet(), -.45, -5.45, 0, [.45, .65], {
     id: 'toilet', name: 'التواليت 🚽', actions: [{ id: 'toilet', label: 'استخدم' }], spots: [{ az: .7, pz: .3, py: .44, ry: 0 }],
   });
   add(F.bathSink(), .75, -5.65, 0, [.6, .45], {
-    id: 'bsink', name: 'الحوض', actions: [{ id: 'wash', label: 'اغسل وشك وسنانك 🪥' }], spots: [{ az: .6 }],
+    id: 'bsink', name: 'الحوض', actions: [{ id: 'wash', label: 'اغسل وشك 💦' }], spots: [{ az: .6 }, { ax: -.3, az: .62 }, { ax: .3, az: .62 }],
   });
   add(F.washer(), 2.5, -3.5, -Math.PI / 2, [.62, .6], {
     id: 'washer', name: 'الغسالة 🧺', actions: [{ id: 'laundry', label: 'شغّل الغسيل' }], spots: [{ az: .7 }],

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character } from './character.js?v=88';
+import { Character } from './character.js?v=89';
 
 // شخصيات واقعية (Quaternius Universal Base Characters - CC0) + الكرتونية القديمة
 export const MODELS = {
@@ -76,7 +76,7 @@ const CLIP = {
   sleep: 'die', lie: 'die', nap: 'die',
   hug: 'holding-both', rock: 'holding-both', sing: 'holding-both', feedb: 'holding-both',
   cook: 'interact-right', dishes: 'interact-right', wash: 'interact-right', laundry: 'interact-left', bbq: 'interact-right',
-  fix: 'interact-right', open: 'pick-up', eat: 'interact-right', drink: 'interact-right', water: 'interact-left',
+  fix: 'interact-right', open: 'pick-up', take: 'interact-right', chop: 'interact-right', brew: 'interact-right', feedp: 'interact-right', give: 'interact-right', eat: 'interact-right', drink: 'interact-right', water: 'interact-left',
   kneel: 'crouch', hide: 'crouch', pet: 'crouch', feed: 'crouch', clean: 'crouch', bathe: 'crouch', change: 'crouch', crawl: 'crouch',
 };
 export const FACE = { r: .13, y: .17, z: .2 };
@@ -116,6 +116,14 @@ export function fitSeat(spot) {
   if (hs) r.y = hs.point.y;
   return r;
 }
+// شيل الطبق بالإيدين وانت ماشي: الرجلين من حركة المشي والإيدين من حركة الشيل
+const ARM = /_(L|R)_(Clavicle|UpperArm|Forearm|Hand|Finger)/;
+const _mask = new WeakMap();
+function masked(clip, arms) {
+  let m = _mask.get(clip); if (!m) _mask.set(clip, m = {});
+  const k = arms ? 'a' : 'b';
+  return m[k] || (m[k] = new THREE.AnimationClip(clip.name + '#' + k, clip.duration, clip.tracks.filter(t => ARM.test(t.name) === arms)));
+}
 const REALX = { laugh: 'laugh', slip: 'fall', dance: 'dance', eat: 'consume', drink: 'consume', wave: 'wave', fold: 'folded' };
 
 export class Avatar extends Character {
@@ -150,7 +158,7 @@ export class Avatar extends Character {
     this.holder.add(m); this.model = m;
     this.mixer = new THREE.AnimationMixer(m);
     this.clips = {}; g.animations.forEach(c => (this.clips[c.name] = c));
-    this.actions = {}; this.cur = null;
+    this.actions = {}; this.cur = null; this.armA = null; this._armOn = false;
     this.torso = null; m.traverse(o => { if (o.isBone && (o.name === 'torso' || o.name === 'spine_01' || o.name === 'Bip01 Spine1')) this.torso = o; });
     if (this.g === 'f' && this.torso) {
       this.belly = new THREE.Mesh(new THREE.SphereGeometry(.11, 16, 12), new THREE.MeshStandardMaterial({ color: '#f1c2a4', roughness: .7 }));
@@ -234,6 +242,13 @@ export class Avatar extends Character {
     if (prev) a.crossFadeFrom(prev, .22, false);
     this.cur = name;
   }
+  armsLayer(on) {
+    if (!this.mixer) return;
+    if (on) {
+      if (!this.armA) this.armA = this.mixer.clipAction(masked(this.clips['holding-both'], true));
+      if (!this._armOn) { this._armOn = true; this.armA.reset().setEffectiveWeight(1).fadeIn(.2).play(); }
+    } else if (this._armOn) { this._armOn = false; this.armA.fadeOut(.2); }
+  }
   update(dt) {
     if (this.fallback) return super.update(dt);
     this.t += dt;
@@ -259,8 +274,11 @@ export class Avatar extends Character {
     }
     this._lm = mode;
     if (this.carry && (mode === 'idle' || mode === 'hand')) clip = 'holding-both';
+    const hb = !!(this.holdBoth && this.rb && this.clips && this.clips['holding-both'] && (mode === 'idle' || mode === 'walk' || mode === 'hand'));
+    if (hb && this.clips[clip]) { const b = clip + '#b'; if (!this.clips[b]) this.clips[b] = masked(this.clips[clip], false); clip = b; }
     this.play(clip);
-    if (this.actions[clip]) this.actions[clip].timeScale = clip === 'walk' ? 1.35 : 1;
+    this.armsLayer(hb);
+    if (this.actions[clip]) this.actions[clip].timeScale = clip.startsWith('walk') ? 1.35 : 1;
     this.mixer && this.mixer.update(dt);
 
     // لمسات إضافية

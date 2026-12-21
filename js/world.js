@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as T from './textures.js?v=88';
+import * as T from './textures.js?v=89';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -137,6 +137,11 @@ const F = {
       box(g, .54, .02, .36, M('#8b9196', { metalness: .7, roughness: .3 }), 0, .905, 0);
       cyl(g, .02, .02, .3, M('#c0c0c0', { metalness: .9, roughness: .2 }), 0, .91, -.24, 8);
       box(g, .03, .03, .18, M('#c0c0c0', { metalness: .9, roughness: .2 }), 0, 1.2, -.16);
+    }
+    if (kind === 'board') { // لوح تقطيع وسكينة
+      box(g, .42, .025, .28, M('#c89a62', { roughness: .7 }), -.1, .885, -.04);
+      box(g, .2, .006, .035, M('#d5d8db', { metalness: .9, roughness: .2 }), .2, .89, .08);
+      box(g, .09, .016, .025, M('#2b2b2b'), .34, .89, .08);
     }
     if (kind === 'stove') {
       box(g, .62, .02, .55, M('#111', { roughness: .2 }), 0, .91, 0);
@@ -578,7 +583,9 @@ export function buildWorld(scene, grid) {
     id: 'stove', name: 'البوتاجاز 🍳', actions: [{ id: 'cook', label: 'اطبخ' }], spots: [{ az: .72 }],
   });
   world.pot = stove.userData.pot;
-  add(F.counter(1.2), 7.6, 4.3, -Math.PI / 2, [1.2, .62]);
+  add(F.counter(1.2, 'board'), 7.6, 4.3, -Math.PI / 2, [1.2, .62], {
+    id: 'kcounter', name: 'الرخامة 🔪', actions: [{ id: 'cook', k: 1, label: 'اطبخ أكلة 🍳' }], spots: [{ az: .72 }],
+  });
   add(F.counter(1.0), 7.6, 5.4, -Math.PI / 2, [1.0, .62]);
   add(F.upperCab(4.6), 7.75, 3.6, -Math.PI / 2, null, null, 1.55);
   // الكراسي جزء من السفرة: بتتنقل وتتلف معاها

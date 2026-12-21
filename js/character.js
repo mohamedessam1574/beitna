@@ -227,7 +227,7 @@ export class Character {
         A[1].sh.rotation.z = .25; A[1].sh.rotation.x = -.1; B.position.y = breath;
         break;
       }
-      case 'cook': case 'dishes': case 'wash': case 'laundry': case 'bbq': {
+      case 'cook': case 'dishes': case 'wash': case 'laundry': case 'bbq': case 'take': case 'chop': case 'brew': case 'feedp': case 'give': {
         const k = Math.sin(t * 7);
         A.forEach((a, i) => { a.sh.rotation.x = -.85 + (i ? k : -k) * .15; a.el.rotation.x = -.7; a.sh.rotation.y = -a.side * .25; });
         this.head.rotation.x = .3; B.position.y = breath;

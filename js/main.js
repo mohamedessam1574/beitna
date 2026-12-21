@@ -1,21 +1,21 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { Grid } from './path.js?v=75';
-import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=75';
-import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=75';
-import { Avatar as Character, MODELS, thumbOf, loadProp, loadGLB, SLEEP, FACE } from './avatar.js?v=75';
-import { createNet, online, LocalNet } from './net.js?v=75';
-import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=75';
-import { playMini } from './minigames.js?v=75';
-import { initVersus } from './versus.js?v=75';
-import { initBaby } from './baby.js?v=75';
-import { buildDests, PLACES } from './dest.js?v=75';
-import { initDrive } from './drive.js?v=75';
-import { initPrank } from './prank.js?v=75';
-import { initBuild } from './build.js?v=75';
-import { initFun } from './fun.js?v=75';
-import { initStory } from './story.js?v=75';
+import { Grid } from './path.js?v=78';
+import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=78';
+import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=78';
+import { Avatar as Character, MODELS, thumbOf, loadProp, loadGLB, SLEEP, FACE } from './avatar.js?v=78';
+import { createNet, online, LocalNet } from './net.js?v=78';
+import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=78';
+import { playMini } from './minigames.js?v=78';
+import { initVersus } from './versus.js?v=78';
+import { initBaby } from './baby.js?v=78';
+import { buildDests, PLACES } from './dest.js?v=78';
+import { initDrive } from './drive.js?v=78';
+import { initPrank } from './prank.js?v=78';
+import { initBuild } from './build.js?v=78';
+import { initFun } from './fun.js?v=78';
+import { initStory } from './story.js?v=78';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -38,7 +38,7 @@ catch (e) {
 }
 // جودة بتتظبط لوحدها حسب سرعة الموبايل
 const DPR_MAX = Math.min(devicePixelRatio, isMobile ? 2.5 : 2);
-let dpr = Math.min(DPR_MAX, isMobile ? 2 : 2);
+let dpr = Math.min(DPR_MAX, isMobile ? 1.6 : 2);
 renderer.setPixelRatio(dpr);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = isMobile ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
@@ -92,7 +92,7 @@ function realFloors() {
   const g = world.floors[0].material; g.map = rtex('grass.jpg', true, [26, 26]); g.color.set('#a9c08a'); g.needsUpdate = true;
 }
 const _inv = new THREE.Matrix4(), _mm = new THREE.Matrix4();
-async function upgradeObj(obj, model, { k = 1, rot = 0, dy = 0 } = {}) {
+async function upgradeObj(obj, model, { k = 1, rot = 0, dy = 0, shadow = true, fabric = null } = {}) {
   let gl; try { gl = await loadGLB(model); } catch { return; }
   obj.updateMatrixWorld(true); _inv.copy(obj.matrixWorld).invert();
   const ob = new THREE.Box3(), meta = {};
@@ -105,14 +105,16 @@ async function upgradeObj(obj, model, { k = 1, rot = 0, dy = 0 } = {}) {
   w.position.set(c1.x - c2.x, ob.min.y - nb2.min.y + dy, c1.z - c2.z);
   obj.children.forEach(c => { if (!c.userData.up) c.visible = false; });
   w.userData.up = 1;
-  w.traverse(o => { o.userData.up = 1; if (o.isMesh) { o.castShadow = o.receiveShadow = true; if (meta.item) { o.userData.item = meta.item; world.pickables.push(o); } if (meta.mov) o.userData.mov = meta.mov; } });
+  w.traverse(o => { o.userData.up = 1; if (o.isMesh && fabric && /fabric/i.test(o.name + (o.material?.name || ''))) { o.material = o.material.clone(); o.material.color.set(fabric); o.material.roughness = .95; } if (o.isMesh) { o.castShadow = shadow; o.receiveShadow = !isMobile; if (meta.item) { o.userData.item = meta.item; world.pickables.push(o); } if (meta.mov) o.userData.mov = meta.mov; } });
   obj.add(w);
 }
 function realHouse() {
   realFloors();
-  if (world.items.sofa) upgradeObj(world.items.sofa.obj, 'sofa_velvet', { k: 1.02, rot: window.__sofaRot ?? Math.PI });
+  if (world.items.sofa) upgradeObj(world.items.sofa.obj, 'sofa_velvet', { fabric: '#3b4f8c', k: 1.02, rot: window.__sofaRot ?? Math.PI });
   if (world.items.armchair) upgradeObj(world.items.armchair.obj, 'chair_sheen', { k: 1.05 });
-  Object.values(world.movables).forEach(e => { if (e.obj.userData.kind === 'plant') upgradeObj(e.obj, 'plant_pot', { k: 1.6 }); });
+  Object.values(world.movables).forEach(e => { if (e.obj.userData.kind === 'plant') upgradeObj(e.obj, 'plant_pot', { k: 1.6, shadow: false }); });
+  // نجهّز الشيدرز مرة واحدة عشان اللعبة متعلقش أول ما الحاجات تظهر
+  setTimeout(() => { try { renderer.compileAsync && renderer.compileAsync(scene, camera); } catch { } }, 4000);
 }
 realHouse();
 const lightPool = Array.from({ length: isMobile ? 4 : 6 }, () => { const p = new THREE.PointLight('#ffcf8a', 0, 8, 2); scene.add(p); return p; });
@@ -1896,6 +1898,7 @@ function adaptQuality(rawDt) {
   if (fps < 40) { nd = Math.max(1, dpr - .25); lowN++; }
   else if (fps > 56 && lowN < 3) nd = Math.min(DPR_MAX, dpr + .25);
   if (fps < 26 && sun.shadow.mapSize.x > 512) { sun.shadow.mapSize.set(512, 512); sun.shadow.map?.dispose(); sun.shadow.map = null; }
+  else if (fps < 24 && sun.castShadow && dpr <= 1.25) { sun.castShadow = false; } // آخر حل: من غير ضل
   if (nd !== dpr) { dpr = nd; renderer.setPixelRatio(dpr); resize(); }
 }
 function frame() {

@@ -1,8 +1,8 @@
 // النونة: الطلب ← الحمل ← الولادة ← الاسم ← الرعاية والكبر
 import * as THREE from 'three';
-import { sfx } from './audio.js?v=32';
-import { playMini } from './minigames.js?v=32';
-import { Avatar as Character } from './avatar.js?v=32';
+import { sfx } from './audio.js?v=33';
+import { playMini } from './minigames.js?v=33';
+import { Avatar as Character } from './avatar.js?v=33';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NAMES = { f: ['ليلى', 'مريم', 'فريدة', 'حور', 'جنى', 'ملك', 'سلمى', 'كارما'], m: ['ياسين', 'آدم', 'يوسف', 'عمر', 'مالك', 'زين', 'سليم', 'حمزة'] };

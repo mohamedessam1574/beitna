@@ -90,7 +90,7 @@ export function initDrive(ctx) {
     hud = document.createElement('div'); hud.className = 'drv';
     hud.innerHTML = `<button class="drv-x" data-quit>✕</button><div class="drv-top"><div class="drv-spd"><b>0</b><small>كم/س</small></div><div class="drv-prog"><i></i><span class="drv-dest"></span></div></div>
       ${driver ? `<div class="drv-steer"><button data-k="left">◀</button><button data-k="right">▶</button></div>
-      <div class="drv-ped"><button data-k="horn" class="horn">📯</button><button data-k="brake" class="brake">فرامل</button><button data-k="gas" class="gas">بنزين</button></div>` : `<div class="drv-pass">${ctx.icon} قاعد جنب السواق 😎</div>`}`;
+      <button data-k="horn" class="drv-horn">📯</button><div class="drv-ped"><button data-k="brake" class="brake">فرامل</button><button data-k="gas" class="gas">بنزين</button></div>` : `<div class="drv-pass">${ctx.icon} قاعد جنب السواق 😎</div>`}`;
     document.body.appendChild(hud);
     hud.querySelector('[data-quit]').onclick = () => { if (st && st.driver) net.update('ride', { arrived: true }); quit(); };
     hud.querySelectorAll('[data-k]').forEach(b => {

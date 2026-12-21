@@ -277,3 +277,12 @@ input[type=range]{padding:0;border:0;accent-color:var(--pri)}
 .cropside{flex:1;min-width:180px}
 .crop canvas{width:min(52vh,240px)}
 @media (orientation:landscape) and (max-height:520px){ #modal .card{width:min(640px,96vw)} }
+
+/* سواقة بالطول */
+.drv-steer{left:calc(env(safe-area-inset-left) + 14px);bottom:calc(env(safe-area-inset-bottom) + 22px);gap:10px}
+.drv-steer button{width:76px;height:76px}
+.drv-ped{right:calc(env(safe-area-inset-right) + 14px);bottom:calc(env(safe-area-inset-bottom) + 22px)}
+.drv-ped .gas{width:76px;height:112px}
+.drv-ped .brake{width:72px;height:76px}
+.drv-horn{position:absolute;right:calc(env(safe-area-inset-right) + 14px);bottom:calc(env(safe-area-inset-bottom) + 150px);width:62px;height:62px;border-radius:50%;border:0;background:#f2c14e;font-size:28px;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.drv-prog{width:min(46vw,260px)}

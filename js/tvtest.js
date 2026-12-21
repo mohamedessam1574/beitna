@@ -36,7 +36,15 @@ export async function run(c) {
     R.querySelector('[data-t=big]').click(); await wait(500);
     log('big:', c.tv.dbg().big, 'box', document.getElementById('tvbox').style.transform); await wait(1500); log('big dbg', D());
     document.querySelector('.tvbigbar [data-t=close]').click(); await wait(300); log('big closed:', !c.tv.dbg().big);
-    c.goIdle(); await wait(500);
+    const st = document.getElementById('btnStand');
+    log('stand btn shown while seated:', !st.classList.contains('hide'));
+    document.getElementById('btnChat').click(); await wait(400);
+    log('chat open:', !document.getElementById('chat').classList.contains('hide'), 'remote hidden:', R.classList.contains('hide'), 'stand hidden:', st.classList.contains('hide'));
+    document.getElementById('view').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: 300, clientY: 300 })); await wait(400);
+    log('tap outside -> chat closed:', document.getElementById('chat').classList.contains('hide'), 'remote back:', !R.classList.contains('hide'));
+    st.click(); await wait(500);
+    log('pressed قوم -> mode', c.me().mode, 'stand hidden:', st.classList.contains('hide'));
+    await wait(200);
     log('stood up, remote ui hidden:', R.classList.contains('hide'), 'remotes in hands', c.tv.dbg().remotes);
     log('DONE');
   } catch (e) { log('ERR', e && e.stack || e); }

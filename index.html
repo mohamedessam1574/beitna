@@ -80,6 +80,7 @@
   <div class="side">
     <button id="btnMore" class="round" title="المزيد">✨<i id="moreBadge" class="badge hide">0</i></button>
     <button id="btnEmotes" class="round" title="حركات">💞</button>
+    <button id="btnStand" class="standbtn hide">🧍 قوم</button>
     <button id="btnChat" class="round big" title="شات">💬<i id="chatBadge" class="badge hide">0</i></button>
   </div>
   <div id="moreSheet" class="more hide">
@@ -109,7 +110,7 @@
   </div>
 
   <div id="chat" class="chat hide">
-    <div class="chat-head"><b>الشات</b><button id="chatClose" class="x">✕</button></div>
+    <div class="chat-head" id="chatHead"><i class="grab"></i><b>الشات</b><button id="chatClose" class="x close" aria-label="اقفل الشات">✕ قفل</button></div>
     <div id="chatLog" class="chat-log"></div>
     <form id="chatForm" class="chat-form">
       <button id="micBtn" class="mic" type="button" title="رسالة صوتية">🎤</button>
@@ -147,7 +148,7 @@
   addEventListener('error', function (e) { if (e.message) window.__fail(e.message); });
   addEventListener('unhandledrejection', function (e) { window.__fail((e.reason && e.reason.message) || e.reason); });
 </script>
-<script type="module" src="js/main.js?v=93"></script>
+<script type="module" src="js/main.js?v=94"></script>
 <div id="rotate"><div class="ph">📱</div><b>لف الموبايل بالطول 🔄</b><span>اللعبة شغالة بالطول بس</span></div>
 </body>
 </html>

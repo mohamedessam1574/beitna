@@ -419,3 +419,10 @@ body.building .holdbar{display:none!important}
 .outfits{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .outfits .btn{margin:0}
 .outfits .btn.on{box-shadow:0 0 0 2px var(--pri)}
+/* نسخة 94: قفل الشات وزرار قوم */
+.chat-head{position:relative;touch-action:none}
+.chat-head .grab{position:absolute;top:5px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:4px;background:#d8ccbf}
+.chat-head .x.close{width:auto;border-radius:999px;padding:0 14px;font-weight:800;font-size:15px;background:var(--pri);color:#fff;font-family:Cairo,sans-serif}
+.chat{transition:transform .12s}
+.standbtn{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 160px);z-index:11;border:0;border-radius:999px;background:var(--pri);color:#fff;font-weight:800;font-size:17px;padding:10px 22px;box-shadow:0 8px 22px rgba(0,0,0,.35);font-family:Cairo,sans-serif;pointer-events:auto}
+.standbtn.hide{display:none}

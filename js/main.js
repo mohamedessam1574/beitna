@@ -1,26 +1,26 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { Grid } from './path.js?v=93';
-import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=93';
-import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=93';
-import { Avatar as Character, MODELS, thumbOf, loadProp, loadGLB, SLEEP, FACE } from './avatar.js?v=93';
-import { createNet, online, LocalNet } from './net.js?v=93';
-import { sfx, isMusic, setMusic, isSfx, setSfx, setListener, loopOn, loopOff, loopSet, tickAudio, voiceMode, recMode } from './audio.js?v=93';
-import { playMini } from './minigames.js?v=93';
-import { initVersus } from './versus.js?v=93';
-import { initBaby } from './baby.js?v=93';
-import { buildDests, PLACES } from './dest.js?v=93';
-import { initDrive } from './drive.js?v=93';
-import { initPrank } from './prank.js?v=93';
-import { initBuild } from './build.js?v=93';
-import { initFun } from './fun.js?v=93';
-import { initStory } from './story.js?v=93';
-import { initKitchen } from './kitchen.js?v=93';
-import { initCouple } from './couple.js?v=93';
-import { initTV } from './tv.js?v=93';
-import { initBath } from './bath.js?v=93';
-import { initRooms } from './rooms.js?v=93';
+import { Grid } from './path.js?v=94';
+import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=94';
+import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=94';
+import { Avatar as Character, MODELS, thumbOf, loadProp, loadGLB, SLEEP, FACE } from './avatar.js?v=94';
+import { createNet, online, LocalNet } from './net.js?v=94';
+import { sfx, isMusic, setMusic, isSfx, setSfx, setListener, loopOn, loopOff, loopSet, tickAudio, voiceMode, recMode } from './audio.js?v=94';
+import { playMini } from './minigames.js?v=94';
+import { initVersus } from './versus.js?v=94';
+import { initBaby } from './baby.js?v=94';
+import { buildDests, PLACES } from './dest.js?v=94';
+import { initDrive } from './drive.js?v=94';
+import { initPrank } from './prank.js?v=94';
+import { initBuild } from './build.js?v=94';
+import { initFun } from './fun.js?v=94';
+import { initStory } from './story.js?v=94';
+import { initKitchen } from './kitchen.js?v=94';
+import { initCouple } from './couple.js?v=94';
+import { initTV } from './tv.js?v=94';
+import { initBath } from './bath.js?v=94';
+import { initRooms } from './rooms.js?v=94';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -433,8 +433,8 @@ function enter(code, isNew) {
     joying: () => joyWas, isNight: () => isNight, isBusy: () => busy, sitAt, tvOn: () => { if (!shared.tv) { net.setShared('tv', true); if (net.offline) setTV(true); } },
     hugStarted: () => { startTimed('hug'); completeTask('hug'); story && story.count('hug'); },
   });
-  if (params.has('bathtest') && params.has('local')) setTimeout(() => import('./bathtest.js?v=93').then(m => m.run({ bath, rooms, world, me: () => me, state: () => state, useItem, others, Character, makeTag, scene, params, walkTo, now: () => net.now(), bathDbg: () => bath.dbg() })), 2500);
-  if (selfTest) setTimeout(() => import('./selftest.js?v=93').then(m => m.run({ kitchen, couple, world, me: () => me, state: () => state, useItem, $, others, Character, makeTag, scene, emote, partner })), 1500);
+  if (params.has('bathtest') && params.has('local')) setTimeout(() => import('./bathtest.js?v=94').then(m => m.run({ bath, rooms, world, me: () => me, state: () => state, useItem, others, Character, makeTag, scene, params, walkTo, now: () => net.now(), bathDbg: () => bath.dbg() })), 2500);
+  if (selfTest) setTimeout(() => import('./selftest.js?v=94').then(m => m.run({ kitchen, couple, world, me: () => me, state: () => state, useItem, $, others, Character, makeTag, scene, emote, partner })), 1500);
   kitchen = initKitchen({
     scene, net, world, $, toast, sfx, loopOn, loopOff, esc, reward, completeTask, completeByAct, walkTo, publish, goIdle, cancelTimed, flyEmoji, bubble, openPanel, today,
     playMini: selfTest ? async () => ({ stars: 2 }) : playMini, fast: selfTest,
@@ -452,9 +452,10 @@ function enter(code, isNew) {
     scene, camera, world, canvas, sfx, toast, net: () => net,
     me: () => me, others: () => others, home: () => place === 'home' && inGame && !(drive && drive.active), powerOut: () => powerOut,
     inside: (x, z) => insideHouse(x, z), sfxOn: () => isSfx(), night: () => isNight,
+    uiBusy: () => !$('chat').classList.contains('hide') || !$('panel').classList.contains('hide') || !$('modal').classList.contains('hide'),
     setOn: on => { net.setShared('tv', on); if (net.offline) setTV(on); },
   });
-  if (params.has('tvtest') && params.has('local')) setTimeout(() => import('./tvtest.js?v=93').then(m => m.run({ tv: tvApi, world, me: () => me, useItem, goIdle, shared, evNow: () => evNow, evData: () => evData, $ })), 2500);
+  if (params.has('tvtest') && params.has('local')) setTimeout(() => import('./tvtest.js?v=94').then(m => m.run({ tv: tvApi, world, me: () => me, useItem, goIdle, shared, evNow: () => evNow, evData: () => evData, $ })), 2500);
   rooms = initRooms({
     scene, net, world, toast, sfx, walkTo, publish, goIdle, me: () => me, place: () => place, isNight: () => isNight, inGame: () => inGame,
     onLight: () => { poolT = 0; updateSky(); },
@@ -1733,7 +1734,27 @@ $('btnChat').onclick = () => {
   unread = 0; $('chatBadge').classList.add('hide');
   if (!$('chat').classList.contains('hide')) { const l = $('chatLog'); l.scrollTop = l.scrollHeight; if (!isMobile) $('chatInput').focus(); }
 };
-$('chatClose').onclick = () => $('chat').classList.add('hide');
+$('chatClose').onclick = () => { $('chat').classList.add('hide'); sfx('click'); };
+// قفل الشات: دوسة برّه الشات أو سحبه لتحت (نسخة 94)
+document.addEventListener('pointerdown', e => {
+  const c = $('chat'); if (c.classList.contains('hide')) return;
+  if (c.contains(e.target) || e.target.closest('#btnChat') || e.target.closest('#recBar')) return;
+  c.classList.add('hide');
+}, true);
+(() => {
+  let y0 = null;
+  const h = $('chatHead');
+  h.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, { passive: true });
+  h.addEventListener('touchmove', e => { if (y0 == null) return; const dy = e.touches[0].clientY - y0; $('chat').style.transform = dy > 0 ? `translateY(${dy}px)` : ''; }, { passive: true });
+  h.addEventListener('touchend', e => { const dy = (e.changedTouches[0]?.clientY || 0) - (y0 ?? 0); y0 = null; $('chat').style.transform = ''; if (dy > 70) { $('chat').classList.add('hide'); sfx('click'); } });
+})();
+// زرار «قوم» وانت قاعد أو نايم
+$('btnStand').onclick = () => { if (!me) return; sfx('pop'); kitchen && kitchen.cancel && kitchen.cancel(); goIdle(); };
+let standShown = false;
+function updateStandBtn() {
+  const on = !!(me && inGame && !busy && !(drive && drive.active) && (SITS.includes(me.mode) || LYING_M.has(me.mode) || me.mode === 'cuddle') && $('chat').classList.contains('hide'));
+  if (on !== standShown) { standShown = on; $('btnStand').classList.toggle('hide', !on); }
+}
 $('btnEmotes').onclick = () => { $('moreSheet').classList.add('hide'); $('emotes').classList.toggle('hide'); $('chat').classList.add('hide'); $('panel').classList.add('hide'); sfx('click'); };
 $('emotes').onclick = e => { const b = e.target.closest('button'); if (b) emote(b.dataset.e); };
 let follow = true;
@@ -1806,6 +1827,7 @@ function setPos(el, vis, x, y) {
 }
 const LYING_M = new Set(['sleep', 'lie', 'nap']);
 function updateTags() {
+  updateStandBtn();
   const list = me ? [[me, me.tag], ...[...others.values()].map(o => [o.char, o.tag])] : [];
   for (const [ch, t] of list) {
     const s = screenOf(ch);

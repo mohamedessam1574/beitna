@@ -3,15 +3,16 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character } from './character.js?v=50';
+import { Character } from './character.js?v=54';
 
 // شخصيات واقعية (Quaternius Universal Base Characters - CC0) + الكرتونية القديمة
 export const MODELS = {
-  m: ['real_m_a', 'real_m_b', ...['a', 'b', 'c', 'd', 'e', 'f'].map(v => 'mini_male_' + v)],
-  f: ['real_f_a', 'real_f_b', ...['b', 'c', 'd', 'e', 'f'].map(v => 'mini_female_' + v)],
+  m: ['rb_m_1', 'rb_m_2', 'rb_m_3', 'rb_m_4', 'real_m_a', 'real_m_b', ...['a', 'b', 'c', 'd', 'e', 'f'].map(v => 'mini_male_' + v)],
+  f: ['rb_f_1', 'rb_f_2', 'rb_f_3', 'rb_f_4', 'rb_f_5', 'real_f_a', 'real_f_b', ...['b', 'c', 'd', 'e', 'f'].map(v => 'mini_female_' + v)],
 };
 export const thumbOf = name => 'icons/' + name.replace('mini_male_', 'm_').replace('mini_female_', 'f_') + '.png';
-const isReal = n => n && n.startsWith('real_');
+const isReal = n => n && (n.startsWith('real_') || n.startsWith('rb_'));
+const isRb = n => n && n.startsWith('rb_');
 const texL = new THREE.TextureLoader(), masks = {};
 const maskOf = g => masks[g] || (masks[g] = (() => { const t = texL.load(`models/real_${g}_mask.png?v=3`); t.flipY = false; t.colorSpace = THREE.NoColorSpace; return t; })());
 const REF_SKIN = new THREE.Color('#e9bf98');
@@ -81,7 +82,7 @@ const CLIP = {
 export const FACE = { r: .13, y: .17, z: .2 };
 export const SLEEP = { r: 0, z: 0, y: .08 };
 const ONCE = new Set(['die', 'pick-up', 'jump', 'consume']);
-const REALX = { slip: 'fall', dance: 'dance', eat: 'consume', drink: 'consume', wave: 'wave', fold: 'folded' };
+const REALX = { laugh: 'laugh', slip: 'fall', dance: 'dance', eat: 'consume', drink: 'consume', wave: 'wave', fold: 'folded' };
 
 export class Avatar extends Character {
   build() {
@@ -104,22 +105,25 @@ export class Avatar extends Character {
     const m = cloneSkinned(g.scene);
     this.real = isReal(name);
     if (this.real) {
-      const box = new THREE.Box3().setFromObject(m), h = box.getSize(new THREE.Vector3()).y;
-      const k = (this.g === 'f' ? 1.66 : 1.76) / h; m.scale.set(k * .9, k, k * .9);
-      dressReal(this, m);
+      m.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(m, true), h = box.getSize(new THREE.Vector3()).y;
+      this.rb = isRb(name);
+      const k = (this.g === 'f' ? 1.66 : 1.76) / h;
+      if (this.rb) { m.scale.setScalar(k); this.realU = null; m.traverse(o => { if (o.isMesh && o.material.map) o.material.map.anisotropy = 4; }); }
+      else { m.scale.set(k * .9, k, k * .9); dressReal(this, m); }
     } else { m.scale.setScalar(SCALE); this.realU = null; }
     m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; if (this.root.userData.pick) o.userData.item = this.root.userData.pick; } });
     this.holder.add(m); this.model = m;
     this.mixer = new THREE.AnimationMixer(m);
     this.clips = {}; g.animations.forEach(c => (this.clips[c.name] = c));
     this.actions = {}; this.cur = null;
-    this.torso = null; m.traverse(o => { if (o.isBone && (o.name === 'torso' || o.name === 'spine_01')) this.torso = o; });
+    this.torso = null; m.traverse(o => { if (o.isBone && (o.name === 'torso' || o.name === 'spine_01' || o.name === 'Bip01 Spine1')) this.torso = o; });
     if (this.g === 'f' && this.torso) {
       this.belly = new THREE.Mesh(new THREE.SphereGeometry(.11, 16, 12), new THREE.MeshStandardMaterial({ color: '#f1c2a4', roughness: .7 }));
       this.belly.castShadow = true; this.torso.add(this.belly); this.belly.visible = false;
       this.setBelly(this.bellyP);
     }
-    this.head = null; m.traverse(o => { if (o.isBone && (o.name === 'head' || o.name === 'Head')) this.head = o; });
+    this.head = null; m.traverse(o => { if (o.isBone && (o.name === 'head' || o.name === 'Head' || o.name === 'Bip01 Head')) this.head = o; });
     if (this.faceURL) this.setFace(this.faceURL, true);
     this.onModel && this.onModel(m);
   }
@@ -196,9 +200,10 @@ export class Avatar extends Character {
     // لمسات إضافية
     const B = this.body; B.position.set(0, 0, 0); B.rotation.set(0, 0, 0);
     if (mode === 'dance' && !this.real) { B.position.y = Math.abs(Math.sin(this.t * 6)) * .12; B.rotation.y = Math.sin(this.t * 3) * .7; }
-    if (['sleep', 'lie', 'nap'].includes(mode)) { B.position.y = this.real ? .02 : SLEEP.y; B.rotation.y = SLEEP.r; B.position.z = this.real ? -.45 : SLEEP.z; }
-    if (['sit', 'watch', 'dine', 'toilet', 'guitar', 'swing', 'ride'].includes(mode)) B.position.y = -.02;
-    if (mode === 'drive') B.position.y = -.1;
+    if (this.rb && ['sleep', 'lie', 'nap', 'slip'].includes(mode)) { B.rotation.x = -Math.PI / 2; B.position.y = .12; B.position.z = mode === 'slip' ? .9 : .3; }
+    else if (['sleep', 'lie', 'nap'].includes(mode)) { B.position.y = this.real ? .02 : SLEEP.y; B.rotation.y = SLEEP.r; B.position.z = this.real ? -.45 : SLEEP.z; }
+    if (['sit', 'watch', 'dine', 'toilet', 'guitar', 'swing', 'ride'].includes(mode)) { B.position.y = this.rb ? .16 : -.02; if (this.rb) B.position.z = -.08; }
+    if (mode === 'drive') B.position.y = this.rb ? .05 : -.1;
     if (mode === 'laugh') B.rotation.x = Math.sin(this.t * 16) * .05;
     if (mode === 'scared') { B.position.y = Math.abs(Math.sin(this.t * 14)) * .25; B.rotation.z = Math.sin(this.t * 25) * .08; }
     if (mode === 'wet') B.rotation.z = Math.sin(this.t * 40) * .04;

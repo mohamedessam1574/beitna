@@ -276,7 +276,7 @@ export function initStory(ctx) {
     seenSteps = {}; wedBar && wedBar.classList.add('hide');
   }
   function dressUp(ch, g) {
-    if (!ch || !ch.head || ch.userData_wed) return; ch.userData_wed = 1;
+    if (!ch || !ch.head || ch.userData_wed || ch.real) return; ch.userData_wed = 1;
     let o;
     if (g === 'f') {
       o = new THREE.Mesh(new THREE.ConeGeometry(.32, .9, 18, 1, true), new THREE.MeshStandardMaterial({ color: '#ffffff', transparent: true, opacity: .75, side: THREE.DoubleSide }));

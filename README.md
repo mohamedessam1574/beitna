@@ -7,3 +7,4 @@
 
 ## Credits
 - Realistic characters: Universal Base Characters & Universal Animation Library by Quaternius (CC0)
+- Realistic clothed avatars and motion-capture animations: Microsoft Rocketbox Avatar Library (MIT License, © Microsoft)

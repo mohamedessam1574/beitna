@@ -1,21 +1,21 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { Grid } from './path.js?v=82';
-import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=82';
-import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=82';
-import { Avatar as Character, MODELS, thumbOf, loadProp, loadGLB, SLEEP, FACE } from './avatar.js?v=82';
-import { createNet, online, LocalNet } from './net.js?v=82';
-import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=82';
-import { playMini } from './minigames.js?v=82';
-import { initVersus } from './versus.js?v=82';
-import { initBaby } from './baby.js?v=82';
-import { buildDests, PLACES } from './dest.js?v=82';
-import { initDrive } from './drive.js?v=82';
-import { initPrank } from './prank.js?v=82';
-import { initBuild } from './build.js?v=82';
-import { initFun } from './fun.js?v=82';
-import { initStory } from './story.js?v=82';
+import { Grid } from './path.js?v=83';
+import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=83';
+import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=83';
+import { Avatar as Character, MODELS, thumbOf, loadProp, loadGLB, SLEEP, FACE } from './avatar.js?v=83';
+import { createNet, online, LocalNet } from './net.js?v=83';
+import { sfx, isMusic, setMusic, isSfx, setSfx, setListener, loopOn, loopOff, loopSet, tickAudio, voiceMode, recMode } from './audio.js?v=83';
+import { playMini } from './minigames.js?v=83';
+import { initVersus } from './versus.js?v=83';
+import { initBaby } from './baby.js?v=83';
+import { buildDests, PLACES } from './dest.js?v=83';
+import { initDrive } from './drive.js?v=83';
+import { initPrank } from './prank.js?v=83';
+import { initBuild } from './build.js?v=83';
+import { initFun } from './fun.js?v=83';
+import { initStory } from './story.js?v=83';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -516,7 +516,6 @@ function applyRemote(o, d) {
     if (d.act && d.obj && its[d.obj] && d.obj !== 'cat' && !its[d.obj].dyn) {
       const sp = its[d.obj].spots[d.sp || 0] || its[d.obj].spots[0];
       c.setPose(d.act, sp);
-      if (d.act === 'guitar') sfx('guitar');
     } else if (d.act) { c.act(d.act); if (d.face) c.face(d.face[0], d.face[1]); }
     else { c.clearPose(); c.mode = 'idle'; }
     o.tag.emo.textContent = actEmoji(d.act);
@@ -579,11 +578,11 @@ function useItem(item, action) {
   if (item.id === 'baby') return babyApi.act(action.id);
   if (item.id === 'crib') return babyApi.crib(action.id);
   if (action.id === 'tvToggle') {
-    walkTo(item.spots[0].ax, item.spots[0].az, () => { me.face(item.x, item.z); net.setShared('tv', !shared.tv); if (net.offline) setTV(!shared.tv); sfx('click'); publish({}); });
+    walkTo(item.spots[0].ax, item.spots[0].az, () => { me.face(item.x, item.z); net.setShared('tv', !shared.tv); if (net.offline) setTV(!shared.tv); sfx('tvOn', { at: { x: item.x, z: item.z } }); publish({}); });
     return;
   }
   if (action.id === 'outfit') {
-    walkTo(item.spots[0].ax, item.spots[0].az, () => { me.face(item.x, item.z); openWardrobe(); publish({}); });
+    walkTo(item.spots[0].ax, item.spots[0].az, () => { me.face(item.x, item.z); sfx('drawer', { at: { x: item.x, z: item.z } }); openWardrobe(); publish({}); });
     return;
   }
   const p = partner();
@@ -603,13 +602,11 @@ function useItem(item, action) {
     me.setPose(pose, spot);
     me.tag.emo.textContent = actEmoji(pose);
     publish({ act: pose, obj: item.id, sp });
-    if (pose === 'guitar') sfx('guitar');
-    if (pose === 'shower' || pose === 'wash') sfx('splash');
     if (MINI[kind]) { await runMini(kind, item.id); goIdle(); return; }
     if (kind === 'fix') return startTimed('fix', fixPower);
     if (kind === 'opengift') return startTimed('open', openGift);
-    if (kind === 'feedfish') { sfx('water'); flyEmoji(me, '🐟'); return startTimed('feed', () => reward({ coins: 3, xp: 5 }, 'السمك فرحان 🐠')); }
-    if (kind === 'wish') { sfx('coin'); flyEmoji(me, '✨'); return startTimed('open', () => reward({ love: 1, xp: 5 }, 'اتمنيت أمنية حلوة 💫')); }
+    if (kind === 'feedfish') { flyEmoji(me, '🐟'); return startTimed('feed', () => reward({ coins: 3, xp: 5 }, 'السمك فرحان 🐠')); }
+    if (kind === 'wish') { sfx('coin'); setTimeout(() => sfx('splash', { vol: .6 }), 450); flyEmoji(me, '✨'); return startTimed('open', () => reward({ love: 1, xp: 5 }, 'اتمنيت أمنية حلوة 💫')); }
     if (kind.startsWith('clean')) return;
     startTimed(pose, () => completeByAct(pose, item.id));
     if (!TIMED[pose]) completeByAct(pose, item.id);
@@ -859,7 +856,7 @@ async function buy(id) {
   const res = await net.tx('eco', cur => { cur = cur || { coins: 0, xp: 0, love: 0 }; if ((cur.coins || 0) < s.price) return undefined; return { ...cur, coins: cur.coins - s.price }; });
   if (!res.committed) { toast('الفلوس مش مكفية 😅'); sfx('fail'); return; }
   await net.set('owned/' + id, true);
-  sfx('gift'); toast(`اشتريتوا ${s.icon} ${s.name}! 🎉`);
+  sfx('cash'); toast(`اشتريتوا ${s.icon} ${s.name}! 🎉`);
   $('panel').classList.add('hide');
   const it = world.items[id];
   if (it) { controls.target.set(it.x, 0, it.z); follow = false; $('btnFollow').classList.remove('on'); }
@@ -983,7 +980,7 @@ function startEventVisuals() {
     e.end = st + DEAD[e.type] * 1000;
     if (now > e.end) { evNow = null; return; }
   } else if (net.now() > e.end) { evNow = null; return; }
-  sfx({ power: 'power', cat: 'meow', fire: 'alarm', thief: 'alarm', rain: 'thunder', mouse: 'squeak' }[e.type] || 'ding');
+  sfx({ power: 'power', cat: 'meow', fire: 'smokeAlarm', thief: 'alarm', rain: 'thunder', mouse: 'squeak' }[e.type] || 'doorbell');
   if (navigator.vibrate && ['fire', 'thief'].includes(e.type)) try { navigator.vibrate([200, 100, 200]); } catch { }
   toast(`${EVT[e.type].ic} ${EVT[e.type].t}`, 4500);
   if (e.type === 'mom') {
@@ -1071,7 +1068,6 @@ function animFire(t) {
   fireFx.flames.forEach((f, i) => { f.scale.y = .7 + Math.abs(Math.sin(t * 9 + i)) * .7; f.position.y = 1.1 + f.scale.y * .2; f.rotation.y = t * 2 + i; });
   fireFx.smoke.forEach(o => { const p = (t * .35 + o.ph) % 1; o.s.position.set(Math.sin(o.ph * 9) * .3, 1.5 + p * 2, Math.cos(o.ph * 9) * .2); o.s.scale.setScalar(.6 + p * 1.4); o.s.material.opacity = .45 * (1 - p); });
   fireFx.light.intensity = 5 + Math.sin(t * 20) * 2;
-  if (Math.random() < .02) sfx('crackle');
 }
 
 /* 🦹 الحرامي */
@@ -1205,7 +1201,7 @@ async function cleanDirt(i) {
   const n = Object.keys({ ...(evData.c || {}), [i]: true }).length;
   if (n >= 6) finishEvent({ coins: 80, xp: 60, love: 4 }, 'الحماة مبسوطة منكم 😍 +80 🪙');
 }
-function fixPower() { finishEvent({ coins: 40, xp: 30 }, 'النور رجع ⚡ +40 🪙'); powerOut = false; updateSky(); }
+function fixPower() { sfx('powerOn'); finishEvent({ coins: 40, xp: 30 }, 'النور رجع ⚡ +40 🪙'); powerOut = false; updateSky(); }
 function openGift() {
   const amt = 30 + Math.floor((evNow ? evNow.r() : Math.random()) * 70);
   sfx('gift'); flyEmoji(me, '🎁');
@@ -1262,7 +1258,7 @@ let drive = null;
 function ensureDrive() {
   if (drive) return drive;
   drive = initDrive({
-    scene, camera, controls, net, world, loadProp, toast, sfx,
+    scene, camera, controls, net, world, loadProp, toast, sfx, engine: carEngine,
     seatChars: () => {
       const r = rideInfo; if (!r) return [me];
       const drv = r.driver === net.uid ? me : others.get(r.driver)?.char;
@@ -1534,7 +1530,7 @@ function onChat(m) {
   const ch = mine ? me : others.get(m.uid)?.char;
   if (ch) bubble(ch, vm ? '🎤 …' : m.text);
   if (vm && !mine && isSfx()) setTimeout(() => vm.play(ch), 400);
-  if (!mine) sfx('ding');
+  if (!mine) sfx('msgIn');
   if (!mine && $('chat').classList.contains('hide')) { unread++; $('chatBadge').textContent = unread; $('chatBadge').classList.remove('hide'); }
 }
 /* ============ الرسايل الصوتية ============ */
@@ -1556,11 +1552,11 @@ function voiceEl(el, m) {
       btn.textContent = '…';
       const url = await loadVoice(m.voice);
       if (!url || !/^data:audio\/[\w.+-]+(;[\w=.+-]+)*;base64,[A-Za-z0-9+/=]+$/.test(url)) { btn.textContent = '▶'; toast('الرسالة الصوتية مش موجودة 😕'); return; }
-      const a = new Audio(url); curAudio = a; btn.textContent = '⏸';
+      voiceMode(true); const a = new Audio(url); curAudio = a; btn.textContent = '⏸';
       const ch2 = ch || (m.uid === net.uid ? me : others.get(m.uid)?.char);
       if (ch2) { ch2.tag.emo.textContent = '🗣️'; }
       a.ontimeupdate = () => { bar.style.width = Math.min(100, a.currentTime / (a.duration && isFinite(a.duration) ? a.duration : d) * 100) + '%'; };
-      a.onended = () => { btn.textContent = '▶'; bar.style.width = '0'; if (ch2 && ch2.tag.emo.textContent === '🗣️') ch2.tag.emo.textContent = ''; if (curAudio === a) curAudio = null; };
+      a.onended = () => { voiceMode(false); btn.textContent = '▶'; bar.style.width = '0'; if (ch2 && ch2.tag.emo.textContent === '🗣️') ch2.tag.emo.textContent = ''; if (curAudio === a) curAudio = null; };
       a.play().catch(() => { btn.textContent = '▶'; });
     },
   };
@@ -1572,8 +1568,9 @@ async function startRec() {
   if (rec) return;
   if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { toast('الموبايل ده مش بيدعم تسجيل الصوت من المتصفح 😕'); return; }
   let stream;
+  recMode(true);
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
-  catch { toast('لازم تسمح للعبة تستخدم المايك 🎤 من إعدادات المتصفح'); return; }
+  catch { recMode(false); toast('لازم تسمح للعبة تستخدم المايك 🎤 من إعدادات المتصفح'); return; }
   const type = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'].find(t => MediaRecorder.isTypeSupported?.(t)) || '';
   const mr = new MediaRecorder(stream, type ? { mimeType: type, audioBitsPerSecond: 32000 } : { audioBitsPerSecond: 32000 });
   const chunks = [];
@@ -1591,7 +1588,7 @@ async function startRec() {
 function stopRec(send) { if (!rec) return; rec.send = send; clearInterval(rec.timer); try { rec.mr.state !== 'inactive' ? rec.mr.stop() : finishRec(); } catch { finishRec(); } }
 function finishRec() {
   const r = rec; if (!r) return; rec = null;
-  r.stream.getTracks().forEach(t => t.stop());
+  r.stream.getTracks().forEach(t => t.stop()); recMode(false);
   $('recBar').classList.add('hide');
   const dur = (performance.now() - r.t0) / 1000;
   if (!r.send) { toast('اتلغت 🗑️', 1200); return; }
@@ -1614,7 +1611,7 @@ $('recCancel').onclick = () => stopRec(false);
 $('chatForm').onsubmit = e => {
   e.preventDefault();
   const t = $('chatInput').value.trim(); if (!t) return;
-  net.chat(t.slice(0, 300), profile.name); $('chatInput').value = ''; sfx('pop'); story && story.count('chat');
+  net.chat(t.slice(0, 300), profile.name); $('chatInput').value = ''; sfx('msgOut'); story && story.count('chat');
 };
 $('btnChat').onclick = () => {
   $('chat').classList.toggle('hide'); $('emotes').classList.add('hide'); $('panel').classList.add('hide'); sfx('click');
@@ -1915,6 +1912,140 @@ function adaptQuality(rawDt) {
   else if (fps < 24 && sun.castShadow && dpr <= 1.25) { sun.castShadow = false; } // آخر حل: من غير ضل
   if (nd !== dpr) { dpr = nd; renderer.setPixelRatio(dpr); resize(); }
 }
+/* ============ الأصوات الحقيقية حسب اللي بيحصل ============ */
+// كل شخصية (إنت وحبيبك) ليها صوت حسب اللي بتعمله وفين، وكل ما تبعد الصوت يوطى
+const sndState = new Map();
+let sndN = 0, envT = 0, alarmT = 0;
+const camRight = new THREE.Vector3();
+const insideHouse = (x, z) => Math.abs(x) < 8.2 && Math.abs(z) < 6.2;
+function charInfo(c) {
+  if (c === me) return { obj: state.obj, g: profile.g, mine: true };
+  for (const o of others.values()) if (o.char === c) return { obj: o.data?.obj, g: o.data?.g || c.g, mine: false };
+  return { obj: null, g: c.g, mine: false };
+}
+function stepName(x, z) {
+  if (place === 'home') return insideHouse(x, z) ? 'stWood' : 'stGrass';
+  if (place === 'beach') return 'stSand';
+  return 'stHard';
+}
+const SOFT_SEATS = ['sofa', 'armchair', 'b_towel'];
+function poseStart(c, s, m, at, info) {
+  const obj = info.obj || '', o = { at };
+  const later = (ms, n, x) => setTimeout(() => { if (s.mode === m) sfx(n, { at: { x: c.pos.x, z: c.pos.z }, ...x }); }, ms);
+  switch (m) {
+    case 'sit': case 'watch':
+      if (place === 'cinema' || place === 'beach' || SOFT_SEATS.includes(obj)) sfx('sitSoft', o); else sfx('creak', o);
+      break;
+    case 'lie': case 'sleep': case 'nap': sfx('blanket', o); if (m !== 'lie' && s.seen) later(1300, 'yawn'); break;
+    case 'eat': if (obj === 'fridge') sfx('latch', o); later(650, 'crunch'); break;
+    case 'drink': if (obj === 'fridge') sfx('latch', o); later(700, 'drink'); break;
+    case 'dine': sfx('cutlery', o); break;
+    case 'cook': sfx('tick', o); loopOn(s.key, 'fry', { at, far: 12 }); break;
+    case 'bbq': loopOn(s.key, 'fry', { at, far: 14 }); loopOn(s.key + 'b', 'fire', { at, far: 12, vol: .6 }); break;
+    case 'dishes': sfx('tapOn', o); loopOn(s.key, 'sink', { at, far: 12 }); break;
+    case 'wash': sfx('tapOn', o); loopOn(s.key, 'faucet', { at, far: 11 }); break;
+    case 'shower': sfx('tapOn', o); loopOn(s.key, 'shower', { at, far: 12 }); break;
+    case 'laundry': sfx('switch', o); loopOn(s.key, 'washer', { at, far: 13 }); break;
+    case 'water': sfx('pour', o); break;
+    case 'feed': sfx('bubble', o); later(350, 'splash', { vol: .5 }); break;
+    case 'guitar': sfx('guitar', { at, far: 18 }); break;
+    case 'pet': sfx('meow', o); loopOn(s.key, 'purr', { at, far: 8 }); break;
+    case 'laugh': sfx('laugh', { at, g: info.g }); break;
+    case 'clean': sfx('wipe', o); break;
+  }
+}
+function poseEnd(c, s, info) {
+  loopOff(s.key); loopOff(s.key + 'b');
+  const at = { x: c.pos.x, z: c.pos.z };
+  if (s.t < .3) return;
+  if (s.mode === 'toilet') sfx('flush', { at });
+  if (['dishes', 'wash', 'shower'].includes(s.mode)) sfx('tapOff', { at });
+  if (['lie', 'sleep', 'nap'].includes(s.mode)) sfx('cloth', { at, vol: .7 });
+}
+function poseTick(c, s, m, at, info, dt) {
+  if (m === 'walk') {
+    if ((s.st -= dt) <= 0) { s.st = Math.max(.2, Math.min(.5, .72 / (c.speed || 2.1))); sfx(stepName(at.x, at.z), { at, vol: info.mine ? 1 : .85, far: 13 }); }
+    return;
+  }
+  s.k = (s.k || 0) - dt;
+  if (s.k > 0) return;
+  const o = { at };
+  switch (m) {
+    case 'swing': s.k = 1.43; sfx('creak', { at, vol: .55 }); break;
+    case 'sit': if (info.obj === 'rocking') { s.k = 1.7; sfx('creak', { at, vol: .35 }); } else s.k = 99; break;
+    case 'clean': s.k = .9; sfx('wipe', { at, vol: .8 }); break;
+    case 'dishes': s.k = 1.1 + Math.random(); sfx('scrub', o); break;
+    case 'eat': s.k = 1.9; if (s.t > 1) sfx('crunch', { at, vol: .8 }); break;
+    case 'dine': s.k = 2.3; if (s.t > 1) sfx(s.n++ % 2 ? 'crunch' : 'cutlery', { at, vol: .7 }); break;
+    case 'drink': s.k = 2.2; if (s.t > 1.5) sfx('gulp', o); break;
+    case 'cook': case 'bbq': s.k = .45 + Math.random() * .3; if (!info.mine) sfx('chop', { at, vol: .7 }); break;
+    default: s.k = 99;
+  }
+  if (s.key) loopSet(s.key, { at }), loopSet(s.key + 'b', { at });
+}
+function poseAudio(c, dt) {
+  let s = sndState.get(c);
+  if (!s) { s = { mode: null, key: 'p' + (++sndN), t: 0, st: 0, n: 0, seen: false }; sndState.set(c, s); }
+  const m = c.root.visible ? c.mode : 'idle';
+  const at = { x: c.pos.x, z: c.pos.z }, info = charInfo(c);
+  if (m !== s.mode) {
+    if (s.mode) poseEnd(c, s, info);
+    const first = s.mode === null;
+    s.mode = m; s.t = 0; s.k = 0; s.n = 0; s.st = .05;
+    if (!first) poseStart(c, s, m, at, info);
+    s.seen = true;
+  }
+  s.t += dt;
+  poseTick(c, s, m, at, info, dt);
+}
+// الأصوات اللي حواليك: التلفزيون، التلاجة، حوض السمك، النافورة، المطر، العصافير بالنهار والصراصير بالليل…
+function envAudio(dt) {
+  if ((envT += dt) < .25) return; envT = 0;
+  const driving = drive && drive.active;
+  const home = place === 'home' && !driving && inGame;
+  const lx = me ? me.pos.x : controls.target.x, lz = me ? me.pos.z : controls.target.z;
+  const inside = home && insideHouse(lx, lz);
+  const em = (key, on, name, it, o = {}) => on && it ? loopOn(key, name, { at: { x: it.x, z: it.z }, ...o }) : loopOff(key, .6);
+  const I = world.items;
+  em('em_tv', home && world.tv.on && !powerOut, 'tv', I.tv, { far: 13 });
+  em('em_fridge', home && !powerOut, 'fridge_hum', I.fridge, { far: 6, near: 1 });
+  em('em_fish', home && !powerOut, 'bubbles', I.aquarium, { far: 7, near: 1 });
+  em('em_fountain', home, 'fountain', I.fountain, { far: 16 });
+  em('em_fire', home && !!fireFx, 'fire', I.fire, { far: 16, vol: 1.2 });
+  if (home && fireFx && (alarmT -= .25) <= 0) { alarmT = 3.5; sfx('smokeAlarm', { at: { x: I.fire.x, z: I.fire.z }, far: 18 }); }
+  if (home && rain) loopOn('em_rain', 'rain', { vol: inside ? .45 : 1 }); else loopOff('em_rain', 1);
+  // جو المكان
+  let amb = null, ambV = 1, amb2 = null, amb2V = 1;
+  if (!inGame || driving) amb = null;
+  else if (place === 'home') { amb = isNight ? 'amb_night' : 'amb_day'; ambV = (inside ? .4 : 1) * (rain ? .3 : 1); }
+  else if (place === 'beach') { amb = 'amb_sea'; amb2 = isNight ? 'amb_night' : 'amb_day'; amb2V = .5; }
+  else if (place === 'food') { amb = 'amb_crowd'; ambV = .85; }
+  else if (place === 'cinema') { amb = 'amb_crowd'; ambV = .22; }
+  else if (place === 'fair') { amb = 'amb_crowd'; ambV = 1.1; amb2 = isNight ? 'amb_night' : 'amb_day'; amb2V = .4; }
+  amb ? loopOn('amb1', amb, { vol: ambV }) : loopOff('amb1', 1.2);
+  amb2 ? loopOn('amb2', amb2, { vol: amb2V }) : loopOff('amb2', 1.2);
+  if (!driving) { loopOff('eng_lo', .4); loopOff('eng_hi', .4); }
+}
+// صوت موتور العربية بيعلى ويتقل مع السرعة
+function carEngine(r) {
+  r = Math.max(0, Math.min(1, r || 0));
+  loopOn('eng_lo', 'eng_lo', { vol: 1 - r * .75, rate: .8 + r * .9 });
+  loopOn('eng_hi', 'eng_hi', { vol: Math.pow(r, .9) * .95, rate: .75 + r * .55 });
+}
+function soundUpdate(dt) {
+  if (me) {
+    camera.updateMatrixWorld(); camRight.setFromMatrixColumn(camera.matrixWorld, 0);
+    const lx = drive && drive.active ? camera.position.x : me.pos.x, lz = drive && drive.active ? camera.position.z : me.pos.z;
+    setListener(lx, lz, camRight.x, camRight.z);
+    if (!(drive && drive.active)) {
+      poseAudio(me, dt);
+      others.forEach(o => { if (o.data?.on) poseAudio(o.char, dt); });
+    }
+  }
+  envAudio(dt);
+  tickAudio(dt);
+}
+
 function frame() {
   const rawDt = clock.getDelta(), dt = Math.min(rawDt, .1), t = clock.elapsedTime;
   adaptQuality(rawDt);
@@ -1927,7 +2058,7 @@ function frame() {
   updateCat(dt);
   babyApi && babyApi.update(dt);
   // خطوات
-  if (me && me.mode === 'walk' && (stepT -= dt) <= 0) { stepT = .34; sfx('step'); }
+  soundUpdate(dt);
   // المرجيحة
   if (world.swing) {
     const swingers = [me, ...[...others.values()].map(o => o.char)].filter(c => c && c.mode === 'swing');

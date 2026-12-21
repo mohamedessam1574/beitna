@@ -104,13 +104,13 @@ export function initPrank(ctx) {
     if (ev.type === 'prankEnd') { ents.filter(e => e.id === ev.id).forEach(remove); if (ev.msg) toast(ev.msg, 2500); return; }
     const kind = ev.kind;
     if (kind === 'boo') {
-      me.face(ev.x, ev.z); react('scared', 2); ctx.bubble(me, 'يا لهوي!!! 😱'); sfx('scream');
+      me.face(ev.x, ev.z); react('scared', 2); ctx.bubble(me, 'يا لهوي!!! 😱'); sfx('scream', { g: ctx.me()?.g });
       if (navigator.vibrate) try { navigator.vibrate([100, 50, 200]); } catch { }
       showRevenge(ev.name); return;
     }
     spawn(kind, ev.id, me, true);
     if (kind === 'roach') {
-      sfx('scream'); react('scared', 1.5); ctx.bubble(me, 'صرصاااااار 😱😱');
+      sfx('scream', { g: ctx.me()?.g }); react('scared', 1.5); ctx.bubble(me, 'صرصاااااار 😱😱');
       toast('دوس على الصرصار عشان تموّته 👟', 3000);
       setTimeout(() => { const a = Math.random() * 6.28; ctx.walkTo(me.pos.x + Math.cos(a) * 2.5, me.pos.z + Math.sin(a) * 2.5, null); }, 1500);
     }

@@ -1,127 +1,218 @@
-// أصوات ومزيكا متولدة بالكود (من غير ملفات)
-let ctx = null, master, sfxBus, musicBus, musicTimer = null, nextT = 0, step = 0;
+// أصوات حقيقية متسجلة (ملفات صغيرة في sounds/) بتتحمّل وقت الحاجة بس
+// كل صوت ممكن يتشغل في مكان معيّن: بيعلى ويوطى حسب بُعده عنك، ويروح يمين أو شمال
+const VER = 83;
+let ctx = null, master, sfxBus;
 const get = (k, d) => { try { const v = localStorage.getItem('beitna_' + k); return v === null ? d : JSON.parse(v); } catch { return d; } };
 const put = (k, v) => { try { localStorage.setItem('beitna_' + k, JSON.stringify(v)); } catch { } };
-let musicOn = false, sfxOn = get('sfx', true);
+let sfxOn = get('sfx', true);
+
+// الآيفون: يحترم زرار الصامت، ويسيب المزيكا اللي شغالة عندك من غير ما يقطعها
+function session(type) { try { if (navigator.audioSession && navigator.audioSession.type !== type) navigator.audioSession.type = type; } catch { } }
+session('ambient');
 
 function init() {
   if (ctx) return;
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-  ctx = new AC();
-  master = ctx.createGain(); master.gain.value = .9; master.connect(ctx.destination);
+  try { ctx = new AC({ latencyHint: 'interactive' }); } catch { ctx = new AC(); }
+  master = ctx.createGain(); master.gain.value = 1;
+  // ليميتر خفيف عشان لو أصوات كتير اشتغلت مع بعض متشوّشش
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -10; comp.knee.value = 8; comp.ratio.value = 6; comp.attack.value = .003; comp.release.value = .2;
+  master.connect(comp); comp.connect(ctx.destination);
   sfxBus = ctx.createGain(); sfxBus.gain.value = sfxOn ? 1 : 0; sfxBus.connect(master);
-  musicBus = ctx.createGain(); musicBus.gain.value = musicOn ? .8 : 0; musicBus.connect(master);
-  startMusic();
+  preload(CORE);
 }
 // المتصفح مش بيسمح بالصوت غير بعد أول لمسة
-['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => { init(); ctx && ctx.state === 'suspended' && ctx.resume(); }, { passive: true }));
+['pointerdown', 'keydown', 'touchend'].forEach(ev => addEventListener(ev, () => { init(); ctx && ctx.state !== 'running' && ctx.resume().catch(() => { }); }, { passive: true }));
+document.addEventListener('visibilitychange', () => {
+  if (!ctx) return;
+  if (document.hidden) ctx.suspend().catch(() => { }); else ctx.resume().catch(() => { });
+});
 
-function tone(f, dur, type = 'sine', vol = .1, f2 = null, delay = 0, bus = sfxBus) {
+/* ---------- تحميل الملفات ---------- */
+const buf = {}, pend = {};
+function load(n) {
+  if (buf[n]) return Promise.resolve(buf[n]);
+  if (pend[n]) return pend[n];
+  if (!ctx) return Promise.resolve(null);
+  pend[n] = fetch(`sounds/${n}.m4a?v=${VER}`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+    .then(a => new Promise((res, rej) => { const p = ctx.decodeAudioData(a, res, rej); p && p.catch && p.catch(rej); }))
+    .then(b => { b._n = n; return (buf[n] = b); }).catch(() => { delete pend[n]; return null; });
+  return pend[n];
+}
+export function preload(list) {
+  if (!ctx) return;
+  let i = 0;
+  const next = () => { if (i >= list.length) return; load(list[i++]).then(() => setTimeout(next, 30)); };
+  next(); next();
+}
+const CORE = ['click', 'pop', 'tick', 'coin', 'success', 'st_wood1', 'st_wood2', 'st_wood3', 'st_wood4', 'st_grass1', 'st_grass2', 'st_grass3', 'st_grass4', 'door_open', 'door_close', 'msg_in', 'msg_out', 'fail', 'win', 'ding'];
+
+/* ---------- مكانك (السامع) ---------- */
+const L = { x: 0, z: 0, rx: 1, rz: 0 };
+export function setListener(x, z, rx, rz) { L.x = x; L.z = z; const m = Math.hypot(rx, rz) || 1; L.rx = rx / m; L.rz = rz / m; }
+function spatial(at, near = 1.6, far = 16) {
+  if (!at) return { g: 1, p: 0 };
+  const dx = at.x - L.x, dz = at.z - L.z, d = Math.hypot(dx, dz);
+  let g = d <= near ? 1 : Math.max(0, 1 - (d - near) / (far - near)); g = g * g;
+  const p = d < .4 ? 0 : Math.max(-1, Math.min(1, (dx * L.rx + dz * L.rz) / d)) * .75;
+  return { g, p };
+}
+function chain(vol, at, near, far) {
+  const g = ctx.createGain(), s = spatial(at, near, far);
+  g.gain.value = vol * s.g;
+  let out = g;
+  if (ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = s.p; g.connect(p); out = p; g._pan = p; }
+  out.connect(sfxBus);
+  return g;
+}
+
+/* ---------- الأصوات ---------- */
+// f: ملف أو أكتر (بيختار عشوائي)، v: العلو، r: تغيير بسيط في الطبقة عشان ميبقاش ممل
+const pick = a => a[(Math.random() * a.length) | 0];
+const S = {
+  click: { f: ['click'], v: .35 }, pop: { f: ['pop'], v: .35, r: .08 }, tick: { f: ['tick'], v: .4 },
+  coin: { f: ['coin'], v: .55, r: .06 }, cash: { f: ['cash'], v: .6 }, ding: { f: ['ding'], v: .45 },
+  msgIn: { f: ['msg_in'], v: .55 }, msgOut: { f: ['msg_out'], v: .45 },
+  success: { f: ['success'], v: .5 }, win: { f: ['win'], v: .55 }, applause: { f: ['applause'], v: .55 },
+  level: { f: ['level'], v: .55 }, fail: { f: ['fail'], v: .45 },
+  gift: { f: ['gift'], v: .7 }, party: { f: ['party'], v: .6, then: [['win', .5]] },
+  flip: { f: ['flip'], v: .6, r: .1 }, timer: { f: ['timer'], v: .5 },
+  door: { f: ['door_open'], v: .8, then: [['door_close', .9]] }, doorOpen: { f: ['door_open'], v: .8 }, doorClose: { f: ['door_close'], v: .8 },
+  doorbell: { f: ['doorbell'], v: .6 }, knock: { f: ['knock'], v: .8 },
+  stWood: { f: ['st_wood1', 'st_wood2', 'st_wood3', 'st_wood4'], v: .32, r: .07 },
+  stGrass: { f: ['st_grass1', 'st_grass2', 'st_grass3', 'st_grass4'], v: .3, r: .07 },
+  stHard: { f: ['st_hard1', 'st_hard2', 'st_hard3', 'st_hard4'], v: .3, r: .07 },
+  stSand: { f: ['st_sand1', 'st_sand2', 'st_sand3'], v: .32, r: .07 },
+  sitSoft: { f: ['sit_soft'], v: .7 }, creak: { f: ['creak'], v: .5, r: .08 }, blanket: { f: ['blanket'], v: .7 },
+  yawn: { f: ['yawn'], v: .5 }, cloth: { f: ['cloth', 'cloth2'], v: .6, r: .06 }, drawer: { f: ['drawer'], v: .6 },
+  latch: { f: ['latch'], v: .6 }, wipe: { f: ['wipe'], v: .5, r: .08 }, switch: { f: ['switch'], v: .6 }, tvOn: { f: ['tv_on'], v: .7 },
+  chop: { f: ['chop1', 'chop2', 'chop3', 'chop4'], v: .7, r: .06 }, scrub: { f: ['dish1', 'dish2', 'dish3', 'dish4'], v: .45, r: .06 },
+  cutlery: { f: ['cutlery'], v: .6 }, crunch: { f: ['crunch'], v: .8 }, drink: { f: ['drink'], v: .7 }, gulp: { f: ['gulp'], v: .7 },
+  tapOn: { f: ['tap_on'], v: .6 }, tapOff: { f: ['tap_off'], v: .6 }, flush: { f: ['flush'], v: .75, long: 1 },
+  pour: { f: ['pour'], v: .6 }, water: { f: ['splash1'], v: .4, r: .15 }, splash: { f: ['splash1', 'splash2', 'splash3'], v: .55, r: .08 },
+  bubble: { f: ['bubble'], v: .5, r: .1 }, drip: { f: ['drip'], v: .5 },
+  meow: { f: ['meow1', 'meow2', 'meow3'], v: .6, r: .05 },
+  giggle: { f: ['baby_coo'], v: .6, r: .12, then: [['baby_coo', .45]] }, babyCoo: { f: ['baby_coo'], v: .6, r: .12 }, kids: { f: ['giggles'], v: .5 },
+  lullaby: { f: ['lullaby'], v: .5, long: 1 }, guitar: { f: ['guitar'], v: .75, long: 1 }, zaffa: { f: ['zaffa'], v: .8, long: 1 },
+  laughM: { f: ['laugh_m'], v: .6 }, laughF: { f: ['laugh_f'], v: .6 },
+  screamM: { f: ['scream_m'], v: .55 }, screamF: { f: ['scream_f'], v: .55 },
+  hug: { f: ['hug'], v: .6 }, kiss: { f: ['kiss'], v: .7, r: .05 },
+  boo: { f: ['boo'], v: .7 }, whistle: { f: ['whistle'], v: .55 }, squash: { f: ['squash'], v: .7 }, slip: { f: ['slip'], v: .7 },
+  squeak: { f: ['squeak1', 'squeak2'], v: .45, r: .1 }, spray: { f: ['spray'], v: .6, r: .06 },
+  thunder: { f: ['thunder'], v: .75, r: .06, long: 1 }, alarm: { f: ['alarm'], v: .45 }, smokeAlarm: { f: ['smoke_alarm'], v: .4 },
+  power: { f: ['power_off'], v: .7, pre: 'switch' }, powerOn: { f: ['power_on'], v: .6, pre: 'switch' },
+  horn: { f: ['horn'], v: .7 }, crash: { f: ['crash'], v: .8, r: .05 }, engine: { f: ['car_start'], v: .7, long: 1 }, carDoor: { f: ['car_door'], v: .7 },
+  boom: { f: ['fireworks'], v: .6, r: .06 },
+};
+const LOG = /[?&]sndlog/.test(location.search) ? (window.__snd = []) : null; // للتجربة بس
+function playBuf(b, vol, rate, at, near, far, when = 0) {
+  LOG && LOG.push(['play', b._n, +vol.toFixed(2)]);
+  const src = ctx.createBufferSource(); src.buffer = b; src.playbackRate.value = rate;
+  const g = chain(vol, at, near, far); src.connect(g);
+  src.start(ctx.currentTime + when);
+  src.onended = () => { try { g.disconnect(); g._pan && g._pan.disconnect(); } catch { } };
+  return src;
+}
+// sfx('اسم', { at: {x,z}, vol, rate, g: 'm'|'f' })
+export function sfx(name, o = {}) {
+  if (!ctx || !sfxOn) return;
+  if (name === 'step') name = 'stWood';
+  if (name === 'scream') name = o.g === 'm' ? 'screamM' : 'screamF';
+  if (name === 'laugh') name = o.g === 'f' ? 'laughF' : 'laughM';
+  const d = S[name];
+  if (!d) { try { SYN[name] && SYN[name](); } catch { } return; }
+  const vol = (o.vol ?? 1) * d.v, at = o.at || null, near = o.near ?? 1.6, far = o.far ?? 16;
+  if (at && spatial(at, near, far).g < .004) return; // بعيد أوي
+  const rate = (o.rate || 1) * (d.r ? 1 + (Math.random() * 2 - 1) * d.r : 1);
+  const t0 = performance.now();
+  const go = (n, when) => load(n).then(b => {
+    if (!b || !sfxOn) return;
+    const late = (performance.now() - t0) / 1000;
+    if (late > .6 && !d.then && !d.long) return; // اتأخر في التحميل أوي، يبقى نسيبه
+    playBuf(b, vol, rate, at, near, far, Math.max(0, when - late));
+  });
+  if (d.pre) go(S[d.pre].f[0], 0);
+  go(pick(d.f), d.pre ? .12 : 0);
+  (d.then || []).forEach(([n, w]) => go(n, w));
+}
+
+/* ---------- أصوات مستمرة (الدش، الطاسة، التلفزيون، العربية…) ---------- */
+// الملفات دي متقطعة بحيث تتلف من غير ما يبان لها أول من آخر (فيها 0.1 ثانية زيادة من كل ناحية)
+const LOOPS = {
+  fry: .42, sink: .45, faucet: .45, shower: .5, washer: .55, fridge_hum: .22, boil: .35, bubbles: .3, fountain: .45,
+  fire: .55, tv: .42, purr: .45, rain: .5, eng_lo: .5, eng_hi: .5, amb_day: .32, amb_night: .26, amb_sea: .55, amb_crowd: .4,
+};
+const LEN = {
+  fry: 12, sink: 12, faucet: 10, shower: 9, washer: 12, fridge_hum: 10, boil: 3.4, bubbles: 10, fountain: 12, fire: 2.4, tv: 16,
+  purr: 6, rain: 3.2, eng_lo: 3.3, eng_hi: 3.1, amb_day: 18, amb_night: 18, amb_sea: 18, amb_crowd: 18,
+};
+const loops = new Map();
+export function loopOn(key, name, o = {}) {
+  if (!ctx) return;
+  let h = loops.get(key);
+  if (h && h.name === name && !h.dead) { loopSet(key, o); return; }
+  if (h) loopOff(key, .25);
+  h = { name, vol: o.vol ?? 1, rate: o.rate ?? 1, at: o.at || null, near: o.near ?? 1.6, far: o.far ?? 14, src: null, g: null, dead: false };
+  loops.set(key, h);
+  load(name).then(b => {
+    if (!b || h.dead || loops.get(key) !== h) return;
+    const src = ctx.createBufferSource(); src.buffer = b; src.loop = true;
+    const body = Math.min(LEN[name] || b.duration - .2, b.duration - .15);
+    src.loopStart = .1; src.loopEnd = .1 + body;
+    src.playbackRate.value = h.rate;
+    const g = chain(0, null); src.connect(g);
+    h.src = src; h.g = g;
+    src.start(0, .1 + Math.random() * body * .9);
+    LOG && LOG.push(['loop', name, key]);
+    apply(h, .2);
+  });
+}
+function apply(h, tc = .12) {
+  if (!h.g) return;
+  const s = spatial(h.at, h.near, h.far);
+  const v = h.vol * (LOOPS[h.name] ?? .4) * s.g;
+  h.g.gain.setTargetAtTime(v, ctx.currentTime, tc);
+  if (h.g._pan) h.g._pan.pan.setTargetAtTime(s.p, ctx.currentTime, .1);
+  h.src.playbackRate.setTargetAtTime(h.rate, ctx.currentTime, .08);
+}
+export function loopSet(key, o) { const h = loops.get(key); if (!h) return; Object.assign(h, o); apply(h); }
+export function loopOff(key, fade = .3) {
+  const h = loops.get(key); if (!h) return;
+  h.dead = true; loops.delete(key);
+  if (!h.g) return;
+  h.g.gain.setTargetAtTime(0, ctx.currentTime, fade / 3);
+  const src = h.src, g = h.g;
+  setTimeout(() => { try { src.stop(); src.disconnect(); g.disconnect(); g._pan && g._pan.disconnect(); } catch { } }, fade * 1000 + 300);
+}
+export function loopHas(key) { return loops.has(key); }
+export function loopKeys() { return [...loops.keys()]; }
+// كل شوية نحدّث علو الأصوات المستمرة حسب مكانك
+let accT = 0;
+export function tickAudio(dt) { if (!ctx || (accT += dt) < .1) return; accT = 0; loops.forEach(h => apply(h, .15)); }
+
+/* ---------- الرسايل الصوتية لازم تتسمع حتى لو الموبايل صامت ---------- */
+export function voiceMode(on) { session(on ? 'playback' : 'ambient'); }
+export function recMode(on) { session(on ? 'play-and-record' : 'ambient'); }
+
+/* ---------- صوتين بس ملقيتلهمش تسجيل حر، فلسه معمولين بالكود ---------- */
+function tone(f, dur, type = 'sine', vol = .1, f2 = null, delay = 0) {
   if (!ctx) return;
   const t = ctx.currentTime + delay, o = ctx.createOscillator(), g = ctx.createGain();
   o.type = type; o.frequency.setValueAtTime(f, t);
   if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-  o.connect(g); g.connect(bus); o.start(t); o.stop(t + dur + .05);
+  o.connect(g); g.connect(sfxBus); o.start(t); o.stop(t + dur + .05);
 }
-let noiseBuf = null;
-function noise(dur, vol = .1, freq = 1500, delay = 0, q = 1) {
-  if (!ctx) return;
-  if (!noiseBuf) { noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
-  const t = ctx.currentTime + delay, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-  s.buffer = noiseBuf; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
-  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-  s.connect(f); f.connect(g); g.connect(sfxBus); s.start(t, Math.random() * .5); s.stop(t + dur + .05);
-}
-const midi = n => 440 * Math.pow(2, (n - 69) / 12);
-
-const SFX = {
-  pop: () => tone(520, .09, 'sine', .12, 900),
-  zaffa: () => { const P = [1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 0, 0]; for (let r = 0; r < 4; r++) P.forEach((b, i) => { const d = r * 1.6 + i * .1; if (b) tone(i % 8 === 0 ? 90 : 140, .18, 'sine', .16, 60, d); else if (i % 2) noise(.05, .06, 3500, d, 2); }); [67, 70, 72, 70, 67, 65, 67].forEach((n, i) => tone(midi(n), .3, 'sawtooth', .025, null, i * .45 + .2)); },
+const SYN = {
   zaghrouta: () => { for (let i = 0; i < 22; i++) tone(1300 + (i % 2) * 260, .07, 'sine', .05, null, i * .07); tone(1500, .6, 'sine', .05, 1900, 1.55); },
-  boom: () => { noise(.6, .12, 250, 0, .5); for (let i = 0; i < 5; i++) noise(.05, .05, 4000, .15 + i * .07, 3); },
-  click: () => tone(1100, .04, 'triangle', .06),
-  step: () => noise(.05, .035, 900 + Math.random() * 300, 0, 2),
-  coin: () => { tone(988, .08, 'square', .045); tone(1319, .22, 'square', .045, null, .08); },
-  ding: () => { tone(880, .18, 'sine', .1); tone(1320, .3, 'sine', .08, null, .1); },
-  chop: () => { noise(.07, .25, 3200, 0, .7); tone(220, .06, 'triangle', .08, 90); },
-  splash: () => { noise(.35, .12, 700, 0, .5); noise(.2, .08, 1800, .05, .8); },
-  scrub: () => noise(.08, .05, 2500 + Math.random() * 1500, 0, 1.5),
-  success: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .25, 'triangle', .09, null, i * .09)),
-  win: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .35, 'triangle', .1, null, i * .1)),
-  level: () => [392, 523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, .3, 'square', .05, null, i * .11)),
-  fail: () => tone(330, .35, 'sawtooth', .05, 140),
-  hug: () => { tone(523, .4, 'sine', .08, 784); tone(659, .5, 'sine', .06, 988, .1); },
-  kiss: () => tone(1200, .12, 'sine', .08, 1800),
-  flip: () => tone(700, .06, 'triangle', .07, 1000),
-  tick: () => tone(1600, .025, 'square', .03),
-  door: () => { tone(160, .25, 'triangle', .1, 120); noise(.15, .05, 400); },
-  power: () => { tone(220, .6, 'sawtooth', .07, 40); noise(.3, .08, 300); },
-  meow: () => { tone(700, .12, 'sine', .08, 1100); tone(1000, .3, 'sine', .07, 600, .12); },
-  gift: () => [784, 988, 1175, 1568].forEach((f, i) => tone(f, .2, 'sine', .08, null, i * .07)),
-  water: () => { for (let i = 0; i < 5; i++) tone(900 + Math.random() * 600, .06, 'sine', .04, 400, i * .05); },
   cry: () => { for (let i = 0; i < 3; i++) tone(520 + Math.random() * 60, .32, 'sawtooth', .025, 420, i * .38); },
-  giggle: () => { for (let i = 0; i < 4; i++) tone(900 + i * 80, .09, 'sine', .07, 1300, i * .11); },
-  lullaby: () => [72, 76, 79, 76, 72, 74, 76, 72].forEach((n, i) => tone(midi(n), .5, 'sine', .06, null, i * .42)),
-  party: () => { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, .3, 'square', .05, null, i * .08)); noise(.4, .08, 3000, .5); },
-  alarm: () => { for (let i = 0; i < 4; i++) { tone(880, .18, 'square', .05, null, i * .4); tone(660, .18, 'square', .05, null, i * .4 + .2); } },
-  thunder: () => { noise(1.6, .25, 120, 0, .4); noise(.6, .15, 400, .05, .6); },
-  crackle: () => { for (let i = 0; i < 4; i++) noise(.04, .08, 2500 + Math.random() * 2000, i * .05, 3); },
-  squeak: () => { tone(2200, .08, 'sine', .06, 2800); tone(2400, .08, 'sine', .05, 3000, .1); },
-  spray: () => noise(.25, .08, 5000, 0, .5),
-  horn: () => { tone(415, .45, 'square', .06); tone(523, .45, 'square', .05); },
-  crash: () => { noise(.5, .3, 300, 0, .5); noise(.3, .2, 1500, .02, .8); tone(90, .3, 'sawtooth', .08, 40); },
-  engine: () => { tone(80, .8, 'sawtooth', .05, 160); },
-  boo: () => { tone(160, .5, 'sawtooth', .09, 90); noise(.3, .12, 600); },
-  scream: () => { tone(700, .55, 'sawtooth', .06, 1500); tone(900, .5, 'square', .03, 1700, .05); },
-  squash: () => { noise(.12, .3, 900, 0, .7); tone(140, .1, 'square', .07, 60); },
-  slip: () => { tone(1200, .5, 'sine', .08, 200); noise(.25, .25, 200, .45, .5); },
-  whistle: () => tone(1800, .8, 'sine', .05, 500),
-  guitar: () => {
-    const notes = [64, 67, 71, 72, 71, 67, 64, 62, 64];
-    notes.forEach((n, i) => { tone(midi(n), .6, 'triangle', .07, null, i * .28); tone(midi(n + 12), .3, 'sine', .02, null, i * .28); });
-  },
 };
-export function sfx(name) { try { SFX[name] && SFX[name](); } catch { } }
 
-/* مزيكا لوفاي هادية */
-const CH = [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [48, 52, 55, 59]];
-const PENTA = [72, 74, 76, 79, 81, 84];
-function startMusic() {
-  return; // المزيكا اتشالت
-  if (musicTimer || !ctx) return;
-  nextT = ctx.currentTime + .2;
-  const beat = 60 / 74;
-  musicTimer = setInterval(() => {
-    if (!ctx || ctx.state !== 'running') return;
-    while (nextT < ctx.currentTime + 1.2) {
-      const bar = Math.floor(step / 8) % 4, s = step % 8, ch = CH[bar];
-      if (s === 0) ch.forEach(n => pad(midi(n), beat * 4, nextT));
-      if (s === 0 || s === 4) tone(midi(ch[0] - 12), beat * 1.6, 'sine', .07, null, nextT - ctx.currentTime, musicBus);
-      if (Math.random() < .38) { const n = PENTA[(Math.random() * PENTA.length) | 0]; tone(midi(n), .7, 'sine', .028, null, nextT - ctx.currentTime, musicBus); }
-      if (s % 2 === 1) hat(nextT);
-      nextT += beat / 2; step++;
-    }
-  }, 250);
-}
-function pad(f, dur, t) {
-  const o = ctx.createOscillator(), g = ctx.createGain(), fl = ctx.createBiquadFilter();
-  o.type = 'triangle'; o.frequency.value = f; fl.type = 'lowpass'; fl.frequency.value = 900;
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.022, t + .6); g.gain.linearRampToValueAtTime(0, t + dur);
-  o.connect(fl); fl.connect(g); g.connect(musicBus); o.start(t); o.stop(t + dur + .1);
-}
-function hat(t) {
-  if (!noiseBuf) return;
-  const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-  s.buffer = noiseBuf; f.type = 'highpass'; f.frequency.value = 7000;
-  g.gain.setValueAtTime(.012, t); g.gain.exponentialRampToValueAtTime(.0001, t + .05);
-  s.connect(f); f.connect(g); g.connect(musicBus); s.start(t, Math.random() * .5); s.stop(t + .08);
-}
-
-export function isMusic() { return musicOn; }
-export function setMusic(on) {
-  musicOn = on; put('music', on);
-  init(); if (musicBus) musicBus.gain.setTargetAtTime(on ? .8 : 0, ctx.currentTime, .2);
-}
+export function isMusic() { return false; }
+export function setMusic() { }
 export function isSfx() { return sfxOn; }
-export function setSfx(on) { sfxOn = on; put('sfx', on); init(); if (sfxBus) sfxBus.gain.value = on ? 1 : 0; }
+export function setSfx(on) {
+  sfxOn = on; put('sfx', on); init();
+  if (sfxBus) sfxBus.gain.setTargetAtTime(on ? 1 : 0, ctx.currentTime, .05);
+}

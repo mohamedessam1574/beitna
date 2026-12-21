@@ -1,7 +1,7 @@
 // أماكن الخروجات: البحر، السينما، المطعم، الملاهي
 import * as THREE from 'three';
-import { Grid } from './path.js?v=82';
-import * as T from './textures.js?v=82';
+import { Grid } from './path.js?v=83';
+import * as T from './textures.js?v=83';
 
 export const PLACES = {
   beach: { name: 'البحر', icon: '🏖️', cost: 15 },

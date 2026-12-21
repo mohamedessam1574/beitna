@@ -1,5 +1,5 @@
 // ميني جيمز: طبخ، مواعين، ورد، غسيل
-import { sfx } from './audio.js?v=82';
+import { sfx } from './audio.js?v=83';
 
 const GAMES = {
   chop: { title: 'قطّع الخضار 🔪', hint: 'اسحب صباعك على الخضار عشان تقطّعه، وابعد عن الشبشب 🩴', time: 25, stars: [8, 16, 24] },
@@ -267,7 +267,7 @@ function rock(api, loop) {
   setZone();
   area.querySelector('.rk-btn').onpointerdown = () => {
     if (api.over) return;
-    if (Math.abs(x - 50) <= w / 2) { api.setScore(1); sfx('lullaby'); w = Math.max(12, w - 2); sp += 6; setZone(); baby.textContent = api.score > 8 ? '😴' : '😊'; }
+    if (Math.abs(x - 50) <= w / 2) { api.setScore(1); sfx('babyCoo', { vol: .7 }); w = Math.max(12, w - 2); sp += 6; setZone(); baby.textContent = api.score > 8 ? '😴' : '😊'; }
     else { api.setScore(-1); sfx('cry'); baby.textContent = '😭'; }
   };
   const frame = now => {

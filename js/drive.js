@@ -1,7 +1,7 @@
 // سواقة حقيقية: شارع واسع بأربع حارات وفيه لفّات، دركسيون حقيقي، وعربيات رايحة وجاية
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { asphalt } from './textures.js?v=82';
+import { asphalt } from './textures.js?v=83';
 
 const ROAD_LEN = 1100;           // طول المشوار بالمتر
 const LANE = 3.5, HALF = LANE * 2 + .3; // 4 حارات + جزيرة في النص
@@ -242,7 +242,7 @@ export function initDrive(ctx) {
     }
     if (!driver) unsub = net.on('ride', v => { if (!v || !st) return; st.remote = v; if (v.arrived && !st.arrived) finish(); });
     unHonk = net.on('ride/honk', v => { if (v && st && !st.driver) ctx.sfx('horn'); });
-    ctx.sfx('engine');
+    ctx.sfx('carDoor'); setTimeout(() => ctx.sfx('engine'), 500);
     camera.position.set(st.x, 3, st.z + 8);
   }
   function finish() {
@@ -253,6 +253,7 @@ export function initDrive(ctx) {
     setTimeout(() => stop(res), 600);
   }
   function stop(res) {
+    ctx.sfx('carDoor');
     unsub && unsub(); unHonk && unHonk(); unRace && unRace(); unsub = unHonk = unRace = null;
     if (built) built.rival.visible = false;
     hideHud();

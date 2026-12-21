@@ -1,21 +1,21 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { Grid } from './path.js?v=86';
-import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=86';
-import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=86';
-import { Avatar as Character, MODELS, thumbOf, loadProp, loadGLB, SLEEP, FACE } from './avatar.js?v=86';
-import { createNet, online, LocalNet } from './net.js?v=86';
-import { sfx, isMusic, setMusic, isSfx, setSfx, setListener, loopOn, loopOff, loopSet, tickAudio, voiceMode, recMode } from './audio.js?v=86';
-import { playMini } from './minigames.js?v=86';
-import { initVersus } from './versus.js?v=86';
-import { initBaby } from './baby.js?v=86';
-import { buildDests, PLACES } from './dest.js?v=86';
-import { initDrive } from './drive.js?v=86';
-import { initPrank } from './prank.js?v=86';
-import { initBuild } from './build.js?v=86';
-import { initFun } from './fun.js?v=86';
-import { initStory } from './story.js?v=86';
+import { Grid } from './path.js?v=87';
+import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=87';
+import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=87';
+import { Avatar as Character, MODELS, thumbOf, loadProp, loadGLB, SLEEP, FACE } from './avatar.js?v=87';
+import { createNet, online, LocalNet } from './net.js?v=87';
+import { sfx, isMusic, setMusic, isSfx, setSfx, setListener, loopOn, loopOff, loopSet, tickAudio, voiceMode, recMode } from './audio.js?v=87';
+import { playMini } from './minigames.js?v=87';
+import { initVersus } from './versus.js?v=87';
+import { initBaby } from './baby.js?v=87';
+import { buildDests, PLACES } from './dest.js?v=87';
+import { initDrive } from './drive.js?v=87';
+import { initPrank } from './prank.js?v=87';
+import { initBuild } from './build.js?v=87';
+import { initFun } from './fun.js?v=87';
+import { initStory } from './story.js?v=87';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -821,7 +821,7 @@ function updateTasksUI() {
   if (!$('panel').classList.contains('hide') && $('panel').dataset.kind === 'tasks') openTasks();
 }
 function openPanel(kind, title, html) {
-  $('panel').dataset.kind = kind; $('panelTitle').textContent = title; $('panelBody').innerHTML = html;
+  $('panel').dataset.kind = kind; $('panelTitle').textContent = title; $('panelBody').onclick = null; $('panelBody').innerHTML = html;
   $('panel').classList.remove('hide'); $('chat').classList.add('hide'); $('emotes').classList.add('hide');
 }
 $('panelClose').onclick = () => { $('panel').classList.add('hide'); sfx('click'); };

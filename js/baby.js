@@ -1,8 +1,8 @@
 // النونة: الطلب ← الحمل ← الولادة ← الاسم ← الرعاية والكبر
 import * as THREE from 'three';
-import { sfx } from './audio.js?v=86';
-import { playMini } from './minigames.js?v=86';
-import { Avatar as Character } from './avatar.js?v=86';
+import { sfx } from './audio.js?v=87';
+import { playMini } from './minigames.js?v=87';
+import { Avatar as Character } from './avatar.js?v=87';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NAMES = { f: ['ليلى', 'مريم', 'فريدة', 'حور', 'جنى', 'ملك', 'سلمى', 'كارما'], m: ['ياسين', 'آدم', 'يوسف', 'عمر', 'مالك', 'زين', 'سليم', 'حمزة'] };
@@ -334,7 +334,7 @@ export function initBaby(ctx) {
       return `<div class="task${done ? ' sk-ok' : ''}" style="${can || done ? '' : 'opacity:.5'}"><span class="ic">${sk.ic}</span><span class="tx">${esc(skTxt(sk))}<small>${sub}</small></span>${!done && can ? `<button data-t="${sk.k}" ${wait ? 'disabled' : ''}>علّم</button>` : ''}</div>`;
     }).join('');
     ctx.openPanel('babyteach', '📚 علّم ' + esc(nm()), `<p style="margin:0 0 8px;color:var(--muted)">كل ما تعلّموا ${esc(nm())} حاجة ${b.g === 'f' ? 'هتعملها' : 'هيعملها'} لوحد${them()} في البيت. وكل ما ${b.g === 'f' ? 'تكبر' : 'يكبر'} في حاجات جديدة بتفتح.</p>${rows}`);
-    document.querySelectorAll('#panelBody [data-t]').forEach(x => x.onclick = () => { document.getElementById('panel').classList.add('hide'); panelOpen = false; teach(x.dataset.t); });
+    document.getElementById('panelBody').onclick = e => { const x = e.target.closest('[data-t]'); if (!x || x.disabled) return; document.getElementById('panel').classList.add('hide'); panelOpen = false; teach(x.dataset.t); };
   }
   function teach(k) {
     const sk = SKILLS.find(s => s.k === k); if (!sk || !ent) return;
@@ -441,7 +441,7 @@ export function initBaby(ctx) {
     return [d ? d + ' يوم' : '', h ? h + ' ساعة' : '', !d && mi ? mi + ' دقيقة' : ''].filter(Boolean).join(' و ') || 'دقايق';
   }
   let panelOpen = false;
-  function panel() {
+  function panel(soft) {
     panelOpen = true;
     const eco = ctx.eco(), L = ctx.levelOf(eco.xp).l;
     let html = '';
@@ -469,21 +469,28 @@ export function initBaby(ctx) {
         ${bars()}<div class="bacts">${actionsList().map(a => `<button data-a="${a.id}"><span>${a.label.match(/\p{Extended_Pictographic}/u)?.[0] || '👶'}</span>${esc(a.label.replace(/\s*\p{Extended_Pictographic}.*/u, ''))}</button>`).join('')}</div>`;
     }
     html += albumHtml();
+    const body = document.getElementById('panelBody'), P = document.getElementById('panel');
+    // التحديث كل شوية بيغيّر بس الجزء اللي اتغير، فالزراير متتشالش من تحت صباعك
+    if (soft && !P.classList.contains('hide') && P.dataset.kind === 'baby') {
+      const tmp = document.createElement('div'); tmp.innerHTML = html;
+      const olds = [...body.children], news = [...tmp.children];
+      if (olds.length === news.length) { news.forEach((n, i) => { if (olds[i].outerHTML !== n.outerHTML) olds[i].replaceWith(n); }); return; }
+    }
     ctx.openPanel('baby', '👶 النونة', html);
-    const body = document.getElementById('panelBody');
-    body.querySelector('[data-wish]')?.addEventListener('click', wishBaby);
-    body.querySelectorAll('[data-a]').forEach(x => x.onclick = () => {
-      const a = x.dataset.a; document.getElementById('panel').classList.add('hide'); panelOpen = false;
+    body.onclick = e => {
+      if (e.target.closest('[data-wish]')) return wishBaby();
+      const x = e.target.closest('[data-a]'); if (!x) return;
+      const a = x.dataset.a; P.classList.add('hide'); panelOpen = false;
       if (a === 'prep') return crib('prep');
       if (a === 'pamper') { ctx.emote('hug'); return pregTask('pamper', 'دلّعتوا بعض 💐 +5 ❤️', { xp: 20, love: 5 }); }
       act(a);
-    });
+    };
   }
   function refresh(soft) {
     const p = document.getElementById('panel');
     if (p.classList.contains('hide') || p.dataset.kind !== 'baby') return;
     if (soft && document.activeElement && p.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
-    panel();
+    panel(true);
   }
   async function wishBaby() {
     if (wishBusy) return; wishBusy = true;

@@ -1,0 +1,245 @@
+// 😴 النوم على السرير بجد: نومة على الجنب والركب متنية، دراع تحت المخدة والتاني قدام، وبيتقلب كل شوية.
+// اللحاف بيتشد لحد الصدر وبيبان شكل الجسم تحته، الجزمة بتتقلع جنب السرير، والبيجامة بتتلبس ورا البرافان
+// وبترجع الهدوم لما تصحى. ولو انتو الاتنين نايمين بتناموا في حضن بعض. كل ده متزامن أونلاين.
+import * as THREE from 'three';
+
+const MAT = .54;          // سطح المرتبة (من غير البطانية)
+const BLANKET = .6;       // سطح البطانية اللي على السرير
+const TURN = 55;          // بيتقلب كل قد إيه (ثانية)
+
+export function initSleep(ctx) {
+  const { scene, world, net } = ctx;
+  const bed = world.items.bed; if (!bed) return null;
+  const B0 = bed.obj, me = () => ctx.me(), now = () => net.now();
+  const V = () => new THREE.Vector3();
+  const _a = V(), _b = V(), _c = V(), _l = V(), UP = new THREE.Vector3(0, 1, 0), DOWN = new THREE.Vector3(0, -1, 0);
+  const bone = (c, n) => c.model && (c._cb || (c._cb = {}))[n] !== undefined ? c._cb[n] : c.model ? (c._cb[n] = c.model.getObjectByName(n) || null) : null;
+  const wp = (c, n, out) => { const b = bone(c, n); return b ? b.getWorldPosition(out) : null; };
+  const pron = g => g === 'f' ? 'ها' : 'ه';
+  const st = new Map();     // c -> {phi, side}
+  let pending = 0, flow = 0;
+
+  /* =================== مين على السرير =================== */
+  const local = (p, out) => B0.worldToLocal(out.copy(p));
+  function sleepers() {
+    const r = [];
+    for (const c of ctx.allChars()) {
+      if (!c.root.visible || !c.rb || !c.model || !['sleep', 'lie'].includes(c.mode)) { if (c._bedPose) { c._bedPose = false; c._duvet = false; } continue; }
+      local(c.root.position, _l);
+      if (Math.abs(_l.x) > 1 || Math.abs(_l.z) > 1.2 || _l.y < .3) { if (c._bedPose) { c._bedPose = false; c._duvet = false; } continue; }
+      r.push({ c, side: _l.x < 0 ? -1 : 1, sleep: c.mode === 'sleep' });
+    }
+    return r;
+  }
+
+  /* =================== النومة =================== */
+  // اتجاهات جسم الشخصية وهي نايمة (في العالم)
+  const frame = c => {
+    const s = st.get(c), y = c.root.rotation.y;
+    const up = V().set(0, Math.sin(s.tilt), -Math.cos(s.tilt)).applyAxisAngle(UP, y);              // ناحية الراس
+    const fwd = V().set(Math.sin(s.phi), Math.cos(s.phi), 0).applyAxisAngle(UP, y).normalize();     // ناحية الوش
+    return { up, fwd, down: up.clone().negate() };
+  };
+  function pose(e, all, t, dt) {
+    const c = e.c, Bd = c.body;
+    let s = st.get(c); if (!s) st.set(c, s = { phi: 0, tilt: .06, cud: 0 });
+    c._bedPose = true; c._duvet = e.sleep;
+    // على الجنب ناحية التاني، وكل شوية بيتقلب للناحية التانية (بيعدّي على ضهره)
+    const mate = all.find(o => o !== e && o.sleep);
+    let face = -e.side, cuddle = false, little = false;
+    if (e.sleep && mate) {
+      cuddle = true;
+      const g1 = c.g, g2 = mate.c.g;
+      little = g1 !== g2 ? g1 === 'f' : e.side === 1;
+      const lsSide = little ? e.side : mate.side;   // اللي في الحضن بيبص لبرّه، واللي وراه بيبص على ضهره
+      face = lsSide;
+    } else if (e.sleep) {
+      const k = Math.floor((now() / 1000 + (e.side > 0 ? 23 : 0)) / TURN) % 3;
+      face = k === 1 ? e.side : -e.side;
+      if (k === 2) face = 0;   // شوية على ضهره
+    } else face = 0;
+    const target = face * 1.38;
+    const d = target - s.phi, sp = 1.8 * dt;
+    s.phi += Math.abs(d) < sp ? d : Math.sign(d) * sp;
+    s.cud += ((cuddle ? 1 : 0) - s.cud) * Math.min(1, dt * 2);
+    s.tilt = e.sleep ? (Math.abs(s.phi) > .7 ? .06 : .085) : .09;
+    Bd.rotation.order = 'XYZ';
+    Bd.rotation.set(-Math.PI / 2 + s.tilt, s.phi, 0);
+    // في الحضن: بيقربوا من بعض لنص السرير
+    Bd.position.set(-e.side * s.cud * (little ? .17 : .26), 0, .3);
+    c.root.updateMatrixWorld(true);
+    // الجسم على المرتبة بالظبط
+    const pel = wp(c, 'Bip01_Pelvis', _a) || wp(c, 'Bip01_Spine', _a); if (!pel) return;
+    const sideK = Math.abs(Math.sin(s.phi));
+    const top = B0.localToWorld(_b.set(0, e.sleep ? MAT : BLANKET, 0)).y;
+    Bd.position.y = top + (c.g === 'f' ? .1 : .11) + sideK * (c.g === 'f' ? .05 : .06) - pel.y;
+    c.root.updateMatrixWorld(true);
+    // الرجلين: متنية على الجنب، ومفرودة على الضهر
+    const F = frame(c);
+    const thL = wp(c, 'Bip01_L_Thigh', V()), thR = wp(c, 'Bip01_R_Thigh', V());
+    if (thL && thR) {
+      const topLeg = thL.y > thR.y ? 'L' : 'R';
+      for (const [sd, H] of [['L', thL], ['R', thR]]) {
+        const isTop = sd === topLeg && sideK > .5;
+        const a = sideK > .5 ? (isTop ? .5 : .6) : .8, b = sideK > .5 ? (isTop ? .44 : .24) : .08;
+        const T = H.clone().addScaledVector(F.down, a).addScaledVector(F.fwd, b * sideK + .06);
+        if (isTop) T.addScaledVector(DOWN, .1);
+        c.legIK(sd, T, F.fwd);
+      }
+    }
+    // الدراعات
+    const head = wp(c, 'Bip01_Head', V()), chest = wp(c, 'Bip01_Spine2', V()), uL = wp(c, 'Bip01_L_UpperArm', V()), uR = wp(c, 'Bip01_R_UpperArm', V());
+    if (!head || !chest || !uL || !uR) return;
+    if (sideK > .5) {
+      const low = uL.y < uR.y ? 'L' : 'R', hi = low === 'L' ? 'R' : 'L';
+      // الدراع اللي تحت: تحت المخدة جنب الراس
+      c.armIK(low, head.clone().addScaledVector(F.up, .13).addScaledVector(F.fwd, .07).addScaledVector(DOWN, .05), F.up.clone().multiplyScalar(.3).add(F.fwd).normalize());
+      // اللي فوق: قدامه على المرتبة، أو على وسط حبيبه لو في حضنه
+      const ls = cuddle && !little && mate ? mate.c : null, lw = ls && wp(ls, 'Bip01_Spine1', V());
+      if (lw && s.cud > .5) {
+        const lf = frame(ls);
+        c.armIK(hi, lw.addScaledVector(lf.fwd, .1).addScaledVector(UP, .08), F.down.clone().add(UP).normalize());
+      } else c.armIK(hi, chest.clone().addScaledVector(F.fwd, .2).addScaledVector(F.down, .14).addScaledVector(DOWN, .1), F.down.clone().addScaledVector(F.fwd, .3).normalize());
+    } else {
+      // على الضهر: الإيدين على البطن
+      const pel2 = wp(c, 'Bip01_Spine', V()), lft = V().subVectors(uL, uR).normalize();
+      for (const [sd, sg] of [['L', 1], ['R', -1]]) c.armIK(sd, pel2.clone().addScaledVector(F.up, .12).addScaledVector(F.fwd, .13).addScaledVector(lft, sg * .07), lft.clone().multiplyScalar(sg).add(DOWN).normalize());
+    }
+  }
+
+  /* =================== اللحاف =================== */
+  const quilt = (() => {
+    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 256; const x = cv.getContext('2d');
+    x.fillStyle = '#c95b6b'; x.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 3000; i++) { x.fillStyle = Math.random() < .5 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.05)'; x.fillRect(Math.random() * 256, Math.random() * 256, 2, 2); }
+    x.strokeStyle = 'rgba(90,20,35,.35)'; x.lineWidth = 2;
+    for (let i = -256; i < 512; i += 32) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 256, 256); x.stroke(); x.beginPath(); x.moveTo(i + 256, 0); x.lineTo(i, 256); x.stroke(); }
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 3); return t;
+  })();
+  const NX = 16, NZ = 26, W = 1.94;
+  const dGeo = new THREE.PlaneGeometry(1, 1, NX, NZ); dGeo.rotateX(-Math.PI / 2);
+  const duvet = new THREE.Mesh(dGeo, new THREE.MeshStandardMaterial({ map: quilt, roughness: .92, side: THREE.DoubleSide }));
+  duvet.castShadow = true; duvet.receiveShadow = true; duvet.visible = false; B0.add(duvet);
+  // الملاية البيضا اللي متطبقة فوق اللحاف عند الصدر
+  const fold = new THREE.Mesh(new THREE.CylinderGeometry(.045, .045, W, 12, 1), new THREE.MeshStandardMaterial({ color: '#f6f1ea', roughness: .9 }));
+  fold.rotation.z = Math.PI / 2; fold.castShadow = true; fold.visible = false; B0.add(fold);
+  const blanketParts = [];
+  B0.children.forEach(m => { if (m.isMesh && m !== duvet && (m === B0.userData.blanket || (Math.abs(m.position.z + .28) < .02 && m.position.y > .5))) blanketParts.push(m); });
+  const pos = dGeo.attributes.position, base = Float32Array.from(pos.array);
+  let duT = 0, zTop = -.4;
+  function capsuleTop(x, z, segs) {
+    let h = 0;
+    for (const [a, b, ra, rb] of segs) {
+      const dx = b.x - a.x, dz = b.z - a.z, L2 = dx * dx + dz * dz || 1e-6;
+      const k = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / L2));
+      const px = a.x + dx * k, pz = a.z + dz * k, d = Math.hypot(x - px, z - pz);
+      const r = ra + (rb - ra) * k, y = a.y + (b.y - a.y) * k;
+      const R = r + .16;
+      if (d > R) continue;
+      const q = d < r ? Math.sqrt(1 - (d / r) ** 2) : 0;
+      const top = d < r ? y + r * .85 * q + .03 : y + .03;
+      const fall = d < r ? 1 : 1 - (d - r) / .16;
+      h = Math.max(h, MAT + .04 + (top - MAT - .04) * (d < r ? 1 : fall * fall * (3 - 2 * fall)) * 1);
+    }
+    return h;
+  }
+  function updateDuvet(list, dt) {
+    const sl = list.filter(e => e.sleep);
+    const on = sl.length > 0 && ctx.place() === 'home';
+    duvet.visible = fold.visible = on; blanketParts.forEach(m => (m.visible = !on));
+    if (!on || (duT -= dt) > 0) return; duT = .12;
+    // جسم كل واحد: صدر ← وسط ← ركب ← رجلين (بإحداثيات السرير)
+    const segs = [];
+    let zt = 1;
+    for (const { c } of sl) {
+      const P = n => { const p = wp(c, n, V()); return p ? local(p, p) : null; };
+      const ch = P('Bip01_Spine2'), pe = P('Bip01_Pelvis') || P('Bip01_Spine'), kl = P('Bip01_L_Calf'), kr = P('Bip01_R_Calf'), fl = P('Bip01_L_Foot'), fr = P('Bip01_R_Foot');
+      if (!ch || !pe || !kl) continue;
+      const side = Math.abs(Math.sin(st.get(c)?.phi || 0)) > .5, w = side ? 1 : .8;
+      segs.push([ch, pe, .17 * w, .17 * w], [pe, kl, .12, .085], [pe, kr, .12, .085], [kl, fl, .08, .06], [kr, fr, .08, .06]);
+      zt = Math.min(zt, ch.z + .05);
+    }
+    zTop = Math.max(-.6, Math.min(.2, zt));
+    const z0 = zTop, z1 = 1.05, Lz = z1 - z0;
+    for (let i = 0; i < pos.count; i++) {
+      const u = base[i * 3], v = base[i * 3 + 2];       // من -0.5 لـ 0.5
+      const x = u * W, z = z0 + (v + .5) * Lz;
+      let y = Math.max(MAT + .05, capsuleTop(x, z, segs));
+      const ex = Math.abs(x) - .9; if (ex > 0) y -= ex / .07 * .1;   // الحرف بينزل على جنب السرير
+      if (z > 1.0) y -= (z - 1.0) / .05 * .12;                    // وعند الرجلين
+      pos.setXYZ(i, x, y, z);
+    }
+    pos.needsUpdate = true; dGeo.computeVertexNormals(); dGeo.computeBoundingSphere();
+    // الملاية المطبقة عند الصدر
+    let yf = MAT + .06; for (let k = -6; k <= 6; k++) yf = Math.max(yf, capsuleTop(k * .14, z0 + .02, segs));
+    fold.position.set(0, yf + .01, z0 + .02);
+  }
+
+  /* =================== الجزمة جنب السرير =================== */
+  const shoeM = new THREE.MeshStandardMaterial({ color: '#2e2f33', roughness: .6 }), soleM = new THREE.MeshStandardMaterial({ color: '#f1f1ef', roughness: .7 });
+  function makeShoes() {
+    const g = new THREE.Group();
+    [-.07, .07].forEach((x, i) => {
+      const s = new THREE.Group();
+      const sole = new THREE.Mesh(new THREE.BoxGeometry(.1, .025, .27), soleM); sole.position.y = .0125; s.add(sole);
+      const up = new THREE.Mesh(new THREE.SphereGeometry(.07, 12, 8), shoeM); up.scale.set(.72, .55, 1.85); up.position.set(0, .045, .01); s.add(up);
+      s.position.set(x, 0, i ? .02 : -.01); s.rotation.y = i ? -.12 : .18; g.add(s);
+    });
+    g.traverse(o => { if (o.isMesh) o.castShadow = true; }); g.visible = false; B0.add(g); return g;
+  }
+  const shoes = { '-1': makeShoes(), '1': makeShoes() };
+  shoes['-1'].position.set(-1.12, -B0.position.y, .5); shoes['1'].position.set(1.12, -B0.position.y, .5);
+
+  /* =================== تروح تنام =================== */
+  function goSleep(item, again) {
+    const tok = ++flow;
+    const p = ctx.partnerHere();
+    let sp = 0;
+    if (p && p.data.obj === 'bed') sp = (p.data.sp || 0) === 0 ? 1 : 0;
+    else { const d = item.spots.map(s => Math.hypot(s.ax - me().pos.x, s.az - me().pos.z)); sp = d[1] < d[0] ? 1 : 0; }
+    const spot = item.spots[sp];
+    ctx.walkTo(spot.ax, spot.az, () => {
+      if (tok !== flow) return;
+      me().face(item.x, item.z);
+      const look = ctx.look(), cur = look.outfit || 'home';
+      const lie = () => {
+        if (tok !== flow) return;
+        pending = 0;
+        me().setPose('sleep', spot); me().tag.emo.textContent = ctx.emo('sleep');
+        ctx.publish({ act: 'sleep', obj: 'bed', sp });
+        ctx.sfx('blanket', { at: { x: item.x, z: item.z } });
+        ctx.completeByAct('sleep', 'bed');
+      };
+      if (cur !== 'pj') {
+        // نقلع الجزمة ونلبس البيجامة ورا البرافان الأول
+        pending = performance.now();
+        look.prev = cur; ctx.setOutfit('pj');
+        ctx.toast(ctx.myG() === 'f' ? 'بتلبسي البيجامة 🌙' : 'بتلبس البيجامة 🌙', 1600);
+        setTimeout(lie, 2100);
+      } else lie();
+    }, {});
+  }
+  // لما تصحى: الهدوم بترجع
+  function wakeCheck() {
+    const look = ctx.look(); if (!look.prev) return;
+    if (pending && performance.now() - pending < 4000) return;
+    pending = 0;
+    if (me().mode === 'sleep' || me().mode === 'walk' && ctx.state().act === 'sleep') return;
+    const prev = look.prev; delete look.prev;
+    if ((look.outfit || 'home') === 'pj') ctx.setOutfit(prev); else ctx.saveLook();
+  }
+  function mateActions(p) {
+    if (p.data.obj === 'bed' && p.data.act === 'sleep' && me().mode !== 'sleep') return [{ id: 'cuddleSleep', z: 1, label: `نام في حضن${pron(p.data.g)} 💞` }];
+    return [];
+  }
+
+  function update(dt, t) {
+    const list = ctx.place() === 'home' ? sleepers() : [];
+    for (const e of list) { try { pose(e, list, t, dt); } catch (err) { console.warn('sleep', err); } }
+    try { updateDuvet(list, dt); } catch (err) { console.warn('duvet', err); }
+    shoes['-1'].visible = list.some(e => e.sleep && e.side < 0);
+    shoes['1'].visible = list.some(e => e.sleep && e.side > 0);
+    wakeCheck();
+  }
+  return { update, goSleep, mateActions, act: id => { if (id === 'cuddleSleep') goSleep(bed); }, dbg: () => ({ duvet: duvet.visible, zTop, shoes: [shoes['-1'].visible, shoes['1'].visible], st, blanketHidden: blanketParts.length && !blanketParts[0].visible }) };
+}

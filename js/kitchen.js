@@ -97,7 +97,7 @@ export function initKitchen(ctx) {
       const a = [], g = p.data.g, nm = p.data.name || 'حبيبك';
       if (h && h.t === 'plate') a.push(A('feed', `أكّل${pron(g)} ${DISHES[h.d]?.ic || '🥄'} بالمعلقة`));
       if (h && h.t === 'cup') a.push(A('give', `اد${g === 'f' ? 'يها' : 'يله'} ال${DRINKS[h.d]?.n} ${DRINKS[h.d]?.ic}`));
-      if (LYING.includes(p.char.mode) && !p.data.cov) a.push(A('cover', `غطّي${pron(g)} 🛏️`));
+      if (LYING.includes(p.char.mode) && !p.data.cov && !p.char._duvet) a.push(A('cover', `غطّي${pron(g)} 🛏️`));
       a.push(...(ctx.mateExtra ? ctx.mateExtra(p) : []));
       const hh = Math.round(hungerOf(p.uid));
       I.mate = { id: 'mate', dyn: true, name: `${nm} ${hh < 30 ? `· ${vf(g, 'جعان', 'جعانة')} 🍽️` : `· شبع ${hh}%`}`, actions: a, spots: [], x: p.char.pos.x, z: p.char.pos.z, ry: 0 };
@@ -616,7 +616,7 @@ export function initKitchen(ctx) {
   const blankets = new Map();
   function placeBlanket(c, on) {
     let b = blankets.get(c);
-    if (!on || !c.root.visible || !LYING.includes(c.mode)) { if (b) { scene.remove(b); blankets.delete(c); } return; }
+    if (!on || !c.root.visible || !LYING.includes(c.mode) || c._duvet) { if (b) { scene.remove(b); blankets.delete(c); } return; }
     const B = bonesOf(c);
     if (!b) { b = new THREE.Mesh(blanketGeo, blanketMat); b.castShadow = true; b.receiveShadow = true; scene.add(b); blankets.set(c, b); }
     if (B && B.neck && B.lf && B.rf) {

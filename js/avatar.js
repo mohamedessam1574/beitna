@@ -308,6 +308,23 @@ export class Avatar extends Character {
     aim(f, _u1.subVectors(F3, K3).normalize(), _u2.subVectors(T2, K3).normalize());
     return true;
   }
+  // رجل بتوصل لنقطة (النوم على الجنب والركب متنية): نفس IK الدراع، والركبة بتتجه ناحية pole
+  legIK(side, T, pole) {
+    const A = this.legIKB || (this.legIKB = (() => { if (!this.model) return null; const b = {}; this.model.traverse(o => { if (o.isBone) b[o.name] = o; }); const g = s => [b[`Bip01_${s}_Thigh`], b[`Bip01_${s}_Calf`], b[`Bip01_${s}_Foot`]]; return b.Bip01_L_Thigh ? { L: g('L'), R: g('R') } : null; })());
+    if (!A) return false;
+    const [u, f, h] = A[side];
+    this.root.updateMatrixWorld(true);
+    const H = u.getWorldPosition(_HP), K = f.getWorldPosition(_KP), F = h.getWorldPosition(_FP);
+    const L1 = H.distanceTo(K), L2 = K.distanceTo(F);
+    const d = _D.subVectors(T, H), D = THREE.MathUtils.clamp(d.length(), .05, L1 + L2 - .003); d.normalize();
+    const a = Math.acos(THREE.MathUtils.clamp((L1 * L1 + D * D - L2 * L2) / (2 * L1 * D), -1, 1));
+    const bend = _N.copy(pole).addScaledVector(d, -pole.dot(d)); if (bend.lengthSq() < 1e-6) bend.set(0, 0, 1); bend.normalize();
+    const K2 = _K2.copy(H).addScaledVector(d, Math.cos(a) * L1).addScaledVector(bend, Math.sin(a) * L1);
+    aim(u, _u1.subVectors(K, H).normalize(), _u2.subVectors(K2, H).normalize());
+    const K3 = f.getWorldPosition(_KP), F3 = h.getWorldPosition(_FP), T2 = _TP.copy(H).addScaledVector(d, D);
+    aim(f, _u1.subVectors(F3, K3).normalize(), _u2.subVectors(T2, K3).normalize());
+    return true;
+  }
   // نميل عضمة (الضهر أو الراس) بزاوية ناحية اتجاه في العالم
   lean(boneName, dir, ang) {
     if (!this.model) return;
@@ -361,6 +378,7 @@ export class Avatar extends Character {
       if (this._lm !== 'dance' || !this.danceClip) { const opts = ['dance', 'dance2', 'dance3'].filter(c => this.clips[c]); this.danceClip = opts[(Math.random() * opts.length) | 0]; }
       clip = this.danceClip;
     }
+    if (this._bedPose && (mode === 'sleep' || mode === 'lie')) clip = 'idle';   // على السرير: بنظبط النومة بنفسنا (sleep.js)
     this._lm = mode;
     if (this.carry && (mode === 'idle' || mode === 'hand')) clip = 'holding-both';
     const hb = !!(this.holdBoth && this.rb && this.clips && this.clips['holding-both'] && (mode === 'idle' || mode === 'walk' || mode === 'hand'));

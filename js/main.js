@@ -23,6 +23,7 @@ import { initGuests } from './guests.js?v=96';
 import { initTV } from './tv.js?v=96';
 import { initBath } from './bath.js?v=96';
 import { initRooms } from './rooms.js?v=96';
+import { initSleep } from './sleep.js?v=96';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -226,6 +227,7 @@ const others = new Map();   // uid -> {char, data, seq, tag}
 let state = { act: null, obj: null, sp: 0, seq: 0, face: null, fx: null };
 let shared = { tv: false };
 let followHand = false, followTimer = 0, actTimer = null, inGame = false, busy = false;
+let sleepApi = null;
 let kitchen = null, couple = null, tvApi = null, bath = null, rooms = null, pillow = null, guests = null;
 let versus = null, babyApi = null, prank = null, wetT = null, build = null, story = null, fun = null, forceDark = false;
 
@@ -435,6 +437,7 @@ function enter(code, isNew) {
     joying: () => joyWas, isNight: () => isNight, isBusy: () => busy, sitAt, tvOn: () => { if (!shared.tv) { net.setShared('tv', true); if (net.offline) setTV(true); } },
     hugStarted: () => { startTimed('hug'); completeTask('hug'); story && story.count('hug'); },
   });
+  if (params.has('sleeptest') && params.has('local')) setTimeout(() => import('./sleeptest.js?v=96').then(m => m.run({ sleep: sleepApi, world, me: () => me, state: () => state, useItem, others, Character, makeTag, scene, goIdle })), 2500);
   if (params.has('bathtest') && params.has('local')) setTimeout(() => import('./bathtest.js?v=96').then(m => m.run({ bath, rooms, world, me: () => me, state: () => state, useItem, others, Character, makeTag, scene, params, walkTo, now: () => net.now(), bathDbg: () => bath.dbg() })), 2500);
   if (selfTest) setTimeout(() => import('./selftest.js?v=96').then(m => m.run({ kitchen, couple, world, me: () => me, state: () => state, useItem, $, others, Character, makeTag, scene, emote, partner })), 1500);
   kitchen = initKitchen({
@@ -443,7 +446,7 @@ function enter(code, isNew) {
     me: () => me, state: () => state, partnerHere, others: () => others, allChars: () => [me, ...[...others.values()].map(o => o.char)].filter(Boolean),
     myName: () => profile.name, myG: () => profile.g, place: () => place, inGame: () => inGame, grid: () => grid, mobile: isMobile,
     setBusy: x => (busy = x), emo: actEmoji, panelKind: () => $('panel').classList.contains('hide') ? null : $('panel').dataset.kind,
-    baby: () => babyApi && babyApi.info, mateExtra: p => [...(couple ? couple.mateActions(p) : []), ...(bath ? bath.mateActions(p) : [])], babyAct: id => babyApi && babyApi.act(id), get story() { return story; },
+    baby: () => babyApi && babyApi.info, mateExtra: p => [...(couple ? couple.mateActions(p) : []), ...(bath ? bath.mateActions(p) : []), ...(sleepApi ? sleepApi.mateActions(p) : [])], babyAct: id => babyApi && babyApi.act(id), get story() { return story; },
   });
   bath = initBath({
     scene, net, world, $, toast, sfx, loopOn, loopOff, esc, reward, completeByAct, walkTo, publish, goIdle, flyEmoji, bubble, today,
@@ -462,7 +465,13 @@ function enter(code, isNew) {
   rooms = initRooms({
     scene, net, world, toast, sfx, walkTo, publish, goIdle, me: () => me, place: () => place, isNight: () => isNight, inGame: () => inGame,
     onLight: () => { poolT = 0; updateSky(); },
+  });  sleepApi = initSleep({
+    scene, world, net, sfx, toast, walkTo, publish, completeByAct, emo: actEmoji, me: () => me, state: () => state, partnerHere, place: () => place, myG: () => profile.g,
+    allChars: () => [me, ...[...others.values()].map(o => o.char)].filter(Boolean),
+    look: () => profile.look, saveLook: () => { store.set('profile', profile); me.setLook(profile.look); publish({}); },
+    setOutfit: o => { profile.look.outfit = o; store.set('profile', profile); bath && bath.dress(); me.setLook(profile.look); publish({}); },
   });
+
 
   const people = () => [{ uid: net.uid || 'me', name: profile.name, g: profile.g, model: profile.look?.model }, ...[...others.entries()].map(([u, o]) => ({ uid: u, name: o.data?.name, g: o.data?.g, model: o.data?.look?.model }))].filter(p => p.name);
   pillow = initPillow({
@@ -658,6 +667,8 @@ function useItem(item, action) {
   if (action.pf) return pillow && pillow.act(action.id, item);
   if (action.gs) return guests && guests.act(action.id, item);
   if (action.b) return bath && bath.act(action.id, item);
+  if (action.z) return sleepApi && sleepApi.act(action.id, item);
+  if (item.id === 'bed' && action.id === 'sleep' && sleepApi) { kitchen && kitchen.cancel(); return sleepApi.goSleep(item); }
   if (action.r) return rooms && rooms.act(action.id, item);
   kitchen && kitchen.cancel();
   if (item.id === 'cat') return useCat(action);
@@ -2348,6 +2359,7 @@ function frame(ts) {
   pillow && pillow.update(dt, t);
   guests && guests.update(dt, t);
   bath && bath.update(dt, t);
+  sleepApi && sleepApi.update(dt, t);
   rooms && rooms.update(dt);
   updateFollow(dt);
   updateCat(dt);

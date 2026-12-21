@@ -1,7 +1,7 @@
 // أماكن الخروجات: البحر، السينما، المطعم، الملاهي
 import * as THREE from 'three';
-import { Grid } from './path.js?v=95';
-import * as T from './textures.js?v=95';
+import { Grid } from './path.js?v=96';
+import * as T from './textures.js?v=96';
 
 export const PLACES = {
   beach: { name: 'البحر', icon: '🏖️', cost: 15 },
@@ -77,7 +77,7 @@ export function buildDests(scene, world, loadProp) {
     [-.5, .5].forEach(x => { const w = cyl(ic, .22, .22, .08, M('#333'), x, .22, .42, 12); w.rotation.x = Math.PI / 2; w.position.y = .22; });
     cyl(ic, .03, .03, 1.2, M('#ddd'), 0, 1.2, 0, 6); mesh(new THREE.ConeGeometry(.9, .4, 10, 1, true), new THREE.MeshStandardMaterial({ color: '#7fd0f0', side: THREE.DoubleSide }), ic, 0, 2.5, 0);
     ['#ff8fb1', '#fff3b0', '#8b5a2b'].forEach((col, i) => sph(ic, .12, M(col), -.3 + i * .3, 1.35, 0));
-    d.add(ic, 8, 1, -.4, [1.4, .8], { id: 'b_ice', name: 'آيس كريم 🍦', actions: [{ id: 'icecream', label: 'هاتلنا آيس كريم 🍦 (10 🪙)' }], spots: [{ az: 1.0, ry: Math.PI }] });
+    d.add(ic, 8, 1, -.4, [1.4, .8], { id: 'b_ice', name: 'آيس كريم 🍦', actions: [{ id: 'icecream', label: 'هاتلنا آيس كريم 🍦 (10 ج)' }], spots: [{ az: 1.0, ry: Math.PI }] });
     // كورة
     const ball = sph(d.group, .25, new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .4 }), -1, .25, 6);
     [['#e2574c', 0], ['#3b7be0', 2.1], ['#f2c14e', 4.2]].forEach(([col, r]) => { const st = mesh(new THREE.TorusGeometry(.25, .03, 6, 20), M(col), ball); st.rotation.y = r; });
@@ -128,7 +128,7 @@ export function buildDests(scene, world, loadProp) {
     const pop = new THREE.Group();
     box(pop, 1.6, 1.0, .7, M('#f2c14e'), 0, 0, 0); box(pop, 1.4, .9, .6, new THREE.MeshStandardMaterial({ color: '#fff8e0', transparent: true, opacity: .6 }), 0, 1.0, 0);
     for (let i = 0; i < 20; i++) sph(pop, .07, M('#fff6d0'), (Math.random() - .5) * 1.2, 1.1 + Math.random() * .6, (Math.random() - .5) * .4);
-    d.add(pop, 5.2, 6.2, Math.PI, [1.6, .7], { id: 'c_pop', name: 'فشار 🍿', actions: [{ id: 'popcorn', label: 'هاتلنا فشار 🍿 (10 🪙)' }], spots: [{ az: .9 }] });
+    d.add(pop, 5.2, 6.2, Math.PI, [1.6, .7], { id: 'c_pop', name: 'فشار 🍿', actions: [{ id: 'popcorn', label: 'هاتلنا فشار 🍿 (10 ج)' }], spots: [{ az: .9 }] });
   }
 
   /* 🍔 المطعم */
@@ -178,7 +178,7 @@ export function buildDests(scene, world, loadProp) {
       wheel.rotation.z = -d.wheel.ang;
     });
     const gate = new THREE.Group(); box(gate, 3, .3, .4, M('#e2574c'), 0, 0, 0);
-    d.add(gate, 0, -1.8, 0, [3, .4], { id: 'f_wheel', name: 'العجلة الدوارة 🎡', actions: [{ id: 'ride', label: 'اركبوا العجلة (10 🪙)' }], spots: [{ az: 1.0, ry: Math.PI }] });
+    d.add(gate, 0, -1.8, 0, [3, .4], { id: 'f_wheel', name: 'العجلة الدوارة 🎡', actions: [{ id: 'ride', label: 'اركبوا العجلة (10 ج)' }], spots: [{ az: 1.0, ry: Math.PI }] });
     // النيشان
     const booth = new THREE.Group();
     box(booth, 2.6, 1.1, 1, M('#8e5bd6'), 0, 0, 0);
@@ -190,7 +190,7 @@ export function buildDests(scene, world, loadProp) {
     const cc = new THREE.Group();
     box(cc, 1.2, .9, .8, M('#ffffff'), 0, .2, 0); cyl(cc, .03, .03, 1.1, M('#ddd'), 0, 1.1, 0, 6);
     [[0, 2.2, '#ff8fb1'], [.3, 2.0, '#a8d8f0'], [-.3, 2.0, '#ffd6e8']].forEach(([x, y, c]) => sph(cc, .25, M(c), x, y, 0));
-    d.add(cc, 6.5, 2, -.5, [1.2, .8], { id: 'f_candy', name: 'غزل البنات 🍭', actions: [{ id: 'candy', label: 'هاتلنا غزل بنات 🍭 (10 🪙)' }], spots: [{ az: 1.0 }] });
+    d.add(cc, 6.5, 2, -.5, [1.2, .8], { id: 'f_candy', name: 'غزل البنات 🍭', actions: [{ id: 'candy', label: 'هاتلنا غزل بنات 🍭 (10 ج)' }], spots: [{ az: 1.0 }] });
     // لمبات ملونة
     d.fairy = [];
     for (let i = 0; i < 30; i++) { const b = sph(d.group, .08, new THREE.MeshStandardMaterial({ color: ['#ff5a5a', '#ffd24a', '#5ad1ff', '#7dff7a'][i % 4], emissive: ['#ff5a5a', '#ffd24a', '#5ad1ff', '#7dff7a'][i % 4], emissiveIntensity: .8 }), -11 + i * .76, 3 + Math.sin(i * .5) * .3, 9.5); b.castShadow = false; }

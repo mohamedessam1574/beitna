@@ -1,5 +1,5 @@
 // ميني جيمز: طبخ، مواعين، ورد، غسيل
-import { sfx } from './audio.js?v=95';
+import { sfx } from './audio.js?v=96';
 
 const GAMES = {
   chop: { title: 'قطّع الخضار 🔪', hint: 'اسحب صباعك على الخضار عشان تقطّعه، وابعد عن الشبشب 🩴', time: 25, stars: [8, 16, 24] },
@@ -293,7 +293,7 @@ function drive(api, loop) {
     const dt = Math.min(.05, (now - last) / 1000); last = now; el += dt;
     const sp = H * (.55 + el * .03);
     spawnT -= dt;
-    if (spawnT <= 0) { const coin = Math.random() < .4; items.push({ lane: (Math.random() * L) | 0, y: -40, e: coin ? '🪙' : OBS[(Math.random() * OBS.length) | 0], coin }); spawnT = Math.max(.35, .8 - el * .02); }
+    if (spawnT <= 0) { const coin = Math.random() < .4; items.push({ lane: (Math.random() * L) | 0, y: -40, e: coin ? '💵' : OBS[(Math.random() * OBS.length) | 0], coin }); spawnT = Math.max(.35, .8 - el * .02); }
     cx += (lw * (lane + .5) - cx) * Math.min(1, dt * 14);
     off = (off + sp * dt) % 60;
     g.fillStyle = '#5b8f3a'; g.fillRect(0, 0, W, H);

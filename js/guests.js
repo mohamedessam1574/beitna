@@ -572,7 +572,7 @@ export function initGuests(ctx) {
     const verb = (good) => two ? (good ? 'مشيوا مبسوطين' : 'مشيوا متضايقين') : (good ? (f ? 'مشيت مبسوطة' : 'مشي مبسوط') : (f ? 'مشيت متضايقة' : 'مشي متضايق'));
     const coins = Math.round(avg >= 75 ? 70 : avg >= 55 ? 40 : avg >= 40 ? 15 : 0);
     setTimeout(() => {
-      if (avg >= 55) ctx.reward({ coins, xp: 40, love: avg >= 75 ? 4 : 2 }, `${names} ${verb(true)} 😍 +${coins} 🪙`);
+      if (avg >= 55) ctx.reward({ coins, xp: 40, love: avg >= 75 ? 4 : 2 }, `${names} ${verb(true)} 😍 +${coins} ج`);
       else ctx.reward({ xp: 10 }, `${names} ${verb(false)} 😤 المرة الجاية اعملوا شاي بسرعة ونضّفوا`);
       net.tx(`album/visit_${ctx.today()}_${V.g.map(d => d.k).join('_')}`, cur => cur ? undefined : { text: avg >= 55 ? `${names} زار${two ? 'ونا' : f ? 'تنا' : 'نا'} ${verb(true)} 😍🏠` : `${names} زار${two ? 'ونا' : f ? 'تنا' : 'نا'} و${verb(false)} 😅`, t: now() });
     }, 1500);

@@ -1,5 +1,6 @@
 // سواقة حقيقية: إنت السواق، وحبيبك راكب جنبك
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const ROAD_LEN = 420, LANE = 2.1;
 const rnd = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -42,6 +43,7 @@ export function initDrive(ctx) {
     for (let z = 0; z > -ROAD_LEN - 20; z -= 30) [-1, 1].forEach(sd => {
       const l = world.F.lampPost(); l.position.set(sd * 5.4, 0, z); g.add(l); built.lamps.push(l.userData.shade);
     });
+    bake(g);
     // خط النهاية
     const arch = new THREE.Group();
     [-5, 5].forEach(x => cyl(arch, .2, .2, 5, M('#ffffff'), x, 0, 0, 10));
@@ -64,6 +66,34 @@ export function initDrive(ctx) {
       }
     });
     return built;
+  }
+
+  // ندمج كل الحاجات الثابتة (عمارات وشبابيك وأعمدة) في قطع قليلة عشان الموبايل ميهنجش
+  function bake(g) {
+    g.updateMatrixWorld(true);
+    const byMat = new Map(), drop = [];
+    g.children.slice().forEach(ch => {
+      if (ch.userData.keep) return;
+      let ok = true; ch.traverse(o => { if (o.isLight || o.isSkinnedMesh || o.isSprite) ok = false; });
+      if (!ok) return;
+      ch.traverse(o => {
+        if (!o.isMesh || Array.isArray(o.material)) return;
+        let geo = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+        geo.applyMatrix4(o.matrixWorld);
+        for (const k of Object.keys(geo.attributes)) if (!['position', 'normal', 'uv'].includes(k)) geo.deleteAttribute(k);
+        if (!geo.attributes.uv) geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count * 2), 2));
+        if (!geo.attributes.normal) geo.computeVertexNormals();
+        const k = o.material.uuid; if (!byMat.has(k)) byMat.set(k, { m: o.material, list: [], sh: false });
+        const e = byMat.get(k); e.list.push(geo); e.sh = e.sh || o.castShadow;
+      });
+      drop.push(ch);
+    });
+    drop.forEach(c => g.remove(c));
+    byMat.forEach(({ m, list, sh }) => {
+      const merged = mergeGeometries(list, false); list.forEach(x => x.dispose());
+      if (!merged) return;
+      const mm = new THREE.Mesh(merged, m); mm.receiveShadow = true; mm.castShadow = false; mm.matrixAutoUpdate = false; g.add(mm);
+    });
   }
 
   function signText(t) {
@@ -176,7 +206,7 @@ export function initDrive(ctx) {
     car.rotation.z = Math.sin(t * 30) * .004 * Math.abs(st.v) / 10 + (st.shake > 0 ? Math.sin(t * 50) * st.shake * .03 : 0);
     st.shake = Math.max(0, st.shake - dt * 2);
     // الزحمة
-    built.traffic.forEach((o, i) => { const tr = trafficAt(i, st.el, st.seed); o.position.set(tr.x, 0, tr.z); o.rotation.y = tr.yaw; });
+    built.traffic.forEach((o, i) => { const tr = trafficAt(i, st.el, st.seed); o.visible = Math.abs(tr.z - st.z) < 110; if (!o.visible) return; o.position.set(tr.x, 0, tr.z); o.rotation.y = tr.yaw; });
     // الركاب جوه العربية
     const seats = ctx.seatChars();
     seats.forEach((c, i) => {

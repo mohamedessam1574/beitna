@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as T from './textures.js?v=96';
+import * as T from './textures.js?v=98';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -474,7 +474,7 @@ export function buildWorld(scene, grid) {
   door.position.set(-3.45, 1.05, 6.55); door.rotation.y = -Math.PI / 2.3;
   door.geometry = door.geometry.clone(); door.geometry.translate(.55, 0, 0);
   wf2.kids.push(door);
-  world.door = door;
+  world.door = door; world.frontDoor = door;
 
   // سقف بلكونة صغيرة فوق الباب
   /* ------------- إضافة حاجة للعالم ------------- */

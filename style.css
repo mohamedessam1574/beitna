@@ -413,3 +413,9 @@ body.building .holdbar{display:none!important}
 #tvRemote button.hide{display:none}
 #tvRemote button.pulse{animation:tvpulse 1s ease-in-out infinite}
 @keyframes tvpulse{50%{background:#e2574c;box-shadow:0 0 0 6px rgba(226,87,76,.35)}}
+.bathbar{z-index:12}
+.bathbar button:first-child{background:#fff;color:var(--ink)}
+.bathbar button[data-b=out],.bathbar button[data-b=tubout],.bathbar button[data-b=stop]{background:var(--pri);color:#fff}
+.outfits{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.outfits .btn{margin:0}
+.outfits .btn.on{box-shadow:0 0 0 2px var(--pri)}

@@ -104,6 +104,7 @@ const S = {
   power: { f: ['power_off'], v: .7, pre: 'switch' }, powerOn: { f: ['power_on'], v: .6, pre: 'switch' },
   horn: { f: ['horn'], v: .7 }, crash: { f: ['crash'], v: .8, r: .05 }, engine: { f: ['car_start'], v: .7, long: 1 }, carDoor: { f: ['car_door'], v: .7 },
   boom: { f: ['fireworks'], v: .6, r: .06 },
+  lswitchOn: { f: ['lswitch_on'], v: .7 }, lswitchOff: { f: ['lswitch_off'], v: .7 },
 };
 const LOG = /[?&]sndlog/.test(location.search) ? (window.__snd = []) : null; // للتجربة بس
 if (LOG) { // لوحة صغيرة بتبين آخر أصوات اشتغلت (بتظهر بس في وضع التجربة ?sndlog)
@@ -148,10 +149,12 @@ export function sfx(name, o = {}) {
 const LOOPS = {
   fry: .42, sink: .45, faucet: .45, shower: .5, washer: .55, fridge_hum: .22, boil: .35, bubbles: .3, fountain: .45,
   fire: .55, tv: .42, purr: .45, rain: .5, eng_lo: .5, eng_hi: .5, amb_day: .32, amb_night: .26, amb_sea: .55, amb_crowd: .4,
+  hairdryer: .42, tubfill: .5, slosh: .4, brush: .38, drain: .45,
 };
 const LEN = {
   fry: 12, sink: 12, faucet: 10, shower: 9, washer: 12, fridge_hum: 10, boil: 3.4, bubbles: 10, fountain: 12, fire: 2.4, tv: 16,
   purr: 6, rain: 3.2, eng_lo: 3.3, eng_hi: 3.1, amb_day: 18, amb_night: 18, amb_sea: 18, amb_crowd: 18,
+  hairdryer: 4.5, tubfill: 7, slosh: 6.4, brush: 3.0, drain: 6.5,
 };
 const loops = new Map();
 export function loopOn(key, name, o = {}) {

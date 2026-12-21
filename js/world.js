@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import * as T from './textures.js?v=36';
+import * as T from './textures.js?v=38';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -367,7 +367,7 @@ const F = {
 
 /* ---------------- بناء العالم ---------------- */
 export function buildWorld(scene, grid) {
-  const world = { walls: [], items: {}, pickables: [], floors: [], lamps: [], glows: [], windows: [], movables: {}, keyPrefix: 'm', keyN: {} };
+  const world = { grid, walls: [], items: {}, pickables: [], floors: [], lamps: [], glows: [], windows: [], movables: {}, keyPrefix: 'm', keyN: {} };
   const root = new THREE.Group(); scene.add(root);
 
   // الأرض والجنينة

@@ -77,15 +77,19 @@
   <div id="joy" class="joy"><div class="knob"></div></div>
 
   <div class="side">
-    <button id="btnTrip" class="round" title="خروجة">🚗</button>
-    <button id="btnBaby" class="round" title="النونة">👶</button>
-    <button id="btnTasks" class="round" title="المهام">📋<i id="tasksBadge" class="badge hide">0</i></button>
-    <button id="btnShop" class="round" title="المحل">🛍️</button>
-    <button id="btnBuild" class="round" title="تعديل البيت">🏗️</button>
-    <button id="btnGames" class="round" title="ألعاب">🎮</button>
+    <button id="btnMore" class="round" title="المزيد">✨<i id="moreBadge" class="badge hide">0</i></button>
     <button id="btnEmotes" class="round" title="حركات">💞</button>
-    <button id="btnFollow" class="round on" title="الكاميرا">🎯</button>
     <button id="btnChat" class="round big" title="شات">💬<i id="chatBadge" class="badge hide">0</i></button>
+  </div>
+  <div id="moreSheet" class="more hide">
+    <button id="btnStory">💕<span>قصتنا</span></button>
+    <button id="btnTasks">📋<span>المهام</span><i id="tasksBadge" class="badge hide">0</i></button>
+    <button id="btnGames">🎮<span>ألعاب</span></button>
+    <button id="btnTrip">🚗<span>خروجة</span></button>
+    <button id="btnBaby">👶<span>النونة</span></button>
+    <button id="btnShop">🛍️<span>المحل</span></button>
+    <button id="btnBuild">🏗️<span>تعديل البيت</span></button>
+    <button id="btnFollow" class="on">🎯<span>الكاميرا</span></button>
   </div>
 
   <div id="emotes" class="sheet hide">
@@ -139,7 +143,7 @@
   addEventListener('error', function (e) { if (e.message) window.__fail(e.message); });
   addEventListener('unhandledrejection', function (e) { window.__fail((e.reason && e.reason.message) || e.reason); });
 </script>
-<script type="module" src="js/main.js?v=36"></script>
+<script type="module" src="js/main.js?v=38"></script>
 <div id="rotate"><div class="ph">📱</div><b>لف الموبايل بالطول 🔄</b><span>اللعبة شغالة بالطول بس</span></div>
 </body>
 </html>

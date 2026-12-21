@@ -30,8 +30,8 @@ export function initBuild(ctx) {
     else if (a === 'rot' && sel) { sel.ry += Math.PI / 2; showSel(); }
     else if (a === 'cancel') cancel();
     else if (a === 'place') place();
-    else if (b.dataset.c) { net.set('paint/wall', b.dataset.c); apply({ ...paint, wall: b.dataset.c }); }
-    else if (b.dataset.f) { net.set('paint/floor/r' + b.dataset.r, b.dataset.f); world.setFloor(+b.dataset.r, b.dataset.f); q('.bld-pick').querySelectorAll('[data-f]').forEach(x => x.classList.toggle('on', x === b)); }
+    else if (b.dataset.c) { net.set('paint/wall', b.dataset.c); apply({ ...paint, wall: b.dataset.c }); ctx.onPlaced && ctx.onPlaced(); }
+    else if (b.dataset.f) { net.set('paint/floor/r' + b.dataset.r, b.dataset.f); world.setFloor(+b.dataset.r, b.dataset.f); ctx.onPlaced && ctx.onPlaced(); q('.bld-pick').querySelectorAll('[data-f]').forEach(x => x.classList.toggle('on', x === b)); }
     else if (a === 'closePick') q('.bld-pick').classList.add('hide');
   };
 

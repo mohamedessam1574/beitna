@@ -1,18 +1,19 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { Grid } from './path.js?v=36';
-import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=36';
-import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=36';
-import { Avatar as Character, MODELS, thumbOf, loadProp, SLEEP, FACE } from './avatar.js?v=36';
-import { createNet, online, LocalNet } from './net.js?v=36';
-import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=36';
-import { playMini } from './minigames.js?v=36';
-import { initVersus } from './versus.js?v=36';
-import { initBaby } from './baby.js?v=36';
-import { buildDests, PLACES } from './dest.js?v=36';
-import { initDrive } from './drive.js?v=36';
-import { initPrank } from './prank.js?v=36';
-import { initBuild } from './build.js?v=36';
+import { Grid } from './path.js?v=38';
+import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=38';
+import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=38';
+import { Avatar as Character, MODELS, thumbOf, loadProp, SLEEP, FACE } from './avatar.js?v=38';
+import { createNet, online, LocalNet } from './net.js?v=38';
+import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=38';
+import { playMini } from './minigames.js?v=38';
+import { initVersus } from './versus.js?v=38';
+import { initBaby } from './baby.js?v=38';
+import { buildDests, PLACES } from './dest.js?v=38';
+import { initDrive } from './drive.js?v=38';
+import { initPrank } from './prank.js?v=38';
+import { initBuild } from './build.js?v=38';
+import { initStory } from './story.js?v=38';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -148,7 +149,7 @@ const others = new Map();   // uid -> {char, data, seq, tag}
 let state = { act: null, obj: null, sp: 0, seq: 0, face: null, fx: null };
 let shared = { tv: false };
 let followHand = false, followTimer = 0, actTimer = null, inGame = false, busy = false;
-let versus = null, babyApi = null, prank = null, wetT = null, build = null;
+let versus = null, babyApi = null, prank = null, wetT = null, build = null, story = null;
 
 /* ============ شاشة البداية ============ */
 function swatches(id, list, key) {
@@ -343,8 +344,15 @@ function enter(code, isNew) {
     eco: () => eco, levelOf, setBusy: x => (busy = x), openBabyPanel: () => babyApi.panel(),
   });
   if (build && build.active) build.exit();
-  build = initBuild({ scene, camera, controls, world, net, $, toast, sfx, canvas });
+  build = initBuild({ scene, camera, controls, world, net, $, toast, sfx, canvas, onPlaced: () => story && story.flag('decor') });
   build.listen();
+  story = initStory({
+    scene, net, $, toast, sfx, world, reward, modal, openPanel, flyEmoji, bubble, walkTo, publish,
+    me: () => me, partner, partnerHere, myName: () => profile.name, myG: () => profile.g, eco: () => eco, place: () => place,
+    Character, models: MODELS, openBuild: () => $('btnBuild').click(),
+    setFocus: (x, z) => { controls.target.set(x, 0, z); follow = false; $('btnFollow').classList.remove('on'); },
+    onChange: () => { if (!$('panel').classList.contains('hide') && $('panel').dataset.kind === 'tasks') openTasks(); },
+  });
   prank = initPrank({
     scene, net, sfx, toast, bubble, flyEmoji, walkTo, publish, reward, openPanel,
     me: () => me, partner, partnerHere, myName: () => profile.name, cancel: cancelTimed,
@@ -568,7 +576,7 @@ function emote(e) {
       me.face(ppos.x, ppos.z); me.act('hug'); me.tag.emo.textContent = '🤗'; sfx('hug');
       publish({ act: 'hug', face: [ppos.x, ppos.z] });
       net.event(p.uid, { type: 'hug', x: me.pos.x, z: me.pos.z, name: profile.name });
-      startTimed('hug'); completeTask('hug');
+      startTimed('hug'); completeTask('hug'); story && story.count('hug');
     });
   }
   if (e === 'hand') {
@@ -579,6 +587,7 @@ function emote(e) {
 }
 
 function onEvent(ev) {
+  if (story && story.onEvent(ev)) return;
   if (ev.type === 'prank' || ev.type === 'prankEnd') return prank && prank.onPrank(ev);
   if (ev.type === 'hug') {
     cancelTimed(); me.clearPose(); me.path = [];
@@ -632,7 +641,7 @@ function initLife() {
     const before = levelOf(eco.xp).l;
     eco = { coins: 0, xp: 0, love: 0, ...(v || {}) };
     const after = levelOf(eco.xp).l;
-    updateStats();
+    updateStats(); story && story.check();
     if (ecoLoaded && after > before) levelUp(after);
     ecoLoaded = true;
   });
@@ -690,7 +699,7 @@ async function completeTask(id) {
   if (!T || !todays.includes(id) || doneMap[id]) return false;
   const res = await net.tx(`done/${dayKey}/${id}`, cur => cur ? undefined : (net.uid || 'me'));
   if (!res.committed) return false;
-  sfx('success');
+  sfx('success'); story && story.count('tasks');
   await reward(T.r, `✅ ${T.t} +${T.r.coins} 🪙`);
   const all = todays.every(k => k === id || doneMap[k]);
   if (all) setTimeout(() => { reward({ coins: 100, xp: 80, love: 10 }); modal(`<div style="text-align:center"><div style="font-size:60px">🏆</div><h3 style="margin:0">خلصتوا كل مهام النهاردة!</h3><p style="color:var(--muted)">+100 🪙 و +10 ❤️ هدية. بكرة في مهام جديدة 😉</p></div>`); sfx('win'); }, 1400);
@@ -710,11 +719,12 @@ function checkTogether() {
   if (!me || !dayKey) return;
   const p = partner(), solo = net.offline;
   const both = (a, obj) => me.mode !== 'walk' && state.act === a && (!obj || state.obj === obj) && (solo || (p && p.data.act === a && (!obj || p.data.obj === obj)));
-  if (both('watch', 'sofa')) completeTask('tv');
-  if (both('dine', 'table')) completeTask('dine');
+  if (both('watch', 'sofa')) { completeTask('tv'); story && story.flag('sofa'); }
+  if (both('dine', 'table')) { completeTask('dine'); story && story.flag('dine'); }
   if (both('dance')) completeTask('dance');
 }
 function onVersusResult(type, winner, bot) {
+  if (!bot || net.offline) story && story.count('game');
   if (!bot) { reward({ coins: winner === 'draw' ? 20 : 35, xp: 30, love: 3 }); completeTask('play'); }
   else { reward(winner === net.uid ? { coins: 15, xp: 15 } : { coins: 5, xp: 5 }); if (net.offline) completeTask('play'); }
 }
@@ -722,6 +732,7 @@ function onVersusResult(type, winner, bot) {
 function updateTasksUI() {
   const left = todays.filter(k => !doneMap[k]).length;
   $('tasksBadge').textContent = left; $('tasksBadge').classList.toggle('hide', !left);
+  $('moreBadge').textContent = left; $('moreBadge').classList.toggle('hide', !left);
   if (!$('panel').classList.contains('hide') && $('panel').dataset.kind === 'tasks') openTasks();
 }
 function openPanel(kind, title, html) {
@@ -731,12 +742,13 @@ function openPanel(kind, title, html) {
 $('panelClose').onclick = () => { $('panel').classList.add('hide'); sfx('click'); };
 function openTasks() {
   const L = levelOf(eco.xp);
-  const html = `<div class="lvlbox"><b>⭐ لفل ${L.l}</b> · ${L.cur}/${L.need} XP<i class="bar"><i style="width:${L.cur / L.need * 100}%"></i></i></div>` +
+  const html = (story ? story.card() : '') + `<div class="lvlbox"><b>⭐ لفل ${L.l}</b> · ${L.cur}/${L.need} XP<i class="bar"><i style="width:${L.cur / L.need * 100}%"></i></i></div>` +
     todays.map(k => { const T = TASKS[k], d = doneMap[k];
       return `<div class="task ${d ? 'done' : ''}"><span class="ic">${T.ic}</span><span class="tx">${T.t}<small>+${T.r.coins} 🪙${T.r.love ? ` · +${T.r.love} ❤️` : ''}${T.together ? ' · مع بعض 💑' : ''}</small></span>${d ? '✅' : `<button data-go="${k}">يلا</button>`}</div>`; }).join('') +
     `<p style="color:var(--muted);font-size:13px;margin:6px 2px 0">المهام بتتجدد كل يوم الساعة 12 بالليل 🌙</p>`;
   openPanel('tasks', '📋 مهام النهاردة', html);
   $('panelBody').querySelectorAll('[data-go]').forEach(b => b.onclick = () => goTask(b.dataset.go));
+  $('panelBody').querySelector('[data-story]')?.addEventListener('click', () => { sfx('click'); story.panel(); });
 }
 function goTask(k) {
   $('panel').classList.add('hide');
@@ -1237,8 +1249,10 @@ function enterPlace(p) {
     const with2 = partnerHere();
     toast(`${PLACES[p].icon} وصلتوا ${PLACES[p].name}!`, 3000);
     reward({ xp: 30, love: 4 });
+    if (with2 || net.offline) story && story.flag('trip');
     net.tx('album/trip_' + p, cur => cur ? undefined : { text: `أول خروجة ${PLACES[p].name} ${PLACES[p].icon}`, t: net.now() }).then(r => r.committed && toast('📸 اتضافت للألبوم', 2500));
   } else toast('🏠 رجعتوا البيت', 2000);
+  story && story.onPlace();
 }
 function goHome() { enterPlace('home'); }
 const FOOD = [['كشري', '🍝', 15], ['بيتزا', '🍕', 25], ['برجر', '🍔', 25], ['فطير', '🥞', 20], ['شاورما', '🌯', 20]];
@@ -1468,6 +1482,7 @@ function finishRec() {
     const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
     voiceCache[id] = fr.result;
     Promise.resolve(net.set('voice/' + id, fr.result)).then(() => net.chat('🎤 رسالة صوتية', profile.name, { voice: id, dur: Math.round(dur) }));
+    story && (story.count('voice'), story.count('chat'));
     sfx('pop');
   };
   fr.readAsDataURL(blob);
@@ -1478,7 +1493,7 @@ $('recCancel').onclick = () => stopRec(false);
 $('chatForm').onsubmit = e => {
   e.preventDefault();
   const t = $('chatInput').value.trim(); if (!t) return;
-  net.chat(t.slice(0, 300), profile.name); $('chatInput').value = ''; sfx('pop');
+  net.chat(t.slice(0, 300), profile.name); $('chatInput').value = ''; sfx('pop'); story && story.count('chat');
 };
 $('btnChat').onclick = () => {
   $('chat').classList.toggle('hide'); $('emotes').classList.add('hide'); $('panel').classList.add('hide'); sfx('click');
@@ -1486,7 +1501,7 @@ $('btnChat').onclick = () => {
   if (!$('chat').classList.contains('hide')) { const l = $('chatLog'); l.scrollTop = l.scrollHeight; if (!isMobile) $('chatInput').focus(); }
 };
 $('chatClose').onclick = () => $('chat').classList.add('hide');
-$('btnEmotes').onclick = () => { $('emotes').classList.toggle('hide'); $('chat').classList.add('hide'); $('panel').classList.add('hide'); sfx('click'); };
+$('btnEmotes').onclick = () => { $('moreSheet').classList.add('hide'); $('emotes').classList.toggle('hide'); $('chat').classList.add('hide'); $('panel').classList.add('hide'); sfx('click'); };
 $('emotes').onclick = e => { const b = e.target.closest('button'); if (b) emote(b.dataset.e); };
 let follow = true;
 $('btnFollow').onclick = () => { follow = !follow; $('btnFollow').classList.toggle('on', follow); toast(follow ? 'الكاميرا بتمشي وراك 🎯' : 'الكاميرا حرة، حرّكها بصباعك'); sfx('click'); };
@@ -1494,6 +1509,9 @@ $('btnCode').onclick = () => { showCode(); sfx('click'); };
 $('btnTasks').onclick = () => { sfx('click'); $('panel').classList.contains('hide') || $('panel').dataset.kind !== 'tasks' ? openTasks() : $('panel').classList.add('hide'); };
 $('btnShop').onclick = () => { sfx('click'); $('panel').classList.contains('hide') || $('panel').dataset.kind !== 'shop' ? openShop() : $('panel').classList.add('hide'); };
 $('btnBaby').onclick = () => { sfx('click'); $('panel').classList.contains('hide') || $('panel').dataset.kind !== 'baby' ? babyApi?.panel() : $('panel').classList.add('hide'); };
+$('btnMore').onclick = () => { sfx('click'); $('moreSheet').classList.toggle('hide'); $('emotes').classList.add('hide'); $('chat').classList.add('hide'); };
+$('moreSheet').addEventListener('click', e => { if (e.target.closest('button')) $('moreSheet').classList.add('hide'); }, true);
+$('btnStory').onclick = () => { sfx('click'); if (!story) return; $('panel').classList.contains('hide') || $('panel').dataset.kind !== 'story' ? story.panel() : $('panel').classList.add('hide'); };
 $('btnBuild').onclick = () => {
   sfx('click'); $('panel').classList.add('hide'); $('chat').classList.add('hide'); $('emotes').classList.add('hide');
   if (place !== 'home') { toast('ارجع البيت الأول عشان تعدّل فيه 🏠'); return; }
@@ -1579,7 +1597,7 @@ function flyEmoji(ch, e) {
 /* ============ الضغط على الشاشة ============ */
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 let down = null;
-canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; hideMenu(); });
+canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; hideMenu(); $('moreSheet').classList.add('hide'); });
 canvas.addEventListener('pointerup', e => {
   if (!down || !inGame) return;
   const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y), dt = performance.now() - down.t;
@@ -1801,6 +1819,7 @@ function frame() {
   if (place !== 'home') dests[place].anims.forEach(f => f(dt, t));
   updateTrip(dt, t);
   prank && prank.update(dt, t);
+  story && story.update(dt, t);
   if (place === 'home') { animFire(t); updateThief(dt); animRain(dt); updateMouse(dt); }
   if (world.tv.on && (tvT += dt) > .08) { tvT = 0; drawTV(t); }
   tvLight.intensity = world.tv.on && !powerOut ? 1.5 + Math.sin(t * 7) * .4 : 0;
@@ -1858,6 +1877,6 @@ showInstallBtns();
   }
   $('loading').classList.add('hide');
   initLobby();
-  if (params.has('debug')) window.__g = { get me() { return me; }, world, useItem, emote, camera, controls, tap, scene, others, setTV, onPlayers, onChat, onEvent, get net() { return net; }, reward, completeTask, get todays() { return todays; }, openShop, openTasks, get versus() { return versus; }, get baby() { return babyApi; }, get prank() { return prank; }, FACE, applyMyFace, startTrip, get drive() { return drive; }, eventTick, get evNow2() { return evNow; }, enterPlace, dests, get place() { return place; }, SLEEP, playMini, get evNow() { return evNow; }, joy, buy };
+  if (params.has('debug')) window.__g = { get me() { return me; }, world, useItem, emote, camera, controls, tap, scene, others, setTV, onPlayers, onChat, onEvent, get net() { return net; }, reward, completeTask, get todays() { return todays; }, openShop, openTasks, get versus() { return versus; }, get baby() { return babyApi; }, get prank() { return prank; }, get story() { return story; }, FACE, applyMyFace, startTrip, get drive() { return drive; }, eventTick, get evNow2() { return evNow; }, enterPlace, dests, get place() { return place; }, SLEEP, playMini, get evNow() { return evNow; }, joy, buy };
   if (params.has('auto')) { $('pName').value = params.get('auto'); $('btnCreate').click(); }
 })();

@@ -37,6 +37,9 @@ const midi = n => 440 * Math.pow(2, (n - 69) / 12);
 
 const SFX = {
   pop: () => tone(520, .09, 'sine', .12, 900),
+  zaffa: () => { const P = [1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 0, 0]; for (let r = 0; r < 4; r++) P.forEach((b, i) => { const d = r * 1.6 + i * .1; if (b) tone(i % 8 === 0 ? 90 : 140, .18, 'sine', .16, 60, d); else if (i % 2) noise(.05, .06, 3500, d, 2); }); [67, 70, 72, 70, 67, 65, 67].forEach((n, i) => tone(midi(n), .3, 'sawtooth', .025, null, i * .45 + .2)); },
+  zaghrouta: () => { for (let i = 0; i < 22; i++) tone(1300 + (i % 2) * 260, .07, 'sine', .05, null, i * .07); tone(1500, .6, 'sine', .05, 1900, 1.55); },
+  boom: () => { noise(.6, .12, 250, 0, .5); for (let i = 0; i < 5; i++) noise(.05, .05, 4000, .15 + i * .07, 3); },
   click: () => tone(1100, .04, 'triangle', .06),
   step: () => noise(.05, .035, 900 + Math.random() * 300, 0, 2),
   coin: () => { tone(988, .08, 'square', .045); tone(1319, .22, 'square', .045, null, .08); },

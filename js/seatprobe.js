@@ -1,34 +1,27 @@
-// فحص أماكن القعدة على الكنب (بيشتغل بس مع ?local&seatprobe)
+// فحص القعدة على الكنبة (بيشتغل بس مع ?local&seatprobe)
 import * as THREE from 'three';
 export async function run(c) {
   const pre = document.createElement('pre');
   pre.style.cssText = 'position:fixed;right:4px;top:4px;z-index:9999;background:#000c;color:#9f9;font:11px monospace;padding:6px;max-width:70vw;max-height:94vh;overflow:auto;white-space:pre-wrap;direction:ltr';
   document.body.appendChild(pre);
   const log = (...a) => { pre.textContent += a.join(' ') + '\n'; };
-  await new Promise(r => setTimeout(r, 6000));
-  const rc = new THREE.Raycaster();
-  for (const id of ['sofa', 'armchair']) {
-    const it = c.world.items[id]; if (!it) continue;
-    const obj = it.obj; obj.updateMatrixWorld(true);
-    const list = []; (function walk(n) { if (!n.visible) return; if (n.isMesh && !n.isSkinnedMesh) list.push(n); n.children.forEach(walk); })(obj);
-    const bb = new THREE.Box3(); list.forEach(m => bb.expandByObject(m));
-    log(id, 'meshes', list.length, 'bbox', bb.min.toArray().map(v => v.toFixed(2)), bb.max.toArray().map(v => v.toFixed(2)), 'obj', obj.position.x.toFixed(2), obj.position.z.toFixed(2), 'ry', obj.rotation.y.toFixed(2));
-    it.spots.forEach((s, i) => {
-      const fx = Math.sin(s.ry), fz = Math.cos(s.ry);
-      const out = [];
-      for (const y of [.3, .4, .5, .6, .75, .9]) {
-        rc.set(new THREE.Vector3(s.px + fx * .5, y, s.pz + fz * .5), new THREE.Vector3(-fx, 0, -fz)); rc.far = 2.5;
-        const h = rc.intersectObjects(list, false).map(h => (h.distance - .5).toFixed(2));
-        out.push(`y${y}:[${h.slice(0, 4).join(',')}]`);
-      }
-      rc.set(new THREE.Vector3(s.px, 1.2, s.pz), new THREE.Vector3(0, -1, 0)); rc.far = 1.3;
-      const dn = rc.intersectObjects(list, false).map(h => h.point.y.toFixed(2));
-      // للخلف بالتدريج: ارتفاع السطح
-      const prof = [];
-      for (let k = 0; k <= 8; k++) { const d = k * .1; rc.set(new THREE.Vector3(s.px - fx * d, 1.4, s.pz - fz * d), new THREE.Vector3(0, -1, 0)); rc.far = 1.5; const h = rc.intersectObjects(list, false)[0]; prof.push(h ? h.point.y.toFixed(2) : '-'); }
-      log(` spot${i} p=(${s.px.toFixed(2)},${s.pz.toFixed(2)}) py=${s.py} ry=${s.ry.toFixed(2)} back-dist(from spot):`, out.join(' '), '| down', dn.join(','), '| surface going back 0..0.8m:', prof.join(' '));
-    });
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  await wait(4000);
+  const me = c.me(), I = c.world.items;
+  for (const [id, act] of [['sofa', 'watch'], ['armchair', 'sit']]) {
+    c.useItem(I[id], I[id].actions.find(a => a.id === act));
+    const t0 = Date.now(); while (me.mode !== act && Date.now() - t0 < 30000) await wait(200);
+    await wait(2500);
+    const fx = Math.sin(me.yaw), fz = Math.cos(me.yaw);
+    const rel = v => { const dx = v.x - me.root.position.x, dz = v.z - me.root.position.z; return `fwd=${(dx * fx + dz * fz).toFixed(2)} y=${v.y.toFixed(2)}`; };
+    const B = n => { const b = me.model.getObjectByName(n); return b ? rel(b.getWorldPosition(new THREE.Vector3())) : '-'; };
+    log(id, 'mode', me.mode, 'root', me.root.position.toArray().map(v => v.toFixed(2)).join(','), 'yaw', me.yaw.toFixed(2));
+    ['Bip01_Pelvis', 'Bip01_Spine', 'Bip01_Spine2', 'Bip01_Neck', 'Bip01_Head', 'Bip01_L_Thigh', 'Bip01_L_Calf', 'Bip01_L_Foot'].forEach(n => log('  ', n, B(n)));
+    // الضهر: من الحوض لورا لحد المسند
+    const list = []; (function walk(n) { if (!n.visible) return; if (n.isMesh && !n.isSkinnedMesh) list.push(n); n.children.forEach(walk); })(I[id].obj);
+    const rc = new THREE.Raycaster();
+    for (const y of [.55, .65, .8]) { rc.set(new THREE.Vector3(me.root.position.x, y, me.root.position.z), new THREE.Vector3(-fx, 0, -fz)); rc.far = 1.5; const h = rc.intersectObjects(list, false)[0]; log('   backrest from root at y', y, h ? h.distance.toFixed(2) : 'none'); }
+    me.clearPose && c.goIdle(); await wait(800);
   }
-  const me = c.me(); if (me) log('me rb', !!me.rb, 'real', !!me.real);
   log('DONE');
 }

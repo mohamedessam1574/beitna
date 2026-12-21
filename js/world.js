@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as T from './textures.js?v=80';
+import * as T from './textures.js?v=82';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -325,6 +325,14 @@ const F = {
     g.userData.heads = heads;
     return g;
   },
+  guitar() {
+    const g = new THREE.Group(), w = M('#c0703a', { roughness: .4 });
+    const b1 = sph(g, .2, w, 0, .25, 0); b1.scale.z = .35; const b2 = sph(g, .15, w, 0, .5, 0); b2.scale.z = .35;
+    mesh(new THREE.CircleGeometry(.06, 16), M('#3a2010'), g, 0, .4, .075);
+    box(g, .06, .55, .04, M('#3a2a20'), 0, .6, 0);
+    box(g, .09, .14, .04, M('#3a2a20'), 0, 1.15, 0);
+    return g;
+  },
   bench() {
     const g = new THREE.Group(), w = M('#9a6b43'), iron = M('#2d2d2d', { metalness: .6, roughness: .4 });
     [-.7, .7].forEach(x => { box(g, .06, .45, .5, iron, x, 0, 0); box(g, .06, .5, .06, iron, x, .45, -.22); });
@@ -490,7 +498,7 @@ export function buildWorld(scene, grid) {
     it.spots = (def.spots || [{}]).map(s => {
       const [ax, az] = local(it, s.ax ?? 0, s.az ?? 0);
       const [px, pz] = local(it, s.px ?? s.ax ?? 0, s.pz ?? s.az ?? 0);
-      return { ax, az, px, pz, py: s.py ?? 0, ry: it.ry + (s.ry ?? 0), pose: s.pose };
+      return Object.defineProperty({ ax, az, px, pz, py: s.py ?? 0, ry: it.ry + (s.ry ?? (s.py == null ? Math.PI : 0)), pose: s.pose }, 'obj', { value: it.obj });
     });
   };
   // تحريك حتة عفش لمكان جديد
@@ -545,7 +553,7 @@ export function buildWorld(scene, grid) {
   });
   add(F.sofa('#5b7fa6'), -2.9, 3.2, -Math.PI / 2, [2.3, .95], {
     id: 'sofa', name: 'الكنبة 🛋️', actions: [{ id: 'sit', label: 'اقعد' }, { id: 'watch', label: 'اقعد اتفرج على التلفزيون' }, { id: 'nap', label: 'نام شوية' }],
-    spots: [{ ax: -.55, az: .95, px: -.55, pz: .05, py: .42 }, { ax: .55, az: .95, px: .55, pz: .05, py: .42 }],
+    spots: [{ ax: -.18, az: .95, px: -.18, pz: .05, py: .42 }, { ax: .45, az: .95, px: .45, pz: .05, py: .42 }, { ax: 0, az: .95, px: 0, pz: -.05, py: .42 }],
   });
   add(F.coffeeTable(), -5.0, 3.2, Math.PI / 2, [1.2, .65]);
   add(F.armchair(), -6.7, 5.15, Math.PI * .8, [.95, .9], {
@@ -561,23 +569,25 @@ export function buildWorld(scene, grid) {
   /* المطبخ */
   add(F.fridge(), 7.45, .62, -Math.PI / 2, [.8, .7], {
     id: 'fridge', name: 'التلاجة 🧊', actions: [{ id: 'eat', label: 'كُل حاجة' }, { id: 'drink', label: 'اشرب' }],
-    spots: [{ az: 1.0 }],
+    spots: [{ az: .85 }],
   });
   add(F.counter(1.2, 'sink'), 7.6, 1.9, -Math.PI / 2, [1.2, .62], {
-    id: 'ksink', name: 'الحوض', actions: [{ id: 'dishes', label: 'اغسل المواعين 🍽️' }], spots: [{ az: .85 }],
+    id: 'ksink', name: 'الحوض', actions: [{ id: 'dishes', label: 'اغسل المواعين 🍽️' }], spots: [{ az: .72 }],
   });
   const stove = add(F.counter(1.2, 'stove'), 7.6, 3.1, -Math.PI / 2, [1.2, .62], {
-    id: 'stove', name: 'البوتاجاز 🍳', actions: [{ id: 'cook', label: 'اطبخ' }], spots: [{ az: .85 }],
+    id: 'stove', name: 'البوتاجاز 🍳', actions: [{ id: 'cook', label: 'اطبخ' }], spots: [{ az: .72 }],
   });
   world.pot = stove.userData.pot;
   add(F.counter(1.2), 7.6, 4.3, -Math.PI / 2, [1.2, .62]);
   add(F.counter(1.0), 7.6, 5.4, -Math.PI / 2, [1.0, .62]);
   add(F.upperCab(4.6), 7.75, 3.6, -Math.PI / 2, null, null, 1.55);
-  add(F.diningTable(), 3.6, 3.2, 0, [1.7, 1.0], {
+  // الكراسي جزء من السفرة: بتتنقل وتتلف معاها
+  const dt = F.diningTable();
+  [[-.4, -.72, 0], [.4, -.72, 0], [-.4, .72, Math.PI], [.4, .72, Math.PI]].forEach(([dx, dz, r]) => { const c = F.chair(); c.position.set(dx, 0, dz); c.rotation.y = r; dt.add(c); });
+  add(dt, 3.6, 3.2, 0, [1.7, 1.0], {
     id: 'table', name: 'السفرة', actions: [{ id: 'sit', label: 'اقعد على السفرة' }, { id: 'dine', label: 'اتغدّى' }],
     spots: [{ ax: -.4, az: -1.05, px: -.4, pz: -.72, py: .48, ry: 0 }, { ax: .4, az: 1.05, px: .4, pz: .72, py: .48, ry: Math.PI }],
   });
-  [[-.4, -.72, 0], [.4, -.72, 0], [-.4, .72, Math.PI], [.4, .72, Math.PI]].forEach(([dx, dz, r]) => add(F.chair(), 3.6 + dx, 3.2 + dz, r));
   const kl = new THREE.Group(); cyl(kl, .01, .01, 1.0, M('#333'), 0, 1.6, 0, 4);
   const kshade = cyl(kl, .25, .1, .2, M('#2f2f2f'), 0, 1.45, 0, 16);
   const kbulb = sph(kl, .08, M('#fff6d8', { emissive: '#000' }), 0, 1.45, 0);
@@ -588,11 +598,11 @@ export function buildWorld(scene, grid) {
   add(F.rug(T.rug('#e8d5c0', '#b07a48', '#ffffff'), 2.6, 1.8), -4.5, -2.6);
   const bed = add(F.bed('#c95b6b'), -4.5, -4.82, 0, [1.95, 2.2], {
     id: 'bed', name: 'السرير 🛏️', actions: [{ id: 'sleep', label: 'نام 😴' }, { id: 'lie', label: 'ريّح شوية' }],
-    spots: [{ ax: -1.25, az: .2, px: -.42, pz: .95, py: .55, ry: 0 }, { ax: 1.25, az: .2, px: .42, pz: .95, py: .55, ry: 0 }],
+    spots: [{ ax: -1.25, az: .2, px: -.42, pz: .72, py: .55, ry: 0 }, { ax: 1.25, az: .2, px: .42, pz: .72, py: .55, ry: 0 }],
   });
   [-5.85, -3.15].forEach(x => { const n = add(F.nightstand(), x, -5.55, 0, [.5, .42]); world.lamps.push({ shade: n.userData.shade, pos: [x, 1.0, -5.5], small: true }); });
   add(F.wardrobe(), -7.6, -2.4, Math.PI / 2, [1.5, .62], {
-    id: 'wardrobe', name: 'الدولاب 👕', actions: [{ id: 'outfit', label: 'غيّر لبسك' }], spots: [{ az: .95 }],
+    id: 'wardrobe', name: 'الدولاب 👕', actions: [{ id: 'outfit', label: 'غيّر لبسك' }], spots: [{ az: .8 }],
   });
   add(F.dresser(), -2.1, -.35, Math.PI, [1.1, .45]);
   add(F.plant(1), -1.5, -5.5, 0, [.4, .4]);
@@ -605,10 +615,10 @@ export function buildWorld(scene, grid) {
     id: 'toilet', name: 'التواليت 🚽', actions: [{ id: 'toilet', label: 'استخدم' }], spots: [{ az: .7, pz: .3, py: .44, ry: 0 }],
   });
   add(F.bathSink(), .75, -5.65, 0, [.6, .45], {
-    id: 'bsink', name: 'الحوض', actions: [{ id: 'wash', label: 'اغسل وشك وسنانك 🪥' }], spots: [{ az: .7 }],
+    id: 'bsink', name: 'الحوض', actions: [{ id: 'wash', label: 'اغسل وشك وسنانك 🪥' }], spots: [{ az: .6 }],
   });
   add(F.washer(), 2.5, -3.5, -Math.PI / 2, [.62, .6], {
-    id: 'washer', name: 'الغسالة 🧺', actions: [{ id: 'laundry', label: 'شغّل الغسيل' }], spots: [{ az: .8 }],
+    id: 'washer', name: 'الغسالة 🧺', actions: [{ id: 'laundry', label: 'شغّل الغسيل' }], spots: [{ az: .7 }],
   });
   add(F.rug(T.noise('#9fd3c7', .05), 1, .6), .6, -4.7);
 
@@ -634,7 +644,7 @@ export function buildWorld(scene, grid) {
   add(F.tree(.9), -13, 14, 0, [.6, .6]);
   [[-7, 6.7], [-6, 6.75], [-1.6, 6.7], [5.8, 6.75], [7.2, 6.7]].forEach(([x, z]) => add(F.bush(.9), x, z, Math.random() * 3, [.8, .5]));
   add(F.flowerBed(3, 1.1), 1.8, 9.2, 0, [3, 1.1], {
-    id: 'flowers', name: 'الورد 🌷', actions: [{ id: 'water', label: 'اسقي الورد' }], spots: [{ az: .95 }],
+    id: 'flowers', name: 'الورد 🌷', actions: [{ id: 'water', label: 'اسقي الورد' }], spots: [{ az: .82 }],
   });
   add(F.flowerBed(2, .9), -8.5, 9.5, 0, [2, .9]);
   add(F.bench(), 5.2, 10.5, Math.PI, [1.6, .55], {
@@ -764,13 +774,9 @@ function placeShopItem0(world, id) {
     });
   }
   if (id === 'guitar') {
-    const g = new THREE.Group(), w = M('#c0703a', { roughness: .4 });
-    const b1 = sph(g, .2, w, 0, .25, 0); b1.scale.z = .35; const b2 = sph(g, .15, w, 0, .5, 0); b2.scale.z = .35;
-    mesh(new THREE.CircleGeometry(.06, 16), M('#3a2010'), g, 0, .4, .075);
-    box(g, .06, .55, .04, M('#3a2a20'), 0, .6, 0);
-    box(g, .09, .14, .04, M('#3a2a20'), 0, 1.15, 0);
+    const g = F.guitar();
     g.rotation.x = -.25;
-    add(g, -6.7, .35, 0, [.4, .3], { id: 'guitar', name: 'الجيتار 🎸', actions: [{ id: 'guitar', label: 'اعزف 🎶' }], spots: [{ az: .9, pz: .9 }] });
+    add(g, -6.7, .35, 0, [.4, .3], { id: 'guitar', name: 'الجيتار 🎸', actions: [{ id: 'guitar', label: 'اعزف 🎶' }], spots: [{ az: .9, pz: .9, ry: 0 }] });
   }
   if (id === 'aquarium') {
     const g = new THREE.Group();

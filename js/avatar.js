@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character } from './character.js?v=80';
+import { Character } from './character.js?v=82';
 
 // شخصيات واقعية (Quaternius Universal Base Characters - CC0) + الكرتونية القديمة
 export const MODELS = {
@@ -72,7 +72,7 @@ export const loadGLB = name => cache[name] || (cache[name] = new Promise((res, r
 const SCALE = 2.55;
 const CLIP = {
   idle: 'idle', walk: 'walk', scared: 'jump', slip: 'die', wet: 'emote-no', hand: 'idle', shower: 'idle', wave: 'emote-yes', laugh: 'emote-yes', dance: 'emote-yes',
-  sit: 'sit', ride: 'sit', watch: 'sit', dine: 'sit', toilet: 'sit', guitar: 'sit', swing: 'sit', drive: 'drive',
+  sit: 'sit', ride: 'sit', watch: 'sit', dine: 'sit', toilet: 'sit', guitar: 'idle', swing: 'sit', drive: 'drive',
   sleep: 'die', lie: 'die', nap: 'die',
   hug: 'holding-both', rock: 'holding-both', sing: 'holding-both', feedb: 'holding-both',
   cook: 'interact-right', dishes: 'interact-right', wash: 'interact-right', laundry: 'interact-left', bbq: 'interact-right',
@@ -82,7 +82,40 @@ const CLIP = {
 export const FACE = { r: .13, y: .17, z: .2 };
 export const SLEEP = { r: 0, z: 0, y: .08 };
 const ONCE = new Set(['die', 'pick-up', 'jump', 'consume']);
-const NAP = [-Math.PI / 2, -.8, .25, -.05];
+const NAP = [-Math.PI / 2, -1.0, .14, 0];
+// القعدة والنوم: بنظبط مكان الشخصية على الحاجة نفسها (حتى لو اتنقلت أو اتلفّت)
+const SEATED = new Set(['sit', 'watch', 'dine', 'toilet', 'swing']);
+const LYING = new Set(['sleep', 'lie', 'nap']);
+const BUTT = .5;   // ارتفاع القعدة في حركة sit
+const BACK = .2;   // المسافة من نص الشخصية لضهرها وهي قاعدة
+const _rc = new THREE.Raycaster(), _o = new THREE.Vector3(), _dir = new THREE.Vector3(), _ax = new THREE.Vector3(), _q = new THREE.Quaternion(), _pq = new THREE.Quaternion(), _a = new THREE.Vector3(), _b = new THREE.Vector3();
+const DOWN = new THREE.Vector3(0, -1, 0);
+const _pi = new THREE.Quaternion(), _FP = new THREE.Vector3(), _HP = new THREE.Vector3(), _KP = new THREE.Vector3(), _TP = new THREE.Vector3(), _D = new THREE.Vector3(), _N = new THREE.Vector3(), _K2 = new THREE.Vector3(), _u1 = new THREE.Vector3(), _u2 = new THREE.Vector3();
+// بنلف عضمة عشان اتجاهها في العالم يبقى from → to
+function aim(bone, from, to) {
+  _q.setFromUnitVectors(from, to);
+  bone.parent.updateWorldMatrix(true, false); bone.parent.getWorldQuaternion(_pq);
+  _q.premultiply(_pi.copy(_pq).invert()).multiply(_pq);
+  bone.quaternion.premultiply(_q); bone.updateMatrixWorld(true);
+}
+function hitObj(obj, o, d, far) {
+  const list = [];
+  obj.updateMatrixWorld(true);
+  (function walk(n) { if (!n.visible) return; if (n.isMesh && !n.isSkinnedMesh) list.push(n); n.children.forEach(walk); })(obj);
+  _rc.set(o, d); _rc.far = far;
+  return _rc.intersectObjects(list, false);
+}
+// بندوّر على الكرسي/الكنبة تحت المكان: ارتفاع القعدة وضهر الكرسي
+export function fitSeat(spot) {
+  const r = { x: spot.px, z: spot.pz, y: spot.py || 0 };
+  const obj = spot.obj; if (!obj) return r;
+  const fx = Math.sin(spot.ry), fz = Math.cos(spot.ry), base = Math.max(r.y, .35);
+  const hb = hitObj(obj, _o.set(r.x, base + .17, r.z), _dir.set(-fx, 0, -fz), .75)[0];
+  if (hb) { const s = THREE.MathUtils.clamp(hb.distance - BACK, -.15, .3); r.x -= fx * s; r.z -= fz * s; }
+  const hs = hitObj(obj, _o.set(r.x, base + .25, r.z), DOWN, base + .25).find(h => h.point.y > .12);
+  if (hs) r.y = hs.point.y;
+  return r;
+}
 const REALX = { laugh: 'laugh', slip: 'fall', dance: 'dance', eat: 'consume', drink: 'consume', wave: 'wave', fold: 'folded' };
 
 export class Avatar extends Character {
@@ -161,6 +194,33 @@ export class Avatar extends Character {
     this.belly.position.set(0, .1, .1 + p * .06);
     if (this.look && this.look.shirt) this.belly.material.color.set('#e9b48f');
   }
+  setPose(kind, spot) {
+    super.setPose(kind, spot);
+    if (spot && SEATED.has(kind) && kind !== 'swing') {
+      const f = fitSeat(spot);
+      this.root.position.set(f.x, f.y, f.z);
+    }
+  }
+  // لما القعدة أوطى من الكرسي اللي في الحركة (أو على الأرض): الركب بتطلع لفوق والرجلين على الأرض، من غير ما تدخل فيها
+  fixLegs() {
+    const L = this.legBones || (this.legBones = (() => { const b = {}; this.model.traverse(o => { if (o.isBone) b[o.name] = o; }); const p = s => [b[`Bip01_${s}_Thigh`], b[`Bip01_${s}_Calf`], b[`Bip01_${s}_Foot`], b[`Bip01_${s}_Toe0`] || b[`Bip01_${s}_Foot`]]; return b.Bip01_L_Thigh ? [p('L'), p('R')] : []; })());
+    if (!L.length) return;
+    this.root.updateMatrixWorld(true);
+    const floor = (this.root.parent ? this.root.parent.getWorldPosition(_a).y : 0) + .09;
+    for (const [t, c, f, toe] of L) {
+      const F = f.getWorldPosition(_FP), lift = Math.max(floor - F.y, floor - .06 - toe.getWorldPosition(_TP).y);
+      if (lift < .01) continue;
+      const H = t.getWorldPosition(_HP), K = c.getWorldPosition(_KP);
+      const L1 = H.distanceTo(K), L2 = K.distanceTo(F);
+      const T = _TP.set(F.x, F.y + lift, F.z), d = _D.subVectors(T, H), D = THREE.MathUtils.clamp(d.length(), .05, L1 + L2 - .002); d.normalize();
+      const a = Math.acos(THREE.MathUtils.clamp((L1 * L1 + D * D - L2 * L2) / (2 * L1 * D), -1, 1));
+      const bend = _N.subVectors(K, H).addScaledVector(d, -_N.subVectors(K, H).dot(d)); if (bend.lengthSq() < 1e-6) bend.set(0, 1, 0); bend.normalize();
+      const K2 = _K2.copy(H).addScaledVector(d, Math.cos(a) * L1).addScaledVector(bend, Math.sin(a) * L1);
+      aim(t, _u1.subVectors(K, H).normalize(), _u2.subVectors(K2, H).normalize());
+      const K3 = c.getWorldPosition(_KP), F3 = f.getWorldPosition(_FP);
+      aim(c, _u1.subVectors(F3, K3).normalize(), _u2.subVectors(T, K3).normalize());
+    }
+  }
   play(name) {
     if (!this.mixer || !this.clips[name] || this.cur === name) return;
     let a = this.actions[name];
@@ -210,13 +270,14 @@ export class Avatar extends Character {
     if (this.rb && mode === 'nap') { const N = window.__nap || NAP; B.rotation.order = 'YXZ'; B.rotation.set(-Math.PI / 2, N[0], 0); B.position.set(N[1], N[2], N[3]); }
     else if (this.rb && ['sleep', 'lie', 'slip'].includes(mode)) { B.rotation.order = 'YXZ'; B.rotation.set(-Math.PI / 2, 0, 0); B.position.y = .12; B.position.z = mode === 'slip' ? .9 : .3; }
     else if (['sleep', 'lie', 'nap'].includes(mode)) { B.position.y = this.real ? .02 : SLEEP.y; B.rotation.y = SLEEP.r; B.position.z = this.real ? -.45 : SLEEP.z; }
-    if (['sit', 'watch', 'dine', 'toilet', 'guitar', 'swing', 'ride'].includes(mode)) { B.position.y = this.rb ? .16 : -.02; if (this.rb) B.position.z = -.08; }
+    if (this.rb && SEATED.has(mode)) { B.position.y = .01 - BUTT; this.fixLegs(); }
+    else if (['sit', 'watch', 'dine', 'toilet', 'guitar', 'swing', 'ride'].includes(mode)) { B.position.y = this.rb ? .16 : -.02; if (this.rb) B.position.z = -.08; }
     if (mode === 'drive') B.position.y = this.rb ? .05 : -.1;
     if (mode === 'laugh') B.rotation.x = Math.sin(this.t * 16) * .05;
     if (mode === 'scared') { B.position.y = Math.abs(Math.sin(this.t * 14)) * .25; B.rotation.z = Math.sin(this.t * 25) * .08; }
     if (mode === 'wet') B.rotation.z = Math.sin(this.t * 40) * .04;
     if (mode === 'slip') B.position.y = .05;
-    this.blob.visible = !['sleep', 'lie', 'nap'].includes(mode);
+    this.blob.visible = !['sleep', 'lie', 'nap'].includes(mode) && this.root.position.y < .1;
   }
 }
 

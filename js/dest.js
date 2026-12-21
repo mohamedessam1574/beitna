@@ -1,7 +1,7 @@
 // أماكن الخروجات: البحر، السينما، المطعم، الملاهي
 import * as THREE from 'three';
-import { Grid } from './path.js?v=80';
-import * as T from './textures.js?v=80';
+import { Grid } from './path.js?v=82';
+import * as T from './textures.js?v=82';
 
 export const PLACES = {
   beach: { name: 'البحر', icon: '🏖️', cost: 15 },
@@ -30,7 +30,7 @@ export function buildDests(scene, world, loadProp) {
         const it = { ...def, obj, x, z, ry };
         it.spots = (def.spots || [{}]).map(sp => {
           const [ax, az] = loc(sp.ax ?? 0, sp.az ?? 0), [px, pz] = loc(sp.px ?? sp.ax ?? 0, sp.pz ?? sp.az ?? 0);
-          return { ax, az, px, pz, py: sp.py ?? 0, ry: ry + (sp.ry ?? 0) };
+          return Object.defineProperty({ ax, az, px, pz, py: sp.py ?? 0, ry: ry + (sp.ry ?? (sp.py == null ? Math.PI : 0)) }, 'obj', { value: obj });
         });
         d.items[def.id] = it;
         obj.traverse(o => { if (o.isMesh) { o.userData.item = def.id; d.pickables.push(o); } });

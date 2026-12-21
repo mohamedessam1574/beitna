@@ -1,21 +1,21 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { Grid } from './path.js?v=80';
-import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=80';
-import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=80';
-import { Avatar as Character, MODELS, thumbOf, loadProp, loadGLB, SLEEP, FACE } from './avatar.js?v=80';
-import { createNet, online, LocalNet } from './net.js?v=80';
-import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=80';
-import { playMini } from './minigames.js?v=80';
-import { initVersus } from './versus.js?v=80';
-import { initBaby } from './baby.js?v=80';
-import { buildDests, PLACES } from './dest.js?v=80';
-import { initDrive } from './drive.js?v=80';
-import { initPrank } from './prank.js?v=80';
-import { initBuild } from './build.js?v=80';
-import { initFun } from './fun.js?v=80';
-import { initStory } from './story.js?v=80';
+import { Grid } from './path.js?v=82';
+import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=82';
+import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=82';
+import { Avatar as Character, MODELS, thumbOf, loadProp, loadGLB, SLEEP, FACE } from './avatar.js?v=82';
+import { createNet, online, LocalNet } from './net.js?v=82';
+import { sfx, isMusic, setMusic, isSfx, setSfx } from './audio.js?v=82';
+import { playMini } from './minigames.js?v=82';
+import { initVersus } from './versus.js?v=82';
+import { initBaby } from './baby.js?v=82';
+import { buildDests, PLACES } from './dest.js?v=82';
+import { initDrive } from './drive.js?v=82';
+import { initPrank } from './prank.js?v=82';
+import { initBuild } from './build.js?v=82';
+import { initFun } from './fun.js?v=82';
+import { initStory } from './story.js?v=82';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -72,6 +72,17 @@ const homeGrid = new Grid();
 let grid = homeGrid;
 const world = buildWorld(scene, homeGrid);
 world.loadProp = loadProp;
+// لما حتة عفش تتنقل أو تتلف، اللي قاعد أو نايم عليها يتنقل معاها
+const _moveItem = world.moveItem;
+world.moveItem = (key, x, z, ry) => {
+  _moveItem(key, x, z, ry);
+  const e = world.movables[key]; if (!e || !e.it) return;
+  const id = e.it.id;
+  try {
+    if (me && me.pose && state.obj === id && place === 'home') { const sp = e.it.spots[state.sp || 0]; if (sp) me.setPose(me.mode, sp); }
+    others.forEach(o => { const d = o.data || {}; if (d.obj === id && o.char.pose && (d.place || 'home') === 'home') { const sp = e.it.spots[d.sp || 0]; if (sp) o.char.setPose(o.char.mode, sp); } });
+  } catch { }
+};
 const dests = buildDests(scene, world, loadProp);
 let place = 'home';
 const curItems = () => place === 'home' ? world.items : (dests[place]?.items || {});
@@ -111,7 +122,7 @@ async function upgradeObj(obj, model, { k = 1, rot = 0, dy = 0, shadow = true, f
 function realHouse() {
   try { world.optimize(); } catch (e) { console.warn('optimize', e); }
   realFloors();
-  if (world.items.sofa) upgradeObj(world.items.sofa.obj, 'sofa_velvet', { fabric: '#3b4f8c', k: 1.02, rot: window.__sofaRot ?? Math.PI });
+  if (world.items.sofa) upgradeObj(world.items.sofa.obj, 'sofa_velvet', { fabric: '#3b4f8c', k: 1.02, rot: 0 });
   if (world.items.armchair) upgradeObj(world.items.armchair.obj, 'chair_sheen', { k: 1.05 });
   Object.values(world.movables).forEach(e => { if (e.obj.userData.kind === 'plant') upgradeObj(e.obj, 'plant_pot', { k: 1.6, shadow: false }); });
   // نجهّز الشيدرز مرة واحدة عشان اللعبة متعلقش أول ما الحاجات تظهر
@@ -582,6 +593,7 @@ function useItem(item, action) {
     const d = item.spots.map(s => Math.hypot(s.ax - me.pos.x, s.az - me.pos.z));
     sp = d[1] < d[0] ? 1 : 0;
   }
+  if (action.id === 'nap' && item.spots[2]) sp = 2; // النوم على الكنبة بالطول في النص
   const spot = item.spots[sp];
   let kind = action.id;
   const special = { opengift: 'open', feedfish: 'feed', wish: 'open' };
@@ -1660,10 +1672,11 @@ function bubble(ch, text) {
   clearTimeout(t.timer); t.timer = setTimeout(() => t.bub.classList.add('hide'), 6000);
 }
 const v3 = new THREE.Vector3();
-const SITS = ['sit', 'watch', 'dine', 'toilet', 'guitar', 'swing', 'drive'];
+const SITS = ['sit', 'watch', 'dine', 'toilet', 'swing'];
 function screenOf(ch, y = 2.15) {
   const lying = ['sleep', 'lie', 'nap'].includes(ch.mode);
-  v3.set(ch.pos.x, lying ? ch.pos.y + .7 : ch.pos.y + y * (ch.g === 'f' ? .95 : 1) - (SITS.includes(ch.mode) ? .5 : ['pet', 'feed', 'clean'].includes(ch.mode) ? .3 : 0), ch.pos.z);
+  const k = ch.g === 'f' ? .95 : 1;
+  v3.set(ch.pos.x, lying ? ch.pos.y + .7 : SITS.includes(ch.mode) && ch.rb ? ch.pos.y + 1.35 * k : ch.pos.y + y * k - (SITS.includes(ch.mode) || ch.mode === 'drive' ? .5 : ['pet', 'feed', 'clean'].includes(ch.mode) ? .3 : 0), ch.pos.z);
   v3.project(camera);
   return { x: (v3.x * .5 + .5) * innerWidth, y: (-v3.y * .5 + .5) * innerHeight, vis: v3.z < 1 };
 }
@@ -1921,6 +1934,18 @@ function frame() {
     const target = swingers.length ? Math.sin(t * 2.2) * .4 : 0;
     world.swing.pivot.rotation.x += (target - world.swing.pivot.rotation.x) * Math.min(1, dt * 6);
     swingers.forEach(c => { seatV.set(0, -1.9, 0); world.swing.pivot.localToWorld(seatV); c.root.position.set(seatV.x, seatV.y + .02, seatV.z); });
+  }
+  // الجيتار: بيتشال في الإيد وانت بتعزف، وبيرجع مكانه بعدها
+  if (world.items.guitar) {
+    let playing = false;
+    [me, ...[...others.values()].map(o => o.char)].forEach(c => {
+      if (!c) return;
+      const on = c.mode === 'guitar' && c.root.visible;
+      if (on) playing = true;
+      if (on && !c.heldGuitar) { const g = world.F.guitar(); g.position.set(-.34, c.g === 'f' ? .82 : .86, .15); g.rotation.set(0, 0, -1.0); g.traverse(o => { if (o.isMesh) o.castShadow = true; }); c.root.add(g); c.heldGuitar = g; }
+      else if (!on && c.heldGuitar) { c.root.remove(c.heldGuitar); c.heldGuitar = null; }
+    });
+    world.items.guitar.obj.visible = !playing;
   }
   world.fish.forEach(f => { const x = Math.sin(t * f.sp + f.ph) * .45; f.f.position.x = x; f.f.rotation.y = Math.cos(t * f.sp + f.ph) > 0 ? 0 : Math.PI; f.f.position.y = 1.05 + Math.sin(t * 1.3 + f.ph) * .05 + f.ph * .03; });
   world.drops.forEach(d => { const p = (t * .7 + d.ph) % 1, r = p * .95; d.d.position.set(Math.cos(d.a) * r, 1.25 + p * 1.1 - p * p * 1.6, Math.sin(d.a) * r); });

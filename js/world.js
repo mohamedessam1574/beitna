@@ -557,8 +557,8 @@ export function buildWorld(scene, grid) {
     spots: [{ az: 1.2 }],
   });
   add(F.sofa('#5b7fa6'), -2.9, 3.2, -Math.PI / 2, [2.3, .95], {
-    id: 'sofa', name: 'الكنبة 🛋️', actions: [{ id: 'sit', label: 'اقعد' }, { id: 'watch', label: 'اقعد اتفرج على التلفزيون' }, { id: 'nap', label: 'نام شوية' }],
-    spots: [{ ax: -.18, az: .95, px: -.18, pz: .05, py: .42 }, { ax: .45, az: .95, px: .45, pz: .05, py: .42 }, { ax: 0, az: .95, px: 0, pz: -.05, py: .42 }],
+    id: 'sofa', name: 'الكنبة 🛋️', actions: [{ id: 'sit', label: 'اقعد' }, { id: 'watch', label: 'اقعد اتفرج على التلفزيون' }, { id: 'cuddle', c: 1, label: 'اقعدوا لازقين قدام التلفزيون 🥰' }, { id: 'nap', label: 'نام شوية' }],
+    spots: [{ ax: -.18, az: .95, px: -.18, pz: .05, py: .42 }, { ax: .45, az: .95, px: .45, pz: .05, py: .42 }, { ax: 0, az: .95, px: 0, pz: -.05, py: .42 }, { ax: -.02, az: .95, px: -.02, pz: .05, py: .42 }, { ax: .33, az: .95, px: .33, pz: .05, py: .42 }],
   });
   add(F.coffeeTable(), -5.0, 3.2, Math.PI / 2, [1.2, .65]);
   add(F.armchair(), -6.7, 5.15, Math.PI * .8, [.95, .9], {

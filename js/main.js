@@ -17,6 +17,7 @@ import { initBuild } from './build.js?v=89';
 import { initFun } from './fun.js?v=89';
 import { initStory } from './story.js?v=89';
 import { initKitchen } from './kitchen.js?v=89';
+import { initCouple } from './couple.js?v=89';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -24,6 +25,7 @@ const store = {
   set(k, v) { try { localStorage.setItem('beitna_' + k, JSON.stringify(v)); } catch { } },
 };
 const params = new URLSearchParams(location.search);
+const selfTest = params.has('selftest') && params.has('local'); // تجربة أوتوماتيك على الجهاز بس
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const seeded = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const hashStr = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
@@ -217,7 +219,7 @@ const others = new Map();   // uid -> {char, data, seq, tag}
 let state = { act: null, obj: null, sp: 0, seq: 0, face: null, fx: null };
 let shared = { tv: false };
 let followHand = false, followTimer = 0, actTimer = null, inGame = false, busy = false;
-let kitchen = null;
+let kitchen = null, couple = null;
 let versus = null, babyApi = null, prank = null, wetT = null, build = null, story = null, fun = null, forceDark = false;
 
 /* ============ شاشة البداية ============ */
@@ -420,12 +422,20 @@ function enter(code, isNew) {
     eco: () => eco, levelOf, setBusy: x => (busy = x), openBabyPanel: () => babyApi.panel(),
     hasBottle: () => !!(kitchen && kitchen.hasBottle()), useBottle: () => !!(kitchen && kitchen.useBottle()),
   });
+  couple = initCouple({
+    scene, net, world, toast, sfx, esc, walkTo, publish, goIdle, cancelTimed, flyEmoji, bubble, reward, today,
+    me: () => me, state: () => state, partnerHere, myName: () => profile.name, myG: () => profile.g, place: () => place, grid: () => grid,
+    joying: () => joyWas, isNight: () => isNight, isBusy: () => busy, sitAt, tvOn: () => { if (!shared.tv) { net.setShared('tv', true); if (net.offline) setTV(true); } },
+    hugStarted: () => { startTimed('hug'); completeTask('hug'); story && story.count('hug'); },
+  });
+  if (selfTest) setTimeout(() => import('./selftest.js?v=89').then(m => m.run({ kitchen, couple, world, me: () => me, state: () => state, useItem, $ })), 1500);
   kitchen = initKitchen({
-    scene, net, world, $, toast, sfx, loopOn, loopOff, esc, reward, completeTask, completeByAct, walkTo, publish, goIdle, cancelTimed, flyEmoji, bubble, openPanel, playMini, today,
+    scene, net, world, $, toast, sfx, loopOn, loopOff, esc, reward, completeTask, completeByAct, walkTo, publish, goIdle, cancelTimed, flyEmoji, bubble, openPanel, today,
+    playMini: selfTest ? async () => ({ stars: 2 }) : playMini, fast: selfTest,
     me: () => me, state: () => state, partnerHere, others: () => others, allChars: () => [me, ...[...others.values()].map(o => o.char)].filter(Boolean),
     myName: () => profile.name, myG: () => profile.g, place: () => place, inGame: () => inGame, grid: () => grid, mobile: isMobile,
     setBusy: x => (busy = x), emo: actEmoji, panelKind: () => $('panel').classList.contains('hide') ? null : $('panel').dataset.kind,
-    baby: () => babyApi && babyApi.info, babyAct: id => babyApi && babyApi.act(id), get story() { return story; },
+    baby: () => babyApi && babyApi.info, mateExtra: p => couple ? couple.mateActions(p) : [], babyAct: id => babyApi && babyApi.act(id), get story() { return story; },
   });
   if (build && build.active) build.exit();
   build = initBuild({ scene, camera, controls, world, net, $, toast, sfx, canvas, onPlaced: () => story && story.flag('decor') });
@@ -471,7 +481,7 @@ function publish(extra) {
     act: state.act || null, obj: state.obj || null, sp: state.sp || 0, seq: state.seq,
     path: extra.path ? extra.path.map(q => [+q[0].toFixed(2), +q[1].toFixed(2)]) : null,
     joy: !!extra.joy, face: state.face || null, fx: state.fx || null, place,
-    hold: state.hold || null, cov: state.cov || null,
+    hold: state.hold || null, cov: state.cov || null, hand: state.hand || null,
   };
   net.me(data);
   if (!extra.path && !extra.joy) store.set('pos_' + store.get('house'), [data.x, data.z]);
@@ -562,9 +572,9 @@ function applyRemote(o, d) {
 }
 
 /* ============ أفعال ============ */
-const EMO = { feedb: '🍼', rock: '💤', bathe: '🛁', change: '🧷', sing: '🎵', watch: '📺', nap: '💤', sleep: '💤', lie: '😌', dine: '🍽️', eat: '😋', drink: '🥤', cook: '🍳', dishes: '🧽', wash: '🪥', laundry: '🧺', water: '💧', shower: '🚿', toilet: '🚽', dance: '🎶', hug: '🤗', hand: '🤝', laugh: '😂', wave: '👋', guitar: '🎶', swing: '🥰', bbq: '🔥', fix: '🔧', clean: '🧹', pet: '🥰', feed: '🐟', open: '🎁', drive: '🚗', take: '🧊', chop: '🔪', brew: '🍵', feedp: '🥄', give: '🤲' };
+const EMO = { feedb: '🍼', rock: '💤', bathe: '🛁', change: '🧷', sing: '🎵', watch: '📺', nap: '💤', sleep: '💤', lie: '😌', dine: '🍽️', eat: '😋', drink: '🥤', cook: '🍳', dishes: '🧽', wash: '🪥', laundry: '🧺', water: '💧', shower: '🚿', toilet: '🚽', dance: '🎶', hug: '🤗', hand: '🤝', laugh: '😂', wave: '👋', guitar: '🎶', swing: '🥰', bbq: '🔥', fix: '🔧', clean: '🧹', pet: '🥰', feed: '🐟', open: '🎁', drive: '🚗', take: '🧊', chop: '🔪', brew: '🍵', feedp: '🥄', give: '🤲', slow: '💃', push: '🪢' };
 const actEmoji = a => EMO[a] || '';
-const TIMED = { eat: 5, drink: 4, wash: 5, shower: 7, toilet: 5, wave: 2.5, laugh: 3, hug: 5, guitar: 7, fix: 3, clean: 1.6, pet: 3, feed: 3, open: 1.5 };
+const TIMED = { eat: 5, drink: 4, wash: 5, shower: 7, toilet: 5, wave: 2.5, laugh: 3, hug: 10, guitar: 7, fix: 3, clean: 1.6, pet: 3, feed: 3, open: 1.5 };
 const SAY = { eat: 'يا سلام على الأكل 😋', shower: 'آآه انتعشت 🚿', guitar: 'عزفتلك أحلى لحن 🎶', pet: 'بتخرخر 😻' };
 const MINI = { cook: 'chop', dishes: 'scrub', water: 'water', laundry: 'socks', bbq: 'chop' };
 const EMO2 = { ride: '🎡', castle: '🏰' };
@@ -576,6 +586,12 @@ function startTimed(kind, then) {
   if (TIMED[kind]) actTimer = setTimeout(() => { actTimer = null; if (SAY[kind]) bubble(me, SAY[kind]); then && then(); goIdle(); }, TIMED[kind] * 1000);
 }
 
+// اقعد/نام على حاجة معيّنة في مكان معيّن (زي الكنبة لازقين)
+function sitAt(itemId, sp, pose) {
+  const it = world.items[itemId]; if (!it || !it.spots[sp]) return;
+  const spot = it.spots[sp];
+  walkTo(spot.ax, spot.az, () => { me.setPose(pose, spot); me.tag.emo.textContent = actEmoji(pose); publish({ act: pose, obj: itemId, sp }); checkTogether(); }, { act: pose, obj: itemId, sp });
+}
 function walkTo(x, z, then, extra = {}) {
   cancelTimed();
   const start = me.pose ? [me.pose.backX, me.pose.backZ] : [me.pos.x, me.pos.z];
@@ -597,6 +613,7 @@ function canDo(item, a) {
 function useItem(item, action) {
   followHand = false;
   sfx('pop');
+  if (action.c) return couple && couple.act(action.id, item);
   if (action.k) return kitchen && kitchen.act(action.id, item);
   kitchen && kitchen.cancel();
   if (item.id === 'cat') return useCat(action);
@@ -658,8 +675,9 @@ async function runMini(kind, itemId) {
 function emote(e) {
   $('emotes').classList.add('hide');
   const p = partner();
-  if (e === 'stop') { followHand = false; goIdle(); return; }
+  if (e === 'stop') { followHand = false; couple && couple.letGo(true); goIdle(); return; }
   if (e === 'prank') return prank && prank.menu();
+  if (couple && (e === 'hug' || e === 'hand' || e === 'slow')) return couple[e === 'hand' ? 'toggleHand' : e]();
   if (e === 'heart' || e === 'kiss') {
     const em = e === 'heart' ? '❤️' : '😘';
     flyEmoji(me, em); sfx(e === 'kiss' ? 'kiss' : 'pop'); publish({ fx: { e: em, n: Math.random() } });
@@ -698,6 +716,7 @@ function emote(e) {
 
 function onEvent(ev) {
   if (kitchen && kitchen.onEvent(ev)) return;
+  if (couple && couple.onEvent(ev)) return;
   if (story && story.onEvent(ev)) return;
   if (ev.type === 'prank' || ev.type === 'prankEnd') return prank && prank.onPrank(ev);
   if (ev.type === 'hug') {
@@ -1916,7 +1935,7 @@ function showCode() {
 // بتقرّب وتبعد وتلف لوحدها على حسب الوضع، ولو حرّكتها بإيدك بتسيبك شوية
 let userCamT = 0;
 controls.addEventListener('start', () => { userCamT = 7; });
-const CLOSE = new Set(['take', 'chop', 'brew', 'feedp', 'give', 'sit', 'watch', 'dine', 'sleep', 'lie', 'nap', 'toilet', 'guitar', 'cook', 'dishes', 'wash', 'laundry', 'eat', 'drink', 'water', 'shower', 'feedb', 'rock', 'clean', 'pet', 'feed', 'bathe', 'change', 'sing', 'hug', 'fix', 'open', 'swing', 'drive', 'wet', 'slip', 'scared']);
+const CLOSE = new Set(['slow', 'push', 'take', 'chop', 'brew', 'feedp', 'give', 'sit', 'watch', 'dine', 'sleep', 'lie', 'nap', 'toilet', 'guitar', 'cook', 'dishes', 'wash', 'laundry', 'eat', 'drink', 'water', 'shower', 'feedb', 'rock', 'clean', 'pet', 'feed', 'bathe', 'change', 'sing', 'hug', 'fix', 'open', 'swing', 'drive', 'wet', 'slip', 'scared']);
 const camOff = new THREE.Vector3(), camWant = new THREE.Vector3(), tgtWant = new THREE.Vector3();
 function autoCam(dt) {
   userCamT -= dt;
@@ -2136,6 +2155,7 @@ function frame(ts) {
   if (me) me.update(dt);
   if (preview) preview.update(dt);
   others.forEach(o => o.char.update(dt));
+  couple && couple.post(dt, t);
   kitchen && kitchen.update(dt, t);
   updateFollow(dt);
   updateCat(dt);
@@ -2145,7 +2165,8 @@ function frame(ts) {
   // المرجيحة
   if (world.swing) {
     const swingers = [me, ...[...others.values()].map(o => o.char)].filter(c => c && c.mode === 'swing');
-    const target = swingers.length ? Math.sin(t * 2.2) * .4 : 0;
+    // كل ما حبيبك يزقّك المرجيحة بتعلى، وبتهدى لوحدها بالراحة
+    const target = swingers.length ? Math.sin(t * 2.2) * (.22 + (couple ? couple.swingAmp() : .35) * .55) : 0;
     world.swing.pivot.rotation.x += (target - world.swing.pivot.rotation.x) * Math.min(1, dt * 6);
     swingers.forEach(c => { seatV.set(0, -1.9, 0); world.swing.pivot.localToWorld(seatV); c.root.position.set(seatV.x, seatV.y + .02, seatV.z); });
   }

@@ -1,0 +1,43 @@
+// تجربة أوتوماتيك للتلفزيون ولمّ الغسيل (بتشتغل بس مع ?local&tvtest)
+export async function run(c) {
+  const pre = document.createElement('pre');
+  pre.style.cssText = 'position:fixed;right:4px;top:4px;z-index:9999;background:#000c;color:#9f9;font:12px monospace;padding:6px;max-width:60vw;max-height:90vh;overflow:auto;white-space:pre-wrap;direction:ltr';
+  document.body.appendChild(pre);
+  const log = (...a) => { pre.textContent += a.join(' ') + '\n'; };
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const until = async (f, ms = 30000, what = '') => { const t = Date.now(); while (Date.now() - t < ms) { try { if (f()) return true; } catch { } await wait(150); } log('❌ TIMEOUT', what); return false; };
+  const W = c.world, I = W.items, D = () => JSON.stringify(c.tv.dbg());
+  const wear = () => I.clothes.obj.userData.wear.filter(m => m.visible).length;
+  try {
+    // 1) لمّ الغسيل في العاصفة
+    log('rain event:', c.evNow()?.type, 'clothes on line:', wear());
+    c.useItem(I.clothes, I.clothes.actions[0]);
+    await until(() => c.me().mode === 'laundry', 30000, 'reach line'); log('✓ at line, mode laundry');
+    await until(() => c.me().mode !== 'laundry', 10000, 'gather finish'); log('✓ finished, mode', c.me().mode, 'clothes on line:', wear(), 'event done:', !!c.evData().done);
+    // 2) إيموجي النوم
+    c.useItem(I.sofa, I.sofa.actions.find(a => a.id === 'nap'));
+    await until(() => c.me().mode === 'nap', 30000, 'nap'); await wait(400);
+    log('✓ nap emoji hidden:', c.me().tag.emo.style.display === 'none', 'emo text:', c.me().tag.emo.textContent);
+    // 3) التلفزيون
+    c.useItem(I.sofa, I.sofa.actions.find(a => a.id === 'watch'));
+    await until(() => c.me().mode === 'watch', 30000, 'watch'); await wait(600);
+    log('✓ watching, emoji shown again:', c.me().tag.emo.style.display !== 'none', 'tv on:', W.tv.on);
+    const R = document.getElementById('tvRemote');
+    log('remote ui shown:', !R.classList.contains('hide'), 'label:', R.querySelector('.tvch').textContent.trim());
+    await until(() => c.tv.dbg().src, 20000, 'iframe'); log('dbg', D());
+    R.querySelector('[data-t=next]').click(); await wait(300);
+    log('after ▲ ch', c.tv.channel(), 'shared', JSON.stringify(c.shared.tvch), 'label', R.querySelector('.tvch').textContent.trim());
+    await wait(1500); log('dbg', D());
+    R.querySelector('[data-t=prev]').click(); await wait(200); R.querySelector('[data-t=prev]').click(); await wait(300);
+    log('after ▼▼ ch', c.tv.channel());
+    c.tv.onShared('tvch', { i: 3, n: 4242, by: 'partner' }); await wait(300);
+    log('partner flipped -> ch', c.tv.channel(), 'label', R.querySelector('.tvch').textContent.trim());
+    await wait(4000); log('dbg', D());
+    R.querySelector('[data-t=big]').click(); await wait(500);
+    log('big:', c.tv.dbg().big, 'box', document.getElementById('tvbox').style.transform);
+    document.querySelector('.tvbigbar [data-t=close]').click(); await wait(300); log('big closed:', !c.tv.dbg().big);
+    c.goIdle(); await wait(500);
+    log('stood up, remote ui hidden:', R.classList.contains('hide'), 'remotes in hands', c.tv.dbg().remotes);
+    log('DONE');
+  } catch (e) { log('ERR', e && e.stack || e); }
+}

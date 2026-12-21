@@ -347,6 +347,7 @@ export function initTV(ctx) {
   return {
     update, draw, onShared, press, onOff,
     real: () => pstate === 'play' && world.tv.on && lastMut === false,
+    dbg: () => ({ pstate, apiState, srcI, ch, src: frame && frame.src, css: lastCss, big, remotes: remotes.size, needTap, vol: lastVol, mut: lastMut, hole: screenMesh() && screenMesh().material === holeMat }),
     channel: () => ch, CHANNELS,
   };
 }

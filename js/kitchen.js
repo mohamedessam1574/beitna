@@ -206,7 +206,7 @@ export function initKitchen(ctx) {
       setHold(`plate:${got.dish}:${got.q || 0}:0`);
       ctx.goIdle();
       sfx('success');
-      ctx.reward({ coins: 25 + (got.q || 0) * 5, xp: 25 }, `${d.ic} ال${d.n} في الطبق! +${25 + (got.q || 0) * 5} 🪙`);
+      ctx.reward({ coins: 25 + (got.q || 0) * 5, xp: 25 }, `${d.ic} ال${d.n} في الطبق! +${25 + (got.q || 0) * 5} ج`);
       ctx.completeTask('cook');
       setTimeout(() => toast(mate() ? `روح لحبيبك ودوس عليه عشان تأكّله 🥄❤️ أو حطه على السفرة` : 'كُله انت، أو حطه على السفرة 🍽️', 3500), 1800);
     });

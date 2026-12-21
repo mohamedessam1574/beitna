@@ -65,7 +65,7 @@ export function initFun(ctx) {
     if (iWon) { sfx('win'); ctx.reward({ coins: 40, xp: 30, love: 3 }); } else sfx('fail');
     const sp = SPOTS.find(s => s[0] === hs.spot)?.[1] || '';
     ctx.modal(`<div style="text-align:center"><div style="font-size:60px">${hs.found ? '😂' : '🫣'}</div><h3 style="margin:4px 0">${hs.found ? (hs.seeker === uid() ? 'لقيته!! 🎉' : 'اتمسكت 😅') : (hs.hider === uid() ? 'محدش لقاك! 😎' : 'ملقيتهوش 😭')}</h3>
-      <p style="color:var(--muted)">كان مستخبي ${sp}</p><p style="font-weight:800">${iWon ? '+40 🪙 ليك 🏆' : bot ? 'المرة الجاية 💪' : ''}</p>
+      <p style="color:var(--muted)">كان مستخبي ${sp}</p><p style="font-weight:800">${iWon ? '+40 ج ليك 🏆' : bot ? 'المرة الجاية 💪' : ''}</p>
       <button class="btn primary" id="hsAgain">${bot ? 'العب تاني 🔁' : 'نبدّل الأدوار 🔁'}</button></div>`);
     const again = () => {
       $('modal').classList.add('hide');
@@ -202,7 +202,7 @@ export function initFun(ctx) {
       horrorEnded[hr.t0] = 1;
       const win = n >= need;
       if (win) { sfx('win'); ctx.reward({ coins: 80, xp: 60, love: 5 }); } else sfx('fail');
-      ctx.modal(`<div style="text-align:center"><div style="font-size:60px">${win ? '🏆' : '😱'}</div><h3 style="margin:4px 0">${win ? 'نجيتوا من ليلة الرعب!' : 'الأشباح كسبت 👻'}</h3><p style="color:var(--muted)">صدتوا ${n} شبح · اتخضّيت ${scared} مرة</p>${win ? '<p style="font-weight:800">+80 🪙 لكل واحد</p>' : ''}</div>`);
+      ctx.modal(`<div style="text-align:center"><div style="font-size:60px">${win ? '🏆' : '😱'}</div><h3 style="margin:4px 0">${win ? 'نجيتوا من ليلة الرعب!' : 'الأشباح كسبت 👻'}</h3><p style="color:var(--muted)">صدتوا ${n} شبح · اتخضّيت ${scared} مرة</p>${win ? '<p style="font-weight:800">+80 ج لكل واحد</p>' : ''}</div>`);
       if (hr.by === uid() || net.offline) setTimeout(() => net.set('horror', null), 1500);
       else setTimeout(() => { if (hr) onHorror(null); }, 4000);
     }

@@ -717,7 +717,7 @@ async function runMini(kind, itemId) {
   if (r.quit) return;
   const s = r.stars;
   const done = await completeByAct(kind, itemId, s > 0);
-  reward({ coins: 5 + s * 8, xp: 8 + s * 6 }, s ? `${'⭐'.repeat(s)} +${5 + s * 8} 🪙` : null);
+  reward({ coins: 5 + s * 8, xp: 8 + s * 6 }, s ? `${'⭐'.repeat(s)} +${5 + s * 8} ج` : null);
   if (!done && s === 0) toast('المرة الجاية هتعملها أحسن 💪');
 }
 
@@ -860,14 +860,18 @@ async function reward(r, msg) {
     return { coins: (cur.coins || 0) + (r.coins || 0), xp: (cur.xp || 0) + (r.xp || 0), love: Math.min(100, (cur.love || 0) + (r.love || 0)) };
   });
   if (!res.committed) return;
-  if (r.coins) { sfx('coin'); coinFly(r.coins); }
+  if (r.coins) coinFly(r.coins);
   if (r.love) flyEmoji(me, '❤️');
   if (msg) toast(msg);
 }
+// فلوس ورق بتطير للمحفظة مع صوت عد الفلوس (نسخة 96)
 function coinFly(n) {
   const target = $('stCoins').getBoundingClientRect();
-  for (let i = 0; i < Math.min(6, Math.ceil(n / 8)); i++) setTimeout(() => {
-    const el = document.createElement('div'); el.className = 'coinfly'; el.textContent = '🪙';
+  const k = Math.min(6, Math.max(1, Math.ceil(n / 8)));
+  for (let i = 0; i < k; i++) setTimeout(() => sfx('wipe', { vol: .3 }), 120 + i * 90);
+  setTimeout(() => { sfx('cash', { vol: .7 }); const p = $('stCoins'); p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); }, 120 + k * 90 + 120);
+  for (let i = 0; i < k; i++) setTimeout(() => {
+    const el = document.createElement('div'); el.className = 'coinfly'; el.innerHTML = '<i class="egp big"></i>'; el.style.rotate = ((Math.random() - .5) * 50).toFixed(0) + 'deg';
     el.style.left = innerWidth / 2 + 'px'; el.style.top = innerHeight / 2 + 'px';
     document.body.appendChild(el);
     requestAnimationFrame(() => { el.style.transform = `translate(${target.left - innerWidth / 2}px, ${target.top - innerHeight / 2}px) scale(.6)`; el.style.opacity = '.3'; });
@@ -880,9 +884,9 @@ async function completeTask(id) {
   const res = await net.tx(`done/${dayKey}/${id}`, cur => cur ? undefined : (net.uid || 'me'));
   if (!res.committed) return false;
   sfx('success'); story && story.count('tasks');
-  await reward(T.r, `✅ ${T.t} +${T.r.coins} 🪙`);
+  await reward(T.r, `✅ ${T.t} +${T.r.coins} ج`);
   const all = todays.every(k => k === id || doneMap[k]);
-  if (all) setTimeout(() => { reward({ coins: 100, xp: 80, love: 10 }); modal(`<div style="text-align:center"><div style="font-size:60px">🏆</div><h3 style="margin:0">خلصتوا كل مهام النهاردة!</h3><p style="color:var(--muted)">+100 🪙 و +10 ❤️ هدية. بكرة في مهام جديدة 😉</p></div>`); sfx('win'); }, 1400);
+  if (all) setTimeout(() => { reward({ coins: 100, xp: 80, love: 10 }); modal(`<div style="text-align:center"><div style="font-size:60px">🏆</div><h3 style="margin:0">خلصتوا كل مهام النهاردة!</h3><p style="color:var(--muted)">+100 ج و +10 ❤️ هدية. بكرة في مهام جديدة 😉</p></div>`); sfx('win'); }, 1400);
   return true;
 }
 async function completeByAct(act, itemId, ok = true) {
@@ -924,7 +928,7 @@ function openTasks() {
   const L = levelOf(eco.xp);
   const html = (story ? story.card() : '') + `<div class="lvlbox"><b>⭐ لفل ${L.l}</b> · ${L.cur}/${L.need} XP<i class="bar"><i style="width:${L.cur / L.need * 100}%"></i></i></div>` +
     todays.map(k => { const T = TASKS[k], d = doneMap[k];
-      return `<div class="task ${d ? 'done' : ''}"><span class="ic">${T.ic}</span><span class="tx">${T.t}<small>+${T.r.coins} 🪙${T.r.love ? ` · +${T.r.love} ❤️` : ''}${T.together ? ' · مع بعض 💑' : ''}</small></span>${d ? '✅' : `<button data-go="${k}">يلا</button>`}</div>`; }).join('') +
+      return `<div class="task ${d ? 'done' : ''}"><span class="ic">${T.ic}</span><span class="tx">${T.t}<small>+${T.r.coins} ج${T.r.love ? ` · +${T.r.love} ❤️` : ''}${T.together ? ' · مع بعض 💑' : ''}</small></span>${d ? '✅' : `<button data-go="${k}">يلا</button>`}</div>`; }).join('') +
     `<p style="color:var(--muted);font-size:13px;margin:6px 2px 0">المهام بتتجدد كل يوم الساعة 12 بالليل 🌙</p>`;
   openPanel('tasks', '📋 مهام النهاردة', html);
   $('panelBody').querySelectorAll('[data-go]').forEach(b => b.onclick = () => goTask(b.dataset.go));
@@ -943,11 +947,11 @@ function goTask(k) {
 }
 function openShop() {
   const L = levelOf(eco.xp);
-  const html = `<p style="margin:0 2px 8px;color:var(--muted);font-weight:700">معاكم 🪙 ${eco.coins} · لفل ${L.l}</p><div class="shop">` +
+  const html = `<p style="margin:0 2px 8px;color:var(--muted);font-weight:700">معاكم ${eco.coins} ج · لفل ${L.l}</p><div class="shop">` +
     SHOP.map(s => {
       const own = owned[s.id], locked = L.l < s.lvl, poor = eco.coins < s.price;
       return `<div class="item ${own ? 'own' : ''}"><span class="ic">${s.icon}</span><b>${s.name}</b>
-        <button data-buy="${s.id}" ${own || locked || poor ? 'disabled' : ''}>${own ? 'عندكم ✅' : locked ? `🔒 لفل ${s.lvl}` : `🪙 ${s.price}`}</button></div>`;
+        <button data-buy="${s.id}" ${own || locked || poor ? 'disabled' : ''}>${own ? 'عندكم ✅' : locked ? `🔒 لفل ${s.lvl}` : `${s.price} ج`}</button></div>`;
     }).join('') + '</div>';
   openPanel('shop', '🛍️ المحل', html);
   $('panelBody').querySelectorAll('[data-buy]').forEach(b => b.onclick = () => buy(b.dataset.buy));
@@ -957,10 +961,49 @@ async function buy(id) {
   const res = await net.tx('eco', cur => { cur = cur || { coins: 0, xp: 0, love: 0 }; if ((cur.coins || 0) < s.price) return undefined; return { ...cur, coins: cur.coins - s.price }; });
   if (!res.committed) { toast('الفلوس مش مكفية 😅'); sfx('fail'); return; }
   await net.set('owned/' + id, true);
-  sfx('cash'); toast(`اشتريتوا ${s.icon} ${s.name}! 🎉`);
+  sfx('cash'); payAnim(s.price); toast(`اشتريتوا ${s.icon} ${s.name}! 🎉`);
   $('panel').classList.add('hide');
   const it = world.items[id];
   if (it) { controls.target.set(it.x, 0, it.z); follow = false; $('btnFollow').classList.remove('on'); }
+}
+
+/* ============ الدفع: الشخصية بتطلع فلوس من جيبها (نسخة 96) ============ */
+let payFx = null; const _pv = new THREE.Vector3(), _pq = new THREE.Vector3(), _pn = new THREE.Vector3();
+const noteMat = new THREE.MeshBasicMaterial({ color: '#8fb565', side: THREE.DoubleSide });
+function payAnim(price) {
+  if (!me || !me.root.visible) return;
+  if (!payFx) { const g = new THREE.Group(); const m = new THREE.Mesh(new THREE.PlaneGeometry(.15, .075), noteMat); m.rotation.x = -Math.PI / 2; g.add(m); const m2 = m.clone(); m2.position.set(.01, .004, .008); m2.rotation.z = .2; g.add(m2); payFx = { g, t0: 0 }; }
+  payFx.t0 = performance.now(); payFx.g.visible = false; scene.add(payFx.g);
+  // ورق طاير من المحفظة لحد الشخصية
+  const from = $('stCoins').getBoundingClientRect(), to = screenOf(me);
+  const k = Math.min(4, Math.max(1, Math.ceil((price || 10) / 40)));
+  for (let i = 0; i < k; i++) setTimeout(() => {
+    const el = document.createElement('div'); el.className = 'coinfly'; el.innerHTML = '<i class="egp big"></i>'; el.style.rotate = ((Math.random() - .5) * 50).toFixed(0) + 'deg';
+    el.style.left = from.left + 'px'; el.style.top = from.top + 'px'; document.body.appendChild(el);
+    requestAnimationFrame(() => { el.style.transform = `translate(${to.x - from.left}px, ${to.y + 60 - from.top}px) scale(.5)`; el.style.opacity = '0'; });
+    setTimeout(() => el.remove(), 850);
+  }, i * 110);
+}
+function payPost() {
+  if (!payFx || !payFx.t0) return;
+  const t = (performance.now() - payFx.t0) / 1000, c = me;
+  if (t > 1.6 || !c || !c.model || !c.armIK) { payFx.t0 = 0; payFx.g.visible = false; scene.remove(payFx.g); return; }
+  const yaw = c.yaw || 0, fx = Math.sin(yaw), fz = Math.cos(yaw), lx = Math.cos(yaw), lz = -Math.sin(yaw);
+  const pel = c.model.getObjectByName('Bip01_Pelvis'), neck = c.model.getObjectByName('Bip01_Neck');
+  if (!pel || !neck) return;
+  pel.getWorldPosition(_pq); neck.getWorldPosition(_pn);
+  // الجيب: جنب الوسط على اليمين، وبعدين الإيد بتطلع لقدام بالفلوس
+  const pocket = _pv.set(_pq.x - lx * .2 + fx * .02, _pq.y - .05, _pq.z - lz * .2 + fz * .02);
+  const front = new THREE.Vector3(_pn.x + fx * .36 - lx * .1, _pn.y - .3, _pn.z + fz * .36 - lz * .1);
+  const e = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
+  const a = t < .45 ? e(t / .45) : t < 1.2 ? 1 : 1 - e((t - 1.2) / .4);
+  const b = e((t - .55) / .45);
+  const T = pocket.clone().lerp(front, b);
+  if (a < 1) { const rest = new THREE.Vector3(_pq.x - lx * .26, _pq.y - .25, _pq.z - lz * .26); T.copy(rest.lerp(T, a)); }
+  try { c.armIK('R', T, new THREE.Vector3(-lx * .7, -.5, -lz * .7).normalize()); } catch { }
+  const hand = c.model.getObjectByName('Bip01_R_Hand');
+  payFx.g.visible = t > .5 && t < 1.35;
+  if (hand && payFx.g.visible) { hand.getWorldPosition(payFx.g.position); payFx.g.position.add(_pv.set(fx * .05, 0, fz * .05)); payFx.g.rotation.set(-.3, yaw, 0, 'YXZ'); }
 }
 
 /* ============ القطة ============ */
@@ -1065,8 +1108,8 @@ const EVT = {
 };
 const FAIL = {
   mom: ['الحماة وصلت والبيت مكركب 😤 المرة الجاية أسرع!', 0],
-  fire: ['المطبخ اتحرق شوية 😱 تصليحه كلّفكم 30 🪙', 30],
-  thief: ['الحرامي هرب ومعاه 40 🪙 😭', 40],
+  fire: ['المطبخ اتحرق شوية 😱 تصليحه كلّفكم 30 ج', 30],
+  thief: ['الحرامي هرب ومعاه 40 ج 😭', 40],
   rain: ['الغسيل اتبل كله 💦', 0],
   mouse: ['الفار هرب واستخبى 🐭 هيرجع تاني!', 0],
 };
@@ -1208,7 +1251,7 @@ function updateThief(dt) {
   if (d < .9) {
     chasing = false; me.path = []; me.mode = 'idle'; me.act('hug'); startTimed('hug');
     sfx('win'); bubble(c, 'خلاص خلاص مسكتوني 😭');
-    finishEvent({ coins: 70, xp: 50, love: 3 }, 'مسكتوا الحرامي 🦸 +70 🪙');
+    finishEvent({ coins: 70, xp: 50, love: 3 }, 'مسكتوا الحرامي 🦸 +70 ج');
     setTimeout(stopThief, 1500);
   }
 }
@@ -1276,7 +1319,7 @@ function catchMouse() {
     if (!mouse) return;
     const d2 = Math.hypot(me.pos.x - mouse.x, me.pos.z - mouse.z);
     me.act('clean'); startTimed('clean');
-    if (d2 < 1.1 || Math.random() < .25) { sfx('win'); stopMouse(); finishEvent({ coins: 45, xp: 40, love: 2 }, 'مسكتوا الفار 🐭✅ +45 🪙'); }
+    if (d2 < 1.1 || Math.random() < .25) { sfx('win'); stopMouse(); finishEvent({ coins: 45, xp: 40, love: 2 }, 'مسكتوا الفار 🐭✅ +45 ج'); }
     else { sfx('squeak'); toast('هرب منك! 🐭💨 حاول تاني', 1500); }
   });
 }
@@ -1319,13 +1362,13 @@ async function cleanDirt(i) {
   await net.set(`evt/${evNow.slot}/c/${i}`, true);
   sfx('success'); world.removeItem('dirt' + i);
   const n = Object.keys({ ...(evData.c || {}), [i]: true }).length;
-  if (n >= 6) finishEvent({ coins: 80, xp: 60, love: 4 }, 'الحماة مبسوطة منكم 😍 +80 🪙');
+  if (n >= 6) finishEvent({ coins: 80, xp: 60, love: 4 }, 'الحماة مبسوطة منكم 😍 +80 ج');
 }
-function fixPower() { sfx('powerOn'); finishEvent({ coins: 40, xp: 30 }, 'النور رجع ⚡ +40 🪙'); powerOut = false; updateSky(); }
+function fixPower() { sfx('powerOn'); finishEvent({ coins: 40, xp: 30 }, 'النور رجع ⚡ +40 ج'); powerOut = false; updateSky(); }
 function openGift() {
   const amt = 30 + Math.floor((evNow ? evNow.r() : Math.random()) * 70);
   sfx('gift'); flyEmoji(me, '🎁');
-  finishEvent({ coins: amt, xp: 20, love: 2 }, `فتحتوا الهدية: ${amt} 🪙 🎉`);
+  finishEvent({ coins: amt, xp: 20, love: 2 }, `فتحتوا الهدية: ${amt} ج 🎉`);
 }
 
 /* ============ الخروجات ============ */
@@ -1334,7 +1377,7 @@ function openTrips() {
   const p = partner();
   const html = (place !== 'home' ? `<button class="btn primary" id="tripHome">🏠 نروّح البيت</button><p></p>` : '') +
     `<p style="margin:0 2px 8px;color:var(--muted);font-weight:700">${owned.car ? 'بالعربية بتاعتكم 🚗 ببلاش' : 'بالتاكسي 🚕'} · ${p ? `هتاخد ${esc(p.data.name)} معاك ❤️` : 'هتروح لوحدك'}</p><div class="shop">` +
-    Object.entries(PLACES).map(([k, v]) => `<div class="item"><span class="ic">${v.icon}</span><b>${v.name}</b><button data-go="${k}" ${place === k ? 'disabled' : ''}>${place === k ? 'إنتو هنا 📍' : owned.car ? 'يلا 🚗' : `🪙 ${v.cost}`}</button></div>`).join('') + '</div>';
+    Object.entries(PLACES).map(([k, v]) => `<div class="item"><span class="ic">${v.icon}</span><b>${v.name}</b><button data-go="${k}" ${place === k ? 'disabled' : ''}>${place === k ? 'إنتو هنا 📍' : owned.car ? 'يلا 🚗' : `${v.cost} ج`}</button></div>`).join('') + '</div>';
   openPanel('trip', '🚗 خروجة', html);
   $('tripHome')?.addEventListener('click', () => { $('panel').classList.add('hide'); goHome(); });
   $('panelBody').querySelectorAll('[data-go]').forEach(b => b.onclick = () => askTrip(b.dataset.go));
@@ -1343,7 +1386,8 @@ async function payTrip(dest) {
   if (owned.car) return true;
   const c = PLACES[dest].cost;
   const r = await net.tx('eco', cur => { cur = cur || { coins: 0, xp: 0, love: 0 }; if ((cur.coins || 0) < c) return undefined; return { ...cur, coins: cur.coins - c }; });
-  if (!r.committed) { toast(`محتاجين ${c} 🪙 للتاكسي، العبوا شوية الأول 😅`); sfx('fail'); return false; }
+  if (!r.committed) { toast(`محتاجين ${c} ج للتاكسي، العبوا شوية الأول 😅`); sfx('fail'); return false; }
+  sfx('cash', { vol: .6 }); payAnim(c);
   return true;
 }
 async function askTrip(dest) {
@@ -1430,7 +1474,7 @@ function goRace(v) {
 function raceResult(res) {
   const won = res.winner === (net.uid || 'me');
   if (won) { sfx('win'); reward({ coins: 60, xp: 40, love: 2 }); } else sfx('fail');
-  modal(`<div style="text-align:center"><div style="font-size:64px">${won ? '🏆' : '🥈'}</div><h3 style="margin:4px 0">${won ? 'كسبت السباق!! 🏁' : 'المرة دي خسرت 😅'}</h3>${won ? '<p style="font-weight:800">+60 🪙</p>' : '<p style="color:var(--muted)">اطلب ثأر 😈</p>'}<button class="btn primary" id="rcAgain">سباق تاني 🔁</button></div>`);
+  modal(`<div style="text-align:center"><div style="font-size:64px">${won ? '🏆' : '🥈'}</div><h3 style="margin:4px 0">${won ? 'كسبت السباق!! 🏁' : 'المرة دي خسرت 😅'}</h3>${won ? '<p style="font-weight:800">+60 ج</p>' : '<p style="color:var(--muted)">اطلب ثأر 😈</p>'}<button class="btn primary" id="rcAgain">سباق تاني 🔁</button></div>`);
   $('rcAgain').onclick = () => { $('modal').classList.add('hide'); startRace(); };
   if (raceInfo?.a === net.uid) setTimeout(() => net.set('race', null), 2000);
 }
@@ -1495,7 +1539,7 @@ function goHome() { enterPlace('home'); }
 const FOOD = [['كشري', '🍝', 15], ['بيتزا', '🍕', 25], ['برجر', '🍔', 25], ['فطير', '🥞', 20], ['شاورما', '🌯', 20]];
 async function buyTreat(cost) {
   const r = await net.tx('eco', cur => { cur = cur || { coins: 0, xp: 0, love: 0 }; if ((cur.coins || 0) < cost) return undefined; return { ...cur, coins: cur.coins - cost }; });
-  if (!r.committed) { toast('الفلوس مش مكفية 😅'); sfx('fail'); }
+  if (!r.committed) { toast('الفلوس مش مكفية 😅'); sfx('fail'); } else payAnim(cost);
   return r.committed;
 }
 function treatAt(item, emoji, cost, love) {
@@ -1503,7 +1547,7 @@ function treatAt(item, emoji, cost, love) {
   walkTo(s.ax, s.az, async () => {
     if (!await buyTreat(cost)) return;
     me.setPose('eat', s); me.tag.emo.textContent = emoji; publish({ act: 'eat', obj: item.id });
-    sfx('coin'); flyEmoji(me, emoji);
+    sfx('cash', { vol: .6 }); flyEmoji(me, emoji);
     startTimed('eat', () => reward({ xp: 10, love }, `${emoji} يمّي!`));
   });
 }
@@ -1544,12 +1588,12 @@ const DEST_ACTS = {
     });
   },
   order: it => {
-    modal(`<h3 style="margin:0 0 8px">🍽️ المنيو</h3><div class="shop">${FOOD.map(([n, e, c], i) => `<div class="item"><span class="ic">${e}</span><b>${n}</b><button data-f="${i}">🪙 ${c}</button></div>`).join('')}</div>`);
+    modal(`<h3 style="margin:0 0 8px">🍽️ المنيو</h3><div class="shop">${FOOD.map(([n, e, c], i) => `<div class="item"><span class="ic">${e}</span><b>${n}</b><button data-f="${i}">${c} ج</button></div>`).join('')}</div>`);
     $('modalBody').querySelectorAll('[data-f]').forEach(b => b.onclick = async () => {
       const [n, e, c] = FOOD[+b.dataset.f];
       $('modal').classList.add('hide');
       if (!await buyTreat(c)) return;
-      sfx('coin');
+      sfx('cash', { vol: .6 });
       useItem(it, { id: 'dine' });
       setTimeout(() => { flyEmoji(me, e); bubble(me, `${n} ${e} تسلم إيده الشيف!`); reward({ xp: 20, love: partnerHere() ? 5 : 2 }); }, 2500);
     });
@@ -1853,7 +1897,7 @@ function setPos(el, vis, x, y) {
 const LYING_M = new Set(['sleep', 'lie', 'nap']);
 let hudT = 0, hudBottom = 0;
 // دوسة على أي رقم فوق تشرح معناه (نسخة 96)
-const STAT_HELP = { stCoins: '🪙 فلوسكم: بتكسبوها من المهام والألعاب وبتشتروا بيها من المحل', stLevel: '⭐ اللفل: بيعلى بالخبرة من أي حاجة بتعملوها، وكل لفل بيفتح حاجات جديدة', stLove: '❤️ الحب بينكم: بيعلى لما تعملوا حاجات مع بعض', stFood: '🍽️ الشبع: كلوا واشربوا عشان ميقلّش', stClean: '🧼 النضافة: بتقل مع الوقت والشغل، خدوا شاور أو حمام عشان تعلى', partner: '🟢 حبيبك أونلاين ولا لأ دلوقتي' };
+const STAT_HELP = { stCoins: '💵 فلوسكم بالجنيه (جوه اللعبة بس): بتكسبوها من المهام والألعاب والشغل وبتشتروا بيها من المحل', stLevel: '⭐ اللفل: بيعلى بالخبرة من أي حاجة بتعملوها، وكل لفل بيفتح حاجات جديدة', stLove: '❤️ الحب بينكم: بيعلى لما تعملوا حاجات مع بعض', stFood: '🍽️ الشبع: كلوا واشربوا عشان ميقلّش', stClean: '🧼 النضافة: بتقل مع الوقت والشغل، خدوا شاور أو حمام عشان تعلى', partner: '🟢 حبيبك أونلاين ولا لأ دلوقتي' };
 document.querySelector('#hud .stats')?.addEventListener('click', e => { const p = e.target.closest('.st'); if (p && STAT_HELP[p.id]) { toast(STAT_HELP[p.id], 3200); hudT = 0; } });
 // القعدة على الكنبة والفوتيه: الضهر بيرجع لورا على المسند بدل ما يبقى قاعد على الطرف (نسخة 95)
 const _sl = new THREE.Vector3(), _sd = new THREE.Vector3(), _sf = new THREE.Vector3(), _slr = new THREE.Raycaster();
@@ -2299,6 +2343,7 @@ function frame(ts) {
   others.forEach(o => o.char.update(dt));
   couple && couple.post(dt, t);
   if (place === 'home') { seatLean(me); others.forEach(o => seatLean(o.char)); }
+  payPost();
   kitchen && kitchen.update(dt, t);
   pillow && pillow.update(dt, t);
   guests && guests.update(dt, t);
@@ -2410,6 +2455,6 @@ showInstallBtns();
   }
   $('loading').classList.add('hide');
   initLobby();
-  if (params.has('debug')) window.__g = { get me() { return me; }, world, useItem, emote, camera, controls, tap, scene, others, setTV, onPlayers, onChat, onEvent, get net() { return net; }, reward, completeTask, get todays() { return todays; }, openShop, openTasks, get versus() { return versus; }, get baby() { return babyApi; }, get prank() { return prank; }, get story() { return story; }, get fun() { return fun; }, FACE, applyMyFace, startTrip, get drive() { return drive; }, eventTick, get evNow2() { return evNow; }, enterPlace, dests, get place() { return place; }, SLEEP, playMini, get evNow() { return evNow; }, joy, buy };
+  if (params.has('debug')) window.__g = { get me() { return me; }, world, useItem, emote, camera, controls, tap, scene, others, setTV, onPlayers, onChat, onEvent, get net() { return net; }, reward, completeTask, get todays() { return todays; }, openShop, openTasks, get versus() { return versus; }, get baby() { return babyApi; }, get prank() { return prank; }, get story() { return story; }, get fun() { return fun; }, FACE, applyMyFace, startTrip, get drive() { return drive; }, eventTick, get evNow2() { return evNow; }, enterPlace, dests, get place() { return place; }, SLEEP, playMini, get evNow() { return evNow; }, joy, buy, payAnim, get payFx() { return payFx; } };
   if (params.has('auto')) { $('pName').value = params.get('auto'); $('btnCreate').click(); }
 })();

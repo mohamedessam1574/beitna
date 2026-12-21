@@ -455,6 +455,7 @@ function enter(code, isNew) {
     uiBusy: () => !$('chat').classList.contains('hide') || !$('panel').classList.contains('hide') || !$('modal').classList.contains('hide'),
     setOn: on => { net.setShared('tv', on); if (net.offline) setTV(on); },
   });
+  if (params.has('seatprobe') && params.has('local')) import('./seatprobe.js?v=94').then(m => m.run({ world, me: () => me }));
   if (params.has('tvtest') && params.has('local')) setTimeout(() => import('./tvtest.js?v=94').then(m => m.run({ tv: tvApi, world, me: () => me, useItem, goIdle, shared, evNow: () => evNow, evData: () => evData, $ })), 2500);
   rooms = initRooms({
     scene, net, world, toast, sfx, walkTo, publish, goIdle, me: () => me, place: () => place, isNight: () => isNight, inGame: () => inGame,

@@ -1,0 +1,715 @@
+// 🍳 المطبخ بجد: تطبخ بخطوات (التلاجة ← الرخامة ← البوتاجاز)، الأكل يستوي بوقت وممكن يتحرق،
+// تغرفه في طبق وتشيله في إيدك، وتأكّل حبيبك بالمعلقة. وكمان شاي وقهوة، غطا لو نام، وببرونة للنونة.
+import * as THREE from 'three';
+
+export const DISHES = {
+  eggs: { n: 'بيض مقلي', ic: '🍳', ing: ['🥚', '🧈'], chop: false, cook: 30, h: 30, food: '#f4d25a', bits: ['#ffffff', '#f0a92a'], raw: ['#f3ead8', '#f7e07a'] },
+  fries: { n: 'بطاطس محمرة', ic: '🍟', ing: ['🥔', '🧂'], chop: true, cook: 45, h: 32, food: '#e8b444', bits: ['#f3c75a', '#d99a2b'], raw: ['#c9a06a', '#b98a55'] },
+  pasta: { n: 'مكرونة بالصلصة', ic: '🍝', ing: ['🍝', '🍅', '🧅'], chop: true, cook: 60, h: 42, food: '#d4502a', bits: ['#f2c46b', '#b83a1e'], raw: ['#f0d08a', '#e2432b', '#e9dcc4'] },
+  molokhia: { n: 'ملوخية بالفراخ', ic: '🥬', ing: ['🥬', '🍗', '🧄'], chop: true, cook: 75, h: 48, food: '#3d6b26', bits: ['#c98a4a', '#2e5a1c'], raw: ['#4f8a2e', '#e3b07c', '#f1ece0'] },
+  koshary: { n: 'كشري', ic: '🍛', ing: ['🍚', '🍝', '🧅', '🍅'], chop: true, cook: 90, h: 55, food: '#a8662f', bits: ['#7a3e1a', '#d9b98a', '#c0392b'], raw: ['#f1ece0', '#f0d08a', '#e9dcc4', '#e2432b'] },
+};
+const DRINKS = { tea: { n: 'شاي', ic: '🍵', t: 7, h: 6 }, coffee: { n: 'قهوة', ic: '☕', t: 8, h: 6 } };
+const DECAY = 8 * 3600 * 1000;   // من شبعان خالص لجعان خالص في 8 ساعات
+const GRACE = 60000;             // بعد ما يستوي، قدامك دقيقة قبل ما يتحرق
+const BITES = 3;
+const LYING = ['sleep', 'lie', 'nap'];
+const SEAT = ['sit', 'watch', 'dine', 'toilet', 'swing', 'drive', 'guitar'];
+
+export function initKitchen(ctx) {
+  const { scene, net, world, toast, sfx, loopOn, loopOff, esc } = ctx;
+  const now = () => net.now();
+  const uid = () => net.uid || 'me';
+  const me = () => ctx.me();
+  const st = () => ctx.state();
+  let pot = null, table = null, needs = {}, album = {};
+  let flow = 0, notified = {}, alarmT = 0, alarmLeft = 0, refreshT = 0, barSig = '', lowWarned = false;
+
+
+  /* =================== الجوع =================== */
+  const hungerOf = u => {
+    const n = needs[u]; if (!n) return 70;
+    return Math.max(0, Math.min(100, (n.h ?? 70) - (now() - (n.t || now())) / DECAY * 100));
+  };
+  const addFood = (u, d) => net.tx('needs/' + u, cur => {
+    const base = cur ? Math.max(0, (cur.h ?? 70) - (now() - (cur.t || now())) / DECAY * 100) : 70;
+    return { h: Math.round(Math.min(100, base + d)), t: now() };
+  });
+  function updatePill() {
+    const el = ctx.$('stFood'); if (!el) return;
+    const h = Math.round(hungerOf(uid()));
+    const b = el.querySelector('b'); if (b.textContent !== String(h)) b.textContent = h;
+    el.classList.toggle('low', h < 30);
+    if (h < 25 && !lowWarned && ctx.inGame()) { lowWarned = true; toast('انت جعان 🍽️ اطبخ حاجة أو خلّي حبيبك يأكّلك 😋', 3500); }
+    if (h > 40) lowWarned = false;
+  }
+  setInterval(updatePill, 10000);
+
+  /* =================== حالة الحلة =================== */
+  const potState = () => !pot ? null : now() < pot.ready ? 'cooking' : now() < pot.burn ? 'ready' : 'burnt';
+  const secsLeft = () => pot ? Math.max(0, Math.ceil((pot.ready - now()) / 1000)) : 0;
+  const parse = h => { if (!h) return null; const [t, d, q, b] = h.split(':'); return { t, d, q: +q || 0, b: +b || 0 }; };
+  const hold = () => parse(st().hold);
+  const setHold = h => ctx.publish({ hold: h || null });
+  const pron = g => g === 'f' ? 'ها' : 'ه';
+  const vf = (g, m, f) => g === 'f' ? f : m;   // فعل حسب النوع
+  const day = () => ctx.today();
+  const mem = (key, text) => net.tx('album/' + key, cur => cur ? undefined : { text, t: now() }).then(r => r && r.committed && toast('📸 اتسجلت في ألبومكم', 2200));
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const alive = (tok, act) => tok === flow && (act === undefined || st().act === act);
+  const myName = () => ctx.myName(), myG = () => ctx.myG();
+  const mate = () => ctx.partnerHere();
+
+  /* =================== قوايم الحاجات =================== */
+  const I = world.items;
+  const base = {
+    fridge: (I.fridge?.actions || []).slice(),
+    ksink: (I.ksink?.actions || []).slice(),
+    table: (I.table?.actions || []).slice(),
+  };
+  const A = (id, label, x = {}) => ({ id, label, k: 1, ...x });
+  function baby() { const b = ctx.baby(); return b && !['child', 'kid', 'big'].includes(b.st) ? b : null; }
+  function refresh() {
+    const h = hold(), ps = potState(), drinks = [A('tea', 'اعمل شاي 🍵'), A('coffee', 'اعمل قهوة ☕')];
+    if (baby()) drinks.push(A('bottle', 'حضّر ببرونة للنونة 🍼'));
+    if (I.fridge) I.fridge.actions = [A('cook', 'طلّع مكونات واطبخ 🥕🍳'), ...base.fridge];
+    if (I.stove) {
+      const a = [];
+      if (h && (h.t === 'ingr' || h.t === 'chop')) a.push(A('potput', `حط ال${DISHES[h.d]?.n || 'أكل'} على النار 🔥`));
+      if (!ps) a.push(A('cook', 'اطبخ أكلة 🍳'));
+      else if (ps === 'cooking') { const d = DISHES[pot.dish]; a.push(A('wait', `${d.ic} ${d.n} بيستوى… فاضل ${secsLeft()} ثانية ⏳`, { disabled: true }), A('stir', 'قلّب 🥄')); }
+      else if (ps === 'ready') { const d = DISHES[pot.dish]; a.push(A('plate', `اغرف ال${d.n} في طبق 🍽️`), A('stir', 'قلّب 🥄 (يستحمل شوية كمان)')); }
+      else a.push(A('trash', 'ارمي الأكل المحروق 🗑️'));
+      I.stove.actions = [...a, ...drinks];
+    }
+    if (I.kcounter) I.kcounter.actions = h && h.t === 'ingr' ? [A('chop', 'قطّع المكونات 🔪')] : [A('cook', 'اطبخ أكلة 🍳')];
+    if (I.ksink) I.ksink.actions = h && h.t === 'empty' ? [A('washplate', 'اغسل الطبق 🧽'), ...base.ksink] : base.ksink;
+    if (I.table) {
+      const a = [];
+      if (h && h.t === 'plate') a.push(A('totable', `حط ال${DISHES[h.d]?.n} على السفرة 🍽️`));
+      I.table.actions = [...a, ...base.table];
+      I.table.name = table ? `السفرة 🍽️ (عليها ${DISHES[table.dish]?.n || 'أكل'})` : 'السفرة';
+    }
+    // حبيبك نفسه: بيظهرله قايمة لما يكون في حاجة تعملها له
+    const p = mate();
+    if (p) {
+      const a = [], g = p.data.g, nm = p.data.name || 'حبيبك';
+      if (h && h.t === 'plate') a.push(A('feed', `أكّل${pron(g)} ${DISHES[h.d]?.ic || '🥄'} بالمعلقة`));
+      if (h && h.t === 'cup') a.push(A('give', `اد${g === 'f' ? 'يها' : 'يله'} ال${DRINKS[h.d]?.n} ${DRINKS[h.d]?.ic}`));
+      if (LYING.includes(p.char.mode) && !p.data.cov) a.push(A('cover', `غطّي${pron(g)} 🛏️`));
+      const hh = Math.round(hungerOf(p.uid));
+      I.mate = { id: 'mate', dyn: true, name: `${nm} ${hh < 30 ? `· ${vf(g, 'جعان', 'جعانة')} 🍽️` : `· شبع ${hh}%`}`, actions: a, spots: [], x: p.char.pos.x, z: p.char.pos.z, ry: 0 };
+    } else delete I.mate;
+  }
+
+  /* =================== الأفعال =================== */
+  async function act(id, item) {
+    const tok = ++flow;
+    if (id === 'cook') return openRecipes();
+    if (id === 'chop') { const h = hold(); if (h && h.t === 'ingr') return chopStep(h.d, tok); return; }
+    if (id === 'potput') { const h = hold(); if (h) return potPut(h.d, h.t === 'chop' ? h.q : 0, tok); return; }
+    if (id === 'stir') return stir(tok);
+    if (id === 'plate') return plateUp(tok);
+    if (id === 'trash') return trash(tok);
+    if (id === 'tea' || id === 'coffee') return brew(id, tok);
+    if (id === 'bottle') return makeBottle(tok);
+    if (id === 'washplate') return washPlate(tok);
+    if (id === 'totable') return toTable(tok);
+    if (id === 'feed') return feedMate(tok);
+    if (id === 'give') return giveDrink(tok);
+    if (id === 'cover') return coverMate(tok);
+  }
+  // نروح لحاجة ونقف قدامها بوضعية
+  function goPose(itemId, pose, then) {
+    const it = I[itemId]; if (!it) return;
+    const sp = it.spots[0];
+    ctx.walkTo(sp.ax, sp.az, () => {
+      me().setPose(pose, sp); me().tag.emo.textContent = ctx.emo(pose);
+      ctx.publish({ act: pose, obj: itemId, sp: 0 });
+      then && then(sp);
+    }, { act: pose, obj: itemId, sp: 0 });
+  }
+  function openRecipes() {
+    const ps = potState();
+    if (ps === 'burnt') return toast('في أكل محروق على النار، ارميه الأول 🗑️');
+    if (ps) return toast(`في ${DISHES[pot.dish].n} على النار لسه ${DISHES[pot.dish].ic}`);
+    const h = hold();
+    if (h && (h.t === 'ingr' || h.t === 'chop')) return toast('معاك مكونات في إيدك، حطّها على النار الأول 🔥');
+    const html = `<p style="margin:0 0 8px;color:var(--muted)">هتطلّع المكونات من التلاجة، تقطّعها على الرخامة، وتطبخها على البوتاجاز. الأكل بياخد وقته، ولو سبته كتير يتحرق 🔥</p>` +
+      Object.entries(DISHES).map(([k, d]) => `<div class="task"><span class="ic">${d.ic}</span><span class="tx">${esc(d.n)}<small>${d.ing.join(' ')} · ${d.cook} ثانية · شبع +${d.h}</small></span><button data-dish="${k}">اطبخ</button></div>`).join('');
+    ctx.openPanel('recipes', '🍳 هتطبخ إيه؟', html);
+    ctx.$('panelBody').onclick = e => { const b = e.target.closest('[data-dish]'); if (!b) return; ctx.$('panel').classList.add('hide'); sfx('click'); startDish(b.dataset.dish, ++flow); };
+  }
+  function startDish(k, tok) {
+    const d = DISHES[k]; if (!d) return;
+    goPose('fridge', 'take', async () => {
+      await wait(1700); if (!alive(tok, 'take')) return;
+      sfx('drawer', { at: at('fridge'), vol: .6 });
+      setHold('ingr:' + k);
+      ctx.goIdle();
+      toast(d.chop ? `طلّعت ${d.ing.join(' ')} 🔪 يلا على الرخامة نقطّعهم` : `طلّعت ${d.ing.join(' ')} 🔥 يلا على البوتاجاز`, 2600);
+      await wait(400); if (tok !== flow) return;
+      if (d.chop) chopStep(k, tok); else potPut(k, 2, tok);
+    });
+  }
+  function chopStep(k, tok) {
+    goPose('kcounter', 'chop', async () => {
+      ctx.setBusy(true);
+      const r = await ctx.playMini('chop');
+      ctx.setBusy(false);
+      if (r.quit || tok !== flow) { ctx.goIdle(); toast('المكونات لسه في إيدك، كمّل وقت ما تحب 🔪', 2500); return; }
+      setHold(`chop:${k}:${r.stars}`);
+      ctx.goIdle();
+      toast(r.stars ? `${'⭐'.repeat(r.stars)} قطّعت حلو! يلا على النار 🔥` : 'قطّعتهم على قدّك 😅 يلا على النار 🔥', 2300);
+      await wait(350); if (tok !== flow) return;
+      potPut(k, r.stars, tok);
+    });
+  }
+  function potPut(k, q, tok) {
+    const d = DISHES[k]; if (!d) return;
+    if (potState()) { toast('الحلة مشغولة دلوقتي ⏳'); return; }
+    goPose('stove', 'cook', async () => {
+      sfx('switch', { at: at('stove'), vol: .5 });
+      await wait(2200); if (!alive(tok, 'cook')) return;
+      const t0 = now();
+      const r = await net.tx('kitchen/pot', cur => cur ? undefined : { dish: k, by: uid(), name: myName(), g: myG(), start: t0, ready: t0 + d.cook * 1000, burn: t0 + d.cook * 1000 + GRACE, q, st: 0 });
+      if (!r.committed) { toast('في حد سبقك وحط حاجة على النار 😅'); ctx.goIdle(); return; }
+      setHold(null);
+      ctx.goIdle();
+      toast(`${d.ic} ال${d.n} على النار! هيستوي بعد ${d.cook} ثانية، متنساهوش عشان ميتحرقش 🔥`, 3500);
+      ctx.story && ctx.story.count && ctx.story.count('cook');
+    });
+  }
+  function stir(tok) {
+    if (!pot || potState() === 'burnt') return;
+    goPose('stove', 'cook', async () => {
+      await wait(2600); if (!alive(tok, 'cook')) return;
+      let added = false;
+      await net.tx('kitchen/pot', cur => { if (!cur || now() >= cur.burn) return undefined; if ((cur.st || 0) >= 3) return undefined; added = true; return { ...cur, st: (cur.st || 0) + 1, burn: cur.burn + 15000 }; });
+      ctx.goIdle();
+      toast(added ? 'قلّبت الأكل 🥄 كده يستحمل ربع دقيقة زيادة' : 'الأكل متقلّب كفاية 👌', 2200);
+    });
+  }
+  function plateUp(tok) {
+    if (potState() !== 'ready') return toast(potState() === 'cooking' ? `لسه ${secsLeft()} ثانية ⏳` : 'مفيش أكل جاهز');
+    const h = hold(); if (h) return toast('إيدك مشغولة، خلّص اللي معاك الأول ✋');
+    goPose('stove', 'cook', async () => {
+      sfx('cutlery', { at: at('stove') });
+      await wait(1600); if (!alive(tok, 'cook')) return;
+      let got = null;
+      const r = await net.tx('kitchen/pot', cur => { if (!cur || now() < cur.ready || now() >= cur.burn) return undefined; got = cur; return null; });
+      if (!r.committed || !got) { ctx.goIdle(); toast('الأكل مش جاهز أو حد غرفه 🤷'); return; }
+      const d = DISHES[got.dish];
+      setHold(`plate:${got.dish}:${got.q || 0}:0`);
+      ctx.goIdle();
+      sfx('success');
+      ctx.reward({ coins: 25 + (got.q || 0) * 5, xp: 25 }, `${d.ic} ال${d.n} في الطبق! +${25 + (got.q || 0) * 5} 🪙`);
+      ctx.completeTask('cook');
+      setTimeout(() => toast(mate() ? `روح لحبيبك ودوس عليه عشان تأكّله 🥄❤️ أو حطه على السفرة` : 'كُله انت، أو حطه على السفرة 🍽️', 3500), 1800);
+    });
+  }
+  function trash(tok) {
+    goPose('stove', 'cook', async () => {
+      await wait(1500); if (!alive(tok, 'cook')) return;
+      await net.tx('kitchen/pot', cur => cur && now() >= cur.burn ? null : undefined);
+      sfx('squash', { at: at('stove'), vol: .5 });
+      ctx.goIdle(); toast('رميت المحروق 🗑️ المرة الجاية خلّي بالك 😅');
+    });
+  }
+  function brew(k, tok) {
+    const dr = DRINKS[k]; if (hold()) return toast('إيدك مشغولة ✋');
+    goPose('stove', 'brew', async () => {
+      await wait(dr.t * 1000); if (!alive(tok, 'brew')) return;
+      sfx('pour', { at: at('stove') });
+      await wait(900); if (!alive(tok, 'brew')) return;
+      setHold('cup:' + k);
+      ctx.goIdle();
+      toast(mate() ? `${dr.ic} ال${dr.n} جاهز! دوس على حبيبك عشان تديهوله` : `${dr.ic} ال${dr.n} جاهز!`, 2800);
+    });
+  }
+  function makeBottle(tok) {
+    if (hold()) return toast('إيدك مشغولة ✋');
+    goPose('stove', 'brew', async () => {
+      await wait(5000); if (!alive(tok, 'brew')) return;
+      sfx('pour', { at: at('stove') });
+      setHold('bottle');
+      ctx.goIdle();
+      const b = baby();
+      toast(`🍼 الببرونة دافية وجاهزة، روح رضّع ${b ? b.name : 'النونة'}`, 2800);
+    });
+  }
+  function washPlate(tok) {
+    goPose('ksink', 'dishes', async () => {
+      await wait(4200); if (!alive(tok, 'dishes')) return;
+      setHold(null);
+      ctx.goIdle();
+      ctx.reward({ xp: 6 }, 'الطبق نضف ✨');
+      ctx.completeByAct('dishes', 'ksink');
+    });
+  }
+  function toTable(tok) {
+    const h = hold(); if (!h || h.t !== 'plate') return;
+    if (table) return toast('في أكل على السفرة أصلاً 🍽️');
+    const tb = I.table, sp = tb.spots[0];
+    ctx.walkTo(sp.ax, sp.az, async () => {
+      me().face(tb.x, tb.z); me().act('give'); ctx.publish({ act: 'give', obj: null, face: [tb.x, tb.z] });
+      sfx('cutlery', { at: { x: tb.x, z: tb.z } });
+      await wait(1200); if (!alive(tok, 'give')) return;
+      const r = await net.tx('kitchen/table', cur => cur ? undefined : { dish: h.d, by: uid(), name: myName(), g: myG(), q: h.q, n: 2, t: now() });
+      ctx.goIdle();
+      if (!r.committed) return toast('السفرة عليها أكل 🍽️');
+      setHold(null);
+      toast('الأكل على السفرة 🍽️ اقعدوا اتغدّوا سوا!', 3000);
+    });
+  }
+  // لما تقعد على السفرة وعليها أكل بتاكل منه
+  function onDine() {
+    const tok = ++flow;
+    setTimeout(async () => {
+      if (!alive(tok, 'dine') || !table) return;
+      let got = null;
+      const r = await net.tx('kitchen/table', cur => { if (!cur || !(cur.n > 0)) return undefined; got = cur; return cur.n > 1 ? { ...cur, n: cur.n - 1 } : null; });
+      if (!r.committed || !got) return;
+      const d = DISHES[got.dish];
+      addFood(uid(), d.h + (got.q || 0) * 3);
+      ctx.flyEmoji(me(), '😋');
+      toast(`يا سلام على ال${d.n} ${d.ic} تسلم إيد ${got.by === uid() ? 'نفسك 😄' : got.name}`, 3000);
+      ctx.reward({ xp: 10, love: got.by === uid() ? 0 : 2 });
+      const p = mate();
+      if (p && p.data.act === 'dine') mem(`table_${day()}_${got.dish}`, `${got.name} ${vf(got.g, 'عمل', 'عملت')} ${d.n} واتغدّينا سوا على السفرة 🍽️❤️`);
+    }, 7000);
+  }
+  function eatSelf() {
+    const h = hold(); if (!h || h.t !== 'plate') return;
+    const tok = ++flow, d = DISHES[h.d];
+    const m = me();
+    if (!SEAT.includes(m.mode)) { ctx.cancelTimed(); m.act('eat'); }
+    m.tag.emo.textContent = '😋';
+    ctx.publish({ act: SEAT.includes(m.mode) ? st().act : 'eat', obj: SEAT.includes(m.mode) ? st().obj : null });
+    let b = h.b;
+    const bite = () => {
+      if (tok !== flow) return;
+      b++; sfx('cutlery', { at: m.pos }); setTimeout(() => sfx('crunch', { at: m.pos }), 500);
+      if (b < BITES) { setHold(`plate:${h.d}:${h.q}:${b}`); setTimeout(bite, 1700); return; }
+      setHold('empty');
+      addFood(uid(), d.h + h.q * 3);
+      if (m.mode === 'eat') ctx.goIdle();
+      ctx.bubble(m, `يا سلام على ال${d.n} 😋`);
+      setTimeout(() => toast('الطبق فاضي، ودّيه الحوض 🧽', 2500), 1500);
+    };
+    setTimeout(bite, 900);
+  }
+  function drinkSelf(k, from) {
+    const dr = DRINKS[k]; if (!dr) return;
+    const tok = ++flow, m = me();
+    setHold('cup:' + k);
+    const seated = SEAT.includes(m.mode) || LYING.includes(m.mode);
+    if (!seated) { ctx.cancelTimed(); m.act('drink'); ctx.publish({ act: 'drink', obj: null }); }
+    m.tag.emo.textContent = dr.ic;
+    if (seated) [1500, 4000].forEach(ms => setTimeout(() => tok === flow && sfx('gulp', { at: m.pos }), ms));
+    setTimeout(() => {
+      if (tok !== flow) return;
+      setHold(null);
+      if (m.mode === 'drink') ctx.goIdle(); else m.tag.emo.textContent = ctx.emo(m.mode);
+      addFood(uid(), dr.h);
+      ctx.bubble(m, from ? `تسلم إيدك يا ${from} ❤️ أحلى ${dr.n}` : `${dr.n} حلو ${dr.ic}`);
+      if (from) ctx.flyEmoji(m, '❤️');
+    }, 6500);
+  }
+  // نقف قدام حبيبك (حتى لو قاعد)
+  function frontOf(pc) {
+    const y = pc.yaw, bx = pc.pose ? pc.pose.backX : pc.pos.x, bz = pc.pose ? pc.pose.backZ : pc.pos.z;
+    const cands = [[pc.pos.x + Math.sin(y) * .62, pc.pos.z + Math.cos(y) * .62], [bx, bz], [pc.pos.x + Math.cos(y) * .6, pc.pos.z - Math.sin(y) * .6], [pc.pos.x - Math.cos(y) * .6, pc.pos.z + Math.sin(y) * .6]];
+    for (const c of cands) if (ctx.grid().freeAt(c[0], c[1])) return { x: c[0], z: c[1] };
+    const f = ctx.grid().nearestFree(pc.pos.x, pc.pos.z, 2);
+    return f ? { x: f[0], z: f[1] } : { x: bx, z: bz };
+  }
+  function feedMate(tok) {
+    const p = mate(), h = hold();
+    if (!p) return toast('حبيبك مش هنا دلوقتي 💔');
+    if (!h || h.t !== 'plate') return;
+    const pc = p.char, d = DISHES[h.d], f = frontOf(pc);
+    ctx.walkTo(f.x, f.z, () => {
+      const m = me();
+      m.face(pc.pos.x, pc.pos.z); m.act('feedp'); m.tag.emo.textContent = '🥄';
+      ctx.publish({ act: 'feedp', obj: null, face: [pc.pos.x, pc.pos.z] });
+      net.event(p.uid, { type: 'feedme', dish: h.d, name: myName(), g: myG(), x: m.pos.x, z: m.pos.z, n: BITES - h.b });
+      let b = h.b;
+      const bite = () => {
+        if (!alive(tok, 'feedp')) return;
+        b++; sfx('cutlery', { at: m.pos });
+        setTimeout(() => sfx('crunch', { at: pc.pos }), 700);
+        ctx.flyEmoji(pc, b % 2 ? '❤️' : '😋');
+        if (b < BITES) { setHold(`plate:${h.d}:${h.q}:${b}`); setTimeout(bite, 2000); return; }
+        setHold('empty');
+        addFood(p.uid, d.h + h.q * 3 + 5);
+        ctx.goIdle();
+        sfx('kiss', { at: pc.pos, vol: .6 });
+        ctx.reward({ love: 4, xp: 15 }, `${p.data.name} ${vf(p.data.g, 'شبع', 'شبعت')} من إيدك 🥄❤️`);
+        mem(`feed_${day()}_${uid()}_${h.d}`, `${myName()} ${vf(myG(), 'عمل', 'عملت')} ${d.n} لـ${p.data.name} ${vf(myG(), 'وأكّل', 'وأكّلت')}${pron(p.data.g)} بإيد${pron(myG())} 🥄❤️`);
+        ctx.story && ctx.story.count && ctx.story.count('feed');
+      };
+      setTimeout(bite, 1100);
+    });
+  }
+  function giveDrink(tok) {
+    const p = mate(), h = hold();
+    if (!p) return toast('حبيبك مش هنا دلوقتي 💔');
+    if (!h || h.t !== 'cup') return;
+    const pc = p.char, dr = DRINKS[h.d], f = frontOf(pc);
+    ctx.walkTo(f.x, f.z, async () => {
+      const m = me();
+      m.face(pc.pos.x, pc.pos.z); m.act('give'); ctx.publish({ act: 'give', obj: null, face: [pc.pos.x, pc.pos.z] });
+      await wait(1100); if (!alive(tok, 'give')) return;
+      setHold(null);
+      net.event(p.uid, { type: 'drink', k: h.d, name: myName(), g: myG() });
+      ctx.goIdle();
+      ctx.reward({ love: 2, xp: 8 });
+      mem(`${h.d}_${day()}_${uid()}`, `${myName()} ${vf(myG(), 'عمل', 'عملت')} ${dr.n} لـ${p.data.name} ${dr.ic}`);
+    });
+  }
+  function coverMate(tok) {
+    const p = mate(); if (!p) return;
+    const pc = p.char;
+    if (!LYING.includes(pc.mode)) return toast(`${p.data.name} مش ${vf(p.data.g, 'نايم', 'نايمة')}`);
+    const bx = pc.pose ? pc.pose.backX : pc.pos.x, bz = pc.pose ? pc.pose.backZ : pc.pos.z;
+    ctx.walkTo(bx, bz, async () => {
+      const m = me();
+      m.face(pc.pos.x, pc.pos.z); m.act('give'); ctx.publish({ act: 'give', obj: null, face: [pc.pos.x, pc.pos.z] });
+      sfx('blanket', { at: pc.pos });
+      await wait(1300); if (!alive(tok, 'give')) return;
+      pc._covLocal = performance.now();
+      net.event(p.uid, { type: 'cover', name: myName(), g: myG() });
+      ctx.goIdle();
+      ctx.flyEmoji(pc, '❤️');
+      ctx.reward({ love: 2, xp: 6 });
+      mem(`cover_${day()}_${uid()}`, `${myName()} ${vf(myG(), 'غطّى', 'غطّت')} ${p.data.name} وهو${p.data.g === 'f' ? 'ي' : ''} ${vf(p.data.g, 'نايم', 'نايمة')} 🛏️❤️`);
+    });
+  }
+  // الحاجات اللي بتيجي من حبيبك
+  function onEvent(ev) {
+    const m = me();
+    if (ev.type === 'feedme') {
+      const d = DISHES[ev.dish]; if (!d) return true;
+      const seated = SEAT.includes(m.mode) || LYING.includes(m.mode);
+      if (!seated && m.mode !== 'walk') { ctx.cancelTimed(); m.clearPose(); m.path = []; m.face(ev.x, ev.z); m.act('eat'); ctx.publish({ act: 'eat', obj: null, face: [ev.x, ev.z] }); }
+      m.tag.emo.textContent = '😋';
+      toast(`${ev.name} ${vf(ev.g, 'بيأكّلك', 'بتأكّلك')} ${d.n} بإيد${pron(ev.g)} 🥄❤️`, 3500);
+      for (let i = 0; i < (ev.n || BITES); i++) setTimeout(() => { sfx('crunch', { at: m.pos }); ctx.flyEmoji(m, i % 2 ? '😋' : '❤️'); }, 1800 + i * 2000);
+      setTimeout(() => { if (m.mode === 'eat') ctx.goIdle(); else m.tag.emo.textContent = ctx.emo(m.mode); ctx.bubble(m, `تسلم إيدك يا ${ev.name} 😋❤️`); }, 1800 + (ev.n || BITES) * 2000);
+      return true;
+    }
+    if (ev.type === 'drink') { toast(`${ev.name} ${vf(ev.g, 'عملّك', 'عملتلك')} ${DRINKS[ev.k]?.n} ${DRINKS[ev.k]?.ic}❤️`, 3000); drinkSelf(ev.k, ev.name); return true; }
+    if (ev.type === 'cover') {
+      if (!LYING.includes(m.mode)) return true;
+      ctx.publish({ cov: 1 }); sfx('blanket', { at: m.pos });
+      toast(`${ev.name} ${vf(ev.g, 'غطّاك', 'غطّتك')} وانت نايم 🛏️❤️`, 3500);
+      return true;
+    }
+    return false;
+  }
+  function holdBtn(k) {
+    const h = hold(); if (!h) return;
+    const tok = ++flow;
+    sfx('click');
+    if (k === 'next') { if (h.t === 'ingr') { if (DISHES[h.d].chop) chopStep(h.d, tok); else potPut(h.d, 2, tok); } else if (h.t === 'chop') potPut(h.d, h.q, tok); return; }
+    if (k === 'back') { setHold(null); sfx('latch', { at: at('fridge'), vol: .5 }); toast('رجّعت المكونات 🧊'); return; }
+    if (k === 'feed') return feedMate(tok);
+    if (k === 'give') return giveDrink(tok);
+    if (k === 'eat') return eatSelf();
+    if (k === 'sip') return drinkSelf(h.d);
+    if (k === 'table') return toTable(tok);
+    if (k === 'sink') return washPlate(tok);
+    if (k === 'baby') return ctx.babyAct('feed');
+    if (k === 'drop') { setHold(null); toast('سبته 👌'); }
+  }
+  // الببرونة للنونة (بيناديها baby.js)
+  const hasBottle = () => st().hold === 'bottle';
+  function useBottle() {
+    if (!hasBottle()) return false;
+    setHold(null);
+    const b = ctx.baby();
+    mem(`bottle_${day()}_${uid()}`, `${myName()} ${vf(myG(), 'حضّر', 'حضّرت')} ببرونة دافية لـ${b ? b.name : 'النونة'} 🍼`);
+    return true;
+  }
+
+  /* =================== شريط اللي في إيدك =================== */
+  const bar = document.createElement('div'); bar.id = 'holdbar'; bar.className = 'holdbar hide'; document.body.appendChild(bar);
+  bar.addEventListener('click', e => { const b = e.target.closest('button[data-h]'); if (b) holdBtn(b.dataset.h); });
+  function drawBar() {
+    const h = hold(), p = mate(), b = baby();
+    const sig = [st().hold, p && p.data.name, b && b.name, ctx.place()].join('|');
+    if (sig === barSig) return; barSig = sig;
+    if (!h || ctx.place() !== 'home') { bar.classList.add('hide'); return; }
+    const d = DISHES[h.d], dr = DRINKS[h.d], nm = p ? esc(p.data.name) : '';
+    let title = '', btns = [];
+    if (h.t === 'ingr') { title = `${d.ing.join('')} مكونات ال${d.n}`; btns = [['next', d.chop ? '🔪 قطّعهم' : '🔥 على النار'], ['back', '↩️ رجّعهم']]; }
+    else if (h.t === 'chop') { title = `🔪 ${d.n} متقطّعة`; btns = [['next', '🔥 على النار'], ['back', '↩️ رجّعهم']]; }
+    else if (h.t === 'plate') { title = `${d.ic} طبق ${d.n}`; btns = [...(p ? [['feed', `🥄 أكّل ${nm}`]] : []), ['eat', '😋 كُله انت'], ['table', '🍽️ على السفرة']]; }
+    else if (h.t === 'empty') { title = '🍽️ طبق فاضي'; btns = [['sink', '🧽 ودّيه الحوض'], ['drop', '✋ سيبه']]; }
+    else if (h.t === 'cup') { title = `${dr.ic} ${dr.n}`; btns = [...(p ? [['give', `${dr.ic} ودّيه لـ${nm}`]] : []), ['sip', '😋 اشربه انت']]; }
+    else if (h.t === 'bottle') { title = '🍼 ببرونة دافية'; btns = [...(b ? [['baby', `🍼 رضّع ${esc(b.name)}`]] : []), ['drop', '✋ سيبها']]; }
+    else { bar.classList.add('hide'); return; }
+    bar.innerHTML = `<b>${title}</b><div>${btns.map(([k, l]) => `<button data-h="${k}">${l}</button>`).join('')}</div>`;
+    bar.classList.remove('hide');
+  }
+
+  /* =================== الشكل: الحاجات في الإيد =================== */
+  const MATS = {};
+  const mat = (c, o = {}) => MATS[c + JSON.stringify(o)] || (MATS[c + JSON.stringify(o)] = new THREE.MeshStandardMaterial({ color: c, roughness: .55, ...o }));
+  const G = {
+    plate: new THREE.CylinderGeometry(.15, .11, .022, 22), mound: new THREE.SphereGeometry(.1, 14, 8), bit: new THREE.SphereGeometry(.022, 6, 5),
+    bowl: new THREE.CylinderGeometry(.12, .085, .085, 16), cube: new THREE.BoxGeometry(.03, .03, .03),
+    glass: new THREE.CylinderGeometry(.032, .025, .1, 12), tea: new THREE.CylinderGeometry(.029, .023, .075, 12),
+    cup: new THREE.CylinderGeometry(.042, .032, .065, 14), top: new THREE.CircleGeometry(.038, 14), handle: new THREE.TorusGeometry(.022, .006, 6, 10, Math.PI),
+    bottle: new THREE.CylinderGeometry(.034, .034, .13, 12), nip: new THREE.ConeGeometry(.02, .05, 10), ring: new THREE.CylinderGeometry(.037, .037, .022, 12),
+    spoonH: new THREE.BoxGeometry(.012, .006, .12), spoonB: new THREE.SphereGeometry(.02, 8, 6), smear: new THREE.CircleGeometry(.07, 12),
+  };
+  const shad = g => { g.traverse(o => { if (o.isMesh) o.castShadow = true; }); return g; };
+  function makeProp(h) {
+    const g = new THREE.Group(), white = mat('#f7f5f0', { roughness: .3 });
+    if (h.t === 'plate' || h.t === 'empty') {
+      const p = new THREE.Mesh(G.plate, white); g.add(p);
+      if (h.t === 'empty') { const s = new THREE.Mesh(G.smear, mat('#c9a07a', { roughness: .8 })); s.rotation.x = -Math.PI / 2; s.position.y = .012; g.add(s); }
+      else {
+        const d = DISHES[h.d] || DISHES.pasta;
+        const mo = new THREE.Mesh(G.mound, mat(d.food, { roughness: .7 })); mo.scale.set(1, .42, 1); mo.position.y = .012; g.add(mo); g.userData.mound = mo;
+        d.bits.forEach((c, i) => { for (let j = 0; j < 2; j++) { const b = new THREE.Mesh(G.bit, mat(c, { roughness: .7 })); const a = i * 2.1 + j * 3.3; b.position.set(Math.cos(a) * .05, .045, Math.sin(a) * .05); mo.add(b); b.scale.set(1, 2.3, 1); } });
+      }
+    } else if (h.t === 'ingr' || h.t === 'chop') {
+      const d = DISHES[h.d] || DISHES.pasta;
+      g.add(new THREE.Mesh(G.bowl, mat('#d9d3c7', { roughness: .4 })));
+      const n = h.t === 'chop' ? 10 : d.raw.length;
+      for (let i = 0; i < n; i++) {
+        const c = d.raw[i % d.raw.length], m = new THREE.Mesh(h.t === 'chop' ? G.cube : G.mound, mat(c, { roughness: .6 }));
+        const a = i * 2.4;
+        if (h.t === 'chop') m.position.set(Math.cos(a) * .05, .05 + (i % 3) * .012, Math.sin(a) * .05);
+        else { m.scale.setScalar(.42); m.position.set(Math.cos(a) * .045, .07, Math.sin(a) * .045); }
+        m.rotation.set(a, a * .7, 0); g.add(m);
+      }
+    } else if (h.t === 'cup' && h.d === 'tea') {
+      const gl = new THREE.Mesh(G.glass, mat('#ffffff', { transparent: true, opacity: .35, roughness: .05, metalness: .1 })); gl.position.y = .05;
+      const tq = new THREE.Mesh(G.tea, mat('#8e330c', { roughness: .2 })); tq.position.y = .043;
+      g.add(tq, gl);
+    } else if (h.t === 'cup') {
+      const c = new THREE.Mesh(G.cup, white); c.position.y = .033;
+      const t = new THREE.Mesh(G.top, mat('#3a2213', { roughness: .3 })); t.rotation.x = -Math.PI / 2; t.position.y = .064;
+      const hd = new THREE.Mesh(G.handle, white); hd.position.set(.043, .035, 0); hd.rotation.z = -Math.PI / 2;
+      g.add(c, t, hd);
+    } else if (h.t === 'bottle') {
+      const b = new THREE.Mesh(G.bottle, mat('#fbfbf6', { transparent: true, opacity: .9, roughness: .25 })); b.position.y = .065;
+      const r = new THREE.Mesh(G.ring, mat('#7fc4ff')); r.position.y = .135;
+      const n = new THREE.Mesh(G.nip, mat('#e6b48a', { roughness: .6 })); n.position.y = .17;
+      g.add(b, r, n);
+    }
+    return shad(g);
+  }
+  function makeSpoon() {
+    const g = new THREE.Group(), m = mat('#c9ccd0', { metalness: .85, roughness: .25 });
+    const hd = new THREE.Mesh(G.spoonH, m); hd.position.z = .06;
+    const bw = new THREE.Mesh(G.spoonB, m); bw.scale.set(1, .35, 1.3); bw.position.z = .13;
+    g.add(hd, bw); return g;
+  }
+  const props = new Map();   // char -> {key, obj, spoon}
+  const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _q = new THREE.Quaternion(), _up = new THREE.Vector3(0, 1, 0);
+  function bonesOf(c) {
+    if (!c.model) return null;
+    if (c._kbM === c.model) return c._kb;
+    const g = n => c.model.getObjectByName(n);
+    c._kbM = c.model;
+    c._kb = { L: g('Bip01_L_Hand'), R: g('Bip01_R_Hand'), neck: g('Bip01_Neck'), lf: g('Bip01_L_Foot'), rf: g('Bip01_R_Foot') };
+    if (!c._kb.L || !c._kb.R) c._kb = null;
+    return c._kb;
+  }
+  const BOTH = new Set(['plate', 'empty', 'ingr', 'chop']);
+  function placeProp(c, h) {
+    let e = props.get(c);
+    const key = h ? `${h.t}:${h.d || ''}` : '';
+    if (!h || !c.root.visible) {
+      if (e) { scene.remove(e.obj); e.spoon && scene.remove(e.spoon); props.delete(c); }
+      c.holdBoth = false; return;
+    }
+    if (!e || e.key !== key) {
+      if (e) { scene.remove(e.obj); e.spoon && scene.remove(e.spoon); }
+      e = { key, obj: makeProp(h), spoon: null }; scene.add(e.obj); props.set(c, e);
+    }
+    const mo = e.obj.userData.mound; if (mo) { const k = Math.max(.25, 1 - h.b / BITES); mo.scale.set(k, .42 * k, k); }
+    const feeding = c.mode === 'feedp';
+    c.holdBoth = BOTH.has(h.t) && !feeding && ['idle', 'walk', 'hand'].includes(c.mode) && !c.carry;
+    const B = bonesOf(c), yaw = c.yaw;
+    const fx = Math.sin(yaw), fz = Math.cos(yaw);
+    if (B) {
+      B.L.getWorldPosition(_a); B.R.getWorldPosition(_b);
+      if (c.holdBoth) _c.addVectors(_a, _b).multiplyScalar(.5).add(_a.set(fx * .07, .02, fz * .07));
+      else if (BOTH.has(h.t)) _c.copy(_a).add(_b.set(fx * .06, .03, fz * .06));       // الطبق في الإيد الشمال
+      else _c.copy(_b).add(_a.set(fx * .05, -.02, fz * .05));                          // الكوباية في اليمين
+    } else {
+      _c.set(c.pos.x + fx * .35, c.pos.y + 1.0, c.pos.z + fz * .35);
+    }
+    e.obj.position.copy(_c);
+    e.obj.quaternion.setFromAxisAngle(_up, yaw);
+    // المعلقة في الإيد اليمين وانت بتأكّل
+    if (feeding && B && !e.spoon) { e.spoon = shad(makeSpoon()); scene.add(e.spoon); }
+    if (e.spoon) {
+      if (!feeding || !B) { scene.remove(e.spoon); e.spoon = null; }
+      else { B.R.getWorldPosition(_b); e.spoon.position.copy(_b).add(_a.set(0, .01, 0)); e.spoon.quaternion.setFromAxisAngle(_up, yaw); }
+    }
+  }
+  // الغطا على اللي نايم
+  const plaid = (() => {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d');
+    x.fillStyle = '#c94f5d'; x.fillRect(0, 0, 64, 64);
+    x.fillStyle = 'rgba(255,255,255,.35)'; for (let i = 0; i < 64; i += 16) { x.fillRect(i, 0, 5, 64); x.fillRect(0, i, 64, 5); }
+    x.fillStyle = 'rgba(60,20,30,.25)'; for (let i = 8; i < 64; i += 16) { x.fillRect(i, 0, 2, 64); x.fillRect(0, i, 64, 2); }
+    const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 4); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const blanketGeo = new THREE.BoxGeometry(1, 1, 1, 1, 1, 1), blanketMat = new THREE.MeshStandardMaterial({ map: plaid, roughness: .95 });
+  const blankets = new Map();
+  function placeBlanket(c, on) {
+    let b = blankets.get(c);
+    if (!on || !c.root.visible || !LYING.includes(c.mode)) { if (b) { scene.remove(b); blankets.delete(c); } return; }
+    const B = bonesOf(c);
+    if (!b) { b = new THREE.Mesh(blanketGeo, blanketMat); b.castShadow = true; b.receiveShadow = true; scene.add(b); blankets.set(c, b); }
+    if (B && B.neck && B.lf && B.rf) {
+      B.neck.getWorldPosition(_a); B.lf.getWorldPosition(_b); B.rf.getWorldPosition(_c);
+      _b.add(_c).multiplyScalar(.5);
+      _c.subVectors(_b, _a); const L = _c.length();
+      const s = _a.clone().addScaledVector(_c, .1), e2 = _b.clone().addScaledVector(_c, .06);
+      b.position.addVectors(s, e2).multiplyScalar(.5); b.position.y += .09;
+      b.scale.set(.78, .07, L * 1.0);
+      _c.y = 0; if (_c.lengthSq() > 1e-4) b.quaternion.setFromUnitVectors(_a.set(0, 0, 1), _c.normalize());
+    } else { b.position.set(c.pos.x, c.pos.y + .55, c.pos.z); b.scale.set(.8, .07, 1.5); b.rotation.set(0, c.yaw, 0); }
+  }
+
+  /* =================== البخار والنار تحت الحلة =================== */
+  const puffTex = (() => {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d');
+    const gr = x.createRadialGradient(32, 32, 2, 32, 32, 30); gr.addColorStop(0, 'rgba(255,255,255,.85)'); gr.addColorStop(.5, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(cv);
+  })();
+  const puffs = Array.from({ length: ctx.mobile ? 9 : 14 }, () => {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTex, transparent: true, depthWrite: false, opacity: 0, fog: false }));
+    s.visible = false; scene.add(s); return { s, life: 0, max: 1, vx: 0, vz: 0 };
+  });
+  let emitAcc = 0;
+  const potW = new THREE.Vector3();
+  let food = null, flame = null, kettle = null;
+  if (world.pot) {
+    food = new THREE.Mesh(new THREE.CircleGeometry(.098, 18), mat('#d4502a', { roughness: .7 })); food.rotation.x = -Math.PI / 2; food.position.y = .055; food.visible = false; world.pot.add(food);
+    flame = new THREE.Mesh(new THREE.TorusGeometry(.085, .013, 6, 18), new THREE.MeshBasicMaterial({ color: '#4fa3ff', transparent: true, opacity: .85 })); flame.rotation.x = -Math.PI / 2; flame.position.y = -.075; flame.visible = false; world.pot.add(flame);
+    // براد الشاي على العين التانية
+    const st0 = world.items.stove?.obj;
+    if (st0) {
+      kettle = new THREE.Group();
+      const km = mat('#b8bec4', { metalness: .75, roughness: .3 });
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(.065, .08, .12, 14), km); body.position.y = .06;
+      const lid = new THREE.Mesh(new THREE.SphereGeometry(.05, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), km); lid.position.y = .12;
+      const sp = new THREE.Mesh(new THREE.CylinderGeometry(.01, .016, .1, 8), km); sp.position.set(.085, .08, 0); sp.rotation.z = -.9;
+      const hd = new THREE.Mesh(new THREE.TorusGeometry(.045, .008, 6, 12, Math.PI), mat('#222')); hd.position.y = .15;
+      kettle.add(body, lid, sp, hd); kettle.position.set(.15, .935, .13); kettle.visible = false; st0.add(kettle); shad(kettle);
+    }
+  }
+  function updateStove(dt, t) {
+    const ps = ctx.place() === 'home' ? potState() : null;
+    if (food) {
+      food.visible = !!ps;
+      if (ps) { const d = DISHES[pot.dish]; food.material = ps === 'burnt' ? mat('#2a1d14', { roughness: .9 }) : mat(d.food, { roughness: .7 }); }
+    }
+    if (flame) { flame.visible = ps === 'cooking' || ps === 'ready'; if (flame.visible) { const k = 1 + Math.sin(t * 23) * .06; flame.scale.set(k, k, 1); } }
+    if (kettle) kettle.visible = ctx.place() === 'home' && ctx.allChars().some(c => c.mode === 'brew' && c.root.visible);
+    // البخار
+    if (world.pot && ps) {
+      world.pot.getWorldPosition(potW);
+      const rate = ps === 'cooking' ? 3 : ps === 'ready' ? 6 : 8;
+      emitAcc += dt * rate;
+      while (emitAcc > 1) {
+        emitAcc--;
+        const p = puffs.find(x => x.life <= 0); if (!p) break;
+        p.life = p.max = ps === 'burnt' ? 2.6 : 2;
+        p.s.position.set(potW.x + (Math.random() - .5) * .08, potW.y + .1, potW.z + (Math.random() - .5) * .08);
+        p.vx = (Math.random() - .5) * .08; p.vz = (Math.random() - .5) * .08;
+        p.s.material.color.set(ps === 'burnt' ? '#2b2b2b' : '#ffffff'); p.burnt = ps === 'burnt';
+        p.s.visible = true;
+      }
+    } else emitAcc = 0;
+    for (const p of puffs) {
+      if (p.life <= 0) continue;
+      p.life -= dt;
+      if (p.life <= 0) { p.s.visible = false; continue; }
+      const k = 1 - p.life / p.max;
+      p.s.position.x += p.vx * dt; p.s.position.z += p.vz * dt; p.s.position.y += (p.burnt ? .55 : .42) * dt;
+      p.s.scale.setScalar((p.burnt ? .25 : .14) + k * (p.burnt ? .7 : .4));
+      p.s.material.opacity = Math.sin(k * Math.PI) * (p.burnt ? .7 : .45);
+    }
+    // الصوت والتنبيهات
+    const it = world.items.stove;
+    if (ps && it && (ps === 'cooking' || ps === 'ready')) loopOn('k_pot', 'fry', { at: { x: it.x, z: it.z }, far: 10, vol: ps === 'ready' ? .5 : .75 });
+    else loopOff('k_pot', .5);
+    if (pot && ctx.inGame()) {
+      const key = pot.start;
+      if (ps === 'ready' && !notified['r' + key]) { notified['r' + key] = 1; sfx('ding', { at: { x: it.x, z: it.z }, far: 30, vol: 1.2 }); toast(`ريحة ال${DISHES[pot.dish].n} مالية البيت 😋 الأكل استوى، اغرفه قبل ما يتحرق!`, 4000); }
+      if (ps === 'ready' && pot.burn - now() < 15000 && !notified['w' + key]) { notified['w' + key] = 1; toast('🔥 الأكل هيتحرق! الحق اغرفه أو قلّبه', 3500); sfx('timer', { at: { x: it.x, z: it.z }, far: 30 }); }
+      if (ps === 'burnt' && !notified['b' + key]) {
+        notified['b' + key] = 1; alarmLeft = 12;
+        toast(`💨 ال${DISHES[pot.dish].n} اتحرق! 😱 ارميه من على البوتاجاز`, 4000);
+        if (pot.by === uid()) mem('burnt_first', `أول أكلة اتحرقت مننا 😂🔥 (${DISHES[pot.dish].n} ${pot.name})`);
+      }
+    }
+    if (alarmLeft > 0 && it) { alarmLeft -= dt; if ((alarmT -= dt) <= 0) { alarmT = 2.6; sfx('smokeAlarm', { at: { x: it.x, z: it.z }, far: 22 }); } }
+  }
+
+  /* =================== الأكل على السفرة =================== */
+  let tablePlates = [];
+  function drawTable() {
+    tablePlates.forEach(p => p.parent && p.parent.remove(p)); tablePlates = [];
+    const tb = world.items.table; if (!tb || !table) return;
+    const n = Math.max(0, Math.min(2, table.n || 0));
+    [[-.4, -.3], [.4, .3]].slice(0, n).forEach(([x, z]) => { const p = makeProp({ t: 'plate', d: table.dish, b: 0 }); p.position.set(x, .795, z); tb.obj.add(p); tablePlates.push(p); });
+  }
+
+  /* =================== الألبوم =================== */
+  function albumPanel() {
+    const list = Object.values(album).filter(a => a && a.text).sort((a, b) => b.t - a.t).slice(0, 80);
+    const html = list.length ? `<div class="album">${list.map(a => `<div>${esc(a.text)}<small>${new Date(a.t).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' })}</small></div>`).join('')}</div>`
+      : '<p style="color:var(--muted)">لسه مفيش ذكريات. اطبخوا لبعض، اعملوا شاي، وروحوا خروجات 💕</p>';
+    ctx.openPanel('album', '📸 ألبوم ذكرياتنا', html);
+  }
+
+  /* =================== كل فريم =================== */
+  function update(dt, t) {
+    if ((refreshT -= dt) <= 0) { refreshT = .5; refresh(); drawBar(); }
+    // لو خرجت من البيت اللي في إيدك بيفضل في البيت
+    if (ctx.place() !== 'home' && st().hold) setHold(null);
+    const m = me(); if (!m) return;
+    if (st().cov && !LYING.includes(m.mode)) ctx.publish({ cov: null });
+    placeProp(m, hold());
+    placeBlanket(m, !!st().cov);
+    ctx.others().forEach(o => {
+      const on = o.data?.on && o.char.root.visible;
+      placeProp(o.char, on ? parse(o.data.hold) : null);
+      const cov = on && (o.data.cov || (o.char._covLocal && performance.now() - o.char._covLocal < 4000));
+      placeBlanket(o.char, cov);
+    });
+    updateStove(dt, t);
+  }
+  // علامات فوق البوتاجاز والسفرة
+  function marks(want) {
+    if (ctx.place() !== 'home') return;
+    const ps = potState();
+    if (ps === 'cooking') want.set('stove', '⏳'); else if (ps === 'ready') want.set('stove', '♨️'); else if (ps === 'burnt') want.set('stove', '💨');
+    if (table) want.set('table', DISHES[table.dish]?.ic || '🍽️');
+  }
+  const at = id => { const it = I[id]; return it ? { x: it.x, z: it.z } : null; };
+  // لما تاكل حاجة من التلاجة
+  const ateSnack = () => addFood(uid(), 12);
+
+  let needInit = false;
+  net.on('kitchen', v => { pot = (v && v.pot) || null; table = (v && v.table) || null; refresh(); drawTable(); });
+  net.on('needs', v => {
+    needs = v || {}; updatePill();
+    if (!needInit && !needs[uid()]) { needInit = true; net.set('needs/' + uid(), { h: 70, t: now() }); }
+  });
+  net.on('album', v => { album = v || {}; if (ctx.panelKind() === 'album') albumPanel(); });
+
+  return { act, onEvent, onDine, update, marks, albumPanel, hasBottle, useBottle, ateSnack, cancel: () => { flow++; }, hunger: () => hungerOf(uid()) };
+}

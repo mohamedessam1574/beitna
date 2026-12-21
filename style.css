@@ -383,3 +383,13 @@ button{touch-action:manipulation}
 .joy .knob{transition:none;will-change:transform}
 #labels>*{will-change:transform}
 .task.sk-ok{background:#e3f4ea}
+
+/* 🍳 اللي في إيدك (طبق، شاي، ببرونة…) */
+.holdbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 214px);z-index:11;background:rgba(20,26,36,.86);color:#fff;border-radius:18px;padding:8px 10px;max-width:94vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:pop .2s ease-out;font-family:Cairo,sans-serif}
+.holdbar b{display:block;font-size:14px;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.holdbar div{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.holdbar button{border:0;border-radius:12px;background:#fff;color:var(--ink);font-weight:800;font-size:14px;padding:8px 11px;min-height:40px;font-family:Cairo,sans-serif}
+.holdbar button:first-child{background:var(--pri);color:#fff}
+body.building .holdbar{display:none!important}
+.st.low{background:rgba(214,64,64,.82)}
+@media (max-width:400px){#partner{max-width:22vw}.st{padding:4px 7px;font-size:12px}}

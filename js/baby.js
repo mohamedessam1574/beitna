@@ -1,8 +1,8 @@
 // النونة: الطلب ← الحمل ← الولادة ← الاسم ← الرعاية والكبر
 import * as THREE from 'three';
-import { sfx } from './audio.js?v=88';
-import { playMini } from './minigames.js?v=88';
-import { Avatar as Character } from './avatar.js?v=88';
+import { sfx } from './audio.js?v=89';
+import { playMini } from './minigames.js?v=89';
+import { Avatar as Character } from './avatar.js?v=89';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NAMES = { f: ['ليلى', 'مريم', 'فريدة', 'حور', 'جنى', 'ملك', 'سلمى', 'كارما'], m: ['ياسين', 'آدم', 'يوسف', 'عمر', 'مالك', 'زين', 'سليم', 'حمزة'] };
@@ -297,7 +297,11 @@ export function initBaby(ctx) {
     if (id.startsWith('teach:')) return teach(id.slice(6));
     if (id === 'hold') return goToBaby(() => { net.update('baby', { holder: net.uid }); sfx('giggle'); ctx.toast(`شايل ${nm()} 🤱 تقدر تمشي بي${them()}`); });
     if (id === 'putdown') { await net.update('baby', { holder: null }); m.carry = false; if (stageOf() !== 'infant') { ent.x = m.pos.x + Math.sin(m.yaw) * .5; ent.z = m.pos.z + Math.cos(m.yaw) * .5; const f = grid.nearestFree(ent.x, ent.z, 2); if (f) [ent.x, ent.z] = f; } return; }
-    if (id === 'feed') return goToBaby(() => { if (!big(stageOf())) net.update('baby', { holder: net.uid }); busyAct('feedb', 5, () => { bump({ h: 45 }); ctx.reward({ xp: 12, love: 1 }, `${nm()} شبع${b.g === 'f' ? 'ت' : ''} 😋`); careWord(); }); });
+    if (id === 'feed') return goToBaby(() => {
+      if (!big(stageOf())) net.update('baby', { holder: net.uid });
+      const bottle = !!(ctx.hasBottle && ctx.hasBottle());   // ببرونة دافية من المطبخ بتشبّع أكتر
+      busyAct('feedb', 5, () => { if (bottle) ctx.useBottle(); bump({ h: bottle ? 70 : 45, f: bottle ? 8 : 0 }); ctx.reward({ xp: bottle ? 16 : 12, love: bottle ? 2 : 1 }, `${nm()} شبع${b.g === 'f' ? 'ت' : ''} 😋${bottle ? '🍼' : ''}`); careWord(); });
+    });
     if (id === 'change') return goToBaby(() => busyAct('change', 4, () => { bump({ c: 35 }); ctx.reward({ xp: 10 }, 'نضيف ومبسوط ✨'); careWord(); }));
     if (id === 'bathe') return goToBaby(() => { sfx('splash'); busyAct('bathe', 5, () => { bump({ c: 55, f: 5 }); sfx('giggle'); ctx.reward({ xp: 12, love: 1 }, 'حمّام دافي 🛁'); careWord(); }); });
     if (id === 'sing') return goToBaby(() => { sfx('lullaby'); busyAct('sing', 4, () => { bump({ s: 10, f: 12 }); ctx.reward({ xp: 8, love: 1 }); careWord(); }); });
@@ -516,5 +520,5 @@ export function initBaby(ctx) {
 
   let shown = true;
   function setVisible(v) { shown = v; if (ent) { ent.char.root.visible = v; ent.tag.el.classList.toggle('hide', !v); } }
-  return { update: dt => shown && update(dt), act, crib, panel, setVisible, get stage() { return b.stage; } };
+  return { update: dt => shown && update(dt), act, crib, panel, setVisible, get stage() { return b.stage; }, get info() { return b.stage === 'baby' && ent ? { name: nm(), g: b.g, st: stageOf() } : null; } };
 }

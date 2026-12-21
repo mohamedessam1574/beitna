@@ -106,6 +106,12 @@ const S = {
   boom: { f: ['fireworks'], v: .6, r: .06 },
 };
 const LOG = /[?&]sndlog/.test(location.search) ? (window.__snd = []) : null; // للتجربة بس
+if (LOG) { // لوحة صغيرة بتبين آخر أصوات اشتغلت (بتظهر بس في وضع التجربة ?sndlog)
+  const el = document.createElement('div'); el.id = 'sndlog';
+  el.style.cssText = 'position:fixed;left:8px;top:120px;z-index:999;background:#000a;color:#9f9;font:11px monospace;padding:4px;max-width:260px;white-space:pre;pointer-events:none';
+  addEventListener('DOMContentLoaded', () => document.body.appendChild(el)); if (document.body) document.body.appendChild(el);
+  const push = LOG.push.bind(LOG); LOG.push = e => { push(e); el.textContent = LOG.slice(-14).map(x => x.join(' ')).join('\n') + '\nloops: ' + [...loops.keys()].join(','); return LOG.length; };
+}
 function playBuf(b, vol, rate, at, near, far, when = 0) {
   LOG && LOG.push(['play', b._n, +vol.toFixed(2)]);
   const src = ctx.createBufferSource(); src.buffer = b; src.playbackRate.value = rate;

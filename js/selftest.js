@@ -7,6 +7,7 @@ export async function run(c) {
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const until = async (f, ms = 30000, what = '') => { const t = Date.now(); while (Date.now() - t < ms) { try { if (f()) return true; } catch { } await wait(150); } log('❌ TIMEOUT', what); return false; };
   const H = () => c.state().hold || '-';
+  const btn = async k => { await until(() => document.querySelector(`#holdbar:not(.hide) button[data-h="${k}"]`), 5000, 'btn ' + k); document.querySelector(`#holdbar button[data-h="${k}"]`).click(); };
   try {
     log('start hunger', Math.round(c.kitchen.hunger()));
     // 1) بيض (من غير تقطيع)
@@ -18,14 +19,14 @@ export async function run(c) {
     await until(() => c.world.items.stove.actions[0].id === 'plate', 20000, 'ready'); log('✓ ready, stove menu:', c.world.items.stove.actions.map(a => a.id).join(','));
     c.kitchen.act('plate');
     await until(() => H().startsWith('plate:eggs'), 20000, 'plated'); log('✓ plated', H());
-    document.querySelector('#holdbar button[data-h="eat"]').click();
+    await btn('eat');
     await until(() => H() === 'empty', 20000, 'ate'); log('✓ ate, hunger', Math.round(c.kitchen.hunger()));
-    document.querySelector('#holdbar button[data-h="sink"]').click();
+    await btn('sink');
     await until(() => H() === '-', 20000, 'washed'); log('✓ washed plate');
     // 2) شاي
     c.kitchen.act('tea');
     await until(() => H() === 'cup:tea', 20000, 'tea'); log('✓ tea made');
-    document.querySelector('#holdbar button[data-h="sip"]').click();
+    await btn('sip');
     await until(() => H() === '-', 20000, 'drank'); log('✓ drank tea, hunger', Math.round(c.kitchen.hunger()));
     // 3) مكرونة بتقطيع وتتحط على السفرة
     c.kitchen.act('cook');
@@ -37,7 +38,7 @@ export async function run(c) {
     await until(() => c.world.items.stove.actions[0].id === 'plate', 20000, 'ready2');
     c.kitchen.act('plate');
     await until(() => H().startsWith('plate:pasta'), 20000, 'plated2'); log('✓ plated pasta');
-    document.querySelector('#holdbar button[data-h="table"]').click();
+    await btn('table');
     await until(() => H() === '-', 20000, 'table'); log('✓ on table:', c.world.items.table.name);
     const tb = c.world.items.table; c.useItem(tb, tb.actions.find(a => a.id === 'dine'));
     const h0 = c.kitchen.hunger();

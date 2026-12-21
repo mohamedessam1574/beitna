@@ -396,7 +396,7 @@ function enter(code, isNew) {
   net.onPlayers(onPlayers);
   net.onChat(onChat);
   net.onEvent(onEvent);
-  net.onShared((k, v) => { shared[k] = v; if (k === 'tv') setTV(v); tvApi && tvApi.onShared(k, v); });
+  net.onShared((k, v) => { shared[k] = v; if (k === 'tv') setTV(v); if (k === 'clothes') showClothes(v !== false); tvApi && tvApi.onShared(k, v); });
   controls.target.set(me.pos.x, 0, me.pos.z);
   if (isMobile) camera.position.set(me.pos.x + 4.5, 10, me.pos.z + 10); else camera.position.set(me.pos.x + 6, 13, me.pos.z + 13);
   initLife();
@@ -629,7 +629,7 @@ function useItem(item, action) {
   if (action.id === 'extinguish') return extinguish(item);
   if (action.id === 'chase') { chasing = true; chaseT = 0; toast('اجري وراه!! 🏃💨', 1500); return; }
   if (action.id === 'catchmouse') return catchMouse();
-  if (action.id === 'gather') { if (rain) return gatherClothes(); return toast('الغسيل ناشف وتمام ☀️'); }
+  if (action.id === 'gather') { if (evNow && evNow.type === 'rain' && !evData.done) return gatherClothes(true); if (!clothesUp()) return toast('الغسيل متلمّ خلاص 🧺 اغسلوا في الغسالة وهينتشر تاني'); return gatherClothes(false); }
   if (item.id === 'baby') return babyApi.act(action.id);
   if (item.id === 'crib') return babyApi.crib(action.id);
   if (action.id === 'tvToggle') {
@@ -661,7 +661,7 @@ function useItem(item, action) {
     me.setPose(pose, spot);
     me.tag.emo.textContent = actEmoji(pose);
     publish({ act: pose, obj: item.id, sp });
-    if (MINI[kind]) { await runMini(kind, item.id); goIdle(); return; }
+    if (MINI[kind]) { await runMini(kind, item.id); goIdle(); if (kind === 'laundry') setClothes(true); return; }
     if (kind === 'fix') return startTimed('fix', fixPower);
     if (kind === 'opengift') return startTimed('open', openGift);
     if (kind === 'feedfish') { flyEmoji(me, '🐟'); return startTimed('feed', () => reward({ coins: 3, xp: 5 }, 'السمك فرحان 🐠')); }
@@ -1010,7 +1010,7 @@ function eventTick() {
   let first = true;
   evUnsub = net.on('evt/' + slot, v => {
     evData = v || {};
-    if (evData.done) { endEventVisuals(); evNow = null; renderBanner(); return; }
+    if (evData.done) { if (evNow && evNow.type === 'rain') setClothes(false); endEventVisuals(); evNow = null; renderBanner(); return; }
     if (first) { first = false; startEventVisuals(); }
     else updateEventVisuals();
   });
@@ -1063,7 +1063,7 @@ function startEventVisuals() {
   if (e.type === 'cat') spawnCat(false);
   if (e.type === 'fire') startFire();
   if (e.type === 'thief') startThief();
-  if (e.type === 'rain') startRain();
+  if (e.type === 'rain') { startRain(); setClothes(true); }
   if (e.type === 'mouse') startMouse();
   renderBanner();
 }
@@ -1251,9 +1251,28 @@ async function extinguish(it) {
     else toast('النار لسه والعة!! حاول تاني بسرعة 🔥', 2500);
   });
 }
-function gatherClothes() {
+// لمّ الغسيل: كان بيفضل واقف للأبد لأن 'laundry' ملهاش وقت (اتصلّح في نسخة 91)
+const clothesWear = () => world.items.clothes?.obj?.userData.wear || [];
+const clothesUp = () => clothesWear().some(m => m.visible);
+function showClothes(on) { clothesWear().forEach(m => (m.visible = on)); }
+function setClothes(on) { showClothes(on); net && net.setShared('clothes', on); }
+function gatherClothes(storm) {
   const it = world.items.clothes, s = it.spots[0];
-  walkTo(s.ax, s.az, () => { me.setPose('laundry', s); me.tag.emo.textContent = '🧺'; publish({ act: 'laundry', obj: 'clothes' }); startTimed('laundry', () => finishEvent({ coins: 35, xp: 30 }, 'لمّيتوا الغسيل قبل ما يتبل 🧺✅')); });
+  walkTo(s.ax, s.az, () => {
+    me.setPose('laundry', s); me.tag.emo.textContent = '🧺'; publish({ act: 'laundry', obj: 'clothes' });
+    cancelTimed();
+    const w = clothesWear();
+    // بنشيل الهدوم من على الحبل واحدة واحدة
+    w.forEach((m, i) => setTimeout(() => { if (me.mode === 'laundry') { m.visible = false; sfx('blanket', { at: { x: it.x, z: it.z }, vol: .5 }); } }, 600 + i * 650));
+    actTimer = setTimeout(() => {
+      actTimer = null;
+      if (me.mode !== 'laundry') return;
+      setClothes(false);
+      goIdle();
+      if (storm) finishEvent({ coins: 35, xp: 30 }, 'لمّيتوا الغسيل قبل ما يتبل 🧺✅');
+      else { reward({ xp: 5 }, 'لمّيت الغسيل الناشف 🧺✅'); }
+    }, 600 + w.length * 650 + 300);
+  });
 }
 
 // بيتنده من useItem للتنضيف
@@ -2055,7 +2074,7 @@ function poseStart(c, s, m, at, info) {
     case 'dishes': sfx('tapOn', o); loopOn(s.key, 'sink', { at, far: 12 }); break;
     case 'wash': sfx('tapOn', o); loopOn(s.key, 'faucet', { at, far: 11 }); break;
     case 'shower': sfx('tapOn', o); loopOn(s.key, 'shower', { at, far: 12 }); break;
-    case 'laundry': sfx('switch', o); loopOn(s.key, 'washer', { at, far: 13 }); break;
+    case 'laundry': if (obj === 'clothes') break; sfx('switch', o); loopOn(s.key, 'washer', { at, far: 13 }); break;
     case 'water': sfx('pour', o); break;
     case 'feed': if (obj !== 'aquarium') { sfx('bubble', o); later(350, 'splash', { vol: .5 }); } break; // حوض السمك من غير صوت
     case 'guitar': sfx('guitar', { at, far: 18 }); break;

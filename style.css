@@ -426,3 +426,9 @@ body.building .holdbar{display:none!important}
 .chat{transition:transform .12s}
 .standbtn{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 160px);z-index:11;border:0;border-radius:999px;background:var(--pri);color:#fff;font-weight:800;font-size:17px;padding:10px 22px;box-shadow:0 8px 22px rgba(0,0,0,.35);font-family:Cairo,sans-serif;pointer-events:auto}
 .standbtn.hide{display:none}
+.pfscore{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 56px);z-index:11;background:rgba(20,26,36,.82);color:#fff;border-radius:999px;padding:5px 14px;font-weight:700;font-size:14px;font-family:Cairo,sans-serif;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.3);animation:pop .25s ease-out;pointer-events:none}
+.pfscore b{color:#ffd24a;font-size:16px}
+#pfbar button.big{font-size:16px;padding:8px 18px}
+#doorbar.ring{animation:pop .25s ease-out, ring 1.6s ease-in-out infinite}
+@keyframes ring{0%,100%{transform:translateX(-50%) rotate(0)}5%{transform:translateX(-50%) rotate(-3deg)}10%{transform:translateX(-50%) rotate(3deg)}15%{transform:translateX(-50%) rotate(0)}}
+body.building .pfscore{display:none!important}

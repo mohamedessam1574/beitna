@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf-8><body style="font:14px sans-serif">
+<div id=log></div><div id=box></div>
+<script>
+const CH=[['qahera','UCktyejXTxWaKfrgp1Oq7CMQ'],['extra','UC65F33K2cXk9hGDbOQYhTOw'],['zaman','UColf1L4k9OVGwzuwNkzEOLg'],['drama','UCrIy5XTmRPwZPOlilXDWacA'],['quran','UCE0xp8NLzN5H1mS66wNdmzA']];
+const L=s=>{log.innerHTML+=s+'<br>'};
+window.onYouTubeIframeAPIReady=()=>{CH.forEach(([n,id])=>{const f=document.createElement('iframe');f.width=320;f.height=180;f.allow='autoplay; encrypted-media';f.referrerPolicy='strict-origin-when-cross-origin';
+f.src=`https://www.youtube.com/embed/live_stream?channel=${id}&enablejsapi=1&autoplay=1&mute=1&playsinline=1&controls=0&origin=${encodeURIComponent(location.origin)}`;box.appendChild(f);
+new YT.Player(f,{events:{onReady:e=>{L(n+' ready '+JSON.stringify((e.target.getVideoData&&e.target.getVideoData())||{}))},onStateChange:e=>L(n+' state '+e.data),onError:e=>L(n+' ERROR '+e.data)}});});};
+</script><script src="https://www.youtube.com/iframe_api"></script>

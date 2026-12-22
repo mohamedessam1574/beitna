@@ -37,7 +37,7 @@ export async function run(c) {
     // كراسي السفرة
     const T = I('table'), s0 = T.spots[0];
     me.place(T.x - 2.5, T.z - 1.5, 0); const p = W.grid.find(me.pos.x, me.pos.z, s0.ax, s0.az);
-    if (p) { me.walk(p); await wait(1500); log('  chairs while walking up', JSON.stringify(D().chairs)); ok(Math.max(...D().chairs) > .5, 'dining chair slides out as you come to sit'); }
+    if (p) { let mx = 0; const iv = setInterval(() => { mx = Math.max(mx, ...D().chairs); }, 40); me.walk(p); await until(() => me.mode !== 'walk', 6000); clearInterval(iv); ok(mx > .5, 'dining chair slides out as you come to sit', mx.toFixed(2)); }
     else log('  (no path to table)');
     me.path = []; me.place(s0.ax, s0.az, 0); me.setPose('sit', s0); await wait(1200);
     ok(Math.max(...D().chairs) < .05, 'and back in once you sit', JSON.stringify(D().chairs));

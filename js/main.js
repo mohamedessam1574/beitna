@@ -1832,7 +1832,7 @@ async function toWav(blob) {
     w(36, 'data'); v.setUint32(40, out.length * 2, true);
     for (let i = 0; i < out.length; i++) { const x = Math.max(-1, Math.min(1, out[i] * g)); v.setInt16(44 + i * 2, x < 0 ? x * 0x8000 : x * 0x7fff, true); }
     return new Blob([ab], { type: 'audio/wav' });
-  } catch (e) { console.warn('toWav', e); return null; }
+  } catch (e) { console.warn('toWav', e); window.__twErr = String(e && (e.message || e)); return null; }
 }
 let rec = null;
 function pickRecType() {
@@ -2634,17 +2634,18 @@ showInstallBtns();
   if (params.has('debug')) window.__g = { get me() { return me; }, world, useItem, emote, camera, controls, tap, scene, others, setTV, onPlayers, onChat, onEvent, get net() { return net; }, reward, completeTask, get todays() { return todays; }, openShop, openTasks, get versus() { return versus; }, get baby() { return babyApi; }, get prank() { return prank; }, get story() { return story; }, get fun() { return fun; }, FACE, applyMyFace, startTrip, get drive() { return drive; }, eventTick, get evNow2() { return evNow; }, enterPlace, dests, get place() { return place; }, SLEEP, playMini, get evNow() { return evNow; }, joy, buy, payAnim, get payFx() { return payFx; } };
   if (params.has('auto')) { $('pName').value = params.get('auto'); $('btnCreate').click(); }
 })();
-if (location.search.includes('voicetest')) setTimeout(async () => {
+if (location.search.includes('voicetest')) setTimeout(() => { const b = document.createElement('button'); b.textContent = 'VTEST'; b.style.cssText = 'position:fixed;top:200px;left:600px;z-index:99999;font-size:30px'; document.body.appendChild(b); b.onclick = vtest; }, 2000);
+async function vtest() {
   const out = document.createElement('pre'); out.id = 'vtout'; out.style.cssText = 'position:fixed;top:0;left:0;z-index:99999;background:#fff;color:#000;font:12px monospace;max-width:90vw;white-space:pre-wrap';
   document.body.appendChild(out); const log = t => { out.textContent += t + '\n'; };
   try {
     log('pick=' + pickRecType());
-    const ac = new AudioContext(); const o = ac.createOscillator(); const dst = ac.createMediaStreamDestination(); o.frequency.value = 440; o.connect(dst); o.start();
+    const ac = new AudioContext(); await ac.resume(); log('ac=' + ac.state); const o = ac.createOscillator(); const dst = ac.createMediaStreamDestination(); o.frequency.value = 440; o.connect(dst); o.start();
     const type = pickRecType(); const mr = new MediaRecorder(dst.stream, type ? { mimeType: type } : {}); const ch = [];
     mr.ondataavailable = e => e.data.size && ch.push(e.data);
     await new Promise(r => { mr.onstop = r; mr.start(); setTimeout(() => mr.stop(), 2000); });
     const blob = new Blob(ch, { type: mr.mimeType }); log('rec=' + mr.mimeType + ' size=' + blob.size + ' safe=' + playableEverywhere(mr.mimeType));
-    const w = await toWav(blob); log('wav=' + (w && w.type) + ' size=' + (w && w.size));
+    const w = await toWav(blob); log('twErr=' + window.__twErr + ' wav=' + (w && w.type) + ' size=' + (w && w.size));
     const url = await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(w); });
     log('re=' + VOICE_RE.test(url));
     const a = new Audio(url); await new Promise((r, j) => { a.onloadedmetadata = r; a.onerror = () => j(new Error('audio err ' + (a.error && a.error.code))); setTimeout(() => j(new Error('timeout')), 5000); });
@@ -2655,4 +2656,4 @@ if (location.search.includes('voicetest')) setTimeout(async () => {
     voiceCache.vt2 = 'data:audio/webm;base64,AAAA'; const el2 = document.createElement('div'); document.body.appendChild(el2);
     voiceEl(el2, { voice: 'vt2', dur: 2, uid: 'x', t: Date.now() }).play(); setTimeout(() => log('bad file toast=' + $('toast').textContent), 2500);
   } catch (e) { log('ERR ' + e.message); }
-}, 3000);
+}

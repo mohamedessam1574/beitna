@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Grid } from './path.js?v=114';
 import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=114';
-import { SKIN, HAIR, SHIRT, PANTS } from './character.js?v=114';
+import { SKIN, HAIR, SHIRT, PANTS, setGate } from './character.js?v=114';
 import { Avatar as Character, MODELS, thumbOf, loadProp, loadGLB, SLEEP, FACE } from './avatar.js?v=114';
 import { createNet, online, LocalNet } from './net.js?v=114';
 import { initDoors } from './doors.js?v=114';
@@ -539,6 +539,7 @@ function enter(code, isNew) {
     doors = initDoors({ world, net, sfx, toast, walkTo, me: () => me, partner, myName: () => profile.name, myG: () => profile.g,
       chars: () => [me, ...[...others.values()].map(o => o.char), fun && fun.hs.dbg().bot, thief && thief.char && thief.char()] });
     doors.listen();
+    setGate((x, z) => place === 'home' && doors.blocks(x, z));
     weather = initWeather({ net, toast, house: () => store.get('house') || '', clothesUp: () => clothesUp(), trees: () => world.trees || [] });
     weather.listen();
     net.on('rainEv', v => { rainEv = +v || 0; });
@@ -2159,8 +2160,10 @@ function updateJoy(dt) {
     let dx = fwd.x * -jy + rx * jx, dz = fwd.z * -jy + rz * jx;
     const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
     const sp = 2.6 * mag * dt, p = me.pos;
-    if (grid.freeAt(p.x + dx * sp, p.z)) p.x += dx * sp;
-    if (grid.freeAt(p.x, p.z + dz * sp)) p.z += dz * sp;
+    // الحيطان والعفش والأبواب المقفولة بتوقفك (الباب بيتفتح الأول لما تقرّب، والترباس لازم يتفتح)
+    const free = (x, z) => grid.freeAt(x, z) && !(place === 'home' && doors && doors.blocks(x, z));
+    if (free(p.x + dx * sp, p.z)) p.x += dx * sp;
+    if (free(p.x, p.z + dz * sp)) p.z += dz * sp;
     me.targetYaw = Math.atan2(dx, dz); me.mode = 'walk';
     if ((joyPub -= dt) <= 0) { joyPub = .2; publish({ joy: true }); }
   } else if (joyWas) {

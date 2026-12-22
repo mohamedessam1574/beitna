@@ -48,11 +48,8 @@ export function initSleep(ctx) {
     const mate = all.find(o => o !== e && o.sleep);
     let face = -e.side, cuddle = false, little = false;
     if (e.sleep && mate) {
-      cuddle = true;
-      const g1 = c.g, g2 = mate.c.g;
-      little = g1 !== g2 ? g1 === 'f' : e.side === 1;
-      const lsSide = little ? e.side : mate.side;   // اللي في الحضن بيبص لبرّه، واللي وراه بيبص على ضهره
-      face = lsSide;
+      // انتو الاتنين نايمين: كل واحد على ناحيته من السرير ووشكم لبعض، من غير ما الأجسام تدخل في بعض (نسخة 101)
+      face = -e.side;
     } else if (e.sleep) {
       const k = Math.floor((now() / 1000 + (e.side > 0 ? 23 : 0)) / TURN) % 3;
       face = k === 1 ? e.side : -e.side;
@@ -65,8 +62,8 @@ export function initSleep(ctx) {
     s.tilt = e.sleep ? (Math.abs(s.phi) > .7 ? .06 : .085) : .09;
     Bd.rotation.order = 'XYZ';
     Bd.rotation.set(-Math.PI / 2 + s.tilt, s.phi, 0);
-    // في الحضن: بيقربوا من بعض لنص السرير
-    Bd.position.set(-e.side * s.cud * (little ? .17 : .32), 0, .3);
+    // كل واحد على ناحيته، وقريب شوية من النص بس لو لوحده
+    Bd.position.set(0, 0, .3);
     c.root.updateMatrixWorld(true);
     // الجسم على المرتبة بالظبط
     const pel = wp(c, 'Bip01_Pelvis', _a) || wp(c, 'Bip01_Spine', _a); if (!pel) return;
@@ -82,7 +79,7 @@ export function initSleep(ctx) {
       for (const [sd, H] of [['L', thL], ['R', thR]]) {
         const isTop = sd === topLeg && sideK > .5;
         const a = sideK > .5 ? (isTop ? .5 : .6) : .8, b = sideK > .5 ? (isTop ? .44 : .24) : .08;
-        const T = H.clone().addScaledVector(F.down, a).addScaledVector(F.fwd, b * sideK + .06);
+        const T = H.clone().addScaledVector(F.down, a).addScaledVector(F.fwd, (mate && e.sleep ? b * .45 : b) * sideK + .06);
         if (isTop) T.addScaledVector(DOWN, .1);
         c.legIK(sd, T, F.fwd);
       }
@@ -95,8 +92,8 @@ export function initSleep(ctx) {
       // الدراع اللي تحت: تحت المخدة جنب الراس
       c.armIK(low, head.clone().addScaledVector(F.up, .13).addScaledVector(F.fwd, .07).addScaledVector(DOWN, .05), F.up.clone().multiplyScalar(.3).add(F.fwd).normalize());
       // اللي فوق: قدامه على المرتبة، أو على وسط حبيبه لو في حضنه
-      const ls = cuddle && !little && mate ? mate.c : null, lw = ls && wp(ls, 'Bip01_Spine1', V());
-      if (lw && s.cud > .5) {
+      const ls = null, lw = null;
+      if (lw) {
         const lf = frame(ls);
         c.armIK(hi, lw.addScaledVector(lf.fwd, .1).addScaledVector(UP, .08), F.down.clone().add(UP).normalize());
       } else c.armIK(hi, chest.clone().addScaledVector(F.fwd, .2).addScaledVector(F.down, .14).addScaledVector(DOWN, .1), F.down.clone().addScaledVector(F.fwd, .3).normalize());
@@ -116,7 +113,7 @@ export function initSleep(ctx) {
     for (let i = -256; i < 512; i += 32) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 256, 256); x.stroke(); x.beginPath(); x.moveTo(i + 256, 0); x.lineTo(i, 256); x.stroke(); }
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 3); return t;
   })();
-  const NX = 16, NZ = 26, W = 1.94;
+  const NX = 24, NZ = 36, W = 1.94;
   const dGeo = new THREE.PlaneGeometry(1, 1, NX, NZ); dGeo.rotateX(-Math.PI / 2);
   const duvet = new THREE.Mesh(dGeo, new THREE.MeshStandardMaterial({ map: quilt, roughness: .92, side: THREE.DoubleSide }));
   duvet.castShadow = true; duvet.receiveShadow = true; duvet.visible = false; B0.add(duvet);
@@ -153,13 +150,18 @@ export function initSleep(ctx) {
     let zt = 1;
     for (const { c } of sl) {
       const P = n => { const p = wp(c, n, V()); return p ? local(p, p) : null; };
-      const ch = P('Bip01_Spine2'), pe = P('Bip01_Pelvis') || P('Bip01_Spine'), kl = P('Bip01_L_Calf'), kr = P('Bip01_R_Calf'), fl = P('Bip01_L_Foot'), fr = P('Bip01_R_Foot');
-      if (!ch || !pe || !kl) continue;
+      const ch = P('Bip01_Spine2'), pe = P('Bip01_Pelvis') || P('Bip01_Spine'), kl = P('Bip01_L_Calf'), kr = P('Bip01_R_Calf'), fl = P('Bip01_L_Foot'), fr = P('Bip01_R_Foot'), nk = P('Bip01_Neck');
+      if (!ch || !pe || !kl || !kr || !fl || !fr) continue;
+      // الرجل لحد طرف الصباع (مش لحد الكعب بس) عشان الرجلين متطلعش من اللحاف
+      const toe = (k, f, n) => { const t = P(n); return t ? t.addScaledVector(V().subVectors(t, f).normalize(), .05) : f.clone().addScaledVector(V().subVectors(f, k).normalize(), .14); };
+      const tl = toe(kl, fl, 'Bip01_L_Toe0'), tr = toe(kr, fr, 'Bip01_R_Toe0');
       const side = Math.abs(Math.sin(st.get(c)?.phi || 0)) > .5, w = side ? 1 : .8;
-      segs.push([ch, pe, .17 * w, .17 * w], [pe, kl, .12, .085], [pe, kr, .12, .085], [kl, fl, .08, .06], [kr, fr, .08, .06]);
-      zt = Math.min(zt, ch.z + .05);
+      segs.push([ch, pe, .2 * w, .2 * w], [pe, kl, .15, .11], [pe, kr, .15, .11], [kl, fl, .11, .09], [kr, fr, .11, .09], [fl, tl, .09, .08], [fr, tr, .09, .08]);
+      if (nk) segs.push([nk, ch, .16 * w, .2 * w]);
+      // اللحاف لحد الكتف
+      zt = Math.min(zt, (nk ? nk.z : ch.z - .12) + .04);
     }
-    zTop = Math.max(-.6, Math.min(.2, zt));
+    zTop = Math.max(-.75, Math.min(.2, zt));
     const z0 = zTop, z1 = 1.05, Lz = z1 - z0;
     for (let i = 0; i < pos.count; i++) {
       const u = base[i * 3], v = base[i * 3 + 2];       // من -0.5 لـ 0.5
@@ -229,7 +231,7 @@ export function initSleep(ctx) {
     if ((look.outfit || 'home') === 'pj') ctx.setOutfit(prev); else ctx.saveLook();
   }
   function mateActions(p) {
-    if (p.data.obj === 'bed' && p.data.act === 'sleep' && me().mode !== 'sleep') return [{ id: 'cuddleSleep', z: 1, label: `نام في حضن${pron(p.data.g)} 💞` }];
+    if (p.data.obj === 'bed' && p.data.act === 'sleep' && me().mode !== 'sleep') return [{ id: 'cuddleSleep', z: 1, label: `نام جنب${pron(p.data.g)} 💞` }];
     return [];
   }
 
@@ -237,6 +239,9 @@ export function initSleep(ctx) {
     const list = ctx.place() === 'home' ? sleepers() : [];
     for (const e of list) { try { pose(e, list, t, dt); } catch (err) { console.warn('sleep', err); } }
     try { updateDuvet(list, dt); } catch (err) { console.warn('duvet', err); }
+    // اللي نايم على السرير بالبيجامة ومن غير الكوتشي، حتى لو حبيبك مش أونلاين أو لسه مغيّرش
+    const sl = new Set(list.filter(e => e.sleep).map(e => e.c));
+    for (const c of ctx.allChars()) if (c.sleepDress) c.sleepDress(sl.has(c));
     shoes['-1'].visible = list.some(e => e.sleep && e.side < 0);
     shoes['1'].visible = list.some(e => e.sleep && e.side > 0);
     wakeCheck();

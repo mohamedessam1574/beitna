@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character } from './character.js?v=100';
+import { Character } from './character.js?v=101';
 
 // شخصيات واقعية (Quaternius Universal Base Characters - CC0) + الكرتونية القديمة
 export const MODELS = {
@@ -203,6 +203,7 @@ export class Avatar extends Character {
   applyOutfit(instant) {
     const want = this.look?.outfit || 'home';
     if (!this.rbU || this._outfitOn === want) return;
+    if (this._sleepDr && !instant) { this._outfitOn = want; return; }
     const go = () => {
       const o = OUTFITS[want], c = o && o[this.g === 'f' ? 'f' : 'm'], U = this.rbU;
       U.uK.value = c ? 1 : 0; U.uPat.value = o && o.pat ? 1 : 0;
@@ -211,6 +212,13 @@ export class Avatar extends Character {
     const first = this._outfitOn === null || instant;
     this._outfitOn = want;
     if (!first && Avatar.outfitFx && this.root.visible) Avatar.outfitFx(this, go); else go();
+  }
+  // وهو نايم: بيجامة وشراب بدل الجزمة (من غير ما نغيّر لبسه المتخزّن)
+  sleepDress(on) {
+    if (!this.rbU || !!on === !!this._sleepDr) return;
+    this._sleepDr = !!on;
+    if (on) { const o = OUTFITS.pj, c = o[this.g === 'f' ? 'f' : 'm'], U = this.rbU; U.uK.value = 1; U.uPat.value = 1; U.uTop.value.set(c[0]); U.uBot.value.set(c[1]); U.uShoe.value.set(c[2]); }
+    else { this._outfitOn = null; this.applyOutfit(true); }
   }
   // الشعر المبلول بيغمق ويلمع
   setWetHair(k) {

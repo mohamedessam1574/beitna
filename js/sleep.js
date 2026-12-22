@@ -78,8 +78,10 @@ export function initSleep(ctx) {
       const topLeg = thL.y > thR.y ? 'L' : 'R';
       for (const [sd, H] of [['L', thL], ['R', thR]]) {
         const isTop = sd === topLeg && sideK > .5;
-        const a = sideK > .5 ? (isTop ? .5 : .6) : .8, b = sideK > .5 ? (isTop ? .44 : .24) : .08;
-        const T = H.clone().addScaledVector(F.down, a).addScaledVector(F.fwd, (mate && e.sleep ? b * .45 : b) * sideK + .06);
+        // لو انتو الاتنين نايمين ووشكم لبعض: الرجلين شبه مفرودة على ناحيتك عشان الركب متخبطش في بعض في النص
+        const pair = !!(mate && e.sleep);
+        const a = sideK > .5 ? (pair ? (isTop ? .74 : .78) : isTop ? .5 : .6) : .8, b = sideK > .5 ? (pair ? (isTop ? .05 : 0) : isTop ? .44 : .24) : .08;
+        const T = H.clone().addScaledVector(F.down, a).addScaledVector(F.fwd, b * sideK + (pair ? .02 : .06));
         if (isTop) T.addScaledVector(DOWN, .1);
         c.legIK(sd, T, F.fwd);
       }

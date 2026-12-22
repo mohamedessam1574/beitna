@@ -12,7 +12,7 @@ export async function run(c) {
   try {
     await until(() => me().model && W.shower && W.bsink, 20000, 'model');
     const top0 = me().rbU.uTop.value.getHexString();
-    log('mirror', !!D().mirror(), D().mirror() && D().mirror().userData.mirror ? 'portal ✓' : '✗');
+    log('mirror', !!D().mirrorObj(), D().mirrorObj() && D().mirrorObj().userData.mirror ? 'portal ✓' : '✗');
     c.useItem(W.shower, W.shower.actions.find(a => a.id === 'shower'));
     await until(() => me().mode === 'shower', 20000, 'in shower'); await wait(4500);
     log('in shower: wear', JSON.stringify(D().wear(me())?.on), 'top', me().rbU.uTop.value.getHexString(), '(was', top0 + ')', 'frost', f2(D().frost), 'column', D().column(), 'drops', D().drops, 'inBox', D().inBox(me()));

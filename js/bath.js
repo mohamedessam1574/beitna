@@ -1002,6 +1002,6 @@ export function initBath(ctx) {
 
   // للتجربة الأوتوماتيك بس
   let printsMade = 0; const pr0 = footprints; footprints = (c, dt) => { const n = printN; pr0(c, dt); if (printN !== n) printsMade++; };
-  const dbg = () => ({ drops: drops.visible, frost: frostMat.opacity, steam, mirror: mirrorFog, foam: c => foamFor(c), prop: c => props.get(c)?.key || null, shw, tub, level: tubLevel, wrap: c => !!(wraps.get(c) && wraps.get(c).g.visible) || !!(c._wear && c._wear.on), wear: c => wearDbg(c), prints: () => printsMade, column: () => !!(column && column.visible), tap: () => !!(tapStream && tapStream.visible), mirror: () => mirror, propObj: c => props.get(c)?.obj || null, dryP: c => c._dryP || 0, wetK: c => c._wetK || 0, inBox: c => inShowerBox(c) });
+  const dbg = () => ({ drops: drops.visible, frost: frostMat.opacity, steam, mirror: mirrorFog, foam: c => foamFor(c), prop: c => props.get(c)?.key || null, shw, tub, level: tubLevel, wrap: c => !!(wraps.get(c) && wraps.get(c).g.visible) || !!(c._wear && c._wear.on), wear: c => wearDbg(c), prints: () => printsMade, column: () => !!(column && column.visible), tap: () => !!(tapStream && tapStream.visible), mirrorObj: () => mirror, propObj: c => props.get(c)?.obj || null, dryP: c => c._dryP || 0, wetK: c => c._wetK || 0, inBox: c => inShowerBox(c) });
   return { dbg, act, update, marks, mateActions, onEvent: ev => onCall(ev) || onEvent(ev), clean: () => cleanOf(uid()), dress: () => { const b = { ...(st().bath || {}) }; if (b.tw) { delete b.tw; delete b.te; setBath(b); } } };
 }

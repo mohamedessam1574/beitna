@@ -521,6 +521,7 @@ function enter(code, isNew) {
     focus: id => { const it = world.items[id]; if (it) { controls.target.set(it.x, 0, it.z); follow = false; $('btnFollow').classList.remove('on'); } },
   });
   if (params.has('shoptest') && params.has('local')) setTimeout(() => import('./shoptest.js?v=' + Date.now()).then(m => m.run({ shop, kitchen, world, me: () => me, state: () => state, useItem, others, Character, makeTag, scene, net, $, eco: () => eco, owned: () => owned, emote })), 2500);
+  if (params.has('tagtest') && params.has('local')) setTimeout(() => import('./tagtest.js?v=' + Date.now()).then(m => m.run({ me: () => me, camera, controls, world, net, headUp: () => headUp, gift: { tooSoon: giftTooSoon } })), 2500);
   if (params.has('hstest') && params.has('local')) setTimeout(() => import('./hstest.js?v=' + Date.now()).then(m => m.run({ fun, me: () => me, world, net, $, scene, tap, camera })), 2500);
   if (params.has('hugtest') && params.has('local')) setTimeout(() => import('./hugtest.js?v=' + Date.now()).then(m => m.run({ me: () => me, others, Character, makeTag, scene, net, world, sleep: sleepApi, goIdle })), 2500);
   if (params.has('typtest') && params.has('local')) setTimeout(() => import('./typtest.js?v=' + Date.now()).then(m => m.run({ me: () => me, others, Character, makeTag, scene, net, onChat, showName, typing: () => typing })), 2500);
@@ -550,6 +551,7 @@ function enter(code, isNew) {
     setDark: on => { forceDark = on; updateSky(); },
   });
   fun.listen();
+  net.on('giftAt', v => { giftAt = +v || 0; });
   net.on('race', onRace);
   story = initStory({
     scene, net, $, toast, sfx, world, reward, modal, openPanel, flyEmoji, bubble, walkTo, publish,
@@ -1137,6 +1139,10 @@ function updateCat(dt) {
 
 /* ============ المفاجآت ============ */
 const SLOT = 4 * 60 * 1000;
+const GIFT_EVERY = 24 * 3600 * 1000;
+let giftAt = 0;
+// فيه هدية اتسجّلت في آخر 24 ساعة، في فترة قبل الفترة دي
+const giftTooSoon = start => giftAt > 0 && giftAt < start && net.now() - giftAt < GIFT_EVERY;
 const DEAD = { mom: 150, fire: 150, thief: 185, rain: 90 };
 const DIRT = [[-6, 2], [-3.5, 4.8], [-1.5, 2.2], [2, 1.5], [5.5, 4.6], [6, 2.5], [-6.5, -1.8], [-2.5, -3], [1.5, -2], [4.5, -1.6], [-5.5, 4.2], [3, 4.6]];
 let evNow = null, evSlot = null, evUnsub = null, evData = {}, evTimer = null;
@@ -1154,6 +1160,8 @@ function eventTick() {
   if (type === 'power' && !isNight && !force) type = 'gift';
   if (type === 'thief' && !isNight && !force) type = 'gift'; // الحرامي بييجي بالليل بس
   if (type === 'cat' && (owned.cat || cat)) type = 'gift';
+  // الهدية مرة واحدة بس كل 24 ساعة للبيت كله (نسخة 110، طلب محمد)
+  if (type === 'gift' && !force && giftTooSoon(slot * SLOT)) type = null;
   if (!type) { evNow = null; renderBanner(); return; }
   evNow = { type, slot, start: slot * SLOT, end: slot * SLOT + (DEAD[type] ? DEAD[type] * 1000 : SLOT - 5000), r };
   evUnsub && evUnsub();
@@ -1183,6 +1191,11 @@ const FAIL = {
 function startEventVisuals() {
   if (!evNow) return;
   const e = evNow;
+  if (e.type === 'gift' && !params.get('evt')) {
+    if (giftTooSoon(e.start)) { evNow = null; renderBanner(); return; }
+    // أول واحد يشوف هدية النهارده بيسجّلها، والتاني بيشوف نفس الهدية (نفس الفترة)
+    net.tx('giftAt', cur => (cur && cur >= e.start) || (cur && net.now() - cur < GIFT_EVERY) ? undefined : net.now());
+  }
   if (DEAD[e.type]) {
     // العدّاد بيبدأ من أول ما حد يشوف الحدث، ولو مفيش وقت كفاية في الفترة دي نستنى اللي بعدها
     const now = net.now(), slotEnd = e.start + SLOT;
@@ -1780,7 +1793,7 @@ function updateStandBtn() {
 }
 $('btnEmotes').onclick = () => { $('moreSheet').classList.add('hide'); $('emotes').classList.toggle('hide'); $('chat').classList.add('hide'); $('panel').classList.add('hide'); sfx('click'); };
 $('emotes').onclick = e => { const b = e.target.closest('button'); if (b) emote(b.dataset.e); };
-let follow = true;
+let follow = true, headUp = 0, tagOver = -999;
 $('btnFollow').onclick = () => { follow = !follow; $('btnFollow').classList.toggle('on', follow); toast(follow ? 'الكاميرا بتمشي وراك 🎯' : 'الكاميرا حرة، حرّكها بصباعك'); sfx('click'); };
 $('btnCode').onclick = () => { showCode(); sfx('click'); };
 $('btnTasks').onclick = () => { sfx('click'); $('panel').classList.contains('hide') || $('panel').dataset.kind !== 'tasks' ? openTasks() : $('panel').classList.add('hide'); };
@@ -1919,14 +1932,18 @@ function updateTags() {
   const list = me ? [[me, me.tag], ...[...others.values()].map(o => [o.char, o.tag])] : [];
   // الاسم ميطلعش فوق أزرار ونقط الشاشة اللي فوق
   if ((hudT -= 1) <= 0) { hudT = 60; const st = document.querySelector('#hud .stats'); hudBottom = st && !$('hud').classList.contains('hide') ? st.getBoundingClientRect().bottom + 6 : 0; }
+  let over = -999;
   for (const [ch, t] of list) {
     const s = screenOf(ch);
-    if (hudBottom) { if (!t.hT || (t.hN = (t.hN || 0) + 1) % 30 === 0) t.hT = t.el.offsetHeight || 40; if (s.y - t.hT < hudBottom) s.y = hudBottom + t.hT; }
+    // الاسم والإيموجي دايمًا فوق الراس بالظبط (مبقاش بيتزق لتحت على الصدر لما يقرّب من أزرار فوق)،
+    // والكاميرا هي اللي بتنزّل الشخصية شوية لحد ما يبقى فيه مكان للاسم (نسخة 110، طلب محمد)
+    if (hudBottom && s.vis && ch.root.visible && !ch.root.userData.hideTag) { if (!t.hT || (t.hN = (t.hN || 0) + 1) % 30 === 0) t.hT = t.el.offsetHeight || 40; over = Math.max(over, hudBottom - (s.y - t.hT)); }
     setPos(t.el, s.vis && !ch.root.userData.hideTag, s.x, s.y);
     // من غير إيموجي واحنا نايمين (سرير، كنبة، بطانية الجنينة) — طلب محمد
     const lying = LYING_M.has(ch.mode);
     if (t.lying !== lying) { t.lying = lying; t.emo.style.display = lying ? 'none' : ''; }
   }
+  tagOver = over;
   // علامات المهام فوق الحاجات
   const want = new Map();
   if (inGame && place === 'home') {
@@ -2403,7 +2420,12 @@ function frame0(ts) {
   }
   controls.target.x = Math.max(-16, Math.min(16, controls.target.x));
   controls.target.z = Math.max(-11, Math.min(17, controls.target.z));
-  controls.target.y = window.__camY || 0;
+  // مكان للاسم فوق الراس: لو الاسم هيخبط في الأزرار اللي فوق، بنرفع نقطة الكاميرا (والكاميرا معاها) فالشخصية تنزل شوية
+  const hu0 = headUp;
+  if (tagOver > 0) headUp = Math.min(1.6, headUp + dt * (1 + tagOver / 60));
+  else if (tagOver < -70) headUp = Math.max(0, headUp - dt * .6);
+  if (headUp !== hu0) camera.position.y += headUp - hu0;
+  controls.target.y = (window.__camY || 0) + headUp;
   controls.update();
   if (place === 'home') updateWalls(world, camera, dt);
   updateLightPool(dt);

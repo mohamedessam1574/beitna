@@ -74,7 +74,7 @@ export async function run(c) {
     let fm = 0; const fw = setInterval(() => { fm = Math.max(fm, FD().a); }, 30);
     at(-4, 4.2); await wait(1500);
     ok(W.items.door_front && FD().a < .05, 'front door is a real door and shut', f2(FD().a));
-    ok(Dr.blocks(-4, 6), 'shut front door is solid');
+    ok(Dr.blocks(-4, 6), 'shut front door is solid'); await wait(2200);
     at(-4, 5.3); fm = 0; await wait(1500);
     ok(fm < .02, 'standing right inside the door: it stays shut', f2(fm), FD().why, JSON.stringify(X().cs()));
     at(-4, 4.2); await wait(300); fm = 0;

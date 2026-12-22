@@ -186,7 +186,7 @@ export function initBaby(ctx) {
   }
   function removeEnt() {
     if (!ent) return;
-    scene.remove(ent.char.root); ent.tag.el.remove();
+    scene.remove(ent.char.root); ent.char.dispose && ent.char.dispose(); ent.tag.el.remove();
     world.pickables = world.pickables.filter(o => o.userData.item !== 'baby');
     delete world.items.baby; ent = null;
     ctx.allChars().forEach(c => (c.carry = false));

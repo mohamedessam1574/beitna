@@ -82,7 +82,7 @@ function dressRb(ch, m, name) {
   m.traverse(o => {
     if (!o.isMesh || !o.material) return;
     const n = o.material.name || '';
-    if (/_opacity$/.test(n)) { o.material = o.material.clone(); ch.hairMats.push(o.material); }
+    if (/_opacity$/.test(n)) { o.material = o.material.clone(); o.material.userData.own = 1; ch.hairMats.push(o.material); }
     if (!/_body$/.test(n)) return;
     const mt = o.material.clone();
     mt.onBeforeCompile = sh => {
@@ -103,6 +103,7 @@ function dressRb(ch, m, name) {
         }`);
     };
     mt.customProgramCacheKey = () => 'rbcloth';
+    mt.userData.own = 1;
     o.material = mt;
   });
 }
@@ -221,6 +222,7 @@ export class Avatar extends Character {
     let g;
     try { g = await loadGLB(name); } catch (e) { console.warn('model', e); if (!this.fallback) { this.fallback = true; Character.prototype.build.call(this); super.setLook(this.look); } return; }
     if (this.modelName !== name) return;
+    this.freeModel();
     this.holder.clear();
     const m = cloneSkinned(g.scene);
     this.real = isReal(name);
@@ -250,6 +252,15 @@ export class Avatar extends Character {
     this._outfitOn = null; this.applyOutfit(true);
     this.onModel && this.onModel(m);
   }
+  // لما الشخصية تمشي من المشهد (ضيف، حرامي، موديل قديم) بنفضّي اللي كانت ماسكاه من ذاكرة كارت الشاشة
+  freeModel() {
+    if (!this.model) return;
+    try {
+      this.mixer && this.mixer.stopAllAction();
+      this.model.traverse(o => { if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose(); if (o.isMesh && o.material && o.material.userData && o.material.userData.own) o.material.dispose(); });
+    } catch { }
+  }
+  dispose() { this.freeModel(); this.model = null; this.mixer = null; }
   // صورة الوش الحقيقية على راس الشخصية
   setFace(url, force) {
     if (!force && url === this.faceURL) return;

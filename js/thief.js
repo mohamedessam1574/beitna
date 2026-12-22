@@ -147,7 +147,7 @@ export function initThief(ctx) {
   }
   function stop() {
     if (!T) { restore(); return; }
-    scene.remove(T.c.root); T.tag.el.remove();
+    scene.remove(T.c.root); T.c.dispose && T.c.dispose(); T.tag.el.remove();
     world.pickables = world.pickables.filter(o => o.userData.item !== 'thief' && o.userData.item !== 'thdoor' && o.userData.item !== 'thwin');
     delete world.items.thief; delete world.items.thdoor; delete world.items.thwin;
     const d = door(); if (d && d.userData.item === 'thdoor') delete d.userData.item;

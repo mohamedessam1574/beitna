@@ -286,7 +286,7 @@ export function initGuests(ctx) {
   }
   function removeGuest(g) {
     if (!g) return;
-    scene.remove(g.char.root); g.tag.el.remove();
+    scene.remove(g.char.root); g.char.dispose && g.char.dispose(); g.tag.el.remove();
     world.pickables = world.pickables.filter(o => o.userData.item !== g.id);
     delete world.items[g.id];
     ctx.holdProp && ctx.holdProp(g.char, null);

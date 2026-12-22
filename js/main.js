@@ -412,7 +412,7 @@ function enter(code, isNew) {
   goLandscape();
   store.set('house', code);
   beat(); setInterval(beat, 4000);
-  if (preview) { scene.remove(preview.root); preview = null; }
+  if (preview) { scene.remove(preview.root); preview.dispose(); preview = null; }
   $('lobby').classList.add('hide'); $('hud').classList.remove('hide');
   $('hudCode').textContent = code;
   controls.autoRotate = false;
@@ -603,12 +603,12 @@ function onPlayers(all) {
   const offKeep = ents.filter(([, d]) => !d.on && !onNames.has(d.name)).sort((a, b) => (b[1].t || 0) - (a[1].t || 0))[0]?.[0];
   for (const [uid, o] of others) {
     const d = all[uid];
-    if (!d || (!d.on && uid !== offKeep)) { unregMate(o.char); scene.remove(o.char.root); o.tag.el.remove(); others.delete(uid); }
+    if (!d || (!d.on && uid !== offKeep)) { unregMate(o.char); scene.remove(o.char.root); o.char.dispose(); o.tag.el.remove(); others.delete(uid); }
   }
   for (const [uid, d] of ents) {
     if (!d.on && uid !== offKeep) continue;
     let o = others.get(uid);
-    if (o && o.char.g !== d.g) { unregMate(o.char); scene.remove(o.char.root); o.tag.el.remove(); others.delete(uid); o = null; }
+    if (o && o.char.g !== d.g) { unregMate(o.char); scene.remove(o.char.root); o.char.dispose(); o.tag.el.remove(); others.delete(uid); o = null; }
     if (!o) {
       const char = new Character({ g: d.g, look: d.look, name: d.name });
       regMate(char);

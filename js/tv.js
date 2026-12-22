@@ -54,7 +54,7 @@ export function initTV(ctx) {
     osdG.fillStyle = '#fff'; osdG.textAlign = 'center'; osdG.textBaseline = 'middle';
     osdG.font = 'bold 46px Cairo, sans-serif'; osdG.fillText(String(ch + 1), 55, 55);
     osdG.textAlign = 'right'; osdG.font = 'bold 30px Cairo, sans-serif'; osdG.fillText(c.name, 258, 42);
-    osdG.font = '600 20px Cairo, sans-serif'; osdG.fillStyle = '#ffd7d2'; osdG.fillText(c.search ? '🔍 من بحثكم' : (c.src[0].p ? (c.sp && musicSrc === 'sp' && spState !== 'fail' ? '🎵 سبوتيفاي • ' : '🎵 ') : '🔴 مباشر • ') + c.sub), 258, 72);
+    osdG.font = '600 20px Cairo, sans-serif'; osdG.fillStyle = '#ffd7d2'; osdG.fillText(c.search ? '🔍 من بحثكم' : (c.src[0].p ? (c.sp && musicSrc === 'sp' && spState !== 'fail' ? '🎵 سبوتيفاي • ' : '🎵 ') : '🔴 مباشر • ') + c.sub, 258, 72);
     osdTex.needsUpdate = true;
   }
   function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }

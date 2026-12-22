@@ -419,6 +419,7 @@ async function goLandscape() {
 }
 document.addEventListener('click', () => { if (inGame) goLandscape(); }, { once: false, passive: true });
 function enter(code, isNew) {
+  window.__tIn = performance.now();
   goLandscape();
   store.set('house', code);
   beat(); setInterval(beat, 4000);
@@ -506,6 +507,7 @@ function enter(code, isNew) {
     setOn: on => { net.setShared('tv', on); if (net.offline) setTV(on); },
   });
   if (params.has('seatprobe') && params.has('local')) import('./seatprobe.js?v=131').then(m => m.run({ world, me: () => me, useItem, goIdle }));
+  if (params.has('perftest') && params.has('local')) setTimeout(() => import('./perftest.js?v=' + Date.now()).then(m => m.run({ me: () => me, net, tv: () => tvApi, ver: VER })), 500);
   if (params.has('tvtest') && params.has('local')) setTimeout(() => import('./tvtest.js?v=131').then(m => m.run({ tv: tvApi, world, me: () => me, useItem, goIdle, shared, evNow: () => evNow, evData: () => evData, $ })), 2500);
   rooms = initRooms({
     scene, net, world, toast, sfx, walkTo, publish, goIdle, me: () => me, place: () => place, isNight: () => isNight, inGame: () => inGame,
@@ -2556,12 +2558,15 @@ function soundUpdate(dt) {
 
 // لو حصلت غلطة في فريم، اللعبة تكمّل عادي بدل ما تقف
 let frameErrN = 0;
+const PERF = params.has('perftest') && params.has('local') ? (window.__fms = []) : null;   // قياس السرعة بس
 function frame(ts) {
+  const p0 = PERF ? performance.now() : 0;
   try { frame0(ts); }
   catch (e) {
     if (frameErrN++ < 5) { console.error(e); try { const a = store.get('errs', []); a.push([Date.now(), 'frame: ' + String(e && e.message || e).slice(0, 200)]); store.set('errs', a.slice(-20)); } catch { } }
     requestAnimationFrame(frame);
   }
+  if (PERF) PERF.push(performance.now() - p0);
 }
 function frame0(ts) {
   if (cap30 && ts && ts - lastFrame < 30) { requestAnimationFrame(frame); return; }

@@ -17,6 +17,12 @@ export async function run(c) {
         R.querySelector('[data-t=next]').click(); await wait(2500);
         const d = c.tv.dbg(); log('ch', c.tv.channel(), R.querySelector('.tvch').textContent.trim(), '| src', (d.src || '').replace(/\?.*/, '').slice(-60), 'pl', d.pl, 'err', d.songErr, 'pstate', d.pstate, 'srcI', d.srcI);
       }
+      R.querySelector('[data-t=next]').click(); await wait(2500); R.querySelector('[data-t=next]').click(); await wait(2500); R.querySelector('[data-t=next]').click(); await wait(2500); R.querySelector('[data-t=next]').click(); await wait(2500);
+      log('on ch', c.tv.channel(), 'song row visible', !R.querySelector('.song').classList.contains('hide'));
+      R.querySelector('[data-t=snext]').click(); await wait(400); log('after ⏭ shared', JSON.stringify(c.shared.tvsong), 'dbg', JSON.stringify(c.tv.dbg().pstate));
+      R.querySelector('[data-t=vdn]').click(); R.querySelector('[data-t=vdn]').click(); await wait(300); log('vol after ➖➖', localStorage.getItem('tvVol'), 'bar', R.querySelector('.tvvol').style.getPropertyValue('--v'), 'player vol', c.tv.dbg().vol);
+      R.querySelector('[data-t=vup]').click(); R.querySelector('[data-t=vup]').click(); await wait(300); log('vol after ➕➕', localStorage.getItem('tvVol'));
+      R.querySelector('[data-t=prev]').click(); await wait(500); log('back to live ch', c.tv.channel(), 'song row hidden', R.querySelector('.song').classList.contains('hide'));
       log('DONE'); return;
     }
     // 1) لمّ الغسيل في العاصفة

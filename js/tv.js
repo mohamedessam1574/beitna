@@ -76,8 +76,8 @@ export function initTV(ctx) {
     box = document.createElement('div'); box.id = 'tvbox';
     canvas.parentNode.insertBefore(box, canvas);   // قبل الـ canvas = وراه
     const bar = document.createElement('div'); bar.className = 'tvbigbar';
-    bar.innerHTML = `<button data-t="prev">▼</button><b></b><button data-t="next">▲</button><button data-t="snd">🔊</button><button data-t="close">✕</button>`;
-    bar.onclick = e => { const t = e.target.closest('button')?.dataset.t; if (t === 'prev') press(-1); else if (t === 'next') press(1); else if (t === 'snd') soundTap(); else if (t === 'close') setBig(false); };
+    bar.innerHTML = `<button data-t="prev">▼</button><b></b><button data-t="next">▲</button><button data-t="sprev" class="sg">⏮</button><button data-t="snext" class="sg">⏭</button><button data-t="vdn">➖</button><button data-t="vup">➕</button><button data-t="snd">🔊</button><button data-t="close">✕</button>`;
+    bar.onclick = e => { const t = e.target.closest('button')?.dataset.t; if (t === 'prev') press(-1); else if (t === 'next') press(1); else if (t === 'snd') soundTap(); else if (t === 'close') setBig(false); else if (t === 'snext') songStep(1); else if (t === 'sprev') songStep(-1); else if (t === 'vup') volStep(1); else if (t === 'vdn') volStep(-1); };
     document.body.appendChild(bar); box.bar = bar;
   }
   function kill() {
@@ -166,7 +166,7 @@ export function initTV(ctx) {
   function setBig(on) {
     big = on; lastCss = '';
     if (!box) return;
-    box.classList.toggle('big', on); box.bar.classList.toggle('on', on);
+    box.classList.toggle('big', on); box.bar.classList.toggle('on', on); box.bar.classList.toggle('music', isMusic());
     if (on) box.bar.querySelector('b').textContent = `${ch + 1} • ${CHANNELS[ch].name}`;
     // الآيفون مش بيسمح يشتغل بصوت إلا بدوسة على الفيديو نفسه: نفتحه بصوت وبزرار التشغيل بتاع يوتيوب
     if (on && (pstate !== 'play' || needTap || lastMut || !withSnd)) { srcI = 0; start(true); toast('لو الفيديو واقف، دوس ▶ عليه مرة واحدة', 2600); }
@@ -179,6 +179,7 @@ export function initTV(ctx) {
     ch = i; chBy = by || null; if (n !== undefined) chN = n;
     switchT = .75; osdT = 3.2; drawOsd();
     if (box && big) box.bar.querySelector('b').textContent = `${ch + 1} • ${CHANNELS[ch].name}`;
+    if (box) box.bar.classList.toggle('music', isMusic());
     if (changed) { srcI = 0; if (pstate !== 'off' || active()) tune(); }
   }
   function press(dir) {
@@ -192,6 +193,12 @@ export function initTV(ctx) {
     loadApi();
   }
   function onShared(k, v) {
+    if (k === 'tvsong') {
+      if (!v || v.n === songN || v.by === net.uid || v.ch !== ch) return;
+      songN = v.n; const o = ctx.others().get(v.by); if (o) pressT.set(o.char, performance.now());
+      if (pstate !== 'off') songGo(v.d > 0 ? 1 : -1);
+      return;
+    }
     if (k !== 'tvch' || !v || v.n === chN) return;
     if (v.by && v.by !== net.uid) { const o = ctx.others().get(v.by); if (o) pressT.set(o.char, performance.now()); }
     setChannel(v.i | 0, v.by, v.n);
@@ -209,7 +216,34 @@ export function initTV(ctx) {
     const m = ctx.me(), d = distMe();
     let v = d < 5 ? 1 : Math.max(0, 1 - (d - 5) / 9);
     if (!ctx.inside(m.pos.x, m.pos.z)) v *= .35;
-    return v * .85;
+    return v * .85 * userVol;
+  }
+  // علّي ووطّي الصوت من الريموت (نسخة 109): بيتحفظ على الجهاز ده بس
+  let userVol = (() => { const x = parseFloat(localStorage.getItem('tvVol')); return isNaN(x) ? 1 : Math.min(1, Math.max(0, x)); })(), iosVolTold = false;
+  function volStep(d) {
+    userVol = Math.round(Math.min(1, Math.max(0, userVol + d * .1)) * 10) / 10;
+    localStorage.setItem('tvVol', userVol); uiVol = -1;
+    pressT.set(ctx.me(), performance.now()); sfx('switch', { vol: .25 });
+    applySound(true);
+    if (ios && userVol > 0 && !iosVolTold) { iosVolTold = true; toast('على الآيفون: علّي ووطّي من زراير الموبايل نفسه، و➖ للآخر بيكتم التلفزيون', 3600); }
+    else toast(userVol ? `🔊 صوت التلفزيون ${Math.round(userVol * 10)} من 10` : '🔇 التلفزيون مكتوم', 1400);
+  }
+  // أغنية تانية من نفس المطرب (قنوات الأغاني بس)، والتاني بيتنقل معاك لنفس الأغنية
+  const isMusic = () => !!CHANNELS[ch].src[0].p;
+  let songN = null;
+  function songGo(d) {
+    if (!player || !ready) return;
+    try { if (d > 0) player.nextVideo(); else player.previousVideo(); } catch { }
+    pstate = 'load'; loadT = 0; switchT = .45; osdT = 2.4; drawOsd();
+  }
+  function songStep(d) {
+    if (!isMusic()) return;
+    pressT.set(ctx.me(), performance.now());
+    const it = world.items.tv; sfx('switch', { at: it ? { x: it.x, z: it.z } : undefined, vol: .4 });
+    songN = Date.now() % 1e9 + Math.random();
+    net.setShared('tvsong', { d, ch, n: songN, by: net.uid });
+    if (!player || !ready) { toast('استنى القناة تفتح الأول 🎵', 1600); return; }
+    songGo(d);
   }
   const watching = c => c && c.root.visible && WATCHING.has(c.mode) && tvPos(_p) && Math.hypot(c.pos.x - _p.x, c.pos.z - _p.z) < 6.5;
 
@@ -251,6 +285,9 @@ export function initTV(ctx) {
   ui.innerHTML = `<div class="tvch"><b>1</b><span></span></div>
     <button data-t="next" aria-label="القناة اللي بعدها">▲</button>
     <button data-t="prev" aria-label="القناة اللي قبلها">▼</button>
+    <div class="tvrow song"><button data-t="sprev" class="xs" aria-label="الأغنية اللي فاتت">⏮</button><button data-t="snext" class="xs" aria-label="أغنية تانية">⏭</button></div>
+    <div class="tvrow"><button data-t="vdn" class="xs" aria-label="وطّي الصوت">➖</button><button data-t="vup" class="xs" aria-label="علّي الصوت">➕</button></div>
+    <i class="tvvol"></i>
     <button data-t="big" class="sm" aria-label="اتفرج كبير">⛶</button>
     <button data-t="snd" class="sm hide" aria-label="شغّل بالصوت">▶</button>`;
   ui.onclick = e => {
@@ -258,9 +295,11 @@ export function initTV(ctx) {
     if (t === 'next') press(1); else if (t === 'prev') press(-1);
     else if (t === 'big') { if (!world.tv.on) press(0); setBig(!big); }
     else if (t === 'snd') soundTap();
+    else if (t === 'snext') songStep(1); else if (t === 'sprev') songStep(-1);
+    else if (t === 'vup') volStep(1); else if (t === 'vdn') volStep(-1);
   };
   document.body.appendChild(ui);
-  let uiShown = false, uiCh = -1, uiSnd = null;
+  let uiShown = false, uiCh = -1, uiSnd = null, uiVol = -1;
 
   /* ---------- كل فريم ---------- */
   function homography(P) {
@@ -376,7 +415,8 @@ export function initTV(ctx) {
     // لوحة الريموت تظهر وانت قاعد قدام التلفزيون
     const show = watching(me) && ctx.home() && !(ctx.uiBusy && ctx.uiBusy());
     if (show !== uiShown) { ui.classList.toggle('hide', !show); uiShown = show; if (!show && big) setBig(false); }
-    if (show && uiCh !== ch) { uiCh = ch; ui.querySelector('.tvch b').textContent = world.tv.on ? ch + 1 : '⏻'; ui.querySelector('.tvch span').textContent = CHANNELS[ch].name; }
+    if (show && uiCh !== ch) { uiCh = ch; ui.querySelector('.tvch b').textContent = world.tv.on ? ch + 1 : '⏻'; ui.querySelector('.tvch span').textContent = CHANNELS[ch].name; ui.querySelector('.song').classList.toggle('hide', !isMusic()); if (box) box.bar.classList.toggle('music', isMusic()); }
+    if (show && uiVol !== userVol) { uiVol = userVol; const k = Math.round(userVol * 10); ui.querySelector('.tvvol').style.setProperty('--v', k * 10 + '%'); ui.querySelector('.tvvol').title = k; }
     const ask = needTap || needPlay;
     if (show && uiSnd !== ask) { uiSnd = ask; ui.querySelector('[data-t=snd]').classList.toggle('hide', !ask); ui.querySelector('[data-t=big]').classList.toggle('pulse', ask); }
   }

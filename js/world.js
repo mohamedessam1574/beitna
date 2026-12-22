@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as T from './textures.js?v=125';
+import * as T from './textures.js?v=126';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -630,7 +630,7 @@ export function buildWorld(scene, grid) {
     id: 'toilet', name: 'التواليت 🚽', actions: [{ id: 'toilet', label: 'استخدم' }], spots: [{ az: .7, pz: .3, py: .44, ry: 0 }],
   });
   add(F.bathSink(), .75, -5.65, 0, [.6, .45], {
-    id: 'bsink', name: 'الحوض', actions: [{ id: 'wash', label: 'اغسل وشك 💦' }], spots: [{ az: .6 }, { ax: -.3, az: .62 }, { ax: .3, az: .62 }],
+    id: 'bsink', name: 'الحوض', actions: [{ id: 'wash', label: 'اغسل وشك 💦' }], spots: [{ az: .44 }, { ax: -.29, az: .47 }, { ax: .29, az: .47 }],
   });
   add(F.washer(), 2.5, -3.5, -Math.PI / 2, [.62, .6], {
     id: 'washer', name: 'الغسالة 🧺', actions: [{ id: 'laundry', label: 'شغّل الغسيل' }], spots: [{ az: .7 }],

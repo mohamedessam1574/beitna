@@ -73,10 +73,12 @@ export function initDoors(ctx) {
     const d = Object.values(D).find(q => q.it === item); if (!d) return;
     const me = ctx.me(), inside = myRoom() === d.id, sp = d.it.spots[inside ? 1 : 0];
     const go = fn => { if (Math.hypot(me.pos.x - sp.ax, me.pos.z - sp.az) < .6) fn(); else if (!ctx.walkTo(sp.ax, sp.az, fn)) fn(); };
-    if (aid === 'open') go(() => { set(d.id, { shut: false, lock: null }); toast('سبت الباب مفتوح 🚪', 1500); });
-    if (aid === 'shut') go(() => { set(d.id, { shut: true }); toast('قفلت الباب 🚪', 1500); });
-    if (aid === 'lock') go(() => { set(d.id, { shut: true, lock: uid() }); sfx('latch', { vol: .8 }); toast('قفلت الحمام بالترباس 🔒 محدش هيدخل', 2200); });
-    if (aid === 'unlock') go(() => { set(d.id, { lock: null }); sfx('latch', { vol: .8 }); toast('فتحت الترباس 🔓', 1500); });
+    // الفتح والقفل والترباس من مكانك على طول، من غير ما تمشي للباب (المشي ليه كان بيفتّحه نص فتحة ويقفل) (نسخة 118)
+    const now = fn => fn();
+    if (aid === 'open') now(() => { set(d.id, { shut: false, lock: null }); toast('سبت الباب مفتوح 🚪', 1500); });
+    if (aid === 'shut') now(() => { set(d.id, { shut: true }); toast('قفلت الباب 🚪', 1500); });
+    if (aid === 'lock') now(() => { set(d.id, { shut: true, lock: uid() }); sfx('latch', { vol: .8 }); toast('قفلت الحمام بالترباس 🔒 محدش هيدخل', 2200); });
+    if (aid === 'unlock') now(() => { set(d.id, { lock: null }); sfx('latch', { vol: .8 }); toast('فتحت الترباس 🔓', 1500); });
     if (aid === 'knock') go(() => {
       me.face(d.cx, 0); sfx('knock', { at: { x: d.cx, z: 0 } });
       net.update('doors', { knock: { room: d.id, by: uid(), name: ctx.myName ? ctx.myName() : '', g: ctx.myG ? ctx.myG() : '', t: net.now() } });
@@ -94,7 +96,8 @@ export function initDoors(ctx) {
       // ترباس الحمام: الباب بيبقى حيطة لأي حد (حتى اللي قافله لازم يفتح الترباس الأول) (نسخة 114، طلب محمد)
       const block = locked;
       if (block !== d.blocked) { d.blocked = block; (block ? world.grid.blockRect : world.grid.unblockRect).call(world.grid, d.cx, 0, d.w, .3, 0, .08); }
-      const near = cs.some(c => Math.hypot(c.pos.x - d.cx, c.pos.z) < NEAR);
+      // الباب بيتفتح بس لحد ماشي ناحيته، مش لحد واقف جنبه
+      const near = cs.some(c => c.mode === 'walk' && Math.hypot(c.pos.x - d.cx, c.pos.z) < NEAR);
       const want = locked ? 0 : !s.shut ? 1 : near || performance.now() - (d.req || 0) < 600 ? 1 : 0;
       const prev = d.a;
       d.a += Math.max(-dt * 2.2, Math.min(dt * 2.2, want - d.a));
@@ -103,6 +106,8 @@ export function initDoors(ctx) {
       // بيفتح لجوه الأوضة (ناحية z السالبة) بحركة ناعمة
       const k = d.a * d.a * (3 - 2 * d.a);
       d.pivot.rotation.y = k * OPEN;
+      // حد بيحاول يفتح باب مقفول بالترباس: الأُكرة بتتهز شوية والباب مبيتحركش
+      if (locked && performance.now() - (d.rattle || 0) < 350) d.pivot.rotation.y = Math.sin(performance.now() / 18) * .008;
       if (d.bolt) d.bolt.position.x = d.w - .06 - .1 - (locked ? .05 : 0);
       // الباب نفسه دايمًا باين بطوله حتى لو الحيطة اتقصت قدام الكاميرا (نسخة 113، طلب محمد)،
       // والحتة اللي فوقه بس هي اللي بتختفي مع الحيطة
@@ -146,7 +151,16 @@ export function initDoors(ctx) {
   const occ = () => Object.values(D).map(d => d.proxy);
   // الباب المقفول أو اللي لسه بيتفتح صلب: مينفعش تعدّي منه لحد ما يتفتح
   // وأي حد بيخبط فيه (حتى لو مش في القايمة) الباب بيتفتحله لو مش مقفول بالترباس
-  const blocks = (x, z) => { if (Math.abs(z) > .32) return false; for (const d of Object.values(D)) if (x > d.x0 - .05 && x < d.x1 + .05 && d.a < .75) { d.req = performance.now(); return true; } return false; };
+  const blocks = (x, z) => {
+    if (Math.abs(z) > .32) return false;
+    for (const d of Object.values(D)) if (x > d.x0 - .05 && x < d.x1 + .05 && d.a < .75) {
+      const t = performance.now();
+      if (d.bolt && S(d.id).lock) { if (t - (d.rattle || 0) > 1500) { d.rattle = t; sfx('latch', { at: { x: d.cx, z: 0 }, vol: .35 }); } }
+      else d.req = t;
+      return true;
+    }
+    return false;
+  };
   const dbg = () => ({ st, D, roomOf, muffle });
   return { update, act, listen: () => net.on('doors', onNet), muffle, shutRoom, occ, blocks, dbg, roomOf };
 }

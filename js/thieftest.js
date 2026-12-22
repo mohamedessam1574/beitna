@@ -17,7 +17,7 @@ export async function run(ctx) {
   L('mode', mode, 'start', d());
   // متابعة الحالات
   let last = '';
-  const iv = setInterval(() => { const x = d(); const s = x ? `${x.ph}|${x.mode}|ld=${x.ld}|in=${x.inside}` : 'none'; if (s !== last) { last = s; L('state', s, x && [x.x, x.z, x.y], 'banner:', ctx.banner()); } }, 150);
+  const iv = setInterval(() => { const x = d(); const s = x ? `${x.ph}|${x.mode}|kf=${x.kf}|ld=${x.ld}|in=${x.inside}` : 'none'; if (s !== last) { last = s; L('state', s, x && [x.x, x.z, x.y], 'win', x && x.win, 'banner:', ctx.banner()); } }, 150);
   me().pos.set(-12, 0, 12); me().mode = 'idle';
   await until(() => d(), 300000, 500);
   const ok = await until(() => d() && d().dressed, 15000); L('dressed', ok, d() && d().model);

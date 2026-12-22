@@ -16,7 +16,7 @@ export async function run(c) {
     log('  angles bed/bath/baby', f2(X().D.bed.a), f2(X().D.bath.a), f2(X().D.baby.a));
     ok(X().D.bed.a > .9 && X().D.baby.a > .9 && X().D.bath.a < .1, 'bedroom + baby room open, bathroom shut at first');
     // بيتفتح لما تقرّب ويتقفل لما تبعد
-    at(1, .9); await wait(1300); ok(X().D.bath.a > .9, 'bathroom door opens as you come', f2(X().D.bath.a));
+    at(1, .9); me.mode = 'walk'; await wait(1300); ok(X().D.bath.a > .9, 'bathroom door opens as you come', f2(X().D.bath.a));
     at(1, 3); await wait(1300); ok(X().D.bath.a < .05, 'and closes behind you', f2(X().D.bath.a));
     // تقفل باب أوضة النوم
     at(-5, .8); await wait(300);
@@ -24,7 +24,7 @@ export async function run(c) {
     at(-3, 3); await wait(1300);
     ok(X().st.bed?.shut === true && X().D.bed.a < .05, 'bedroom door shut and stays shut', f2(X().D.bed.a));
     ok(Dr.blocks(-5, 0), 'shut door is solid: you cannot walk through it');
-    at(-5, .5); await wait(1200); ok(X().D.bed.a > .9 && !Dr.blocks(-5, 0), 'walking up to it opens it, then you can pass', f2(X().D.bed.a));
+    at(-5, .5); me.mode = 'walk'; await wait(1200); ok(X().D.bed.a > .9 && !Dr.blocks(-5, 0), 'walking up to it opens it, then you can pass', f2(X().D.bed.a));
     at(-3, 3); await wait(1300);
     ok(W.items.door_bed.actions.map(a => a.id).join() === 'open', 'menu offers to leave it open', W.items.door_bed.actions.map(a => a.label).join(' | '));
     // الصوت
@@ -42,9 +42,13 @@ export async function run(c) {
     // ترباس الحمام: إنت جوه
     at(1, -2); await wait(400);
     ok(W.items.door_bath.actions.some(a => a.id === 'lock'), 'inside the bathroom: bolt option', W.items.door_bath.actions.map(a => a.label).join(' | '));
-    Dr.act('lock', W.items.door_bath); await until(() => X().st.bath?.lock === 'me', 4000);
+    at(1, -.8); await wait(1300);
+    ok(X().D.bath.a < .05, 'standing still next to the shut bathroom door: it stays shut', f2(X().D.bath.a));
+    let mx = 0; const watch = setInterval(() => { mx = Math.max(mx, X().D.bath.a); }, 30);
+    Dr.act('lock', W.items.door_bath); await until(() => X().st.bath?.lock === 'me', 4000); await wait(1500);
+    ok(mx < .02, 'bolting: the door does not move at all (max opening ' + f2(mx) + ')');
     ok(X().st.bath.lock === 'me' && W.items.door_bath.actions[0].id === 'unlock', 'bolted from inside, can unbolt');
-    at(1, -.8); await wait(900); ok(X().D.bath.a < .05, 'bolted door stays shut even next to it', f2(X().D.bath.a));
+    at(1, -.6); me.mode = 'walk'; await wait(900); Dr.blocks(1, -.1); await wait(300); ok(mx < .02 && X().D.bath.a < .05, 'bolted door stays shut even walking into it', f2(X().D.bath.a)); clearInterval(watch);
     ok(!W.grid.freeAt(1, 0) && Dr.blocks(1, 0), 'bolted: even you cannot walk out until you unbolt');
     ok(/افتح الترباس/.test(document.getElementById('toast').textContent), 'tells you to unbolt first:', document.getElementById('toast').textContent);
     at(1, 3); await wait(2000);

@@ -41,7 +41,7 @@ export function initThief(ctx) {
   const now = () => net.now();
   const uid = () => net.uid || 'me';
   const V = () => new THREE.Vector3();
-  const _a = V(), _b = V(), _c = V(), _p = V(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _s = V();
+  const _a = V(), _b = V(), _c = V(), _p = V(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _s = V(), _d = V();
 
   let T = null;            // الحرامي الحالي (عند كل الأجهزة)
   let stolen = {};         // stolen/tv = وقت ما اتسرق
@@ -138,7 +138,7 @@ export function initThief(ctx) {
       // اللي بيتبعت للتانيين
       net: null, lerp: { x: sx, z: sz, y: 0, r: 0 }, dressed: false,
     };
-    T.plan = [[ix, iz], [w.x + w.nx * .78, w.z + w.nz * .78]];
+    T.plan = [[ix, iz], [w.x + w.nx * .55, w.z + w.nz * .55]];
     T.inPt = [w.x - w.nx * .8, w.z - w.nz * .8];
     T.steps = T.loot === 'tv'
       ? [{ k: 'kitchen', x: 6.95, z: 5.35, dur: 5 }, { k: 'tv', x: -6.85, z: 3.2, dur: 6 }]
@@ -176,12 +176,13 @@ export function initThief(ctx) {
     d.rotation.y += (tr - d.rotation.y) * k; d.position.z += (tz - d.position.z) * k;
     if (!doorLocked && Math.abs(tr - d.rotation.y) < .01) { d.rotation.y = tr; d.position.z = tz; doorMoved = false; }
   }
-  // الشباك بيتزق (شيش سحّاب)
+  // الشباك بيتفتح على الآخر: الإزاز بيتزق لجنب والقايم اللي في النص بيتشال، فالفتحة كلها فاضية
+  function winParts(gi) { const gl = world.windows[gi]; if (!gl) return null; const mul = gl.parent && gl.parent.children[4]; return { gl, mul }; }
   function setWin(gi) {
     if (winClosedFor === gi) return;
-    if (winClosedFor != null) { const g = world.windows[winClosedFor]; if (g && g.userData.x0 != null) g.position.x = g.userData.x0; }
+    if (winClosedFor != null) { const w = winParts(winClosedFor); if (w && w.gl.userData.x0 != null) { w.gl.position.x = w.gl.userData.x0; w.gl.scale.x = 1; if (w.mul) w.mul.visible = true; } }
     winClosedFor = gi;
-    if (gi != null) { const g = world.windows[gi]; if (g) { if (g.userData.x0 == null) g.userData.x0 = g.position.x; g.position.x = g.userData.x0 + .48; } }
+    if (gi != null) { const w = winParts(gi); if (w) { if (w.gl.userData.x0 == null) w.gl.userData.x0 = w.gl.position.x; w.gl.scale.x = .1; w.gl.position.x = w.gl.userData.x0 + .5; if (w.mul) w.mul.visible = false; } }
   }
   const tvSet = () => { const o = world.items.tv?.obj; return o ? o.children.slice(3, 7) : []; };
   const tvGone = () => !!(stolen.tv && now() - stolen.tv < 2 * 3600e3);
@@ -250,11 +251,41 @@ export function initThief(ctx) {
     c.targetYaw = Math.atan2(to[0] - from[0], to[1] - from[1]);
   }
   function setPh(ph) { T.ph = ph; T.pt = now(); }
+  // التسلّق من الشباك: يحط إيده على الحافة ويطلع يقعد مقرفص عليها جوه فتحة الشباك، وبعدين ينزل من الناحية التانية
+  // (الحافة على ارتفاع 0.98 والفتحة 0.94 بس، فهو مقرفص ومايل لقدام عشان ميخبطش في الحيطة ولا في الشباك)
+  const SILL = .98;
+  function climbWin(inward, then) {
+    const w = WINS[T.wi], c = T.c, s = inward ? 1 : -1; // s: ناحية برة اللي جاي منها
+    const sx = w.x + w.nx * .14 * s, sz = w.z + w.nz * .14 * s, ex = w.x - w.nx * .62 * s, ez = w.z - w.nz * .62 * s;
+    c.path = []; c.mode = 'hide';
+    c.targetYaw = Math.atan2(-w.nx * s, -w.nz * s); c.yaw = c.targetYaw;
+    T.arc = null;
+    // 1) يقرّب من الحيطة ويحط إيديه على الحافة  2) يشد نفسه لفوق لازق في الحيطة من برة  3) يدخل رجليه ويقعد على الحافة
+    // 4) يبص يمين وشمال لحظة  5) ينط للناحية التانية
+    const ax = w.x + w.nx * .44 * s, az = w.z + w.nz * .44 * s, bx = w.x + w.nx * .34 * s, bz = w.z + w.nz * .34 * s;
+    T.kf = { t: 0, segs: [
+      { from: [c.pos.x, 0, c.pos.z], to: [ax, 0, az], dur: .3, hands: 1 },
+      { from: [ax, 0, az], to: [bx, SILL, bz], dur: .65, ease: 'up', hands: 1 },
+      { from: [bx, SILL, bz], to: [sx, SILL, sz], dur: .35, hands: 1 },
+      { from: [sx, SILL, sz], to: [sx, SILL, sz], dur: .35 },
+      { from: [sx, SILL, sz], to: [ex, 0, ez], dur: .6, ease: 'drop' },
+    ], i: 0, then };
+  }
+  function stepKf(dt) {
+    const K = T.kf, c = T.c, S = K.segs[K.i]; K.t += dt;
+    const k = Math.min(1, K.t / S.dur);
+    const e = k * k * (3 - 2 * k);
+    const y = S.ease === 'up' ? S.from[1] + (S.to[1] - S.from[1]) * Math.sin(k * Math.PI / 2) : S.ease === 'drop' ? S.from[1] + (S.to[1] - S.from[1]) * k * k : S.to[1];
+    c.root.position.set(S.from[0] + (S.to[0] - S.from[0]) * e, y, S.from[2] + (S.to[2] - S.from[2]) * e);
+    c.mode = K.i === 0 ? 'take' : 'hide';
+    if (k >= 1) { K.i++; K.t = 0; if (K.i >= K.segs.length) { T.kf = null; c.root.position.y = 0; c.mode = 'idle'; K.then && K.then(); } }
+  }
 
   function hostAI(dt) {
     const c = T.c, t = now(), P = players();
     // بيبدأ لما حد يكون في البيت
     if (T.ph === 'wait') { c.root.visible = true; setPh('in0'); arc([c.pos.x, c.pos.z], T.plan[0], 1.1, 1.1, 'scared', () => { noise('stHard', c.pos.x, c.pos.z, false); setPh('sneak'); if (!goTo(T.plan[1][0], T.plan[1][1], SNEAK, () => { setPh('pry'); c.mode = 'take'; c.face(WINS[T.wi].x, WINS[T.wi].z); }, true)) { c.place(...T.plan[1]); setPh('pry'); c.mode = 'take'; } }); }
+    if (T.kf) { stepKf(dt); return; }
     if (T.arc) {
       const A = T.arc; A.t += dt; const k = Math.min(1, A.t / A.dur), e = k * k * (3 - 2 * k);
       c.root.position.set(A.from[0] + (A.to[0] - A.from[0]) * e, Math.sin(Math.PI * k) * A.h, A.from[1] + (A.to[1] - A.from[1]) * e);
@@ -283,7 +314,7 @@ export function initThief(ctx) {
     if (T.ph === 'pry' && t - T.pt > 900 && !T.pry1) { T.pry1 = 1; noise('creak', c.pos.x, c.pos.z, false); }
     if (T.ph === 'pry' && t - T.pt > 2600) {
       noise('latch', c.pos.x, c.pos.z, false); T.wo = 1; setWin(WINS[T.wi].gi); setPh('climb');
-      const w = WINS[T.wi]; arc([c.pos.x, c.pos.z], T.inPt, 1.5, .55, 'hide', () => { T.en = 1; T.inside = 1; noise('thud', c.pos.x, c.pos.z); nextStep(); });
+      climbWin(true, () => { T.en = 1; T.inside = 1; noise('thud', c.pos.x, c.pos.z); nextStep(); });
       items();
     }
     if (T.ph === 'search') {
@@ -331,8 +362,8 @@ export function initThief(ctx) {
     if (!goTo(st.x, st.z, SNEAK, () => { setPh('search'); c.mode = st.k === 'night' ? 'hide' : 'take'; c.face(st.k === 'kitchen' ? 8 : st.k === 'tv' ? -7.6 : -5.85, st.k === 'night' ? -5.6 : st.z); }, true)) { T.step++; nextStep(); }
   }
   function climbOut() {
-    const w = WINS[T.wi], c = T.c; setPh('climb');
-    arc([c.pos.x, c.pos.z], [w.x + w.nx * .8, w.z + w.nz * .8], 1.3, .55, 'hide', () => { T.inside = 0; noise('thud', c.pos.x, c.pos.z, false); toFence(); });
+    const c = T.c; setPh('climb');
+    climbWin(false, () => { T.inside = 0; noise('thud', c.pos.x, c.pos.z, false); toFence(); });
   }
   function exits() {
     const ex = [];
@@ -399,7 +430,7 @@ export function initThief(ctx) {
     else T.hint = { t: now(), to: p.uid };
   }
   function catchIt(together) {
-    const c = T.c; c.path = []; T.arc = null; setPh('caught'); c.mode = 'kneel';
+    const c = T.c; c.path = []; T.arc = null; T.kf = null; c.root.position.y = 0; setPh('caught'); c.mode = 'kneel';
     T.tog = together ? 1 : 0;
     say(pick(SAY.caught)); sfx('win'); ctx.shake(.15, .4);
     if (T.ld === 'tv') { T.ld = ''; T.tvDrop = 1; applyStolen(); }
@@ -432,7 +463,7 @@ export function initThief(ctx) {
   /* ---------------- مزامنة ---------------- */
   function pubNow() {
     const c = T.c;
-    const d = { x: +c.pos.x.toFixed(2), z: +c.pos.z.toFixed(2), y: +c.root.position.y.toFixed(2), r: +c.yaw.toFixed(2), m: c.mode, v: c.root.visible ? 1 : 0, sk: T.sk && c.mode === 'walk' ? 1 : 0, sp: +c.speed.toFixed(2), ph: T.ph, en: T.en, wo: T.wo, ld: T.ld, in: T.inside ? 1 : 0, st: T.stunUntil, pol: T.pol, gone: T.gone, res: T.res, by: uid() };
+    const d = { x: +c.pos.x.toFixed(2), z: +c.pos.z.toFixed(2), y: +c.root.position.y.toFixed(2), r: +c.yaw.toFixed(2), m: c.mode, v: c.root.visible ? 1 : 0, sk: T.sk && c.mode === 'walk' ? 1 : 0, sp: +c.speed.toFixed(2), ph: T.ph, kf: T.kf ? T.kf.i + 1 : 0, en: T.en, wo: T.wo, ld: T.ld, in: T.inside ? 1 : 0, st: T.stunUntil, pol: T.pol, gone: T.gone, res: T.res, by: uid() };
     if (T.n) d.n = T.n; if (T.s) d.s = T.s; if (T.hint) d.hint = T.hint;
     net.set(`evt/${T.slot}/th`, d);
   }
@@ -525,7 +556,7 @@ export function initThief(ctx) {
     if (!host || !r.hit || !T || ['caught', 'police', 'end', 'out', 'vault', 'in0'].includes(T.ph)) return;
     setTimeout(() => {
       if (!T || ['caught', 'police', 'end', 'out', 'vault'].includes(T.ph)) return;
-      const c = T.c; c.path = []; T.arc = null;
+      const c = T.c; c.path = []; T.arc = null; T.kf = null; c.root.position.y = 0;
       T.stunUntil = now() + (r.k === 'slip' ? 1700 : 2100); setPh('stun'); c.mode = 'wet'; T.seen = 1;
       say(pick(r.k === 'slip' ? SAY.slip : SAY.pillow));
       if (T.ld === 'tv') { T.ld = ''; T.tvDrop = 1; applyStolen(); toast('الحرامي وقّع التلفزيون 📺 ورجع مكانه', 2200); }
@@ -589,7 +620,7 @@ export function initThief(ctx) {
     if (host && !T.host && T.net && T.net.ph) { // بقيت أنا اللي بحرّكه (التاني خرج): نكمّل من آخر حالة
       const d = T.net, c0 = T.c;
       Object.assign(T, { ph: d.ph, en: d.en, wo: d.wo, ld: d.ld, inside: d.in, pol: d.pol || 0, gone: d.gone || 0, seen: d.ph === 'flee' || d.ph === 'trapped' ? 1 : T.seen });
-      c0.root.position.set(d.x, 0, d.z); c0.path = []; T.arc = null; T.net = null;
+      c0.root.position.set(d.x, 0, d.z); c0.path = []; T.arc = null; T.kf = null; T.net = null;
       if (d.ph === 'end') { }
       else if (['go', 'search', 'leave'].includes(d.ph)) { T.step = Math.min(T.step, T.steps.length); nextStep(); }
       else if (['flee', 'climb', 'stun', 'trapped', 'vault', 'out'].includes(d.ph)) { if (d.ph === 'out' || d.ph === 'vault') { c0.root.visible = false; escaped(); } else d.in ? flee() : toFence(); }
@@ -627,6 +658,19 @@ export function initThief(ctx) {
     if (act && walking) act.timeScale = T.sk ? .62 : Math.max(1.35, c.speed / 2.1 * 1.35);
     const f = _a.set(Math.sin(c.yaw), 0, Math.cos(c.yaw)), r = _b.set(-Math.cos(c.yaw), 0, Math.sin(c.yaw)); // r = يمين الحرامي
     if (T.sk && walking) { c.lean('Bip01_Spine1', f, .32); c.lean('Bip01_Head', f, -.18); }
+    // وهو بيتسلّق الشباك: ضهره مايل لقدام وراسه واطية عشان تعدّي من الفتحة، وإيديه على الحافة لحد ما يطلع عليها
+    const seg = T.kf ? T.kf.i : T.net && T.net.kf ? T.net.kf - 1 : -1;
+    if (seg >= 0) {
+      c.lean('Bip01_Spine1', f, seg >= 1 && seg <= 3 ? .55 : .25); c.lean('Bip01_Head', f, seg >= 1 && seg <= 3 ? .25 : 0);
+      const w = WINS[T.wi];
+      if (w && seg <= 2 && T.ld !== 'tv') {
+        const y = SILL + .02;
+        c.armIK('L', _c.set(w.x - r.x * .26, y, w.z - r.z * .26), _p.copy(r).negate().add(_s.set(0, -1, 0)));
+        c.armIK('R', _d.set(w.x + r.x * .26, y, w.z + r.z * .26), _p.copy(r).add(_s.set(0, -1, 0)));
+      }
+      c.flash.visible = false;
+      return;
+    }
     const tvOn = T.ld === 'tv' && !['caught', 'police'].includes(T.ph);
     c.tvProp.visible = tvOn;
     const night = ctx.isNight() && c.root.visible && !tvOn && ['sneak', 'pry', 'go', 'search', 'leave', 'in0', 'climb', 'flee', 'trapped'].includes(T.ph);
@@ -680,6 +724,6 @@ export function initThief(ctx) {
     return '🦹 في حرامي في البيت! اتحركوا بالراحة واقفلوا عليه الباب والشباك';
   }
 
-  const dbg = () => T && { ph: T.ph, en: T.en, wo: T.wo, ld: T.ld, inside: T.inside, x: +T.c.pos.x.toFixed(2), z: +T.c.pos.z.toFixed(2), y: +T.c.root.position.y.toFixed(2), mode: T.c.mode, seen: T.seen, dressed: T.dressed, model: !!T.c.model, res: T.res, pol: T.pol, gone: T.gone, host: T.host, vis: T.c.root.visible, wi: T.wi, loot: T.loot, door: doorLocked, flash: T.c.flash && T.c.flash.visible, tv: T.c.tvProp && T.c.tvProp.visible, acts: world.items.thief && world.items.thief.actions.map(a => a.id).join(',') };
+  const dbg = () => T && { ph: T.ph, kf: T.kf ? T.kf.i : -1, win: (() => { const g = world.windows[WINS[T.wi].gi]; return g ? +g.scale.x.toFixed(2) : null; })(), en: T.en, wo: T.wo, ld: T.ld, inside: T.inside, x: +T.c.pos.x.toFixed(2), z: +T.c.pos.z.toFixed(2), y: +T.c.root.position.y.toFixed(2), mode: T.c.mode, seen: T.seen, dressed: T.dressed, model: !!T.c.model, res: T.res, pol: T.pol, gone: T.gone, host: T.host, vis: T.c.root.visible, wi: T.wi, loot: T.loot, door: doorLocked, flash: T.c.flash && T.c.flash.visible, tv: T.c.tvProp && T.c.tvProp.visible, acts: world.items.thief && world.items.thief.actions.map(a => a.id).join(',') };
   return { char: () => T && T.c, dbg, start, stop, update, act, marks, banner, tvGone, applyStolen, active: () => !!T, busy: () => !!(T && ['caught', 'police', 'end'].includes(T.ph)) };
 }

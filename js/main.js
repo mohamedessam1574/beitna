@@ -1,34 +1,34 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { Grid } from './path.js?v=120';
-import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=120';
-import { SKIN, HAIR, SHIRT, PANTS, setGate } from './character.js?v=120';
-import { Avatar as Character, MODELS, thumbOf, loadProp, loadGLB, SLEEP, FACE } from './avatar.js?v=120';
-import { createNet, online, LocalNet } from './net.js?v=120';
-import { initDoors } from './doors.js?v=120';
-import { initWeather } from './weather.js?v=120';
-import { sfx, isMusic, setMusic, isSfx, setSfx, setOcclusion, setListener, loopOn, loopOff, loopSet, tickAudio, voiceMode, recMode } from './audio.js?v=120';
-import { playMini } from './minigames.js?v=120';
-import { initVersus } from './versus.js?v=120';
-import { initBaby } from './baby.js?v=120';
-import { buildDests, PLACES } from './dest.js?v=120';
-import { initDrive } from './drive.js?v=120';
-import { initPrank } from './prank.js?v=120';
-import { initBuild } from './build.js?v=120';
-import { initFun } from './fun.js?v=120';
-import { initStory } from './story.js?v=120';
-import { initKitchen } from './kitchen.js?v=120';
-import { initCouple } from './couple.js?v=120';
-import { initPillow } from './pillow.js?v=120';
-import { initGuests } from './guests.js?v=120';
-import { initTV } from './tv.js?v=120';
-import { initBath } from './bath.js?v=120';
-import { initRooms } from './rooms.js?v=120';
-import { initThief } from './thief.js?v=120';
-import { initFire } from './fire.js?v=120';
-import { initSleep } from './sleep.js?v=120';
-import { initShop } from './shop.js?v=120';
+import { Grid } from './path.js?v=125';
+import { buildWorld, updateWalls, SHOP, placeShopItem, makeCat } from './world.js?v=125';
+import { SKIN, HAIR, SHIRT, PANTS, setGate } from './character.js?v=125';
+import { Avatar as Character, MODELS, thumbOf, loadProp, loadGLB, SLEEP, FACE } from './avatar.js?v=125';
+import { createNet, online, LocalNet } from './net.js?v=125';
+import { initDoors } from './doors.js?v=125';
+import { initWeather } from './weather.js?v=125';
+import { sfx, isMusic, setMusic, isSfx, setSfx, setOcclusion, setListener, loopOn, loopOff, loopSet, tickAudio, voiceMode, recMode } from './audio.js?v=125';
+import { playMini } from './minigames.js?v=125';
+import { initVersus } from './versus.js?v=125';
+import { initBaby } from './baby.js?v=125';
+import { buildDests, PLACES } from './dest.js?v=125';
+import { initDrive } from './drive.js?v=125';
+import { initPrank } from './prank.js?v=125';
+import { initBuild } from './build.js?v=125';
+import { initFun } from './fun.js?v=125';
+import { initStory } from './story.js?v=125';
+import { initKitchen } from './kitchen.js?v=125';
+import { initCouple } from './couple.js?v=125';
+import { initPillow } from './pillow.js?v=125';
+import { initGuests } from './guests.js?v=125';
+import { initTV } from './tv.js?v=125';
+import { initBath } from './bath.js?v=125';
+import { initRooms } from './rooms.js?v=125';
+import { initThief } from './thief.js?v=125';
+import { initFire } from './fire.js?v=125';
+import { initSleep } from './sleep.js?v=125';
+import { initShop } from './shop.js?v=125';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -467,10 +467,10 @@ function enter(code, isNew) {
     joying: () => joyWas, isNight: () => isNight, isBusy: () => busy, sitAt, tvOn: () => { if (!shared.tv) { net.setShared('tv', true); if (net.offline) setTV(true); } },
     hugStarted: () => { startTimed('hug'); completeTask('hug'); story && story.count('hug'); },
   });
-  if (params.has('sleeptest') && params.has('local')) setTimeout(() => import('./sleeptest.js?v=120').then(m => m.run({ sleep: sleepApi, setOutfit: o => { profile.look.outfit = o; delete profile.look.prev; me.setLook(profile.look); }, world, me: () => me, state: () => state, useItem, others, Character, makeTag, scene, goIdle })), 2500);
-  if (params.has('weartest') && params.has('local')) setTimeout(() => import('./weartest.js?v=120').then(m => m.run({ THREE, world, me: () => me, state: () => state, useItem, others, Character, makeTag, scene, walkTo, now: () => net.now(), bathDbg: () => bath.dbg() })), 2500);
-  if (params.has('bathtest') && params.has('local')) setTimeout(() => import('./bathtest.js?v=120').then(m => m.run({ bath, rooms, world, me: () => me, state: () => state, useItem, others, Character, makeTag, scene, params, walkTo, now: () => net.now(), bathDbg: () => bath.dbg() })), 2500);
-  if (selfTest) setTimeout(() => import('./selftest.js?v=120').then(m => m.run({ kitchen, couple, world, me: () => me, state: () => state, useItem, $, others, Character, makeTag, scene, emote, partner })), 1500);
+  if (params.has('sleeptest') && params.has('local')) setTimeout(() => import('./sleeptest.js?v=125').then(m => m.run({ sleep: sleepApi, setOutfit: o => { profile.look.outfit = o; delete profile.look.prev; me.setLook(profile.look); }, world, me: () => me, state: () => state, useItem, others, Character, makeTag, scene, goIdle })), 2500);
+  if (params.has('weartest') && params.has('local')) setTimeout(() => import('./weartest.js?v=125').then(m => m.run({ THREE, world, me: () => me, state: () => state, useItem, others, Character, makeTag, scene, walkTo, now: () => net.now(), bathDbg: () => bath.dbg() })), 2500);
+  if (params.has('bathtest') && params.has('local')) setTimeout(() => import('./bathtest.js?v=125').then(m => m.run({ bath, rooms, world, me: () => me, state: () => state, useItem, others, Character, makeTag, scene, params, walkTo, now: () => net.now(), bathDbg: () => bath.dbg() })), 2500);
+  if (selfTest) setTimeout(() => import('./selftest.js?v=125').then(m => m.run({ kitchen, couple, world, me: () => me, state: () => state, useItem, $, others, Character, makeTag, scene, emote, partner })), 1500);
   kitchen = initKitchen({
     scene, net, world, $, toast, sfx, loopOn, loopOff, esc, reward, completeTask, completeByAct, walkTo, publish, goIdle, cancelTimed, flyEmoji, bubble, openPanel, today,
     playMini: selfTest ? async () => ({ stars: 2 }) : playMini, fast: selfTest,
@@ -488,11 +488,12 @@ function enter(code, isNew) {
     scene, camera, world, canvas, sfx, toast, net: () => net,
     me: () => me, others: () => others, home: () => place === 'home' && inGame && !(drive && drive.active) && !(shop && shop.psOn()), powerOut: () => powerOut || !!(thief && thief.tvGone()),
     inside: (x, z) => insideHouse(x, z), sfxOn: () => isSfx(), night: () => isNight,
+    muffle: (x, z, tx, tz) => doors ? doors.muffle(x, z, tx, tz) * (doors.roomOf(x, z) !== doors.roomOf(tx, tz) ? .7 : 1) : 1,
     uiBusy: () => !$('chat').classList.contains('hide') || !$('panel').classList.contains('hide') || !$('modal').classList.contains('hide'),
     setOn: on => { net.setShared('tv', on); if (net.offline) setTV(on); },
   });
-  if (params.has('seatprobe') && params.has('local')) import('./seatprobe.js?v=120').then(m => m.run({ world, me: () => me, useItem, goIdle }));
-  if (params.has('tvtest') && params.has('local')) setTimeout(() => import('./tvtest.js?v=120').then(m => m.run({ tv: tvApi, world, me: () => me, useItem, goIdle, shared, evNow: () => evNow, evData: () => evData, $ })), 2500);
+  if (params.has('seatprobe') && params.has('local')) import('./seatprobe.js?v=125').then(m => m.run({ world, me: () => me, useItem, goIdle }));
+  if (params.has('tvtest') && params.has('local')) setTimeout(() => import('./tvtest.js?v=125').then(m => m.run({ tv: tvApi, world, me: () => me, useItem, goIdle, shared, evNow: () => evNow, evData: () => evData, $ })), 2500);
   rooms = initRooms({
     scene, net, world, toast, sfx, walkTo, publish, goIdle, me: () => me, place: () => place, isNight: () => isNight, inGame: () => inGame,
     onLight: () => { poolT = 0; updateSky(); }, hasOutfit: k => !!(shop && shop.hasOutfit(k)),
@@ -516,12 +517,14 @@ function enter(code, isNew) {
   guests = initGuests({
     scene, net, world, toast, sfx, esc, walkTo, publish, goIdle, cancelTimed, flyEmoji, bubble, reward, today, makeTag, screenOf, params, Character, people,
     me: () => me, state: () => state, partnerHere, others: () => others, myName: () => profile.name, myG: () => profile.g, place: () => place, inGame: () => inGame, grid: () => grid,
+    frontOpen: ms => doors && doors.hold('front', ms),
     holdProp: (c, h) => kitchen && kitchen.holdProp(c, h), ringing: () => !!(shop && shop.ringing()), mess: () => pillow ? pillow.mess() : { feathers: 0, pillows: 0 }, baby: () => babyApi && babyApi.info,
   });
   if (!shop) shop = initShop({
     scene, net, world, toast, sfx, esc, params, walkTo, publish, goIdle, cancelTimed, sitAt, flyEmoji, bubble, reward, today, makeTag, screenOf, Character, modal, openPanel, $, loopOn, loopOff, payAnim, levelOf,
     me: () => me, state: () => state, partnerHere, others: () => others, myName: () => profile.name, myG: () => profile.g, place: () => place, inGame: () => inGame, grid: () => grid,
     inside: (x, z) => insideHouse(x, z), mobile: isMobile, holdProp: (c, h) => kitchen && kitchen.holdProp(c, h), eco: () => eco, owned: () => owned, house: () => store.get('house'),
+    frontOpen: ms => doors && doors.hold('front', ms),
     nameOf: u => others.get(u)?.data?.name, panelKind: () => $('panel').classList.contains('hide') ? null : $('panel').dataset.kind, get story() { return story; },
     tvOn: () => { if (!shared.tv) { net.setShared('tv', true); if (net.offline) setTV(true); } },
     focus: id => { const it = world.items[id]; if (it) { controls.target.set(it.x, 0, it.z); follow = false; $('btnFollow').classList.remove('on'); } },
@@ -538,7 +541,8 @@ function enter(code, isNew) {
   if (params.has('gtest') && params.has('local')) setTimeout(() => import('./guesttest.js?v=' + Date.now()).then(m => m.run({ guests, pillow, kitchen, world, me: () => me, state: () => state, useItem, others, Character, makeTag, scene, net })), 2500);
   if (!doors) {
     doors = initDoors({ world, net, sfx, toast, walkTo, me: () => me, partner, myName: () => profile.name, myG: () => profile.g,
-      chars: () => [me, ...[...others.values()].map(o => o.char), fun && fun.hs.dbg().bot, thief && thief.char && thief.char()] });
+      chars: () => [me, ...[...others.values()].map(o => o.char), fun && fun.hs.dbg().bot, thief && thief.char && thief.char(), ...(guests && guests.walkers ? guests.walkers() : []), shop && shop.guyChar && shop.guyChar()],
+      thiefLock: () => !!(thief && thief.active() && thief.dbg() && thief.dbg().door), peek: () => peekDoor() });
     doors.listen();
     setGate((x, z) => place === 'home' && doors.blocks(x, z));
     weather = initWeather({ net, toast, house: () => store.get('house') || '', clothesUp: () => clothesUp(), trees: () => world.trees || [] });
@@ -560,8 +564,8 @@ function enter(code, isNew) {
     me: () => me, others: () => others, place: () => place, evData: () => evData,
   });
   if (evNow && evNow.type === 'fire' && !evData.done && !fireFx) startFire();
-  if (params.has('firetest') && params.has('local')) setTimeout(() => import('./firetest.js?v=120').then(m => m.run({ fire: fireApi, me: () => me, net, evData: () => evData, evNow: () => evNow, world, $ })), 2500);
-  if (params.has('thieftest') && params.has('local')) setTimeout(() => import('./thieftest.js?v=120').then(m => m.run({ thief, me: () => me, net, evData: () => evData, evNow: () => evNow, world, $, params, banner: () => $('banner').textContent })), 2500);
+  if (params.has('firetest') && params.has('local')) setTimeout(() => import('./firetest.js?v=125').then(m => m.run({ fire: fireApi, me: () => me, net, evData: () => evData, evNow: () => evNow, world, $ })), 2500);
+  if (params.has('thieftest') && params.has('local')) setTimeout(() => import('./thieftest.js?v=125').then(m => m.run({ thief, me: () => me, net, evData: () => evData, evNow: () => evNow, world, $, params, banner: () => $('banner').textContent })), 2500);
   if (build && build.active) build.exit();
   build = initBuild({ scene, camera, controls, world, net, $, toast, sfx, canvas, onPlaced: () => story && story.flag('decor') });
   build.listen();
@@ -723,7 +727,7 @@ function walkTo(x, z, then, extra = {}) {
   const start = me.pose ? [me.pose.backX, me.pose.backZ] : [me.pos.x, me.pos.z];
   me.clearPose();
   const path = grid.find(start[0], start[1], x, z);
-  if (!path) { toast('مش عارف أوصل هناك 🤷'); return false; }
+  if (!path) { toast(doors && place === 'home' && doors.frontLocked() && insideHouse(start[0], start[1]) !== insideHouse(x, z) ? 'باب البيت مقفول بالمفتاح 🔑 افتحه الأول' : 'مش عارف أوصل هناك 🤷'); return false; }
   me.tag.emo.textContent = '';
   me.walk(path, then);
   publish({ path, act: null, obj: null, face: null, ...extra });
@@ -1737,36 +1741,113 @@ function onChat(m) {
   if (!mine && $('chat').classList.contains('hide')) { unread++; $('chatBadge').textContent = unread; $('chatBadge').classList.remove('hide'); }
 }
 /* ============ الرسايل الصوتية ============ */
+// نسخة 121: الآيفون مبيعرفش يشغّل صيغة أندرويد (opus) والعكس ساعات، فبنبعت دايمًا صيغة بتشتغل في الاتنين:
+// AAC (mp4) لو الموبايل بيسجّلها، غير كده بنحوّل التسجيل لـ WAV قبل ما يتبعت. والتشغيل بيبدأ من الدوسة نفسها عشان الآيفون
 const voiceCache = {};
+const VOICE_RE = /^data:audio\/[\w.+-]+(;[\w=.+-]+)*;base64,[A-Za-z0-9+/=]+$/;
+const isWebKit = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) || (/Safari/.test(navigator.userAgent) && !/Chrome|CriOS|Android|Edg|FxiOS/.test(navigator.userAgent));
 function loadVoice(id) {
   if (voiceCache[id]) return Promise.resolve(voiceCache[id]);
   return new Promise(res => { let off = null; off = net.on('voice/' + id, v => { if (!v) return; voiceCache[id] = v; res(v); setTimeout(() => off && off(), 0); }); setTimeout(() => res(voiceCache[id] || null), 9000); });
 }
 let curAudio = null;
+const VOICE_BAD = 'الموبايل ده مش قادر يشغّل الرسالة دي 😕 اتسجلت بصيغة قديمة مش بتشتغل عليه. الرسايل الجديدة هتشتغل عادي';
 function voiceEl(el, m) {
   const d = Math.max(1, Math.round(m.dur || 1));
   const box = document.createElement('div'); box.className = 'vmsg';
   box.innerHTML = `<button type="button">▶</button><div class="wave"><i></i></div><small>${Math.floor(d / 60)}:${String(d % 60).padStart(2, '0')}</small>`;
   el.appendChild(box);
   const btn = box.querySelector('button'), bar = box.querySelector('i');
+  // نجيب الرسايل الجديدة من بدري عشان لما تدوس تشتغل على طول من غير استنى
+  if (!m.t || Math.abs(net.now() - m.t) < 2 * 864e5) loadVoice(m.voice);
+  let ch2 = null;
+  const done = () => { voiceMode(false); btn.textContent = '▶'; bar.style.width = '0'; if (ch2 && ch2.tag.emo.textContent === '🗣️') ch2.tag.emo.textContent = ''; };
+  function viaWebAudio(url, ac) {   // خطة ب: نفك الصوت بنفسنا
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      ac = ac || (AC && new AC()); if (!ac) throw 0;
+      const bin = atob(url.slice(url.indexOf(',') + 1)), u8 = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      const ok = buf => {
+        const src = ac.createBufferSource(); src.buffer = buf; src.connect(ac.destination);
+        const t0 = ac.currentTime; let raf = 0;
+        const h = { pause() { try { src.stop(); } catch { } }, onended: null };
+        src.onended = () => { cancelAnimationFrame(raf); try { ac.close(); } catch { } if (curAudio === h) curAudio = null; done(); };
+        h.onended = () => src.onended();
+        const tick = () => { bar.style.width = Math.min(100, (ac.currentTime - t0) / buf.duration * 100) + '%'; raf = requestAnimationFrame(tick); };
+        curAudio = h; btn.textContent = '⏸'; voiceMode(true); src.start(); tick();
+      };
+      const bad = () => { try { ac.close(); } catch { } done(); toast(VOICE_BAD, 4200); };
+      try { ac.resume && ac.resume(); } catch { }
+      const p = ac.decodeAudioData(u8.buffer, ok, bad); if (p && p.catch) p.catch(() => { });
+    } catch { done(); toast(VOICE_BAD, 4200); }
+  }
+  function start(url, ac) {
+    if (!url || !VOICE_RE.test(url)) { done(); toast('الرسالة الصوتية مش موجودة 😕'); return; }
+    voiceMode(true);
+    const a = new Audio(); a.preload = 'auto'; a.setAttribute('playsinline', ''); let fell = false;
+    const fallback = () => { if (fell) return; fell = true; try { a.pause(); } catch { } if (curAudio === a) curAudio = null; viaWebAudio(url, ac); };
+    a.onerror = fallback;
+    a.ontimeupdate = () => { bar.style.width = Math.min(100, a.currentTime / (a.duration && isFinite(a.duration) ? a.duration : d) * 100) + '%'; };
+    a.onended = () => { if (curAudio === a) curAudio = null; done(); };
+    a.src = url; curAudio = a; btn.textContent = '⏸';
+    const pr = a.play();
+    if (pr && pr.catch) pr.catch(e => {
+      if (e && e.name === 'NotAllowedError') { if (curAudio === a) curAudio = null; done(); toast('دوس ▶ عشان تسمع الرسالة', 1800); }
+      else fallback();
+    });
+  }
   const api = {
-    async play(ch) {
-      if (curAudio) { curAudio.pause(); curAudio.onended && curAudio.onended(); }
+    play(ch) {
+      if (curAudio) { const c = curAudio; curAudio = null; try { c.pause(); } catch { } c.onended && c.onended(); }
+      ch2 = ch || (m.uid === net.uid ? me : others.get(m.uid)?.char);
+      if (ch2) ch2.tag.emo.textContent = '🗣️';
+      // AudioContext بيتعمل من الدوسة نفسها عشان الآيفون يسمح بالصوت لو احتجنا خطة ب
+      let ac = null; try { const AC = window.AudioContext || window.webkitAudioContext; if (AC && isWebKit) { ac = new AC(); ac.resume && ac.resume(); } } catch { }
+      const cached = voiceCache[m.voice];
+      if (cached) { start(cached, ac); return; }                      // من غير استنى عشان الآيفون يعتبرها دوستك
       btn.textContent = '…';
-      const url = await loadVoice(m.voice);
-      if (!url || !/^data:audio\/[\w.+-]+(;[\w=.+-]+)*;base64,[A-Za-z0-9+/=]+$/.test(url)) { btn.textContent = '▶'; toast('الرسالة الصوتية مش موجودة 😕'); return; }
-      voiceMode(true); const a = new Audio(url); curAudio = a; btn.textContent = '⏸';
-      const ch2 = ch || (m.uid === net.uid ? me : others.get(m.uid)?.char);
-      if (ch2) { ch2.tag.emo.textContent = '🗣️'; }
-      a.ontimeupdate = () => { bar.style.width = Math.min(100, a.currentTime / (a.duration && isFinite(a.duration) ? a.duration : d) * 100) + '%'; };
-      a.onended = () => { voiceMode(false); btn.textContent = '▶'; bar.style.width = '0'; if (ch2 && ch2.tag.emo.textContent === '🗣️') ch2.tag.emo.textContent = ''; if (curAudio === a) curAudio = null; };
-      a.play().catch(() => { btn.textContent = '▶'; });
+      loadVoice(m.voice).then(url => start(url, ac));
     },
   };
-  btn.onclick = () => { if (curAudio && btn.textContent === '⏸') { curAudio.pause(); curAudio.onended(); return; } api.play(); };
+  btn.onclick = () => { if (curAudio && btn.textContent === '⏸') { const c = curAudio; curAudio = null; try { c.pause(); } catch { } c.onended ? c.onended() : done(); done(); return; } api.play(); };
   return api;
 }
+// تحويل أي تسجيل لـ WAV صغير (صوت واحد 12000 هرتز) عشان يشتغل على أي موبايل
+async function toWav(blob) {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext, OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (!AC || !OAC) return null;
+    const data = await blob.arrayBuffer();
+    const ac = new AC();
+    let buf;
+    try { buf = await new Promise((res, rej) => { const p = ac.decodeAudioData(data, res, rej); if (p && p.then) p.then(res, rej); }); }
+    finally { try { ac.close(); } catch { } }
+    const SR = 12000, len = Math.max(1, Math.ceil(buf.duration * SR));
+    const oac = new OAC(1, len, SR);
+    const src = oac.createBufferSource(); src.buffer = buf; src.connect(oac.destination); src.start();
+    const out = (await oac.startRendering()).getChannelData(0);
+    let peak = 0; for (let i = 0; i < out.length; i++) peak = Math.max(peak, Math.abs(out[i]));
+    const g = peak > 0.01 && peak < 0.7 ? 0.9 / peak : 1;              // نعلّي الصوت الواطي شوية
+    const ab = new ArrayBuffer(44 + out.length * 2), v = new DataView(ab);
+    const w = (o, str) => { for (let i = 0; i < str.length; i++) v.setUint8(o + i, str.charCodeAt(i)); };
+    w(0, 'RIFF'); v.setUint32(4, 36 + out.length * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, SR, true); v.setUint32(28, SR * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    w(36, 'data'); v.setUint32(40, out.length * 2, true);
+    for (let i = 0; i < out.length; i++) { const x = Math.max(-1, Math.min(1, out[i] * g)); v.setInt16(44 + i * 2, x < 0 ? x * 0x8000 : x * 0x7fff, true); }
+    return new Blob([ab], { type: 'audio/wav' });
+  } catch (e) { console.warn('toWav', e); return null; }
+}
 let rec = null;
+function pickRecType() {
+  const can = t => { try { return MediaRecorder.isTypeSupported(t); } catch { return false; } };
+  const aac = ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4;codecs=mp4a', 'audio/aac'].find(can);
+  if (aac) return aac;
+  if (isWebKit && can('audio/mp4')) return 'audio/mp4';          // الآيفون: mp4 عنده AAC
+  return ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4'].find(can) || '';
+}
+const playableEverywhere = t => /mp4a|aac/i.test(t) || (isWebKit && /mp4/i.test(t));
 async function startRec() {
   if (rec) return;
   if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { toast('الموبايل ده مش بيدعم تسجيل الصوت من المتصفح 😕'); return; }
@@ -1774,7 +1855,7 @@ async function startRec() {
   recMode(true);
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
   catch { recMode(false); toast('لازم تسمح للعبة تستخدم المايك 🎤 من إعدادات المتصفح'); return; }
-  const type = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'].find(t => MediaRecorder.isTypeSupported?.(t)) || '';
+  const type = pickRecType();
   const mr = new MediaRecorder(stream, type ? { mimeType: type, audioBitsPerSecond: 32000 } : { audioBitsPerSecond: 32000 });
   const chunks = [];
   rec = { mr, stream, chunks, t0: performance.now(), send: false };
@@ -1789,15 +1870,20 @@ async function startRec() {
   }, 250);
 }
 function stopRec(send) { if (!rec) return; rec.send = send; clearInterval(rec.timer); try { rec.mr.state !== 'inactive' ? rec.mr.stop() : finishRec(); } catch { finishRec(); } }
-function finishRec() {
+async function finishRec() {
   const r = rec; if (!r) return; rec = null;
   r.stream.getTracks().forEach(t => t.stop()); recMode(false);
   $('recBar').classList.add('hide');
   const dur = (performance.now() - r.t0) / 1000;
   if (!r.send) { toast('اتلغت 🗑️', 1200); return; }
   if (dur < .8) { toast('الرسالة قصيرة أوي، سجّل تاني 🎤'); return; }
-  const blob = new Blob(r.chunks, { type: r.mr.mimeType || r.chunks[0]?.type || 'audio/mp4' });
-  if (blob.size > 400000) { toast('الرسالة كبيرة أوي 😅 خليها أقصر'); return; }
+  const type = r.mr.mimeType || r.chunks[0]?.type || 'audio/mp4';
+  let blob = new Blob(r.chunks, { type });
+  if (!playableEverywhere(type)) {                                  // أندرويد بيسجّل opus: نحوّله WAV عشان الآيفون يشغّله
+    const w = await toWav(blob);
+    if (w) blob = w; else toast('الرسالة اتبعتت بس ممكن متشتغلش على الآيفون 😕', 3000);
+  }
+  if (blob.size > 900000) { toast('الرسالة كبيرة أوي 😅 خليها أقصر'); return; }
   const fr = new FileReader();
   fr.onload = () => {
     const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -1977,6 +2063,34 @@ function seatLean(c) {
     }
   }
   if (c._la > .01) { c.lean('Bip01_Spine', _sd.set(bx, 0, bz), c._la); c.lean('Bip01_Head', _sf.set(-bx, 0, -bz), c._la * .8); }
+}
+// 👁️ العين السحرية في باب البيت (نسخة 119، طلب محمد): بتشوف مين برّه قبل ما تفتح
+const peekCam = new THREE.PerspectiveCamera(110, 1, .05, 120);
+let peekUntil = 0, peekEl = null;
+function peekDoor() {
+  if (!peekEl) {
+    const css = document.createElement('style');
+    css.textContent = '#peek{position:fixed;inset:0;z-index:60;pointer-events:auto;background:radial-gradient(circle at 50% 46%,transparent 0,transparent 31vmin,rgba(0,0,0,.75) 33vmin,#000 35vmin);display:flex;align-items:flex-end;justify-content:center;padding-bottom:9vh}#peek.hide{display:none}#peek b{background:#000c;color:#fff;padding:8px 14px;border-radius:14px;font-size:15px;max-width:86vw;text-align:center}body.peeking .tag{visibility:hidden}';
+    document.head.appendChild(css);
+    peekEl = document.createElement('div'); peekEl.id = 'peek'; peekEl.className = 'hide'; peekEl.innerHTML = '<b></b>';
+    peekEl.onclick = () => { peekUntil = 0; };
+    document.body.appendChild(peekEl);
+  }
+  const who = [], v = guests && guests.info && guests.info();
+  if (v && v.st === 'ring') who.push(...v.g.map(d => d.n));
+  if (shop && shop.ringing()) who.push('الطيار 🛵 بالطلب');
+  for (const o of others.values()) { const c = o.char; if (c && c.root.visible && !insideHouse(c.pos.x, c.pos.z) && Math.hypot(c.pos.x + 4, c.pos.z - 7.5) < 4) who.push(o.data?.name || 'حبيبك'); }
+  peekCam.position.set(-4, 1.55, 6.14); peekCam.lookAt(-4, 1.25, 10);
+  peekEl.querySelector('b').textContent = who.length ? `👁️ ${who.join(' و')} على الباب` : '👁️ مفيش حد على الباب';
+  peekUntil = performance.now() + 4200;
+  sfx('click', { vol: .4 });
+}
+function peekFrame() {
+  const on = performance.now() < peekUntil;
+  if (peekEl) { peekEl.classList.toggle('hide', !on); document.body.classList.toggle('peeking', on); }
+  if (!on) return camera;
+  peekCam.aspect = innerWidth / innerHeight; peekCam.updateProjectionMatrix();
+  return peekCam;
 }
 function updateTags() {
   updateStandBtn();
@@ -2368,11 +2482,11 @@ function envAudio(dt) {
   em('em_fountain', home, 'fountain', I.fountain, { far: 16 });
   em('em_fire', home && !!fireFx, 'fire', I.fire, { far: 16, vol: 1.2 });
   if (home && fireFx && (alarmT -= .25) <= 0) { alarmT = 3.5; sfx('smokeAlarm', { at: { x: I.fire.x, z: I.fire.z }, far: 18 }); }
-  if (home && rain) loopOn('em_rain', 'rain', { vol: (inside ? .45 : 1) * (rain.lv === 1 ? .4 : rain.lv === 2 ? .75 : 1) }); else loopOff('em_rain', 1);
+  if (home && rain) loopOn('em_rain', 'rain', { vol: (inside ? .45 + .3 * (doors ? doors.frontOpen() : 0) : 1) * (rain.lv === 1 ? .4 : rain.lv === 2 ? .75 : 1) }); else loopOff('em_rain', 1);
   // جو المكان
   let amb = null, ambV = 1, amb2 = null, amb2V = 1;
   if (!inGame || driving) amb = null;
-  else if (place === 'home') { amb = isNight ? 'amb_night' : 'amb_day'; ambV = (inside ? .4 : 1) * (rain ? .3 : 1); }
+  else if (place === 'home') { amb = isNight ? 'amb_night' : 'amb_day'; ambV = (inside ? .4 + .35 * (doors ? doors.frontOpen() : 0) : 1) * (rain ? .3 : 1); } // صوت الشارع بيعلى وباب البيت مفتوح
   else if (place === 'beach') { amb = 'amb_sea'; amb2 = isNight ? 'amb_night' : 'amb_day'; amb2V = .5; }
   else if (place === 'food') { amb = 'amb_crowd'; ambV = .85; }
   else if (place === 'cinema') { amb = 'amb_crowd'; ambV = .22; }
@@ -2496,7 +2610,7 @@ function frame0(ts) {
   // هزة الكاميرا (لما تصحى مخضوض)
   let shk = null;
   if (shakeT > 0) { shakeT -= dt; const a = shakeA * Math.max(0, shakeT / shakeD); shk = v3.set((Math.random() - .5) * a, (Math.random() - .5) * a, (Math.random() - .5) * a).clone(); camera.position.add(shk); }
-  renderer.render(scene, camera);
+  renderer.render(scene, place === 'home' ? peekFrame() : camera);
   if (shk) camera.position.sub(shk);
   updateTags();
   requestAnimationFrame(frame);

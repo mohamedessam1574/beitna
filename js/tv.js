@@ -211,7 +211,7 @@ export function initTV(ctx) {
     }
     if (!player || !player.setVolume) return;
     const v = targetVol();
-    const mute = v < (ios ? .12 : .02) || needTap;
+    const mute = v < (ios ? .06 : .02) || farMute || needTap;
     const vol = Math.round(v * 20) * 5;
     try {
       if (force || mute !== lastMut) {
@@ -283,12 +283,28 @@ export function initTV(ctx) {
   function active() {
     return !!(world.tv.on && ctx.home() && !ctx.powerOut() && ctx.me() && !document.hidden && distMe() < 14);
   }
+  // الصوت بيوطى بالتدريج زي الحقيقة (نسخة 124، طلب محمد): أعلى صوت قدامه وبيقل كل ما تبعد،
+  // الأوضة التانية أوطى، والباب المقفول بيكتمه، ولو وشك للتلفزيون أوضح من لو ضهرك ليه
+  let smV = -1, farMute = false;
   function targetVol() {
-    if (!ctx.sfxOn() || !active()) return 0;
+    farMute = false;
+    if (!ctx.sfxOn() || !active()) { smV = 0; return 0; }
     const m = ctx.me(), d = distMe();
-    let v = d < 5 ? 1 : Math.max(0, 1 - (d - 5) / 9);
-    if (!ctx.inside(m.pos.x, m.pos.z)) v *= .35;
-    return v * .85 * userVol;
+    let v = d <= 1.5 ? 1 : 1 / (1 + (d - 1.5) * .18);              // 3م ≈ 0.8، 5م ≈ 0.6، 8م ≈ 0.46
+    v *= Math.min(1, Math.max(0, (14 - d) / 3));                     // بيختفي خالص قبل 14 متر
+    const room = ctx.muffle ? ctx.muffle(m.pos.x, m.pos.z, _p.x, _p.z) : 1;
+    v *= room;
+    if (!ctx.inside(m.pos.x, m.pos.z)) v *= .5;
+    if (!big) {                                                      // اتجاهك: ضهرك للتلفزيون = أوطى شوية
+      const yaw = m.yaw || 0, dx = _p.x - m.pos.x, dz = _p.z - m.pos.z, L = Math.hypot(dx, dz) || 1;
+      const dot = (Math.sin(yaw) * dx + Math.cos(yaw) * dz) / L;
+      v *= .82 + .18 * (dot + 1) / 2;
+    }
+    // الآيفون مبيسمحش للعبة تغيّر درجة صوت يوتيوب: يا شغال يا مقفول، فبنقفله لو بعدت قوي أو بينك وبينه باب مقفول
+    if (ios && !big && (d > 9 || room < .5 || !ctx.inside(m.pos.x, m.pos.z) && room < .9)) farMute = true;
+    v *= .85 * userVol;
+    smV = smV < 0 ? v : smV + (v - smV) * .45;                       // بيتغير بنعومة مش مرة واحدة
+    return Math.abs(smV - v) < .01 ? v : smV;
   }
   // علّي ووطّي الصوت من الريموت (نسخة 109): بيتحفظ على الجهاز ده بس
   let userVol = (() => { const x = parseFloat(localStorage.getItem('tvVol')); return isNaN(x) ? 1 : Math.min(1, Math.max(0, x)); })(), iosVolTold = false;
@@ -588,7 +604,7 @@ export function initTV(ctx) {
     fake: () => apiState === 'fail',
     openBig: () => { if (!world.tv.on) press(0); setBig(true); },
     real: () => pstate === 'play' && world.tv.on && lastMut === false,
-    dbg: () => ({ sp: spState, spCtl: !!spCtl, spPlaying, musicSrc, pl: (() => { try { return player && player.getPlaylistId && player.getPlaylistId(); } catch { } })(), songErr, pstate, apiState, srcI, ch, src: frame && frame.src, css: lastCss, big, remotes: remotes.size, needTap, needPlay, withSnd, vol: lastVol, mut: lastMut, hole: screenMesh() && screenMesh().material === holeMat }),
+    dbg: () => ({ sp: spState, spCtl: !!spCtl, spPlaying, musicSrc, pl: (() => { try { return player && player.getPlaylistId && player.getPlaylistId(); } catch { } })(), songErr, pstate, apiState, srcI, ch, src: frame && frame.src, css: lastCss, big, remotes: remotes.size, needTap, needPlay, withSnd, vol: lastVol, mut: lastMut, tv: (() => { const v = targetVol(); return +v.toFixed(3); })(), smV: +smV.toFixed(3), farMute, ios, hole: screenMesh() && screenMesh().material === holeMat }),
     channel: () => ch, CHANNELS,
   };
 }

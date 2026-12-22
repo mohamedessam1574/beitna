@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as T from './textures.js?v=120';
+import * as T from './textures.js?v=125';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -469,11 +469,9 @@ export function buildWorld(scene, grid) {
   win(wl, -8, -4.4, Math.PI / 2); win(wl, -8, 1.3, Math.PI / 2);
   win(wr, 8, -3, Math.PI / 2);
   win(wf1, -6.4, 6, 0); win(wf2, 4.2, 6, 0); win(wf2, 1.4, 6, 0);
-  // باب البيت مفتوح
-  const door = box(root, 1.1, 2.1, .06, M('#7a4b2a', { roughness: .5 }), 0, 0, 0);
+  // باب البيت الحقيقي بقى في doors.js (نسخة 119). ده مكان فاضي بس عشان الكود القديم (الضيوف والحرامي) ميتكسرش
+  const door = new THREE.Object3D();
   door.position.set(-3.45, 1.05, 6.55); door.rotation.y = -Math.PI / 2.3;
-  door.geometry = door.geometry.clone(); door.geometry.translate(.55, 0, 0);
-  wf2.kids.push(door);
   world.door = door; world.frontDoor = door;
 
   // سقف بلكونة صغيرة فوق الباب
@@ -715,6 +713,7 @@ export function buildWorld(scene, grid) {
     const skip = new Set();
     world.walls.forEach(w => { skip.add(w.mesh); skip.add(w.cap); w.kids.forEach(k => skip.add(k)); });
     world.floors.forEach(f => skip.add(f));
+    (world.wallFollow || []).forEach(f => skip.add(f.o)); // لمبات الزينة بتتحرك مع الحيطة فمتندمجش
     const pickSet = new Set(world.pickables);
     const mergeInto = (holder, meshes, castOK) => {
       holder.updateMatrixWorld(true);
@@ -772,10 +771,11 @@ export function placeShopItem(world, id) {
   world.keyPrefix = 's_' + id + '_';
   try { placeShopItem0(world, id); } finally { world.keyPrefix = 'm'; }
 }
-// لمبات الزينة متعلقة على الحيطة اللي قدام: لما الحيطة تتقص عشان الكاميرا، تختفي معاها بدل ما تفضل نقط ملونة طايرة
+// لمبات الزينة متعلقة على الحيطة اللي قدام: لما الحيطة تتقص عشان الكاميرا، بتنزل معاها وتفضل ماشية على حرف الحيطة اللي فاضل
+// (مبتختفيش ومبتفضلش طايرة في الهوا)
 function frontKid(world, x, o) {
   const w = world.walls.find(w => w.ax === 'x' && w.pos === 6 && (x < -4 ? w.mesh.position.x < -4 : w.mesh.position.x > -4));
-  if (w) w.kids.push(o);
+  if (w) (world.wallFollow ||= []).push({ o, w, y0: o.position.y });
 }
 function placeShopItem0(world, id) {
   const { F, M, box, cyl, sph, mesh, add } = world;
@@ -953,4 +953,5 @@ export function updateWalls(world, cam, dt) {
     const vis = w.s > .7;
     w.kids.forEach(k => (k.visible = vis));
   }
+  if (world.wallFollow) for (const f of world.wallFollow) f.o.position.y = f.y0 * f.w.s;
 }

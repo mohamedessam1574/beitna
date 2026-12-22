@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as T from './textures.js?v=119';
+import * as T from './textures.js?v=120';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -772,6 +772,11 @@ export function placeShopItem(world, id) {
   world.keyPrefix = 's_' + id + '_';
   try { placeShopItem0(world, id); } finally { world.keyPrefix = 'm'; }
 }
+// لمبات الزينة متعلقة على الحيطة اللي قدام: لما الحيطة تتقص عشان الكاميرا، تختفي معاها بدل ما تفضل نقط ملونة طايرة
+function frontKid(world, x, o) {
+  const w = world.walls.find(w => w.ax === 'x' && w.pos === 6 && (x < -4 ? w.mesh.position.x < -4 : w.mesh.position.x > -4));
+  if (w) w.kids.push(o);
+}
 function placeShopItem0(world, id) {
   const { F, M, box, cyl, sph, mesh, add } = world;
   if (id === 'palm_in') add(F.palm(.5), -.7, 5.3, 0, [.6, .6]);
@@ -793,13 +798,13 @@ function placeShopItem0(world, id) {
     for (let i = 0; i <= 40; i++) {
       const x = -8 + i * .4, y = 2.45 - Math.abs(Math.sin(i * .78)) * .18;
       const b = sph(world.root, .05, new THREE.MeshStandardMaterial({ color: cols[i % 5], emissive: '#000' }), x, y, 6.15);
-      b.castShadow = false; world.fairy.push(b);
+      b.castShadow = false; world.fairy.push(b); frontKid(world, x, b);
     }
     [-5, -3].forEach(x => {
       const f = new THREE.Group();
       cyl(f, .14, .1, .32, new THREE.MeshStandardMaterial({ color: '#f2b84e', emissive: '#000', transparent: true, opacity: .92 }), 0, 0, 0, 8);
       cyl(f, .03, .14, .12, M('#b8862e', { metalness: .6 }), 0, .32, 0, 8);
-      f.position.set(x, 1.7, 6.35); world.root.add(f); world.fairy.push(f.children[0]);
+      f.position.set(x, 1.7, 6.35); world.root.add(f); world.fairy.push(f.children[0]); frontKid(world, x, f);
     });
   }
   if (id === 'guitar') {

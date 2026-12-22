@@ -50,9 +50,11 @@ catch (e) {
   else { window.__fail('الجهاز أو المتصفح ده مش بيدعم الـ 3D (WebGL). جرّب Chrome أو Safari محدّث.'); throw e; }
 }
 // جودة بتتظبط لوحدها حسب سرعة الموبايل
-const lite = false;
+// لو اللعبة قفلت فجأة مرتين ورا بعض (الموبايل قفلها عشان الذاكرة)، بنشغّلها أخف شوية لمدة يوم
+const lite = store.get('liteUntil', 0) > Date.now();
 try { localStorage.removeItem('beitna_lite'); } catch { }
-const DPR_MAX = Math.min(devicePixelRatio, isMobile ? 2 : 2);
+// على الموبايل الدقة لحد 1.5 بس: أكتر من كده بياكل ذاكرة كارت الشاشة والآيفون بيقفل الصفحة
+const DPR_MAX = Math.min(devicePixelRatio, isMobile ? 1.5 : 2);
 let dpr = lite ? 1 : Math.min(DPR_MAX, isMobile ? 1.5 : 2);
 renderer.setPixelRatio(dpr);
 renderer.shadowMap.enabled = true;
@@ -381,6 +383,24 @@ function initLobby() {
   $('btnRejoin').onclick = () => doJoin(store.get('house'));
 }
 
+/* ============ لو اللعبة قفلت لوحدها ترجع تاني على طول ============ */
+// وإنت جوه البيت بنكتب "لسه شغال" كل كام ثانية. لو الصفحة اتقفلت فجأة (الموبايل قفلها) وفتحتها تاني بسرعة، بندخّلك البيت على طول
+function beat() { if (inGame && !document.hidden) store.set('live', { code: store.get('house'), t: Date.now() }); }
+addEventListener('pagehide', () => { if (window.__reloading) return; const l = store.get('live', null); if (l) store.set('live', { ...l, clean: true }); });
+function resumeIfCrashed() {
+  const l = store.get('live', null); store.set('live', null);
+  if (!l || l.clean || !l.code || l.code !== store.get('house') || Date.now() - l.t > 3 * 60e3 || !profile.name || params.has('local')) return;
+  const n = store.get('crashes', []).filter(t => Date.now() - t < 15 * 60e3); n.push(Date.now()); store.set('crashes', n);
+  if (n.length >= 2 && !lite) store.set('liteUntil', Date.now() + 24 * 3600e3);
+  if (n.length >= 4) return;   // لو بتقفل كتير ورا بعض نسيبك تدخل بنفسك
+  $('lobbyMsg').textContent = 'اللعبة قفلت فجأة، بنرجّعك البيت… 🏠';
+  setTimeout(() => $('btnRejoin').click(), 300);
+}
+// لو كارت الشاشة وقع (بيحصل على الموبايل) ومرجعش لوحده، بنعيد تحميل الصفحة وبترجع البيت على طول
+let glLostT = 0;
+canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); clearTimeout(glLostT); glLostT = setTimeout(() => { beat(); window.__reloading = true; location.reload(); }, 5000); });
+canvas.addEventListener('webglcontextrestored', () => { clearTimeout(glLostT); renderer.shadowMap.needsUpdate = true; });
+
 /* ============ دخول البيت ============ */
 async function goLandscape() {
   if (!isMobile) return;
@@ -391,6 +411,7 @@ document.addEventListener('click', () => { if (inGame) goLandscape(); }, { once:
 function enter(code, isNew) {
   goLandscape();
   store.set('house', code);
+  beat(); setInterval(beat, 4000);
   if (preview) { scene.remove(preview.root); preview = null; }
   $('lobby').classList.add('hide'); $('hud').classList.remove('hide');
   $('hudCode').textContent = code;
@@ -2321,7 +2342,16 @@ function soundUpdate(dt) {
   tickAudio(dt);
 }
 
+// لو حصلت غلطة في فريم، اللعبة تكمّل عادي بدل ما تقف
+let frameErrN = 0;
 function frame(ts) {
+  try { frame0(ts); }
+  catch (e) {
+    if (frameErrN++ < 5) { console.error(e); try { const a = store.get('errs', []); a.push([Date.now(), 'frame: ' + String(e && e.message || e).slice(0, 200)]); store.set('errs', a.slice(-20)); } catch { } }
+    requestAnimationFrame(frame);
+  }
+}
+function frame0(ts) {
   if (cap30 && ts && ts - lastFrame < 30) { requestAnimationFrame(frame); return; }
   lastFrame = ts || 0;
   if (!renderer.shadowMap.autoUpdate && (++shadowN % 2 === 0 || cap30)) renderer.shadowMap.needsUpdate = true;
@@ -2451,7 +2481,9 @@ showInstallBtns();
     net = new LocalNet();
   }
   $('loading').classList.add('hide');
+  window.__started = true;
   initLobby();
+  resumeIfCrashed();
   if (params.has('debug')) window.__g = { get me() { return me; }, world, useItem, emote, camera, controls, tap, scene, others, setTV, onPlayers, onChat, onEvent, get net() { return net; }, reward, completeTask, get todays() { return todays; }, openShop, openTasks, get versus() { return versus; }, get baby() { return babyApi; }, get prank() { return prank; }, get story() { return story; }, get fun() { return fun; }, FACE, applyMyFace, startTrip, get drive() { return drive; }, eventTick, get evNow2() { return evNow; }, enterPlace, dests, get place() { return place; }, SLEEP, playMini, get evNow() { return evNow; }, joy, buy, payAnim, get payFx() { return payFx; } };
   if (params.has('auto')) { $('pName').value = params.get('auto'); $('btnCreate').click(); }
 })();

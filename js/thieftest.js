@@ -34,7 +34,8 @@ export async function run(ctx) {
     const c = thief.char(), f = [Math.sin(c.yaw), Math.cos(c.yaw)];
     const at = k => me().pos.set(c.pos.x - f[0] * k, 0, c.pos.z - f[1] * k);
     if (mode === 'loud') {
-      at(3.2); me().mode = 'walk';
+      await wait(1500); const c2 = thief.char(); f[0] = Math.sin(c2.yaw); f[1] = Math.cos(c2.yaw);
+      at(3.2); me().mode = 'idle'; await wait(800); L('behind at 3.2m standing ->', 'seen', d().seen); me().mode = 'walk';
       for (let i = 0; i < 25 && !d().seen; i++) { me().pos.x += .12 * (i % 2 ? 1 : -1); await wait(30); }
       L('ran behind him ->', 'seen', d().seen, d().ph, 'myLoud', d().myLoud, d().myV);
       me().mode = 'idle'; clearInterval(iv); L('END'); return;

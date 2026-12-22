@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character, gateStep } from './character.js?v=127';
+import { Character, gateStep } from './character.js?v=130';
 
 // شخصيات واقعية (Quaternius Universal Base Characters - CC0) + الكرتونية القديمة
 export const MODELS = {
@@ -434,7 +434,7 @@ export class Avatar extends Character {
     if (hb && this.clips[clip]) { const b = clip + '#b'; if (!this.clips[b]) this.clips[b] = masked(this.clips[clip], false); clip = b; }
     this.play(clip);
     this.armsLayer(hb);
-    if (this.actions[clip]) this.actions[clip].timeScale = clip.startsWith('walk') ? 1.35 : 1;
+    if (this.actions[clip]) this.actions[clip].timeScale = clip.startsWith('walk') ? 1.35 * (this.walkMul || 1) : 1;   // walkMul: أبطأ وهو جعان
     this.mixer && this.mixer.update(dt);
 
     // لمسات إضافية

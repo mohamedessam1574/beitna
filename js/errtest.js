@@ -1,0 +1,17 @@
+// تشخيص (?local&nogl&errtest) — للتجربة بس: الأخطاء، الشخصية، والكاميرا
+export async function run(c) {
+  const pre = document.createElement('pre'); pre.id = 'et'; pre.style.cssText = 'position:fixed;left:4px;top:4px;z-index:9999;background:#000c;color:#9f9;font:11px monospace;padding:6px;max-width:96vw;max-height:96vh;overflow:auto;white-space:pre-wrap';
+  document.body.appendChild(pre);
+  const log = (...a) => { pre.textContent += a.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' ') + '\n'; };
+  const errs = [];
+  const oe = console.error, ow = console.warn;
+  console.error = (...a) => { errs.push('E ' + a.map(x => (x && x.stack) || String(x)).join(' ').slice(0, 300)); oe(...a); };
+  console.warn = (...a) => { errs.push('W ' + a.map(x => (x && x.stack) || String(x)).join(' ').slice(0, 200)); ow(...a); };
+  addEventListener('error', e => errs.push('X ' + e.message + ' ' + (e.filename || '').split('/').pop() + ':' + e.lineno));
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const snap = () => { const m = c.me(), cam = c.camera(), t = c.target(); return { t: +(performance.now() / 1000).toFixed(1), dist: +cam.position.distanceTo(t).toFixed(2), camY: +cam.position.y.toFixed(2), tgtY: +t.y.toFixed(2), headUp: +c.headUp().toFixed(2), tagOver: Math.round(c.tagOver()), me: m && { vis: m.root.visible, hold: m.holder ? m.holder.visible : null, model: !!m.model, mode: m.mode, x: +m.pos.x.toFixed(1), z: +m.pos.z.toFixed(1), y: +m.root.position.y.toFixed(2) } }; };
+  for (let i = 0; i < 8; i++) { log(snap()); await wait(2500); }
+  log('stored errs', localStorage.getItem('beitna_errs'));
+  log('captured', errs.slice(0, 25));
+  log('DONE');
+}

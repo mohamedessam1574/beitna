@@ -36,7 +36,8 @@ function infoOf(mesh) {
   if (geo.userData.wearInfo) return geo.userData.wearInfo;
   const sk = mesh.skeleton, bones = sk.bones;
   const bi = n => bones.findIndex(b => b.name === n);
-  const J = n => { const i = bi(n); return i < 0 ? null : new THREE.Vector3().setFromMatrixPosition(_m.copy(sk.boneInverses[i]).invert()).applyMatrix4(mesh.bindMatrixInverse); };
+  const bmi = mesh.bindMatrix.clone().invert(); // (bindMatrixInverse بيتغيّر كل فريم في وضع attached)
+  const J = n => { const i = bi(n); return i < 0 ? null : new THREE.Vector3().setFromMatrixPosition(_m.copy(sk.boneInverses[i]).invert()).applyMatrix4(bmi); };
   const P = J('Bip01_Pelvis'), N = J('Bip01_Neck'), LT = J('Bip01_L_Thigh'), RT = J('Bip01_R_Thigh'), LC = J('Bip01_L_Calf'), RC = J('Bip01_R_Calf');
   const LF = J('Bip01_L_Foot'), LTo = J('Bip01_L_Toe0'), S1 = J('Bip01_Spine1');
   const LU = J('Bip01_L_UpperArm'), RU = J('Bip01_R_UpperArm'), LH = J('Bip01_L_Hand'), RH = J('Bip01_R_Hand');

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character, gateStep } from './character.js?v=135';
+import { Character, gateStep } from './character.js?v=136';
 
 // شخصيات واقعية (Quaternius Universal Base Characters - CC0) + الكرتونية القديمة
 export const MODELS = {
@@ -495,10 +495,14 @@ export class Avatar extends Character {
 export async function loadProp(name, height) {
   const g = await loadGLB(name);
   const m = cloneSkinned(g.scene);
-  const box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3());
-  m.scale.setScalar(height / size.y);
-  const b2 = new THREE.Box3().setFromObject(m); m.position.y -= b2.min.y;
-  m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  // الموديلات اللي بعضم (زي القطة) لازم نقيسها بعد العضم ما يتحرك، لأن حجمها الحقيقي غير حجم الشكل الخام بـ100 مرة.
+  // قبل كده القطة كانت بتطلع أصغر من حبة رز فمش باينة خالص (نسخة 136)
+  let skinned = false; m.traverse(o => { if (o.isSkinnedMesh) skinned = true; });
+  const measure = () => { m.updateMatrixWorld(true); if (skinned) m.traverse(o => { if (o.isSkinnedMesh) o.skeleton.update(); }); return new THREE.Box3().setFromObject(m, skinned); };
+  const size = measure().getSize(new THREE.Vector3());
+  m.scale.setScalar(height / (size.y || 1));
+  const b2 = measure(); m.position.y -= b2.min.y;
+  m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.isSkinnedMesh) o.frustumCulled = false; } });
   const wrap = new THREE.Group(); wrap.add(m);
   const mixer = g.animations.length ? new THREE.AnimationMixer(m) : null;
   const clips = {}; g.animations.forEach(c => (clips[c.name.split('|').pop()] = c));

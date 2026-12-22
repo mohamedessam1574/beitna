@@ -13,6 +13,11 @@ export async function run(c) {
   for (let i = 0; i < 3; i++) { log(snap()); await wait(2500); }
   // الاسم بيرفع الكاميرا: المسافة لازم متقلش
   if (c.setHeadUp) { log('headUp test'); for (let i = 0; i < 6; i++) { c.setHeadUp(1.5); await wait(600); log(snap()); } await wait(4000); log('after decay', snap()); }
+  if (c.cat) {
+    const ct = c.cat(); log('cat', ct ? { x: +ct.x.toFixed(2), z: +ct.z.toFixed(2), owned: ct.owned, mixer: !!ct.mixer } : null);
+    if (ct) { const T = c.THREE; ct.root.updateMatrixWorld(true); ct.root.traverse(o => { if (o.isSkinnedMesh) o.skeleton.update(); }); const b = new T.Box3().setFromObject(ct.root, true), sz = b.getSize(new T.Vector3()); log('cat size', sz.toArray().map(v => +v.toFixed(2)), 'min', b.min.toArray().map(v => +v.toFixed(2)));
+      c.useCat('feedcat'); await wait(12000); const c2 = c.cat(); log('after feed', { x: +c2.x.toFixed(2), z: +c2.z.toFixed(2), owned: c2.owned }, 'me', [+c.me().pos.x.toFixed(2), +c.me().pos.z.toFixed(2)]); }
+  }
   log('stored errs', localStorage.getItem('beitna_errs'));
   log('captured', errs.slice(0, 25));
   log('DONE');

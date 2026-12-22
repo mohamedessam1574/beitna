@@ -499,6 +499,7 @@ function enter(code, isNew) {
     focus: id => { const it = world.items[id]; if (it) { controls.target.set(it.x, 0, it.z); follow = false; $('btnFollow').classList.remove('on'); } },
   });
   if (params.has('shoptest') && params.has('local')) setTimeout(() => import('./shoptest.js?v=' + Date.now()).then(m => m.run({ shop, kitchen, world, me: () => me, state: () => state, useItem, others, Character, makeTag, scene, net, $, eco: () => eco, owned: () => owned, emote })), 2500);
+  if (params.has('audit') && params.has('local')) setTimeout(() => import('./audittest.js?v=' + Date.now()).then(m => m.run({ shop, kitchen, world, me: () => me, state: () => state, useItem, others, Character, makeTag, scene, net, showMenu })), 2500);
   if (params.has('gtest') && params.has('local')) setTimeout(() => import('./guesttest.js?v=' + Date.now()).then(m => m.run({ guests, pillow, kitchen, world, me: () => me, state: () => state, useItem, others, Character, makeTag, scene, net })), 2500);
   if (!thief) thief = initThief({
     scene, net, world, sfx, toast, Character, makeTag, loadProp, walkTo, publish, goIdle, cancelTimed, today,
@@ -2018,8 +2019,13 @@ function showMenu(item, x, y) {
   const w = m.offsetWidth, h = m.offsetHeight;
   const cx = Math.min(Math.max(x, w / 2 + 8), innerWidth - w / 2 - 8), cy = Math.min(Math.max(y, h / 2 + 60), innerHeight - h / 2 - 90);
   m.style.left = (cx - w / 2) + 'px'; m.style.top = (cy - h / 2) + 'px';
-  m.onclick = e => { const b = e.target.closest('button[data-i]'); if (!b) return; hideMenu(); useItem(item, item.actions[+b.dataset.i]); };
+  // على أندرويد الكليك اللي بيطلع بعد ما الصباع يتشال بيقع على القايمة اللي لسه ظاهرة تحت الصباع فبيقفلها على طول،
+  // فبنتجاهل أي دوسة على القايمة في أول لحظة بعد ما تظهر
+  menuAt = performance.now(); m.style.pointerEvents = 'none';
+  clearTimeout(menuPE); menuPE = setTimeout(() => { m.style.pointerEvents = ''; }, 380);
+  m.onclick = e => { if (performance.now() - menuAt < 380) return; const b = e.target.closest('button[data-i]'); if (!b) return; hideMenu(); useItem(item, item.actions[+b.dataset.i]); };
 }
+let menuAt = 0, menuPE = 0;
 function hideMenu() { $('menu').classList.add('hide'); }
 const ringM = new THREE.Mesh(new THREE.RingGeometry(.18, .26, 24), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false }));
 ringM.rotation.x = -Math.PI / 2; scene.add(ringM);

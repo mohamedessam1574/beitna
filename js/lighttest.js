@@ -9,13 +9,13 @@ export async function run(c) {
   const ok = (b, ...a) => log(b ? '✓' : '❌', ...a);
   try {
     const me = c.me(), W = c.world, R = c.rooms;
-    await until(() => me.model || true);
+    await until(() => me.model, 30000); await wait(1500);
     const I = id => W.items[id];
     ['sw_liv', 'sw_kit', 'bswitch', 'sw_bath', 'sw_baby', 'sw_out', 'bedlampL', 'bedlampR'].forEach(id => ok(I(id) && I(id).actions.length, 'item', id, I(id) && I(id).name, I(id) && I(id).actions.map(a => a.label).join(' / ')));
     ok(c.night(), 'night now');
     const lampsOn = k => c.lamps().filter(l => R.lit(l) && c.keyOf(l) === k).length;
     for (const [k, id] of [['liv', 'sw_liv'], ['kit', 'sw_kit'], ['bed', 'bswitch'], ['bath', 'sw_bath'], ['baby', 'sw_baby']]) {
-      me.place(-3, 4.5, 0); me.mode = 'idle'; await wait(200);
+      me.clearPose && me.clearPose(); me.path = []; me.place(-4, 1.6, 0); me.mode = 'idle'; await wait(400);
       R.act(`lt:${k}:0`, I(id));
       const done = await until(() => R.get(k) === 0, 25000);
       const s = I(id).spots[0], d = Math.hypot(me.pos.x - s.ax, me.pos.z - s.az);

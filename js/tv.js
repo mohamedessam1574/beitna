@@ -139,8 +139,10 @@ export function initTV(ctx) {
   // تقليب القناة: لو المشغّل موجود بنغيّر الفيديو جوّاه (الآيفون بيفتكر إنك سمحت بالصوت)، غير كده مشغّل جديد
   /* ---------- سبوتيفاي (مشغّل سبوتيفاي الرسمي اللي بيتحط في المواقع) ---------- */
   let spApi = null, spState = 'none', spCtl = null, spPaused = false, spPlaying = false;
-  let musicSrc = localStorage.getItem('tvMusic') === 'yt' ? 'yt' : 'sp';   // كل جهاز بيختار لنفسه
-  const useSp = () => musicSrc === 'sp' && !!CHANNELS[ch].sp && spState !== 'fail';
+  // نسخة 116: رجعنا يوتيوب لكل الناس بطلب محمد (سبوتيفاي جوه اللعبة على الآيفون بيشغّل 30 ثانية بس)؛ الكود متساب مقفول
+  const SPOTIFY_ON = false;
+  let musicSrc = SPOTIFY_ON && localStorage.getItem('tvMusic') === 'sp' ? 'sp' : 'yt';
+  const useSp = () => SPOTIFY_ON && musicSrc === 'sp' && !!CHANNELS[ch].sp && spState !== 'fail';
   const spUri = () => `spotify:artist:${CHANNELS[ch].sp}`;
   function loadSp() {
     if (spState === 'ok') return Promise.resolve(spApi);
@@ -484,7 +486,7 @@ export function initTV(ctx) {
     const show = watching(me) && ctx.home() && !(ctx.uiBusy && ctx.uiBusy());
     if (show !== uiShown) { ui.classList.toggle('hide', !show); uiShown = show; if (!show && big) setBig(false); }
     if (show && uiCh !== ch) { uiCh = ch; ui.querySelector('.tvch b').textContent = world.tv.on ? ch + 1 : '⏻'; ui.querySelector('.tvch span').textContent = CHANNELS[ch].name; ui.querySelector('.song').classList.toggle('hide', !isMusic() || useSp()); if (box) box.bar.classList.toggle('music', isMusic() && !useSp());
-      const ms = ui.querySelector('.msrc'); ms.classList.toggle('hide', !isMusic()); ms.textContent = useSp() ? 'سبوتيفاي' : 'يوتيوب'; ms.classList.toggle('sp', useSp()); }
+      const ms = ui.querySelector('.msrc'); ms.classList.toggle('hide', !isMusic() || !SPOTIFY_ON); ms.textContent = useSp() ? 'سبوتيفاي' : 'يوتيوب'; ms.classList.toggle('sp', useSp()); }
     if (show && uiVol !== userVol) { uiVol = userVol; const k = Math.round(userVol * 10); ui.querySelector('.tvvol').style.setProperty('--v', k * 10 + '%'); ui.querySelector('.tvvol').title = k; }
     const ask = needTap || needPlay;
     if (show && uiSnd !== ask) { uiSnd = ask; ui.querySelector('[data-t=snd]').classList.toggle('hide', !ask); ui.querySelector('[data-t=big]').classList.toggle('pulse', ask); }

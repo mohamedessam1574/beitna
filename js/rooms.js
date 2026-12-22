@@ -1,6 +1,6 @@
 // 💡 مفتاح نور أوضة النوم (نور، أباجورة بس، ضلمة بنور القمر) + 👕 تغيير اللبس ورا برافان. متزامن أونلاين.
 import * as THREE from 'three';
-import { Avatar, OUTFITS } from './avatar.js?v=115';
+import { Avatar, OUTFITS } from './avatar.js?v=116';
 
 export function initRooms(ctx) {
   const { scene, net, world, toast, sfx } = ctx;

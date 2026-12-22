@@ -10,7 +10,9 @@ export async function run(c) {
   addEventListener('error', e => errs.push('X ' + e.message + ' ' + (e.filename || '').split('/').pop() + ':' + e.lineno));
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const snap = () => { const m = c.me(), cam = c.camera(), t = c.target(); return { t: +(performance.now() / 1000).toFixed(1), dist: +cam.position.distanceTo(t).toFixed(2), camY: +cam.position.y.toFixed(2), tgtY: +t.y.toFixed(2), headUp: +c.headUp().toFixed(2), tagOver: Math.round(c.tagOver()), me: m && { vis: m.root.visible, hold: m.holder ? m.holder.visible : null, model: !!m.model, mode: m.mode, x: +m.pos.x.toFixed(1), z: +m.pos.z.toFixed(1), y: +m.root.position.y.toFixed(2) } }; };
-  for (let i = 0; i < 8; i++) { log(snap()); await wait(2500); }
+  for (let i = 0; i < 3; i++) { log(snap()); await wait(2500); }
+  // الاسم بيرفع الكاميرا: المسافة لازم متقلش
+  if (c.setHeadUp) { log('headUp test'); for (let i = 0; i < 6; i++) { c.setHeadUp(1.5); await wait(600); log(snap()); } await wait(4000); log('after decay', snap()); }
   log('stored errs', localStorage.getItem('beitna_errs'));
   log('captured', errs.slice(0, 25));
   log('DONE');

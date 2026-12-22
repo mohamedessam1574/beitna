@@ -202,7 +202,9 @@ export function initDoors(ctx) {
         // باب البيت: بيتفتح لحد داخل أو خارج، ومش بيتقفل وحد واقف في الفتحة
         const near = cs.some(c => Math.hypot(c.pos.x - d.cx, c.pos.z - d.z) < FNEAR && crossing(c, d));
         const inGap = cs.some(c => Math.abs(c.pos.x - d.cx) < d.w / 2 + .1 && Math.abs(c.pos.z - d.z) < .45);
-        want = locked ? 0 : !s.shut ? 1 : near || inGap || t < (d.holdT || 0) || t - (d.req || 0) < 900 ? 1 : 0;
+        const held = t < (d.holdT || 0), req = t - (d.req || 0) < 900;
+        want = locked ? 0 : !s.shut ? 1 : near || inGap || held || req ? 1 : 0;
+        d.why = near ? 'near' : inGap ? 'gap' : held ? 'hold' : req ? 'req' : '';
       } else {
         // الباب بيتفتح بس لحد ماشي ناحيته، مش لحد واقف جنبه
         const near = cs.some(c => c.mode === 'walk' && Math.hypot(c.pos.x - d.cx, c.pos.z - d.z) < NEAR);
@@ -282,6 +284,6 @@ export function initDoors(ctx) {
   // باب البيت مفتوح قد ايه (لصوت الشارع جوه)
   const frontOpen = () => FD.a;
   const frontLocked = () => fLocked();
-  const dbg = () => ({ st, D, roomOf, muffle });
+  const dbg = () => ({ st, D, roomOf, muffle, cs: () => chars().map(c => [c.name || '?', c.mode, +c.pos.x.toFixed(2), +c.pos.z.toFixed(2), (c.path || []).length]) });
   return { update, act, hold, listen: () => net.on('doors', onNet), muffle, shutRoom, occ, blocks, dbg, roomOf, frontOpen, frontLocked };
 }

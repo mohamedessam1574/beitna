@@ -10,7 +10,14 @@ export const CHANNELS = [
   { name: 'ماسبيرو دراما', sub: 'دراما مصرية', col: '#8a5bd6', src: [{ v: 'oEUNOgvim1s' }, { c: 'UCrIy5XTmRPwZPOlilXDWacA' }] },
   { name: 'القاهرة الإخبارية', sub: 'أخبار', col: '#d8433a', src: [{ v: 'AzJ2LvNa1Zs' }, { c: 'UCktyejXTxWaKfrgp1Oq7CMQ' }] },
   { name: 'إكسترا نيوز', sub: 'أخبار', col: '#3b7be0', src: [{ v: 'Y0qnNZq8Abw' }, { c: 'UC65F33K2cXk9hGDbOQYhTOw' }] },
+  // قنوات أغاني (نسخة 108): بتشغّل أغاني المطرب نفسه من قناته الرسمية على يوتيوب (قايمة الفيديوهات اللي هو منزّلها)
+  // p = قايمة "فيديوهات القناة" الرسمية (UU + رقم القناة)، ولو أغنية مقفول تشغيلها برّه يوتيوب بنعدّي للي بعدها
+  { name: 'عمرو دياب', sub: 'أغاني', col: '#e0a020', src: [{ p: 'UUpui0-2JqcAcII4ybpB1q3w' }] },
+  { name: 'تامر عاشور', sub: 'أغاني', col: '#2fa3a0', src: [{ p: 'UUwDDThx-5fL0-q2_mcULC1Q' }] },
+  { name: 'رامي صبري', sub: 'أغاني', col: '#d4508a', src: [{ p: 'UUgco-cyIo51X1QWSVvb_bSw' }] },
 ];
+// أول أغنية في قناة الأغاني: نفس الرقم عند الاتنين لو قلّبوا في نفس الوقت تقريبًا (بيتغيّر كل 4 دقايق)
+const songIdx = () => Math.floor(Date.now() / 240000) % 30;
 const W = 480, H = 270;                       // مقاس الفيديو الأصلي (صغير عشان النت)
 const WATCHING = new Set(['watch', 'sit']);
 const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -22,7 +29,7 @@ export function initTV(ctx) {
   let ch = 0, chN = null, chBy = null;
   let api = null, apiState = 'none';            // none | loading | ok | fail
   let player = null, box = null, frame = null, srcI = 0, pstate = 'off'; // off | load | play | fail
-  let switchT = 0, osdT = 0, idleT = 0, big = false, needTap = false, lastVol = -1, lastMut = null, lastCss = '', unmuteChk = 0, unmuteAt = 0, gen = 0, failT = 0, playerCh = -1, ready = false, loadT = 0, needPlay = false, withSnd = false;
+  let switchT = 0, osdT = 0, idleT = 0, big = false, needTap = false, lastVol = -1, lastMut = null, lastCss = '', unmuteChk = 0, unmuteAt = 0, gen = 0, failT = 0, playerCh = -1, ready = false, loadT = 0, needPlay = false, withSnd = false, songErr = 0;
   const pressT = new Map();                      // char -> وقت الدوسة على الريموت
 
   /* ---------- الشاشة: خرم شفاف + شريط رقم القناة ---------- */
@@ -42,7 +49,7 @@ export function initTV(ctx) {
     osdG.fillStyle = '#fff'; osdG.textAlign = 'center'; osdG.textBaseline = 'middle';
     osdG.font = 'bold 46px Cairo, sans-serif'; osdG.fillText(String(ch + 1), 55, 55);
     osdG.textAlign = 'right'; osdG.font = 'bold 30px Cairo, sans-serif'; osdG.fillText(c.name, 258, 42);
-    osdG.font = '600 20px Cairo, sans-serif'; osdG.fillStyle = '#ffd7d2'; osdG.fillText('🔴 مباشر • ' + c.sub, 258, 72);
+    osdG.font = '600 20px Cairo, sans-serif'; osdG.fillStyle = '#ffd7d2'; osdG.fillText((c.src[0].p ? '🎵 ' : '🔴 مباشر • ') + c.sub, 258, 72);
     osdTex.needsUpdate = true;
   }
   function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
@@ -97,27 +104,30 @@ export function initTV(ctx) {
     frame.width = W; frame.height = H; frame.title = CHANNELS[ch].name;
     frame.allow = 'autoplay; encrypted-media; picture-in-picture';
     frame.referrerPolicy = 'strict-origin-when-cross-origin';
-    frame.src = s.c ? `https://www.youtube.com/embed/live_stream?channel=${s.c}&${q}` : `https://www.youtube.com/embed/${s.v}?${q}`;
+    frame.src = s.p ? `https://www.youtube.com/embed/videoseries?list=${s.p}&index=${songIdx()}&loop=1&${q}` : s.c ? `https://www.youtube.com/embed/live_stream?channel=${s.c}&${q}` : `https://www.youtube.com/embed/${s.v}?${q}`;
     box.appendChild(frame);
+    songErr = 0;
     const next = () => { if (ch !== playerCh) return; srcI++; tune(); };
+    // أغنية مقفولة برّه يوتيوب أو مش متاحة: نعدّي للأغنية اللي بعدها، ولو كتير ورا بعض يبقى القناة مش شغالة
+    const skip = p => { const cs = CHANNELS[ch].src[srcI]; if (cs && cs.p && songErr < 8) { songErr++; try { p.nextVideo(); return; } catch { } } next(); };
     player = new window.YT.Player(frame, {
       events: {
         onReady: e => {
           ready = true;
           if (ch !== playerCh) return;
           let d = {}; try { d = e.target.getVideoData() || {}; } catch { }
-          if (d.isPlayable === false) return next();
-          try { e.target.playVideo(); } catch { }
+          if (d.isPlayable === false) return skip(e.target);
+          try { if (CHANNELS[ch].src[srcI]?.p) e.target.setLoop(true); e.target.playVideo(); } catch { }
           applySound(true);
         },
         onStateChange: e => {
           if (ch !== playerCh) return;
-          if (e.data === 1) { pstate = 'play'; needPlay = false; }
+          if (e.data === 1) { pstate = 'play'; needPlay = false; songErr = 0; }
           if (e.data === 2 && !big && !lastMut && performance.now() - unmuteAt < 3500) {          // المتصفح وقّفه عشان الصوت ← نكمّله ساكت ونطلب دوسة
             needTap = true; try { e.target.mute(); e.target.playVideo(); } catch { } lastMut = true;
           }
         },
-        onError: () => next(),
+        onError: e => skip(e.target),
       },
     });
   }
@@ -125,9 +135,13 @@ export function initTV(ctx) {
   function tune() {
     const s = CHANNELS[ch].src[srcI];
     if (!s) { kill(); pstate = 'fail'; return; }
-    if (player && ready && s.v && player.loadVideoById) {
-      playerCh = ch; pstate = 'load'; loadT = 0; needPlay = false;
-      try { player.loadVideoById(s.v); if (frame) frame.title = CHANNELS[ch].name; return; } catch { }
+    if (player && ready && (s.v || s.p) && player.loadVideoById) {
+      playerCh = ch; pstate = 'load'; loadT = 0; needPlay = false; songErr = 0;
+      try {
+        if (s.p) { player.loadPlaylist({ list: s.p, listType: 'playlist', index: songIdx() }); player.setLoop(true); }
+        else player.loadVideoById(s.v);
+        if (frame) frame.title = CHANNELS[ch].name; return;
+      } catch { }
     }
     start(withSnd || big);
   }
@@ -374,7 +388,7 @@ export function initTV(ctx) {
     fake: () => apiState === 'fail',
     openBig: () => { if (!world.tv.on) press(0); setBig(true); },
     real: () => pstate === 'play' && world.tv.on && lastMut === false,
-    dbg: () => ({ pstate, apiState, srcI, ch, src: frame && frame.src, css: lastCss, big, remotes: remotes.size, needTap, needPlay, withSnd, vol: lastVol, mut: lastMut, hole: screenMesh() && screenMesh().material === holeMat }),
+    dbg: () => ({ pl: (() => { try { return player && player.getPlaylistId && player.getPlaylistId(); } catch { } })(), songErr, pstate, apiState, srcI, ch, src: frame && frame.src, css: lastCss, big, remotes: remotes.size, needTap, needPlay, withSnd, vol: lastVol, mut: lastMut, hole: screenMesh() && screenMesh().material === holeMat }),
     channel: () => ch, CHANNELS,
   };
 }

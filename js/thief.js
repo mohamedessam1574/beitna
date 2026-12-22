@@ -285,7 +285,7 @@ export function initThief(ctx) {
   function hostAI(dt) {
     const c = T.c, t = now(), P = players();
     // بيبدأ لما حد يكون في البيت
-    // 💡 نور برا منوّر: الحرامي بيقف يبص ويتردد، وساعات بيرجع من غير ما يدخل (نسخة 127، طلب محمد)
+    // 💡 نور برا منوّر: الحرامي بيقف يبص ويتردد، وساعات بيرجع من غير ما يدخل (نسخة 128، طلب محمد)
     if (T.ph === 'wait' && !T.lc) {
       T.lc = 1;
       if (ctx.outLight && ctx.outLight()) {

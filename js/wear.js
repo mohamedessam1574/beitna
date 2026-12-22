@@ -115,16 +115,19 @@ function skirtGeo(I, kind, g, bix) {
   const f = g === 'f', C = COL[kind][g], base = new THREE.Color(C.base), band = new THREE.Color(C.band);
   const t0 = kind === 'r' ? I.tWaist : f ? .04 : .12, t1 = kind === 'r' ? I.tKnee - .07 : I.tKnee + (f ? .1 : .14);
   const NR = 13, NS = 36, rows = [];
+  // تحت الحوض الرجلين في وضع الربط مفتوحة، فبناخد مقاس الحوض نفسه بدل عرض الرجلين
+  const hip = I.slice(-.08) || { cl: 0, cf: 0, a: .25, b: .18 };
   let pa = 0, pb = 0;
   for (let r = 0; r < NR; r++) {
-    const h = r / (NR - 1), t = t0 + (t1 - t0) * h, s = I.slice(t) || rows[r - 1] || { cl: 0, cf: 0, a: .2, b: .15 };
-    let a = s.a, b = s.b;
+    const h = r / (NR - 1), t = t0 + (t1 - t0) * h;
+    const s = t < -.08 ? hip : (I.slice(t) || hip);
+    let a = Math.max(s.a, s.b * 1.15), b = Math.max(s.b, s.a * .62);
     if (t < 0 && r) { a = Math.max(a, pa); b = Math.max(b, pb); }
     pa = a; pb = b;
-    const flare = (kind === 'r' ? .05 : .025) * Math.pow(h, 1.4);
-    let pf = .045 + flare;
-    if (kind === 't' && !f && r < 2) pf += r ? .012 : .022; // لفّة الفوطة فوق
-    rows.push({ t, h, cl: s.cl, cf: s.cf, a: a + pf, b: b + pf * .9 });
+    const flare = (kind === 'r' ? .045 : .02) * Math.pow(h, 1.3);
+    let pf = .035 + flare;
+    if (kind === 't' && !f && r < 2) pf += r ? .008 : .014; // لفّة الفوطة فوق
+    rows.push({ t, h, cl: t < -.08 ? hip.cl : s.cl, cf: t < -.08 ? hip.cf : s.cf, a: a + pf, b: b + pf * .9 });
   }
   const V = NR * (NS + 1), P = new Float32Array(V * 3), CL = new Float32Array(V * 3), UV = new Float32Array(V * 2), SI = new Uint16Array(V * 4), SW = new Float32Array(V * 4), ind = [];
   const p = new THREE.Vector3();

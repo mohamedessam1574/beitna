@@ -207,7 +207,7 @@ export function initShop(ctx) {
     if (st().hold) return toast('إيدك مشغولة، خلّص اللي معاك الأول ✋');
     ctx.walkTo(INSIDE[0], INSIDE[1], async () => {
       const m = me(); m.face(-4, 7); m.act('give'); ctx.publish({ act: 'give', obj: null, face: [-4, 7] });
-      sfx('latch', { at: { x: -4, z: 6 } });
+      sfx('latch', { at: { x: -4, z: 6 } }); ctx.frontOpen && ctx.frontOpen(3500); // باب البيت بيتفتح وانت بتستلم (نسخة 119)
       await wait(900); if (tok !== flow) return;
       // الطيار بيسلّم كل الطلبات اللي وصلت مرة واحدة
       const due = list().filter(x => x.st === 'way' && now() >= x.eta);
@@ -224,6 +224,7 @@ export function initShop(ctx) {
   function pickLeft(o) {
     const tok = ++flow;
     if (st().hold) return toast('إيدك مشغولة ✋');
+    ctx.frontOpen && ctx.frontOpen(800);
     ctx.walkTo(PORCH[0], PORCH[1] - .4, async () => {
       const m = me(); m.act('take'); ctx.publish({ act: 'take', obj: null });
       await wait(900); if (tok !== flow) return;
@@ -856,6 +857,7 @@ export function initShop(ctx) {
   return {
     open: () => open(), act, psOn: () => !!(ps && ps.on), update, marks, onEvent, mateActions, extraProp, drawTV, hasOutfit,
     ringing: () => !!(ringing() && guy && guy.phase === 'door'),
+    guyChar: () => guy && guy.c && guy.c.root.visible ? guy.c : null,
     missing, missTxt, use, pantry: P, mkt: MKT,
     fridgeActs: () => [A('fridge', '🧊 شوف اللي في التلاجة')],
     dbg: () => ({ orders, pantry, inv: myInv(), ac, acOn: acOn(), temp: roomTemp(), mw, ps, guy: guy && guy.phase, deal: deal(), ringing: !!ringing(), left: !!leftBox(), mine: !!myBox(), psLocal }),

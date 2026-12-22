@@ -321,6 +321,7 @@ export function initGuests(ctx) {
     ctx.holdProp && ctx.holdProp(c, null);
     c.clearPose(); c.mode = 'idle';
     setTimeout(() => {
+      if (g.i === 0 && ctx.frontOpen) ctx.frontOpen(1200);
       walkTo(g, PORCH[g.i][0], PORCH[g.i][1] - .2, () => {
         c.face(STREET[0], STREET[1]);
         setTimeout(() => walkTo(g, STREET[0] + g.i * .6, STREET[1], () => { c.root.visible = false; g.phase = 'gone'; }), 400);
@@ -412,7 +413,8 @@ export function initGuests(ctx) {
       const r = await net.tx('visit', cur => cur && cur.st === 'ring' ? { ...cur, st: 'in', tIn: now(), host: uid(), wait: Math.round((now() - cur.t) / 1000), seats, clean: cs.s, cn: cs.notes } : undefined);
       ctx.goIdle();
       if (!r.committed) return;
-      sfx('doorOpen', { at: { x: -4, z: 6 } });
+      // باب البيت الحقيقي بيتفتح ويفضل مفتوح لحد ما الضيوف يدخلوا (نسخة 119)
+      ctx.frontOpen && ctx.frontOpen(9000);
       const v = r.value;
       v.g.forEach((d, i) => setTimeout(() => post(i, line(i, 'greet')), 500 + i * 1700));
       setTimeout(() => postMe(pick(me().g === 'f' || ctx.myG() === 'f' ? ['أهلاً أهلاً، نورتونا 😍 اتفضلوا', 'يا أهلاً، البيت نوّر 😍', 'اتفضلوا اتفضلوا ❤️'] : ['أهلاً أهلاً، نورتونا 😄 اتفضلوا', 'يا مرحب، البيت نوّر 😄', 'اتفضلوا جوّه 🙏'])), 300);
@@ -580,7 +582,8 @@ export function initGuests(ctx) {
 
   /* ======================= الصوت والباب ======================= */
   function updateDoor(dt) {
-    if (!world.door) return;
+    // باب البيت الحقيقي بقى في doors.js (نسخة 119): هو اللي بيفضل مقفول وقت الجرس ويتفتح لما تفتحوا
+    if (!world.door || world.door.parent === null || !world.door.parent) return;
     doorTarget = (V && V.st === 'ring') || (ctx.ringing && ctx.ringing()) ? 0 : 1;
     if (Math.abs(doorK - doorTarget) < .001) return;
     const was = doorK;
@@ -699,6 +702,7 @@ export function initGuests(ctx) {
   return {
     act, update,
     marks: want => { if (V && V.st === 'ring' && ctx.place() === 'home') want.set('frontdoor', '🔔'); },
+    walkers: () => G.filter(g => g && g.char.root.visible).map(g => g.char),
     chars: () => G.filter(g => g && g.phase === 'seated' && g.char.root.visible).map(g => ({ i: g.i, char: g.char, name: g.def.n, g: g.def.g })),
     guestHitFx, onGuestHit,
     info: () => V,

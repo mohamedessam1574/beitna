@@ -515,12 +515,14 @@ function enter(code, isNew) {
   guests = initGuests({
     scene, net, world, toast, sfx, esc, walkTo, publish, goIdle, cancelTimed, flyEmoji, bubble, reward, today, makeTag, screenOf, params, Character, people,
     me: () => me, state: () => state, partnerHere, others: () => others, myName: () => profile.name, myG: () => profile.g, place: () => place, inGame: () => inGame, grid: () => grid,
+    frontOpen: ms => doors && doors.hold('front', ms),
     holdProp: (c, h) => kitchen && kitchen.holdProp(c, h), ringing: () => !!(shop && shop.ringing()), mess: () => pillow ? pillow.mess() : { feathers: 0, pillows: 0 }, baby: () => babyApi && babyApi.info,
   });
   if (!shop) shop = initShop({
     scene, net, world, toast, sfx, esc, params, walkTo, publish, goIdle, cancelTimed, sitAt, flyEmoji, bubble, reward, today, makeTag, screenOf, Character, modal, openPanel, $, loopOn, loopOff, payAnim, levelOf,
     me: () => me, state: () => state, partnerHere, others: () => others, myName: () => profile.name, myG: () => profile.g, place: () => place, inGame: () => inGame, grid: () => grid,
     inside: (x, z) => insideHouse(x, z), mobile: isMobile, holdProp: (c, h) => kitchen && kitchen.holdProp(c, h), eco: () => eco, owned: () => owned, house: () => store.get('house'),
+    frontOpen: ms => doors && doors.hold('front', ms),
     nameOf: u => others.get(u)?.data?.name, panelKind: () => $('panel').classList.contains('hide') ? null : $('panel').dataset.kind, get story() { return story; },
     tvOn: () => { if (!shared.tv) { net.setShared('tv', true); if (net.offline) setTV(true); } },
     focus: id => { const it = world.items[id]; if (it) { controls.target.set(it.x, 0, it.z); follow = false; $('btnFollow').classList.remove('on'); } },
@@ -537,7 +539,8 @@ function enter(code, isNew) {
   if (params.has('gtest') && params.has('local')) setTimeout(() => import('./guesttest.js?v=' + Date.now()).then(m => m.run({ guests, pillow, kitchen, world, me: () => me, state: () => state, useItem, others, Character, makeTag, scene, net })), 2500);
   if (!doors) {
     doors = initDoors({ world, net, sfx, toast, walkTo, me: () => me, partner, myName: () => profile.name, myG: () => profile.g,
-      chars: () => [me, ...[...others.values()].map(o => o.char), fun && fun.hs.dbg().bot, thief && thief.char && thief.char()] });
+      chars: () => [me, ...[...others.values()].map(o => o.char), fun && fun.hs.dbg().bot, thief && thief.char && thief.char(), ...(guests && guests.walkers ? guests.walkers() : []), shop && shop.guyChar && shop.guyChar()],
+      thiefLock: () => !!(thief && thief.active() && thief.dbg() && thief.dbg().door), peek: () => peekDoor() });
     doors.listen();
     setGate((x, z) => place === 'home' && doors.blocks(x, z));
     weather = initWeather({ net, toast, house: () => store.get('house') || '', clothesUp: () => clothesUp(), trees: () => world.trees || [] });
@@ -722,7 +725,7 @@ function walkTo(x, z, then, extra = {}) {
   const start = me.pose ? [me.pose.backX, me.pose.backZ] : [me.pos.x, me.pos.z];
   me.clearPose();
   const path = grid.find(start[0], start[1], x, z);
-  if (!path) { toast('مش عارف أوصل هناك 🤷'); return false; }
+  if (!path) { toast(doors && place === 'home' && doors.frontLocked() && insideHouse(start[0], start[1]) !== insideHouse(x, z) ? 'باب البيت مقفول بالمفتاح 🔑 افتحه الأول' : 'مش عارف أوصل هناك 🤷'); return false; }
   me.tag.emo.textContent = '';
   me.walk(path, then);
   publish({ path, act: null, obj: null, face: null, ...extra });
@@ -1977,6 +1980,34 @@ function seatLean(c) {
   }
   if (c._la > .01) { c.lean('Bip01_Spine', _sd.set(bx, 0, bz), c._la); c.lean('Bip01_Head', _sf.set(-bx, 0, -bz), c._la * .8); }
 }
+// 👁️ العين السحرية في باب البيت (نسخة 119، طلب محمد): بتشوف مين برّه قبل ما تفتح
+const peekCam = new THREE.PerspectiveCamera(110, 1, .05, 120);
+let peekUntil = 0, peekEl = null;
+function peekDoor() {
+  if (!peekEl) {
+    const css = document.createElement('style');
+    css.textContent = '#peek{position:fixed;inset:0;z-index:60;pointer-events:auto;background:radial-gradient(circle at 50% 46%,transparent 0,transparent 31vmin,rgba(0,0,0,.75) 33vmin,#000 35vmin);display:flex;align-items:flex-end;justify-content:center;padding-bottom:9vh}#peek.hide{display:none}#peek b{background:#000c;color:#fff;padding:8px 14px;border-radius:14px;font-size:15px;max-width:86vw;text-align:center}body.peeking .tag{visibility:hidden}';
+    document.head.appendChild(css);
+    peekEl = document.createElement('div'); peekEl.id = 'peek'; peekEl.className = 'hide'; peekEl.innerHTML = '<b></b>';
+    peekEl.onclick = () => { peekUntil = 0; };
+    document.body.appendChild(peekEl);
+  }
+  const who = [], v = guests && guests.info && guests.info();
+  if (v && v.st === 'ring') who.push(...v.g.map(d => d.n));
+  if (shop && shop.ringing()) who.push('الطيار 🛵 بالطلب');
+  for (const o of others.values()) { const c = o.char; if (c && c.root.visible && !insideHouse(c.pos.x, c.pos.z) && Math.hypot(c.pos.x + 4, c.pos.z - 7.5) < 4) who.push(o.data?.name || 'حبيبك'); }
+  peekCam.position.set(-4, 1.55, 6.14); peekCam.lookAt(-4, 1.25, 10);
+  peekEl.querySelector('b').textContent = who.length ? `👁️ ${who.join(' و')} على الباب` : '👁️ مفيش حد على الباب';
+  peekUntil = performance.now() + 4200;
+  sfx('click', { vol: .4 });
+}
+function peekFrame() {
+  const on = performance.now() < peekUntil;
+  if (peekEl) { peekEl.classList.toggle('hide', !on); document.body.classList.toggle('peeking', on); }
+  if (!on) return camera;
+  peekCam.aspect = innerWidth / innerHeight; peekCam.updateProjectionMatrix();
+  return peekCam;
+}
 function updateTags() {
   updateStandBtn();
   const list = me ? [[me, me.tag], ...[...others.values()].map(o => [o.char, o.tag])] : [];
@@ -2367,11 +2398,11 @@ function envAudio(dt) {
   em('em_fountain', home, 'fountain', I.fountain, { far: 16 });
   em('em_fire', home && !!fireFx, 'fire', I.fire, { far: 16, vol: 1.2 });
   if (home && fireFx && (alarmT -= .25) <= 0) { alarmT = 3.5; sfx('smokeAlarm', { at: { x: I.fire.x, z: I.fire.z }, far: 18 }); }
-  if (home && rain) loopOn('em_rain', 'rain', { vol: (inside ? .45 : 1) * (rain.lv === 1 ? .4 : rain.lv === 2 ? .75 : 1) }); else loopOff('em_rain', 1);
+  if (home && rain) loopOn('em_rain', 'rain', { vol: (inside ? .45 + .3 * (doors ? doors.frontOpen() : 0) : 1) * (rain.lv === 1 ? .4 : rain.lv === 2 ? .75 : 1) }); else loopOff('em_rain', 1);
   // جو المكان
   let amb = null, ambV = 1, amb2 = null, amb2V = 1;
   if (!inGame || driving) amb = null;
-  else if (place === 'home') { amb = isNight ? 'amb_night' : 'amb_day'; ambV = (inside ? .4 : 1) * (rain ? .3 : 1); }
+  else if (place === 'home') { amb = isNight ? 'amb_night' : 'amb_day'; ambV = (inside ? .4 + .35 * (doors ? doors.frontOpen() : 0) : 1) * (rain ? .3 : 1); } // صوت الشارع بيعلى وباب البيت مفتوح
   else if (place === 'beach') { amb = 'amb_sea'; amb2 = isNight ? 'amb_night' : 'amb_day'; amb2V = .5; }
   else if (place === 'food') { amb = 'amb_crowd'; ambV = .85; }
   else if (place === 'cinema') { amb = 'amb_crowd'; ambV = .22; }
@@ -2495,7 +2526,7 @@ function frame0(ts) {
   // هزة الكاميرا (لما تصحى مخضوض)
   let shk = null;
   if (shakeT > 0) { shakeT -= dt; const a = shakeA * Math.max(0, shakeT / shakeD); shk = v3.set((Math.random() - .5) * a, (Math.random() - .5) * a, (Math.random() - .5) * a).clone(); camera.position.add(shk); }
-  renderer.render(scene, camera);
+  renderer.render(scene, place === 'home' ? peekFrame() : camera);
   if (shk) camera.position.sub(shk);
   updateTags();
   requestAnimationFrame(frame);

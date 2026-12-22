@@ -12,11 +12,12 @@ export const CHANNELS = [
   { name: 'إكسترا نيوز', sub: 'أخبار', col: '#3b7be0', src: [{ v: 'Y0qnNZq8Abw' }, { c: 'UC65F33K2cXk9hGDbOQYhTOw' }] },
   // قنوات أغاني (نسخة 108): بتشغّل أغاني المطرب نفسه من قناته الرسمية على يوتيوب (قايمة الفيديوهات اللي هو منزّلها)
   // p = قايمة "فيديوهات القناة" الرسمية (UU + رقم القناة)، ولو أغنية مقفول تشغيلها برّه يوتيوب بنعدّي للي بعدها
-  { name: 'عمرو دياب', sub: 'أغاني', col: '#e0a020', src: [{ p: 'UUpui0-2JqcAcII4ybpB1q3w' }] },
-  { name: 'تامر عاشور', sub: 'أغاني', col: '#2fa3a0', src: [{ p: 'UUwDDThx-5fL0-q2_mcULC1Q' }] },
-  { name: 'رامي صبري', sub: 'أغاني', col: '#d4508a', src: [{ p: 'UUgco-cyIo51X1QWSVvb_bSw' }] },
-  { name: 'إليسا', sub: 'أغاني', col: '#b45ee0', src: [{ p: 'UUwVXB9hCnLiarr3pZLmnr2w' }] },
+  { name: 'عمرو دياب', sub: 'أغاني', col: '#e0a020', sp: '5abSRg0xN1NV3gLbuvX24M', src: [{ p: 'UUpui0-2JqcAcII4ybpB1q3w' }] },
+  { name: 'تامر عاشور', sub: 'أغاني', col: '#2fa3a0', sp: '5rCq30EbJ3DfZPKybGZj8F', src: [{ p: 'UUwDDThx-5fL0-q2_mcULC1Q' }] },
+  { name: 'رامي صبري', sub: 'أغاني', col: '#d4508a', sp: '5LtHZB7vU02HtNoOzNcVhc', src: [{ p: 'UUgco-cyIo51X1QWSVvb_bSw' }] },
+  { name: 'إليسا', sub: 'أغاني', col: '#b45ee0', sp: '68rvMwPL0yMbYR5cv0pzCR', src: [{ p: 'UUwVXB9hCnLiarr3pZLmnr2w' }] },
 ];
+// sp = رقم صفحة المطرب الرسمية على سبوتيفاي (نسخة 115): قنوات الأغاني بتشتغل من مشغّل سبوتيفاي الرسمي، ويوتيوب احتياطي
 // أول أغنية في قناة الأغاني: نفس الرقم عند الاتنين لو قلّبوا في نفس الوقت تقريبًا (بيتغيّر كل 4 دقايق)
 const songIdx = () => Math.floor(Date.now() / 240000) % 30;
 const W = 480, H = 270;                       // مقاس الفيديو الأصلي (صغير عشان النت)
@@ -50,7 +51,7 @@ export function initTV(ctx) {
     osdG.fillStyle = '#fff'; osdG.textAlign = 'center'; osdG.textBaseline = 'middle';
     osdG.font = 'bold 46px Cairo, sans-serif'; osdG.fillText(String(ch + 1), 55, 55);
     osdG.textAlign = 'right'; osdG.font = 'bold 30px Cairo, sans-serif'; osdG.fillText(c.name, 258, 42);
-    osdG.font = '600 20px Cairo, sans-serif'; osdG.fillStyle = '#ffd7d2'; osdG.fillText((c.src[0].p ? '🎵 ' : '🔴 مباشر • ') + c.sub, 258, 72);
+    osdG.font = '600 20px Cairo, sans-serif'; osdG.fillStyle = '#ffd7d2'; osdG.fillText((c.src[0].p ? (c.sp && musicSrc === 'sp' && spState !== 'fail' ? '🎵 سبوتيفاي • ' : '🎵 ') : '🔴 مباشر • ') + c.sub, 258, 72);
     osdTex.needsUpdate = true;
   }
   function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
@@ -84,7 +85,9 @@ export function initTV(ctx) {
   function kill() {
     gen++;
     if (player) { try { player.destroy(); } catch { } }
-    player = null; if (frame) { frame.remove(); frame = null; }
+    if (spCtl) { try { spCtl.destroy(); } catch { } }
+    player = null; spCtl = null; spPaused = false; spPlaying = false; if (frame) { frame.remove(); frame = null; }
+    if (box) box.querySelectorAll('.sphost').forEach(e => e.remove());
     pstate = 'off'; lastVol = -1; lastMut = null; needTap = false; needPlay = false; loadT = 0; ready = false;
   }
   async function start(sound = false) {
@@ -92,6 +95,7 @@ export function initTV(ctx) {
     withSnd = sound;
     pstate = 'load';
     const g0 = ++gen;
+    if (useSp()) return startSp(g0);
     const ok = await loadApi();
     if (g0 !== gen) return;
     if (!ok) { pstate = 'fail'; return; }
@@ -133,7 +137,55 @@ export function initTV(ctx) {
     });
   }
   // تقليب القناة: لو المشغّل موجود بنغيّر الفيديو جوّاه (الآيفون بيفتكر إنك سمحت بالصوت)، غير كده مشغّل جديد
+  /* ---------- سبوتيفاي (مشغّل سبوتيفاي الرسمي اللي بيتحط في المواقع) ---------- */
+  let spApi = null, spState = 'none', spCtl = null, spPaused = false, spPlaying = false;
+  let musicSrc = localStorage.getItem('tvMusic') === 'yt' ? 'yt' : 'sp';   // كل جهاز بيختار لنفسه
+  const useSp = () => musicSrc === 'sp' && !!CHANNELS[ch].sp && spState !== 'fail';
+  const spUri = () => `spotify:artist:${CHANNELS[ch].sp}`;
+  function loadSp() {
+    if (spState === 'ok') return Promise.resolve(spApi);
+    if (spState === 'fail') return Promise.resolve(null);
+    if (spApi) return spApi;
+    spState = 'loading';
+    spApi = new Promise(res => {
+      window.onSpotifyIframeApiReady = a => { spState = 'ok'; spApi = a; res(a); };
+      const s = document.createElement('script'); s.src = 'https://open.spotify.com/embed/iframe-api/v1'; s.async = true;
+      s.onerror = () => { spState = 'fail'; spApi = null; res(null); };
+      document.head.appendChild(s);
+      setTimeout(() => { if (spState === 'loading') { spState = 'fail'; spApi = null; res(null); } }, 15000);
+    });
+    return spApi;
+  }
+  async function startSp(g0) {
+    const a = await loadSp();
+    if (g0 !== gen) return;
+    if (!a) { start(withSnd); return; }                 // سبوتيفاي مش متاح: نرجع ليوتيوب
+    ensureBox();
+    playerCh = ch; ready = false;
+    const wrap = document.createElement('div'); wrap.className = 'sphost'; box.appendChild(wrap); const host = document.createElement('div'); wrap.appendChild(host);   // سبوتيفاي بيستبدل host بالمشغّل
+    try {
+      a.createController(host, { uri: spUri(), width: 626, height: 352 }, c => {
+        if (g0 !== gen) { try { c.destroy(); } catch { } return; }
+        spCtl = c; frame = box.querySelector('iframe'); if (frame) { frame.title = CHANNELS[ch].name; frame.allow = 'autoplay; encrypted-media'; }
+        c.addListener('ready', () => {
+          if (g0 !== gen) return;
+          ready = true; pstate = 'play'; needPlay = true; uiSnd = null;   // الكارت بيبان على الشاشة، والتشغيل محتاج دوسة غالبًا
+          try { c.play(); } catch { }
+        });
+        c.addListener('playback_update', e => {
+          const d = e && e.data || {};
+          spPlaying = !d.isPaused;
+          if (!d.isPaused) { needPlay = false; uiSnd = null; }
+        });
+      });
+    } catch { spState = 'fail'; start(withSnd); }
+  }
   function tune() {
+    if (useSp() && spCtl && ready) {
+      playerCh = ch; pstate = 'play'; needPlay = true; uiSnd = null;
+      try { spCtl.loadEntity ? spCtl.loadEntity(spUri()) : spCtl.loadUri(spUri()); spCtl.play(); if (frame) frame.title = CHANNELS[ch].name; return; } catch { }
+    }
+    if (spCtl || useSp()) { start(withSnd || big); return; }
     const s = CHANNELS[ch].src[srcI];
     if (!s) { kill(); pstate = 'fail'; return; }
     if (player && ready && (s.v || s.p) && player.loadVideoById) {
@@ -147,6 +199,11 @@ export function initTV(ctx) {
     start(withSnd || big);
   }
   function applySound(force) {
+    if (spCtl) {                                          // سبوتيفاي مفيهوش تحكم في الصوت من برّه: بنوقّفه لو الصوت المفروض صفر
+      const off = targetVol() < .02;
+      try { if (off && spPlaying) { spCtl.pause(); spPaused = true; } else if (!off && spPaused) { spCtl.resume(); spPaused = false; } } catch { }
+      return;
+    }
     if (!player || !player.setVolume) return;
     const v = targetVol();
     const mute = v < (ios ? .12 : .02) || needTap;
@@ -162,14 +219,15 @@ export function initTV(ctx) {
   function soundTap() {
     needTap = false; unmuteAt = 0;
     if (!big) setBig(true);
-    else { try { player && player.unMute(); player && player.playVideo(); lastMut = false; } catch { } }
+    else { try { if (spCtl) spCtl.resume(); player && player.unMute(); player && player.playVideo(); lastMut = false; } catch { } }
   }
   function setBig(on) {
     big = on; lastCss = '';
     if (!box) return;
-    box.classList.toggle('big', on); box.bar.classList.toggle('on', on); box.bar.classList.toggle('music', isMusic());
+    box.classList.toggle('big', on); box.bar.classList.toggle('on', on); box.bar.classList.toggle('music', isMusic() && !useSp());
     if (on) box.bar.querySelector('b').textContent = `${ch + 1} • ${CHANNELS[ch].name}`;
     // الآيفون مش بيسمح يشتغل بصوت إلا بدوسة على الفيديو نفسه: نفتحه بصوت وبزرار التشغيل بتاع يوتيوب
+    if (on && (spCtl || useSp())) { if (!spCtl) start(true); toast('دوس ▶ في مشغّل سبوتيفاي، ولازم تكون عامل تسجيل دخول في سبوتيفاي على المتصفح ده عشان الأغنية تشتغل كاملة', 4200); return; }
     if (on && (pstate !== 'play' || needTap || lastMut || !withSnd)) { srcI = 0; start(true); toast('لو الفيديو واقف، دوس ▶ عليه مرة واحدة', 2600); }
   }
 
@@ -180,7 +238,7 @@ export function initTV(ctx) {
     ch = i; chBy = by || null; if (n !== undefined) chN = n;
     switchT = .75; osdT = 3.2; drawOsd();
     if (box && big) box.bar.querySelector('b').textContent = `${ch + 1} • ${CHANNELS[ch].name}`;
-    if (box) box.bar.classList.toggle('music', isMusic());
+    if (box) box.bar.classList.toggle('music', isMusic() && !useSp());
     if (changed) { srcI = 0; if (pstate !== 'off' || active()) tune(); }
   }
   function press(dir) {
@@ -226,7 +284,8 @@ export function initTV(ctx) {
     localStorage.setItem('tvVol', userVol); uiVol = -1;
     pressT.set(ctx.me(), performance.now()); sfx('switch', { vol: .25 });
     applySound(true);
-    if (ios && userVol > 0 && !iosVolTold) { iosVolTold = true; toast('على الآيفون: علّي ووطّي من زراير الموبايل نفسه، و➖ للآخر بيكتم التلفزيون', 3600); }
+    if (spCtl && userVol > 0) toast('سبوتيفاي مبيسمحش للعبة تعلّي وتوطّي: استخدم صوت الجهاز، و➖ للآخر بيوقّف الأغنية', 3200);
+    else if (ios && userVol > 0 && !iosVolTold) { iosVolTold = true; toast('على الآيفون: علّي ووطّي من زراير الموبايل نفسه، و➖ للآخر بيكتم التلفزيون', 3600); }
     else toast(userVol ? `🔊 صوت التلفزيون ${Math.round(userVol * 10)} من 10` : '🔇 التلفزيون مكتوم', 1400);
   }
   // أغنية تانية من نفس المطرب (قنوات الأغاني بس)، والتاني بيتنقل معاك لنفس الأغنية
@@ -238,7 +297,7 @@ export function initTV(ctx) {
     pstate = 'load'; loadT = 0; switchT = .45; osdT = 2.4; drawOsd();
   }
   function songStep(d) {
-    if (!isMusic()) return;
+    if (!isMusic() || spCtl) return;
     pressT.set(ctx.me(), performance.now());
     const it = world.items.tv; sfx('switch', { at: it ? { x: it.x, z: it.z } : undefined, vol: .4 });
     songN = Date.now() % 1e9 + Math.random();
@@ -286,6 +345,7 @@ export function initTV(ctx) {
   ui.innerHTML = `<div class="tvch"><b>1</b><span></span></div>
     <button data-t="next" aria-label="القناة اللي بعدها">▲</button>
     <button data-t="prev" aria-label="القناة اللي قبلها">▼</button>
+    <button data-t="msrc" class="xs2 msrc hide" aria-label="غيّر مصدر الأغاني"></button>
     <div class="tvrow song"><button data-t="sprev" class="xs" aria-label="الأغنية اللي فاتت">⏮</button><button data-t="snext" class="xs" aria-label="أغنية تانية">⏭</button></div>
     <div class="tvrow"><button data-t="vdn" class="xs" aria-label="وطّي الصوت">➖</button><button data-t="vup" class="xs" aria-label="علّي الصوت">➕</button></div>
     <i class="tvvol"></i>
@@ -298,8 +358,15 @@ export function initTV(ctx) {
     else if (t === 'snd') soundTap();
     else if (t === 'snext') songStep(1); else if (t === 'sprev') songStep(-1);
     else if (t === 'vup') volStep(1); else if (t === 'vdn') volStep(-1);
+    else if (t === 'msrc') switchSrc();
   };
   document.body.appendChild(ui);
+  function switchSrc() {
+    musicSrc = musicSrc === 'sp' ? 'yt' : 'sp'; localStorage.setItem('tvMusic', musicSrc); uiCh = -1;
+    pressT.set(ctx.me(), performance.now()); sfx('switch', { vol: .3 });
+    toast(musicSrc === 'sp' ? '🟢 الأغاني من سبوتيفاي: لازم تسجيل دخول في سبوتيفاي على المتصفح ده عشان الأغاني تبقى كاملة، غير كده 30 ثانية بس' : '▶ الأغاني من يوتيوب (فيه إعلانات)', 3800);
+    if (isMusic()) { srcI = 0; start(withSnd || big); }
+  }
   let uiShown = false, uiCh = -1, uiSnd = null, uiVol = -1;
 
   /* ---------- كل فريم ---------- */
@@ -379,7 +446,7 @@ export function initTV(ctx) {
     if (act) { idleT = 0; if (pstate === 'off') start(); else if (pstate === 'fail' && apiState !== 'fail' && (failT += dt) > 30) { failT = 0; srcI = 0; start(); } }
     else if (pstate !== 'off') { idleT += dt; if (idleT > 20 || !world.tv.on || ctx.powerOut() || document.hidden) { kill(); if (big) setBig(false); } }
     if (switchT > 0) switchT -= dt;
-    if (pstate === 'load' && player) { if ((loadT += dt) > 6 && !needPlay) { needPlay = true; uiSnd = null; } } else if (pstate !== 'load') loadT = 0;
+    if (pstate === 'load' && (player || spCtl)) { if ((loadT += dt) > 6 && !needPlay) { needPlay = true; uiSnd = null; } } else if (pstate !== 'load') loadT = 0;
     if (osdT > 0) osdT -= dt;
     if (unmuteChk > 0 && (unmuteChk -= dt) <= 0 && player && !lastMut) {
       try { if (player.isMuted && player.isMuted()) { needTap = true; lastMut = true; } } catch { }
@@ -393,7 +460,7 @@ export function initTV(ctx) {
       if (osd.visible) osd.material.opacity = Math.min(1, osdT / .4);
     }
     if (box) layout();
-    if (player && (t * 4 | 0) !== ((t - dt) * 4 | 0)) applySound(false);
+    if ((player || spCtl) && (t * 4 | 0) !== ((t - dt) * 4 | 0)) applySound(false);
     // نور الشاشة على الأوضة
     if (tvLight && s && tvPos(_p)) {
       s.getWorldDirection(_n);
@@ -416,7 +483,8 @@ export function initTV(ctx) {
     // لوحة الريموت تظهر وانت قاعد قدام التلفزيون
     const show = watching(me) && ctx.home() && !(ctx.uiBusy && ctx.uiBusy());
     if (show !== uiShown) { ui.classList.toggle('hide', !show); uiShown = show; if (!show && big) setBig(false); }
-    if (show && uiCh !== ch) { uiCh = ch; ui.querySelector('.tvch b').textContent = world.tv.on ? ch + 1 : '⏻'; ui.querySelector('.tvch span').textContent = CHANNELS[ch].name; ui.querySelector('.song').classList.toggle('hide', !isMusic()); if (box) box.bar.classList.toggle('music', isMusic()); }
+    if (show && uiCh !== ch) { uiCh = ch; ui.querySelector('.tvch b').textContent = world.tv.on ? ch + 1 : '⏻'; ui.querySelector('.tvch span').textContent = CHANNELS[ch].name; ui.querySelector('.song').classList.toggle('hide', !isMusic() || useSp()); if (box) box.bar.classList.toggle('music', isMusic() && !useSp());
+      const ms = ui.querySelector('.msrc'); ms.classList.toggle('hide', !isMusic()); ms.textContent = useSp() ? 'سبوتيفاي' : 'يوتيوب'; ms.classList.toggle('sp', useSp()); }
     if (show && uiVol !== userVol) { uiVol = userVol; const k = Math.round(userVol * 10); ui.querySelector('.tvvol').style.setProperty('--v', k * 10 + '%'); ui.querySelector('.tvvol').title = k; }
     const ask = needTap || needPlay;
     if (show && uiSnd !== ask) { uiSnd = ask; ui.querySelector('[data-t=snd]').classList.toggle('hide', !ask); ui.querySelector('[data-t=big]').classList.toggle('pulse', ask); }
@@ -429,7 +497,7 @@ export function initTV(ctx) {
     fake: () => apiState === 'fail',
     openBig: () => { if (!world.tv.on) press(0); setBig(true); },
     real: () => pstate === 'play' && world.tv.on && lastMut === false,
-    dbg: () => ({ pl: (() => { try { return player && player.getPlaylistId && player.getPlaylistId(); } catch { } })(), songErr, pstate, apiState, srcI, ch, src: frame && frame.src, css: lastCss, big, remotes: remotes.size, needTap, needPlay, withSnd, vol: lastVol, mut: lastMut, hole: screenMesh() && screenMesh().material === holeMat }),
+    dbg: () => ({ sp: spState, spCtl: !!spCtl, spPlaying, musicSrc, pl: (() => { try { return player && player.getPlaylistId && player.getPlaylistId(); } catch { } })(), songErr, pstate, apiState, srcI, ch, src: frame && frame.src, css: lastCss, big, remotes: remotes.size, needTap, needPlay, withSnd, vol: lastVol, mut: lastMut, hole: screenMesh() && screenMesh().material === holeMat }),
     channel: () => ch, CHANNELS,
   };
 }

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character, gateStep } from './character.js?v=133';
+import { Character, gateStep } from './character.js?v=134';
 
 // شخصيات واقعية (Quaternius Universal Base Characters - CC0) + الكرتونية القديمة
 export const MODELS = {
@@ -236,9 +236,18 @@ export class Avatar extends Character {
   }
   async loadModel(name) {
     this.modelName = name;
+    // لحد ما الموديل يوصل (النت بطيء): شكل بسيط بلون الهدوم مكان الشخصية بدل ما تبقى مش باينة خالص (نسخة 133)
+    if (!this.model && !this._ph && this.holder) {
+      const L = this.look || {}, ph = new THREE.Group(), sk = new THREE.MeshStandardMaterial({ color: L.skin || '#e8c4a8', roughness: .8 });
+      const sh = new THREE.MeshStandardMaterial({ color: L.shirt || '#5b7fa6', roughness: .85 }), pa = new THREE.MeshStandardMaterial({ color: L.pants || '#2f3e5c', roughness: .85 });
+      const add = (geo, m, y) => { const o = new THREE.Mesh(geo, m); o.position.y = y; o.castShadow = true; ph.add(o); return o; };
+      add(new THREE.CapsuleGeometry(.14, .5, 4, 10), pa, .45); add(new THREE.CapsuleGeometry(.19, .38, 4, 12), sh, 1.12); add(new THREE.SphereGeometry(.13, 14, 10), sk, 1.6);
+      this._ph = ph; this.holder.add(ph);
+    }
     let g;
-    try { g = await loadGLB(name); } catch (e) { console.warn('model', e); if (!this.fallback) { this.fallback = true; Character.prototype.build.call(this); super.setLook(this.look); } return; }
+    try { g = await loadGLB(name); } catch (e) { console.warn('model', e); if (this._ph) { this._ph.removeFromParent(); this._ph = null; } if (!this.fallback) { this.fallback = true; Character.prototype.build.call(this); super.setLook(this.look); } return; }
     if (this.modelName !== name) return;
+    if (this._ph) { this._ph.removeFromParent(); this._ph = null; }
     this.freeModel();
     this.holder.clear();
     const m = cloneSkinned(g.scene);

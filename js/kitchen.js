@@ -677,7 +677,7 @@ export function initKitchen(ctx) {
       const lid = new THREE.Mesh(new THREE.SphereGeometry(.05, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), km); lid.position.y = .12;
       const sp = new THREE.Mesh(new THREE.CylinderGeometry(.01, .016, .1, 8), km); sp.position.set(.085, .08, 0); sp.rotation.z = -.9;
       const hd = new THREE.Mesh(new THREE.TorusGeometry(.045, .008, 6, 12, Math.PI), mat('#222')); hd.position.y = .15;
-      kettle.add(body, lid, sp, hd); kettle.position.set(.15, .935, .13); kettle.visible = false; st0.add(kettle); shad(kettle);
+      kettle.add(body, lid, sp, hd); kettle.name = 'kettle'; kettle.position.set(.15, .935, .13); kettle.visible = false; st0.add(kettle); shad(kettle);
     }
   }
   function updateStove(dt, t) {
@@ -782,5 +782,5 @@ export function initKitchen(ctx) {
   });
   net.on('album', v => { album = v || {}; if (ctx.panelKind() === 'album') albumPanel(); });
 
-  return { act, onEvent, onDine, update, marks, albumPanel, hasBottle, useBottle, ateSnack, cancel: () => { flow++; }, hunger: () => hungerOf(uid()), hungerOf, holdProp: placeProp };
+  return { act, onEvent, onDine, update, marks, albumPanel, hasBottle, useBottle, ateSnack, cancel: () => { flow++; }, hunger: () => hungerOf(uid()), hungerOf, holdProp: placeProp, cupOf: c => { const e = props.get(c); return e && e.key.startsWith('cup') ? e.obj : null; } };
 }

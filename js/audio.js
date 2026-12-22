@@ -88,6 +88,8 @@ const S = {
   stGrass: { f: ['st_grass1', 'st_grass2', 'st_grass3', 'st_grass4'], v: .3, r: .07 },
   stHard: { f: ['st_hard1', 'st_hard2', 'st_hard3', 'st_hard4'], v: .3, r: .07 },
   stSand: { f: ['st_sand1', 'st_sand2', 'st_sand3'], v: .32, r: .07 },
+  stTile: { f: ['st_hard1', 'st_hard2', 'st_hard3', 'st_hard4'], v: .24, r: .1 },
+  stCarpet: { f: ['st_wood1', 'st_wood2', 'st_wood3', 'st_wood4'], v: .11, r: .05 },
   sitSoft: { f: ['sit_soft'], v: .7 }, creak: { f: ['creak'], v: .5, r: .08 }, blanket: { f: ['blanket'], v: .7 },
   yawn: { f: ['yawn'], v: .5 }, cloth: { f: ['cloth', 'cloth2'], v: .6, r: .06 }, drawer: { f: ['drawer'], v: .6 },
   latch: { f: ['latch'], v: .6 }, wipe: { f: ['wipe'], v: .5, r: .08 }, switch: { f: ['switch'], v: .6 }, tvOn: { f: ['tv_on'], v: .7 },

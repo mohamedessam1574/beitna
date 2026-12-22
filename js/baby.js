@@ -1,8 +1,8 @@
 // النونة: الطلب ← الحمل ← الولادة ← الاسم ← الرعاية والكبر
 import * as THREE from 'three';
-import { sfx } from './audio.js?v=132';
-import { playMini } from './minigames.js?v=132';
-import { Avatar as Character } from './avatar.js?v=132';
+import { sfx } from './audio.js?v=133';
+import { playMini } from './minigames.js?v=133';
+import { Avatar as Character } from './avatar.js?v=133';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NAMES = { f: ['ليلى', 'مريم', 'فريدة', 'حور', 'جنى', 'ملك', 'سلمى', 'كارما'], m: ['ياسين', 'آدم', 'يوسف', 'عمر', 'مالك', 'زين', 'سليم', 'حمزة'] };
@@ -203,6 +203,70 @@ export function initBaby(ctx) {
     ctx.allChars().forEach(c => (c.carry = false));
   }
   const V = new THREE.Vector3();
+  /* البيبي زي الحقيقة (طلب محمد): متشال في الإيدين ويتحرك معاها لو قعدت أو هزّت،
+     بيتهز يمين وشمال وانت بتهدهده، والببرونة في الإيد ومايلة على بقه وانت بترضّعه */
+  const _h1 = new THREE.Vector3(), _h2 = new THREE.Vector3(), _hm = new THREE.Vector3(), _bh = new THREE.Vector3(), _sh = new THREE.Vector3(), _bq = new THREE.Quaternion(), _Z = new THREE.Vector3(0, 1, 0);
+  const hbone = (ch, n) => ch && ch.model ? (ch._bb && ch._bbM === ch.model ? ch._bb : (ch._bbM = ch.model, ch._bb = {}), ch._bb[n] !== undefined ? ch._bb[n] : (ch._bb[n] = ch.model.getObjectByName(n) || null)) : null;
+  let bottle = null, rockT = 0, holdRef = null, swayYaw = 0;
+  const realDbg = { follow: 0, sway: 0, bottle: false };
+  function realBaby(c, holder, st, dt) {
+    realDbg.follow = 0; realDbg.sway = 0;
+    // 1) متشال: البيبي بيتبع الإيدين لو الإيدين اتحركوا عن وقفة الشيل العادية (قعدة، هدهدة...)
+    if (holder && holder.rb) {
+      const L = hbone(holder, 'Bip01_L_Hand'), R = hbone(holder, 'Bip01_R_Hand');
+      if (L && R) {
+        _hm.copy(L.getWorldPosition(_h1)).add(R.getWorldPosition(_h2)).multiplyScalar(.5).sub(holder.pos);
+        const cy = Math.cos(holder.yaw), sy = Math.sin(holder.yaw);
+        const lx = _hm.x * cy - _hm.z * sy, lz = _hm.x * sy + _hm.z * cy, ly = _hm.y;
+        const standing = (holder.mode === 'idle' || holder.mode === 'walk') && holder.carry && !holder.pose;
+        if (standing) {
+          if (!holdRef) holdRef = { x: lx, y: ly, z: lz };
+          else { holdRef.x += (lx - holdRef.x) * .1; holdRef.y += (ly - holdRef.y) * .1; holdRef.z += (lz - holdRef.z) * .1; }
+        } else if (holdRef) {
+          let ox = lx - holdRef.x, oy = ly - holdRef.y, oz = lz - holdRef.z;
+          const m = Math.hypot(ox, oy, oz); if (m > .7) { ox *= .7 / m; oy *= .7 / m; oz *= .7 / m; }
+          // من إحداثيات الشخصية للدنيا
+          c.root.position.x += ox * cy + oz * sy; c.root.position.z += -ox * sy + oz * cy; c.root.position.y += oy;
+          realDbg.follow = +m.toFixed(2);
+        }
+      }
+    }
+    // 2) الهدهدة: لو حد بيهدهد قريب منه، البيبي بيتمرجح يمين وشمال بالراحة
+    const all = ctx.allChars();
+    const rocker = all.find(ch => ch.mode === 'rock' && ch.root.visible && Math.hypot(ch.pos.x - c.pos.x, ch.pos.z - c.pos.z) < 1.6);
+    if (rocker && (st === 'infant' || st === 'crawl' || holder)) {
+      rockT += dt;
+      const w = Math.sin(rockT * 2.4);
+      swayYaw = w * .16;   // بتتحط بعد ما الشخصية تتحدّث (عشان الحركة متمسحهاش)
+      c.root.position.x += Math.cos(c.yaw) * w * .035; c.root.position.z -= Math.sin(c.yaw) * w * .035;
+      realDbg.sway = +w.toFixed(2);
+    } else { rockT = 0; swayYaw = 0; }
+    // 3) الرضاعة: ببرونة في الإيد اليمين، مايلة على بق البيبي
+    const feeder = all.find(ch => ch.mode === 'feedb' && ch.root.visible && Math.hypot(ch.pos.x - c.pos.x, ch.pos.z - c.pos.z) < 1.8);
+    if (feeder && feeder.rb && !big(st)) {
+      if (!bottle) {
+        bottle = new THREE.Group();
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .13, 12), new THREE.MeshStandardMaterial({ color: '#f4f8fb', transparent: true, opacity: .85, roughness: .2 })); bottle.add(body);
+        const milk = new THREE.Mesh(new THREE.CylinderGeometry(.027, .027, .08, 12), new THREE.MeshStandardMaterial({ color: '#fffdf5', roughness: .5 })); milk.position.y = -.02; bottle.add(milk);
+        const cap = new THREE.Mesh(new THREE.CylinderGeometry(.032, .032, .025, 12), new THREE.MeshStandardMaterial({ color: '#7fc4e8', roughness: .5 })); cap.position.y = .075; bottle.add(cap);
+        const nip = new THREE.Mesh(new THREE.ConeGeometry(.014, .04, 10), new THREE.MeshStandardMaterial({ color: '#e8b87a', roughness: .6 })); nip.position.y = .105; bottle.add(nip);
+        scene.add(bottle);
+      }
+      c.root.updateMatrixWorld(true);
+      const head = hbone(c, 'Bip01_Head');
+      if (head) head.getWorldPosition(_bh); else { _bh.copy(c.pos); _bh.y += .3; }
+      // الإيد بتروح لقدام بق البيبي من ناحية الكتف
+      const sh = hbone(feeder, 'Bip01_R_UpperArm'); sh ? sh.getWorldPosition(_sh) : _sh.copy(feeder.pos).add(_Z);
+      const dir = _h1.subVectors(_bh, _sh); const d = dir.length(); dir.normalize();
+      const hand = _h2.copy(_sh).addScaledVector(dir, Math.min(.56, Math.max(.2, d - .12)));
+      feeder.armIK && feeder.armIK('R', hand.clone(), new THREE.Vector3(0, -1, 0));
+      // الببرونة من الإيد للبق، والحلمة ناحية البق
+      bottle.position.copy(hand).addScaledVector(dir, .06);
+      _bq.setFromUnitVectors(_Z, dir.clone().add(new THREE.Vector3(0, -.35, 0)).normalize());
+      bottle.quaternion.copy(_bq);
+      bottle.visible = true; realDbg.bottle = true;
+    } else if (bottle && bottle.visible) { bottle.visible = false; realDbg.bottle = false; }
+  }
   function update(dt) {
     if (!ent) return;
     const st = stageOf(), c = ent.char;
@@ -251,7 +315,9 @@ export function initBaby(ctx) {
       if (c.mode === 'sit') c.root.position.y = .3;
       if (c.mode === 'sitread') { c.mode = 'sit'; c.root.position.y = .3; }
     }
+    try { realBaby(c, holder, st, dt); } catch (e) { console.warn('baby real', e); }
     c.update(dt);
+    if (swayYaw) c.root.rotation.y += swayYaw;
     // الاسم والحالة فوق راسها
     const n = b.needs || {};
     const low = Math.min(n.h ?? 100, n.s ?? 100, n.c ?? 100, n.f ?? 100);
@@ -531,5 +597,5 @@ export function initBaby(ctx) {
 
   let shown = true;
   function setVisible(v) { shown = v; if (ent) { ent.char.root.visible = v; ent.tag.el.classList.toggle('hide', !v); } }
-  return { update: dt => shown && update(dt), act, crib, panel, setVisible, get stage() { return b.stage; }, get info() { return b.stage === 'baby' && ent ? { name: nm(), g: b.g, st: stageOf() } : null; } };
+  return { realDbg: () => realDbg, update: dt => shown && update(dt), act, crib, panel, setVisible, get stage() { return b.stage; }, get info() { return b.stage === 'baby' && ent ? { name: nm(), g: b.g, st: stageOf() } : null; } };
 }

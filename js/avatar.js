@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character, gateStep } from './character.js?v=132';
+import { Character, gateStep } from './character.js?v=133';
 
 // شخصيات واقعية (Quaternius Universal Base Characters - CC0) + الكرتونية القديمة
 export const MODELS = {
@@ -312,11 +312,26 @@ export class Avatar extends Character {
     if (this.look && this.look.shirt) this.belly.material.color.set('#e9b48f');
   }
   setPose(kind, spot) {
+    const p0 = this.root.position.clone(), y0 = this.yaw, had = !!this.pose;
     super.setPose(kind, spot);
     if (spot && SEATED.has(kind) && kind !== 'swing') {
       const f = fitSeat(spot);
       this.root.position.set(f.x, f.y, f.z);
     }
+    // القعدة بالراحة (طلب محمد): الجسم بيلف ضهره للكرسي وينزل في نص ثانية بدل ما يتنقل مرة واحدة
+    if (spot && !had && (SEATED.has(kind) || kind === 'nap') && kind !== 'swing') this.easeFrom(p0, y0, .5);
+  }
+  clearPose() {
+    const was = this.pose && (SEATED.has(this.pose.kind) || this.pose.kind === 'nap') && this.pose.kind !== 'swing';
+    const p0 = this.root.position.clone(), y0 = this.yaw;
+    super.clearPose();
+    if (was) this.easeFrom(p0, y0, .4);   // والقومة كمان بالراحة
+  }
+  // الجسم بيبدأ من المكان القديم ويوصل للجديد بالتدريج (المكان الحقيقي للحسابات بيتغير على طول)
+  easeFrom(p0, y0, dur) {
+    const p = this.root.position, dx = p0.x - p.x, dy = p0.y - p.y, dz = p0.z - p.z, dyaw = Math.atan2(Math.sin(y0 - this.yaw), Math.cos(y0 - this.yaw));
+    if (Math.hypot(dx, dz) > 2 || (Math.hypot(dx, dy, dz) < .02 && Math.abs(dyaw) < .05)) { this._ease = null; return; }
+    this._ease = { dx, dy, dz, dyaw, k: 1, dur };
   }
   // لما القعدة أوطى من الكرسي اللي في الحركة (أو على الأرض): الركب بتطلع لفوق والرجلين على الأرض، من غير ما تدخل فيها
   fixLegs() {
@@ -453,6 +468,16 @@ export class Avatar extends Character {
     if (mode === 'scared') { B.position.y = Math.abs(Math.sin(this.t * 14)) * .25; B.rotation.z = Math.sin(this.t * 25) * .08; }
     if (mode === 'wet') B.rotation.z = Math.sin(this.t * 40) * .04;
     if (mode === 'slip') B.position.y = .05;
+    if (this._ease) {
+      const e = this._ease; e.k -= dt / e.dur;
+      if (e.k <= 0) this._ease = null;
+      else {
+        const s = e.k * e.k * (3 - 2 * e.k), c = Math.cos(this.yaw), sn = Math.sin(this.yaw);
+        // من إحداثيات الدنيا لإحداثيات الشخصية
+        B.position.x += (e.dx * c - e.dz * sn) * s; B.position.z += (e.dx * sn + e.dz * c) * s; B.position.y += e.dy * s;
+        B.rotation.y += e.dyaw * s;
+      }
+    }
     this.blob.visible = !['sleep', 'lie', 'nap'].includes(mode) && this.root.position.y < .1;
   }
 }

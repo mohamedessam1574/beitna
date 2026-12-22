@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as T from './textures.js?v=131';
+import * as T from './textures.js?v=132';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -766,6 +766,7 @@ export function buildWorld(scene, grid) {
       by.forEach(e => {
         const geo = mergeGeometries(e.list, false); e.list.forEach(x => x.dispose()); if (!geo) return;
         const m = new THREE.Mesh(geo, e.mat); m.userData = e.ud; m.castShadow = castOK && e.cast; m.receiveShadow = true;
+        m.matrixAutoUpdate = false; m.updateMatrix();   // الحتة المدموجة مش بتتحرك لوحدها (بتمشي مع اللي شايلها)، فمش لازم نحسبها كل فريم
         holder.add(m); if (e.pick) pickSet.add(m);
       });
     };
@@ -779,7 +780,7 @@ export function buildWorld(scene, grid) {
     });
     // 2) الحاجات الصغيرة الثابتة (السور، حجارة الممر، خطوط الشارع...)
     const loose = root.children.filter(o => o.isMesh && !skip.has(o) && !o.userData.item && !o.userData.mov && !pickSet.has(o));
-    if (loose.length > 1) { const holder = new THREE.Group(); root.add(holder); mergeInto(holder, loose, false); }
+    if (loose.length > 1) { const holder = new THREE.Group(); root.add(holder); mergeInto(holder, loose, false); holder.matrixAutoUpdate = false; holder.updateMatrix(); }
     world.pickables = [...pickSet];
   };
   return world;

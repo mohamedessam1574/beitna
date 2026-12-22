@@ -1,5 +1,5 @@
 // الأونلاين: Firebase Realtime Database + وضع تجربة من غير نت
-import { firebaseConfig } from './config.js?v=131';
+import { firebaseConfig } from './config.js?v=132';
 
 const V = '10.12.2';
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -9,6 +9,16 @@ export function newCode() {
   let s = ''; const a = crypto.getRandomValues(new Uint32Array(6));
   for (const v of a) s += ALPHA[v % ALPHA.length];
   return s;
+}
+
+// الحاجات المشتركة (التلفزيون، النور، الغسيل...): لما حاجة واحدة تتغير بننده اللي اتغير بس، مش كل الحاجات تاني (أخف)
+function sharedChanges(f) {
+  const last = new Map();
+  return v => {
+    v = v || {};
+    for (const k of last.keys()) if (!(k in v)) last.delete(k);
+    for (const [k, x] of Object.entries(v)) { const j = JSON.stringify(x); if (last.get(k) === j) continue; last.set(k, j); f(k, x); }
+  };
 }
 
 export async function createNet() {
@@ -46,7 +56,7 @@ export class LocalNet {
   event(to, ev) { }
   onEvent(f) { }
   setShared(k, v) { this.set('shared/' + k, v); }
-  onShared(f) { this.on('shared', v => Object.entries(v || {}).forEach(([k, x]) => f(k, x))); }
+  onShared(f) { this.on('shared', sharedChanges(f)); }
 }
 
 /* ---------- Firebase ---------- */
@@ -122,5 +132,5 @@ class FireNet {
     this.D.onValue(this.r(`ev/${this.uid}`), s => { if (first) { first = false; return; } const v = s.val(); v && f(v); });
   }
   setShared(k, v) { this.D.set(this.r(`shared/${k}`), v); }
-  onShared(f) { this.D.onValue(this.r('shared'), s => { const v = s.val() || {}; Object.entries(v).forEach(([k, x]) => f(k, x)); }); }
+  onShared(f) { const g = sharedChanges(f); this.D.onValue(this.r('shared'), s => g(s.val())); }
 }

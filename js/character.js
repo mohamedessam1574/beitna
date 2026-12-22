@@ -18,6 +18,17 @@ function m(geo, material, parent, x = 0, y = 0, z = 0) {
   const o = new THREE.Mesh(geo, material); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; parent.add(o); return o;
 }
 
+// بوابة للمشي على الطريق: لو بترجع true يبقى قدامك باب مقفول، فتستنى لحد ما يتفتح (نسخة 114)
+let gate = null;
+export const setGate = fn => { gate = fn; };
+// خطوة على الطريق بتحترم الأبواب المقفولة (بيستخدمها Character و Avatar)
+export function gateStep(c, p, nx, nz, dt) {
+  if (gate && c.root.visible && gate(nx, nz) && !gate(p.x, p.z)) {
+    if ((c.gateT = (c.gateT || 0) + dt) > 4) { c.gateT = 0; c.path = []; c.mode = 'idle'; c.onArrive = null; }
+    return;
+  }
+  c.gateT = 0; p.x = nx; p.z = nz;
+}
 export class Character {
   constructor({ g = 'm', look = {}, name = '' } = {}) {
     this.g = g; this.name = name;
@@ -154,8 +165,9 @@ export class Character {
         p.x = tgt.x; p.z = tgt.y; this.path.shift();
         if (!this.path.length) { this.mode = 'idle'; const f = this.onArrive; this.onArrive = null; f && f(); }
       } else {
-        p.x += dx / d * step; p.z += dz / d * step;
+        const nx = p.x + dx / d * step, nz = p.z + dz / d * step;
         this.targetYaw = Math.atan2(dx, dz);
+        gateStep(this, p, nx, nz, dt); // واقف قدام باب مقفول: بيستنى يتفتح، ولو فضل مقفول (ترباس) بيرجع
       }
     }
     // لف ناعم

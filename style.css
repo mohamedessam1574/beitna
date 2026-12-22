@@ -504,3 +504,8 @@ body.building .pfscore{display:none!important}
 .tvbigbar button{width:38px;height:38px;font-size:15px}
 .tvbigbar .sg{display:none;background:rgba(122,75,209,.7)}
 .tvbigbar.music .sg{display:inline-block}
+/* نسخة 115: قنوات الأغاني من سبوتيفاي أو يوتيوب */
+#tvRemote button.xs2{width:56px;height:24px;border-radius:9px;font-size:10px;font-weight:800;padding:0;background:#c4302b}
+#tvRemote button.xs2.sp{background:#1db954;color:#06210f}
+#tvRemote button.xs2.hide{display:none}
+#tvbox .sphost{width:480px;height:270px}

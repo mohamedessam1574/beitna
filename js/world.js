@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as T from './textures.js?v=126';
+import * as T from './textures.js?v=127';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -113,12 +113,22 @@ const F = {
     return g;
   },
   fridge() {
-    const g = new THREE.Group(), m = M('#dfe3e6', { roughness: .3, metalness: .3 });
-    box(g, .8, 1.9, .7, m, 0, 0, 0);
-    box(g, .8, .01, .01, M('#999'), 0, 1.2, .355);
-    box(g, .04, .5, .04, M('#888', { metalness: .8, roughness: .3 }), .32, 1.35, .37);
-    box(g, .04, .4, .04, M('#888', { metalness: .8, roughness: .3 }), .32, .65, .37);
-    [[-.2, 1.6, '#e74c3c'], [0, 1.5, '#f1c40f'], [-.1, 1.7, '#3498db']].forEach(([x, y, c]) => box(g, .08, .08, .02, M(c), x, y, .36));
+    // التلاجة ببابين بيتفتحوا بجد، وجوه نور ورفوف وحاجات (نسخة 125، طلب محمد)
+    const g = new THREE.Group(), m = M('#dfe3e6', { roughness: .3, metalness: .3 }), metal = M('#888', { metalness: .8, roughness: .3 });
+    box(g, .8, 1.9, .64, m, 0, 0, -.03);
+    const inner = M('#f4f8fc', { emissive: '#d8ecff', emissiveIntensity: .45, roughness: .6 });
+    box(g, .72, 1.1, .01, inner, 0, .05, .292, false); box(g, .72, .6, .01, inner, 0, 1.24, .292, false);
+    box(g, .8, .04, .02, m, 0, 1.18, .3, false);
+    [.42, .8, 1.5].forEach(y => box(g, .72, .012, .04, M('#cfd8de', { transparent: true, opacity: .7 }), 0, y, .3, false));
+    [[-.22, .43, '#e8f4ff', .18], [-.08, .43, '#f2c14e', .12], [.12, .43, '#e74c3c', .09], [.25, .81, '#7fc97f', .1], [-.2, .81, '#ffffff', .14], [0, 1.51, '#9fd3ff', .1]].forEach(([x, y, c, h]) => box(g, .07, h, .03, M(c, { roughness: .4 }), x, y + .012, .302, false));
+    const door = (y0, h, mags) => {
+      const p = new THREE.Group(); p.position.set(-.4, 0, .3); g.add(p);
+      box(p, .8, h - .01, .05, m, .4, y0, .025);
+      box(p, .04, Math.min(.5, h * .45), .04, metal, .72, y0 + (y0 ? .08 : h - .55), .07);
+      if (mags) [[.2, .4, '#e74c3c'], [.4, .3, '#f1c40f'], [.3, .5, '#3498db']].forEach(([x, y, c]) => box(p, .08, .08, .02, M(c), x, y0 + y - .1, .06));
+      return p;
+    };
+    g.userData.doors = [{ p: door(0, 1.19), open: -1.75 }, { p: door(1.2, .7, true), open: -1.75 }];
     return g;
   },
   counter(w = 1.2, kind = 'plain') {
@@ -198,10 +208,20 @@ const F = {
     return g;
   },
   wardrobe() {
-    const g = new THREE.Group(), w = M('#8b6544', { roughness: .55 });
-    box(g, 1.5, 2.15, .62, w, 0, 0, 0);
-    box(g, .01, 2.0, .01, M('#4a3220'), 0, .08, .315);
-    [-.06, .06].forEach(x => box(g, .03, .3, .03, M('#d4af37', { metalness: .8, roughness: .3 }), x, 1.0, .33));
+    // الدولاب بضلفتين بيتفتحوا وجوه هدوم متعلقة (نسخة 125، طلب محمد)
+    const g = new THREE.Group(), w = M('#8b6544', { roughness: .55 }), gold = M('#d4af37', { metalness: .8, roughness: .3 });
+    box(g, 1.5, 2.15, .6, w, 0, 0, -.01);
+    const inner = new THREE.Group(); g.add(inner);
+    box(inner, 1.42, 2.0, .01, M('#3a2818', { roughness: 1 }), 0, .08, .292, false);
+    box(inner, 1.4, .02, .02, M('#c0c0c0', { metalness: .8 }), 0, 1.86, .305, false);
+    ['#e2574c', '#3b6ea8', '#f2c14e', '#ffffff', '#2f9e6d', '#8e5bb5', '#222831'].forEach((c, i) => box(inner, .15, .85 + (i % 3) * .1, .012, M(c, { roughness: .9 }), -.6 + i * .2, 1.85 - (.85 + (i % 3) * .1), .31, false));
+    const doors = [-1, 1].map(sd => {
+      const p = new THREE.Group(); p.position.set(sd * .75, 0, .3); g.add(p);
+      box(p, .745, 2.0, .03, w, -sd * .3725, .08, .015);
+      box(p, .03, .3, .03, gold, -sd * .69, 1.0, .045);
+      return { p, open: sd < 0 ? -1.75 : 1.75 };
+    });
+    g.userData.doors = doors; g.userData.inner = inner;
     box(g, 1.55, .06, .66, M('#6e4a2f'), 0, 2.15, 0);
     return g;
   },
@@ -243,10 +263,13 @@ const F = {
   washer() {
     const g = new THREE.Group();
     box(g, .62, .85, .6, M('#f3f3f3', { roughness: .3 }), 0, 0, 0);
-    const d = mesh(new THREE.TorusGeometry(.18, .03, 8, 24), M('#b0b0b0', { metalness: .6 }), g, 0, .42, .31);
-    const gl = mesh(new THREE.CircleGeometry(.17, 24), M('#4b6b80', { roughness: .1 }), g, 0, .42, .305);
+    // باب الغسالة بيتفتح (نسخة 125، طلب محمد)
+    mesh(new THREE.CircleGeometry(.16, 24), M('#2a3036', { roughness: .4 }), g, 0, .42, .302, false);
+    const dp = new THREE.Group(); dp.position.set(-.2, 0, .31); g.add(dp);
+    mesh(new THREE.TorusGeometry(.18, .03, 8, 24), M('#b0b0b0', { metalness: .6 }), dp, .2, .42, 0);
+    const gl = mesh(new THREE.CircleGeometry(.17, 24), M('#4b6b80', { roughness: .1 }), dp, .2, .42, -.005);
     box(g, .5, .08, .01, M('#ddd'), 0, .72, .305);
-    g.userData.drum = gl;
+    g.userData.drum = gl; g.userData.doors = [{ p: dp, open: -1.6 }];
     return g;
   },
   crib() {
@@ -277,7 +300,15 @@ const F = {
   },
   rocking() {
     const g = new THREE.Group(), w = M('#a5774f');
-    [-.25, .25].forEach(x => { const r = mesh(new THREE.TorusGeometry(.5, .025, 6, 20, 1.4), w, g, x, .52, 0); r.rotation.set(0, Math.PI / 2, Math.PI + 0.87); });
+    // الكرسي الهزاز: رجلين المِهزّة المقوّسة على الأرض و4 رجول واصلة للقعدة ومساند للإيدين (نسخة 125، طلب محمد: كانت رجليه باينة مكسورة وحتت طايرة)
+    const R = 1.0, A = .9;
+    [-.25, .25].forEach(x => {
+      const rk = new THREE.Group(); rk.position.set(x, 0, 0); rk.rotation.y = Math.PI / 2; g.add(rk);
+      const r = mesh(new THREE.TorusGeometry(R, .025, 6, 24, A), w, rk, 0, R + .025, 0); r.rotation.z = -Math.PI / 2 - A / 2;
+      [-.2, .2].forEach(z => { const y0 = R + .025 - Math.sqrt(R * R - z * z) + .02; box(g, .04, .4 - y0, .04, w, x, y0, z); });
+      box(g, .04, .25, .04, w, x, .43, .2);
+      box(g, .05, .04, .42, w, x, .66, -.01);
+    });
     box(g, .56, .05, .5, w, 0, .38, 0);
     box(g, .56, .65, .05, w, 0, .4, -.25).rotation.x = -.15;
     box(g, .5, .06, .45, M('#f6b5c5'), 0, .43, 0);
@@ -859,8 +890,10 @@ function placeShopItem0(world, id) {
     // ميكروويف على الرخامة اللي جنب الرخامة الكبيرة
     const g = new THREE.Group(), body = M('#e9e9ea', { roughness: .35, metalness: .2 }), dark = M('#1b1d21', { roughness: .2 });
     box(g, .5, .3, .36, body, 0, 0, 0);
-    const door = box(g, .34, .24, .01, new THREE.MeshStandardMaterial({ color: '#202428', roughness: .1, transparent: true, opacity: .85 }), -.06, .03, .181);
-    door.castShadow = false;
+    // باب الميكروويف بيتفتح (نسخة 125)
+    const dp = new THREE.Group(); dp.position.set(-.23, 0, .181); g.add(dp);
+    const door = box(dp, .34, .24, .01, new THREE.MeshStandardMaterial({ color: '#202428', roughness: .1, transparent: true, opacity: .85 }), .17, .03, 0);
+    door.castShadow = false; g.userData.doors = [{ p: dp, open: -1.6 }];
     box(g, .1, .24, .01, dark, .19, .03, .181);
     const light = box(g, .3, .2, .3, new THREE.MeshStandardMaterial({ color: '#2a2a24', emissive: '#ffcf70', emissiveIntensity: 0 }), -.06, .05, 0, false);
     const plate = cyl(g, .1, .1, .01, M('#dfe6ea', { roughness: .1 }), -.06, .05, 0, 16); plate.castShadow = false;

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character, gateStep } from './character.js?v=126';
+import { Character, gateStep } from './character.js?v=127';
 
 // شخصيات واقعية (Quaternius Universal Base Characters - CC0) + الكرتونية القديمة
 export const MODELS = {
@@ -118,7 +118,7 @@ const CLIP = {
   sit: 'sit', ride: 'sit', watch: 'sit', dine: 'sit', toilet: 'sit', guitar: 'idle', swing: 'sit', drive: 'drive',
   sleep: 'die', lie: 'die', nap: 'die',
   hug: 'holding-both', rock: 'holding-both', sing: 'holding-both', feedb: 'holding-both',
-  cook: 'interact-right', dishes: 'interact-right', wash: 'interact-right', laundry: 'interact-left', bbq: 'interact-right',
+  cook: 'interact-right', dishes: 'interact-right', wash: 'interact-right', laundry: 'crouch', sprinkle: 'interact-right', bbq: 'interact-right',
   fix: 'interact-right', open: 'pick-up', take: 'interact-right', chop: 'interact-right', brew: 'interact-right', feedp: 'interact-right', give: 'interact-right', eat: 'interact-right', drink: 'interact-right', water: 'interact-left',
   count: 'idle', slow: 'idle', push: 'holding-both', soak: 'sit', fill: 'interact-right', robe: 'interact-right', switch: 'interact-right', kneel: 'crouch', hide: 'crouch', pet: 'crouch', feed: 'crouch', clean: 'crouch', bathe: 'crouch', change: 'crouch', crawl: 'crouch',
 };

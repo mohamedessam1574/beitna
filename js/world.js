@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as T from './textures.js?v=99';
+import * as T from './textures.js?v=100';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -147,7 +147,7 @@ const F = {
       box(g, .62, .02, .55, M('#111', { roughness: .2 }), 0, .91, 0);
       [[-.15, -.12], [.15, -.12], [-.15, .13], [.15, .13]].forEach(([x, z]) => cyl(g, .08, .08, .01, M('#444'), x, .93, z, 16));
       box(g, .6, .4, .01, M('#222', { roughness: .2 }), 0, .25, .32);
-      const pot = cyl(g, .11, .1, .14, M('#b0b6bb', { metalness: .7, roughness: .3 }), -.15, .94, -.12, 16);
+      const pot = cyl(g, .11, .1, .14, M('#b0b6bb', { metalness: .7, roughness: .3 }), -.15, .94, .13, 16);   // على العين اللي قدام عشان الإيد توصلها من غير ما تتمط
       g.userData.pot = pot;
     }
     return g;
@@ -581,7 +581,7 @@ export function buildWorld(scene, grid) {
     id: 'ksink', name: 'الحوض', actions: [{ id: 'dishes', label: 'اغسل المواعين 🍽️' }], spots: [{ az: .72 }],
   });
   const stove = add(F.counter(1.2, 'stove'), 7.6, 3.1, -Math.PI / 2, [1.2, .62], {
-    id: 'stove', name: 'البوتاجاز 🍳', actions: [{ id: 'cook', label: 'اطبخ' }], spots: [{ az: .72 }],
+    id: 'stove', name: 'البوتاجاز 🍳', actions: [{ id: 'cook', label: 'اطبخ' }], spots: [{ az: .62 }],
   });
   world.pot = stove.userData.pot;
   add(F.counter(1.2, 'board'), 7.6, 4.3, -Math.PI / 2, [1.2, .62], {

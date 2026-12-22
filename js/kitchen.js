@@ -518,10 +518,11 @@ export function initKitchen(ctx) {
     } else if (ctx.extraProp) { const x = ctx.extraProp(h); if (x) g.add(x); }
     return shad(g);
   }
-  function makeSpoon() {
-    const g = new THREE.Group(), m = mat('#c9ccd0', { metalness: .85, roughness: .25 });
+  function makeSpoon(wood) {
+    const g = new THREE.Group(), m = wood ? mat('#a8743f', { roughness: .8 }) : mat('#c9ccd0', { metalness: .85, roughness: .25 });
     const hd = new THREE.Mesh(G.spoonH, m); hd.position.z = .06;
     const bw = new THREE.Mesh(G.spoonB, m); bw.scale.set(1, .35, 1.3); bw.position.z = .13;
+    if (wood) { hd.scale.set(1.6, 1.6, 2.2); hd.position.z = .1; bw.scale.set(1.3, .4, 1.5); bw.position.z = .22; }
     g.add(hd, bw); return g;
   }
   const props = new Map();   // char -> {key, obj, spoon}
@@ -580,11 +581,22 @@ export function initKitchen(ctx) {
     c.armIK('R', _pr, pole('R'));
     return true;
   }
+  // معلقة خشب في الإيد اليمين وانت بتقلّب الحلة (بدل ما الإيد تلف فاضية)
+  const stirs = new Map(), _sq = new THREE.Quaternion(), _sx = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2 - .35);
+  function stirSpoon(c, on) {
+    let s = stirs.get(c);
+    const B = on && bonesOf(c);
+    if (!B) { if (s) { scene.remove(s); stirs.delete(c); } return; }
+    if (!s) { s = shad(makeSpoon(true)); scene.add(s); stirs.set(c, s); }
+    B.R.getWorldPosition(_b); s.position.copy(_b).add(_a.set(Math.sin(c.yaw) * .05, -.02, Math.cos(c.yaw) * .05));
+    s.quaternion.setFromAxisAngle(_up, c.yaw).multiply(_sx);
+  }
   function placeProp(c, h) {
     c.holdBoth = false;
     let e = props.get(c);
     const key = h ? `${h.t}:${h.d || ''}` : '';
     try { arms(c, h); } catch (err) { }
+    stirSpoon(c, !h && c.mode === 'cook' && c.root.visible && !!world.pot);
     if (!h || !c.root.visible) {
       if (e) { scene.remove(e.obj); e.spoon && scene.remove(e.spoon); props.delete(c); }
       return;

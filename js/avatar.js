@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character } from './character.js?v=99';
+import { Character } from './character.js?v=100';
 
 // شخصيات واقعية (Quaternius Universal Base Characters - CC0) + الكرتونية القديمة
 export const MODELS = {
@@ -82,7 +82,7 @@ function dressRb(ch, m, name) {
   m.traverse(o => {
     if (!o.isMesh || !o.material) return;
     const n = o.material.name || '';
-    if (/_opacity$/.test(n)) { o.material = o.material.clone(); ch.hairMats.push(o.material); }
+    if (/_opacity$/.test(n)) { o.material = o.material.clone(); o.material.userData.own = 1; ch.hairMats.push(o.material); }
     if (!/_body$/.test(n)) return;
     const mt = o.material.clone();
     mt.onBeforeCompile = sh => {
@@ -103,6 +103,7 @@ function dressRb(ch, m, name) {
         }`);
     };
     mt.customProgramCacheKey = () => 'rbcloth';
+    mt.userData.own = 1;
     o.material = mt;
   });
 }
@@ -136,10 +137,27 @@ const _pi = new THREE.Quaternion(), _FP = new THREE.Vector3(), _HP = new THREE.V
 // بنلف عضمة عشان اتجاهها في العالم يبقى from → to
 function aim(bone, from, to) {
   _q.setFromUnitVectors(from, to);
-  bone.parent.updateWorldMatrix(true, false); bone.parent.getWorldQuaternion(_pq);
-  _q.premultiply(_pi.copy(_pq).invert()).multiply(_pq);
-  bone.quaternion.premultiply(_q); bone.updateMatrixWorld(true);
+  turn(bone, _q);
 }
+// لفة في العالم (q) بنحوّلها للفة محلية للعضمة
+function turn(bone, q) {
+  bone.parent.updateWorldMatrix(true, false); bone.parent.getWorldQuaternion(_pq);
+  q.premultiply(_pi.copy(_pq).invert()).multiply(_pq);
+  bone.quaternion.premultiply(q); bone.updateMatrixWorld(true);
+}
+// المفصل (الكوع والركبة) بيتني حوالين محور Z بالسالب بتاع العضمة اللي قبله.
+// بعد ما نوجّه الدراع، بنلفّه حوالين نفسه عشان المفصل يتني في المستوى الصح (n)، فالكوع ميتنيش بالعكس ولا لورا
+const _rq = new THREE.Quaternion(), _hw = new THREE.Vector3(), _n2 = new THREE.Vector3(), _c3 = new THREE.Vector3(), _rq2 = new THREE.Quaternion();
+function roll(bone, axis, n) {
+  bone.getWorldQuaternion(_rq); _hw.set(0, 0, -1).applyQuaternion(_rq);
+  _hw.addScaledVector(axis, -_hw.dot(axis)); _n2.copy(n).addScaledVector(axis, -n.dot(axis));
+  if (_hw.lengthSq() < 1e-8 || _n2.lengthSq() < 1e-8) return;
+  _hw.normalize(); _n2.normalize();
+  const ang = Math.atan2(_c3.crossVectors(_hw, _n2).dot(axis), _hw.dot(_n2));
+  if (Math.abs(ang) < 1e-4) return;
+  turn(bone, _rq2.setFromAxisAngle(axis, ang));
+}
+const _ax2 = new THREE.Vector3(), _nn = new THREE.Vector3();
 function hitObj(obj, o, d, far) {
   const list = [];
   obj.updateMatrixWorld(true);
@@ -204,6 +222,7 @@ export class Avatar extends Character {
     let g;
     try { g = await loadGLB(name); } catch (e) { console.warn('model', e); if (!this.fallback) { this.fallback = true; Character.prototype.build.call(this); super.setLook(this.look); } return; }
     if (this.modelName !== name) return;
+    this.freeModel();
     this.holder.clear();
     const m = cloneSkinned(g.scene);
     this.real = isReal(name);
@@ -220,6 +239,8 @@ export class Avatar extends Character {
     this.mixer = new THREE.AnimationMixer(m);
     this.clips = {}; g.animations.forEach(c => (this.clips[c.name] = c));
     this.actions = {}; this.cur = null; this.armA = null; this._armOn = false; this.armBones = null; this._lb = null;
+    // العضم المتخزّن من الموديل القديم لازم يتمسح، وإلا الإيدين بتروح لمكان الموديل القديم (ورا الشخصية)
+    this.legBones = null; this.legIKB = null; this._kn = undefined; this._cb = null; this._pfChest = undefined; this._kb = null; this._kbM = null; this._hb = null; this._hbM = null; this._tvHand = undefined;
     this.torso = null; m.traverse(o => { if (o.isBone && (o.name === 'torso' || o.name === 'spine_01' || o.name === 'Bip01 Spine1')) this.torso = o; });
     if (this.g === 'f' && this.torso) {
       this.belly = new THREE.Mesh(new THREE.SphereGeometry(.11, 16, 12), new THREE.MeshStandardMaterial({ color: '#f1c2a4', roughness: .7 }));
@@ -231,6 +252,15 @@ export class Avatar extends Character {
     this._outfitOn = null; this.applyOutfit(true);
     this.onModel && this.onModel(m);
   }
+  // لما الشخصية تمشي من المشهد (ضيف، حرامي، موديل قديم) بنفضّي اللي كانت ماسكاه من ذاكرة كارت الشاشة
+  freeModel() {
+    if (!this.model) return;
+    try {
+      this.mixer && this.mixer.stopAllAction();
+      this.model.traverse(o => { if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose(); if (o.isMesh && o.material && o.material.userData && o.material.userData.own) o.material.dispose(); });
+    } catch { }
+  }
+  dispose() { this.freeModel(); this.model = null; this.mixer = null; }
   // صورة الوش الحقيقية على راس الشخصية
   setFace(url, force) {
     if (!force && url === this.faceURL) return;
@@ -304,6 +334,7 @@ export class Avatar extends Character {
     const bend = _N.copy(pole).addScaledVector(d, -pole.dot(d)); if (bend.lengthSq() < 1e-6) bend.set(0, -1, 0); bend.normalize();
     const K2 = _K2.copy(H).addScaledVector(d, Math.cos(a) * L1).addScaledVector(bend, Math.sin(a) * L1);
     aim(u, _u1.subVectors(K, H).normalize(), _u2.subVectors(K2, H).normalize());
+    roll(u, _ax2.subVectors(K2, H).normalize(), _nn.crossVectors(bend, d).normalize());
     const K3 = f.getWorldPosition(_KP), F3 = h.getWorldPosition(_FP), T2 = _TP.copy(H).addScaledVector(d, D);
     aim(f, _u1.subVectors(F3, K3).normalize(), _u2.subVectors(T2, K3).normalize());
     return true;
@@ -321,6 +352,7 @@ export class Avatar extends Character {
     const bend = _N.copy(pole).addScaledVector(d, -pole.dot(d)); if (bend.lengthSq() < 1e-6) bend.set(0, 0, 1); bend.normalize();
     const K2 = _K2.copy(H).addScaledVector(d, Math.cos(a) * L1).addScaledVector(bend, Math.sin(a) * L1);
     aim(u, _u1.subVectors(K, H).normalize(), _u2.subVectors(K2, H).normalize());
+    roll(u, _ax2.subVectors(K2, H).normalize(), _nn.crossVectors(bend, d).normalize());
     const K3 = f.getWorldPosition(_KP), F3 = h.getWorldPosition(_FP), T2 = _TP.copy(H).addScaledVector(d, D);
     aim(f, _u1.subVectors(F3, K3).normalize(), _u2.subVectors(T2, K3).normalize());
     return true;

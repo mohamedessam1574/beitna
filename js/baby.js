@@ -1,8 +1,8 @@
 // النونة: الطلب ← الحمل ← الولادة ← الاسم ← الرعاية والكبر
 import * as THREE from 'three';
-import { sfx } from './audio.js?v=99';
-import { playMini } from './minigames.js?v=99';
-import { Avatar as Character } from './avatar.js?v=99';
+import { sfx } from './audio.js?v=100';
+import { playMini } from './minigames.js?v=100';
+import { Avatar as Character } from './avatar.js?v=100';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NAMES = { f: ['ليلى', 'مريم', 'فريدة', 'حور', 'جنى', 'ملك', 'سلمى', 'كارما'], m: ['ياسين', 'آدم', 'يوسف', 'عمر', 'مالك', 'زين', 'سليم', 'حمزة'] };
@@ -186,7 +186,7 @@ export function initBaby(ctx) {
   }
   function removeEnt() {
     if (!ent) return;
-    scene.remove(ent.char.root); ent.tag.el.remove();
+    scene.remove(ent.char.root); ent.char.dispose && ent.char.dispose(); ent.tag.el.remove();
     world.pickables = world.pickables.filter(o => o.userData.item !== 'baby');
     delete world.items.baby; ent = null;
     ctx.allChars().forEach(c => (c.carry = false));

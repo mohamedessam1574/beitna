@@ -13,6 +13,22 @@ export async function run(c) {
       c.useItem(I.sofa, I.sofa.actions.find(a => a.id === 'watch'));
       await until(() => c.me().mode === 'watch', 30000, 'watch'); await wait(800);
       const R = document.getElementById('tvRemote');
+      if (new URLSearchParams(location.search).has('search')) {   // بحث يوتيوب (نسخة 117)
+        R.querySelector('[data-t=find]').click(); await wait(400);
+        const S = document.getElementById('tvSearch');
+        log('search open', !S.classList.contains('hide'), 'key box', !S.querySelector('.srkey').classList.contains('hide'), 'search form hidden', S.querySelector('[data-s=form]').classList.contains('hide'));
+        const ki = S.querySelector('[data-s=key] input'); ki.value = 'bad'; S.querySelector('[data-s=key] button').click(); await wait(200); log('bad key msg', S.querySelector('.srmsg').textContent);
+        ki.value = 'AIzaFAKEFAKEFAKEFAKEFAKEFAKEFAKE12345'; S.querySelector('[data-s=key] button').click(); await wait(300);
+        log('saved key shared', !!c.shared.ytkey, 'form shown', !S.querySelector('[data-s=form]').classList.contains('hide'));
+        const fi = S.querySelector('[data-s=form] input'); fi.value = 'عمرو دياب'; S.querySelector('[data-s=form] button').click(); await wait(4000);
+        log('search msg', S.querySelector('.srmsg').textContent, 'results', S.querySelectorAll('.sritem').length);
+        // نختار فيديو بإيدنا كأنه نتيجة
+        const fake = document.createElement('button'); fake.className = 'sritem'; fake.dataset.v = 'Y0qnNZq8Abw'; fake.dataset.t = 'تجربة &amp; فيديو'; S.querySelector('.srres').appendChild(fake); fake.click(); await wait(2500);
+        log('after pick ch', c.tv.channel(), 'label', R.querySelector('.tvch').textContent.trim(), 'shared pick', JSON.stringify(c.shared.tvpick), 'search closed', S.classList.contains('hide'), 'src', (c.tv.dbg().src || '').slice(0, 60));
+        R.querySelector('[data-t=next]').click(); await wait(800); log('next ch', c.tv.channel());
+        R.querySelector('[data-t=prev]').click(); await wait(800); log('prev ch', c.tv.channel(), R.querySelector('.tvch').textContent.trim());
+        log('DONE'); return;
+      }
       if (new URLSearchParams(location.search).has('sp')) {   // سبوتيفاي (نسخة 115)
         for (let k = 0; k < 4; k++) { R.querySelector('[data-t=next]').click(); await wait(400); }
         await wait(9000);

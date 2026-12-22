@@ -164,7 +164,7 @@ export function initTV(ctx) {
     playerCh = ch; ready = false;
     const host = document.createElement('div'); host.className = 'sphost'; box.appendChild(host);
     try {
-      a.createController(host, { uri: spUri(), width: W, height: H }, c => {
+      a.createController(host, { uri: spUri(), width: 626, height: 352 }, c => {
         if (g0 !== gen) { try { c.destroy(); } catch { } return; }
         spCtl = c; frame = box.querySelector('iframe'); if (frame) { frame.title = CHANNELS[ch].name; frame.allow = 'autoplay; encrypted-media'; }
         c.addListener('ready', () => {

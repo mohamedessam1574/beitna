@@ -12,7 +12,13 @@ export async function run(ctx) {
   L('fire on', d(), 'acts ext0', ctx.world.items.ext0.actions.map(a => a.id), 'fire acts', ctx.world.items.fire.actions.map(a => a.id));
   me().pos.set(3, 0, 3);
   fire.act('goext');
-  const got = await until(() => d().holding >= 0, 15000); L('holding', got, d(), toast());
+  let got = await until(() => d().holding >= 0, 15000); L('holding', got, d(), toast());
+  if (!(ctx.world.wallFollow || []).length) { const W = await import('./world.js?v=123'); W.placeShopItem(ctx.world, 'lights'); await wait(1500); }
+  const wf = ctx.world.wallFollow || []; L('fairy follow', wf.length, 'vis', wf.filter(f => f.o.visible && f.o.parent).length, 'y', wf.slice(0, 3).concat(wf.slice(-2)).map(f => [+f.y0.toFixed(2), +f.o.position.y.toFixed(2), +f.w.s.toFixed(2)]));
+  ctx.$('extPutBtn').click();
+  const put = await until(() => d().holding < 0, 15000); L('put back by button', put, d(), toast());
+  fire.act('goext');
+  got = await until(() => d().holding >= 0, 15000); L('holding again', got, d().put, d().btn);
   await wait(6000); L('grown after 6s', d().F);
   me().pos.set(6.1, 0, 3.1);
   ctx.$('sprayBtn').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
@@ -25,6 +31,7 @@ export async function run(ctx) {
   const out = await until(() => !d().F || d().win || d().F.every(([I, C]) => I === 0 && C === 0), 30000); 
   ctx.$('sprayBtn').dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
   L('out?', out, d(), toast());
+  const back = await until(() => d().holding < 0, 4000, 100); L('auto put back', back, d().holding, 'btn', d().btn, 'put', d().put, 'ext visible', ctx.world.items.ext0.obj ? ctx.world.items.ext0.obj.visible : '?', toast());
   await wait(2000); L('mess', d().mess, 'done', ctx.evData().done, 'items', !!ctx.world.items.soot, !!ctx.world.items.powder);
   fire.act('clsoot'); await wait(9000); L('after clean soot', d().mess, toast());
   L('END');

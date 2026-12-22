@@ -10,7 +10,7 @@ export const DISHES = {
   koshary: { n: 'كشري', ic: '🍛', ing: ['🍚', '🍝', '🧅', '🍅'], chop: true, cook: 90, h: 55, food: '#a8662f', bits: ['#7a3e1a', '#d9b98a', '#c0392b'], raw: ['#f1ece0', '#f0d08a', '#e9dcc4', '#e2432b'] },
 };
 const DRINKS = { tea: { n: 'شاي', ic: '🍵', t: 7, h: 6 }, coffee: { n: 'قهوة', ic: '☕', t: 8, h: 6 } };
-const DECAY = 8 * 3600 * 1000;   // من شبعان خالص لجعان خالص في 8 ساعات
+const DECAY = 16 * 3600 * 1000;   // من شبعان خالص لجعان خالص في 16 ساعة (كانت 8 فكانت بتوصل صفر بعد نومة الليل)
 const GRACE = 60000;             // بعد ما يستوي، قدامك دقيقة قبل ما يتحرق
 const BITES = 3;
 const LYING = ['sleep', 'lie', 'nap'];

@@ -25,6 +25,9 @@ export async function run(c) {
       R.act(`lt:${k}:1`, I(id)); await until(() => R.get(k) === 1, 15000); await wait(900);
       ok(c.shade(k) < .05, k, 'back on, not dark', c.shade(k).toFixed(2), 'emissive', c.emis(k).toFixed(2));
     }
+    R.act('lt:kit:0', I('sw_kit')); await until(() => R.get('kit') === 0, 20000); await wait(600);
+    log('kit-off lamps', JSON.stringify(c.lamps().map(l => [l.pos[0], l.pos[2], c.keyOf(l), R.lit(l), +l.shade.material.emissiveIntensity.toFixed(2), !!l.outdoor, l.lk || ''])));
+    R.act('lt:kit:1', I('sw_kit')); await until(() => R.get('kit') === 1, 20000);
     // أباجورة
     R.act('lt:lampL:0', I('bedlampL')); await until(() => R.get('lampL') === 0, 20000); ok(R.get('lampR') === 1, 'left bedside lamp off, right stays on');
     R.act('lt:bed:0', I('bswitch')); await until(() => R.get('bed') === 0, 20000); await wait(900);

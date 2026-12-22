@@ -9,6 +9,16 @@ export async function run(c) {
   const W = c.world, I = W.items, D = () => JSON.stringify(c.tv.dbg());
   const wear = () => I.clothes.obj.userData.wear.filter(m => m.visible).length;
   try {
+    if (new URLSearchParams(location.search).get('tvtest') === 'music') {   // قنوات الأغاني (نسخة 108)
+      c.useItem(I.sofa, I.sofa.actions.find(a => a.id === 'watch'));
+      await until(() => c.me().mode === 'watch', 30000, 'watch'); await wait(800);
+      const R = document.getElementById('tvRemote');
+      for (let k = 0; k < 7; k++) {
+        R.querySelector('[data-t=next]').click(); await wait(2500);
+        const d = c.tv.dbg(); log('ch', c.tv.channel(), R.querySelector('.tvch').textContent.trim(), '| src', (d.src || '').replace(/\?.*/, '').slice(-60), 'list', /list=([\w-]+)/.exec(d.src || '')?.[1] || '-', 'pstate', d.pstate, 'srcI', d.srcI);
+      }
+      log('DONE'); return;
+    }
     // 1) لمّ الغسيل في العاصفة
     log('rain event:', c.evNow()?.type, 'clothes on line:', wear());
     c.useItem(I.clothes, I.clothes.actions[0]);

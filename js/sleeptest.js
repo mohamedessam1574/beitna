@@ -40,6 +40,10 @@ export async function run(c) {
       let mn = 9, pr = ''; for (const x of BN) for (const y of BN) { const d = L(me(), x).distanceTo(L(pc, y)); if (d < mn) { mn = d; pr = x + '~' + y; } }
       log('  closest bones me/her', f2(mn), pr, '| head x me/her', f2(L(me(), 'Bip01_Head').x), f2(L(pc, 'Bip01_Head').x), 'feet x', f2(L(me(), 'Bip01_L_Foot').x), f2(L(pc, 'Bip01_L_Foot').x));
       log('  her outfit', pc.look.outfit, 'sleep dress uK', pc.rbU && pc.rbU.uK.value, 'shoe', pc.rbU && pc.rbU.uShoe.value.getHexString(), '| duvet zTop', f2(c.sleep.dbg().zTop), 'my neck z', f2(L(me(), 'Bip01_Neck').z)); }
+    // أنا مريّح (مش نايم) وهي نايمة: لازم أدخل تحت اللحاف معاها ونبص لبعض
+    { const sp0 = bed.spots[c.state().sp || 0]; me().setPose('lie', sp0); await wait(2500);
+      report(me(), 'me lie+she sleeps'); log('  my phi', f2(c.sleep.dbg().st.get(me())?.phi || 0), 'duvet', c.sleep.dbg().duvet, 'my duvet flag', me()._duvet, 'sleep dress', me()._sleepDr);
+      me().setPose('sleep', sp0); await wait(500); }
     // صحيان
     c.goIdle(); await wait(500);
     await until(() => me().look.outfit === before, 8000, 'restore'); log('✓ woke up, outfit back to', me().look.outfit, 'duvet still (she sleeps)', c.sleep.dbg().duvet);

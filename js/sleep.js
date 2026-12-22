@@ -29,6 +29,8 @@ export function initSleep(ctx) {
       if (Math.abs(_l.x) > 1 || Math.abs(_l.z) > 1.2 || _l.y < .3) { if (c._bedPose) { c._bedPose = false; c._duvet = false; } continue; }
       r.push({ c, side: _l.x < 0 ? -1 : 1, sleep: c.mode === 'sleep' });
     }
+    // لو حد نايم تحت اللحاف، اللي مريّح جنبه بيدخل تحت اللحاف معاه برضه (مش فوقه بالكوتشي) — نسخة 102
+    if (r.some(e => e.sleep)) r.forEach(e => (e.sleep = true));
     return r;
   }
 
@@ -115,13 +117,16 @@ export function initSleep(ctx) {
     for (let i = -256; i < 512; i += 32) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 256, 256); x.stroke(); x.beginPath(); x.moveTo(i + 256, 0); x.lineTo(i, 256); x.stroke(); }
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 3); return t;
   })();
-  const NX = 24, NZ = 36, W = 1.94;
+  const NX = 32, NZ = 44, W = 1.94;
   const dGeo = new THREE.PlaneGeometry(1, 1, NX, NZ); dGeo.rotateX(-Math.PI / 2);
   const duvet = new THREE.Mesh(dGeo, new THREE.MeshStandardMaterial({ map: quilt, roughness: .92, side: THREE.DoubleSide }));
   duvet.castShadow = true; duvet.receiveShadow = true; duvet.visible = false; B0.add(duvet);
   // الملاية البيضا اللي متطبقة فوق اللحاف عند الصدر
-  const fold = new THREE.Mesh(new THREE.CylinderGeometry(.045, .045, W, 12, 1), new THREE.MeshStandardMaterial({ color: '#f6f1ea', roughness: .9 }));
-  fold.rotation.z = Math.PI / 2; fold.castShadow = true; fold.visible = false; B0.add(fold);
+  // الملاية البيضا المطبقة على حرف اللحاف: شريط ماشي على اللحاف نفسه (مش عمود طاير فوق الرقبة)
+  const fGeo = new THREE.PlaneGeometry(1, 1, NX, 2); fGeo.rotateX(-Math.PI / 2);
+  const fold = new THREE.Mesh(fGeo, new THREE.MeshStandardMaterial({ color: '#f6f1ea', roughness: .9, side: THREE.DoubleSide }));
+  fold.castShadow = true; fold.receiveShadow = true; fold.visible = false; B0.add(fold);
+  const fPos = fGeo.attributes.position, fBase = Float32Array.from(fPos.array);
   const blanketParts = [];
   B0.children.forEach(m => { if (m.isMesh && m !== duvet && (m === B0.userData.blanket || (Math.abs(m.position.z + .28) < .02 && m.position.y > .5))) blanketParts.push(m); });
   const pos = dGeo.attributes.position, base = Float32Array.from(pos.array);
@@ -136,7 +141,7 @@ export function initSleep(ctx) {
       const R = r + .16;
       if (d > R) continue;
       const q = d < r ? Math.sqrt(1 - (d / r) ** 2) : 0;
-      const top = d < r ? y + r * .85 * q + .03 : y + .03;
+      const top = d < r ? y + r * q + .045 : y + .045;
       const fall = d < r ? 1 : 1 - (d - r) / .16;
       h = Math.max(h, MAT + .04 + (top - MAT - .04) * (d < r ? 1 : fall * fall * (3 - 2 * fall)) * 1);
     }
@@ -160,23 +165,36 @@ export function initSleep(ctx) {
       const side = Math.abs(Math.sin(st.get(c)?.phi || 0)) > .5, w = side ? 1 : .8;
       segs.push([ch, pe, .2 * w, .2 * w], [pe, kl, .15, .11], [pe, kr, .15, .11], [kl, fl, .11, .09], [kr, fr, .11, .09], [fl, tl, .09, .08], [fr, tr, .09, .08]);
       if (nk) segs.push([nk, ch, .16 * w, .2 * w]);
+      // الكتاف والدراعات والوسط من العضم نفسه، عشان البيجامة والدراع ميطلعوش من اللحاف وهو نايم على جنبه
+      const uL = P('Bip01_L_UpperArm'), uR = P('Bip01_R_UpperArm'), tL = P('Bip01_L_Thigh'), tR = P('Bip01_R_Thigh');
+      if (uL && uR) segs.push([uL, uR, .1, .1]);
+      if (tL && tR) segs.push([tL, tR, .12, .12]);
+      for (const s of ['L', 'R']) { const u = P(`Bip01_${s}_UpperArm`), f = P(`Bip01_${s}_Forearm`), h = P(`Bip01_${s}_Hand`); if (u && f) segs.push([u, f, .08, .07]); if (f && h) segs.push([f, h, .07, .06]); }
       // اللحاف لحد الكتف
       zt = Math.min(zt, (nk ? nk.z : ch.z - .12) + .04);
     }
     zTop = Math.max(-.75, Math.min(.2, zt));
     const z0 = zTop, z1 = 1.05, Lz = z1 - z0;
-    for (let i = 0; i < pos.count; i++) {
-      const u = base[i * 3], v = base[i * 3 + 2];       // من -0.5 لـ 0.5
-      const x = u * W, z = z0 + (v + .5) * Lz;
+    const hAt = (x, z) => {
       let y = Math.max(MAT + .05, capsuleTop(x, z, segs));
       const ex = Math.abs(x) - .9; if (ex > 0) y -= ex / .07 * .1;   // الحرف بينزل على جنب السرير
       if (z > 1.0) y -= (z - 1.0) / .05 * .12;                    // وعند الرجلين
-      pos.setXYZ(i, x, y, z);
+      return y;
+    };
+    for (let i = 0; i < pos.count; i++) {
+      const u = base[i * 3], v = base[i * 3 + 2];       // من -0.5 لـ 0.5
+      const x = u * W, z = z0 + (v + .5) * Lz;
+      pos.setXYZ(i, x, hAt(x, z), z);
     }
     pos.needsUpdate = true; dGeo.computeVertexNormals(); dGeo.computeBoundingSphere();
-    // الملاية المطبقة عند الصدر
-    let yf = MAT + .06; for (let k = -6; k <= 6; k++) yf = Math.max(yf, capsuleTop(k * .14, z0 + .02, segs));
-    fold.position.set(0, yf + .01, z0 + .02);
+    // الملاية المطبقة: شريط عرضه 12 سم لازق على اللحاف من فوق
+    for (let i = 0; i < fPos.count; i++) {
+      const u = fBase[i * 3], v = fBase[i * 3 + 2];
+      const x = u * W, z = z0 - .01 + (v + .5) * .12;
+      const lift = v < -.4 ? .006 : v > .4 ? .01 : .02;
+      fPos.setXYZ(i, x, hAt(x, Math.max(z, z0)) + lift, z);
+    }
+    fPos.needsUpdate = true; fGeo.computeVertexNormals(); fGeo.computeBoundingSphere();
   }
 
   /* =================== الجزمة جنب السرير =================== */

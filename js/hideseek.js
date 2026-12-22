@@ -56,6 +56,8 @@ export function initHS(ctx) {
   const fabric = (c, op = 1) => new THREE.MeshStandardMaterial({ color: c, roughness: .9, side: THREE.DoubleSide, transparent: op < 1, opacity: op });
   function buildProps() {
     const W = world.items.wardrobe, S = world.items.shower, T = world.items.table;
+    // الدولاب بقى ليه ضلف حقيقية (نسخة 125): بنستعملها بدل ما نركّب ضلف تانية فوقها
+    if (W && !props.wd && W.obj.userData.doors) { const g = new THREE.Group(); W.obj.add(g); props.wd = { g, doors: W.obj.userData.doors.map(d => d.p), inner: new THREE.Object3D(), k: 0, open: 0, it: 'wardrobe' }; }
     if (W && !props.wd) {
       const g = new THREE.Group(), wood = new THREE.MeshStandardMaterial({ color: '#8b6544', roughness: .55 }), gold = new THREE.MeshStandardMaterial({ color: '#d4af37', metalness: .8, roughness: .3 });
       const inner = new THREE.Mesh(new THREE.BoxGeometry(1.42, 2.0, .01), new THREE.MeshStandardMaterial({ color: '#2a1c12', roughness: 1 })); inner.position.set(0, 1.08, .316); inner.visible = false; g.add(inner);
@@ -104,8 +106,8 @@ export function initHS(ctx) {
   }
   function animProps(dt) {
     for (const p of Object.values(props)) {
-      p.k += Math.max(-dt * 3, Math.min(dt * 3, p.open - p.k));
-      if (p.doors) { p.doors[0].rotation.y = -p.k * 1.75; p.doors[1].rotation.y = p.k * 1.75; p.inner.visible = p.k > .02; }
+      const was = p.k; p.k += Math.max(-dt * 3, Math.min(dt * 3, p.open - p.k));
+      if (p.doors && (propsOn || was > 0)) { p.doors[0].rotation.y = -p.k * 1.75; p.doors[1].rotation.y = p.k * 1.75; p.inner.visible = p.k > .02; }
       if (p.c) { p.c.scale.x = 1 - p.k * .86; }
       if (p.sk) p.sk[0].rotation.x = -p.k * 1.3;
     }

@@ -239,6 +239,10 @@ const SYN = {
   // دقة قلب (لب-دب) لما الحرامي قريب
   heart: (o = {}) => { const v = Math.min(1, o.vol ?? .7); tone(95, .16, 'sine', .32 * v, 48); tone(190, .07, 'triangle', .05 * v, 90); tone(85, .18, 'sine', .26 * v, 44, .2); tone(170, .07, 'triangle', .04 * v, 80, .2); },
   // سارينة البوليس
+  // الجوع (نسخة 127): كركرة بطن، تأفف، تثاؤب
+  growl: (o = {}) => { const at = o.at || null, v = o.vol ?? 1; for (let i = 0; i < 6; i++) puff(.14 + Math.random() * .12, .55 * v, 120 + Math.random() * 90, 60 + Math.random() * 30, i * .12 + Math.random() * .05, at, 8); },
+  sigh: (o = {}) => { const at = o.at || null, v = o.vol ?? 1, hi = o.g === 'f' ? 1.25 : 1; puff(.85, .3 * v, 1100 * hi, 380 * hi, 0, at, 1.1); },
+  yawn: (o = {}) => { const at = o.at || null, v = o.vol ?? 1, hi = o.g === 'f' ? 1.3 : 1; puff(1.3, .22 * v, 420 * hi, 260 * hi, 0, at, 2.5); puff(.6, .16 * v, 700 * hi, 300 * hi, 1.1, at, 1.2); },
   siren: () => { for (let i = 0; i < 2; i++) { tone(640, .5, 'triangle', .045, 1250, i * 1.0); tone(1250, .5, 'triangle', .045, 640, i * 1.0 + .5); } },
 };
 

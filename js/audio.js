@@ -50,11 +50,15 @@ const CORE = ['click', 'pop', 'tick', 'coin', 'success', 'st_wood1', 'st_wood2',
 
 /* ---------- مكانك (السامع) ---------- */
 const L = { x: 0, z: 0, rx: 1, rz: 0 };
+// الأبواب المقفولة بتوطّي الصوت اللي جاي من أوضة تانية (نسخة 111)
+let occl = null;
+export function setOcclusion(fn) { occl = fn; }
 export function setListener(x, z, rx, rz) { L.x = x; L.z = z; const m = Math.hypot(rx, rz) || 1; L.rx = rx / m; L.rz = rz / m; }
 function spatial(at, near = 1.6, far = 16) {
   if (!at) return { g: 1, p: 0 };
   const dx = at.x - L.x, dz = at.z - L.z, d = Math.hypot(dx, dz);
   let g = d <= near ? 1 : Math.max(0, 1 - (d - near) / (far - near)); g = g * g;
+  if (occl) { try { g *= occl(at); } catch { } }
   const p = d < .4 ? 0 : Math.max(-1, Math.min(1, (dx * L.rx + dz * L.rz) / d)) * .75;
   return { g, p };
 }

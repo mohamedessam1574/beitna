@@ -235,6 +235,8 @@ export function initThief(ctx) {
 
   /* ---------------- الحركة ---------------- */
   function goTo(x, z, speed, then, sneak = false) {
+    // مبيدخلش أوضة بابها مقفول (نسخة 111)
+    if (ctx.doorShut && ctx.doorShut(x, z) && !ctx.doorShut(T.c.pos.x, T.c.pos.z)) return false;
     const c = T.c, p = grid().find(c.pos.x, c.pos.z, x, z);
     if (!p) return false;
     const last = p[p.length - 1];
@@ -679,5 +681,5 @@ export function initThief(ctx) {
   }
 
   const dbg = () => T && { ph: T.ph, en: T.en, wo: T.wo, ld: T.ld, inside: T.inside, x: +T.c.pos.x.toFixed(2), z: +T.c.pos.z.toFixed(2), y: +T.c.root.position.y.toFixed(2), mode: T.c.mode, seen: T.seen, dressed: T.dressed, model: !!T.c.model, res: T.res, pol: T.pol, gone: T.gone, host: T.host, vis: T.c.root.visible, wi: T.wi, loot: T.loot, door: doorLocked, flash: T.c.flash && T.c.flash.visible, tv: T.c.tvProp && T.c.tvProp.visible, acts: world.items.thief && world.items.thief.actions.map(a => a.id).join(',') };
-  return { dbg, start, stop, update, act, marks, banner, tvGone, applyStolen, active: () => !!T, busy: () => !!(T && ['caught', 'police', 'end'].includes(T.ph)) };
+  return { char: () => T && T.c, dbg, start, stop, update, act, marks, banner, tvGone, applyStolen, active: () => !!T, busy: () => !!(T && ['caught', 'police', 'end'].includes(T.ph)) };
 }

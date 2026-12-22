@@ -15,6 +15,7 @@ export const CHANNELS = [
   { name: 'عمرو دياب', sub: 'أغاني', col: '#e0a020', src: [{ p: 'UUpui0-2JqcAcII4ybpB1q3w' }] },
   { name: 'تامر عاشور', sub: 'أغاني', col: '#2fa3a0', src: [{ p: 'UUwDDThx-5fL0-q2_mcULC1Q' }] },
   { name: 'رامي صبري', sub: 'أغاني', col: '#d4508a', src: [{ p: 'UUgco-cyIo51X1QWSVvb_bSw' }] },
+  { name: 'إليسا', sub: 'أغاني', col: '#b45ee0', src: [{ p: 'UUwVXB9hCnLiarr3pZLmnr2w' }] },
 ];
 // أول أغنية في قناة الأغاني: نفس الرقم عند الاتنين لو قلّبوا في نفس الوقت تقريبًا (بيتغيّر كل 4 دقايق)
 const songIdx = () => Math.floor(Date.now() / 240000) % 30;

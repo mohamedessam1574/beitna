@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character } from './character.js?v=112';
+import { Character, gateStep } from './character.js?v=115';
 
 // شخصيات واقعية (Quaternius Universal Base Characters - CC0) + الكرتونية القديمة
 export const MODELS = {
@@ -405,7 +405,7 @@ export class Avatar extends Character {
       if (d <= step) {
         p.x = tgt.x; p.z = tgt.y; this.path.shift();
         if (!this.path.length) { this.mode = 'idle'; const f = this.onArrive; this.onArrive = null; f && f(); }
-      } else { p.x += dx / d * step; p.z += dz / d * step; this.targetYaw = Math.atan2(dx, dz); }
+      } else { this.targetYaw = Math.atan2(dx, dz); gateStep(this, p, p.x + dx / d * step, p.z + dz / d * step, dt); }
     }
     let dy = this.targetYaw - this.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
     this.yaw += dy * Math.min(1, dt * 10);

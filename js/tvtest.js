@@ -13,6 +13,18 @@ export async function run(c) {
       c.useItem(I.sofa, I.sofa.actions.find(a => a.id === 'watch'));
       await until(() => c.me().mode === 'watch', 30000, 'watch'); await wait(800);
       const R = document.getElementById('tvRemote');
+      if (new URLSearchParams(location.search).has('sp')) {   // سبوتيفاي (نسخة 115)
+        for (let k = 0; k < 4; k++) { R.querySelector('[data-t=next]').click(); await wait(400); }
+        await wait(9000);
+        const ms = R.querySelector('.msrc');
+        log('ch', c.tv.channel(), 'msrc', ms.textContent, 'hidden', ms.classList.contains('hide'), 'song row hidden', R.querySelector('.song').classList.contains('hide'), 'dbg', JSON.stringify(c.tv.dbg()).slice(0, 300));
+        const f = document.querySelector('#tvbox iframe'); log('iframe', f && f.src.slice(0, 90));
+        R.querySelector('[data-t=next]').click(); await wait(5000); log('ch', c.tv.channel(), 'dbg', JSON.stringify(c.tv.dbg()).slice(0, 200), 'iframe', document.querySelector('#tvbox iframe')?.src.slice(0, 90));
+        ms.click(); await wait(5000); log('after switch src', ms.textContent, 'dbg', JSON.stringify(c.tv.dbg()).slice(0, 220));
+        ms.click(); await wait(6000); log('back', ms.textContent, 'dbg', JSON.stringify(c.tv.dbg()).slice(0, 160));
+        R.querySelector('[data-t=big]').click(); await wait(1500); log('big', document.getElementById('tvbox').classList.contains('big'));
+        log('DONE'); return;
+      }
       for (let k = 0; k < 8; k++) {
         R.querySelector('[data-t=next]').click(); await wait(2500);
         const d = c.tv.dbg(); log('ch', c.tv.channel(), R.querySelector('.tvch').textContent.trim(), '| src', (d.src || '').replace(/\?.*/, '').slice(-60), 'pl', d.pl, 'err', d.songErr, 'pstate', d.pstate, 'srcI', d.srcI);

@@ -23,6 +23,9 @@ export async function run(c) {
     Dr.act('shut', W.items.door_bed); await until(() => X().st.bed?.shut === true, 4000);
     at(-3, 3); await wait(1300);
     ok(X().st.bed?.shut === true && X().D.bed.a < .05, 'bedroom door shut and stays shut', f2(X().D.bed.a));
+    ok(Dr.blocks(-5, 0), 'shut door is solid: you cannot walk through it');
+    at(-5, .5); await wait(1200); ok(X().D.bed.a > .9 && !Dr.blocks(-5, 0), 'walking up to it opens it, then you can pass', f2(X().D.bed.a));
+    at(-3, 3); await wait(1300);
     ok(W.items.door_bed.actions.map(a => a.id).join() === 'open', 'menu offers to leave it open', W.items.door_bed.actions.map(a => a.label).join(' | '));
     // الصوت
     ok(Math.abs(X().muffle(-3, 3, -6, -3) - .3) < .01, 'sound from the shut bedroom is quieter', f2(X().muffle(-3, 3, -6, -3)), '| kitchen in living room', f2(X().muffle(-3, 3, 6, 3)));
@@ -42,6 +45,8 @@ export async function run(c) {
     Dr.act('lock', W.items.door_bath); await until(() => X().st.bath?.lock === 'me', 4000);
     ok(X().st.bath.lock === 'me' && W.items.door_bath.actions[0].id === 'unlock', 'bolted from inside, can unbolt');
     at(1, -.8); await wait(900); ok(X().D.bath.a < .05, 'bolted door stays shut even next to it', f2(X().D.bath.a));
+    ok(!W.grid.freeAt(1, 0) && Dr.blocks(1, 0), 'bolted: even you cannot walk out until you unbolt');
+    ok(/افتح الترباس/.test(document.getElementById('toast').textContent), 'tells you to unbolt first:', document.getElementById('toast').textContent);
     at(1, 3); await wait(2000);
     ok(!X().st.bath?.lock, 'leaving the bathroom releases the bolt');
     // حبيبتك قافلة الحمام
@@ -55,8 +60,9 @@ export async function run(c) {
     await net.update('doors/bath', { lock: null }); await wait(400);
     ok(W.grid.freeAt(1, 0), 'unbolted: you can walk in again');
     // الحيطة متقصوصة قدام الكاميرا
-    log('  wall cut scale', f2(X().D.bed.seg.s), 'door scale', f2(X().D.bed.g.scale.y));
-    ok(Math.abs(X().D.bed.seg.s - X().D.bed.g.scale.y) < .01, 'door is cut with the wall');
+    const bb = new (W.root.position.constructor)(); const box = new (await import('three')).Box3().setFromObject(X().D.bed.pivot);
+    log('  wall cut scale', f2(X().D.bed.seg.s), '| door leaf height', f2(box.max.y - box.min.y), '| header shown', X().D.bed.header.visible);
+    ok(box.max.y - box.min.y > 1.9, 'door leaf stays full height even when the wall is cut for the camera');
     log('DONE ✅');
   } catch (e) { log('❌ ERROR', e && e.stack || e); }
 }

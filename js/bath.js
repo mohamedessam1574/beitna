@@ -457,7 +457,7 @@ export function initBath(ctx) {
     } else if (m === 'dry') {
       key = 'dryer';
       // السشوار في الإيد اليمين جنب الراس وفوقها شوية، والبوز ناحية الشعر
-      const T = V().copy(head).addScaledVector(_b, -.2).addScaledVector(_c, .05 + Math.sin(t * 1.4) * .04); T.y += .02 + Math.sin(t * 2.2) * .04;
+      const T = V().copy(head).addScaledVector(_b, -.3).addScaledVector(_c, .07 + Math.sin(t * 1.4) * .04); T.y += Math.sin(t * 2.2) * .04;
       c.armIK('R', T, pole(c, 'R', -.8, .1));
       const T2 = V().copy(head).addScaledVector(_b, .03 + Math.sin(t * 5) * .04).addScaledVector(_c, -.02); T2.y += .1;
       c.armIK('L', T2, pole(c, 'L', .7, .1));

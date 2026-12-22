@@ -39,7 +39,7 @@ export async function run(c) {
     await until(() => me().mode === 'dry', 20000, 'dry'); await wait(1500);
     const d = D().propObj(me()); d.updateMatrixWorld(true);
     const z = V3().set(0, 0, 1).applyQuaternion(d.getWorldQuaternion(new (c.THREE.Quaternion)())), nozzle = d.localToWorld(V3().set(0, 0, .15)), head = bw('Bip01_Head');
-    const toHead = V3().subVectors(head, nozzle).normalize();
+    const hair = head.clone(); hair.y += .09; const toHead = V3().subVectors(hair, nozzle).normalize();
     log('dryer: grip->hand', f2(d.localToWorld(V3().set(0, -.115, -.02)).distanceTo(bw('Bip01_R_Hand'))), 'nozzle->head', f2(nozzle.distanceTo(head)), 'aim dot', f2(z.dot(toHead)), 'wet', f2(wk0));
     await wait(4000); log('drying… dryP', f2(D().dryP(me())), 'wetK', f2(D().wetK(me())));
     await until(() => me().mode !== 'dry', 15000, 'dry done'); await wait(800);

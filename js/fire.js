@@ -513,6 +513,7 @@ export function initFire(ctx) {
         ctx.frontOpen && ctx.frontOpen(30000);
         const p = fmPath(FM_START[0], FM_START[1], FM_SPOT[0], FM_SPOT[1]) || [[FM_START[0], FM_START[1]], [-4, 7.6], [-4, 5.2], [0, 3.6], FM_SPOT];
         c.walk(p, () => { if (B && B.ph === 'walk') { B.ph = 'spray'; B.st = now(); } });
+        B.wt = now();
         sfx('car_door', { at: { x: -3, z: TRUCK_Z } });
         if (F && !F.fmSaid) { F.fmSaid = 1; toast('🚒 المطافي وصلت! راجل المطافي داخل بالخرطوم', 3000); }
       }
@@ -526,6 +527,9 @@ export function initFire(ctx) {
     // راجل المطافي
     if (B.ph === 'walk' || B.ph === 'spray' || B.ph === 'back') {
       if (B.ph === 'walk' && out) goBack();
+      // اتزنق في باب أو الطريق اتقفل: ميفضلش واقف، بيوصل على طول
+      if (B.ph === 'walk' && (now() - B.wt > 25000 || (c.mode !== 'walk' && !c.path.length))) { c.path = []; c.place(FM_SPOT[0], FM_SPOT[1], Math.PI / 2); B.ph = 'spray'; B.st = now(); }
+      if (B.ph === 'back' && (now() - B.bt > 25000 || (c.mode !== 'walk' && !c.path.length))) { c.path = []; backDone(); return; }
       if (B.ph === 'spray') {
         ctx.frontOpen && ctx.frontOpen(4000);
         if (out) { if (!B.doneT) B.doneT = now(); if (now() - B.doneT > 2200) goBack(); }
@@ -549,10 +553,15 @@ export function initFire(ctx) {
   }
   function goBack() {
     if (!B || B.ph === 'back') return;
-    const c = B.c; B.ph = 'back'; B.noz.visible = false; c.mode = 'idle';
+    const c = B.c; B.ph = 'back'; B.bt = now(); B.noz.visible = false; c.mode = 'idle';
     ctx.frontOpen && ctx.frontOpen(20000);
     const p = fmPath(c.pos.x, c.pos.z, FM_START[0], FM_START[1]) || [[c.pos.x, c.pos.z], [0, 3.6], [-4, 5.2], [-4, 7.6], FM_START];
-    c.walk(p, () => { if (!B) return; c.root.visible = false; B.helm.visible = false; if (B.hose) { scene.remove(B.hose); B.hose.geometry.dispose(); B.hose = null; } B.trail = []; B.ph = 'leave'; B.lt = now(); B.lx0 = -4; sfx('car_door', { at: { x: -3, z: TRUCK_Z } }); });
+    c.walk(p, backDone);
+  }
+  function backDone() {
+    if (!B || B.ph === 'leave') return;
+    B.c.root.visible = false; B.helm.visible = false; if (B.hose) { scene.remove(B.hose); B.hose.geometry.dispose(); B.hose = null; }
+    B.trail = []; B.ph = 'leave'; B.lt = now(); B.lx0 = -4; sfx('car_door', { at: { x: -3, z: TRUCK_Z } });
   }
   function hoseWater(c, S) {
     const fw = _v.set(Math.sin(c.yaw), 0, Math.cos(c.yaw));
@@ -709,15 +718,15 @@ export function initFire(ctx) {
     const sp = SPOTS.map((_, i) => i).filter(i => F.mx[i] > .4);
     const auto = !!(fe().call && fe().call.auto), fine = auto ? FINE_AUTO : FINE;
     const res = { soot: +Math.min(1, Math.max(.35, F.maxI / 2)).toFixed(2), sm: 1, pw, wt: F.wet.slice(0, 6), sp, bt };
-    const lost = Object.keys(F.bt).map(k => FIX[k][0]).join(' و');
+    const lostK = Object.keys(F.bt), lost = lostK.map(k => FIX[k][0]).join(' و'), many = lostK.length > 1;
     if (byFm) {
-      res.msg = { t: now(), txt: `🚒 المطافي طفت الحريقة. دفعتوا غرامة ${fine} ج${auto ? ' (الجيران هما اللي كلّموهم)' : ''}${lost ? '، و' + lost + ' اتحرق ومحتاج تصليح 🔧' : ''}` };
+      res.msg = { t: now(), txt: `🚒 المطافي طفت الحريقة. دفعتوا غرامة ${fine} ج${auto ? ' (الجيران هما اللي كلّموهم)' : ''}${lost ? '، و' + lost + (many ? ' اتحرقوا ومحتاجين تصليح 🔧' : ' اتحرق ومحتاج تصليح 🔧') : ''}` };
       net.set('firemess', res);
       net.tx('eco', cur => cur ? { ...cur, coins: Math.max(0, (cur.coins || 0) - fine) } : undefined);
       ctx.finishEvent(null);
       return;
     }
-    if (lost) res.msg = { t: now() + 1, txt: `${lost} اتحرق 😬 دوس عليه وصلّحه أو اشتري غيره 🔧` };
+    if (lost) res.msg = { t: now() + 1, txt: many ? `${lost} اتحرقوا 😬 دوس على كل واحد وصلّحه أو اشتري غيره 🔧` : `${lost} اتحرق 😬 دوس عليه وصلّحه أو اشتري غيره 🔧` };
     net.set('firemess', res);
     ctx.finishEvent({ coins: 50 + (two ? 20 : 0), xp: 50, love: two ? 4 : 2 }, two ? 'طفيتوا الحريقة مع بعض 🧯🪣 +70 ج بس المطبخ عايز تنضيف' : 'طفيت الحريقة 🧯 +50 ج بس المطبخ عايز تنضيف');
   }

@@ -9,6 +9,25 @@ export async function run(c) {
   const W = c.world, I = W.items, D = () => JSON.stringify(c.tv.dbg());
   const wear = () => I.clothes.obj.userData.wear.filter(m => m.visible).length;
   try {
+    if (new URLSearchParams(location.search).get('tvtest') === 'vol') {   // الصوت بالتدريج (نسخة 124)
+      c.useItem(I.sofa, I.sofa.actions.find(a => a.id === 'watch'));
+      await until(() => c.me().mode === 'watch', 30000, 'watch'); await wait(800);
+      c.goIdle(); await wait(500);
+      const scr = I.tv.obj.userData.screen, tvp = scr.getWorldPosition(new (c.me().root.position.constructor)()), nrm = scr.getWorldDirection(new (c.me().root.position.constructor)());
+      log('tv at', JSON.stringify(c.tv.dbg().tv), 'mepos', c.me().pos.x.toFixed(2), c.me().pos.z.toFixed(2));
+      const at = async (x, z, faceTv, lbl) => {
+        const m = c.me(); m.place(x, z, 0); m.mode = 'idle'; if (faceTv) m.face(tvp.x, tvp.z); else m.face(2 * x - tvp.x, 2 * z - tvp.z); m.yaw = m.targetYaw;
+        for (let i = 0; i < 12; i++) { c.tv.dbg(); await wait(30); }
+        const d = c.tv.dbg(); log(lbl, 'pos', x, z, 'dist', Math.hypot(x - tvp.x, z - tvp.z).toFixed(1), 'v', d.tv, 'far', d.farMute);
+      };
+      log('tvp', tvp.x.toFixed(2), tvp.y.toFixed(2), tvp.z.toFixed(2));
+      log('nrm', nrm.x.toFixed(2), nrm.z.toFixed(2));
+      for (const k of [1, 2, 3, 4, 5]) await at(+(tvp.x + nrm.x * k).toFixed(2), +(tvp.z + nrm.z * k).toFixed(2), true, 'front' + k);
+      for (const k of [-7, -4, 4, 7]) await at(+(tvp.x + nrm.x * 3 + nrm.z * k).toFixed(2), +(tvp.z + nrm.z * 3 - nrm.x * k).toFixed(2), true, 'side' + k);
+      await at(+(tvp.x + nrm.x * 3).toFixed(2), +(tvp.z + nrm.z * 3).toFixed(2), false, 'back3');
+      await at(-4, -3, true, 'bedroom'); await at(5, -3, true, 'babyroom'); await at(1, -3, true, 'bath'); await at(0, 9, true, 'outside');
+      log('DONE'); return;
+    }
     if (new URLSearchParams(location.search).get('tvtest') === 'music') {   // قنوات الأغاني (نسخة 108)
       c.useItem(I.sofa, I.sofa.actions.find(a => a.id === 'watch'));
       await until(() => c.me().mode === 'watch', 30000, 'watch'); await wait(800);

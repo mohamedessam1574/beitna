@@ -216,13 +216,16 @@ function updateSky() {
   isNight = day < .5;
   const lampOn = powerOut || forceDark || place !== 'home' ? 0 : sstep(.6, .25, day);
   lampOnNow = lampOn; poolT = 0;
+  // اللمبة المنوّرة بتبان منوّرة بالنهار كمان (أخف)، والنور الحقيقي حواليها بالليل بس (نسخة 127)
+  const pw = powerOut || forceDark || place !== 'home' ? 0 : 1, glow = pw * (.3 + .7 * sstep(.6, .25, day));
   lampLights.forEach(l => {
-    const k = lampOn * (rooms ? rooms.lit(l) : 1);
-    l.shade.material.emissive.set(k > .05 ? '#ffd28a' : '#000');
+    const k = glow * (rooms ? rooms.lit(l) : 1);
+    l.shade.material.emissive.set(k > .02 ? '#ffd28a' : '#000');
     l.shade.material.emissiveIntensity = k * 1.2;
   });
-  world.windows.forEach(g => { g.material.emissive.set(lampOn > .05 ? '#ffc870' : '#000'); g.material.emissiveIntensity = lampOn * .6; });
-  world.fairy.forEach(b => { b.material.emissive.copy(lampOn > .05 ? b.material.color : new THREE.Color('#000')); b.material.emissiveIntensity = lampOn * 1.5; });
+  world.windows.forEach(g => { const k = lampOn * (rooms ? rooms.winLit(g) : 1); g.material.emissive.set(k > .05 ? '#ffc870' : '#000'); g.material.emissiveIntensity = k * .6; });
+  const fk = glow * (rooms ? rooms.get('fairy') : 1);
+  world.fairy.forEach(b => { b.material.emissive.copy(fk > .02 ? b.material.color : new THREE.Color('#000')); b.material.emissiveIntensity = fk * 1.5; });
   $('clock').textContent = (weather ? weather.icon(day <= .5) : day > .5 ? '☀️' : '🌙') + ' ' + fmtShow.format(new Date());
 }
 
@@ -497,8 +500,9 @@ function enter(code, isNew) {
   if (params.has('tvtest') && params.has('local')) setTimeout(() => import('./tvtest.js?v=126').then(m => m.run({ tv: tvApi, world, me: () => me, useItem, goIdle, shared, evNow: () => evNow, evData: () => evData, $ })), 2500);
   rooms = initRooms({
     scene, net, world, toast, sfx, walkTo, publish, goIdle, me: () => me, place: () => place, isNight: () => isNight, inGame: () => inGame,
-    onLight: () => { poolT = 0; updateSky(); }, hasOutfit: k => !!(shop && shop.hasOutfit(k)),
+    onLight: () => { poolT = 0; updateSky(); }, hasOutfit: k => !!(shop && shop.hasOutfit(k)), power: () => powerOut || forceDark ? 0 : 1,
   });
+  rooms.newLamps.forEach(l => lampLights.push(l));
   const setOutfit = o => { profile.look.outfit = o; store.set('profile', profile); bath && bath.dress(); me.setLook(profile.look); publish({}); };
   sleepApi = initSleep({
     scene, world, net, sfx, toast, walkTo, publish, completeByAct, emo: actEmoji, me: () => me, state: () => state, partnerHere, place: () => place, myG: () => profile.g, myName: () => profile.name,
@@ -532,6 +536,14 @@ function enter(code, isNew) {
   });
   if (params.has('shoptest') && params.has('local')) setTimeout(() => import('./shoptest.js?v=' + Date.now()).then(m => m.run({ shop, kitchen, world, me: () => me, state: () => state, useItem, others, Character, makeTag, scene, net, $, eco: () => eco, owned: () => owned, emote })), 2500);
   if (params.has('tagtest') && params.has('local')) setTimeout(() => import('./tagtest.js?v=' + Date.now()).then(m => m.run({ me: () => me, camera, controls, world, net, headUp: () => headUp, gift: { tooSoon: giftTooSoon } })), 2500);
+  if (params.has('lighttest') && params.has('local')) setTimeout(() => import('./lighttest.js?v=' + Date.now()).then(m => m.run({
+    me: () => me, world, rooms, night: () => isNight, lamps: () => lampLights, keyOf: l => l.outdoor ? 'out' : l.lk ? l.lk : doors.roomOf(l.pos[0], l.pos[2]) === 'main' ? (l.pos[0] < 0 ? 'liv' : 'kit') : doors.roomOf(l.pos[0], l.pos[2]),
+    shade: k => scene.children.filter(o => o.isMesh && o.renderOrder === 5 && o.material.color && o.material.color.getHexString() === '05070e').find(o => doors.roomOf(o.position.x, o.position.z) === k || (k === 'liv' && o.position.x < 0 && o.position.z > 0) || (k === 'kit' && o.position.x > 0 && o.position.z > 0))?.material.opacity ?? -1,
+    emis: k => Math.max(0, ...lampLights.filter(l => !l.outdoor && !l.lk && (k === 'liv' ? l.pos[0] < 0 && l.pos[2] > 0 : k === 'kit' ? l.pos[0] > 0 && l.pos[2] > 0 : doors.roomOf(l.pos[0], l.pos[2]) === k)).map(l => l.shade.material.emissiveIntensity)),
+    shared: () => net._get ? net._get('houses') : null,
+    swY: () => ['sw_liv', 'bswitch', 'sw_kit'].map(id => +world.items[id].obj.position.y.toFixed(2)),
+    pool: () => lightPool.map(p => [+p.intensity.toFixed(1), p.position.toArray().map(v => +v.toFixed(1))]),
+  })), 3000);
   if (params.has('realtest') && params.has('local')) setTimeout(() => import('./realtest.js?v=' + Date.now()).then(m => m.run({ me: () => me, world, real: () => real, pulse: (id, s) => real.pulse(id, s) })), 3000);
   if (params.has('doorstest') && params.has('local')) setTimeout(() => import('./doorstest.js?v=' + Date.now()).then(m => m.run({ me: () => me, world, net, doors, fun })), 2500);
   if (params.has('raintest') && params.has('local')) setTimeout(() => import('./raintest.js?v=' + Date.now()).then(m => m.run({ rain: () => rain, startRain, camera })), 2500);
@@ -555,7 +567,7 @@ function enter(code, isNew) {
   }
   if (!thief) thief = initThief({
     scene, net, world, sfx, toast, Character, makeTag, loadProp, walkTo, publish, goIdle, cancelTimed, today,
-    doorShut: (x, z) => !!(doors && doors.shutRoom(x, z)),
+    doorShut: (x, z) => !!(doors && doors.shutRoom(x, z)), outLight: () => !!(rooms && rooms.outOn() && !powerOut && !forceDark),
     me: () => me, others: () => others, place: () => place, grid: () => grid, isNight: () => isNight, inside: (x, z) => insideHouse(x, z),
     evData: () => evData, finishEvent, failEvent: (m, l) => failEvent(m, l),
     shake: (a, d) => { shakeA = a; shakeD = shakeT = d; }, tvOn: () => !!shared.tv, setTV: on => { net.setShared('tv', on); if (net.offline) setTV(on); },

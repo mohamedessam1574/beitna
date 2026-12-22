@@ -284,6 +284,18 @@ export function initThief(ctx) {
   function hostAI(dt) {
     const c = T.c, t = now(), P = players();
     // بيبدأ لما حد يكون في البيت
+    // 💡 نور برا منوّر: الحرامي بيقف يبص ويتردد، وساعات بيرجع من غير ما يدخل (نسخة 127، طلب محمد)
+    if (T.ph === 'wait' && !T.lc) {
+      T.lc = 1;
+      if (ctx.outLight && ctx.outLight()) {
+        c.root.visible = true; setPh('balk'); c.mode = 'idle'; c.face(-2, 0);
+        const give = Math.random() < .55, me0 = T;
+        setTimeout(() => { if (T === me0 && T.ph === 'balk') say(give ? 'النور منوّر برا… لأ مش النهارده 😬' : 'النور منوّر… هتسحّب بالراحة 🤫'); }, 900);
+        setTimeout(() => { if (T !== me0 || T.ph !== 'balk') return; if (give) { c.root.visible = false; finish('light'); } else { T.sk = 1; setPh('wait'); } }, 3600);
+        return;
+      }
+    }
+    if (T.ph === 'balk') return;
     if (T.ph === 'wait') { c.root.visible = true; setPh('in0'); arc([c.pos.x, c.pos.z], T.plan[0], 1.1, 1.1, 'scared', () => { noise('stHard', c.pos.x, c.pos.z, false); setPh('sneak'); if (!goTo(T.plan[1][0], T.plan[1][1], SNEAK, () => { setPh('pry'); c.mode = 'take'; c.face(WINS[T.wi].x, WINS[T.wi].z); }, true)) { c.place(...T.plan[1]); setPh('pry'); c.mode = 'take'; } }); }
     if (T.kf) { stepKf(dt); return; }
     if (T.arc) {
@@ -455,6 +467,7 @@ export function initThief(ctx) {
       ctx.finishEvent({ coins: 80, xp: 60, love: 4 }, T.tog ? 'مسكتوا الحرامي مع بعض 🦸🦸 والبوليس خده 🚓 +80 ج' : 'مسكتوا الحرامي والبوليس خده 🚓 +80 ج');
       net.tx('album/' + ctx.today() + '_thief', cur => cur ? undefined : { text: 'مسكنا حرامي مع بعض والبوليس خده 🦹🚓', t: now() });
     } else if (res === 'scared') ctx.finishEvent({ coins: 20, xp: 15 }, 'خوّفتوا الحرامي وهرب قبل ما يدخل 💪 +20 ج');
+    else if (res === 'light') ctx.finishEvent({ coins: 10, xp: 10 }, 'الحرامي لقى نور برا منوّر واتردد ومشي 💡 +10 ج');
     else if (res === 'tv') { net.set('stolen/tv', now()); ctx.failEvent('الحرامي هرب بالتلفزيون 📺😭 اشتروا واحد جديد أو استنوا البوليس يلاقيه', 0); }
     else ctx.failEvent('الحرامي هرب ومعاه 40 جنيه من الدرج 😭', 40);
     resShown = slot;
@@ -483,8 +496,8 @@ export function initThief(ctx) {
     if (d.hint && d.hint.to === uid() && d.hint.t > (T.hintSeen || 0)) { T.hintSeen = d.hint.t; toast('لوحدك مش هتعرف تمسكه 😅 حاصروه انتوا الاتنين، أو اقفلوا الباب والشباك، أو ارميه بالشبشب 🩴', 3500); }
     if (d.res && resShown !== T.slot) {
       resShown = T.slot;
-      const msg = { caught: 'مسكتوا الحرامي والبوليس خده 🚓', scared: 'خوّفتوا الحرامي وهرب قبل ما يدخل 💪', tv: 'الحرامي هرب بالتلفزيون 📺😭', cash: 'الحرامي هرب ومعاه 40 جنيه 😭' }[d.res];
-      if (msg) toast(msg, 4500); sfx(d.res === 'caught' || d.res === 'scared' ? 'win' : 'fail');
+      const msg = { caught: 'مسكتوا الحرامي والبوليس خده 🚓', scared: 'خوّفتوا الحرامي وهرب قبل ما يدخل 💪', light: 'الحرامي لقى نور برا منوّر واتردد ومشي 💡', tv: 'الحرامي هرب بالتلفزيون 📺😭', cash: 'الحرامي هرب ومعاه 40 جنيه 😭' }[d.res];
+      if (msg) toast(msg, 4500); sfx(d.res === 'caught' || d.res === 'scared' || d.res === 'light' ? 'win' : 'fail');
     }
   }
 

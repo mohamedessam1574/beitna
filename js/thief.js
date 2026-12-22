@@ -50,6 +50,7 @@ export function initThief(ctx) {
   const doorOpen = door() ? { r: door().rotation.y, x: door().position.x, z: door().position.z } : null;
   let car = null, carLoad = null;
   let hbT = 0, wokeAt = 0, lastNoise = 0, lastSay = 0, lastThr = 0, lastHit = 0, resShown = null, slipCd = 0, pilCd = 0;
+  let lastGrab = 0, myV = 0, myPrev = null, myLoud = 0, myBump = 0, loudPub = -1, grabShown = false;
 
   net.on('stolen', v => { stolen = v || {}; applyStolen(); });
 
@@ -152,7 +153,7 @@ export function initThief(ctx) {
     delete world.items.thief; delete world.items.thdoor; delete world.items.thwin;
     const d = door(); if (d && d.userData.item === 'thdoor') delete d.userData.item;
     world.windows.forEach(g => { if (g.userData.item === 'thwin') delete g.userData.item; });
-    T = null; restore();
+    T = null; restore(); grabBtn.style.display = 'none'; grabShown = false;
   }
   function restore() {
     setDoor(false, true); setWin(null);
@@ -216,7 +217,7 @@ export function initThief(ctx) {
     const heard = d < far * .8 || (ctx.inside(m.pos.x, m.pos.z) && ctx.inside(n.x, n.z) && d < 14);
     if (heard && LYING.includes(m.mode) && now() - wokeAt > 8000) {
       wokeAt = now(); ctx.goIdle(); ctx.shake(.28, .9); hbT = 0;
-      toast(n.k === 'crash' ? 'صحيت على خبطة في المطبخ!! 😨 في حد في البيت' : n.k === 'drawer' ? 'صحيت على صوت درج بيتفتح… 😨 في حد في البيت' : 'صحيت على صوت غريب… 😨', 4000);
+      toast(n.k === 'crash' ? 'صحيت على خبطة في المطبخ!! 😨 في حد في البيت' : n.k === 'drawer' ? 'صحيت على صوت درج بيتفتح… 😨 في حد في البيت' : n.k === 'thud' ? 'صحيت على خبطة… 😨 في حد دخل البيت! اتسحّب بالراحة ومتجريش' : 'صحيت على صوت غريب… 😨', 4000);
     }
   }
   function noise(k, x, z, wake = true) { const n = { k, x: +x.toFixed(2), z: +z.toFixed(2), t: now(), w: wake ? 1 : 0 }; T.n = n; lastNoise = n.t; playNoise(n); }
@@ -227,7 +228,7 @@ export function initThief(ctx) {
   function players() {
     const out = [];
     const m = ctx.me(); if (m && ctx.place() === 'home') out.push({ uid: uid(), c: m, me: true });
-    ctx.others().forEach((o, u) => { if (o.data?.on && (o.data.place || 'home') === 'home' && o.char.root.visible) out.push({ uid: u, c: o.char }); });
+    ctx.others().forEach((o, u) => { if (o.data?.on && (o.data.place || 'home') === 'home' && o.char.root.visible) out.push({ uid: u, c: o.char, name: o.data.name, g: o.data.g }); });
     return out;
   }
   const amHost = () => { const p = players(); return p.length && p.map(x => x.uid).sort()[0] === uid(); };
@@ -311,8 +312,19 @@ export function initThief(ctx) {
     // هل شافكم؟
     const threats = P.filter(p => awake(p.c));
     const near = threats.map(p => ({ p, d: dist2(p.c, c.pos.x, c.pos.z) })).sort((a, b) => a.d - b.d);
+    const solo = threats.length === 1;
+    const spots = n => {
+      const dx = n.p.c.pos.x - c.pos.x, dz = n.p.c.pos.z - c.pos.z, L = Math.hypot(dx, dz) || 1;
+      const front = (Math.sin(c.yaw) * dx + Math.cos(c.yaw) * dz) / L > .42;   // جوه 65 درجة قدّامه
+      const loud = loudOf(n.p.uid) && n.d < 6.5;
+      return loud || (front && n.d < 4.6 && grid().los(c.pos.x, c.pos.z, n.p.c.pos.x, n.p.c.pos.z));
+    };
+    // «امسكه»: حد وصله من غير ما يشوفه
+    const g = (ctx.evData() || {}).thg;
+    if (g && g.t > lastGrab) { lastGrab = g.t; if (now() - g.t < 4000) tryGrab(g.by, P); }
     if (!T.seen && !['caught', 'police'].includes(T.ph)) {
-      const s = near.find(n => n.d < 2.2 || (n.d < 4.6 && grid().los(c.pos.x, c.pos.z, n.p.c.pos.x, n.p.c.pos.z)));
+      // لوحدك (نسخة 129): ميشوفكش غير لو انت قدّامه، أو لو جريت أو خبطت في حاجة جنبه. من وراه وبالراحة تقدر توصله
+      const s = near.find(n => solo && T.en ? spots(n) : (n.d < 2.2 || (n.d < 4.6 && grid().los(c.pos.x, c.pos.z, n.p.c.pos.x, n.p.c.pos.z))));
       if (s && T.ph !== 'in0') { T.seen = 1; say(pick(SAY.spot)); sfx('screamM', { at: { x: c.pos.x, z: c.pos.z }, vol: .5 }); flee(); }
     }
     // المسك
@@ -320,7 +332,7 @@ export function initThief(ctx) {
       const stunned = t < T.stunUntil, trapped = T.ph === 'trapped' || (T.inside && doorLocked && !openWin());
       const n1 = near.filter(n => n.d < (stunned ? 1.25 : 1.05)), n2 = near.filter(n => n.d < 1.75);
       if ((n1.length && (stunned || trapped)) || n2.length >= 2) return catchIt(n2.length >= 2);
-      if (n1.length === 1 && t - T.dodgeAt > 1100) dodge(n1[0].p);
+      if (n1.length === 1 && t - T.dodgeAt > 1100 && (T.seen || !solo)) dodge(n1[0].p);
     }
     if (T.ph === 'stun') { if (t >= T.stunUntil) { c.mode = 'idle'; flee(); } return; }
     if (T.ph === 'pry' && t - T.pt > 900 && !T.pry1) { T.pry1 = 1; noise('creak', c.pos.x, c.pos.z, false); }
@@ -438,15 +450,25 @@ export function initThief(ctx) {
     if (grid().freeAt(tx, tz) && grid().los(c.pos.x, c.pos.z, tx, tz)) arc([c.pos.x, c.pos.z], [tx, tz], .32, .12, 'walk', () => flee());
     if (now() - lastSay > 3500) say(pick(SAY.dodge));
     if (!T.seen) { T.seen = 1; }
-    if (p.me) toast('لوحدك مش هتعرف تمسكه 😅 حاصروه انتوا الاتنين، أو اقفلوا الباب والشباك، أو ارميه بالشبشب 🩴', 3500);
+    if (p.me) toast(players().filter(q => awake(q.c)).length > 1 ? 'لوحدك مش هتعرف تمسكه 😅 حاصروه انتوا الاتنين، أو اقفلوا الباب والشباك، أو ارميه بالشبشب 🩴' : 'شافك وزاغ منك 😅 حاصره عند الشباك، أو اقفل الباب والشباك، أو ارميه بالشبشب 🩴', 3500);
     else T.hint = { t: now(), to: p.uid };
   }
-  function catchIt(together) {
+  function catchIt(together, soloBy) {
     const c = T.c; c.path = []; T.arc = null; T.kf = null; c.root.position.y = 0; setPh('caught'); c.mode = 'kneel';
-    T.tog = together ? 1 : 0;
+    T.tog = together ? 1 : 0; T.solo = soloBy || null;
     say(pick(SAY.caught)); sfx('win'); ctx.shake(.15, .4);
-    if (T.ld === 'tv') { T.ld = ''; T.tvDrop = 1; applyStolen(); }
+    // اللي سرقه بيرجع مكانه
+    if (T.ld) { T.back = T.ld === 'tv' ? 'tv' : 'cash'; }
+    if (T.ld === 'tv') { T.ld = ''; T.tvDrop = 1; applyStolen(); } else T.ld = '';
     items();
+  }
+  // مسكة لوحدك: لازم تكون جنبه ومشافكش
+  function tryGrab(by, P) {
+    const p = P.find(q => q.uid === by); if (!p) return;
+    const c = T.c, d = dist2(p.c, c.pos.x, c.pos.z);
+    const ok = !T.seen && !T.kf && !T.arc && T.en && T.inside && ['go', 'search', 'leave'].includes(T.ph) && d < 1.7;
+    if (ok) { sfx('hug', { at: { x: c.pos.x, z: c.pos.z } }); catchIt(false, { uid: by, name: p.me ? ctx.myName() : (p.name || 'حبيبك'), g: p.me ? ctx.myG() : p.g }); return; }
+    if (d < 2.4 && !['caught', 'police', 'stun'].includes(T.ph) && !T.kf) dodge(p);
   }
   function police() {
     if (T.ph !== 'caught') return;
@@ -464,8 +486,12 @@ export function initThief(ctx) {
     T.res = res; T.ph = 'end'; pubNow();
     const slot = T.slot;
     if (res === 'caught') {
-      ctx.finishEvent({ coins: 80, xp: 60, love: 4 }, T.tog ? 'مسكتوا الحرامي مع بعض 🦸🦸 والبوليس خده 🚓 +80 ج' : 'مسكتوا الحرامي والبوليس خده 🚓 +80 ج');
-      net.tx('album/' + ctx.today() + '_thief', cur => cur ? undefined : { text: 'مسكنا حرامي مع بعض والبوليس خده 🦹🚓', t: now() });
+      const so = T.solo, alone = so ? `${so.name} ${so.g === 'f' ? 'مسكت' : 'مسك'} الحرامي ${so.g === 'f' ? 'لوحدها' : 'لوحده'} 💪` : '';
+      const back = T.back === 'tv' ? ' والتلفزيون رجع مكانه 📺' : T.back === 'cash' ? ' والفلوس رجعت الدرج 💵' : '';
+      ctx.finishEvent({ coins: so ? 100 : 80, xp: 60, love: so ? 2 : 4 }, so ? `${alone} والبوليس خده 🚓${back} +100 ج` : (T.tog ? 'مسكتوا الحرامي مع بعض 🦸🦸 والبوليس خده 🚓' : 'مسكتوا الحرامي والبوليس خده 🚓') + back + ' +80 ج');
+      net.tx('album/' + ctx.today() + '_thief', cur => cur ? undefined : { text: so ? `${alone} والبوليس خده 🦹🚓` : 'مسكنا حرامي مع بعض والبوليس خده 🦹🚓', t: now() });
+      // حبيبك مش موجود: يلاقي الخبر أول ما يفتح
+      if (so) net.set('thnote', { text: `🦹 ${alone}`, by: so.uid, t: now() });
     } else if (res === 'scared') ctx.finishEvent({ coins: 20, xp: 15 }, 'خوّفتوا الحرامي وهرب قبل ما يدخل 💪 +20 ج');
     else if (res === 'light') ctx.finishEvent({ coins: 10, xp: 10 }, 'الحرامي لقى نور برا منوّر واتردد ومشي 💡 +10 ج');
     else if (res === 'tv') { net.set('stolen/tv', now()); ctx.failEvent('الحرامي هرب بالتلفزيون 📺😭 اشتروا واحد جديد أو استنوا البوليس يلاقيه', 0); }
@@ -476,7 +502,7 @@ export function initThief(ctx) {
   /* ---------------- مزامنة ---------------- */
   function pubNow() {
     const c = T.c;
-    const d = { x: +c.pos.x.toFixed(2), z: +c.pos.z.toFixed(2), y: +c.root.position.y.toFixed(2), r: +c.yaw.toFixed(2), m: c.mode, v: c.root.visible ? 1 : 0, sk: T.sk && c.mode === 'walk' ? 1 : 0, sp: +c.speed.toFixed(2), ph: T.ph, kf: T.kf ? T.kf.i + 1 : 0, en: T.en, wo: T.wo, ld: T.ld, in: T.inside ? 1 : 0, st: T.stunUntil, pol: T.pol, gone: T.gone, res: T.res, by: uid() };
+    const d = { x: +c.pos.x.toFixed(2), z: +c.pos.z.toFixed(2), y: +c.root.position.y.toFixed(2), r: +c.yaw.toFixed(2), m: c.mode, v: c.root.visible ? 1 : 0, sk: T.sk && c.mode === 'walk' ? 1 : 0, sp: +c.speed.toFixed(2), ph: T.ph, kf: T.kf ? T.kf.i + 1 : 0, seen: T.seen ? 1 : 0, en: T.en, wo: T.wo, ld: T.ld, in: T.inside ? 1 : 0, st: T.stunUntil, pol: T.pol, gone: T.gone, res: T.res, by: uid() };
     if (T.n) d.n = T.n; if (T.s) d.s = T.s; if (T.hint) d.hint = T.hint;
     net.set(`evt/${T.slot}/th`, d);
   }
@@ -488,7 +514,7 @@ export function initThief(ctx) {
     const k = jump ? 1 : Math.min(1, dt * 9);
     c.root.position.x += (d.x - c.root.position.x) * k; c.root.position.z += (d.z - c.root.position.z) * k; c.root.position.y += (d.y - c.root.position.y) * k;
     c.targetYaw = d.r; c.mode = d.m; c.path = []; c.speed = d.sp || 1;
-    T.ph = d.ph; T.en = d.en; T.wo = d.wo; T.inside = d.in;
+    T.ph = d.ph; T.en = d.en; T.wo = d.wo; T.inside = d.in; T.seen = d.seen || 0;
     if (T.ld !== d.ld) { T.ld = d.ld; applyStolen(); }
     T.sk = d.sk; T.stunUntil = d.st || 0; T.pol = d.pol || 0; T.gone = d.gone || 0;
     if (d.n && d.n.t > lastNoise) { lastNoise = d.n.t; playNoise(d.n); }
@@ -622,6 +648,46 @@ export function initThief(ctx) {
     if ((car.sirenT -= dt) <= 0 && x < 40) { car.sirenT = 2.2; sfx('siren'); }
   }
 
+  /* ---------------- مسكة لوحدك (نسخة 129) ---------------- */
+  // كل موبايل بيقيس سرعة صاحبه وخبطاته في العفش ويبعتها، واللي بيحرّك الحرامي بيعرف منها مين عامل دوشة
+  const grabBtn = document.createElement('button');
+  grabBtn.id = 'grabBtn'; grabBtn.textContent = 'امسكه 🤲';
+  grabBtn.style.cssText = 'position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:41;padding:14px 26px;border-radius:30px;border:3px solid #fff;background:#1f7a3a;color:#fff;font:800 20px inherit;box-shadow:0 6px 18px #0007;display:none;user-select:none;-webkit-user-select:none';
+  document.body.appendChild(grabBtn);
+  grabBtn.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); grab(); });
+  function grab() {
+    if (!T) return;
+    const m = ctx.me(); ctx.cancelTimed(); m.clearPose(); m.path = []; m.face(T.c.pos.x, T.c.pos.z); m.mode = 'hug';
+    setTimeout(() => { if (m.mode === 'hug') ctx.goIdle(); }, 1400);
+    net.set(`evt/${T.slot}/thg`, { by: uid(), t: now() });
+    grabBtn.style.display = 'none'; grabShown = false;
+  }
+  function loudOf(u) {
+    if (u === uid()) return myLoud || now() - myBump < 1600;
+    const l = ((ctx.evData() || {}).thl || {})[u]; return !!(l && (l.l || now() - (l.b || 0) < 1600));
+  }
+  function bump() { if (!T || !T.en || ['end', 'caught', 'police'].includes(T.ph)) return; if (now() - myBump < 900) return; myBump = now(); const m = ctx.me(); sfx('stWood', { at: { x: m.pos.x, z: m.pos.z }, vol: .9, rate: .8 }); pubLoud(true); }
+  function pubLoud(force) { if (!T) return; const l = myLoud ? 1 : 0; if (!force && l === loudPub) return; loudPub = l; net.set(`evt/${T.slot}/thl/${uid()}`, { l, b: myBump }); }
+  function soloStep(dt) {
+    const m = ctx.me(); if (!m) return;
+    // سرعتي: جري = دوشة، مشي بالراحة (الدايرة نصها) = مفيش صوت
+    if (myPrev) { const v = Math.hypot(m.pos.x - myPrev.x, m.pos.z - myPrev.z) / Math.max(dt, 1e-3); myV += (Math.min(v, 6) - myV) * Math.min(1, dt * 6); }
+    myPrev = { x: m.pos.x, z: m.pos.z };
+    myLoud = m.mode === 'walk' && myV > 1.75;
+    pubLoud(false);
+    const c = T.c, d = dist2(m, c.pos.x, c.pos.z);
+    const show = !T.seen && T.en && T.inside && ['go', 'search', 'leave'].includes(T.ph) && !(T.net ? T.net.kf : T.kf) && d < 1.35 && awake(m) && ctx.place() === 'home';
+    if (show !== grabShown) { grabShown = show; grabBtn.style.display = show ? '' : 'none'; if (show) toast('مشافكش 🤫 دوس «امسكه» بسرعة!', 1800); }
+  }
+  // خبر لحبيبك لو كان مش موجود وقت المسكة
+  net.on('thnote', v => {
+    if (!v || !v.t || v.by === uid()) return;
+    let seen = 0; try { seen = +localStorage.getItem('thnoteSeen') || 0; } catch { }
+    if (v.t <= seen || now() - v.t > 3 * 864e5) return;
+    try { localStorage.setItem('thnoteSeen', String(v.t)); } catch { }
+    setTimeout(() => toast(v.text, 6000), 2500);
+  });
+
   /* ---------------- كل فريم ---------------- */
   function update(dt) {
     animDoor(dt); animThrows(dt);
@@ -655,6 +721,7 @@ export function initThief(ctx) {
     if (world.items.thwin && lk.win && world.items.thwin.actions[0].id === 'thwin') items();
     if (T._ph !== T.ph) { T._ph = T.ph; items(); }
     visuals(dt);
+    soloStep(dt);
     const it = world.items.thief; it.x = c.pos.x; it.z = c.pos.z;
     const s = ctx.project(_p.set(c.pos.x, c.pos.y + 2.2, c.pos.z));
     T.tag.el.style.display = s.vis && c.root.visible ? '' : 'none';
@@ -737,6 +804,6 @@ export function initThief(ctx) {
     return '🦹 في حرامي في البيت! اتحركوا بالراحة واقفلوا عليه الباب والشباك';
   }
 
-  const dbg = () => T && { ph: T.ph, kf: T.kf ? T.kf.i : -1, win: (() => { const g = world.windows[WINS[T.wi].gi]; return g ? +g.scale.x.toFixed(2) : null; })(), en: T.en, wo: T.wo, ld: T.ld, inside: T.inside, x: +T.c.pos.x.toFixed(2), z: +T.c.pos.z.toFixed(2), y: +T.c.root.position.y.toFixed(2), mode: T.c.mode, seen: T.seen, dressed: T.dressed, model: !!T.c.model, res: T.res, pol: T.pol, gone: T.gone, host: T.host, vis: T.c.root.visible, wi: T.wi, loot: T.loot, door: doorLocked, flash: T.c.flash && T.c.flash.visible, tv: T.c.tvProp && T.c.tvProp.visible, acts: world.items.thief && world.items.thief.actions.map(a => a.id).join(',') };
-  return { char: () => T && T.c, dbg, start, stop, update, act, marks, banner, tvGone, applyStolen, active: () => !!T, busy: () => !!(T && ['caught', 'police', 'end'].includes(T.ph)) };
+  const dbg = () => T && { ph: T.ph, solo: T.solo && T.solo.name, back: T.back, grabBtn: grabBtn.style.display, myLoud, myV: +myV.toFixed(2), kf: T.kf ? T.kf.i : -1, win: (() => { const g = world.windows[WINS[T.wi].gi]; return g ? +g.scale.x.toFixed(2) : null; })(), en: T.en, wo: T.wo, ld: T.ld, inside: T.inside, x: +T.c.pos.x.toFixed(2), z: +T.c.pos.z.toFixed(2), y: +T.c.root.position.y.toFixed(2), mode: T.c.mode, seen: T.seen, dressed: T.dressed, model: !!T.c.model, res: T.res, pol: T.pol, gone: T.gone, host: T.host, vis: T.c.root.visible, wi: T.wi, loot: T.loot, door: doorLocked, flash: T.c.flash && T.c.flash.visible, tv: T.c.tvProp && T.c.tvProp.visible, acts: world.items.thief && world.items.thief.actions.map(a => a.id).join(',') };
+  return { char: () => T && T.c, bump, grab, dbg, start, stop, update, act, marks, banner, tvGone, applyStolen, active: () => !!T, busy: () => !!(T && ['caught', 'police', 'end'].includes(T.ph)) };
 }

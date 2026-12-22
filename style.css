@@ -487,3 +487,10 @@ body.building .pfscore{display:none!important}
 .tag .typ i:first-of-type,.chat-typing i:first-of-type{margin-right:5px}
 @keyframes typDot{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
 .chat-typing{padding:2px 14px 6px;color:var(--muted);font-size:13px;font-weight:600}
+
+/* نسخة 103: حضن في السرير */
+.standbtn.hugbtn{bottom:calc(env(safe-area-inset-bottom) + 216px);background:#fff;color:var(--pri)}
+.hugask{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 270px);z-index:30;background:var(--card,#fff);color:var(--ink);border-radius:18px;padding:12px 14px;box-shadow:0 10px 28px rgba(0,0,0,.35);text-align:center;font-family:Cairo,sans-serif;max-width:86vw}
+.hugask b{display:block;margin-bottom:8px}
+.hugask div{display:flex;gap:8px;justify-content:center}
+.hugask.hide{display:none}

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character, gateStep } from './character.js?v=137';
+import { Character, gateStep } from './character.js?v=138';
 
 // شخصيات واقعية (Quaternius Universal Base Characters - CC0) + الكرتونية القديمة
 export const MODELS = {

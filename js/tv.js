@@ -16,7 +16,10 @@ export const CHANNELS = [
   { name: 'تامر عاشور', sub: 'أغاني', col: '#2fa3a0', sp: '5rCq30EbJ3DfZPKybGZj8F', src: [{ p: 'UUwDDThx-5fL0-q2_mcULC1Q' }] },
   { name: 'رامي صبري', sub: 'أغاني', col: '#d4508a', sp: '5LtHZB7vU02HtNoOzNcVhc', src: [{ p: 'UUgco-cyIo51X1QWSVvb_bSw' }] },
   { name: 'إليسا', sub: 'أغاني', col: '#b45ee0', sp: '68rvMwPL0yMbYR5cv0pzCR', src: [{ p: 'UUwVXB9hCnLiarr3pZLmnr2w' }] },
+  // قناة البحث (نسخة 117): بتشغّل الفيديو اللي اخترتوه من بحث يوتيوب الرسمي، ومتزامنة بينكم
+  { name: 'بحث يوتيوب', sub: 'بحث', col: '#e53935', search: true, src: [] },
 ];
+const SCH = CHANNELS.findIndex(c => c.search);
 // sp = رقم صفحة المطرب الرسمية على سبوتيفاي (نسخة 115): قنوات الأغاني بتشتغل من مشغّل سبوتيفاي الرسمي، ويوتيوب احتياطي
 // أول أغنية في قناة الأغاني: نفس الرقم عند الاتنين لو قلّبوا في نفس الوقت تقريبًا (بيتغيّر كل 4 دقايق)
 const songIdx = () => Math.floor(Date.now() / 240000) % 30;
@@ -51,7 +54,7 @@ export function initTV(ctx) {
     osdG.fillStyle = '#fff'; osdG.textAlign = 'center'; osdG.textBaseline = 'middle';
     osdG.font = 'bold 46px Cairo, sans-serif'; osdG.fillText(String(ch + 1), 55, 55);
     osdG.textAlign = 'right'; osdG.font = 'bold 30px Cairo, sans-serif'; osdG.fillText(c.name, 258, 42);
-    osdG.font = '600 20px Cairo, sans-serif'; osdG.fillStyle = '#ffd7d2'; osdG.fillText((c.src[0].p ? (c.sp && musicSrc === 'sp' && spState !== 'fail' ? '🎵 سبوتيفاي • ' : '🎵 ') : '🔴 مباشر • ') + c.sub, 258, 72);
+    osdG.font = '600 20px Cairo, sans-serif'; osdG.fillStyle = '#ffd7d2'; osdG.fillText(c.search ? '🔍 من بحثكم' : (c.src[0].p ? (c.sp && musicSrc === 'sp' && spState !== 'fail' ? '🎵 سبوتيفاي • ' : '🎵 ') : '🔴 مباشر • ') + c.sub, 258, 72);
     osdTex.needsUpdate = true;
   }
   function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
@@ -248,12 +251,20 @@ export function initTV(ctx) {
     pressT.set(ctx.me(), performance.now());
     sfx('switch', { at: { x: it.x, z: it.z }, vol: .5 });
     if (!world.tv.on) { ctx.setOn(true); }
-    const i = ((ch + dir) % N + N) % N, n = Date.now() % 1e9 + Math.random();
+    let i = ((ch + dir) % N + N) % N; const n = Date.now() % 1e9 + Math.random();
+    if (i === SCH && !CHANNELS[SCH].src.length && dir) i = ((i + dir) % N + N) % N;   // قناة البحث فاضية: نعدّيها
     setChannel(i, net.uid, n);
     net.setShared('tvch', { i, n, by: net.uid });
     loadApi();
   }
   function onShared(k, v) {
+    if (k === 'ytkey') { ytKey = typeof v === 'string' ? v : ''; srKeyUi(); return; }
+    if (k === 'tvpick') {
+      if (!v || !v.v || v.n === pickN) return;
+      pickN = v.n; setPick(v.v, v.t);
+      if (ch === SCH && v.by !== net.uid) { srcI = 0; if (pstate !== 'off' || active()) tune(); }
+      return;
+    }
     if (k === 'tvsong') {
       if (!v || v.n === songN || v.by === net.uid || v.ch !== ch) return;
       songN = v.n; const o = ctx.others().get(v.by); if (o) pressT.set(o.char, performance.now());
@@ -291,7 +302,7 @@ export function initTV(ctx) {
     else toast(userVol ? `🔊 صوت التلفزيون ${Math.round(userVol * 10)} من 10` : '🔇 التلفزيون مكتوم', 1400);
   }
   // أغنية تانية من نفس المطرب (قنوات الأغاني بس)، والتاني بيتنقل معاك لنفس الأغنية
-  const isMusic = () => !!CHANNELS[ch].src[0].p;
+  const isMusic = () => !!(CHANNELS[ch].src[0] && CHANNELS[ch].src[0].p);
   let songN = null;
   function songGo(d) {
     if (!player || !ready) return;
@@ -307,6 +318,82 @@ export function initTV(ctx) {
     if (!player || !ready) { toast('استنى القناة تفتح الأول 🎵', 1600); return; }
     songGo(d);
   }
+  /* ---------- بحث يوتيوب (YouTube Data API الرسمي بمفتاح محمد) ---------- */
+  let ytKey = '', pickN = null;
+  const dec = t => { try { return new DOMParser().parseFromString(t || '', 'text/html').documentElement.textContent || ''; } catch { return t || ''; } };
+  function setPick(v, t) {
+    const c = CHANNELS[SCH]; c.src = [{ v }];
+    c.name = (t || 'بحث يوتيوب').slice(0, 40); uiCh = -1; drawOsd();
+  }
+  function pick(v, t) {
+    setPick(v, t);
+    pickN = Date.now() % 1e9 + Math.random();
+    net.setShared('tvpick', { v, t: (t || '').slice(0, 80), n: pickN, by: net.uid });
+    closeSearch();
+    if (ch === SCH) { srcI = 0; pressT.set(ctx.me(), performance.now()); if (!world.tv.on) ctx.setOn(true); tune(); }
+    else press(SCH - ch);
+  }
+  const sr = document.createElement('div'); sr.id = 'tvSearch'; sr.className = 'hide';
+  sr.innerHTML = `<div class="srbox">
+    <div class="srhead"><b>🔍 دوّر في يوتيوب</b><button class="x" data-s="close" aria-label="قفل">✕</button></div>
+    <form class="srrow" data-s="form"><input type="search" enterkeyhint="search" placeholder="اكتب اسم أغنية أو فيديو" maxlength="80"><button type="submit">دوّر</button></form>
+    <div class="srmsg"></div>
+    <div class="srres"></div>
+    <div class="srkey hide"><p>البحث محتاج «مفتاح يوتيوب» مرة واحدة بس (من Google Cloud). الصقه هنا وهيشتغل عندكم انتوا الاتنين:</p>
+      <form class="srrow" data-s="key"><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="مفتاح يوتيوب (بيبدأ بـ AIza)"><button type="submit">حفظ</button></form></div>
+    <button class="srchg" data-s="chg">تغيير مفتاح يوتيوب</button>
+  </div>`;
+  document.body.appendChild(sr);
+  const $s = q => sr.querySelector(q);
+  function srKeyUi() { $s('.srkey').classList.toggle('hide', !!ytKey); $s('.srchg').classList.toggle('hide', !ytKey); $s('[data-s=form]').classList.toggle('hide', !ytKey); }
+  function srMsg(t) { $s('.srmsg').textContent = t || ''; }
+  function openSearch() { sr.classList.remove('hide'); srKeyUi(); srMsg(ytKey ? '' : ''); setTimeout(() => { const i = ytKey ? $s('[data-s=form] input') : $s('[data-s=key] input'); try { i.focus(); } catch { } }, 50); }
+  function closeSearch() { sr.classList.add('hide'); try { document.activeElement && document.activeElement.blur(); } catch { } }
+  sr.addEventListener('click', e => {
+    if (e.target === sr) return closeSearch();
+    const t = e.target.closest('[data-s]')?.dataset.s;
+    if (t === 'close') closeSearch();
+    else if (t === 'chg') { $s('.srkey').classList.remove('hide'); $s('.srchg').classList.add('hide'); $s('[data-s=key] input').value = ''; }
+    const it = e.target.closest('.sritem'); if (it) pick(it.dataset.v, it.dataset.t);
+  });
+  $s('[data-s=key]').addEventListener('submit', e => {
+    e.preventDefault();
+    const k = $s('[data-s=key] input').value.trim();
+    if (!/^AIza[0-9A-Za-z_-]{20,60}$/.test(k)) { srMsg('المفتاح ده شكله مش صح، لازم يبدأ بـ AIza. انسخه تاني من Google Cloud.'); return; }
+    ytKey = k; net.setShared('ytkey', k); srKeyUi(); srMsg('اتحفظ ✅ دوّر على أي حاجة دلوقتي'); try { $s('[data-s=form] input').focus(); } catch { }
+  });
+  let srBusy = false;
+  $s('[data-s=form]').addEventListener('submit', async e => {
+    e.preventDefault();
+    const q = $s('[data-s=form] input').value.trim(); if (!q || srBusy) return;
+    if (!ytKey) { srKeyUi(); return; }
+    srBusy = true; srMsg('بدوّر...'); $s('.srres').innerHTML = '';
+    try {
+      const u = 'https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=12&regionCode=EG&safeSearch=moderate&q=' + encodeURIComponent(q) + '&key=' + encodeURIComponent(ytKey);
+      const r = await fetch(u); const j = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        const why = (j.error && j.error.errors && j.error.errors[0] && j.error.errors[0].reason) || '', st = j.error && j.error.status;
+        if (/quota/i.test(why)) srMsg('خلصتوا البحث المجاني بتاع النهاردة (حوالي 100 بحث في اليوم). جرّبوا بكرة 🙏');
+        else if (/keyInvalid|badRequest/i.test(why) || st === 'INVALID_ARGUMENT') { srMsg('مفتاح يوتيوب مش شغال. دوس «تغيير مفتاح يوتيوب» وحط المفتاح الصح.'); $s('.srchg').classList.remove('hide'); }
+        else if (/referer|ipRefererBlocked|forbidden|accessNotConfigured/i.test(why) || r.status === 403) srMsg('المفتاح موجود بس جوجل رافضه: اتأكد إنك فعّلت «YouTube Data API v3» وإن عنوان اللعبة مسموح في المفتاح.');
+        else srMsg('البحث مش شغال دلوقتي، جرّب تاني كمان شوية.');
+        return;
+      }
+      const items = (j.items || []).filter(x => x.id && x.id.videoId);
+      if (!items.length) { srMsg('ملقيتش حاجة، جرّب كلام تاني.'); return; }
+      srMsg('');
+      const box2 = $s('.srres');
+      for (const x of items) {
+        const sn = x.snippet || {}, b = document.createElement('button'); b.className = 'sritem';
+        b.dataset.v = x.id.videoId; b.dataset.t = dec(sn.title);
+        const img = document.createElement('img'); img.loading = 'lazy'; img.alt = ''; img.src = (sn.thumbnails && (sn.thumbnails.medium || sn.thumbnails.default) || {}).url || '';
+        const tx = document.createElement('span'); const tt = document.createElement('b'); tt.textContent = dec(sn.title); const cc = document.createElement('small'); cc.textContent = dec(sn.channelTitle) + (sn.liveBroadcastContent === 'live' ? ' • 🔴 مباشر' : '');
+        tx.append(tt, cc); b.append(img, tx); box2.appendChild(b);
+      }
+    } catch { srMsg('مفيش نت أو البحث مش شغال دلوقتي.'); }
+    finally { srBusy = false; }
+  });
+
   const watching = c => c && c.root.visible && WATCHING.has(c.mode) && tvPos(_p) && Math.hypot(c.pos.x - _p.x, c.pos.z - _p.z) < 6.5;
 
   /* ---------- الريموت في الإيد ---------- */
@@ -351,6 +438,7 @@ export function initTV(ctx) {
     <div class="tvrow song"><button data-t="sprev" class="xs" aria-label="الأغنية اللي فاتت">⏮</button><button data-t="snext" class="xs" aria-label="أغنية تانية">⏭</button></div>
     <div class="tvrow"><button data-t="vdn" class="xs" aria-label="وطّي الصوت">➖</button><button data-t="vup" class="xs" aria-label="علّي الصوت">➕</button></div>
     <i class="tvvol"></i>
+    <button data-t="find" class="sm find" aria-label="دوّر في يوتيوب">🔍</button>
     <button data-t="big" class="sm" aria-label="اتفرج كبير">⛶</button>
     <button data-t="snd" class="sm hide" aria-label="شغّل بالصوت">▶</button>`;
   ui.onclick = e => {
@@ -361,6 +449,7 @@ export function initTV(ctx) {
     else if (t === 'snext') songStep(1); else if (t === 'sprev') songStep(-1);
     else if (t === 'vup') volStep(1); else if (t === 'vdn') volStep(-1);
     else if (t === 'msrc') switchSrc();
+    else if (t === 'find') openSearch();
   };
   document.body.appendChild(ui);
   function switchSrc() {
@@ -484,7 +573,7 @@ export function initTV(ctx) {
     remotes.forEach((r, c) => { if (!chars.includes(c)) placeRemote(c, false, t); });
     // لوحة الريموت تظهر وانت قاعد قدام التلفزيون
     const show = watching(me) && ctx.home() && !(ctx.uiBusy && ctx.uiBusy());
-    if (show !== uiShown) { ui.classList.toggle('hide', !show); uiShown = show; if (!show && big) setBig(false); }
+    if (show !== uiShown) { ui.classList.toggle('hide', !show); uiShown = show; if (!show && big) setBig(false); if (!show) closeSearch(); }
     if (show && uiCh !== ch) { uiCh = ch; ui.querySelector('.tvch b').textContent = world.tv.on ? ch + 1 : '⏻'; ui.querySelector('.tvch span').textContent = CHANNELS[ch].name; ui.querySelector('.song').classList.toggle('hide', !isMusic() || useSp()); if (box) box.bar.classList.toggle('music', isMusic() && !useSp());
       const ms = ui.querySelector('.msrc'); ms.classList.toggle('hide', !isMusic() || !SPOTIFY_ON); ms.textContent = useSp() ? 'سبوتيفاي' : 'يوتيوب'; ms.classList.toggle('sp', useSp()); }
     if (show && uiVol !== userVol) { uiVol = userVol; const k = Math.round(userVol * 10); ui.querySelector('.tvvol').style.setProperty('--v', k * 10 + '%'); ui.querySelector('.tvvol').title = k; }

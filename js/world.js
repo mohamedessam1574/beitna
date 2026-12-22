@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as T from './textures.js?v=122';
+import * as T from './textures.js?v=123';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -713,6 +713,7 @@ export function buildWorld(scene, grid) {
     const skip = new Set();
     world.walls.forEach(w => { skip.add(w.mesh); skip.add(w.cap); w.kids.forEach(k => skip.add(k)); });
     world.floors.forEach(f => skip.add(f));
+    (world.wallFollow || []).forEach(f => skip.add(f.o)); // لمبات الزينة بتتحرك مع الحيطة فمتندمجش
     const pickSet = new Set(world.pickables);
     const mergeInto = (holder, meshes, castOK) => {
       holder.updateMatrixWorld(true);
@@ -770,10 +771,11 @@ export function placeShopItem(world, id) {
   world.keyPrefix = 's_' + id + '_';
   try { placeShopItem0(world, id); } finally { world.keyPrefix = 'm'; }
 }
-// لمبات الزينة متعلقة على الحيطة اللي قدام: لما الحيطة تتقص عشان الكاميرا، تختفي معاها بدل ما تفضل نقط ملونة طايرة
+// لمبات الزينة متعلقة على الحيطة اللي قدام: لما الحيطة تتقص عشان الكاميرا، بتنزل معاها وتفضل ماشية على حرف الحيطة اللي فاضل
+// (مبتختفيش ومبتفضلش طايرة في الهوا)
 function frontKid(world, x, o) {
   const w = world.walls.find(w => w.ax === 'x' && w.pos === 6 && (x < -4 ? w.mesh.position.x < -4 : w.mesh.position.x > -4));
-  if (w) w.kids.push(o);
+  if (w) (world.wallFollow ||= []).push({ o, w, y0: o.position.y });
 }
 function placeShopItem0(world, id) {
   const { F, M, box, cyl, sph, mesh, add } = world;
@@ -951,4 +953,5 @@ export function updateWalls(world, cam, dt) {
     const vis = w.s > .7;
     w.kids.forEach(k => (k.visible = vis));
   }
+  if (world.wallFollow) for (const f of world.wallFollow) f.o.position.y = f.y0 * f.w.s;
 }

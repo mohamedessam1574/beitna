@@ -508,4 +508,5 @@ body.building .pfscore{display:none!important}
 #tvRemote button.xs2{width:56px;height:24px;border-radius:9px;font-size:10px;font-weight:800;padding:0;background:#c4302b}
 #tvRemote button.xs2.sp{background:#1db954;color:#06210f}
 #tvRemote button.xs2.hide{display:none}
-#tvbox .sphost{width:480px;height:270px}
+#tvbox .sphost{width:626px;height:352px;transform:scale(.767);transform-origin:0 0}
+#tvbox .sphost iframe{width:626px;height:352px}

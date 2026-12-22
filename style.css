@@ -476,3 +476,14 @@ body.building .pfscore{display:none!important}
 .pskick{border:0;border-radius:50%;width:96px;height:96px;background:#2f6fe0;color:#fff;font-weight:900;font-size:16px;box-shadow:0 4px 0 #1d4aa0;touch-action:none}
 .pskick:active{transform:translateY(3px);box-shadow:0 1px 0 #1d4aa0}
 @media (orientation:portrait){.psui canvas{width:96vw;height:auto}.psui{justify-content:flex-start;padding-top:max(40px,env(safe-area-inset-top))}}
+
+/* نسخة 102: «بيكتب...» فوق الراس وجوه الشات، والاسم بيستخبى وقت الكلام */
+.tag .nm.hide{display:none}
+.tag .typ{background:#fff;color:var(--ink);font-weight:700;font-size:12px;padding:4px 10px;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.22);white-space:nowrap;margin-bottom:3px}
+.tag .typ.hide,.chat-typing.hide{display:none}
+.tag .typ i,.chat-typing i{display:inline-block;width:5px;height:5px;margin:0 1.5px;border-radius:50%;background:currentColor;opacity:.35;animation:typDot 1.2s infinite}
+.tag .typ i:nth-of-type(2),.chat-typing i:nth-of-type(2){animation-delay:.2s}
+.tag .typ i:nth-of-type(3),.chat-typing i:nth-of-type(3){animation-delay:.4s}
+.tag .typ i:first-of-type,.chat-typing i:first-of-type{margin-right:5px}
+@keyframes typDot{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+.chat-typing{padding:2px 14px 6px;color:var(--muted);font-size:13px;font-weight:600}

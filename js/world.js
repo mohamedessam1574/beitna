@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as T from './textures.js?v=119';
+import * as T from './textures.js?v=123';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -469,11 +469,9 @@ export function buildWorld(scene, grid) {
   win(wl, -8, -4.4, Math.PI / 2); win(wl, -8, 1.3, Math.PI / 2);
   win(wr, 8, -3, Math.PI / 2);
   win(wf1, -6.4, 6, 0); win(wf2, 4.2, 6, 0); win(wf2, 1.4, 6, 0);
-  // باب البيت مفتوح
-  const door = box(root, 1.1, 2.1, .06, M('#7a4b2a', { roughness: .5 }), 0, 0, 0);
+  // باب البيت الحقيقي بقى في doors.js (نسخة 119). ده مكان فاضي بس عشان الكود القديم (الضيوف والحرامي) ميتكسرش
+  const door = new THREE.Object3D();
   door.position.set(-3.45, 1.05, 6.55); door.rotation.y = -Math.PI / 2.3;
-  door.geometry = door.geometry.clone(); door.geometry.translate(.55, 0, 0);
-  wf2.kids.push(door);
   world.door = door; world.frontDoor = door;
 
   // سقف بلكونة صغيرة فوق الباب
@@ -715,6 +713,7 @@ export function buildWorld(scene, grid) {
     const skip = new Set();
     world.walls.forEach(w => { skip.add(w.mesh); skip.add(w.cap); w.kids.forEach(k => skip.add(k)); });
     world.floors.forEach(f => skip.add(f));
+    (world.wallFollow || []).forEach(f => skip.add(f.o)); // لمبات الزينة بتتحرك مع الحيطة فمتندمجش
     const pickSet = new Set(world.pickables);
     const mergeInto = (holder, meshes, castOK) => {
       holder.updateMatrixWorld(true);
@@ -772,6 +771,12 @@ export function placeShopItem(world, id) {
   world.keyPrefix = 's_' + id + '_';
   try { placeShopItem0(world, id); } finally { world.keyPrefix = 'm'; }
 }
+// لمبات الزينة متعلقة على الحيطة اللي قدام: لما الحيطة تتقص عشان الكاميرا، بتنزل معاها وتفضل ماشية على حرف الحيطة اللي فاضل
+// (مبتختفيش ومبتفضلش طايرة في الهوا)
+function frontKid(world, x, o) {
+  const w = world.walls.find(w => w.ax === 'x' && w.pos === 6 && (x < -4 ? w.mesh.position.x < -4 : w.mesh.position.x > -4));
+  if (w) (world.wallFollow ||= []).push({ o, w, y0: o.position.y });
+}
 function placeShopItem0(world, id) {
   const { F, M, box, cyl, sph, mesh, add } = world;
   if (id === 'palm_in') add(F.palm(.5), -.7, 5.3, 0, [.6, .6]);
@@ -793,13 +798,13 @@ function placeShopItem0(world, id) {
     for (let i = 0; i <= 40; i++) {
       const x = -8 + i * .4, y = 2.45 - Math.abs(Math.sin(i * .78)) * .18;
       const b = sph(world.root, .05, new THREE.MeshStandardMaterial({ color: cols[i % 5], emissive: '#000' }), x, y, 6.15);
-      b.castShadow = false; world.fairy.push(b);
+      b.castShadow = false; world.fairy.push(b); frontKid(world, x, b);
     }
     [-5, -3].forEach(x => {
       const f = new THREE.Group();
       cyl(f, .14, .1, .32, new THREE.MeshStandardMaterial({ color: '#f2b84e', emissive: '#000', transparent: true, opacity: .92 }), 0, 0, 0, 8);
       cyl(f, .03, .14, .12, M('#b8862e', { metalness: .6 }), 0, .32, 0, 8);
-      f.position.set(x, 1.7, 6.35); world.root.add(f); world.fairy.push(f.children[0]);
+      f.position.set(x, 1.7, 6.35); world.root.add(f); world.fairy.push(f.children[0]); frontKid(world, x, f);
     });
   }
   if (id === 'guitar') {
@@ -948,4 +953,5 @@ export function updateWalls(world, cam, dt) {
     const vis = w.s > .7;
     w.kids.forEach(k => (k.visible = vis));
   }
+  if (world.wallFollow) for (const f of world.wallFollow) f.o.position.y = f.y0 * f.w.s;
 }

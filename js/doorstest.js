@@ -67,6 +67,48 @@ export async function run(c) {
     const bb = new (W.root.position.constructor)(); const box = new (await import('three')).Box3().setFromObject(X().D.bed.pivot);
     log('  wall cut scale', f2(X().D.bed.seg.s), '| door leaf height', f2(box.max.y - box.min.y), '| header shown', X().D.bed.header.visible);
     ok(box.max.y - box.min.y > 1.9, 'door leaf stays full height even when the wall is cut for the camera');
+    // ===== باب البيت (نسخة 119) =====
+    log('--- front door ---');
+    const FD = () => X().D.front, G = W.grid;
+    const walkTo = async (x, z, ms = 9000) => { const p = G.find(me.pos.x, me.pos.z, x, z); if (!p) return false; me.walk(p); return until(() => Math.hypot(me.pos.x - x, me.pos.z - z) < .15, ms); };
+    let fm = 0; const fw = setInterval(() => { fm = Math.max(fm, FD().a); }, 30);
+    at(-4, 4.2); await wait(1500);
+    ok(W.items.door_front && FD().a < .05, 'front door is a real door and shut', f2(FD().a));
+    ok(Dr.blocks(-4, 6), 'shut front door is solid'); await wait(2200);
+    at(-4, 5.3); fm = 0; await wait(1500);
+    ok(fm < .02, 'standing right inside the door: it stays shut', f2(fm), FD().why, JSON.stringify(X().cs()));
+    at(-4, 4.2); await wait(300); fm = 0;
+    ok(await walkTo(-4, 8.2), 'you can walk out through it');
+    ok(fm > .9, 'it opened as you went out', f2(fm));
+    await wait(2200); ok(FD().a < .05, 'and closed behind you', f2(FD().a));
+    fm = 0; ok(await walkTo(-4, 4.2), 'you can walk back in'); ok(fm > .9, 'it opened as you came in', f2(fm));
+    await wait(2200); ok(FD().a < .05, 'and closed behind you again', f2(FD().a));
+    const acts = () => W.items.door_front.actions.map(a => a.id).join();
+    ok(/peek/.test(acts()) && /flock/.test(acts()), 'inside menu: peephole + lock with key', W.items.door_front.actions.map(a => a.label).join(' | '));
+    // القفل بالمفتاح
+    fm = 0; Dr.act('flock', W.items.door_front); await wait(600);
+    ok(X().st.front?.lock && fm < .02, 'locked with the key, door did not move', f2(fm));
+    ok(!G.find(-4, 4.2, -4, 8.2), 'locked: no way out through the door');
+    ok(/funlock/.test(acts()), 'menu offers to unlock', W.items.door_front.actions.map(a => a.label).join(' | '));
+    // برّه والباب مقفول: افتح بمفتاحك
+    at(-4, 7.4); await wait(700);
+    ok(/keyopen/.test(acts()), 'outside a locked door: open with your key', W.items.door_front.actions.map(a => a.label).join(' | '));
+    Dr.act('keyopen', W.items.door_front); await until(() => !X().st.front?.lock, 3000);
+    ok(!X().st.front?.lock && G.find(-4, 7.4, -4, 4.2), 'opened with the key, can go in');
+    // الضيوف أو الطيار: الباب بيتفتح ويفتح الكالون لو مقفول
+    at(-4, 4.2); Dr.act('flock', W.items.door_front); await wait(400);
+    Dr.hold('front', 1500); await wait(900);
+    ok(!X().st.front?.lock && FD().a > .9, 'opening for guests unlocks and opens it', f2(FD().a));
+    await wait(1800); ok(FD().a < .05, 'and it closes again after', f2(FD().a));
+    // الصوت من برّه
+    log('  outside sound shut', f2(X().muffle(-4, 3, -4, 10)));
+    ok(X().muffle(-4, 3, -4, 10) < .7, 'street sound is quieter when the front door is shut');
+    // العين السحرية
+    at(-4, 5.3); Dr.act('peek', W.items.door_front); await wait(300);
+    const pk = document.getElementById('peek');
+    ok(pk && !pk.classList.contains('hide'), 'peephole view opens:', pk && pk.textContent);
+    await wait(4300); ok(pk.classList.contains('hide'), 'and closes by itself');
+    clearInterval(fw);
     log('DONE ✅');
   } catch (e) { log('❌ ERROR', e && e.stack || e); }
 }

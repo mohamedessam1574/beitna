@@ -113,9 +113,9 @@ export function initFire(ctx) {
   }
   function stop() {
     if (F) { scene.remove(F.g); scene.remove(F.hit); world.pickables = world.pickables.filter(o => o !== F.hit); delete world.items.fire; }
-    F = null; ctx.fireLight.intensity = 0;
     if (holding >= 0) drop(true);
-    setSpray(false); btn.style.display = 'none';
+    F = null; ctx.fireLight.intensity = 0;
+    setSpray(false); btn.style.display = 'none'; putBtn.style.display = 'none'; idleT = 0;
     held.forEach((g, c) => { g.parent && g.parent.remove(g); }); held.clear();
     exts.forEach(e => (e.g.visible = true));
     acts();
@@ -189,7 +189,8 @@ export function initFire(ctx) {
   }
   function putBack() {
     const i = holding, e = EXT[i]; if (i < 0) return;
-    ctx.walkTo(e.sx, e.sz, () => { drop(true); sfx('latch', { at: { x: e.x, z: e.z } }); ctx.publish({}); });
+    setSpray(false);
+    ctx.walkTo(e.sx, e.sz, () => { if (holding !== i) return; ctx.me().face(e.x, e.z); drop(true); sfx('latch', { at: { x: e.x, z: e.z } }); toast('علّقت الطفاية مكانها على الحيطة 🧯', 1800); ctx.publish({}); });
   }
   function drop(home) {
     setSpray(false);
@@ -209,6 +210,13 @@ export function initFire(ctx) {
   btn.addEventListener('contextmenu', e => e.preventDefault());
   addEventListener('keydown', e => { if (e.code === 'Space' && holding >= 0 && F && e.target.tagName !== 'INPUT') { e.preventDefault(); setSpray(true); } });
   addEventListener('keyup', e => { if (e.code === 'Space') setSpray(false); });
+  // زرار ترجيع الطفاية: تدوس عليه تمشي للحيطة وتعلّقها مكانها
+  const putBtn = document.createElement('button');
+  putBtn.id = 'extPutBtn'; putBtn.textContent = 'رجّعها مكانها 🧯';
+  putBtn.style.cssText = 'position:fixed;right:10px;bottom:330px;z-index:40;padding:9px 13px;border-radius:22px;border:2px solid #fff;background:#3a3f4a;color:#fff;font:700 14px inherit;box-shadow:0 4px 12px #0005;display:none;user-select:none;-webkit-user-select:none';
+  document.body.appendChild(putBtn);
+  putBtn.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); putBack(); });
+  let idleT = 0; // بقالي قد إيه شايلها والنار طافية
   function setSpray(v) {
     if (v && (holding < 0 || !F)) return;
     if (v && used[holding] >= CAP) { toast('الطفاية خلصت! 😬 هات التانية من على الحيطة', 2500); sfx('click'); return; }
@@ -262,7 +270,7 @@ export function initFire(ctx) {
   /* ---------------- كل فريم ---------------- */
   function update(dt) {
     animParts(dt);
-    if (!F) { heldProps(); return; }
+    if (!F) { if (holding >= 0) drop(true); btn.style.display = putBtn.style.display = 'none'; heldProps(); return; }
     const host = amHost(), f = fe();
     if (host) {
       if (F.net && !F.host) { F.s = F.net.map(([I, C]) => ({ I, C })); }
@@ -277,8 +285,13 @@ export function initFire(ctx) {
     // استهلاك الطفاية والتصويب
     const m = ctx.me();
     if (f.u) Object.entries(f.u).forEach(([i, v]) => { if (!(spraying && holding === +i)) used[+i] = Math.max(used[+i], v || 0); });
+    // النار طفت خالص: الطفاية ترجع مكانها لوحدها بعد ثانية ونص (مبتفضلش في إيدك)
+    if (holding >= 0 && !burning()) {
+      if ((idleT += dt) > 1.5) { const e = EXT[holding]; setSpray(false); drop(true); sfx('latch', { at: { x: e.x, z: e.z } }); toast('النار طفت ✅ رجّعت الطفاية مكانها على الحيطة', 2500); ctx.publish({}); }
+    } else idleT = 0;
+    putBtn.style.display = holding >= 0 ? '' : 'none';
     if (holding >= 0 && m) {
-      btn.style.display = '';
+      btn.style.display = burning() ? '' : 'none';
       if (spraying) {
         used[holding] += dt;
         if (used[holding] >= CAP) { setSpray(false); toast('الطفاية خلصت! 😬 هات التانية من على الحيطة', 2500); }
@@ -289,7 +302,7 @@ export function initFire(ctx) {
         if ((sprayT -= dt) <= 0) { sprayT = .42; sfx('spray', { at: { x: m.pos.x, z: m.pos.z }, vol: 1.1, rate: .8 }); }
         if (m.mode === 'idle') m.mode = 'hand';
       }
-    } else btn.style.display = 'none';
+    } else { btn.style.display = 'none'; putBtn.style.display = 'none'; }
     visuals(dt);
     heldProps();
     acts2();
@@ -388,6 +401,6 @@ export function initFire(ctx) {
     });
   }
 
-  const dbg = () => ({ F: F && F.s.map(s => [+s.I.toFixed(2), +s.C.toFixed(2)]), holding, spraying, used: used.map(u => +u.toFixed(1)), sprayK, win: F && F.win, mess, btn: btn.style.display, light: +ctx.fireLight.intensity.toFixed(1) });
+  const dbg = () => ({ F: F && F.s.map(s => [+s.I.toFixed(2), +s.C.toFixed(2)]), holding, spraying, used: used.map(u => +u.toFixed(1)), sprayK, win: F && F.win, mess, btn: btn.style.display, put: putBtn.style.display, light: +ctx.fireLight.intensity.toFixed(1) });
   return { dbg, setSpray, start, stop, update, act, on: () => !!(F && burning()), holding: () => holding >= 0 };
 }

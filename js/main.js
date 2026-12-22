@@ -565,7 +565,7 @@ function enter(code, isNew) {
     scene, net, world, sfx, toast, Character, makeTag, loadProp, walkTo, publish, goIdle, cancelTimed, today,
     doorShut: (x, z) => !!(doors && doors.shutRoom(x, z)),
     me: () => me, others: () => others, place: () => place, grid: () => grid, isNight: () => isNight, inside: (x, z) => insideHouse(x, z),
-    evData: () => evData, finishEvent, failEvent: (m, l) => failEvent(m, l),
+    evData: () => evData, finishEvent, failEvent: (m, l) => failEvent(m, l), myName: () => profile.name, myG: () => profile.g,
     shake: (a, d) => { shakeA = a; shakeD = shakeT = d; }, tvOn: () => !!shared.tv, setTV: on => { net.setShared('tv', on); if (net.offline) setTV(on); },
     project: v => { v.project(camera); return { x: (v.x * .5 + .5) * innerWidth, y: (-v.y * .5 + .5) * innerHeight, vis: v.z < 1 }; },
   });
@@ -2296,8 +2296,10 @@ function updateJoy(dt) {
     const sp = 2.6 * mag * dt * (hungerApi ? hungerApi.mul() : 1), p = me.pos;   // جعان أوي = بيمشي أبطأ
     // الحيطان والعفش والأبواب المقفولة بتوقفك (الباب بيتفتح الأول لما تقرّب، والترباس لازم يتفتح)
     const free = (x, z) => grid.freeAt(x, z) && !(place === 'home' && doors && doors.blocks(x, z));
-    if (free(p.x + dx * sp, p.z)) p.x += dx * sp;
-    if (free(p.x, p.z + dz * sp)) p.z += dz * sp;
+    const okx = free(p.x + dx * sp, p.z), okz = free(p.x, p.z + dz * sp);
+    if (okx) p.x += dx * sp;
+    if (okz) p.z += dz * sp;
+    if (!okx && !okz && mag > .6 && thief) thief.bump();   // خبطت في حاجة: الحرامي ممكن يسمعك
     me.targetYaw = Math.atan2(dx, dz); me.mode = 'walk';
     if ((joyPub -= dt) <= 0) { joyPub = .2; publish({ joy: true }); }
   } else if (joyWas) {

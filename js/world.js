@@ -469,11 +469,9 @@ export function buildWorld(scene, grid) {
   win(wl, -8, -4.4, Math.PI / 2); win(wl, -8, 1.3, Math.PI / 2);
   win(wr, 8, -3, Math.PI / 2);
   win(wf1, -6.4, 6, 0); win(wf2, 4.2, 6, 0); win(wf2, 1.4, 6, 0);
-  // باب البيت مفتوح
-  const door = box(root, 1.1, 2.1, .06, M('#7a4b2a', { roughness: .5 }), 0, 0, 0);
+  // باب البيت الحقيقي بقى في doors.js (نسخة 119). ده مكان فاضي بس عشان الكود القديم (الضيوف والحرامي) ميتكسرش
+  const door = new THREE.Object3D();
   door.position.set(-3.45, 1.05, 6.55); door.rotation.y = -Math.PI / 2.3;
-  door.geometry = door.geometry.clone(); door.geometry.translate(.55, 0, 0);
-  wf2.kids.push(door);
   world.door = door; world.frontDoor = door;
 
   // سقف بلكونة صغيرة فوق الباب

@@ -36,6 +36,10 @@ export async function run(c) {
     const a = L(me(), 'Bip01_Pelvis'), b = L(pc, 'Bip01_Pelvis');
     const hands = ['L', 'R'].map(s => f2(L(me(), `Bip01_${s}_Hand`).distanceTo(L(pc, 'Bip01_Spine1'))));
     log('✓ cuddle: pelvis gap', f2(Math.abs(a.x - b.x)), 'my hands -> her waist', hands.join('/'), 'shoes', JSON.stringify(c.sleep.dbg().shoes));
+    { const BN = ['Pelvis', 'Spine2', 'Head', 'L_Calf', 'R_Calf', 'L_Foot', 'R_Foot', 'L_Hand', 'R_Hand', 'L_Forearm', 'R_Forearm'].map(n => 'Bip01_' + n);
+      let mn = 9, pr = ''; for (const x of BN) for (const y of BN) { const d = L(me(), x).distanceTo(L(pc, y)); if (d < mn) { mn = d; pr = x + '~' + y; } }
+      log('  closest bones me/her', f2(mn), pr, '| head x me/her', f2(L(me(), 'Bip01_Head').x), f2(L(pc, 'Bip01_Head').x), 'feet x', f2(L(me(), 'Bip01_L_Foot').x), f2(L(pc, 'Bip01_L_Foot').x));
+      log('  her outfit', pc.look.outfit, 'sleep dress uK', pc.rbU && pc.rbU.uK.value, 'shoe', pc.rbU && pc.rbU.uShoe.value.getHexString(), '| duvet zTop', f2(c.sleep.dbg().zTop), 'my neck z', f2(L(me(), 'Bip01_Neck').z)); }
     // صحيان
     c.goIdle(); await wait(500);
     await until(() => me().look.outfit === before, 8000, 'restore'); log('✓ woke up, outfit back to', me().look.outfit, 'duvet still (she sleeps)', c.sleep.dbg().duvet);

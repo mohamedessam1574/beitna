@@ -126,7 +126,8 @@ export function initHS(ctx) {
       m.updateMatrix(); w.mesh.parent && w.mesh.parent.updateMatrixWorld(); m.matrixWorld.multiplyMatrices(w.mesh.parent ? w.mesh.parent.matrixWorld : new THREE.Matrix4(), m.matrix); m.matrixAutoUpdate = false;
       occ.push(m);
     });
-    world.pickables.forEach(o => { if (o.userData.item !== 'mate' && !o.userData.floor) occ.push(o); });
+    world.pickables.forEach(o => { const it = o.userData.item; if (it !== 'mate' && !o.userData.floor && !(typeof it === 'string' && it.startsWith('door_'))) occ.push(o); });
+    if (ctx.doorOcc) occ.push(...ctx.doorOcc()); // الأبواب بحجمها الكامل (حتى لو متقصوصة قدام الكاميرا)
   }
   const headOf = c => c && c.model && (c._hsHead || (c._hsHead = c.model.getObjectByName('Bip01_Head')));
   function sees(from, c) {

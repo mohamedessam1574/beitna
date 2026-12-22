@@ -3,6 +3,7 @@
 // بانيو برغوة وبطة صفرا، سشوار وفوطة وبُرنس، وتغسلوا سنانكم مع بعض قدام المراية.
 // كل ده متزامن أونلاين، والشكل محترم دايماً: إزاز مغبّش، فوط، ورغوة.
 import * as THREE from 'three';
+import { wear, wearDbg } from './wear.js?v=120';
 
 const SHOWER = ['shower', 'shampoo', 'rinse', 'selfscrub', 'scrub', 'hairwash'];
 const WETFEET = 40000, WETHAIR = 5 * 60000, TOWEL_MS = 4 * 60000, ROBE_MS = 12 * 60000;
@@ -287,7 +288,10 @@ export function initBath(ctx) {
     const b = bathOf(c), kind = b && b.tw && (!b.te || b.te > now()) ? b.tw : null;
     const g = dataOf(c).g || c.g || 'm';
     const inWater = c.mode === 'soak' || (SHOWER.includes(c.mode) && dataOf(c).obj === 'shower');
-    if (!kind || inWater || !c.root.visible || !home() || !bone(c, 'Bip01_Spine2')) { const w = wraps.get(c); if (w) w.g.visible = false; return; }
+    const off = !kind || inWater || c._sleepDr || !c.root.visible || !home() || !bone(c, 'Bip01_Spine2');
+    // الموديلات الحقيقية: بُرنس/فوطة متفصّلين على الجسم (wear.js)
+    if (c.rb && wear(c, off ? null : kind, g)) { const w = wraps.get(c); if (w) w.g.visible = false; return; }
+    if (off) { const w = wraps.get(c); if (w) w.g.visible = false; return; }
     const w = wrapFor(c, kind, g === 'f' ? 'f' : 'm'); w.g.visible = true;
     const chest = wp(c, 'Bip01_Spine2', V()), pelvis = wp(c, 'Bip01_Spine', V()), neck = wp(c, 'Bip01_Neck', V());
     const lk = wp(c, 'Bip01_L_Calf', V()), rk = wp(c, 'Bip01_R_Calf', V()), lt = wp(c, 'Bip01_L_Thigh', V()), rt = wp(c, 'Bip01_R_Thigh', V());
@@ -942,6 +946,6 @@ export function initBath(ctx) {
 
   // للتجربة الأوتوماتيك بس
   let printsMade = 0; const pr0 = footprints; footprints = (c, dt) => { const n = printN; pr0(c, dt); if (printN !== n) printsMade++; };
-  const dbg = () => ({ drops: drops.visible, frost: frostMat.opacity, steam, mirror: mirrorFog, foam: c => foamFor(c), prop: c => props.get(c)?.key || null, shw, tub, level: tubLevel, wrap: c => !!(wraps.get(c) && wraps.get(c).g.visible), prints: () => printsMade });
+  const dbg = () => ({ drops: drops.visible, frost: frostMat.opacity, steam, mirror: mirrorFog, foam: c => foamFor(c), prop: c => props.get(c)?.key || null, shw, tub, level: tubLevel, wrap: c => !!(wraps.get(c) && wraps.get(c).g.visible) || !!(c._wear && c._wear.on), wear: c => wearDbg(c), prints: () => printsMade });
   return { dbg, act, update, marks, mateActions, onEvent: ev => onCall(ev) || onEvent(ev), clean: () => cleanOf(uid()), dress: () => { const b = { ...(st().bath || {}) }; if (b.tw) { delete b.tw; delete b.te; setBath(b); } } };
 }

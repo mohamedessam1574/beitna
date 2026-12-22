@@ -468,6 +468,7 @@ function enter(code, isNew) {
     hugStarted: () => { startTimed('hug'); completeTask('hug'); story && story.count('hug'); },
   });
   if (params.has('sleeptest') && params.has('local')) setTimeout(() => import('./sleeptest.js?v=120').then(m => m.run({ sleep: sleepApi, setOutfit: o => { profile.look.outfit = o; delete profile.look.prev; me.setLook(profile.look); }, world, me: () => me, state: () => state, useItem, others, Character, makeTag, scene, goIdle })), 2500);
+  if (params.has('weartest') && params.has('local')) setTimeout(() => import('./weartest.js?v=120').then(m => m.run({ THREE, world, me: () => me, state: () => state, useItem, others, Character, makeTag, scene, walkTo, now: () => net.now(), bathDbg: () => bath.dbg() })), 2500);
   if (params.has('bathtest') && params.has('local')) setTimeout(() => import('./bathtest.js?v=120').then(m => m.run({ bath, rooms, world, me: () => me, state: () => state, useItem, others, Character, makeTag, scene, params, walkTo, now: () => net.now(), bathDbg: () => bath.dbg() })), 2500);
   if (selfTest) setTimeout(() => import('./selftest.js?v=120').then(m => m.run({ kitchen, couple, world, me: () => me, state: () => state, useItem, $, others, Character, makeTag, scene, emote, partner })), 1500);
   kitchen = initKitchen({

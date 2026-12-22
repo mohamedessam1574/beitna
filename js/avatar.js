@@ -203,7 +203,7 @@ export class Avatar extends Character {
   applyOutfit(instant) {
     const want = this.look?.outfit || 'home';
     if (!this.rbU || this._outfitOn === want) return;
-    if (this._sleepDr && !instant) { this._outfitOn = want; return; }
+    if ((this._sleepDr || this._bathDr) && !instant) { this._outfitOn = want; return; }
     const go = () => {
       const o = OUTFITS[want], c = o && o[this.g === 'f' ? 'f' : 'm'], U = this.rbU;
       U.uK.value = c ? 1 : 0; U.uPat.value = o && o.pat ? 1 : 0;
@@ -218,7 +218,16 @@ export class Avatar extends Character {
     if (!this.rbU || !!on === !!this._sleepDr) return;
     this._sleepDr = !!on;
     if (on) { const o = OUTFITS.pj, c = o[this.g === 'f' ? 'f' : 'm'], U = this.rbU; U.uK.value = 1; U.uPat.value = 1; U.uTop.value.set(c[0]); U.uBot.value.set(c[1]); U.uShoe.value.set(c[2]); }
-    else { this._outfitOn = null; this.applyOutfit(true); }
+    else { this._outfitOn = null; if (!this._bathDr) this.applyOutfit(true); }
+  }
+  // البُرنس/الفوطة: اللبس اللي تحت يبقى جلد (أو لون البُرنس) والجزمة شبشب حمام — cols = [فوق, تحت, رجلين] أو null
+  bathDress(cols) {
+    if (!this.rbU) return;
+    const key = cols ? cols.join() : null;
+    if (key === (this._bathDr || null)) return;
+    this._bathDr = key;
+    if (cols) { const U = this.rbU; U.uK.value = 1; U.uPat.value = 0; U.uTop.value.set(cols[0]); U.uBot.value.set(cols[1]); U.uShoe.value.set(cols[2]); }
+    else { this._outfitOn = null; this._sleepDr ? (this._sleepDr = false, this.sleepDress(true)) : this.applyOutfit(true); }
   }
   // الشعر المبلول بيغمق ويلمع
   setWetHair(k) {
@@ -257,7 +266,7 @@ export class Avatar extends Character {
     }
     this.head = null; m.traverse(o => { if (o.isBone && (o.name === 'head' || o.name === 'Head' || o.name === 'Bip01 Head')) this.head = o; });
     if (this.faceURL) this.setFace(this.faceURL, true);
-    this._outfitOn = null; this.applyOutfit(true);
+    this._outfitOn = null; this._bathDr = null; this.applyOutfit(true);
     this.onModel && this.onModel(m);
   }
   // لما الشخصية تمشي من المشهد (ضيف، حرامي، موديل قديم) بنفضّي اللي كانت ماسكاه من ذاكرة كارت الشاشة

@@ -128,7 +128,7 @@ export function sfx(name, o = {}) {
   if (name === 'scream') name = o.g === 'm' ? 'screamM' : 'screamF';
   if (name === 'laugh') name = o.g === 'f' ? 'laughF' : 'laughM';
   const d = S[name];
-  if (!d) { try { SYN[name] && SYN[name](o); } catch { } return; }
+  if (!d) { LOG && SYN[name] && LOG.push(['syn', name]); try { SYN[name] && SYN[name](o); } catch { } return; }
   const vol = (o.vol ?? 1) * d.v, at = o.at || null, near = o.near ?? 1.6, far = o.far ?? 16;
   if (at && spatial(at, near, far).g < .004) return; // بعيد أوي
   const rate = (o.rate || 1) * (d.r ? 1 + (Math.random() * 2 - 1) * d.r : 1);
@@ -213,7 +213,23 @@ function tone(f, dur, type = 'sine', vol = .1, f2 = null, delay = 0) {
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
   o.connect(g); g.connect(sfxBus); o.start(t); o.stop(t + dur + .05);
 }
+// نفَس/عطسة/كحة: نويز بفلتر، وبيطلع من مكان اللي عمله (at)
+function puff(dur, vol, f0, f1, delay, at, q = 1.4) {
+  if (!ctx) return;
+  const t = ctx.currentTime + delay, n = Math.max(1, (ctx.sampleRate * dur) | 0), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  const src = ctx.createBufferSource(); src.buffer = b;
+  const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(.03, dur / 3)); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  const out = chain(1, at, 1, 14);
+  src.connect(f); f.connect(g); g.connect(out); src.start(t); src.stop(t + dur + .05);
+  src.onended = () => { try { out.disconnect(); out._pan && out._pan.disconnect(); } catch { } };
+}
 const SYN = {
+  // عطسة: «آآه…» بنفَس طالع، وبعدين «تشّو» قوية
+  sneeze: (o = {}) => { const at = o.at || null, v = o.vol ?? 1, hi = o.g === 'f' ? 1.25 : 1; puff(.5, .09 * v, 700 * hi, 1500 * hi, 0, at, 2); puff(.32, .5 * v, 3200 * hi, 1100 * hi, .58, at, .9); puff(.18, .18 * v, 900 * hi, 500 * hi, .72, at, 1.5); },
+  // كحة صغيرة مكتومة
+  cough: (o = {}) => { const at = o.at || null, v = o.vol ?? 1, hi = o.g === 'f' ? 1.2 : 1; puff(.16, .32 * v, 900 * hi, 420 * hi, 0, at, 1.1); puff(.14, .22 * v, 800 * hi, 400 * hi, .24, at, 1.1); },
   zaghrouta: () => { for (let i = 0; i < 22; i++) tone(1300 + (i % 2) * 260, .07, 'sine', .05, null, i * .07); tone(1500, .6, 'sine', .05, 1900, 1.55); },
   cry: () => { for (let i = 0; i < 3; i++) tone(520 + Math.random() * 60, .32, 'sawtooth', .025, 420, i * .38); },
   // دقة قلب (لب-دب) لما الحرامي قريب

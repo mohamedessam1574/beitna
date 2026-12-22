@@ -1,8 +1,8 @@
 // النونة: الطلب ← الحمل ← الولادة ← الاسم ← الرعاية والكبر
 import * as THREE from 'three';
-import { sfx } from './audio.js?v=96';
-import { playMini } from './minigames.js?v=96';
-import { Avatar as Character } from './avatar.js?v=96';
+import { sfx } from './audio.js?v=108';
+import { playMini } from './minigames.js?v=108';
+import { Avatar as Character } from './avatar.js?v=108';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NAMES = { f: ['ليلى', 'مريم', 'فريدة', 'حور', 'جنى', 'ملك', 'سلمى', 'كارما'], m: ['ياسين', 'آدم', 'يوسف', 'عمر', 'مالك', 'زين', 'سليم', 'حمزة'] };
@@ -41,7 +41,10 @@ let TEACH_GAP = 120000; // دقيقتين بين كل درس والتاني لن
 export function initBaby(ctx) {
   const { net, world, scene, grid } = ctx;
   const DAY = ctx.params.has('babytest') ? 60000 : 86400000;
-  const PREG = 3 * DAY;
+  const PREG = DAY / 3; // الحمل بقى 8 ساعات بس (كان 3 أيام، وبعدين 24 ساعة)
+  // ميعاد الولادة: الحمل الجديد بعد 8 ساعات من بدايته، والحمل القديم (3 أيام أو 24 ساعة) بيتعدل مرة واحدة يخلص بعد 8 ساعات من دلوقتي
+  const dueOf = () => b.due || b.start + 3 * DAY; // حمل قديم من غير ميعاد: لحد ما يتعدل
+  let dueFix = false;
   let b = { stage: 'none' }, album = {}, ent = null, namingOpen = null, lastCry = 0, hostT = 0, wishBusy = false;
   const now = () => net.now();
   const isF = () => b.g === 'f';
@@ -66,6 +69,8 @@ export function initBaby(ctx) {
   setInterval(tick, 5000); setTimeout(tick, 1500);
   // للتجربة بس (وضع التجربة من غير نت): ?babyseed=عدد الأيام بيعمل نونة جاهزة بالسن ده
   if (ctx.params.has('babytest')) TEACH_GAP = 5000;
+  // ?babypreg = حمل قديم (من غير ميعاد ولادة) بدأ من 17 ساعة، عشان نجرب التعديل لـ8 ساعات
+  if (net.offline && ctx.params.has('babypreg')) setTimeout(() => net.set('baby', { stage: 'pregnant', start: now() - DAY * 17 / 24 }), 800);
   if (net.offline && ctx.params.has('babyseed')) setTimeout(() => {
     const d = +ctx.params.get('babyseed') || 0, g = ctx.params.get('babyg') === 'm' ? 'm' : 'f';
     net.set('baby', { stage: 'baby', born: now() - d * DAY, g, name: 'تجربة', look: { skin: '#e8c4a0', hair: '#2a1f18', shirt: g === 'f' ? '#ffb3cc' : '#9fd3f2', pants: '#ffffff' }, needs: { h: 80, s: 80, c: 80, f: 80, t: now() }, plays: 0 });
@@ -73,7 +78,13 @@ export function initBaby(ctx) {
 
   /* ---------------- الوقت ---------------- */
   async function tick() {
-    if (b.stage === 'pregnant' && now() >= b.start + PREG) {
+    if (b.stage === 'pregnant' && !b.p8 && !dueFix && b.start) {
+      dueFix = true;
+      const r = await net.tx('baby', cur => cur && cur.stage === 'pregnant' && !cur.p8 ? { ...cur, p8: true, due: Math.min(cur.due || cur.start + 3 * DAY, now() + PREG) } : undefined);
+      if (r.committed && r.value) b = r.value;
+      return; // نستنى الدورة الجاية عشان منولّدش على ميعاد قديم
+    }
+    if (b.stage === 'pregnant' && now() >= dueOf()) {
       const mine = ctx.me(), p = ctx.partner();
       const looks = [mine?.look, p?.char?.look].filter(Boolean);
       const mix = (k) => { if (looks.length < 2) return looks[0]?.[k]; return '#' + new THREE.Color(looks[0][k]).lerp(new THREE.Color(looks[1][k]), .5).getHexString(); };
@@ -109,7 +120,7 @@ export function initBaby(ctx) {
   }
 
   function bellies() {
-    const p = b.stage === 'pregnant' ? .25 + Math.min(1, (now() - b.start) / PREG) * .75 : 0;
+    const p = b.stage === 'pregnant' ? .25 + Math.min(1, (now() - b.start) / Math.max(1, dueOf() - b.start)) * .75 : 0;
     ctx.allChars().forEach(c => c.g === 'f' && c.setBelly(p));
   }
 
@@ -186,7 +197,7 @@ export function initBaby(ctx) {
   }
   function removeEnt() {
     if (!ent) return;
-    scene.remove(ent.char.root); ent.tag.el.remove();
+    scene.remove(ent.char.root); ent.char.dispose && ent.char.dispose(); ent.tag.el.remove();
     world.pickables = world.pickables.filter(o => o.userData.item !== 'baby');
     delete world.items.baby; ent = null;
     ctx.allChars().forEach(c => (c.carry = false));
@@ -458,9 +469,9 @@ export function initBaby(ctx) {
         ${ok ? (iWish ? `<p style="text-align:center;font-weight:800">إنت وافقت ✅ ${net.offline || n >= 2 ? '' : 'مستني حبيبك يوافق هو كمان 💕'}</p>` : `<button class="btn primary" data-wish>عاوزين نونة 👶💕</button>`)
           : `<p style="color:var(--muted);text-align:center">كمّلوا مهام وألعاب مع بعض عشان الحب يزيد والبيت يكبر 💪</p>`}`;
     } else if (b.stage === 'pregnant') {
-      const left = b.start + PREG - now();
+      const left = dueOf() - now();
       html = `<div class="preg"><div class="big">🤰</div><b>النونة جاية كمان</b><div style="font-size:22px;font-weight:800;color:var(--pri);margin-top:4px">${fmtLeft(left)}</div>
-        <div class="nb" style="height:12px;border-radius:9px;background:#f3d3dd;margin-top:10px;overflow:hidden"><i style="display:block;height:100%;background:#e2574c;width:${Math.min(100, (now() - b.start) / PREG * 100)}%"></i></div></div>
+        <div class="nb" style="height:12px;border-radius:9px;background:#f3d3dd;margin-top:10px;overflow:hidden"><i style="display:block;height:100%;background:#e2574c;width:${Math.min(100, (now() - b.start) / Math.max(1, dueOf() - b.start) * 100)}%"></i></div></div>
         <div class="task"><span class="ic">🧸</span><span class="tx">جهّزوا أوضة النونة<small>مرة كل يوم · +5 ❤️</small></span><button data-a="prep">يلا</button></div>
         <div class="task"><span class="ic">💐</span><span class="tx">دلّعوا بعض<small>حضن أو بوسة مرة كل يوم · +5 ❤️</small></span><button data-a="pamper">يلا</button></div>`;
     } else {
@@ -504,17 +515,17 @@ export function initBaby(ctx) {
       cur = cur || { stage: 'none' };
       if (cur.stage && cur.stage !== 'none') return undefined;
       const n = Object.keys(cur.wish || {}).length;
-      if (n >= 2 || net.offline) return { stage: 'pregnant', start: now(), wish: cur.wish };
+      if (n >= 2 || net.offline) return { stage: 'pregnant', start: now(), due: now() + PREG, p8: true, wish: cur.wish };
       return undefined;
     });
     wishBusy = false;
-    if (r.committed) { sfx('party'); ctx.modal(`<div style="text-align:center"><div style="font-size:64px">🤰💕</div><h3 style="margin:4px 0">مبروك! في نونة جاية</h3><p style="color:var(--muted)">النونة هتيجي بعد 3 أيام. جهّزوا أوضتها ودلّعوا بعض لحد ما تيجي ❤️</p></div>`); }
+    if (r.committed) { sfx('party'); ctx.modal(`<div style="text-align:center"><div style="font-size:64px">🤰💕</div><h3 style="margin:4px 0">مبروك! في نونة جاية</h3><p style="color:var(--muted)">النونة هتيجي بعد 8 ساعات. جهّزوا أوضتها ودلّعوا بعض لحد ما تيجي ❤️</p></div>`); }
     else ctx.toast('وافقت ✅ مستني حبيبك يوافق هو كمان 💕');
   }
   // لو التاني وافق والأولاني كان وافق قبل كده
   net.on('baby/wish', w => {
     if (!w || b.stage !== 'none' && b.stage) return;
-    if (Object.keys(w).length >= 2) net.tx('baby', cur => { cur = cur || {}; if (cur.stage && cur.stage !== 'none') return undefined; return { stage: 'pregnant', start: now(), wish: w }; })
+    if (Object.keys(w).length >= 2) net.tx('baby', cur => { cur = cur || {}; if (cur.stage && cur.stage !== 'none') return undefined; return { stage: 'pregnant', start: now(), due: now() + PREG, p8: true, wish: w }; })
       .then(r => { if (r.committed) sfx('party'); });
   });
 

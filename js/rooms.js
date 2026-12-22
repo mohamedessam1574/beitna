@@ -1,6 +1,6 @@
 // 💡 مفتاح نور أوضة النوم (نور، أباجورة بس، ضلمة بنور القمر) + 👕 تغيير اللبس ورا برافان. متزامن أونلاين.
 import * as THREE from 'three';
-import { Avatar, OUTFITS } from './avatar.js?v=96';
+import { Avatar, OUTFITS } from './avatar.js?v=108';
 
 export function initRooms(ctx) {
   const { scene, net, world, toast, sfx } = ctx;
@@ -101,7 +101,7 @@ export function initRooms(ctx) {
   }
   // الدولاب: اختار لبسك
   function outfitHTML(cur) {
-    return `<h4 style="margin:10px 0 6px">👕 غيّر هدومك</h4><div class="outfits">${Object.entries(OUTFITS).map(([k, o]) => `<button class="btn${k === cur ? ' on' : ''}" data-o="${k}">${o.ic} ${o.n}</button>`).join('')}</div>`;
+    return `<h4 style="margin:10px 0 6px">👕 غيّر هدومك</h4><div class="outfits">${Object.entries(OUTFITS).filter(([k, o]) => !o.shop || (ctx.hasOutfit && ctx.hasOutfit(k))).map(([k, o]) => `<button class="btn${k === cur ? ' on' : ''}" data-o="${k}">${o.ic} ${o.n}</button>`).join('')}</div>`;
   }
 
   net.onShared((k, v) => { if (k === 'bedLight') setLight(v); });

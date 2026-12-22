@@ -1,8 +1,8 @@
 // النونة: الطلب ← الحمل ← الولادة ← الاسم ← الرعاية والكبر
 import * as THREE from 'three';
-import { sfx } from './audio.js?v=104';
-import { playMini } from './minigames.js?v=104';
-import { Avatar as Character } from './avatar.js?v=104';
+import { sfx } from './audio.js?v=105';
+import { playMini } from './minigames.js?v=105';
+import { Avatar as Character } from './avatar.js?v=105';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NAMES = { f: ['ليلى', 'مريم', 'فريدة', 'حور', 'جنى', 'ملك', 'سلمى', 'كارما'], m: ['ياسين', 'آدم', 'يوسف', 'عمر', 'مالك', 'زين', 'سليم', 'حمزة'] };
@@ -41,8 +41,8 @@ let TEACH_GAP = 120000; // دقيقتين بين كل درس والتاني لن
 export function initBaby(ctx) {
   const { net, world, scene, grid } = ctx;
   const DAY = ctx.params.has('babytest') ? 60000 : 86400000;
-  const PREG = DAY; // الحمل بقى 24 ساعة بس (كان 3 أيام)
-  // ميعاد الولادة: الحمل الجديد بعد 24 ساعة من بدايته، والحمل القديم (3 أيام) بيتعدل مرة واحدة يخلص بعد 24 ساعة من دلوقتي
+  const PREG = DAY / 3; // الحمل بقى 8 ساعات بس (كان 3 أيام، وبعدين 24 ساعة)
+  // ميعاد الولادة: الحمل الجديد بعد 8 ساعات من بدايته، والحمل القديم (3 أيام أو 24 ساعة) بيتعدل مرة واحدة يخلص بعد 8 ساعات من دلوقتي
   const dueOf = () => b.due || b.start + PREG;
   let dueFix = false;
   let b = { stage: 'none' }, album = {}, ent = null, namingOpen = null, lastCry = 0, hostT = 0, wishBusy = false;
@@ -69,7 +69,7 @@ export function initBaby(ctx) {
   setInterval(tick, 5000); setTimeout(tick, 1500);
   // للتجربة بس (وضع التجربة من غير نت): ?babyseed=عدد الأيام بيعمل نونة جاهزة بالسن ده
   if (ctx.params.has('babytest')) TEACH_GAP = 5000;
-  // ?babypreg = حمل قديم (من غير ميعاد ولادة) بدأ من 17 ساعة، عشان نجرب التعديل لـ24 ساعة
+  // ?babypreg = حمل قديم (من غير ميعاد ولادة) بدأ من 17 ساعة، عشان نجرب التعديل لـ8 ساعات
   if (net.offline && ctx.params.has('babypreg')) setTimeout(() => net.set('baby', { stage: 'pregnant', start: now() - DAY * 17 / 24 }), 800);
   if (net.offline && ctx.params.has('babyseed')) setTimeout(() => {
     const d = +ctx.params.get('babyseed') || 0, g = ctx.params.get('babyg') === 'm' ? 'm' : 'f';
@@ -78,9 +78,9 @@ export function initBaby(ctx) {
 
   /* ---------------- الوقت ---------------- */
   async function tick() {
-    if (b.stage === 'pregnant' && !b.due && !dueFix && b.start) {
+    if (b.stage === 'pregnant' && !b.p8 && !dueFix && b.start) {
       dueFix = true;
-      await net.tx('baby', cur => cur && cur.stage === 'pregnant' && !cur.due ? { ...cur, due: Math.min(cur.start + 3 * DAY, now() + PREG) } : undefined);
+      await net.tx('baby', cur => cur && cur.stage === 'pregnant' && !cur.p8 ? { ...cur, p8: true, due: Math.min(cur.due || cur.start + 3 * DAY, now() + PREG) } : undefined);
     }
     if (b.stage === 'pregnant' && now() >= dueOf()) {
       const mine = ctx.me(), p = ctx.partner();
@@ -513,17 +513,17 @@ export function initBaby(ctx) {
       cur = cur || { stage: 'none' };
       if (cur.stage && cur.stage !== 'none') return undefined;
       const n = Object.keys(cur.wish || {}).length;
-      if (n >= 2 || net.offline) return { stage: 'pregnant', start: now(), due: now() + PREG, wish: cur.wish };
+      if (n >= 2 || net.offline) return { stage: 'pregnant', start: now(), due: now() + PREG, p8: true, wish: cur.wish };
       return undefined;
     });
     wishBusy = false;
-    if (r.committed) { sfx('party'); ctx.modal(`<div style="text-align:center"><div style="font-size:64px">🤰💕</div><h3 style="margin:4px 0">مبروك! في نونة جاية</h3><p style="color:var(--muted)">النونة هتيجي بعد 24 ساعة. جهّزوا أوضتها ودلّعوا بعض لحد ما تيجي ❤️</p></div>`); }
+    if (r.committed) { sfx('party'); ctx.modal(`<div style="text-align:center"><div style="font-size:64px">🤰💕</div><h3 style="margin:4px 0">مبروك! في نونة جاية</h3><p style="color:var(--muted)">النونة هتيجي بعد 8 ساعات. جهّزوا أوضتها ودلّعوا بعض لحد ما تيجي ❤️</p></div>`); }
     else ctx.toast('وافقت ✅ مستني حبيبك يوافق هو كمان 💕');
   }
   // لو التاني وافق والأولاني كان وافق قبل كده
   net.on('baby/wish', w => {
     if (!w || b.stage !== 'none' && b.stage) return;
-    if (Object.keys(w).length >= 2) net.tx('baby', cur => { cur = cur || {}; if (cur.stage && cur.stage !== 'none') return undefined; return { stage: 'pregnant', start: now(), due: now() + PREG, wish: w }; })
+    if (Object.keys(w).length >= 2) net.tx('baby', cur => { cur = cur || {}; if (cur.stage && cur.stage !== 'none') return undefined; return { stage: 'pregnant', start: now(), due: now() + PREG, p8: true, wish: w }; })
       .then(r => { if (r.committed) sfx('party'); });
   });
 

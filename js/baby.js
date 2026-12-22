@@ -1,8 +1,8 @@
 // النونة: الطلب ← الحمل ← الولادة ← الاسم ← الرعاية والكبر
 import * as THREE from 'three';
-import { sfx } from './audio.js?v=105';
-import { playMini } from './minigames.js?v=105';
-import { Avatar as Character } from './avatar.js?v=105';
+import { sfx } from './audio.js?v=106';
+import { playMini } from './minigames.js?v=106';
+import { Avatar as Character } from './avatar.js?v=106';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NAMES = { f: ['ليلى', 'مريم', 'فريدة', 'حور', 'جنى', 'ملك', 'سلمى', 'كارما'], m: ['ياسين', 'آدم', 'يوسف', 'عمر', 'مالك', 'زين', 'سليم', 'حمزة'] };
@@ -43,7 +43,7 @@ export function initBaby(ctx) {
   const DAY = ctx.params.has('babytest') ? 60000 : 86400000;
   const PREG = DAY / 3; // الحمل بقى 8 ساعات بس (كان 3 أيام، وبعدين 24 ساعة)
   // ميعاد الولادة: الحمل الجديد بعد 8 ساعات من بدايته، والحمل القديم (3 أيام أو 24 ساعة) بيتعدل مرة واحدة يخلص بعد 8 ساعات من دلوقتي
-  const dueOf = () => b.due || b.start + PREG;
+  const dueOf = () => b.due || b.start + 3 * DAY; // حمل قديم من غير ميعاد: لحد ما يتعدل
   let dueFix = false;
   let b = { stage: 'none' }, album = {}, ent = null, namingOpen = null, lastCry = 0, hostT = 0, wishBusy = false;
   const now = () => net.now();
@@ -80,7 +80,9 @@ export function initBaby(ctx) {
   async function tick() {
     if (b.stage === 'pregnant' && !b.p8 && !dueFix && b.start) {
       dueFix = true;
-      await net.tx('baby', cur => cur && cur.stage === 'pregnant' && !cur.p8 ? { ...cur, p8: true, due: Math.min(cur.due || cur.start + 3 * DAY, now() + PREG) } : undefined);
+      const r = await net.tx('baby', cur => cur && cur.stage === 'pregnant' && !cur.p8 ? { ...cur, p8: true, due: Math.min(cur.due || cur.start + 3 * DAY, now() + PREG) } : undefined);
+      if (r.committed && r.value) b = r.value;
+      return; // نستنى الدورة الجاية عشان منولّدش على ميعاد قديم
     }
     if (b.stage === 'pregnant' && now() >= dueOf()) {
       const mine = ctx.me(), p = ctx.partner();

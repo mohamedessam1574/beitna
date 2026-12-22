@@ -162,7 +162,7 @@ export function initTV(ctx) {
     if (!a) { start(withSnd); return; }                 // سبوتيفاي مش متاح: نرجع ليوتيوب
     ensureBox();
     playerCh = ch; ready = false;
-    const host = document.createElement('div'); host.className = 'sphost'; box.appendChild(host);
+    const wrap = document.createElement('div'); wrap.className = 'sphost'; box.appendChild(wrap); const host = document.createElement('div'); wrap.appendChild(host);   // سبوتيفاي بيستبدل host بالمشغّل
     try {
       a.createController(host, { uri: spUri(), width: 626, height: 352 }, c => {
         if (g0 !== gen) { try { c.destroy(); } catch { } return; }

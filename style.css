@@ -494,3 +494,13 @@ body.building .pfscore{display:none!important}
 .hugask b{display:block;margin-bottom:8px}
 .hugask div{display:flex;gap:8px;justify-content:center}
 .hugask.hide{display:none}
+/* نسخة 109: أغنية تانية + علّي ووطّي الصوت من الريموت */
+#tvRemote .tvrow{display:flex;gap:4px;direction:ltr}
+#tvRemote .tvrow.hide{display:none}
+#tvRemote button.xs{width:25px;height:34px;border-radius:10px;font-size:13px;padding:0}
+#tvRemote .tvrow.song button.xs{background:#7a4bd1}
+#tvRemote .tvvol{display:block;width:54px;height:5px;border-radius:3px;background:linear-gradient(90deg,#7fe3a0 var(--v,100%),#444 var(--v,100%))}
+.tvbigbar{flex-wrap:wrap;justify-content:center;border-radius:22px;direction:ltr}
+.tvbigbar button{width:38px;height:38px;font-size:15px}
+.tvbigbar .sg{display:none;background:rgba(122,75,209,.7)}
+.tvbigbar.music .sg{display:inline-block}

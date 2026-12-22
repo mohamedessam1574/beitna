@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as T from './textures.js?v=127';
+import * as T from './textures.js?v=128';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -637,7 +637,8 @@ export function buildWorld(scene, grid) {
     id: 'bed', name: 'السرير 🛏️', actions: [{ id: 'sleep', label: 'نام 😴' }, { id: 'lie', label: 'ريّح شوية' }],
     spots: [{ ax: -1.25, az: .2, px: -.42, pz: .72, py: .55, ry: 0 }, { ax: 1.25, az: .2, px: .42, pz: .72, py: .55, ry: 0 }],
   });
-  [-5.85, -3.15].forEach(x => { const n = add(F.nightstand(), x, -5.55, 0, [.5, .42]); n.userData.shade.material = n.userData.shade.material.clone(); world.lamps.push({ shade: n.userData.shade, pos: [x, 1.0, -5.5], small: true, room: 'bed' }); });
+  // أباجورة على كل كومودينو، ولكل واحدة زرار لوحدها (نسخة 127، طلب محمد)
+  [-5.85, -3.15].forEach((x, i) => { const n = add(F.nightstand(), x, -5.55, 0, [.5, .42], { id: i ? 'bedlampR' : 'bedlampL', name: 'الأباجورة 🕯️', actions: [], spots: [{ ax: i ? .45 : -.45, az: .45 }] }); n.userData.shade.material = n.userData.shade.material.clone(); world.lamps.push({ shade: n.userData.shade, pos: [x, 1.0, -5.5], small: true, room: 'bed', lk: i ? 'lampR' : 'lampL' }); });
   // نجفة أوضة النوم (بيتحكم فيها مفتاح النور جنب الباب)
   {
     const pl = new THREE.Group(), brass = M('#b8955a', { metalness: .7, roughness: .35 });

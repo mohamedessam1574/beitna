@@ -91,11 +91,11 @@ export function initDoors(ctx) {
     const cs = chars(), me = ctx.me();
     for (const d of Object.values(D)) {
       const s = S(d.id), locked = !!(d.bolt && s.lock);
-      // ترباس الحمام: اللي برّه مبيعرفش يعدّي
-      const block = locked && s.lock !== uid();
+      // ترباس الحمام: الباب بيبقى حيطة لأي حد (حتى اللي قافله لازم يفتح الترباس الأول) (نسخة 114، طلب محمد)
+      const block = locked;
       if (block !== d.blocked) { d.blocked = block; (block ? world.grid.blockRect : world.grid.unblockRect).call(world.grid, d.cx, 0, d.w, .3, 0, .08); }
       const near = cs.some(c => Math.hypot(c.pos.x - d.cx, c.pos.z) < NEAR);
-      const want = locked ? 0 : !s.shut ? 1 : near ? 1 : 0;
+      const want = locked ? 0 : !s.shut ? 1 : near || performance.now() - (d.req || 0) < 600 ? 1 : 0;
       const prev = d.a;
       d.a += Math.max(-dt * 2.2, Math.min(dt * 2.2, want - d.a));
       if (want === 1 && prev < .05 && d.a >= .05) sfx('doorOpen', { at: { x: d.cx, z: 0 }, vol: .45 });
@@ -111,7 +111,7 @@ export function initDoors(ctx) {
       _q.setFromAxisAngle(_y, k * OPEN);
       const off = new THREE.Vector3((d.w - .06) / 2, 0, 0).applyQuaternion(_q);
       d.proxy.matrix.compose(_v.add(off), _q, _s); d.proxy.matrixWorld.copy(d.proxy.matrix);
-      if (block && me && Math.hypot(me.pos.x - d.cx, me.pos.z) < 1.4 && (warnT -= dt) <= 0) { warnT = 6; toast(`الحمام مقفول 🔒 ${partnerName()} جوه، اخبط على الباب ✊`, 2600); }
+      if (block && me && Math.hypot(me.pos.x - d.cx, me.pos.z) < 1.4 && (warnT -= dt) <= 0) { warnT = 6; toast(s.lock === uid() ? 'الباب مقفول بالترباس 🔒 دوس على الباب وافتح الترباس الأول' : `الحمام مقفول 🔒 ${partnerName()} جوه، اخبط على الباب ✊`, 2600); }
     }
     // لو اللي قافل الترباس خرج من الحمام بأي طريقة، الترباس يتفتح
     const b = S('bath');
@@ -144,6 +144,9 @@ export function initDoors(ctx) {
   // الأوضة بابها مقفول (للحرامي)
   const shutRoom = (x, z) => { const r = roomOf(x, z), d = D[r]; return !!(d && S(r).shut); };
   const occ = () => Object.values(D).map(d => d.proxy);
+  // الباب المقفول أو اللي لسه بيتفتح صلب: مينفعش تعدّي منه لحد ما يتفتح
+  // وأي حد بيخبط فيه (حتى لو مش في القايمة) الباب بيتفتحله لو مش مقفول بالترباس
+  const blocks = (x, z) => { if (Math.abs(z) > .32) return false; for (const d of Object.values(D)) if (x > d.x0 - .05 && x < d.x1 + .05 && d.a < .75) { d.req = performance.now(); return true; } return false; };
   const dbg = () => ({ st, D, roomOf, muffle });
-  return { update, act, listen: () => net.on('doors', onNet), muffle, shutRoom, occ, dbg, roomOf };
+  return { update, act, listen: () => net.on('doors', onNet), muffle, shutRoom, occ, blocks, dbg, roomOf };
 }

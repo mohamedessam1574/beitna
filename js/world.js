@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as T from './textures.js?v=113';
+import * as T from './textures.js?v=114';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -653,12 +653,15 @@ export function buildWorld(scene, grid) {
   world.lamps.push({ shade: nb, pos: [5.5, 2.2, -2.8], small: true });
 
   /* الجنينة */
-  add(F.tree(1.1), -11, 9, 0, [.6, .6]);
-  add(F.tree(.95, '#5a9a40'), 9, 12.5, 0, [.6, .6]);
-  add(F.palm(1), 12, 3, 0, [.6, .6]);
-  add(F.tree(1.2, '#467f35'), -12.5, -5, 0, [.6, .6]);
-  add(F.palm(.9), 11.5, -7.5, 0, [.6, .6]);
-  add(F.tree(.9), -13, 14, 0, [.6, .6]);
+  // الشجر بيتهز مع الريح وقت المطر (نسخة 114)
+  world.trees = [
+    add(F.tree(1.1), -11, 9, 0, [.6, .6]),
+    add(F.tree(.95, '#5a9a40'), 9, 12.5, 0, [.6, .6]),
+    add(F.palm(1), 12, 3, 0, [.6, .6]),
+    add(F.tree(1.2, '#467f35'), -12.5, -5, 0, [.6, .6]),
+    add(F.palm(.9), 11.5, -7.5, 0, [.6, .6]),
+    add(F.tree(.9), -13, 14, 0, [.6, .6]),
+  ];
   [[-7, 6.7], [-6, 6.75], [-1.6, 6.7], [5.8, 6.75], [7.2, 6.7]].forEach(([x, z]) => add(F.bush(.9), x, z, Math.random() * 3, [.8, .5]));
   add(F.flowerBed(3, 1.1), 1.8, 9.2, 0, [3, 1.1], {
     id: 'flowers', name: 'الورد 🌷', actions: [{ id: 'water', label: 'اسقي الورد' }], spots: [{ az: .82 }],

@@ -388,7 +388,7 @@ export function initTV(ctx) {
     fake: () => apiState === 'fail',
     openBig: () => { if (!world.tv.on) press(0); setBig(true); },
     real: () => pstate === 'play' && world.tv.on && lastMut === false,
-    dbg: () => ({ pstate, apiState, srcI, ch, src: frame && frame.src, css: lastCss, big, remotes: remotes.size, needTap, needPlay, withSnd, vol: lastVol, mut: lastMut, hole: screenMesh() && screenMesh().material === holeMat }),
+    dbg: () => ({ pl: (() => { try { return player && player.getPlaylistId && player.getPlaylistId(); } catch { } })(), songErr, pstate, apiState, srcI, ch, src: frame && frame.src, css: lastCss, big, remotes: remotes.size, needTap, needPlay, withSnd, vol: lastVol, mut: lastMut, hole: screenMesh() && screenMesh().material === holeMat }),
     channel: () => ch, CHANNELS,
   };
 }

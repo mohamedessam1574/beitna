@@ -15,7 +15,7 @@ export async function run(c) {
       const R = document.getElementById('tvRemote');
       for (let k = 0; k < 7; k++) {
         R.querySelector('[data-t=next]').click(); await wait(2500);
-        const d = c.tv.dbg(); log('ch', c.tv.channel(), R.querySelector('.tvch').textContent.trim(), '| src', (d.src || '').replace(/\?.*/, '').slice(-60), 'list', /list=([\w-]+)/.exec(d.src || '')?.[1] || '-', 'pstate', d.pstate, 'srcI', d.srcI);
+        const d = c.tv.dbg(); log('ch', c.tv.channel(), R.querySelector('.tvch').textContent.trim(), '| src', (d.src || '').replace(/\?.*/, '').slice(-60), 'pl', d.pl, 'err', d.songErr, 'pstate', d.pstate, 'srcI', d.srcI);
       }
       log('DONE'); return;
     }

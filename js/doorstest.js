@@ -55,8 +55,9 @@ export async function run(c) {
     await net.update('doors/bath', { lock: null }); await wait(400);
     ok(W.grid.freeAt(1, 0), 'unbolted: you can walk in again');
     // الحيطة متقصوصة قدام الكاميرا
-    log('  wall cut scale', f2(X().D.bed.seg.s), 'door scale', f2(X().D.bed.g.scale.y));
-    ok(Math.abs(X().D.bed.seg.s - X().D.bed.g.scale.y) < .01, 'door is cut with the wall');
+    const bb = new (W.root.position.constructor)(); const box = new (await import('three')).Box3().setFromObject(X().D.bed.pivot);
+    log('  wall cut scale', f2(X().D.bed.seg.s), '| door leaf height', f2(box.max.y - box.min.y), '| header shown', X().D.bed.header.visible);
+    ok(box.max.y - box.min.y > 1.9, 'door leaf stays full height even when the wall is cut for the camera');
     log('DONE ✅');
   } catch (e) { log('❌ ERROR', e && e.stack || e); }
 }

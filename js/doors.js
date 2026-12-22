@@ -27,7 +27,7 @@ export function initDoors(ctx) {
     const w = d.x1 - d.x0, cx = (d.x0 + d.x1) / 2, id = 'door_' + d.id;
     const g = new THREE.Group(); g.position.set(d.x0, 0, 0);
     // الحتة اللي فوق الباب (كانت فاضية لحد السقف) + حلق الباب
-    box(g, w, H - DH - .04, .15, wallM, w / 2, DH + .04, 0);
+    const header = box(g, w, H - DH - .04, .15, wallM, w / 2, DH + .04, 0);
     box(g, w + .1, .07, .19, dark, w / 2, DH, 0);
     box(g, .06, DH, .19, dark, .0, 0, 0); box(g, .06, DH, .19, dark, w, 0, 0);
     const pivot = new THREE.Group(); pivot.position.set(.03, 0, 0); g.add(pivot);
@@ -45,7 +45,7 @@ export function initDoors(ctx) {
     const it = { id, name: d.name, actions: [], spots: [{ ax: cx, az: .75, px: cx, pz: .75, py: 0, ry: Math.PI }, { ax: cx, az: -.75, px: cx, pz: -.75, py: 0, ry: 0 }], x: cx, z: 0, ry: 0, obj: g, dyn: true };
     world.items[id] = it;
     g.traverse(o => { if (o.isMesh) { o.userData.item = id; world.pickables.push(o); } });
-    D[d.id] = { ...d, w, cx, g, pivot, bolt, proxy, seg, it, a: d.shut ? 0 : 1, blocked: false, was: d.shut ? 0 : 1 };
+    D[d.id] = { ...d, w, cx, g, pivot, bolt, proxy, seg, it, header, a: d.shut ? 0 : 1, blocked: false, was: d.shut ? 0 : 1 };
   }
 
   const S = id => ({ shut: DOORS.find(d => d.id === id).shut, lock: null, ...(st[id] || {}) });
@@ -104,8 +104,9 @@ export function initDoors(ctx) {
       const k = d.a * d.a * (3 - 2 * d.a);
       d.pivot.rotation.y = k * OPEN;
       if (d.bolt) d.bolt.position.x = d.w - .06 - .1 - (locked ? .05 : 0);
-      // الباب بيتقص مع الحيطة قدام الكاميرا زي الحيطان بالظبط
-      const sc = d.seg ? d.seg.s : 1; d.g.scale.y = sc;
+      // الباب نفسه دايمًا باين بطوله حتى لو الحيطة اتقصت قدام الكاميرا (نسخة 113، طلب محمد)،
+      // والحتة اللي فوقه بس هي اللي بتختفي مع الحيطة
+      const sc = d.seg ? d.seg.s : 1; d.header.visible = sc > .7;
       _v.set(d.x0 + .03, DH / 2 + .01, 0);
       _q.setFromAxisAngle(_y, k * OPEN);
       const off = new THREE.Vector3((d.w - .06) / 2, 0, 0).applyQuaternion(_q);

@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf-8><body><pre id=o></pre><div id=b></div><script>
+const L=['UUpui0-2JqcAcII4ybpB1q3w','UUwDDThx-5fL0-q2_mcULC1Q','UUgco-cyIo51X1QWSVvb_bSw'];
+const o=document.getElementById('o'),log=m=>{o.textContent+=m+'\n';document.title=o.textContent.replace(/\n/g,' | ')};
+window.onYouTubeIframeAPIReady=()=>L.forEach((l,i)=>{const d=document.createElement('div');d.id='p'+i;document.getElementById('b').appendChild(d);
+ const p=new YT.Player('p'+i,{width:320,height:180,playerVars:{listType:'playlist',list:l,index:3,mute:1,autoplay:1,playsinline:1},events:{
+ onReady:e=>{let v={};try{v=e.target.getVideoData()}catch{};setTimeout(()=>{let pl=[];try{pl=e.target.getPlaylist()||[]}catch{};let v2={};try{v2=e.target.getVideoData()}catch{};log(i+' ready list='+pl.length+' idx='+e.target.getPlaylistIndex()+' vid='+v2.video_id+' title='+(v2.title||'').slice(0,40)+' author='+v2.author+' playable='+v2.isPlayable)},2500)},
+ onError:e=>log(i+' err '+e.data)}})});
+const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s);
+</script>

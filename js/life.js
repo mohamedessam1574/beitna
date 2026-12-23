@@ -1,16 +1,16 @@
 // 🏠 حاجات الحياة اللي اتضافت في نسخة 142: الشغل والمرتب، الخدامة، وخناقة الهزار.
 // الملف ده بيربطهم بباقي اللعبة (القوايم، الأحداث، الفريم) عشان main.js يفضل خفيف.
 import * as THREE from 'three';
-import { initWork } from './work.js?v=149';
-import { initMaid } from './maid.js?v=149';
-import { initFight } from './fight.js?v=149';
-import { DISHES } from './kitchen.js?v=149';
+import { initWork } from './work.js?v=150';
+import { initMaid } from './maid.js?v=150';
+import { initFight } from './fight.js?v=150';
+import { DISHES } from './kitchen.js?v=150';
 
 export function initLife(ctx) {
   const { net } = ctx;
   // بوسة: الراس والضهر بيميلوا ناحية بعض لحظة
   const kisses = [];
-  const _d = new THREE.Vector3();
+  const _d = new THREE.Vector3(), _r = new THREE.Vector3();
   const kiss = (other, dur = 1.6) => {
     const m = ctx.me(); const t = performance.now() + dur * 1000;
     kisses.push({ a: m, b: other, t }, { a: other, b: m, t });
@@ -58,7 +58,10 @@ export function initLife(ctx) {
       if (!k.a.rb || !k.a.lean) continue;
       const left = (k.t - now) / 1000, s = Math.min(1, left / .4) * Math.min(1, (1.6 - left) / .3 + .2);
       _d.set(k.b.pos.x - k.a.pos.x, 0, k.b.pos.z - k.a.pos.z); if (_d.lengthSq() < 1e-4) continue; _d.normalize();
-      k.a.lean('Bip01_Spine2', _d, .1 * s); k.a.lean('Bip01_Head', _d, .22 * s);
+      // الاتنين بيقربوا خطوة صغيرة والوش يلمس الوش، والراس مايلة عشان المناخير متخبطش (نسخة 150)
+      const gap = Math.hypot(k.b.pos.x - k.a.pos.x, k.b.pos.z - k.a.pos.z), mv = Math.max(0, Math.min(.2, (gap - .3) / 2)) * s;
+      const c = Math.cos(k.a.yaw), sn = Math.sin(k.a.yaw); k.a.body.position.x += (_d.x * c - _d.z * sn) * mv; k.a.body.position.z += (_d.x * sn + _d.z * c) * mv;
+      k.a.lean('Bip01_Spine1', _d, .09 * s); k.a.lean('Bip01_Head', _d, .1 * s); k.a.lean('Bip01_Head', _r.set(_d.z, 0, -_d.x), .2 * s);
     }
   }
   return {

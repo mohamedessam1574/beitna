@@ -128,6 +128,7 @@ export function initMaid(ctx) {
     mop: (() => { const g = new THREE.Group(); const s = new THREE.Mesh(new THREE.CylinderGeometry(.014, .014, 1.25, 8), blueP); s.position.y = .64; g.add(s); for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2, st = new THREE.Mesh(new THREE.CylinderGeometry(.012, .018, .2, 5), mopM); st.position.set(Math.cos(a) * .05, .07, Math.sin(a) * .05); st.rotation.set(Math.sin(a) * .5, 0, -Math.cos(a) * .5); g.add(st); } return g; })(),
     bucket: (() => { const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.CylinderGeometry(.17, .14, .3, 18, 1, true), blueP); b.position.y = .15; g.add(b); const bt = new THREE.Mesh(new THREE.CircleGeometry(.14, 16), blueP); bt.rotation.x = -Math.PI / 2; bt.position.y = .01; g.add(bt); const w = new THREE.Mesh(new THREE.CircleGeometry(.155, 18), new THREE.MeshStandardMaterial({ color: '#8fb8c9', roughness: .1, transparent: true, opacity: .8 })); w.rotation.x = -Math.PI / 2; w.position.y = .22; g.add(w); return g; })(),
     pot: (() => { const g = new THREE.Group(); const p = new THREE.Mesh(new THREE.CylinderGeometry(.13, .12, .14, 20, 1, true), potM); g.add(p); const f = new THREE.Mesh(new THREE.CircleGeometry(.125, 18), new THREE.MeshStandardMaterial({ color: '#c0592a', roughness: .8 })); f.rotation.x = -Math.PI / 2; f.position.y = .04; g.add(f); return g; })(),
+    cloth: (() => { const g = new THREE.Group(), geo = new THREE.PlaneGeometry(.4, .44, 8, 6), p = geo.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 22) * .014 * (1 - p.getY(i) * 1.6)); geo.computeVertexNormals(); g.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: '#8fb7d9', roughness: .95, side: THREE.DoubleSide }))); return g; })(),
     spoon: (() => { const g = new THREE.Group(); const s = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .32, 6), wood); s.position.y = .16; g.add(s); const h = new THREE.Mesh(new THREE.SphereGeometry(.03, 8, 6), wood); h.scale.set(1, .4, 1.4); g.add(h); return g; })(),
     basket: (() => { const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.CylinderGeometry(.24, .2, .22, 16, 1, true), new THREE.MeshStandardMaterial({ color: '#c9a46a', roughness: .9, side: THREE.DoubleSide })); g.add(b); const c = new THREE.Mesh(new THREE.SphereGeometry(.2, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#e9a3b8', roughness: 1 })); c.position.y = -.02; c.scale.y = .5; g.add(c); return g; })(),
     bottle: (() => { const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .14, 10), new THREE.MeshStandardMaterial({ color: '#f4f4f4', transparent: true, opacity: .85 })); g.add(b); const n = new THREE.Mesh(new THREE.ConeGeometry(.022, .05, 10), new THREE.MeshStandardMaterial({ color: '#e7b98a' })); n.position.y = .09; g.add(n); return g; })(),
@@ -323,15 +324,17 @@ export function initMaid(ctx) {
       if (AI.x !== undefined && Math.hypot(ch.pos.x - AI.x, ch.pos.z - AI.z) > .3) ch.place(AI.x, AI.z, AI.ry ?? ch.yaw);
       if (AI.ry !== undefined) ch.targetYaw = AI.ry;
       if (AI.act === 'sit' && AI.obj && world.items[AI.obj]) ch.setPose('sit', world.items[AI.obj].spots[AI.sp || 0]);
-      else if (AI.act) ch.act(AI.act === 'sweep' || AI.act === 'mop' || AI.act === 'stir' || AI.act === 'hang' ? 'idle' : AI.act); else ch.mode = 'idle';
+      else if (AI.act) ch.act(AI.act === 'sweep' || AI.act === 'mop' || AI.act === 'stir' || AI.act === 'hang' || AI.act === 'clean' ? 'idle' : AI.act); else ch.mode = 'idle';
     }
     if (AI.say && AI.sayN !== said.n) { said.n = AI.sayN; ctx.bubble(ch, AI.say); }
     if (AI.crash && AI.crashN && AI.crashN !== said.crash) { said.crash = AI.crashN; shards.position.set(AI.crash[0], 0, AI.crash[1]); shards.visible = true; sfx('crash', { at: { x: AI.crash[0], z: AI.crash[1] } }); }
     if (!AI.crash) shards.visible = false;
     if (AI.wet) { wet.position.x = AI.wet[0]; wet.position.z = AI.wet[1]; if (AI.act === 'mop') wetK = 1; }
   }
+  let potHid = 0;
   function draw(dt, t) {
     const ch = char; if (!ch) return;
+    if (potHid) { potHid = 0; if (world.pot) world.pot.visible = true; }
     Object.values(tool).forEach(g => (g.visible = false));
     wetK = Math.max(0, wetK - dt / 90); wetM.opacity = wetK * .35; wet.visible = wetK > .01;
     dust.forEach(d => { if (d.t < 1.6) { d.t += dt; d.m.visible = true; d.m.position.addScaledVector(d.v, dt); d.v.y -= dt * .05; d.m.material.opacity = .45 * (1 - d.t / 1.6); d.m.scale.setScalar(1 + d.t * 2); } else d.m.visible = false; });
@@ -340,8 +343,11 @@ export function initMaid(ctx) {
     _f.set(sy, 0, cy); _l.set(cy, 0, -sy);
     const P = ch.pos, front = (o, fw, sd, y) => o.set(P.x + _f.x * fw + _l.x * sd, y, P.z + _f.z * fw + _l.z * sd);
     if (AI.bucket) { tool.bucket.visible = true; tool.bucket.position.set(AI.bucket[0], 0, AI.bucket[1]); }
-    if (ch.mode === 'walk' && !['basket', 'bottle'].includes(tl)) { if (tl === 'broom' || tl === 'mop') { const g = tool[tl], h = bone(ch, 'Bip01_R_Hand'); if (h) { h.getWorldPosition(_a); g.visible = true; g.position.set(_a.x, 0, _a.z).addScaledVector(_f, .05); g.rotation.set(-.08, ch.yaw, 0); g.position.y = Math.max(0, _a.y - .95); } } return; }
-    if ((tl === 'broom' && act === 'sweep') || (tl === 'mop' && act === 'mop')) {
+    if (ch.mode === 'walk' && !['basket', 'bottle'].includes(tl)) { if (tl === 'broom' || tl === 'mop') { const g = tool[tl], h = bone(ch, 'Bip01_R_Hand'); if (h) {
+      // ماشية والعصاية في إيدها اليمين، والإيد مرفوعة شوية وقافلة عليها
+      ch.grab('R', front(_a, .16, -.24, .98), _f.clone().add(new THREE.Vector3(0, -.15, 0)), _l.clone(), _l.clone().negate().multiplyScalar(.3).addScaledVector(_f, -1).normalize(), .85);
+      if (!(ch.palm && ch.palm('R', _a))) h.getWorldPosition(_a); g.visible = true; g.position.set(_a.x, .06, _a.z); g.rotation.set(0, ch.yaw, 0); } } return; }
+    if ((tl === 'broom' && (act === 'sweep' || act === 'clean')) || (tl === 'mop' && act === 'mop')) {
       // المقشة/المساحة: الإيدين على العصاية، والطرف رايح جاي على الأرض قدامها
       const sw = Math.sin(t * (tl === 'broom' ? 5 : 3.2)), g = tool[tl];
       front(_b, .55 + (tl === 'mop' ? .1 : 0), sw * .28, 0);
@@ -349,23 +355,25 @@ export function initMaid(ctx) {
       const top = front(_a, .12, .1, 1.05);
       const dir = _pl.subVectors(top, _b).normalize();
       g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
-      ch.armIK('R', _a.copy(_b).addScaledVector(dir, .78), _l.clone().multiplyScalar(1).add(new THREE.Vector3(0, -1, 0)).normalize());
-      ch.armIK('L', _a.copy(_b).addScaledVector(dir, 1.02), _l.clone().multiplyScalar(-1).add(new THREE.Vector3(0, -1, 0)).normalize());
       ch.lean('Bip01_Spine1', _f, .2);
+      const _N = () => new THREE.Vector3(), dr = dir.clone();
+      // الإيدين قافلين على العصاية: اليمين تحت والشمال فوق (_l هنا شمال الشخصية)
+      ch.grab('R', _N().copy(_b).addScaledVector(dr, .78), _N().copy(_f).multiplyScalar(.5).addScaledVector(_l, .85), _N().copy(_f).multiplyScalar(.7).add(_N().set(0, -.3, 0)).addScaledVector(_l, .3), _N().copy(_l).multiplyScalar(-1).add(_N().set(0, -1, 0)).normalize(), .9);
+      ch.grab('L', _N().copy(_b).addScaledVector(dr, 1.04), _N().copy(_f).multiplyScalar(.5).addScaledVector(_l, -.85), _N().copy(_f).multiplyScalar(-.6).add(_N().set(0, -.3, 0)).addScaledVector(_l, -.3), _N().copy(_l).add(_N().set(0, -1, 0)).normalize(), .9);
       if (tl === 'broom' && Math.random() < dt * 6) { const d = dust.find(x => x.t >= 1.6); if (d) { d.t = 0; d.m.position.copy(_b).add(_a.set((Math.random() - .5) * .2, .03, (Math.random() - .5) * .2)); d.v = new THREE.Vector3(_l.x * sw * .3 + (Math.random() - .5) * .2, .15 + Math.random() * .15, _l.z * sw * .3 + (Math.random() - .5) * .2); } }
       if (Math.random() < dt * 1.2) sfx(tl === 'broom' ? 'wipe' : 'scrub', { at: P, vol: .35 });
       return;
     }
-    if (act === 'clean' && tl === 'broom') { const g = tool.broom; front(_b, .45, Math.sin(t * 6) * .15, 0); g.visible = true; g.position.copy(_b); g.rotation.set(.55, ch.yaw, 0); return; }
     if (act === 'stir' && tl === 'pot') {
       // الحلة على النار والمعلقة في إيدها اليمين بتقلّب، والشمال على إيد الحلة
       const st = world.items.stove; if (!st) return;
-      tool.pot.visible = true; tool.pot.position.set(st.x + Math.sin(st.ry || 0) * .0, .98, st.z); tool.pot.position.lerp(_a.copy(P).addScaledVector(_f, .55).setY(.98), .5);
+      // حلتها هي نفس حلة البوتاجاز على نفس العين (كانت بتطلع حلتين والإيد جوه التانية)
+      tool.pot.visible = true; if (world.pot) { world.pot.getWorldPosition(tool.pot.position); tool.pot.position.y += .01; world.pot.visible = false; potHid = 1; } else tool.pot.position.copy(P).addScaledVector(_f, .5).setY(.98);
       const sp = tool.spoon; sp.visible = true;
       const cx = tool.pot.position.x + Math.cos(t * 3) * .05, cz = tool.pot.position.z + Math.sin(t * 3) * .05;
       sp.position.set(cx, 1.0, cz); sp.rotation.set(Math.sin(t * 3) * .3, 0, Math.cos(t * 3) * .3);
-      ch.armIK('R', _a.set(cx, 1.28, cz), _pl.set(_l.x, -1, _l.z).normalize());
-      ch.armIK('L', front(_b, .4, .2, 1.02), _pl.set(-_l.x, -1, -_l.z).normalize());
+      ch.grab('R', _a.set(cx, 1.29, cz), _f.clone().addScaledVector(_l, .6), new THREE.Vector3(0, -.7, 0).addScaledVector(_l, .7), _pl.set(-_l.x, -1, -_l.z).normalize(), .85);
+      ch.grab('L', _b.copy(tool.pot.position).addScaledVector(_l, .15).setY(1.02), _f.clone().addScaledVector(_l, -.3), new THREE.Vector3(0, -.5, 0).addScaledVector(_l, -.8), _pl.set(_l.x, -1, _l.z).normalize(), .5);
       if (Math.random() < dt * .5) sfx('fry', { at: P, vol: .4 });
       return;
     }
@@ -375,20 +383,21 @@ export function initMaid(ctx) {
         // بتنشر: السبت على الأرض وإيديها فوق على الحبل
         b.position.copy(front(_a, .35, -.35, .11));
         const up = Math.sin(t * 2.2) * .5 + .5;
-        ch.armIK('R', front(_a, .5, -.1 + up * .2, 1.35 + up * .3), _pl.set(_l.x, -1, _l.z).normalize());
-        ch.armIK('L', front(_b, .5, .15, 1.45 + up * .25), _pl.set(-_l.x, -1, -_l.z).normalize());
+        ch.grab('R', front(_a, .5, -.1 - up * .1, 1.35 + up * .3), _f.clone().add(new THREE.Vector3(0, .8, 0)), _l.clone().addScaledVector(_f, .5), _pl.set(-_l.x, -1, -_l.z).normalize(), .75);
+        ch.grab('L', front(_b, .5, .15, 1.45 + up * .25), _f.clone().add(new THREE.Vector3(0, .8, 0)), _l.clone().negate().addScaledVector(_f, .5), _pl.set(_l.x, -1, _l.z).normalize(), .75);
+        // قطعة الغسيل بين إيديها
+        const cl = tool.cloth; cl.visible = true; ch.palm('R', _a); ch.palm('L', _b); cl.position.addVectors(_a, _b).multiplyScalar(.5); cl.position.y -= .2; cl.scale.x = Math.max(.2, Math.hypot(_a.x - _b.x, _a.z - _b.z)) / .36; cl.rotation.set(0, Math.atan2(_a.z - _b.z, _b.x - _a.x), Math.sin(t * 2.2) * .04);
         if (Math.random() < dt * .8) sfx('cloth', { at: P, vol: .4 });
       } else {
         // شايلة السبت قدامها بالإيدين
-        front(b.position, .35, 0, .85); b.rotation.y = ch.yaw;
-        ch.armIK('R', front(_a, .3, -.2, .92), _pl.set(_l.x, -1, _l.z).normalize());
-        ch.armIK('L', front(_b, .3, .2, .92), _pl.set(-_l.x, -1, -_l.z).normalize());
+        front(b.position, .4, 0, 1.0); b.rotation.y = ch.yaw;
+        for (const [s, k] of [['R', -1], ['L', 1]]) ch.grab(s, front(_a, .39, k * .222, .99), _f.clone().addScaledVector(_l, -k * .3).add(new THREE.Vector3(0, -.15, 0)), _l.clone().multiplyScalar(-k).add(new THREE.Vector3(0, .4, 0)), _pl.set(_l.x * k, -1, _l.z * k).normalize(), .3);
       }
       return;
     }
     if (act === 'feedb') {
       const B = ctx.babyApi && ctx.babyApi(); const hb = bone(ch, 'Bip01_R_Hand');
-      if (hb) { const g = tool.bottle; g.visible = true; hb.getWorldPosition(g.position); g.rotation.set(0, ch.yaw, 1.9); }
+      if (hb) { const g = tool.bottle; g.visible = true; if (!(ch.palm && ch.palm('R', g.position))) hb.getWorldPosition(g.position); ch.grip && ch.grip('R', .6); g.rotation.set(0, ch.yaw, 1.9); }
     }
   }
   function update(dt, t) {

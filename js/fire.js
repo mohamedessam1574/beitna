@@ -12,8 +12,8 @@
 // لو مفيش حاجة متسابة مفيش حريقة. ولكل حريقة مكانها: المطبخ، السفرة، أوضة النوم، الصالة، الحمام.
 // زيت مولّع + مية = النار بتكبر (غطّي الحلة)، وحريقة الكهربا المية مبتطفيهاش غير لما تقفل السكينة.
 import * as THREE from 'three';
-import { roomOf } from './doors.js?v=149';
-import { dockTop } from './doorstack.js?v=149';
+import { roomOf } from './doors.js?v=150';
+import { dockTop } from './doorstack.js?v=150';
 
 // أماكن النار: البوتاجاز، الدولاب اللي فوقه، الرخامة، الحوض، ركنة الميكروويف، التلاجة
 const SPOTS = [
@@ -635,8 +635,9 @@ export function initFire(ctx) {
         c.update(dt);
         if (B.ph === 'spray' && B.noz.visible && c.armIK && c.model) {
           const r = _w.set(-Math.cos(c.yaw), 0, Math.sin(c.yaw));
-          c.armIK('R', c.root.localToWorld(_p.set(.03, 1.05, .32)), _s.copy(r).add(_v.set(0, -1, 0)));
-          c.armIK('L', c.root.localToWorld(_p.set(.05, 1.0, .5)), _s.copy(r).negate().add(_v.set(0, -1, 0)));
+          const F = new THREE.Vector3(Math.sin(c.yaw), 0, Math.cos(c.yaw)), dn = new THREE.Vector3(0, -1, 0);
+          c.grab('R', c.root.localToWorld(_p.set(.03, 1.07, .32)), new THREE.Vector3().copy(F).multiplyScalar(.4).addScaledVector(r, -.9), dn, _s.copy(r).add(_v.set(0, -1, 0)), .85);
+          c.grab('L', c.root.localToWorld(_p.set(.05, 1.02, .52)), new THREE.Vector3().copy(F).multiplyScalar(.4).addScaledVector(r, .9), new THREE.Vector3(0, 1, 0), _s.copy(r).negate().add(_v.set(0, -1, 0)), .85);
         }
         headPos(c, _p); B.helm.position.copy(_p); B.helm.rotation.y = c.yaw;
       }
@@ -1000,8 +1001,10 @@ export function initFire(ctx) {
         g.position.set(-.08, .62, .36); g.rotation.set(0, 0, 0);
         if (c.armIK && c.model) {
           const r = _w.set(-Math.cos(c.yaw), 0, Math.sin(c.yaw));
-          c.armIK('R', c.root.localToWorld(_p.set(-.02, 1.15, .36)), _s.copy(r).add(_v.set(0, -1, 0)));
-          c.armIK('L', c.root.localToWorld(_p.set(.12, .95, .42)), _s.copy(r).negate().add(_v.set(0, -1, 0)));
+          // اليمين قافلة على مسكة الطفاية، والشمال ماسكة الخرطوم
+          const F = new THREE.Vector3(Math.sin(c.yaw), 0, Math.cos(c.yaw));
+          c.grab('R', g.localToWorld(_p.set(0, .565, .02)), new THREE.Vector3().copy(F).multiplyScalar(.7).addScaledVector(r, -.7), new THREE.Vector3(0, -1, 0), _s.copy(r).add(_v.set(0, -1, 0)), .85);
+          c.grab('L', g.localToWorld(_p.set(.1, .32, .12)), new THREE.Vector3().copy(F).multiplyScalar(.5).addScaledVector(r, .85), new THREE.Vector3(0, -.5, 0).addScaledVector(F, -.6), _s.copy(r).negate().add(_v.set(0, -1, 0)), .8);
         }
       } else {
         // الجردل قدامه بإيديه الاتنين، ولما يرمي بيتقلب لقدام
@@ -1009,8 +1012,9 @@ export function initFire(ctx) {
         g.position.set(0, thr ? .95 : .62, thr ? .5 : .36); g.rotation.set(thr ? -1.1 : 0, 0, 0);
         if (c.armIK && c.model) {
           const r = _w.set(-Math.cos(c.yaw), 0, Math.sin(c.yaw)), y = thr ? 1.25 : .95, z = thr ? .55 : .36;
-          c.armIK('R', c.root.localToWorld(_p.set(-.13, y, z)), _s.copy(r).add(_v.set(0, -1, 0)));
-          c.armIK('L', c.root.localToWorld(_p.set(.13, y, z)), _s.copy(r).negate().add(_v.set(0, -1, 0)));
+          // الكفين على جناب الجردل نفسه
+          const F = new THREE.Vector3(Math.sin(c.yaw), 0, Math.cos(c.yaw)); g.updateMatrixWorld(true);
+          for (const [sd, sg] of [['R', -1], ['L', 1]]) c.grab(sd, g.localToWorld(_p.set(sg * .142, .2, 0)), new THREE.Vector3().copy(F).add(_v.set(0, thr ? .5 : -.1, 0)), new THREE.Vector3().copy(r).multiplyScalar(sg), _s.copy(r).multiplyScalar(-sg).add(_v.set(0, -1, 0)), .2);
         }
       }
     });

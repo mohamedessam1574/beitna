@@ -3,8 +3,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character, gateStep } from './character.js?v=149';
-import { dressGar } from './garments.js?v=149';
+import { Character, gateStep } from './character.js?v=150';
+import { dressGar } from './garments.js?v=150';
+import { clearArm, clearIdleArms, seatFeet, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface, stride } from './body.js?v=150';
 
 // شخصيات واقعية (Quaternius Universal Base Characters - CC0) + الكرتونية القديمة
 export const MODELS = {
@@ -129,14 +130,14 @@ const CLIP = {
   sit: 'sit', ride: 'sit', watch: 'sit', dine: 'sit', toilet: 'sit', guitar: 'idle', swing: 'sit', drive: 'drive',
   sleep: 'die', lie: 'die', nap: 'die',
   hug: 'holding-both', rock: 'holding-both', sing: 'holding-both', feedb: 'holding-both',
-  cook: 'interact-right', dishes: 'interact-right', wash: 'interact-right', laundry: 'crouch', sprinkle: 'interact-right', bbq: 'interact-right',
+  wish: 'idle', cook: 'interact-right', dishes: 'interact-right', wash: 'interact-right', laundry: 'crouch', sprinkle: 'interact-right', bbq: 'interact-right',
   fix: 'interact-right', open: 'pick-up', take: 'interact-right', chop: 'interact-right', brew: 'interact-right', feedp: 'interact-right', give: 'interact-right', eat: 'interact-right', drink: 'interact-right', water: 'interact-left',
   count: 'idle', slow: 'idle', push: 'holding-both', soak: 'sit', fill: 'interact-right', robe: 'interact-right', switch: 'interact-right', kneel: 'crouch', hide: 'crouch', pet: 'crouch', feed: 'crouch', clean: 'crouch', bathe: 'crouch', change: 'crouch', crawl: 'crouch',
 };
 export const FACE = { r: .13, y: .17, z: .2 };
 export const SLEEP = { r: 0, z: 0, y: .08 };
 const ONCE = new Set(['die', 'pick-up', 'jump', 'consume']);
-const NAP = [-Math.PI / 2, -1.0, .14, 0];
+const NAP = [-1.6, -1.14, .15, .11];
 // القعدة والنوم: بنظبط مكان الشخصية على الحاجة نفسها (حتى لو اتنقلت أو اتلفّت)
 const SEATED = new Set(['sit', 'watch', 'dine', 'toilet', 'swing']);
 const LYING = new Set(['sleep', 'lie', 'nap']);
@@ -180,12 +181,31 @@ function hitObj(obj, o, d, far) {
 export function fitSeat(spot) {
   const r = { x: spot.px, z: spot.pz, y: spot.py || 0 };
   const obj = spot.obj; if (!obj) return r;
+  // كرسي السفرة ممكن يكون لسه مشدود لبرّه: بنقيس على مكانه الأصلي
+  obj.children.forEach(o => { if (o.userData.z0 !== undefined) o.position.z = o.userData.z0; });
   const fx = Math.sin(spot.ry), fz = Math.cos(spot.ry), base = Math.max(r.y, .35);
   const hb = hitObj(obj, _o.set(r.x, base + .17, r.z), _dir.set(-fx, 0, -fz), .75)[0];
   if (hb) { const s = THREE.MathUtils.clamp(hb.distance - BACK, -.15, .3); r.x -= fx * s; r.z -= fz * s; }
   const hs = hitObj(obj, _o.set(r.x, base + .25, r.z), DOWN, base + .25).find(h => h.point.y > .12);
   if (hs) r.y = hs.point.y;
+  Object.assign(r, probeSeat(obj, r, fx, fz));
+  // الكرسي عميق عن طول الفخد: بنقعد أقرب للحرف عشان الركب تتني عليه مش على المرتبة
+  if (r.edge > .4) { const s = Math.min(.14, r.edge - .4); r.x += fx * s; r.z += fz * s; r.edge -= s; if (r.desk) { r.desk.x += 0; } }
   return r;
+}
+// حرف الكرسي اللي قدام، والسفرة لو قدامه سفرة، ومساند الدراعات (كله بيتقاس من الشكل نفسه)
+function probeSeat(obj, r, fx, fz) {
+  const out = { edge: 0 }, lx = fz, lz = -fx;
+  for (let d = .1; d < .85; d += .05) { const h = hitObj(obj, _o.set(r.x + fx * d, r.y + .14, r.z + fz * d), DOWN, .3)[0]; if (!h) break; out.edge = d; }
+  for (let d = .1; d < .6; d += .05) {
+    const h = hitObj(obj, _o.set(r.x + fx * d, r.y + .75, r.z + fz * d), DOWN, .62)[0];
+    if (h && h.point.y > r.y + .18 && h.point.y < r.y + .42) { out.desk = { x: r.x + fx * d, y: h.point.y, z: r.z + fz * d, d }; break; }
+  }
+  if (!out.desk) for (const [s, sg] of [['L', 1], ['R', -1]]) for (const w of [.24, .29, .34]) {
+    const h = hitObj(obj, _o.set(r.x + fx * .16 + lx * sg * w, r.y + .5, r.z + fz * .16 + lz * sg * w), DOWN, .42)[0];
+    if (h && h.point.y > r.y + .12 && h.point.y < r.y + .32) { (out.arm ||= {})[s] = new THREE.Vector3(h.point.x + fx * .1, h.point.y, h.point.z + fz * .1); break; }
+  }
+  return out;
 }
 // شيل الطبق بالإيدين وانت ماشي: الرجلين من حركة المشي والإيدين من حركة الشيل
 const ARM = /_(L|R)_(Clavicle|UpperArm|Forearm|Hand|Finger)/;
@@ -340,8 +360,9 @@ export class Avatar extends Character {
   setPose(kind, spot) {
     const p0 = this.root.position.clone(), y0 = this.yaw, had = !!this.pose;
     super.setPose(kind, spot);
+    this.seat = null;
     if (spot && SEATED.has(kind) && kind !== 'swing') {
-      const f = fitSeat(spot);
+      const f = this.seat = fitSeat(spot);
       this.root.position.set(f.x, f.y, f.z);
     }
     // القعدة بالراحة (طلب محمد): الجسم بيلف ضهره للكرسي وينزل في نص ثانية بدل ما يتنقل مرة واحدة
@@ -379,8 +400,39 @@ export class Avatar extends Character {
       aim(c, _u1.subVectors(F3, K3).normalize(), _u2.subVectors(T, K3).normalize());
     }
   }
-  // دراع بيوصل لنقطة (إيد في إيد، حضن، رقص): IK بعضمتين زي الرجلين، والكوع بيتجه ناحية pole
+  // دراع بيوصل لنقطة (إيد في إيد، حضن، رقص) من غير ما الإيد أو الكوع يدخلوا في جسمه هو (body.js، نسخة 150)
   armIK(side, T, pole) {
+    if (!this.armTo(side, T, pole)) return false;
+    (this._ikd ||= {})[side] = 1;
+    if (this.rb) clearArm(this, side, T, pole, (t, p) => this.armTo(side, t, p));
+    return true;
+  }
+  grip(side, amt, thumb) { if (this.rb) grip(this, side, amt, thumb); }
+  handTo(side, fingers, palm, k) { if (this.rb) { handTo(this, side, fingers, palm, k); clearHand(this, side); } }
+  // بيمسك نقطة P بالكف نفسه (مش بالرسغ): الصوابع ناحية fingers وبطن الكف ناحية palm وقافلة g
+  grab(side, P, fingers, palm, pole, g = .8) {
+    if (!this.rb || !this.model) return false;
+    const f = new THREE.Vector3().copy(fingers).normalize(), p = new THREE.Vector3().copy(palm); p.addScaledVector(f, -p.dot(f)).normalize();
+    const W = new THREE.Vector3().copy(P).addScaledVector(f, -.085).addScaledVector(p, -.03);
+    if (!this.armIK(side, W, pole)) return false;
+    handTo(this, side, f, p); grip(this, side, g); return true;
+  }
+  swingPose(ang, rope, dt) { swingPose(this, ang, rope, dt); }
+  // مكان الحاجة جوه الكف (بيرجع false لو الموديل مفيهوش صوابع)
+  palm(side, pos, quat) { return !!(this.rb && this.model) && palmFrame(this, side, pos, quat); }
+  // نقطة على وش الجسم نفسه (ضهر، وسط، كتف) عشان إيد التاني تتحط عليها بالظبط
+  surface(part, s, dir, out, up) { return this.rb && this.model ? surface(this, part, s, dir, out, up) : null; }
+  // القعدة: الرجلين على الأرض والإيدين مرتاحة (بتتنده تاني بعد ما الضهر يسند)
+  restSeat(dt) { if (this.rb && this.model) { seatFeet(this, this.seat || {}); restHands(this, this.seat || {}, dt); } }
+  // آخر الفريم: الدراعات اللي محدش حرّكها بنتأكد إنها برّه الجسم
+  settle() {
+    const d = this._ikd; this._ikd = null;
+    if (!this.rb || !this.model || !this.root.visible || this._bedPose || this.mode === 'walk' || LYING.has(this.mode) || this.mode === 'slip') return;
+    const s = ['L', 'R'].filter(k => !(d && d[k])); if (s.length) clearIdleArms(this, s);
+    this._ikd = null;
+  }
+  // IK بعضمتين زي الرجلين، والكوع بيتجه ناحية pole
+  armTo(side, T, pole) {
     const A = this.armBones || (this.armBones = (() => { if (!this.model) return null; const b = {}; this.model.traverse(o => { if (o.isBone) b[o.name] = o; }); const g = s => [b[`Bip01_${s}_UpperArm`], b[`Bip01_${s}_Forearm`], b[`Bip01_${s}_Hand`]]; return b.Bip01_L_UpperArm ? { L: g('L'), R: g('R') } : null; })());
     if (!A) return false;
     const [u, f, h] = A[side];
@@ -475,7 +527,15 @@ export class Avatar extends Character {
     if (hb && this.clips[clip]) { const b = clip + '#b'; if (!this.clips[b]) this.clips[b] = masked(this.clips[clip], false); clip = b; }
     this.play(clip);
     this.armsLayer(hb);
-    if (this.actions[clip]) this.actions[clip].timeScale = clip.startsWith('walk') ? 1.35 * (this.walkMul || 1) : 1;   // walkMul: أبطأ وهو جعان
+    // المشي على قد السرعة الحقيقية: سرعة الخطوة وطولها محسوبين من المسافة اللي اتمشت فعلًا (نسخة 150)
+    let str = 0;
+    if (this.rb && dt > 0) {
+      const P = this.root.position, o = this._wp || (this._wp = { x: P.x, z: P.z, v: 2.1 }), d = Math.hypot(P.x - o.x, P.z - o.z);
+      if (mode === 'walk') { if (d < .6) o.v += (THREE.MathUtils.clamp(d / dt, .6, 3.6) - o.v) * Math.min(1, dt * 7); str = 1 + .2 * THREE.MathUtils.clamp((o.v - .9) / 1.1, 0, 1.25); }
+      else o.v = 1.8;
+      o.x = P.x; o.z = P.z;
+    }
+    if (this.actions[clip]) this.actions[clip].timeScale = !clip.startsWith('walk') ? 1 : str ? this._wp.v / ((this.g === 'f' ? 1.31 : 1.13) * str) : 1.35 * (this.walkMul || 1);   // walkMul: أبطأ وهو جعان
     this.mixer && this.mixer.update(dt);
 
     // لمسات إضافية
@@ -485,7 +545,11 @@ export class Avatar extends Character {
     if (this.rb && mode === 'nap') { const N = window.__nap || NAP; B.rotation.order = 'YXZ'; B.rotation.set(-Math.PI / 2, N[0], 0); B.position.set(N[1], N[2], N[3]); }
     else if (this.rb && ['sleep', 'lie', 'slip'].includes(mode)) { B.rotation.order = 'YXZ'; B.rotation.set(-Math.PI / 2, 0, 0); B.position.y = .12; B.position.z = mode === 'slip' ? .9 : .3; }
     else if (['sleep', 'lie', 'nap'].includes(mode)) { B.position.y = this.real ? .02 : SLEEP.y; B.rotation.y = SLEEP.r; B.position.z = this.real ? -.45 : SLEEP.z; }
-    if (this.rb && (SEATED.has(mode) || mode === 'soak')) { B.position.y = .01 - BUTT; this.fixLegs(); }
+    if (this.rb && mode === 'swing') B.position.y = .01 - BUTT;
+    else if (this.rb && SEATED.has(mode)) { B.position.y = .01 - BUTT; seatFeet(this, this.seat || {}); restHands(this, this.seat || {}, dt); }
+    else if (this.rb && mode === 'soak') { B.position.y = .01 - BUTT; this.fixLegs(); }
+    else if (this.rb && mode === 'guitar') B.position.y = 0;
+    else if (this.rb && (clip === 'crouch' || clip === 'pick-up')) { if (this.g === 'm') { _dir.set(-Math.sin(this.yaw), 0, -Math.cos(this.yaw)); this.lean('Bip01_Spine1', _dir, mode === 'clean' ? 0 : .32); this.lean('Bip01_Head', _dir, .15); } if (mode === 'clean') { _dir.set(Math.sin(this.yaw), 0, Math.cos(this.yaw)); this.lean('Bip01_Spine1', _dir, this.g === 'm' ? .12 : .5); } floorFeet(this); restHands(this, { noLap: 1, crouch: 1 }, dt); this._ikd = null; }
     else if (['sit', 'watch', 'dine', 'toilet', 'guitar', 'swing', 'ride'].includes(mode)) { B.position.y = this.rb ? .16 : -.02; if (this.rb) B.position.z = -.08; }
     if (mode === 'drive') B.position.y = this.rb ? .05 : -.1;
     if (mode === 'slow') { B.rotation.z = Math.sin(this.t * 1.7) * .035; B.position.y = Math.abs(Math.sin(this.t * 1.7)) * .012; }
@@ -494,6 +558,7 @@ export class Avatar extends Character {
     if (mode === 'scared') { B.position.y = Math.abs(Math.sin(this.t * 14)) * .25; B.rotation.z = Math.sin(this.t * 25) * .08; }
     if (mode === 'wet') B.rotation.z = Math.sin(this.t * 40) * .04;
     if (mode === 'slip') B.position.y = .05;
+    if (str > 1 && mode === 'walk') { B.position.y -= .03 * (str - 1); stride(this, str); }
     if (this._ease) {
       const e = this._ease; e.k -= dt / e.dur;
       if (e.k <= 0) this._ease = null;

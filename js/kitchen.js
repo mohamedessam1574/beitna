@@ -539,7 +539,7 @@ export function initKitchen(ctx) {
   const BOTH = new Set(['plate', 'empty', 'ingr', 'chop', 'box', 'bag']);
   const _n = new THREE.Vector3(), _l = new THREE.Vector3(), _f = new THREE.Vector3(), _t = new THREE.Vector3(), _t2 = new THREE.Vector3(), _pl = new THREE.Vector3(), _pr = new THREE.Vector3();
   const neckOf = c => { const b = c.model && (c._kn !== undefined ? c._kn : (c._kn = c.model.getObjectByName('Bip01_Neck') || null)); return b ? b.getWorldPosition(_n) : null; };
-  const mouthOf = (c, out) => { const b = c.model && c.model.getObjectByName('Bip01_Head'); if (!b) return null; b.getWorldPosition(out); return out.add(_t2.set(Math.sin(c.yaw) * .11, -.07, Math.cos(c.yaw) * .11)); };
+  const mouthOf = (c, out) => { const b = c.model && c.model.getObjectByName('Bip01_Head'); if (!b) return null; b.getWorldPosition(out); return out.add(_t2.set(Math.sin(c.yaw) * .115, .015, Math.cos(c.yaw) * .115)); };
   // نقطة قدام الشخصية: قدام (fw) وشمال (lf) وتحت الرقبة (dn)
   const front = (out, fw, lf, dn) => out.copy(_n).addScaledVector(_f, fw).addScaledVector(_l, lf).add(_t2.set(0, -dn, 0));
   const pole = (side, up = -.5) => new THREE.Vector3().copy(_l).multiplyScalar(side === 'L' ? .7 : -.7).addScaledVector(_f, -.25).add(_t2.set(0, up, 0)).normalize();
@@ -551,36 +551,92 @@ export function initKitchen(ctx) {
     if (!neckOf(c)) return false;
     _f.set(Math.sin(c.yaw), 0, Math.cos(c.yaw)); _l.set(Math.cos(c.yaw), 0, -Math.sin(c.yaw));
     const t = c.t || 0, m = c.mode;
+    if (m === 'chop' && c.pose && chopHands(c, h, t)) return true;
     if (!h) {
       if (c.carry) { c.armIK('L', front(_pl, .3, .1, .47), pole('L')); c.armIK('R', front(_pr, .3, -.12, .44), pole('R')); return true; }
       if (WORK.has(m) && c.pose) {
         const k = m === 'chop' ? Math.max(0, Math.sin(t * 11)) * .06 : 0;
-        if (m === 'cook' && world.pot) { world.pot.getWorldPosition(_t); _t.y += .14; _t.x += Math.cos(t * 4) * .05; _t.z += Math.sin(t * 4) * .05; c.armIK('R', _t, pole('R')); c.armIK('L', front(_pl, .38, .2, .62), pole('L')); return true; }
-        if (m === 'take') { c.armIK('R', front(_pr, .5, -.15, .35 + Math.sin(t * 2) * .05), pole('R')); return true; }
-        c.armIK('R', front(_pr, .45, -.12, .6 - k), pole('R')); c.armIK('L', front(_pl, .45, .14, .62), pole('L'));
+        if (m === 'cook' && world.pot) { world.pot.getWorldPosition(_t); _t.y += .14; _t.x += Math.cos(t * 4) * .05; _t.z += Math.sin(t * 4) * .05; c.armIK('R', _t, pole('R')); if (c.handTo) { c.handTo('R', _t.copy(_f).addScaledVector(_l, .55), _t2.set(0, -.55, 0).addScaledVector(_l, .7)); c.grip('R', .85); } c.armIK('L', front(_pl, .34, .27, .6), pole('L')); return true; }
+        if (m === 'take') { c.grab('R', front(_pr, .54, -.12, .35 + Math.sin(t * 2) * .05), V3().copy(_f), V3().copy(_l).add(_t2.set(0, -.5, 0)), pole('R'), .4 + .3 * Math.sin(t * 2)); return true; }
+        if (m === 'brew' && kettle && kettle.parent) {   // إيده على مسكة البراد
+          const K = kettle.parent.localToWorld(V3().copy(kettle.position).add(_t2.set(0, .2, 0)));
+          if (K.distanceTo(_n) < 1.1) { c.grab('R', K, V3().copy(_f).addScaledVector(_l, .5), V3().set(0, -1, 0), pole('R', -.2), .85); return true; }
+        }
+        c.grab('R', front(_pr, .47, -.1, .6 - k), V3().copy(_f).addScaledVector(_l, .4), V3().copy(_l).add(_t2.set(0, -.8, 0)), pole('R'), .8); c.grab('L', front(_pl, .47, .12, .62), V3().copy(_f).addScaledVector(_l, -.6), _t2.set(0, -1, 0), pole('L'), .45);
         return true;
       }
       if (m === 'push') { const k = (c.pushK || 0) * .18; c.armIK('L', front(_pl, .38 + k, .18, .3), pole('L', -.2)); c.armIK('R', front(_pr, .38 + k, -.18, .3), pole('R', -.2)); return true; }
       return false;
     }
     if (m === 'feedp' || (m === 'eat' && BOTH.has(h.t))) {
-      // الطبق في الشمال، والمعلقة رايحة جاية من الطبق للبُق
-      front(_pl, .3, .12, .5); c.armIK('L', _pl, pole('L'));
+      // الطبق على كف الشمال، والمعلقة رايحة جاية من الطبق للبُق (طرف المعلقة هو اللي بيوصل، مش الإيد)
+      const C = front(_c, .3, .1, .5);
+      c.grab('L', _pl.copy(C).add(_t2.set(0, -.012, 0)), _d1.copy(_f).multiplyScalar(.8).addScaledVector(_l, -.6), _t2.set(0, 1, 0), pole('L'), .2); h._c = C.clone();
       const who = m === 'feedp' ? near(c) : c, mo = who && mouthOf(who, _t);
-      const s = Math.pow(Math.max(0, Math.sin(t * Math.PI)), .7);
-      front(_pr, .32, -.02, .46);
-      if (mo) _pr.lerp(mo, s);
-      c.armIK('R', _pr, pole('R'));
+      const s = Math.pow(Math.max(0, Math.sin(t * Math.PI)), .7), from = _pr.copy(C).addScaledVector(_l, -.09).addScaledVector(_f, -.02).add(_t2.set(0, .11, 0));
+      const dir = _d2.set(0, -.75, 0).addScaledVector(_l, .55).addScaledVector(_f, .3).normalize();   // فوق الطبق المعلقة نازلة
+      if (mo) {
+        const to = m === 'feedp' ? V3().subVectors(mo, from).setY(0).normalize() : V3().copy(_f).multiplyScalar(-.75).addScaledVector(_l, .65).normalize();
+        from.lerp(V3().copy(mo).addScaledVector(to, -.15).add(_t2.set(0, -.015, 0)), s); dir.lerp(to, s).normalize();
+      }
+      const fin = V3().copy(_l).multiplyScalar(.75).addScaledVector(_f, .5).addScaledVector(dir, -V3().copy(_l).multiplyScalar(.75).addScaledVector(_f, .5).dot(dir) * .4);
+      c.grab('R', from, fin, _t2.set(0, -.6, 0).addScaledVector(_f, -.5), pole('R'), .72); h._dir = dir.clone();
       return true;
     }
-    if (BOTH.has(h.t)) { c.armIK('L', front(_pl, .33, .13, .48), pole('L')); c.armIK('R', front(_pr, .33, -.13, .48), pole('R')); return true; }
-    // كوباية أو ببرونة في اليمين، ولو بيشرب بتروح لبُقّه
-    front(_pr, .28, -.14, .45);
-    if (m === 'give') front(_pr, .5, -.06, .32);
-    if (h.t === 'cup' && (m === 'drink' || c._sipping)) { const mo = mouthOf(c, _t); if (mo) _pr.lerp(mo, Math.pow(Math.max(0, Math.sin(t * 1.4)), 1.5)); }
-    c.armIK('R', _pr, pole('R'));
+    const w = TWO[h.t] || (h.t === 'gift' && TWO[h.d]);
+    if (w) {
+      // حاجة بالإيدين: كل كف على جنبها بالظبط، والصوابع تحتها
+      const C = front(_c, w.fw + (m === 'give' ? .14 : 0), 0, w.dn - (m === 'give' ? .06 : 0)); h._c = C.clone();
+      for (const [sd, sg] of [['L', 1], ['R', -1]])
+        c.grab(sd, V3().copy(C).addScaledVector(_l, sg * w.r).addScaledVector(_f, -.015).add(_t2.set(0, w.y, 0)), V3().copy(_f).addScaledVector(_l, -sg * w.in).add(_t2.set(0, w.up || 0, 0)), V3().copy(_l).multiplyScalar(-sg * w.side).add(_t2.set(0, w.pu, 0)), pole(sd), w.g);
+      return true;
+    }
+    // كوباية أو ببرونة في اليمين، ولو بيشرب بتروح لبُقّه وتميل
+    front(_pr, .3, -.12, .44); let k = 0;
+    if (m === 'give') front(_pr, .5, -.04, .32);
+    const mo = h.t === 'cup' && (m === 'drink' || c._sipping) ? mouthOf(c, _t) : null;
+    if (mo) { k = Math.pow(Math.max(0, Math.sin(t * 1.4)), 1.5); _pr.lerp(V3().copy(mo).addScaledVector(_f, .035).addScaledVector(_l, -.012).add(_t2.set(0, -.045, 0)), k); }
+    c.grab('R', _pr, V3().copy(_f).multiplyScalar(1 - k * .85).addScaledVector(_l, .25 + k), V3().copy(_l).multiplyScalar(1 - k).addScaledVector(_f, -k * 1.1), pole('R', -.5 - k * .4), .55);
+    h._tip = k;
     return true;
   }
+  // بيقطّع بجد: السكينة في اليمين طالعة نازلة، والشمال ماسكة الخضار على اللوح، والطبق محطوط على الرخامة جنبه
+  let veg = null, knifeHome = null;
+  function chopHands(c, h, t) {
+    const it = world.items.kcounter, o = it && it.obj, kn = o && o.userData.knife; if (!kn || !c.grab) return false;
+    if (!knifeHome) knifeHome = { p: kn.position.clone(), q: kn.quaternion.clone() };
+    if (!veg) {
+      veg = new THREE.Group(); o.add(veg);
+      const cu = new THREE.Mesh(new THREE.CylinderGeometry(.021, .021, .13, 12), mat('#5d9a3c', { roughness: .6 })); cu.rotation.z = Math.PI / 2; cu.position.x = -.045; veg.add(cu); veg.userData.cu = cu;
+      for (let i = 0; i < 6; i++) { const s = new THREE.Mesh(new THREE.CylinderGeometry(.021, .021, .006, 12), mat(i % 2 ? '#a9cf83' : '#b9da95', { roughness: .6 })); s.position.set(.05 + (i % 3) * .035, -.015, (i % 2 ? .03 : -.02) + i * .004); s.rotation.y = i; veg.add(s); }
+      veg.position.set(0, .952, .1); shad(veg);
+    }
+    veg.visible = true; veg.userData.on = 1;
+    const cut = Math.abs(Math.sin(t * 5.5)), sl = ((t * .11) % 1), W = (x, y, z) => o.localToWorld(V3().set(x, y, z));
+    veg.userData.cu.scale.y = 1 - sl * .55; veg.userData.cu.position.x = -.045 - sl * .03;
+    const edge = .025 - sl * .065;
+    // السكينة: السلاح قدّام فوق طرف الخضار، والمقبض ناحيته
+    const tip = W(edge, .938 + cut * .035, .02), hd = W(edge + .05, .975 + cut * .05, .19), dir = V3().subVectors(tip, hd).normalize();
+    c.grab('R', hd, V3().copy(_l).multiplyScalar(.85).addScaledVector(_f, .45).add(_t2.set(0, -.25, 0)), V3().copy(_f).multiplyScalar(-.2).add(_t2.set(0, -1, 0)), pole('R', -.2), .85);
+    c.grab('L', W(-.075, .985, .1), V3().copy(_f).multiplyScalar(.75).addScaledVector(_l, -.7).add(_t2.set(0, -.35, 0)), _t2.set(0, -1, 0), pole('L', -.2), .55);
+    if (c.palm && c.palm('R', _d1)) hd.copy(_d1);
+    // المقبض في الكف وطرف السلاح على اللوح
+    const x = V3().subVectors(tip, hd).normalize().negate(), y = V3().set(0, 1, 0), z = V3().crossVectors(x, y).normalize(); y.crossVectors(z, x);
+    _sm.makeBasis(x, y, z); _q.setFromRotationMatrix(_sm); kn.parent.getWorldQuaternion(_kq).invert(); kn.quaternion.copy(_kq.multiply(_q)); kn.position.copy(kn.parent.worldToLocal(hd));
+    if (h) { h._c = W(.42, .955, .02); h._put = 1; }
+    c.lean && c.lean('Bip01_Head', V3().copy(_f).multiplyScalar(.6).add(_t2.set(0, -.5, 0)), .18);
+    return true;
+  }
+  const _kq = new THREE.Quaternion();
+  function chopIdle() { if (veg && !veg.userData.on && veg.visible) { veg.visible = false; const kn = world.items.kcounter?.obj?.userData.knife; if (kn && knifeHome) { kn.position.copy(knifeHome.p); kn.quaternion.copy(knifeHome.q); } } if (veg) veg.userData.on = 0; }
+  const V3 = () => new THREE.Vector3(), _d1 = V3(), _d2 = V3();
+  // نص عرض الحاجة، ومكانها قدام الجسم، وميل الكف: side ناحية بعض، pu لفوق
+  const TWO = {
+    plate: { fw: .36, dn: .46, r: .115, y: -.004, in: .35, side: .25, pu: 1, g: .3 }, empty: { fw: .36, dn: .46, r: .115, y: -.004, in: .35, side: .25, pu: 1, g: .3 },
+    ingr: { fw: .34, dn: .46, r: .1, y: .0, in: .3, side: 1, pu: .7, g: .3 }, chop: { fw: .34, dn: .46, r: .1, y: .0, in: .3, side: 1, pu: .7, g: .3 },
+    box: { fw: .38, dn: .52, r: .185, y: .06, in: .05, side: 1, pu: .15, g: .12 }, bag: { fw: .35, dn: .52, r: .15, y: .03, in: .5, side: 1, pu: .3, g: .25 },
+    pad: { fw: .32, dn: .5, r: .068, y: 0, in: .35, side: 1, pu: .35, up: .1, g: .5 }, choco: { fw: .34, dn: .46, r: .1, y: 0, in: .2, side: .6, pu: .8, g: .35 }, teddy: { fw: .32, dn: .52, r: .085, y: .1, in: .3, side: 1, pu: .1, g: .25 },
+  };
   // معلقة خشب في الإيد اليمين وانت بتقلّب الحلة (بدل ما الإيد تلف فاضية)
   const stirs = new Map(), _sq = new THREE.Quaternion(), _sx = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2 - .35);
   function stirSpoon(c, on) {
@@ -588,7 +644,7 @@ export function initKitchen(ctx) {
     const B = on && bonesOf(c);
     if (!B) { if (s) { scene.remove(s); stirs.delete(c); } return; }
     if (!s) { s = shad(makeSpoon(true)); scene.add(s); stirs.set(c, s); }
-    B.R.getWorldPosition(_b); s.position.copy(_b).add(_a.set(Math.sin(c.yaw) * .05, -.02, Math.cos(c.yaw) * .05));
+    if (!(c.palm && c.palm('R', s.position))) { B.R.getWorldPosition(_b); s.position.copy(_b).add(_a.set(Math.sin(c.yaw) * .05, -.02, Math.cos(c.yaw) * .05)); }
     s.quaternion.setFromAxisAngle(_up, c.yaw).multiply(_sx);
   }
   function placeProp(c, h) {
@@ -609,23 +665,27 @@ export function initKitchen(ctx) {
     const feeding = c.mode === 'feedp' || (c.mode === 'eat' && BOTH.has(h.t));
     const B = bonesOf(c), yaw = c.yaw;
     const fx = Math.sin(yaw), fz = Math.cos(yaw);
-    if (B) {
-      B.L.getWorldPosition(_a); B.R.getWorldPosition(_b);
-      if (feeding) _c.copy(_a).add(_b.set(fx * .07, -.03, fz * .07)), B.R.getWorldPosition(_b);
-      else if (BOTH.has(h.t)) _c.addVectors(_a, _b).multiplyScalar(.5).add(_a.set(fx * .06, -.03, fz * .06));
-      else _c.copy(_b).add(_a.set(fx * .06, -.03, fz * .06));
-    } else {
-      _c.set(c.pos.x + fx * .35, c.pos.y + 1.0, c.pos.z + fz * .35);
-    }
-    e.obj.position.copy(_c);
     e.obj.quaternion.setFromAxisAngle(_up, yaw);
+    if (B && h._c) _c.copy(h._c);
+    else if (B && c.palm && c.palm('R', _c)) {
+      // جوه الكف: نص الكوباية عند بطن الكف، وبتميل على البُق وهو بيشرب
+      const k = h._tip || 0; if (k > .01) e.obj.quaternion.premultiply(_q.setFromAxisAngle(_a.set(Math.cos(yaw), 0, -Math.sin(yaw)), -k * .75));
+      _c.add(_a.set(0, h.t === 'bottle' ? -.07 : h.t === 'gift' ? -.04 : -.036, 0).applyQuaternion(e.obj.quaternion));
+    } else if (B) { B.R.getWorldPosition(_b); _c.copy(_b).add(_a.set(fx * .06, -.03, fz * .06)); }
+    else _c.set(c.pos.x + fx * .35, c.pos.y + 1.0, c.pos.z + fz * .35);
+    e.obj.position.copy(_c);
     // المعلقة في الإيد اليمين وانت بتأكّل
     if (feeding && B && !e.spoon) { e.spoon = shad(makeSpoon()); scene.add(e.spoon); }
     if (e.spoon) {
       if (!feeding || !B) { scene.remove(e.spoon); e.spoon = null; }
-      else { B.R.getWorldPosition(_b); e.spoon.position.copy(_b).add(_a.set(fx * .03, .01, fz * .03)); e.spoon.quaternion.setFromAxisAngle(_up, yaw); }
+      else {
+        if (!(c.palm && c.palm('R', e.spoon.position))) B.R.getWorldPosition(e.spoon.position);
+        const d = h._dir || _a.set(fx, 0, fz); e.spoon.position.addScaledVector(d, .02);
+        _sm.lookAt(d, _sz, Math.abs(d.y) > .95 ? _a.set(fx, 0, fz) : _up); e.spoon.quaternion.setFromRotationMatrix(_sm);
+      }
     }
   }
+  const _sm = new THREE.Matrix4(), _sz = new THREE.Vector3();
   // الغطا على اللي نايم
   const plaid = (() => {
     const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d');
@@ -753,6 +813,7 @@ export function initKitchen(ctx) {
     if (ctx.place() !== 'home' && st().hold) setHold(null);
     const m = me(); if (!m) return;
     if (st().cov && !LYING.includes(m.mode)) ctx.publish({ cov: null });
+    chopIdle();
     placeProp(m, hold());
     placeBlanket(m, !!st().cov);
     ctx.others().forEach(o => {

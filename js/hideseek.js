@@ -330,9 +330,9 @@ export function initHS(ctx) {
     const h = headOf(c); if (!h) return;
     h.getWorldPosition(_a);
     const f = _b.set(Math.sin(c.yaw), 0, Math.cos(c.yaw)), r = _c.set(-Math.cos(c.yaw), 0, Math.sin(c.yaw));
-    _a.addScaledVector(f, .13).add(_s.set(0, .03, 0));
-    c.armIK('L', _p.copy(_a).addScaledVector(r, -.045), new THREE.Vector3().copy(r).negate().add(_s.set(0, -.6, 0)));
-    c.armIK('R', _p.copy(_a).addScaledVector(r, .045), new THREE.Vector3().copy(r).add(_s.set(0, -.6, 0)));
+    // الكفين على العينين والصوابع لفوق (كانت الإيد داخلة في الوش)
+    _a.addScaledVector(f, .125).add(_s.set(0, .055, 0));
+    for (const [sd, sg] of [['L', -1], ['R', 1]]) c.grab(sd, _p.copy(_a).addScaledVector(r, .042 * sg), new THREE.Vector3(0, 1, 0).addScaledVector(r, -.45 * sg).addScaledVector(f, -.15), new THREE.Vector3().copy(f).negate(), new THREE.Vector3().copy(r).multiplyScalar(sg).add(_s.set(0, -.6, 0)), .12);
   }
   function hsTick(dt) {
     animProps(dt);

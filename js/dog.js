@@ -4,7 +4,8 @@
 // بيجوع ولو جعان أوي بيحرس أضعف. فسحة بالسلسلة، يجيب الكورة، يتعلم «اقعد» و«هات إيدك» بالتدريج،
 // بيجري عليكم لما تيجوا، بينبح على الضيوف والديليفري لحد ما تقوله «خلاص»، وبيجري ورا القطة لحد ما يتعودوا على بعض.
 import * as THREE from 'three';
-import { buildDog } from './dogmodel.js?v=149';
+import { buildDog } from './dogmodel.js?v=150';
+import { petHand } from './body.js?v=150';
 
 const HOUSE = { x: 10.3, z: 2.0, yaw: -Math.PI / 2 };       // بيت الكلب وبابه ناحية البيت
 const DOORPT = [9.25, 2.0];                                   // قدام باب بيته
@@ -470,13 +471,13 @@ export function initDog(ctx) {
   }
   function doorBlocks(x, z) { const d = ctx.doors && ctx.doors(); return !!(d && d.blocks && d.blocks(x, z)); }
   function leashLine(c) {
-    const hand = c.model && c.model.getObjectByName('Bip01_L_Hand');
-    const a = hand ? hand.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(c.pos.x, .9, c.pos.z);
+    try { const sy = Math.sin(c.yaw), cy = Math.cos(c.yaw); c.grab && c.grab('L', new THREE.Vector3(c.pos.x + sy * .3 + cy * .26, .92, c.pos.z + cy * .3 - sy * .26), new THREE.Vector3(sy, -.25, cy), new THREE.Vector3(-cy, 0, sy), new THREE.Vector3(cy, -.5, -sy), .85); } catch { }
+    const pv = new THREE.Vector3(), hand = c.model && c.model.getObjectByName('Bip01_L_Hand');
+    const a = c.palm && c.palm('L', pv) ? pv : hand ? hand.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(c.pos.x, .9, c.pos.z);
     const b = D.m.collar.userData.leashAt.getWorldPosition(new THREE.Vector3());
     const pa = leashG.attributes.position, sag = Math.max(0, .5 - a.distanceTo(b) * .3);
     for (let i = 0; i <= LN; i++) { const k = i / LN; pa.setXYZ(i, a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k - Math.sin(k * Math.PI) * sag, a.z + (b.z - a.z) * k); }
     pa.needsUpdate = true; leash.visible = ctx.here();
-    try { c.armIK && c.armIK('L', new THREE.Vector3(c.pos.x + Math.sin(c.yaw) * .25 + Math.cos(c.yaw) * .28, .85, c.pos.z + Math.cos(c.yaw) * .25 - Math.sin(c.yaw) * .28), new THREE.Vector3(Math.cos(c.yaw), -.5, -Math.sin(c.yaw))); } catch { }
   }
 
   /* ===================== كل فريم ===================== */
@@ -506,6 +507,7 @@ export function initDog(ctx) {
     const ms = D.m.state; ms.night = !!ctx.dark();
     D.m.update(dt);
     D.m.root.position.set(D.x, Math.max(D.y, ctx.inside(D.x, D.z) ? FY : 0), D.z); D.m.root.rotation.y = D.yaw;
+    if (ctx.here()) for (const u of onlineUids()) { const c = u === uid() ? ctx.me() : ctx.charOf(u); if (c && c.mode === 'pet' && Math.hypot(c.pos.x - D.x, c.pos.z - D.z) < 1.3) { D.m.root.updateMatrixWorld(true); petHand(c, D.m.bones, .1); } }
     if (world.items.dog) { world.items.dog.x = D.x; world.items.dog.z = D.z; }
   }
   function marks(want) {

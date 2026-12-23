@@ -182,12 +182,13 @@ export function initReal2(ctx) {
       let p = phones.get(c); if (!p) { p = phoneObj(); scene.add(p); phones.set(c, p); }
       // الموبايل قدام الصدر والشاشة باصة لفوق ناحية الوش
       front(_a, .27, 0, .34);
-      p.position.copy(_a);
+      p.position.copy(_a).addScaledVector(_f, .075).addScaledVector(_up, .075);
       p.quaternion.setFromEuler(new THREE.Euler(-1.0, c.yaw, 0, 'YXZ'));
       // الإيدين ماسكينه من الجنبين، والإبهام اليمين بيكتب
       const tap = Math.max(0, Math.sin(t * 14)) * .012;
       c.armIK('L', _b.copy(_a).addScaledVector(_l, .045).add(_t.set(0, -.02, 0)), pole('L', -.6));
       c.armIK('R', _b.copy(_a).addScaledVector(_l, -.045).add(_t.set(0, -.02 + tap, 0)), pole('R', -.6));
+      if (c.handTo) for (const [s, sg] of [['L', 1], ['R', -1]]) { c.handTo(s, _b.copy(_f).multiplyScalar(.8).addScaledVector(_l, -sg * .35).addScaledVector(_up, .55), _a.copy(_l).multiplyScalar(-sg * .8).addScaledVector(_f, -.2).addScaledVector(_up, .6)); c.grip(s, .55, s === 'R' ? .2 + tap * 30 : .3); }
     }
     for (const [c, p] of phones) if (!live.has(c)) { scene.remove(p); phones.delete(c); }
     dbgS.phone = live.size;
@@ -216,8 +217,9 @@ export function initReal2(ctx) {
       // الإيد اليمين قدام الصدر ماسكة العصاية، والشمسية فوق الراس بالظبط
       front(_a, .2, -.08, .3);
       c.armIK('R', _a, pole('R', -.7));
-      const hb = wpos(c, 'Bip01_R_Hand', _b) || _a;
-      u.position.copy(hb);
+      if (c.handTo) { c.handTo('R', _b.copy(_f).addScaledVector(_l, .5), _t.copy(_l).addScaledVector(_f, -.5)); c.grip('R', 1); }
+      if (!(c.palm && c.palm('R', _b))) wpos(c, 'Bip01_R_Hand', _b);
+      u.position.copy(_b); u.position.y -= .06;
       // ميلة خفيفة لقدام ناحية الراس
       u.quaternion.setFromEuler(new THREE.Euler(-.12, c.yaw, .08, 'YXZ'));
     }

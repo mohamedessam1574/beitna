@@ -29,7 +29,7 @@ export async function run(c) {
     const BN = ['Pelvis', 'Spine1', 'Spine2', 'Head', 'L_Calf', 'R_Calf', 'L_Foot', 'R_Foot', 'L_Thigh', 'R_Thigh'].map(n => 'Bip01_' + n);
     let mn = 9, pair = ''; for (const x of BN) for (const y of BN) { const d = L(me, x).distanceTo(L(pc, y)); if (d < mn) { mn = d; pair = x + '~' + y; } }
     log(mn > .18 ? '✓' : '❌', 'closest body bones me/her', f2(mn), pair);
-    const w = L(pc, 'Bip01_Spine1'), hs = ['L', 'R'].map(s => L(me, `Bip01_${s}_Hand`));
+    const w = L(pc, 'Bip01_Spine1'), hs = ['L', 'R'].map(s => L(me, `Bip01_${s}_Hand`).lerp(L(me, `Bip01_${s}_Finger2`), .8));   // بطن الكف مش الرسغ
     const hand = hs[0].distanceTo(w) < hs[1].distanceTo(w) ? hs[0] : hs[1];
     log(hand.distanceTo(w) < .3 ? '✓' : '❌', 'my hand on her waist', f2(hand.distanceTo(w)), 'hand y', f2(hand.y), 'her waist y', f2(w.y), 'arm over', me._armOver);
     // بتقوم ← الحضن يخلص

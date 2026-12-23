@@ -349,6 +349,7 @@ export function initPillow(ctx) {
     if (s > .75) { c._pfThrow = 0; return -1; }
     return s;
   }
+  const V3 = () => new THREE.Vector3();
   function holdPillow(c, i) {
     const pm = pillows[i];
     if (!c.armIK || !c.model || !neckOf(c)) { pm.pos.set(c.pos.x + Math.sin(c.yaw) * .35, c.pos.y + 1.05, c.pos.z + Math.cos(c.yaw) * .35); pm.q.setFromEuler(_e.set(1.2, c.yaw, 0)); return; }
@@ -365,7 +366,9 @@ export function initPillow(ctx) {
     pm.q.setFromEuler(_e.set(tilt, c.yaw, 0, 'YXZ'));
     // الإيدين على جناب المخدة
     _a.copy(_c).addScaledVector(_l, .3); _b.copy(_c).addScaledVector(_l, -.3);
-    c.armIK('L', _a, pole('L', ph >= 0 && ph < .5 ? .4 : -.5)); c.armIK('R', _b, pole('R', ph >= 0 && ph < .5 ? .4 : -.5));
+    const pu = ph >= 0 && ph < .5 ? .4 : -.5;
+    c.grab('L', _a.addScaledVector(_l, -.02), V3().copy(_f).addScaledVector(_l, -.25), V3().copy(_l).negate().add(V3().set(0, .35, 0)), pole('L', pu), .4);
+    c.grab('R', _b.addScaledVector(_l, .02), V3().copy(_f).addScaledVector(_l, .25), V3().copy(_l).add(V3().set(0, .35, 0)), pole('R', pu), .4);
   }
   // اللي اتضرب بيتزق لورا شوية
   function hitReact(c) {

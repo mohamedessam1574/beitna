@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as T from './textures.js?v=149';
+import * as T from './textures.js?v=150';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -122,7 +122,7 @@ const F = {
     [.42, .8, 1.5].forEach(y => box(g, .72, .012, .04, M('#cfd8de', { transparent: true, opacity: .7 }), 0, y, .3, false));
     [[-.22, .43, '#e8f4ff', .18], [-.08, .43, '#f2c14e', .12], [.12, .43, '#e74c3c', .09], [.25, .81, '#7fc97f', .1], [-.2, .81, '#ffffff', .14], [0, 1.51, '#9fd3ff', .1]].forEach(([x, y, c, h]) => box(g, .07, h, .03, M(c, { roughness: .4 }), x, y + .012, .302, false));
     const door = (y0, h, mags) => {
-      const p = new THREE.Group(); p.position.set(-.4, 0, .3); g.add(p);
+      const p = new THREE.Group(); p.userData.mv = 1; p.position.set(-.4, 0, .3); g.add(p);
       box(p, .8, h - .01, .05, m, .4, y0, .025);
       box(p, .04, Math.min(.5, h * .45), .04, metal, .72, y0 + (y0 ? .08 : h - .55), .07);
       if (mags) [[.2, .4, '#e74c3c'], [.4, .3, '#f1c40f'], [.3, .5, '#3498db']].forEach(([x, y, c]) => box(p, .08, .08, .02, M(c), x, y0 + y - .1, .06));
@@ -149,9 +149,11 @@ const F = {
       box(g, .03, .03, .18, M('#c0c0c0', { metalness: .9, roughness: .2 }), 0, 1.2, -.16);
     }
     if (kind === 'board') { // لوح تقطيع وسكينة
-      box(g, .42, .025, .28, M('#c89a62', { roughness: .7 }), -.1, .885, -.04);
-      box(g, .2, .006, .035, M('#d5d8db', { metalness: .9, roughness: .2 }), .2, .89, .08);
-      box(g, .09, .016, .025, M('#2b2b2b'), .34, .89, .08);
+      box(g, .42, .02, .28, M('#c89a62', { roughness: .7 }), 0, .911, .08);
+      // السكينة لوحدها عشان تتمسك وانت بتقطّع (نسخة 150): النص عند المقبض، والسلاح ناحية -x
+      const k = new THREE.Group(); k.userData.mv = 1; k.position.set(.36, .919, .1); g.add(k); g.userData.knife = k;
+      box(k, .19, .034, .005, M('#d5d8db', { metalness: .9, roughness: .2 }), -.145, -.023, 0);
+      box(k, .11, .022, .016, M('#2b2b2b'), 0, -.011, 0); k.rotation.x = Math.PI / 2;
     }
     if (kind === 'stove') {
       box(g, .62, .02, .55, M('#111', { roughness: .2 }), 0, .91, 0);
@@ -216,7 +218,7 @@ const F = {
     box(inner, 1.4, .02, .02, M('#c0c0c0', { metalness: .8 }), 0, 1.86, .305, false);
     ['#e2574c', '#3b6ea8', '#f2c14e', '#ffffff', '#2f9e6d', '#8e5bb5', '#222831'].forEach((c, i) => box(inner, .15, .85 + (i % 3) * .1, .012, M(c, { roughness: .9 }), -.6 + i * .2, 1.85 - (.85 + (i % 3) * .1), .31, false));
     const doors = [-1, 1].map(sd => {
-      const p = new THREE.Group(); p.position.set(sd * .75, 0, .3); g.add(p);
+      const p = new THREE.Group(); p.userData.mv = 1; p.position.set(sd * .75, 0, .3); g.add(p);
       box(p, .745, 2.0, .03, w, -sd * .3725, .08, .015);
       box(p, .03, .3, .03, gold, -sd * .69, 1.0, .045);
       return { p, open: sd < 0 ? -1.75 : 1.75 };
@@ -265,7 +267,7 @@ const F = {
     box(g, .62, .85, .6, M('#f3f3f3', { roughness: .3 }), 0, 0, 0);
     // باب الغسالة بيتفتح (نسخة 125، طلب محمد)
     mesh(new THREE.CircleGeometry(.16, 24), M('#2a3036', { roughness: .4 }), g, 0, .42, .302, false);
-    const dp = new THREE.Group(); dp.position.set(-.2, 0, .31); g.add(dp);
+    const dp = new THREE.Group(); dp.userData.mv = 1; dp.position.set(-.2, 0, .31); g.add(dp);
     mesh(new THREE.TorusGeometry(.18, .03, 8, 24), M('#b0b0b0', { metalness: .6 }), dp, .2, .42, 0);
     const gl = mesh(new THREE.CircleGeometry(.17, 24), M('#4b6b80', { roughness: .1 }), dp, .2, .42, -.005);
     box(g, .5, .08, .01, M('#ddd'), 0, .72, .305);
@@ -628,7 +630,7 @@ export function buildWorld(scene, grid) {
   });
   add(F.sofa('#5b7fa6'), -2.9, 3.2, -Math.PI / 2, [2.3, .95], {
     id: 'sofa', name: 'الكنبة 🛋️', actions: [{ id: 'sit', label: 'اقعد' }, { id: 'watch', label: 'اقعد اتفرج على التلفزيون' }, { id: 'cuddle', c: 1, label: 'اقعدوا لازقين قدام التلفزيون 🥰' }, { id: 'nap', label: 'نام شوية' }],
-    spots: [{ ax: -.18, az: .95, px: -.18, pz: .05, py: .42 }, { ax: .45, az: .95, px: .45, pz: .05, py: .42 }, { ax: 0, az: .95, px: 0, pz: -.05, py: .42 }, { ax: -.02, az: .95, px: -.02, pz: .05, py: .42 }, { ax: .33, az: .95, px: .33, pz: .05, py: .42 }],
+    spots: [{ ax: -.18, az: .95, px: -.18, pz: .05, py: .42 }, { ax: .45, az: .95, px: .45, pz: .05, py: .42 }, { ax: 0, az: .95, px: 0, pz: -.05, py: .42 }, { ax: -.06, az: .95, px: -.06, pz: .05, py: .42 }, { ax: .37, az: .95, px: .37, pz: .05, py: .42 }],
   });
   add(F.coffeeTable(), -5.0, 3.2, Math.PI / 2, [1.2, .65]);
   add(F.armchair(), -6.7, 5.15, Math.PI * .8, [.95, .9], {
@@ -644,23 +646,23 @@ export function buildWorld(scene, grid) {
   /* المطبخ */
   add(F.fridge(), 7.45, .62, -Math.PI / 2, [.8, .7], {
     id: 'fridge', name: 'التلاجة 🧊', actions: [{ id: 'eat', label: 'كُل حاجة' }, { id: 'drink', label: 'اشرب' }],
-    spots: [{ az: .85 }],
+    spots: [{ ax: .2, az: 1.08 }],   // برّه مشوار الضلفة وهي بتتفتح
   });
   add(F.counter(1.2, 'sink'), 7.6, 1.9, -Math.PI / 2, [1.2, .62], {
-    id: 'ksink', name: 'الحوض', actions: [{ id: 'dishes', label: 'اغسل المواعين 🍽️' }], spots: [{ az: .72 }],
+    id: 'ksink', name: 'الحوض', actions: [{ id: 'dishes', label: 'اغسل المواعين 🍽️' }], spots: [{ az: .6 }],
   });
   const stove = add(F.counter(1.2, 'stove'), 7.6, 3.1, -Math.PI / 2, [1.2, .62], {
     id: 'stove', name: 'البوتاجاز 🍳', actions: [{ id: 'cook', label: 'اطبخ' }], spots: [{ az: .62 }],
   });
   world.pot = stove.userData.pot;
   add(F.counter(1.2, 'board'), 7.6, 4.3, -Math.PI / 2, [1.2, .62], {
-    id: 'kcounter', name: 'الرخامة 🔪', actions: [{ id: 'cook', k: 1, label: 'اطبخ أكلة 🍳' }], spots: [{ az: .72 }],
+    id: 'kcounter', name: 'الرخامة 🔪', actions: [{ id: 'cook', k: 1, label: 'اطبخ أكلة 🍳' }], spots: [{ az: .62 }],
   });
   add(F.counter(1.0), 7.6, 5.4, -Math.PI / 2, [1.0, .62]);
   add(F.upperCab(4.6), 7.75, 3.6, -Math.PI / 2, null, null, 1.55);
   // الكراسي جزء من السفرة: بتتنقل وتتلف معاها
   const dt = F.diningTable();
-  [[-.4, -.72, 0], [.4, -.72, 0], [-.4, .72, Math.PI], [.4, .72, Math.PI]].forEach(([dx, dz, r]) => { const c = F.chair(); c.position.set(dx, 0, dz); c.rotation.y = r; dt.add(c); });
+  [[-.4, -.72, 0], [.4, -.72, 0], [-.4, .72, Math.PI], [.4, .72, Math.PI]].forEach(([dx, dz, r]) => { const c = F.chair(); c.userData.mv = 1; c.userData.z0 = dz; c.position.set(dx, 0, dz); c.rotation.y = r; dt.add(c); });
   add(dt, 3.6, 3.2, 0, [1.7, 1.0], {
     id: 'table', name: 'السفرة', actions: [{ id: 'sit', label: 'اقعد على السفرة' }, { id: 'dine', label: 'اتغدّى' }],
     spots: [{ ax: -.4, az: -1.05, px: -.4, pz: -.72, py: .48, ry: 0 }, { ax: .4, az: 1.05, px: .4, pz: .72, py: .48, ry: Math.PI }],
@@ -689,7 +691,7 @@ export function buildWorld(scene, grid) {
     add(pl, -4.5, -2.9); world.lamps.push({ shade, pos: [-4.5, 1.9, -2.9], room: 'bed' });
   }
   add(F.wardrobe(), -7.6, -2.4, Math.PI / 2, [1.5, .62], {
-    id: 'wardrobe', name: 'الدولاب 👕', actions: [{ id: 'outfit', label: 'غيّر لبسك' }], spots: [{ az: .8 }],
+    id: 'wardrobe', name: 'الدولاب 👕', actions: [{ id: 'outfit', label: 'غيّر لبسك' }], spots: [{ az: 1.1 }],
   });
   add(F.dresser(), -2.1, -.35, Math.PI, [1.1, .45]);
   add(F.plant(1), -1.5, -5.5, 0, [.4, .4]);
@@ -705,7 +707,7 @@ export function buildWorld(scene, grid) {
     id: 'bsink', name: 'الحوض', actions: [{ id: 'wash', label: 'اغسل وشك 💦' }], spots: [{ az: .44 }, { ax: -.29, az: .47 }, { ax: .29, az: .47 }, { ax: .62, az: .24 }],
   });
   add(F.washer(), 2.5, -3.5, -Math.PI / 2, [.62, .6], {
-    id: 'washer', name: 'الغسالة 🧺', actions: [{ id: 'laundry', label: 'شغّل الغسيل' }], spots: [{ az: .7 }],
+    id: 'washer', name: 'الغسالة 🧺', actions: [{ id: 'laundry', label: 'شغّل الغسيل' }], spots: [{ az: .98 }],
   });
   add(F.rug(T.noise('#9fd3c7', .05), 1, .6), .6, -4.7);
 
@@ -753,7 +755,8 @@ export function buildWorld(scene, grid) {
     const x = cv.getContext('2d'); x.fillStyle = '#3d6fb6'; x.fillRect(0, 0, 64, 64); x.fillStyle = 'rgba(255,255,255,.5)'; for (let i = 0; i < 64; i += 16) { x.fillRect(i, 0, 6, 64); x.fillRect(0, i, 64, 6); }
     const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 4); t.colorSpace = THREE.SRGBColorSpace;
     box(pc, 1.75, .025, 2.15, new THREE.MeshStandardMaterial({ map: t, roughness: .95 }), 0, 0, 0);
-    [-.32, .32].forEach(px => { const p = box(pc, .48, .1, .3, M('#f4efe6', { roughness: .9 }), px, .02, -.83); p.scale.y = 1; });
+    // مخدات طرية نازلة في النص تحت الراس (مش مكعبات)
+    [-.32, .32].forEach(px => { const p = mesh(new THREE.SphereGeometry(.25, 18, 10), M('#f4efe6', { roughness: .9 }), pc, px, .035, -.93); p.scale.set(1, .2, .62); });
     add(pc, -11.5, -7.5, 0, null, { id: 'picnic', name: 'بطانية النجوم 🌌', actions: [{ id: 'lie', label: 'نام واتفرج على السما 🌌' }], spots: [{ ax: -1.15, az: .62, px: -.32, pz: .62, py: .05, ry: 0 }, { ax: 1.15, az: .62, px: .32, pz: .62, py: .05, ry: 0 }] });
   }
   add(F.mailbox(), -2.3, 15.7, 0, [.3, .45], { id: 'mailbox', name: 'صندوق البريد 📬', actions: [{ id: 'soon2', label: 'الجوابات جاية في التحديث الجاي 💌', disabled: true }], spots: [{ az: -.7, ry: Math.PI }] });
@@ -766,12 +769,12 @@ export function buildWorld(scene, grid) {
   box(fuse, .06, .06, .02, M('#e2574c', { emissive: '#e2574c', emissiveIntensity: .6 }), .12, 1.32, .075);
   add(fuse, 2.8, 6.17, 0, null, { id: 'fuse', name: 'عداد الكهربا ⚡', actions: [{ id: 'fix', label: 'صلّح الكهربا ⚡' }], spots: [{ az: .75, ry: Math.PI }] });
   // هدية على الباب
-  const gift = new THREE.Group();
+  const gift = new THREE.Group(); gift.userData.dyn = 1;   // الغطا والشريطة بيتحركوا، فمش بتندمج
   box(gift, .55, .45, .55, M('#e2574c'), 0, 0, 0);
   box(gift, .6, .1, .6, M('#c8443a'), 0, .45, 0);
   box(gift, .1, .56, .62, M('#f2c14e'), 0, 0, 0); box(gift, .62, .56, .1, M('#f2c14e'), 0, 0, 0);
   [-1, 1].forEach(sd => { const b = mesh(new THREE.TorusGeometry(.1, .03, 6, 12), M('#f2c14e'), gift, sd * .09, .62, 0); b.rotation.y = Math.PI / 2; b.rotation.x = sd * .5; });
-  add(gift, -4, 7.5, .3, null, { id: 'gift', name: 'هدية 🎁', actions: [{ id: 'opengift', label: 'افتح الهدية 🎁' }], spots: [{ az: .8, ry: Math.PI }] });
+  add(gift, -4, 7.5, .3, null, { id: 'gift', name: 'هدية 🎁', actions: [{ id: 'opengift', label: 'افتح الهدية 🎁' }], spots: [{ az: 1.0, ry: Math.PI }] });
   gift.visible = false;
 
   world.ground = ground;
@@ -820,7 +823,12 @@ export function buildWorld(scene, grid) {
       if (skip.has(ch) || !ch.isGroup || ch.userData.shade || ch.userData.screen || ch.userData.pot || ch.userData.glass || ch.userData.dyn) return;
       let dyn = false; ch.traverse(o => { if (o !== ch && (o.userData.shade || o.userData.screen || o.userData.pot || o.isLight || o.isSkinnedMesh)) dyn = true; });
       if (dyn) return;
-      const meshes = []; ch.traverse(o => { if (o.isMesh) meshes.push(o); });
+      // الحتت اللي بتتحرك (ضلف التلاجة والدولاب، باب الغسالة، كراسي السفرة) بتندمج لوحدها جوه نفسها.
+      // قبل كده كانت بتندمج مع باقي الحاجة، فالضلفة كانت بتلف فاضية والباب اللي بيبان عمره ما اتفتح (نسخة 150)
+      const mv = []; ch.traverse(o => { if (o !== ch && o.userData.mv) mv.push(o); });
+      const inMv = o => { for (; o && o !== ch; o = o.parent) if (o.userData.mv) return true; return false; };
+      mv.forEach(g => { const l = []; g.traverse(o => { if (o.isMesh) l.push(o); }); if (l.length > 1) mergeInto(g, l, true); });
+      const meshes = []; ch.traverse(o => { if (o.isMesh && !inMv(o)) meshes.push(o); });
       if (meshes.length > 1) mergeInto(ch, meshes, true);
     });
     // 2) الحاجات الصغيرة الثابتة (السور، حجارة الممر، خطوط الشارع...)
@@ -904,7 +912,7 @@ function placeShopItem0(world, id) {
       const tl = mesh(new THREE.ConeGeometry(.04, .07, 4), M(c), f, -.09, 0, 0); tl.rotation.z = Math.PI / 2;
       f.position.set(0, 1.05 + i * .06, 0); g.add(f); world.fish.push({ f, ph: i * 1.7, sp: .6 + i * .15 });
     });
-    add(g, 2.4, 5.55, Math.PI, [1.3, .5], { id: 'aquarium', name: 'حوض السمك 🐠', actions: [{ id: 'feedfish', label: 'أكّل السمك 🐟' }], spots: [{ az: .8 }] });
+    add(g, 2.4, 5.55, Math.PI, [1.3, .5], { id: 'aquarium', name: 'حوض السمك 🐠', actions: [{ id: 'feedfish', label: 'أكّل السمك 🐟' }], spots: [{ az: .58 }] });
   }
   if (id === 'swing') {
     const g = new THREE.Group(), w = M('#8a5a33');

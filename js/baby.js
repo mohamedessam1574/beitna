@@ -1,9 +1,9 @@
 // النونة: الطلب ← الحمل ← الولادة ← الاسم ← الرعاية والكبر
 import * as THREE from 'three';
-import { sfx, musicBoxNote } from './audio.js?v=149';
-import { playMini } from './minigames.js?v=149';
-import { Avatar as Character } from './avatar.js?v=149';
-import { BabyBody } from './babymodel.js?v=149';
+import { sfx, musicBoxNote } from './audio.js?v=150';
+import { playMini } from './minigames.js?v=150';
+import { Avatar as Character } from './avatar.js?v=150';
+import { BabyBody } from './babymodel.js?v=150';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NAMES = { f: ['ليلى', 'مريم', 'فريدة', 'حور', 'جنى', 'ملك', 'سلمى', 'كارما'], m: ['ياسين', 'آدم', 'يوسف', 'عمر', 'مالك', 'زين', 'سليم', 'حمزة'] };
@@ -214,7 +214,7 @@ export function initBaby(ctx) {
   const V = new THREE.Vector3();
   /* البيبي زي الحقيقة (طلب محمد): متشال في الإيدين ويتحرك معاها لو قعدت أو هزّت،
      بيتهز يمين وشمال وانت بتهدهده، والببرونة في الإيد ومايلة على بقه وانت بترضّعه */
-  const _h1 = new THREE.Vector3(), _h2 = new THREE.Vector3(), _hm = new THREE.Vector3(), _bh = new THREE.Vector3(), _sh = new THREE.Vector3(), _bq = new THREE.Quaternion(), _Z = new THREE.Vector3(0, 1, 0);
+  const _h1 = new THREE.Vector3(), _h2 = new THREE.Vector3(), _hm = new THREE.Vector3(), _bh = new THREE.Vector3(), _bh2 = new THREE.Vector3(), _sh = new THREE.Vector3(), _bq = new THREE.Quaternion(), _Z = new THREE.Vector3(0, 1, 0);
   const hbone = (ch, n) => ch && ch.model ? (ch._bb && ch._bbM === ch.model ? ch._bb : (ch._bbM = ch.model, ch._bb = {}), ch._bb[n] !== undefined ? ch._bb[n] : (ch._bb[n] = ch.model.getObjectByName(n) || null)) : null;
   let bottle = null, rockT = 0, holdRef = null, swayYaw = 0;
   const realDbg = { follow: 0, sway: 0, bottle: false };
@@ -239,8 +239,10 @@ export function initBaby(ctx) {
     c.heldSide = (bx * Math.cos(c.yaw) - bz * Math.sin(c.yaw)) >= 0 ? 1 : -1;
     // الإيدين تحت البيبي: الشمال تحت ضهره (والكوع عند راسه)، واليمين تحت قعدته
     const busyR = holder.mode === 'feedb';
-    W(CR.x - .06, CR.y + .03, dz - .03, _hT); W(.35, -1, -.35, _pl).sub(_c); holder.armIK('L', _hT.clone(), _pl.clone().normalize());
-    if (!busyR) { W(CR.x - .17 * k, CR.y + .03, dz - .04, _hT); W(-.35, -1, -.3, _pl).sub(_c); holder.armIK('R', _hT.clone(), _pl.clone().normalize()); }
+    W(CR.x + .02, CR.y + .03, dz - .02, _hT); W(.35, -1, -.35, _pl).sub(_c);
+    // الكف مفرود تحت ضهره والصوابع لجوه (مش الرسغ بس)
+    holder.grab('L', _hT.clone().add(new THREE.Vector3(0, -.03, 0)), new THREE.Vector3(-cy * .85 + sy * .45, 0, sy * .85 + cy * .45), new THREE.Vector3(-sy * .35, 1, -cy * .35), _pl.clone().normalize(), .3);
+    if (!busyR) { W(CR.x - .25 * k, CR.y + .05, dz - .03, _hT); W(-.35, -1, -.3, _pl).sub(_c); holder.grab('R', _hT.clone().add(new THREE.Vector3(0, -.03, 0)), new THREE.Vector3(cy * .85 + sy * .45, 0, -sy * .85 + cy * .45), new THREE.Vector3(-sy * .35, 1, -cy * .35), _pl.clone().normalize(), .3); }
     return true;
   }
   function realBaby(c, holder, st, dt) {
@@ -293,9 +295,9 @@ export function initBaby(ctx) {
       const sh = hbone(feeder, 'Bip01_R_UpperArm'); sh ? sh.getWorldPosition(_sh) : _sh.copy(feeder.pos).add(_Z);
       const dir = _h1.subVectors(_bh, _sh); const d = dir.length(); dir.normalize();
       const hand = _h2.copy(_sh).addScaledVector(dir, Math.min(.56, Math.max(.2, d - .12)));
-      feeder.armIK && feeder.armIK('R', hand.clone(), new THREE.Vector3(0, -1, 0));
+      if (feeder.grab) { const cr = new THREE.Vector3().crossVectors(_Z, dir).normalize(); feeder.grab('R', hand.clone(), cr.clone().addScaledVector(dir, .3), new THREE.Vector3(0, .8, 0).addScaledVector(dir, .3), new THREE.Vector3(0, -1, 0).addScaledVector(cr, -.4), .75); if (feeder.palm('R', _bh2)) hand.copy(_bh2); }
       // الببرونة من الإيد للبق، والحلمة ناحية البق
-      bottle.position.copy(hand).addScaledVector(dir, .06);
+      bottle.position.copy(hand).addScaledVector(dir, .02);
       _bq.setFromUnitVectors(_Z, dir.clone().add(new THREE.Vector3(0, -.35, 0)).normalize());
       bottle.quaternion.copy(_bq);
       bottle.visible = true; realDbg.bottle = true;

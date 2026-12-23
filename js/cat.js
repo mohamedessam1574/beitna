@@ -3,7 +3,8 @@
 // بتتمطع وتلحس نفسها، بتخربش الكنبة وتوقّع الريموت من على الترابيزة، بتمشي وراك وتتمسح في رجلك وتقعد في حضنك،
 // وبتتخض وتستخبى لما الحرامي يدخل. جهاز واحد (الأصغر في الـ uid) هو اللي بيقرر، والتاني بيشوف نفس الخطة بالظبط.
 import * as THREE from 'three';
-import { buildCat } from './catmodel.js?v=149';
+import { buildCat } from './catmodel.js?v=150';
+import { petHand } from './body.js?v=150';
 
 export const CAT_DOOR = [-4.72, 6.88];
 const BOWL = { x: 6.0, z: 5.64 }, WATER = { x: 6.32, z: 5.64 };
@@ -650,7 +651,7 @@ export function initCat(ctx) {
         const yaw = c.yaw || 0, fx = Math.sin(yaw), fz = Math.cos(yaw), lx = Math.cos(yaw), lz = -Math.sin(yaw);
         const hand = c.model && c.model.getObjectByName('Bip01_R_Hand');
         const hp = hand ? hand.getWorldPosition(_v.set(0, 0, 0)).clone() : new THREE.Vector3(c.pos.x + fx * .3, 1, c.pos.z + fz * .3);
-        try { c.armIK && c.armIK('R', new THREE.Vector3(c.pos.x + fx * .45 - lx * .15, .95, c.pos.z + fz * .45 - lz * .15), new THREE.Vector3(-lx, -.5, -lz).normalize()); } catch { }
+        try { c.grab && c.grab('R', new THREE.Vector3(c.pos.x + fx * .45 - lx * .15, 1.0, c.pos.z + fz * .45 - lz * .15), new THREE.Vector3(fx * .5 + lx * .8, 0, fz * .5 + lz * .8), new THREE.Vector3(fx * .4, -.8, fz * .4), new THREE.Vector3(-lx, -.5, -lz).normalize(), .85); if (c.palm && c.palm('R', _v)) hp.copy(_v).add(new THREE.Vector3(-fx * .03, .01, -fz * .03)); } catch { }
         const t = plan.t, sw = Math.sin(t * 2.1), up = Math.max(0, Math.sin(t * 1.3));
         const tip = new THREE.Vector3(hp.x + fx * .5, hp.y - .05, hp.z + fz * .5);
         const fpos = new THREE.Vector3(c.pos.x + fx * (1.0 + Math.cos(t * 1.7) * .25) + lx * sw * .45, .05 + up * .45, c.pos.z + fz * (1.0 + Math.cos(t * 1.7) * .25) + lz * sw * .45);
@@ -732,6 +733,7 @@ export function initCat(ctx) {
     C.m.update(dt);
     if (plan && plan.steps[plan.i] && plan.steps[plan.i].k === 'rub') C.m.body.rotation.z = plan.st.lean || 0;
     C.m.root.position.set(C.x, Math.max(C.y, ctx.inside(C.x, C.z) ? FY : 0), C.z); C.m.root.rotation.y = C.yaw;
+    if (here) for (const [, c] of chars()) if (c.mode === 'pet' && Math.hypot(c.pos.x - C.x, c.pos.z - C.z) < 1.1) { C.m.root.updateMatrixWorld(true); petHand(c, C.m.bones, .055); }
     if (world.items.cat) { world.items.cat.x = C.x; world.items.cat.z = C.z; }
     // الخرخرة
     const wantPurr = here && C.m.state.purr > 0;

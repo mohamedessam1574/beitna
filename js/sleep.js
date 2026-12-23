@@ -148,7 +148,7 @@ export function initSleep(ctx) {
     if (sideK > .5) {
       const low = uL.y < uR.y ? 'L' : 'R', hi = low === 'L' ? 'R' : 'L';
       // الدراع اللي تحت: تحت المخدة جنب الراس
-      c.armIK(low, head.clone().addScaledVector(F.up, .13).addScaledVector(F.fwd, .07).addScaledVector(DOWN, .05), F.up.clone().multiplyScalar(.3).add(F.fwd).normalize());
+      c.armIK(low, head.clone().addScaledVector(F.up, -.02).addScaledVector(F.fwd, .17).addScaledVector(DOWN, .1), F.up.clone().multiplyScalar(.3).add(F.fwd).normalize());
       // اللي فوق: قدامه على المرتبة، أو على وسط حبيبه لو في حضنه
       const ls = cuddle && !little && H ? H.little : null, lw = ls && wp(ls, 'Bip01_Spine1', V());
       c._armOver = ls && s.cud > .6 ? hi : null;
@@ -156,13 +156,15 @@ export function initSleep(ctx) {
         // الإيد على وسطها من فوق اللحاف
         const lf = frame(ls); lw.addScaledVector(lf.fwd, .04);
         const yTop = duvetTop(lw); if (yTop != null) lw.y = Math.max(lw.y + .12, yTop + .04); else lw.y += .2;
-        c.armIK(hi, lw, F.down.clone().addScaledVector(UP, .6).normalize());
+        if (c.grab) { lw.y -= .015; c.grab(hi, lw, F.fwd.clone().addScaledVector(F.down, .25).addScaledVector(DOWN, .25), DOWN, F.down.clone().addScaledVector(UP, .6).normalize(), .15); } else c.armIK(hi, lw, F.down.clone().addScaledVector(UP, .6).normalize());
       } else c.armIK(hi, chest.clone().addScaledVector(F.fwd, .2).addScaledVector(F.down, .14).addScaledVector(DOWN, .1), F.down.clone().addScaledVector(F.fwd, .3).normalize());
     } else {
       c._armOver = null;
       // على الضهر: الإيدين على البطن
       const pel2 = wp(c, 'Bip01_Spine', V()), lft = V().subVectors(uL, uR).normalize();
-      for (const [sd, sg] of [['L', 1], ['R', -1]]) c.armIK(sd, pel2.clone().addScaledVector(F.up, .12).addScaledVector(F.fwd, .13).addScaledVector(lft, sg * .07), lft.clone().multiplyScalar(sg).add(DOWN).normalize());
+      for (const [sd, sg] of [['L', 1], ['R', -1]]) c.armIK(sd, pel2.clone().addScaledVector(F.up, sg > 0 ? .14 : .08).addScaledVector(F.fwd, .15).addScaledVector(lft, sg * .11), lft.clone().multiplyScalar(sg).addScaledVector(F.fwd, e.sleep ? -.1 : .25).normalize());
+      // الكف مفرود على البطن والصوابع مرتاحة
+      if (c.handTo) for (const [sd, sg] of [['L', 1], ['R', -1]]) { c.handTo(sd, lft.clone().multiplyScalar(-sg).addScaledVector(F.down, .35), F.fwd.clone().negate()); c.grip(sd, .15); }
     }
   }
 
@@ -229,7 +231,7 @@ export function initSleep(ctx) {
       const uL = P('Bip01_L_UpperArm'), uR = P('Bip01_R_UpperArm'), tL = P('Bip01_L_Thigh'), tR = P('Bip01_R_Thigh');
       if (uL && uR) segs.push([uL, uR, .1, .1]);
       if (tL && tR) segs.push([tL, tR, .12, .12]);
-      for (const s of ['L', 'R']) { if (c._armOver === s) continue; const u = P(`Bip01_${s}_UpperArm`), f = P(`Bip01_${s}_Forearm`), h = P(`Bip01_${s}_Hand`); if (u && f) segs.push([u, f, .08, .07]); if (f && h) segs.push([f, h, .07, .06]); }
+      for (const s of ['L', 'R']) { if (c._armOver === s) continue; const u = P(`Bip01_${s}_UpperArm`), f = P(`Bip01_${s}_Forearm`), h = P(`Bip01_${s}_Hand`); if (u && f) segs.push([u, f, .085, .1]); if (f && h) segs.push([f, h, .075, .07]); const g = P(`Bip01_${s}_Finger2`); if (h && g) segs.push([h, g.clone().addScaledVector(V().subVectors(g, h).normalize(), .09), .07, .05]); }
       // اللحاف لحد الكتف
       zt = Math.min(zt, (nk ? nk.z : ch.z - .12) + .04);
     }

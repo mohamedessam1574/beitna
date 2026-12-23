@@ -425,7 +425,7 @@ export function initTV(ctx) {
     g.traverse(o => { if (o.isMesh) o.castShadow = true; });
     return g;
   }
-  const remotes = new Map();
+  const remotes = new Map(), _rq = new THREE.Quaternion(), _rm = new THREE.Matrix4(), _rz = new THREE.Vector3();
   function placeRemote(c, on, t) {
     let r = remotes.get(c);
     if (!on) { if (r) { scene.remove(r); remotes.delete(c); } return; }
@@ -439,10 +439,17 @@ export function initTV(ctx) {
         nb.getWorldPosition(_q);
         const lx = Math.cos(yaw), lz = -Math.sin(yaw), up = Math.sin(Math.min(1, k * 1.6) * Math.PI / 2);
         _v.set(_q.x + fx * (.28 + .14 * up) - lx * .14, _q.y - .38 + .2 * up, _q.z + fz * (.28 + .14 * up) - lz * .14);
-        try { c.armIK('R', _v, _n.set(-lx * .7, -.5, -lz * .7).normalize()); } catch { }
+        // الكف على جنب والصوابع حوالين الريموت (نسخة 150)
+        try { if (c.grab) c.grab('R', _v, new THREE.Vector3(fx, .05, fz), new THREE.Vector3(lx, .35, lz), _n.set(-lx * .7, -.5, -lz * .7).normalize(), .62); else c.armIK('R', _v, _n.set(-lx * .7, -.5, -lz * .7).normalize()); } catch { }
       }
     }
     const hand = c.model && (c._tvHand !== undefined && c._tvHandM === c.model ? c._tvHand : (c._tvHandM = c.model, c._tvHand = c.model.getObjectByName('Bip01_R_Hand') || null));
+    // الريموت جوه الكف بالظبط وبيمشي مع اتجاه الصوابع
+    if (hand && c.palm && c.palm('R', _v, _rq)) {
+      c.grip('R', .62); _q.set(1, 0, 0).applyQuaternion(_rq); _n.set(0, 1, 0).applyQuaternion(_rq);
+      _v.addScaledVector(_n, -.012); r.position.copy(_v).addScaledVector(_q, .02);
+      _rm.lookAt(_q, _rz, _n); r.quaternion.setFromRotationMatrix(_rm); return;
+    }
     if (hand) { hand.getWorldPosition(_v); r.position.copy(_v).add(_q.set(fx * .05, -.01, fz * .05)); }
     else r.position.set(c.pos.x + fx * .3 - Math.cos(yaw) * .12, c.pos.y + .68, c.pos.z + fz * .3 + Math.sin(yaw) * .12);
     r.rotation.set(-.35 - k * .6, yaw, 0, 'YXZ');

@@ -2,7 +2,7 @@
 // فستان خروج، عباية. كل قطعة متفصّلة على جسم الشخصية نفسها (نفس العضم) فبتتحرك معاها في المشي والقعدة،
 // والجيبة الطويلة نازلة لحد الرجلين وبتمشي مع متوسط الرجلين عشان متتقطعش زي البنطلون.
 import * as THREE from 'three';
-import { bodyOf, infoOf, rigid } from './wear.js?v=149';
+import { bodyOf, infoOf, rigid } from './wear.js?v=150';
 
 const _v = new THREE.Vector3(), _c = new THREE.Color(), _o = new THREE.Vector3();
 const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -236,12 +236,12 @@ const SPECS = {
     parts.push({ geo: skirt(I, bix, { t0: .06, t1: I.tFoot + .02, flare: .2, pf: .05, split: .2, legW: .55, folds: .05, col: h => h > .955 ? GOLD : A }), mat: MAT.cloth() });
     return { parts, under: [A, A, '#121212'] };
   },
-  // 🧹 لبس الخدامة: جلابية كحلي لحد نص السمانة بمريلة بيضا قدام، وكُم لحد الكوع
+  // 🧹 لبس الخدامة: جلابية كحلي لحد نص السمانة بمريلة بيضا قدام، وكُم طويل بأساور بيضا
   maidu: (I, body, bix) => {
     const N = '#2e3d5c', W = '#f2efe6';
     const parts = [{ geo: shell(body, I, i => {
       const c = I.CAT[i], t = I.T[i], lat = I.LAT[i], fw = I.FW[i];
-      if (c === 1) return I.U[i] < .62 ? { pf: .03 + (I.U[i] > .56 ? .008 : 0), col: N } : null;
+      if (c === 1) return I.U[i] < 1.0 ? { pf: .03 - .008 * sstep(.6, .95, I.U[i]) + (I.U[i] > .95 ? .006 : 0), col: I.U[i] > .95 ? W : N } : null;
       if (!torso(c) || t < -.04 || t > .99) return null;
       if (fw > 0 && t > .88 && Math.abs(lat) < (t - .88) * .6) return null;
       const bib = fw > .02 && t < .62 && t > I.tWaist - .08 && Math.abs(lat) < .1;

@@ -18,7 +18,7 @@ export function initReal(ctx) {
   const box = (p, w, h, d, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = true; p.add(o); return o; };
   const near = (c, it, d) => !!(it && it.obj && it.obj.visible !== false && Math.hypot(c.pos.x - it.x, c.pos.z - it.z) < d);
   const sm = k => k * k * (3 - 2 * k);
-  const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _f = new THREE.Vector3(), _l = new THREE.Vector3(), _n = new THREE.Vector3(), _t = new THREE.Vector3(), _q = new THREE.Quaternion(), _up = new THREE.Vector3(0, 1, 0);
+  const _q1 = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _f = new THREE.Vector3(), _l = new THREE.Vector3(), _n = new THREE.Vector3(), _t = new THREE.Vector3(), _q = new THREE.Quaternion(), _up = new THREE.Vector3(0, 1, 0);
   const bone = (c, n) => { if (!c.model) return null; c._rb = c._rbM === c.model ? c._rb : (c._rbM = c.model, {}); return c._rb[n] !== undefined ? c._rb[n] : (c._rb[n] = c.model.getObjectByName(n) || null); };
   const wpos = (c, n, out) => { const b = bone(c, n); return b ? b.getWorldPosition(out) : null; };
   // اتجاهات الشخصية: قدام وشمال، ونقطة قدامه تحت الرقبة
@@ -26,10 +26,17 @@ export function initReal(ctx) {
   const front = (out, fw, lf, dn) => out.copy(_n).addScaledVector(_f, fw).addScaledVector(_l, lf).add(_t.set(0, -dn, 0));
   const pole = (side, up = -.5) => new THREE.Vector3().copy(_l).multiplyScalar(side === 'L' ? .7 : -.7).addScaledVector(_f, -.25).add(_t.set(0, up, 0)).normalize();
   const canIK = c => !!(c.armIK && c.model && c.rb);
+  // الكف: الصوابع باصة فين وبطن الكف فين (قدام/شمال/فوق)، وقد إيه قافلة. وبعدها الحاجة بتتحط جوه الكف نفسه (نسخة 150)
+  const _hf = new THREE.Vector3(), _hp = new THREE.Vector3(), _pq = new THREE.Vector3();
+  const dir = (out, a) => out.copy(_f).multiplyScalar(a[0]).addScaledVector(_l, a[1]).addScaledVector(_up, a[2]);
+  const hand = (c, s, fing, palm, g) => { if (fing && c.handTo) c.handTo(s, dir(_hf, fing), dir(_hp, palm)); if (g !== undefined && c.grip) c.grip(s, g); };
+  // يمسك نقطة بالكف نفسه
+  const grab = (c, s, P, fing, palm, up, g) => c.grab ? c.grab(s, P, dir(_hf, fing), dir(_hp, palm), pole(s, up), g) : c.armIK(s, P, pole(s, up));
+  const inPalm = (c, s, o, fallback) => { if (c.palm && c.palm(s, _pq)) o.position.copy(_pq); else o.position.copy(fallback); return o.position; };
 
   /* ================= الأجهزة اللي بتتفتح ================= */
   const APP = [
-    { id: 'fridge', d: 1.4, modes: ['eat', 'drink', 'take'], snd: 'drawer' },
+    { id: 'fridge', d: 1.6, modes: ['eat', 'drink', 'take'], snd: 'drawer' },
     { id: 'micro', d: 1.1, modes: ['take'], snd: 'drawer' },
     { id: 'washer', d: 1.4, modes: ['laundry'], snd: 'drawer' },
     { id: 'wardrobe', d: 1.5, modes: [], snd: 'doorOpen' },
@@ -37,10 +44,11 @@ export function initReal(ctx) {
   const pulse = (id, s = 4) => { const a = APP.find(q => q.id === id); if (a) a.until = performance.now() + s * 1000; };
   function appliances(dt, cs) {
     const now = performance.now();
+    for (const c of cs) { if ((c.mode === 'eat' || c.mode === 'drink')) c._frT = (c._frT || 0) + dt; else c._frT = 0; }
     for (const a of APP) {
       const it = I(a.id), doors = it && it.obj && it.obj.userData.doors; if (!doors) continue;
       if (a.id === 'wardrobe' && ctx.hsOn && ctx.hsOn()) continue; // الاستغماية بتفتح الدولاب بنفسها
-      const want = now < a.until || cs.some(c => a.modes.includes(c.mode) && near(c, it, a.d));
+      const want = now < a.until || cs.some(c => a.modes.includes(c.mode) && near(c, it, a.d) && !(a.id === 'fridge' && c.mode !== 'take' && c._frT > 1.1));
       const was = a.k;
       a.k += Math.max(-dt * 2.6, Math.min(dt * 3.2, (want ? 1 : 0) - a.k));
       if (was === a.k) continue;
@@ -67,6 +75,8 @@ export function initReal(ctx) {
     },
     clothes() { const g = new THREE.Group(); [['#e2574c', 0], ['#3b6ea8', .03], ['#ffffff', .055]].forEach(([c, y], i) => { const s = box(g, .2 - i * .03, .035, .14, M(c, { roughness: 1 }), i * .01, y, 0); s.rotation.y = i * .4; }); return g; },
     tongs() { const g = new THREE.Group(), m = M('#c9ccd0', { metalness: .85, roughness: .25 }); [-1, 1].forEach(s => { const a = box(g, .012, .006, .3, m, s * .012, 0, .13); a.rotation.y = s * .06; }); box(g, .03, .02, .06, M('#222'), 0, 0, -.02); return g; },
+    cloth() { const g = new THREE.Group(); const m = M('#f2d15c', { roughness: 1 }); box(g, .2, .014, .16, m, 0, 0, 0); const f = box(g, .11, .016, .1, M('#e8c03f', { roughness: 1 }), .02, .012, .01); f.rotation.y = .5; return g; },
+    coin() { const g = new THREE.Group(); const o = new THREE.Mesh(new THREE.CylinderGeometry(.016, .016, .004, 14), M('#e2b93b', { metalness: .8, roughness: .25 })); g.add(o); return g; },
     flakes() { const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, .07, 10), M('#f2c14e')); g.add(b); const t = new THREE.Mesh(new THREE.CylinderGeometry(.026, .026, .015, 10), M('#e2574c')); t.position.y = .04; g.add(t); return g; },
   };
   const held = new Map(); // char -> {kind, obj}
@@ -93,7 +103,7 @@ export function initReal(ctx) {
   function drip(p, v, m, floor, life = 1.2) {
     let d = drops.find(q => !q.on);
     if (!d) { if (drops.length > 60) return; d = { o: new THREE.Mesh(dropGeo, m), v: new THREE.Vector3() }; scene.add(d.o); drops.push(d); }
-    d.on = true; d.o.visible = true; d.o.material = m; d.o.position.copy(p); d.v.copy(v); d.floor = floor; d.life = life; d.flake = m === flakeM;
+    d.on = true; d.o.visible = true; d.o.material = m; d.o.position.copy(p); d.v.copy(v); d.floor = floor; d.life = life; d.flake = m === flakeM; d.o.scale.setScalar(d.flake ? .45 : 1);
   }
   function animDrops(dt) {
     for (const d of drops) {
@@ -113,27 +123,31 @@ export function initReal(ctx) {
     for (const c of cs) {
       const m = c.mode;
       // الأكل والشرب من التلاجة: الحاجة في الإيد اليمين وبتروح للبُق مع حركة الأكل
-      if ((m === 'eat' || m === 'drink') && near(c, I('fridge'), 1.4) && c.model) {
+      if ((m === 'eat' || m === 'drink') && near(c, I('fridge'), 1.6) && c.model) {
+        // الأول بيفتح التلاجة وبيمد إيده ياخد الحاجة، وبعدين الباب بيتقفل وهو بياكل
+        if (c._frT < 1.5 && canIK(c) && frame(c)) { const u = c._frT / 1.5, k = sm(Math.min(1, u * 2.2)) * (1 - sm(Math.max(0, u * 2.6 - 1.6))); front(_b, .3 + .27 * k, -.12, .4 - .05 * k); grab(c, 'R', _b, [1, .1, .1], [0, .6, .4], -.5, .3); if (u > .55) { const o = hold(c, m === 'eat' ? 'sandwich' : 'juice'); live.add(c); inPalm(c, 'R', o, _b); o.quaternion.copy(yawQ(c)); } continue; }
         const o = hold(c, m === 'eat' ? 'sandwich' : 'juice'); live.add(c);
         const hb = wpos(c, 'Bip01_R_Hand', _a);
-        if (hb) { frame(c); o.position.copy(hb).addScaledVector(_f, .05).add(_t.set(0, .01, 0)); o.quaternion.copy(yawQ(c)); }
+        if (hb) { frame(c); hand(c, 'R', null, null, m === 'eat' ? .45 : .7); inPalm(c, 'R', o, hb); o.quaternion.copy(yawQ(c)); }
         continue;
       }
       if (!canIK(c) || !frame(c)) continue;
       // المواعين: طبق في الشمال فوق الحوض والإسفنجة بتلف عليه
       if (m === 'dishes' && near(c, I('ksink'), 1.3)) {
-        front(_a, .42, .1, .62); c.armIK('L', _a, pole('L'));
-        front(_b, .43, -.02, .6).add(_t.set(Math.cos(t * 7) * .04, Math.sin(t * 9) * .015, 0).applyQuaternion(yawQ(c)));
+        front(_a, .5, .1, .56); c.armIK('L', _a, pole('L'));
+        front(_b, .5, -.03, .53).add(_t.set(Math.cos(t * 7) * .04, Math.sin(t * 9) * .015, 0).applyQuaternion(yawQ(c)));
         c.armIK('R', _b, pole('R'));
-        const p = hold2(c, 'plate'); live2.add(c); p.position.copy(_a).addScaledVector(_l, -.05); p.quaternion.copy(yawQ(c));
-        const s = hold(c, 'sponge'); live.add(c); s.position.copy(_b).add(_t.set(0, .02, 0)); s.quaternion.copy(yawQ(c));
+        hand(c, 'L', [.75, -.5, .15], [-.5, -.5, .7], .3); hand(c, 'R', [.8, .5, -.2], [.35, .3, -1], .3);
+        const p = hold2(c, 'plate'); live2.add(c); inPalm(c, 'L', p, _a).addScaledVector(_up, .02).addScaledVector(_f, .03); p.quaternion.copy(yawQ(c));
+        const s = hold(c, 'sponge'); live.add(c); inPalm(c, 'R', s, _b); s.quaternion.copy(yawQ(c));
         continue;
       }
       // سقي الزرع: الرشاشة في اليمين مايلة والمية نازلة
       if (m === 'water') {
         const tilt = .55 + Math.sin(t * 1.5) * .08;
         front(_b, .38, -.16, .55); c.armIK('R', _b, pole('R'));
-        const o = hold(c, 'can'); live.add(c); o.position.copy(_b).add(_t.set(0, -.06, 0)); o.quaternion.copy(yawQ(c, tilt));
+        hand(c, 'R', [1, .1, -.25], [0, 1, 0], 1);
+        const o = hold(c, 'can'); live.add(c); o.quaternion.copy(yawQ(c, tilt)); inPalm(c, 'R', o, _b).sub(_t.set(0, .115, -.04).applyQuaternion(o.quaternion));
         if (dripT <= 0) { const sp = o.localToWorld(_t.copy(o.userData.spout)); drip(sp, _a.copy(_f).multiplyScalar(.4).add(_t.set((Math.random() - .5) * .1, -.2, 0)), waterM, .05, 1); }
         continue;
       }
@@ -142,14 +156,17 @@ export function initReal(ctx) {
         const it = I('washer'); it.obj.updateMatrixWorld(); const door = it.obj.localToWorld(_a.set(0, .45, .32));
         const k = (Math.sin(t * 2.2) + 1) / 2;
         _b.copy(_n).addScaledVector(_f, .3).add(_t.set(0, -.45, 0)).lerp(door, .35 + k * .5);
-        c.armIK('L', _t.copy(_b).addScaledVector(_l, .08), pole('L', -.2)); c.armIK('R', _a.copy(_b).addScaledVector(_l, -.08), pole('R', -.2));
-        const o = hold(c, 'clothes'); live.add(c); o.position.copy(_b).add(_t.set(0, -.02, 0)); o.quaternion.copy(yawQ(c));
+        // (كانت الإيد الشمال بتروح لمكان غلط ورا ضهره لأن نفس النقطة كانت بتتكتب عليها قبل ما الدراع يتحرك)
+        c.armIK('L', _q1.copy(_b).addScaledVector(_l, .1), pole('L', -.2)); c.armIK('R', _a.copy(_b).addScaledVector(_l, -.1), pole('R', -.2));
+        hand(c, 'L', [1, -.35, 0], [0, -.7, .7], .35); hand(c, 'R', [1, .35, 0], [0, .7, .7], .35);
+        const o = hold(c, 'clothes'); live.add(c); o.position.copy(_b).addScaledVector(_f, .08).add(_t.set(0, .01, 0)); o.quaternion.copy(yawQ(c));
         continue;
       }
       // الشواية: ماشة في اليمين بتقلب
       if (m === 'bbq') {
         const k = Math.max(0, Math.sin(t * 3)); front(_b, .45, -.1, .62 - k * .06); c.armIK('R', _b, pole('R'));
-        const o = hold(c, 'tongs'); live.add(c); o.position.copy(_b); o.quaternion.copy(yawQ(c, .35 + k * .3));
+        hand(c, 'R', [1, .15, -.3], [0, 1, -.2], .95);
+        const o = hold(c, 'tongs'); live.add(c); inPalm(c, 'R', o, _b); o.quaternion.copy(yawQ(c, .35 + k * .3));
         continue;
       }
       // الوش: الإيدين تحت المية وبعدين على الوش
@@ -158,26 +175,54 @@ export function initReal(ctx) {
         const hd = wpos(c, 'Bip01_Head', _a);
         for (const s of ['L', 'R']) {
           const sd = s === 'L' ? 1 : -1;
-          front(_b, .4, sd * .05, .62);
-          if (hd) _b.lerp(_t.copy(hd).addScaledVector(_f, .1).addScaledVector(_l, sd * .05).add(new THREE.Vector3(0, -.04, 0)), k);
-          c.armIK(s, _b, pole(s, -.3));
+          front(_b, .4, sd * .06, .62);
+          // كل كف على خدّه والصوابع لفوق (مش الإيدين مقصوصين على الوش)، وهو موطي حبة على الحوض
+          if (hd) _b.lerp(_t.copy(hd).addScaledVector(_f, .13).addScaledVector(_l, sd * .075).add(_q1.set(0, -.04, 0)), k);
+          grab(c, s, _b, [.55 - .5 * k, -sd * (.35 - .1 * k), k], [-.9 * k, -sd * .4, 1 - k], -.9, .22);
         }
         continue;
       }
       // أكل السمك: واقف ورافع إيده فوق الحوض وبيرش بصوابعه
       if (m === 'sprinkle' && near(c, I('aquarium'), 1.4)) {
         const it = I('aquarium');
-        _b.set(it.x, 1.5, it.z).lerp(_n, .35).add(_t.set(Math.sin(t * 14) * .01, Math.sin(t * 3) * .02, 0));
+        _b.set(it.x, 1.52, it.z).lerp(_t.copy(_n).setY(1.52), .1); { const sh = wpos(c, 'Bip01_R_UpperArm', _q1); if (sh && sh.distanceTo(_b) > .5) _b.sub(sh).setLength(.5).add(sh); } _b.add(_t.set(Math.sin(t * 14) * .01, Math.sin(t * 3) * .02, 0));
         c.armIK('R', _b, pole('R', -.2));
-        const o = hold(c, 'flakes'); live.add(c); o.position.copy(_b).add(_t.set(0, -.03, 0)); o.quaternion.copy(yawQ(c, 2.2));
-        if (dripT <= 0) drip(_a.copy(_b).add(_t.set(0, -.06, 0)), _t.set((Math.random() - .5) * .08, -.1, (Math.random() - .5) * .08), flakeM, 1.3, 2.2);
+        hand(c, 'R', [1, .2, -.3], [.1, .6, -.8], .8);
+        const o = hold(c, 'flakes'); live.add(c); inPalm(c, 'R', o, _b); o.quaternion.copy(yawQ(c, 2.2));
+        if (dripT <= 0) drip(_a.copy(o.position).addScaledVector(_f, .05).add(_t.set(0, -.05, 0)), _t.set((Math.random() - .5) * .08, -.1, (Math.random() - .5) * .08), flakeM, 1.345, 1.6);
         continue;
       }
+      // التنضيف على الأرض: فوطة في الإيد اليمين بتمسح بدواير، والشمال ساند على ركبته
+      if (m === 'clean') {
+        const a = t * 6; _b.copy(c.pos).addScaledVector(_f, .5 + Math.cos(a) * .06).addScaledVector(_l, -.1 + Math.sin(a) * .09); _b.y = (c.pos.y || 0) + .035;
+        grab(c, 'R', _b, [1, .15, -.35], [-.3, 0, -1], .3, .12);
+        const o = hold(c, 'cloth'); live.add(c); inPalm(c, 'R', o, _b); o.position.y = Math.min(o.position.y, (c.pos.y || 0) + .02); o.quaternion.copy(yawQ(c));
+        continue;
+      }
+      // الهدية: الإيدين على الغطا من الجنبين وبعدين بترفعه
+      if (m === 'open' && near(c, I('gift'), 1.5) && I('gift').obj.visible) {
+        const g = I('gift').obj, k = gift ? gift.k : 0, up = sm(Math.max(0, Math.min(1, (k - .2) / .3)));
+        g.updateMatrixWorld(); g.getWorldPosition(_a);
+        const dz = Math.hypot(_a.x - c.pos.x, _a.z - c.pos.z);
+        for (const s of ['L', 'R']) { const sg = s === 'L' ? 1 : -1; _b.copy(c.pos).addScaledVector(_f, dz - .3).addScaledVector(_l, sg * (.2 + up * .1)); _b.y = _a.y + .5 + up * .2; if (k > .75) { _b.y = _a.y + .5; } grab(c, s, _b, [1, -sg * .3, .1], [.1, -sg * 1, -.1], -.4, .25); }
+        continue;
+      }
+      // النافورة: بيرمي العملة بإيده
+      if (m === 'wish') {
+        c._wsh = (c._wsh || 0) + dt; const w = c._wsh, k = w < .5 ? sm(w / .5) * -.6 : w < .8 ? -.6 + sm((w - .5) / .3) * 1.6 : Math.max(0, 1 - (w - .8) * 1.2);
+        front(_b, .3 + k * .16, -.16, .5 - Math.max(0, k) * .34); c.armIK('R', _b, pole('R')); hand(c, 'R', [1, .1, .35 + k * .3], [.1, .25, 1], w < .72 ? .5 : .05);
+        const coin = hold(c, 'coin'); live.add(c);
+        if (w < .74) { inPalm(c, 'R', coin, _b); c._wc = coin.position.clone(); }
+        else { const u = (w - .74) / .75; coin.visible = u < 1; coin.position.copy(c._wc).addScaledVector(_f, u * 1.05); coin.position.y += u * .75 - u * u * 1.55; coin.rotation.x += dt * 18; if (u >= 1 && !c._wd) { c._wd = 1; for (let i = 0; i < 7; i++) drip(coin.position, _t.set((Math.random() - .5) * .8, 1 + Math.random() * .7, (Math.random() - .5) * .8), waterM, .2, .6); sfx('splash', { vol: .5, at: { x: coin.position.x, z: coin.position.z } }); } }
+        continue;
+      } else if (c._wsh) { c._wsh = 0; c._wd = 0; }
       // الجيتار: الشمال على الرقبة واليمين بتعزف على الأوتار
       if (m === 'guitar' && c.heldGuitar) {
         const g = c.heldGuitar; g.updateWorldMatrix(true, false);
-        c.armIK('L', g.localToWorld(_a.set(0, .98, .05)), pole('L', -.6));
-        c.armIK('R', g.localToWorld(_b.set(.02, .4 + Math.sin(t * 9) * .035, .1)), pole('R', -.3));
+
+        // الشمال ماسك رقبة الجيتار والصوابع على الأوتار، واليمين صوابعه نازلة على الأوتار
+        grab(c, 'L', g.localToWorld(_a.set(0, .92, -.02)), [.45, -.55, .7], [-.2, -.6, -.6], -.7, .8);
+        grab(c, 'R', g.localToWorld(_b.set(.03, .4 + Math.sin(t * 9) * .03, .1)), [.05, .8, -.6], [-1, .1, 0], .3, .4);
         continue;
       }
     }
@@ -188,7 +233,15 @@ export function initReal(ctx) {
 
   /* ================= مية الحنفية في الحمام ================= */
   let stream = null;
+  let kstream = null;
   function faucet(cs) {
+    // حنفية المطبخ بتنزل مية وانت بتغسل المواعين
+    const ks = I('ksink');
+    if (ks && ks.obj) {
+      if (!kstream) { kstream = new THREE.Mesh(new THREE.CylinderGeometry(.008, .012, .26, 8), M('#bfe8ff', { transparent: true, opacity: .55, roughness: .05 })); kstream.castShadow = false; kstream.position.set(0, 1.05, -.02); ks.obj.add(kstream); }
+      kstream.visible = cs.some(c => c.mode === 'dishes' && near(c, ks, 1.3));
+      if (kstream.visible) kstream.scale.x = kstream.scale.z = .85 + Math.random() * .3;
+    }
     const it = I('bsink'); if (!it || !it.obj) return;
     if (!stream) {
       stream = new THREE.Mesh(new THREE.CylinderGeometry(.007, .01, .17, 8), M('#bfe8ff', { transparent: true, opacity: .6, roughness: .05 }));
@@ -277,7 +330,7 @@ export function initReal(ctx) {
       let n = naps.get(c);
       const U = c.rbU || c.realU;
       if (!n) {
-        const pillow = new THREE.Mesh(new THREE.SphereGeometry(.2, 16, 10), pillowM); pillow.scale.set(1.15, .32, .8); pillow.castShadow = true; pillow.receiveShadow = true; scene.add(pillow);
+        const pillow = new THREE.Mesh(new THREE.SphereGeometry(.2, 16, 10), pillowM); pillow.scale.set(.95, .32, .62); pillow.castShadow = true; pillow.receiveShadow = true; scene.add(pillow);
         const shoe = U && U.uShoe ? U.uShoe.value.clone() : new THREE.Color('#2e2f33');
         const shoes = makeShoes('#' + shoe.getHexString()); scene.add(shoes);
         n = { pillow, shoes, shoe }; naps.set(c, n);
@@ -287,7 +340,7 @@ export function initReal(ctx) {
       const hd = wpos(c, 'Bip01_Head', _a), pv = wpos(c, 'Bip01_Pelvis', _b);
       if (hd && pv) {
         const ax = _t.subVectors(hd, pv).setY(0).normalize();
-        n.pillow.position.set(hd.x + ax.x * .05, hd.y - .13, hd.z + ax.z * .05);
+        n.pillow.position.set(hd.x + ax.x * .02, hd.y - .115, hd.z + ax.z * .02);
         n.pillow.rotation.y = Math.atan2(ax.x, ax.z) + Math.PI / 2;
         const ft = wpos(c, 'Bip01_R_Foot', new THREE.Vector3());
         if (ft && sofa) { const fr = new THREE.Vector3(Math.sin(sofa.ry), 0, Math.cos(sofa.ry)); n.shoes.position.set(ft.x + fr.x * .6, 0, ft.z + fr.z * .6); n.shoes.rotation.y = sofa.ry + .3; }
@@ -298,8 +351,13 @@ export function initReal(ctx) {
       if (sp && pl) {
         const belly = sp.clone().lerp(pl, .35).add(new THREE.Vector3(0, .13, 0));
         const side = new THREE.Vector3().crossVectors(_up, _t.subVectors(sp, pl).setY(0).normalize());
-        c.armIK('R', belly.clone().addScaledVector(side, -.04), new THREE.Vector3(0, .3, 0).addScaledVector(side, -1).normalize());
-        c.armIK('L', belly.clone().addScaledVector(side, .07).add(new THREE.Vector3(0, .01, 0)).addScaledVector(_t.subVectors(sp, pl).setY(0).normalize(), .12), new THREE.Vector3(0, .3, 0).addScaledVector(side, 1).normalize());
+        const upB = new THREE.Vector3().subVectors(sp, pl).setY(0).normalize();
+        // الكفين مفرودين على وش البطن نفسه، كل واحدة في مكان
+        for (const [s, sg, part, at, up] of [['L', 1, 'Spine', .95, .55], ['R', -1, 'Spine', .5, .55]]) {
+          const dir = new THREE.Vector3(0, 1, 0).addScaledVector(side, sg * .18).normalize(), P = c.surface && c.surface(part, at, dir, new THREE.Vector3(), .035), pole = new THREE.Vector3(0, up, 0).addScaledVector(side, sg).normalize();
+          if (P) c.grab(s, P, side.clone().multiplyScalar(-sg).addScaledVector(upB, -.3), dir.negate(), pole, .18);
+          else c.armIK(s, belly.clone().addScaledVector(side, sg * .1).add(new THREE.Vector3(0, .04, 0)), pole);
+        }
         if (c.legIK) {
           const fr = wpos(c, 'Bip01_R_Foot', new THREE.Vector3());
           if (fr) c.legIK('R', fr.lerp(pl, .28).add(new THREE.Vector3(0, .02, 0)), new THREE.Vector3(0, 1, 0));

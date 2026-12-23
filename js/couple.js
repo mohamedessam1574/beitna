@@ -251,48 +251,71 @@ export function initCouple(ctx) {
     const sa = nearSide(a, b), sb = nearSide(b, a);
     const ua = wp(a, `Bip01_${sa}_UpperArm`, V()), ub = wp(b, `Bip01_${sb}_UpperArm`, V()); if (!ua || !ub) return;
     const T = V().addVectors(ua, ub).multiplyScalar(.5);
-    T.y = (ua.y + ub.y) / 2 - .57;
-    fwd(a, _c); T.addScaledVector(_c, .08);
-    // الكوع لورا شوية زي ما الإيد بتتمسك وانتو ماشيين
-    const back = V().copy(_c).negate().add(V(0, -.25, 0)).normalize();
-    a.armIK(sa, T, back); b.armIK(sb, T, back);
+    T.y = (ua.y + ub.y) / 2 - .6;
+    fwd(a, _c); T.addScaledVector(_c, .1);
+    // الكوع لورا شوية زي ما الإيد بتتمسك وانتو ماشيين، والكفين في بعض والصوابع قافلة (نسخة 150)
+    const back = V().copy(_c).negate().add(V(0, -.25, 0)).normalize(), to = V().subVectors(ub, ua).setY(0).normalize();
+    a.grab(sa, V().copy(T).addScaledVector(to, -.004), V().copy(_c).multiplyScalar(.45).add(V(0, -1, 0)), V().copy(to).addScaledVector(_c, .12), back, .62);
+    fwd(b, _d); b.grab(sb, V().copy(T).addScaledVector(to, .004), V().copy(_d).multiplyScalar(.75).add(V(0, -1, 0)), V().copy(to).negate(), back, .62);
+  }
+  // الكف مفرود على ضهر/وسط/كتف التاني: بندوّر على وش جسمه في الاتجاه ده ونحط الكف عليه
+  const _s1 = V(), _s2 = V();
+  function touch(a, side, b, part, s, dir, fingers, elbow, g = .14) {
+    const P = b.surface && b.surface(part, s, dir, _s1, .004); if (!P) return false;
+    return a.grab(side, P, fingers, _s2.copy(dir).negate(), elbow, g);
   }
   function hugIK(a, b, aLow) {
-    // a بيحضن b: الإيدين ورا ضهر b
+    // a بيحضن b: الإيدين مفرودة على ضهر b، والراس جنب راسه
+    leftOf(a, _a); const la = V().copy(_a), fa = V().copy(fwd(a, _c));
+    a.lean('Bip01_Spine2', fa, .1); a.lean('Bip01_Head', V().copy(la).multiplyScalar(1).addScaledVector(fa, .5), .3);
     fwd(b, _c); const back = V().copy(_c).negate();
-    const ref = wp(b, aLow ? 'Bip01_Spine1' : 'Bip01_Neck', V()); if (!ref) return;
-    if (!aLow) ref.y -= .06;
-    leftOf(a, _a); const la = V().copy(_a);
+    if (!aLow) return overShoulders(a, b, .02);
     for (const side of ['L', 'R']) {
       const s = side === 'L' ? 1 : -1;
-      const T = V().copy(ref).addScaledVector(back, aLow ? .12 : .08).addScaledVector(la, s * (aLow ? .09 : .07));
-      a.armIK(side, T, pole(a, side, aLow ? DOWN : V(0, -.3, 0)));
+      const dir = V().copy(back).addScaledVector(la, s * .75).normalize();
+      const f = V().copy(la).multiplyScalar(-s).addScaledVector(back, .45).add(V(0, .12, 0));
+      touch(a, side, b, side === 'L' ? 'Spine1' : 'Spine', .5, dir, f, pole(a, side, DOWN));
     }
   }
   function slowIK(lead, fol) {
-    const waist = wp(fol, 'Bip01_Spine', V()), neck = wp(lead, 'Bip01_Neck', V()); if (!waist || !neck) return;
-    leftOf(lead, _a); const ll = V().copy(_a); fwd(fol, _c); const fb = V().copy(_c).negate();
-    for (const side of ['L', 'R']) { const s = side === 'L' ? 1 : -1; lead.armIK(side, V().copy(waist).addScaledVector(ll, s * .15).addScaledVector(fb, .03).add(V(0, .04, 0)), pole(lead, side)); }
+    leftOf(lead, _a); const ll = V().copy(_a), lf = V().copy(fwd(lead, _c));
+    const fb = V().copy(fwd(fol, _c)).negate();
+    for (const side of ['L', 'R']) { const s = side === 'L' ? 1 : -1; touch(lead, side, fol, 'Spine', .55, V().copy(ll).multiplyScalar(s).addScaledVector(fb, .55).normalize(), V().copy(fb).addScaledVector(ll, -s * .5).add(V(0, .1, 0)), pole(lead, side)); }
     leftOf(fol, _a); const fl = V().copy(_a);
-    for (const side of ['L', 'R']) { const s = side === 'L' ? 1 : -1; fol.armIK(side, V().copy(neck).addScaledVector(fl, s * .15).add(V(0, -.07, 0)), pole(fol, side)); }
+    fol.lean('Bip01_Head', V().copy(fl).addScaledVector(fb, -.5), .16);
+    overShoulders(fol, lead, 0);
   }
+  // إيدين a من فوق كتاف b والصوابع ناحية رقبته من ورا
+  function overShoulders(a, b, behind) {
+    leftOf(a, _a); const al = V().copy(_a), bf = V().copy(fwd(b, _c));
+    for (const side of ['L', 'R']) {
+      // الإيدين بتتقابل ورا رقبته، والكوع مرفوع برّه عشان الدراع يعدي من فوق الكتف مش من جواه
+      const s = side === 'L' ? 1 : -1, sh = wp(b, 'Bip01_Neck', V()); if (!sh) continue;
+      sh.add(V(0, .035, 0)).addScaledVector(al, s * .05).addScaledVector(bf, -.075 - behind);
+      a.grab(side, sh, V().copy(bf).negate().multiplyScalar(.55).addScaledVector(al, -s).add(V(0, -.18, 0)), V().copy(bf).addScaledVector(al, -s * .3), V().copy(al).multiplyScalar(s).add(V(0, .55, 0)), .3);
+    }
+  }
+  // كتف a اللي ناحية الاتجاه dir*s
+  const nearArm = (a, dir, s) => { const l = wp(a, 'Bip01_L_UpperArm', V()), r = wp(a, 'Bip01_R_UpperArm', V()); return l && r && l.sub(r).dot(dir) * s > 0 ? 'L' : 'R'; };
   function cuddleLook(a, b) {
-    // b بتسند راسها على كتف a، وa حاطط دراعه وراها
+    // b بتسند راسها على كتف a، وa حاطط دراعه وراها وكفه على كتفها التاني
     const ha = wp(a, 'Bip01_Head', V()), hb = wp(b, 'Bip01_Head', V()); if (!ha || !hb) return;
     const dir = V().subVectors(ha, hb); dir.y = 0; if (dir.lengthSq() < 1e-4) return; dir.normalize();
     b.lean('Bip01_Spine2', dir, .2); b.lean('Bip01_Head', dir, .38);
+    a.lean('Bip01_Head', V().copy(dir).negate(), .14);
     const sa = nearSide(a, b), far = nearSide(b, a) === 'L' ? 'R' : 'L';
     const sh = wp(b, `Bip01_${far}_UpperArm`, V()); if (!sh) return;
-    fwd(b, _c); sh.addScaledVector(_c, -.05); sh.y += .05;
-    a.armIK(sa, sh, pole(a, sa, V(0, .6, 0)));
+    fwd(b, _c); sh.addScaledVector(dir, -.045).addScaledVector(_c, .01); sh.y -= .03;
+    a.grab(sa, sh, V().copy(dir).multiplyScalar(-.35).addScaledVector(_c, .45).add(V(0, -.8, 0)), V().copy(dir).addScaledVector(_c, -.1), pole(a, sa, V(0, .5, 0)).addScaledVector(_c, -.6), .3);
   }
   function starsHands(a, b) {
     const sa = nearSide(a, b), sb = nearSide(b, a);
     const ua = wp(a, `Bip01_${sa}_UpperArm`, V()), ub = wp(b, `Bip01_${sb}_UpperArm`, V()), na = wp(a, 'Bip01_Neck', V()), fa = wp(a, 'Bip01_L_Foot', V());
     if (!ua || !ub || !na || !fa) return;
     const feet = V().subVectors(fa, na); feet.y = 0; feet.normalize();
-    const T = V().addVectors(ua, ub).multiplyScalar(.5).addScaledVector(feet, .5); T.y = Math.min(ua.y, ub.y) - .06;
-    a.armIK(sa, T, feet); b.armIK(sb, T, feet);
+    const T = V().addVectors(ua, ub).multiplyScalar(.5).addScaledVector(feet, .5); T.y = Math.max(.13, Math.min(ua.y, ub.y) - .06);
+    const to = V().subVectors(ub, ua).setY(0).normalize();
+    a.grab(sa, T, feet, V().copy(to).add(V(0, .3, 0)), V(0, 1, 0), .55); b.grab(sb, T, feet, V().copy(to).negate().add(V(0, -.3, 0)), V(0, 1, 0), .55);
   }
   // بعد ما الحركات تتحسب كل فريم: نظبط الإيدين والأجسام
   function post(dt, t) {

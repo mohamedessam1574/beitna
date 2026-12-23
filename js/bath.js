@@ -3,8 +3,8 @@
 // بانيو برغوة وبطة صفرا، سشوار وفوطة وبُرنس، وتغسلوا سنانكم مع بعض قدام المراية.
 // كل ده متزامن أونلاين، والشكل محترم دايماً: إزاز مغبّش، فوط، ورغوة.
 import * as THREE from 'three';
-import { wear, wearDbg } from './wear.js?v=149';
-import { makeMirror } from './mirror.js?v=149';
+import { wear, wearDbg } from './wear.js?v=150';
+import { makeMirror } from './mirror.js?v=150';
 
 const SHOWER = ['shower', 'shampoo', 'rinse', 'selfscrub', 'scrub', 'hairwash'];
 const WETFEET = 40000, WETHAIR = 5 * 60000, TOWEL_MS = 4 * 60000, ROBE_MS = 12 * 60000;
@@ -386,7 +386,16 @@ export function initBath(ctx) {
       const back = new THREE.Mesh(new THREE.CircleGeometry(.045, 16), mat('#888', { metalness: .6 })); back.position.z = -.101; back.rotation.y = Math.PI; g.add(back);
       return g;
     },
-    htowel(g0) { const m = new THREE.Mesh(new THREE.BoxGeometry(.34, .02, .22), g0 === 'f' ? TOWEL.f : TOWEL.m); return m; },
+    htowel(g0) {   // فوطة ملفوفة على الراس ونازلة على الجناب (كانت لوح فوق الراس)
+      const m0 = (g0 === 'f' ? TOWEL.f : TOWEL.m).clone(); m0.side = THREE.DoubleSide;
+      const geo = new THREE.SphereGeometry(.142, 26, 16, 0, Math.PI * 2, 0, Math.PI * .6), p = geo.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(z, x), lo = Math.max(0, .06 - y), fr = Math.max(0, Math.sin(a)), n = Math.sin(a * 6 + y * 18) * .5 + Math.sin(a * 11 - y * 25) * .5;
+        const w = 1 + n * (.035 + lo * .7) + lo * .5 * (1 - fr);
+        p.setXYZ(i, x * w, y * (1 + n * .03) - (fr > .55 ? -Math.max(0, .02 - y) * .9 : lo * (1.1 + n * .5) * (1 - fr)), z * w * 1.1);
+      }
+      geo.computeVertexNormals(); return new THREE.Mesh(geo, m0);
+    },
   };
   const props = new Map();
   function propFor(c, key, make) {
@@ -396,7 +405,7 @@ export function initBath(ctx) {
     if (!key && p) { scene.remove(p.obj); props.delete(c); return null; }
     return p && p.obj;
   }
-  const mouthOf = (c, out) => { const h = wp(c, 'Bip01_Head', out); if (!h) return null; fwd(c, _e); return h.addScaledVector(_e, .1).add(_f.set(0, -.06, 0)); };
+  const mouthOf = (c, out) => { const h = wp(c, 'Bip01_Head', out); if (!h) return null; fwd(c, _e); return h.addScaledVector(_e, .115).add(_f.set(0, .015, 0)); };
   const handOf = (c, s, out) => wp(c, `Bip01_${s}_Hand`, out);
   const pole = (c, side, up = 0, back = .5) => { leftOf(c, _p); if (side === 'R') _p.negate(); fwd(c, _e); return V().copy(_p).multiplyScalar(.7).addScaledVector(_e, -back).add(_f.set(0, up, 0)).normalize(); };
   const targetOf = (c, r = 1.0) => chars().filter(o => o !== c && o.root.visible).sort((a, b) => Math.hypot(a.pos.x - c.pos.x, a.pos.z - c.pos.z) - Math.hypot(b.pos.x - c.pos.x, b.pos.z - c.pos.z)).find(o => near(o, c, r));
@@ -412,16 +421,18 @@ export function initBath(ctx) {
     if (m === 'shampoo' || m === 'rinse') {
       for (const [s, sg] of [['L', 1], ['R', -1]]) {
         const T = V().copy(head).addScaledVector(_b, sg * (.075 + Math.sin(t * 6 + sg) * .012));
-        if (m === 'shampoo') { T.y += .1 + Math.cos(t * 7 + sg * 2) * .025; T.addScaledVector(_c, Math.sin(t * 7 + sg * 2) * .035 - .01); }
-        else { const q = (Math.sin(t * 2.4 + sg * .3) + 1) / 2; T.y += .11 - q * .05; T.addScaledVector(_c, .02 - q * .12); }
-        c.armIK(s, T, pole(c, s, .9, .2));
+        if (m === 'shampoo') { T.y += .145 + Math.cos(t * 7 + sg * 2) * .025; T.addScaledVector(_c, Math.sin(t * 7 + sg * 2) * .035 - .01); }
+        else { const q = (Math.sin(t * 2.4 + sg * .3) + 1) / 2; T.y += .155 - q * .05; T.addScaledVector(_c, .02 - q * .12); }
+        // صوابعه في شعره والكف على جنب الراس
+        c.grab(s, T, V().copy(_b).multiplyScalar(-sg * .5).addScaledVector(_c, -.35).add(V().set(0, 1, 0)), V().copy(_b).multiplyScalar(-sg).add(V().set(0, -.35, 0)), pole(c, s, .5, .2), .25);
       }
       if (m === 'rinse') { fwd(c, _e).negate(); c.lean('Bip01_Head', _e, .3); }
     } else if (m === 'selfscrub') {
       key = 'loofah';
       const ch = wp(c, 'Bip01_Spine2', V()); if (ch) {
-        const T = V().copy(ch).addScaledVector(_c, .14).addScaledVector(_b, .1 + Math.sin(t * 3.2) * .1); T.y += Math.cos(t * 3.2) * .06 - .02;
-        c.armIK('R', T, pole(c, 'R', -.3));
+        const d = V().copy(_c).addScaledVector(_b, .35 + Math.sin(t * 3.2) * .5).normalize();
+        const T = c.surface && c.surface('Spine2', .35 + Math.cos(t * 3.2) * .25, d, V(), .035);
+        if (T) c.grab('R', T, V().copy(_b).add(V().set(0, .25, 0)), d.negate(), pole(c, 'R', -.3), .45);
       }
     } else if (m === 'scrub' || m === 'hairwash' || m === 'dryp' || m === 'towp') {
       const o = targetOf(c); if (!o) return propFor(c, null);
@@ -429,43 +440,44 @@ export function initBath(ctx) {
       const ob = fwd(o, V()).negate(), ol = leftOf(o, V());
       if (m === 'scrub') {
         key = 'loofah';
-        const T = V().copy(os).addScaledVector(ob, .13).addScaledVector(ol, Math.sin(t * 3.6) * .1); T.y += Math.cos(t * 3.6) * .08 - .03;
-        c.armIK('R', T, pole(c, 'R', -.4));
-        const sh = wp(o, 'Bip01_L_UpperArm', V()); if (sh) { sh.addScaledVector(ob, .06); sh.y += .04; c.armIK('L', sh, pole(c, 'L', -.4)); }
+        const d = V().copy(ob).addScaledVector(ol, Math.sin(t * 3.6) * .45).normalize(), T = o.surface && o.surface('Spine2', .3 + Math.cos(t * 3.6) * .3, d, V(), .035);
+        if (T) c.grab('R', T, V().set(0, 1, 0).addScaledVector(_c, .2), d.negate(), pole(c, 'R', -.4), .45);
+        const l0 = wp(o, 'Bip01_L_UpperArm', V()), r0 = wp(o, 'Bip01_R_UpperArm', V()), lh = wp(c, 'Bip01_L_UpperArm', V());
+        if (l0 && r0 && lh) { const sh = l0.distanceTo(lh) < r0.distanceTo(lh) ? l0 : r0; sh.addScaledVector(ob, .01); sh.y += .065; c.grab('L', sh, V().copy(_c).add(V().set(0, -.15, 0)), V().set(0, -1, 0), pole(c, 'L', -.4), .2); }
       } else if (m === 'hairwash' || m === 'towp') {
         if (m === 'towp') key = 'htowel';
         for (const [s, sg] of [['L', 1], ['R', -1]]) {
-          const T = V().copy(oh).addScaledVector(ol, sg * .075).addScaledVector(ob, .02 + Math.sin(t * 7 + sg * 2) * .03); T.y += .1 + Math.cos(t * (m === 'towp' ? 9 : 7) + sg * 2) * .025;
-          c.armIK(s, T, pole(c, s, .5));
+          const T = V().copy(oh).addScaledVector(ol, sg * (m === 'towp' ? .125 : .08)).addScaledVector(ob, .02 + Math.sin(t * 7 + sg * 2) * .03); T.y += .14 + Math.cos(t * (m === 'towp' ? 9 : 7) + sg * 2) * .025;
+          const r = _b.dot(ol) > 0 ? 1 : -1; c.grab(r > 0 ? s : s === 'L' ? 'R' : 'L', T, V().copy(ol).multiplyScalar(-sg * .45).add(V().set(0, 1, 0)).addScaledVector(_c, .3), V().copy(ol).multiplyScalar(-sg).add(V().set(0, -.35, 0)), pole(c, r > 0 ? s : s === 'L' ? 'R' : 'L', .1), .25);
         }
       } else {
         key = 'dryer';
         const T = V().copy(oh).addScaledVector(ob, .28).addScaledVector(ol, Math.sin(t * 1.3) * .09); T.y += .05 + Math.sin(t * 2.1) * .05;
-        c.armIK('R', T, pole(c, 'R', -.5));
-        const T2 = V().copy(oh).addScaledVector(ob, .03).addScaledVector(ol, -.04 + Math.sin(t * 5) * .05); T2.y += .1;
-        c.armIK('L', T2, pole(c, 'L', .5));
+        c.grab('R', T, V().copy(_c).multiplyScalar(.4).addScaledVector(_b, .9), V().copy(_c).addScaledVector(_b, .1).add(V().set(0, -.1, 0)), pole(c, 'R', -.5), .8);
+        const T2 = V().copy(oh).addScaledVector(ob, .03).addScaledVector(ol, -.04 + Math.sin(t * 5) * .05); T2.y += .16;
+        c.grab('L', T2, V().copy(_c).add(V().set(0, .5, 0)), V().set(0, -1, 0).addScaledVector(_c, .5), pole(c, 'L', .2), .3);
       }
     } else if (m === 'brush') {
       key = 'brush';
       const mo = mouthOf(c, V()); if (mo) {
         // الإيد قدام البق شوية ومايلة يمين، وبتروح وتيجي زي الغسيل بجد
         const T = V().copy(mo).addScaledVector(_c, .07).addScaledVector(_b, -.1 + Math.sin(t * 12 + k) * .022); T.y -= .03 + Math.cos(t * 6 + k) * .01;
-        c.armIK('R', T, pole(c, 'R', -.7, .2));
+        c.grab('R', T, V().copy(_b).add(V().set(0, .35, 0)).addScaledVector(_c, -.15), V().copy(_c).negate().add(V().set(0, -.15, 0)), pole(c, 'R', -.55, .1), .85);
       }
       // الإيد التانية سانده على طرف الحوض
-      if (I.bsink && dataOf(c).obj === 'bsink') { const lc = I.bsink.obj.worldToLocal(V().copy(c.root.position)); const rim = I.bsink.obj.localToWorld(V().set(THREE.MathUtils.clamp(lc.x + .13, -.2, .2), .9, .12)); c.armIK('L', rim, pole(c, 'L', -.4, .3)); }
+      if (I.bsink && dataOf(c).obj === 'bsink') { const lc = I.bsink.obj.worldToLocal(V().copy(c.root.position)); const rim = I.bsink.obj.localToWorld(V().set(THREE.MathUtils.clamp(lc.x + .13, -.2, .2), .915, .16)); c.grab('L', rim, V().copy(_c).addScaledVector(_b, -.3), V().set(0, -1, 0), pole(c, 'L', -.4, .3), .3); }
     } else if (m === 'dry') {
       key = 'dryer';
       // السشوار في الإيد اليمين جنب الراس وفوقها شوية، والبوز ناحية الشعر
       const T = V().copy(head).addScaledVector(_b, -.3).addScaledVector(_c, .07 + Math.sin(t * 1.4) * .04); T.y += Math.sin(t * 2.2) * .04;
-      c.armIK('R', T, pole(c, 'R', -.8, .1));
-      const T2 = V().copy(head).addScaledVector(_b, .03 + Math.sin(t * 5) * .04).addScaledVector(_c, -.02); T2.y += .1;
-      c.armIK('L', T2, pole(c, 'L', .7, .1));
+      c.grab('R', T, V().copy(_c).multiplyScalar(.9).add(V().set(0, .5, 0)), V().copy(_b), pole(c, 'R', -.8, .1), .85);
+      const T2 = V().copy(head).addScaledVector(_b, .03 + Math.sin(t * 5) * .04).addScaledVector(_c, -.02); T2.y += .16;
+      c.grab('L', T2, V().copy(_b).multiplyScalar(-.7).add(V().set(0, .5, 0)).addScaledVector(_c, -.4), V().copy(_b).multiplyScalar(-.5).add(V().set(0, -1, 0)), pole(c, 'L', .4, .1), .3);
     } else if (m === 'towdry') {
       key = 'htowel';
       for (const [s, sg] of [['L', 1], ['R', -1]]) {
-        const T = V().copy(head).addScaledVector(_b, sg * .08).addScaledVector(_c, Math.sin(t * 9 + sg * 2) * .03 - .01); T.y += .1 + Math.cos(t * 9 + sg) * .02;
-        c.armIK(s, T, pole(c, s, .8, .2));
+        const T = V().copy(head).addScaledVector(_b, sg * .125).addScaledVector(_c, Math.sin(t * 9 + sg * 2) * .03 - .01); T.y += .13 + Math.cos(t * 9 + sg) * .02;
+        c.grab(s, T, V().copy(_b).multiplyScalar(-sg * .5).addScaledVector(_c, -.35).add(V().set(0, 1, 0)), V().copy(_b).multiplyScalar(-sg).add(V().set(0, -.35, 0)), pole(c, s, .5, .2), .3);
       }
     }
     // الحاجة نفسها في الإيد
@@ -473,10 +485,11 @@ export function initBath(ctx) {
     if (!obj) return;
     if (key === 'htowel') {
       const hh = m === 'towp' ? wp(targetOf(c) || c, 'Bip01_Head', V()) : head;
-      obj.position.copy(hh); obj.position.y += .14; obj.quaternion.setFromAxisAngle(UP, c.yaw + Math.sin(t * 9) * .15);
+      obj.position.copy(hh); obj.position.y += .125; obj.quaternion.setFromAxisAngle(UP, c.yaw + Math.sin(t * 9) * .15);
       return;
     }
     const hp = handOf(c, 'R', V()); if (!hp) return;
+    if (c.palm) c.palm('R', hp);   // الحاجة في بطن الكف نفسه
     obj.position.copy(hp).addScaledVector(_c, .03);
     if (key === 'dryer') {
       // الإيد ماسكة الإيد بتاعة السشوار، والبوز موجّه للشعر

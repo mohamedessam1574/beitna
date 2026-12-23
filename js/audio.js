@@ -250,6 +250,9 @@ const SYN = {
   chirp: (o = {}) => { const v = .03 * (o.vol ?? 1); for (let i = 0; i < 3 + (Math.random() * 3 | 0); i++) tone(3200 + Math.random() * 900, .07, 'sine', v, 4600 + Math.random() * 600, i * .11); },
   trill: (o = {}) => { const v = .05 * (o.vol ?? 1); tone(520, .16, 'triangle', v, 760); tone(760, .12, 'sine', v * .7, 620, .14); },
   scratch: (o = {}) => { const at = o.at || null; for (let i = 0; i < 4; i++) puff(.09, .22 * (o.vol ?? 1), 2600, 1800, i * .12, at, 1.2); },
+  // الكلب (نسخة 140): نباح «هاو» بصوت تخين، وعياط رفيع
+  bark: (o = {}) => { const at = o.at || null, v = o.vol ?? 1; puff(.16, .9 * v, 900, 380, 0, at, 1.6); puff(.12, .5 * v, 1700, 600, .01, at, 2.2); tone(260, .14, 'sawtooth', .035 * v, 150); },
+  whine: (o = {}) => { const v = .03 * (o.vol ?? 1); tone(900, .35, 'sine', v, 1250); tone(1250, .3, 'sine', v * .8, 820, .32); },
   siren: () => { for (let i = 0; i < 2; i++) { tone(640, .5, 'triangle', .045, 1250, i * 1.0); tone(1250, .5, 'triangle', .045, 640, i * 1.0 + .5); } },
 };
 

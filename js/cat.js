@@ -3,7 +3,7 @@
 // بتتمطع وتلحس نفسها، بتخربش الكنبة وتوقّع الريموت من على الترابيزة، بتمشي وراك وتتمسح في رجلك وتقعد في حضنك،
 // وبتتخض وتستخبى لما الحرامي يدخل. جهاز واحد (الأصغر في الـ uid) هو اللي بيقرر، والتاني بيشوف نفس الخطة بالظبط.
 import * as THREE from 'three';
-import { buildCat } from './catmodel.js?v=139';
+import { buildCat } from './catmodel.js?v=140';
 
 export const CAT_DOOR = [-4.72, 6.88];
 const BOWL = { x: 6.0, z: 5.64 }, WATER = { x: 6.32, z: 5.64 };
@@ -726,6 +726,18 @@ export function initCat(ctx) {
     props: () => ({ bowl: foodBowl, water: waterBowl, remote, box, props }),
     dbg: () => C && { x: +C.x.toFixed(2), z: +C.z.toFixed(2), y: +C.y.toFixed(2), yaw: +C.yaw.toFixed(2), plan: plan && plan.kind, pt: plan && +plan.t.toFixed(2), step: plan && plan.steps[plan.i] && plan.steps[plan.i].k, pose: C.m.state.pose, i: plan && plan.i, S: { ...S }, host: amHost(), mood: +mood().toFixed(2), hungry: hungry(), dirty: dirty() },
     force: (k, ...a) => ({ eat: planEat, drink: planDrink, litter: () => runPlan(litterSteps(), 'litter'), beg: planBeg, hide: planHide, lap: planLap, window: planWindow, scratch: planScratch, knock: planKnock, groom: planGroom, stretch: planStretch, wander: planWander, loaf: planLoaf, sleep: planSleep, complain: planComplain })[k]?.(...a),
+    // الكلب جري وراها: بتتنفش وتفح وتجري بعيد
+    scared(fx, fz) {
+      if (!C || !C.owned || !amHost()) return;
+      const dx = C.x - fx, dz = C.z - fz, L = Math.hypot(dx, dz) || 1;
+      const away = farPoint(C.x + dx / L * 2.5, C.z + dz / L * 2.5, 0, 1.5);
+      runPlan([{ k: 'pose', p: 'arch', d: 1.4, puff: 2.3, ears: 1, fx: 'hiss', scared: 1, faceAt: [fx, fz] }, { k: 'go', ...away, run: 1, puff: 1.7 }, { k: 'pose', p: 'crouch', d: 4, ears: .8, puff: 1.4, faceAt: [fx, fz] }, { k: 'pose', p: 'groom', d: 4 }], 'scared');
+    },
+    // اتعودوا على بعض: بتشمّه وتقعد جنبه
+    friend(fx, fz) {
+      if (!C || !C.owned || !amHost()) return;
+      runPlan([{ k: 'pose', p: 'sit', d: 2, faceAt: [fx, fz] }, { k: 'fx', e: 'trill' }, { k: 'pose', p: 'loaf', d: 25, faceAt: [fx, fz] }], 'friend');
+    },
     setS, req, think,
   };
 }

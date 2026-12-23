@@ -31,7 +31,7 @@ const BONES = [
 ];
 for (let i = 1; i < 11; i++) BONES.push(['t' + i, 't' + (i - 1), [0, 0, -.031]]);
 
-function smooth(a, b, x) { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+export function smooth(a, b, x) { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
 
 /* ---------------- قوام الشعر (شعرات صغيرة) ---------------- */
 let furTexCache = null;
@@ -59,7 +59,7 @@ const REP = 34; // كام مرة القوام بيتكرر في المتر
 
 /* ---------------- بناء حتة من حلقات ورا بعض ---------------- */
 // rings: [{ c: مركز الحلقة, rx, rt (فوق), rb (تحت), up?, w: [[عضمة، وزن]...] , fur?, p? (تربيع الشكل) }]
-function loft(rings, seg, color, opts = {}) {
+export function loft(rings, seg, color, opts = {}) {
   const pos = [], nor = [], uv = [], col = [], fur = [], si = [], sw = [], idx = [];
   const n = rings.length, T = [], S = [], U = [];
   for (let i = 0; i < n; i++) {
@@ -119,7 +119,7 @@ function loft(rings, seg, color, opts = {}) {
 }
 
 // وزن نقطة على سلسلة عضم (كل عضمة مسؤولة عن الحتة اللي بعدها، وعند المفصل بيتقسم الوزن)
-function chainW(p, chain, blend = .28) {
+export function chainW(p, chain, blend = .28) {
   let best = 0, bt = 0, bd = 1e9;
   for (let j = 0; j < chain.length - 1; j++) {
     const a = chain[j].p, b = chain[j + 1].p, ab = b.clone().sub(a), L2 = ab.lengthSq();
@@ -139,8 +139,23 @@ function chainW(p, chain, blend = .28) {
   return out;
 }
 
+export function addAttrs(g, colF, wF, furF) {
+  const p = g.attributes.position, n = p.count, col = [], si = [], sw = [], fu = [];
+  for (let i = 0; i < n; i++) {
+    const v = V(p.getX(i), p.getY(i), p.getZ(i)), c = colF(v); col.push(c.r, c.g, c.b);
+    const w = wF(v); for (let k = 0; k < 4; k++) { si.push(w[k] ? w[k][0] : 0); sw.push(w[k] ? w[k][1] : 0); }
+    fu.push(furF(v));
+  }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4));
+  g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
+  g.setAttribute('aFur', new THREE.Float32BufferAttribute(fu, 1));
+  // uv بالمتر عشان الشعر يبقى بنفس الكثافة
+  const uv = g.attributes.uv; for (let i = 0; i < n; i++) uv.setXY(i, uv.getX(i) * 4, uv.getY(i) * 2);
+}
+
 /* ---------------- مادة الفرو (طبقات) ---------------- */
-function furMaterial(layer, len, opts = {}) {
+export function furMaterial(layer, len, opts = {}) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92, metalness: 0, side: opts.side || THREE.FrontSide });
   const U = { uLayer: { value: layer }, uLen: { value: len }, uFur: { value: furTex() }, uPuff: { value: 1 }, uGrav: { value: .35 } };
   m.userData.u = U;
@@ -238,20 +253,6 @@ export function buildCat(opts = {}) {
     addAttrs(paw, v => coatAt(v, 'leg', 1), () => [[chain[3].i, 1]], () => .45);
     parts.push(paw);
   };
-  function addAttrs(g, colF, wF, furF) {
-    const p = g.attributes.position, n = p.count, col = [], si = [], sw = [], fu = [];
-    for (let i = 0; i < n; i++) {
-      const v = V(p.getX(i), p.getY(i), p.getZ(i)), c = colF(v); col.push(c.r, c.g, c.b);
-      const w = wF(v); for (let k = 0; k < 4; k++) { si.push(w[k] ? w[k][0] : 0); sw.push(w[k] ? w[k][1] : 0); }
-      fu.push(furF(v));
-    }
-    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-    g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4));
-    g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
-    g.setAttribute('aFur', new THREE.Float32BufferAttribute(fu, 1));
-    // uv بالمتر عشان الشعر يبقى بنفس الكثافة
-    const uv = g.attributes.uv; for (let i = 0; i < n; i++) uv.setXY(i, uv.getX(i) * 4, uv.getY(i) * 2);
-  }
   leg('L', true); leg('R', true); leg('L', false); leg('R', false);
 
   // الديل

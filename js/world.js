@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as T from './textures.js?v=139';
+import * as T from './textures.js?v=140';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -793,6 +793,7 @@ export const SHOP = [
   { id: 'lights', name: 'زينة وفوانيس', icon: '🏮', price: 150, lvl: 2 },
   { id: 'guitar', name: 'جيتار', icon: '🎸', price: 200, lvl: 2 },
   { id: 'cat', name: 'قطة', icon: '🐱', price: 250, lvl: 2 },
+  { id: 'dog', name: 'كلب حراسة', icon: '🐕', price: 400, lvl: 2 },
   { id: 'aquarium', name: 'حوض سمك', icon: '🐠', price: 300, lvl: 3 },
   { id: 'swing', name: 'مرجيحة', icon: '🪢', price: 400, lvl: 3 },
   { id: 'bbq', name: 'شواية', icon: '🍖', price: 450, lvl: 4 },

@@ -206,7 +206,7 @@ export function initThief(ctx) {
   }
 
   /* ---------------- الأصوات والصحيان ---------------- */
-  const LOUD = { creak: [.6, 7], latch: [.7, 7], drawer: [1, 13], cutlery: [.9, 13], crash: [.55, 16], thud: [.8, 10], cloth: [.6, 6], switch: [.8, 9], stHard: [.8, 8] };
+  const LOUD = { bark: [1.1, 30], creak: [.6, 7], latch: [.7, 7], drawer: [1, 13], cutlery: [.9, 13], crash: [.55, 16], thud: [.8, 10], cloth: [.6, 6], switch: [.8, 9], stHard: [.8, 8] };
   function playNoise(n) {
     const [v, far] = LOUD[n.k] || [.7, 10];
     sfx(n.k === 'thud' ? 'stWood' : n.k, { at: { x: n.x, z: n.z }, vol: v * 1.3, far, rate: n.k === 'thud' ? .7 : 1 });
@@ -217,7 +217,7 @@ export function initThief(ctx) {
     const heard = d < far * .8 || (ctx.inside(m.pos.x, m.pos.z) && ctx.inside(n.x, n.z) && d < 14);
     if (heard && LYING.includes(m.mode) && now() - wokeAt > 8000) {
       wokeAt = now(); ctx.goIdle(); ctx.shake(.28, .9); hbT = 0;
-      toast(n.k === 'crash' ? 'صحيت على خبطة في المطبخ!! 😨 في حد في البيت' : n.k === 'drawer' ? 'صحيت على صوت درج بيتفتح… 😨 في حد في البيت' : n.k === 'thud' ? 'صحيت على خبطة… 😨 في حد دخل البيت! اتسحّب بالراحة ومتجريش' : 'صحيت على صوت غريب… 😨', 4000);
+      toast(n.k === 'bark' ? 'صحيت على نباح الكلب!! 🐕 في حد في البيت' : n.k === 'crash' ? 'صحيت على خبطة في المطبخ!! 😨 في حد في البيت' : n.k === 'drawer' ? 'صحيت على صوت درج بيتفتح… 😨 في حد في البيت' : n.k === 'thud' ? 'صحيت على خبطة… 😨 في حد دخل البيت! اتسحّب بالراحة ومتجريش' : 'صحيت على صوت غريب… 😨', 4000);
     }
   }
   function noise(k, x, z, wake = true) { const n = { k, x: +x.toFixed(2), z: +z.toFixed(2), t: now(), w: wake ? 1 : 0 }; T.n = n; lastNoise = n.t; playNoise(n); }
@@ -297,6 +297,14 @@ export function initThief(ctx) {
       }
     }
     if (T.ph === 'balk') return;
+    // 🐕 الكلب ماسكه من هدومه (نسخة 140): أول ما حد صاحي يوصله يمسكه، ولو اتأخرتوا أوي بيفلت
+    if (T.ph === 'dogheld') {
+      c.mode = 'kneel';
+      const n = P.filter(p => awake(p.c)).map(p => ({ p, d: dist2(p.c, c.pos.x, c.pos.z) })).sort((a, b) => a.d - b.d)[0];
+      if (n && n.d < 1.7) return catchIt(false, { uid: n.p.uid, name: n.p.me ? ctx.myName() : (n.p.name || 'حبيبك'), g: n.p.me ? ctx.myG() : n.p.g, dog: T.dogName || 'الكلب' });
+      if (t - T.pt > 45000) { say('فلت منه! 🏃'); c.mode = 'idle'; toFence(); }
+      return;
+    }
     if (T.ph === 'wait') { c.root.visible = true; setPh('in0'); arc([c.pos.x, c.pos.z], T.plan[0], 1.1, 1.1, 'scared', () => { noise('stHard', c.pos.x, c.pos.z, false); setPh('sneak'); if (!goTo(T.plan[1][0], T.plan[1][1], SNEAK, () => { setPh('pry'); c.mode = 'take'; c.face(WINS[T.wi].x, WINS[T.wi].z); }, true)) { c.place(...T.plan[1]); setPh('pry'); c.mode = 'take'; } }); }
     if (T.kf) { stepKf(dt); return; }
     if (T.arc) {
@@ -478,7 +486,7 @@ export function initThief(ctx) {
   }
   function board() { if (!T || T.gone) return; T.gone = now(); T.c.root.visible = false; setTimeout(() => finish('caught'), 6500); }
   function escaped() {
-    if (!T.en) return finish('scared');
+    if (!T.en) return finish(T.dog ? 'dog' : 'scared');
     return finish(T.ld === 'tv' ? 'tv' : 'cash');
   }
   function finish(res) {
@@ -486,13 +494,14 @@ export function initThief(ctx) {
     T.res = res; T.ph = 'end'; pubNow();
     const slot = T.slot;
     if (res === 'caught') {
-      const so = T.solo, alone = so ? `${so.name} ${so.g === 'f' ? 'مسكت' : 'مسك'} الحرامي ${so.g === 'f' ? 'لوحدها' : 'لوحده'} 💪` : '';
+      const so = T.solo, alone = so ? (so.dog ? `${so.dog} مسك الحرامي من هدومه و${so.name} ${so.g === 'f' ? 'خلّصت' : 'خلّص'} عليه 🐕💪` : `${so.name} ${so.g === 'f' ? 'مسكت' : 'مسك'} الحرامي ${so.g === 'f' ? 'لوحدها' : 'لوحده'} 💪`) : '';
       const back = T.back === 'tv' ? ' والتلفزيون رجع مكانه 📺' : T.back === 'cash' ? ' والفلوس رجعت الدرج 💵' : '';
       ctx.finishEvent({ coins: so ? 100 : 80, xp: 60, love: so ? 2 : 4 }, so ? `${alone} والبوليس خده 🚓${back} +100 ج` : (T.tog ? 'مسكتوا الحرامي مع بعض 🦸🦸 والبوليس خده 🚓' : 'مسكتوا الحرامي والبوليس خده 🚓') + back + ' +80 ج');
       net.tx('album/' + ctx.today() + '_thief', cur => cur ? undefined : { text: so ? `${alone} والبوليس خده 🦹🚓` : 'مسكنا حرامي مع بعض والبوليس خده 🦹🚓', t: now() });
       // حبيبك مش موجود: يلاقي الخبر أول ما يفتح
       if (so) net.set('thnote', { text: `🦹 ${alone}`, by: so.uid, t: now() });
     } else if (res === 'scared') ctx.finishEvent({ coins: 20, xp: 15 }, 'خوّفتوا الحرامي وهرب قبل ما يدخل 💪 +20 ج');
+    else if (res === 'dog') ctx.finishEvent({ coins: 25, xp: 20 }, `${T.dogName || 'الكلب'} نبح وجري ورا الحرامي فهرب قبل ما يدخل 🐕 +25 ج`);
     else if (res === 'light') ctx.finishEvent({ coins: 10, xp: 10 }, 'الحرامي لقى نور برا منوّر واتردد ومشي 💡 +10 ج');
     else if (res === 'tv') { net.set('stolen/tv', now()); ctx.failEvent('الحرامي هرب بالتلفزيون 📺😭 اشتروا واحد جديد أو استنوا البوليس يلاقيه', 0); }
     else ctx.failEvent('الحرامي هرب ومعاه 40 جنيه من الدرج 😭', 40);
@@ -523,7 +532,7 @@ export function initThief(ctx) {
     if (d.res && resShown !== T.slot) {
       resShown = T.slot;
       const msg = { caught: 'مسكتوا الحرامي والبوليس خده 🚓', scared: 'خوّفتوا الحرامي وهرب قبل ما يدخل 💪', light: 'الحرامي لقى نور برا منوّر واتردد ومشي 💡', tv: 'الحرامي هرب بالتلفزيون 📺😭', cash: 'الحرامي هرب ومعاه 40 جنيه 😭' }[d.res];
-      if (msg) toast(msg, 4500); sfx(d.res === 'caught' || d.res === 'scared' || d.res === 'light' ? 'win' : 'fail');
+      if (msg) toast(msg, 4500); sfx(d.res === 'caught' || d.res === 'scared' || d.res === 'light' || d.res === 'dog' ? 'win' : 'fail');
     }
   }
 
@@ -794,6 +803,7 @@ export function initThief(ctx) {
     if (openWin() && world.items.thwin && T.inside) want.set('thwin', '🪟');
   }
   function banner() {
+    if (T && T.ph === 'dogheld') return `🐕 ${T.dogName || 'الكلب'} ماسك الحرامي من هدومه! روحوا امسكوه بسرعة`;
     if (!T || !T.en) return null;
     const ph = T.ph;
     if (ph === 'caught') return '🙌 مسكتوا الحرامي! دوسوا عليه وكلّموا البوليس 📞';
@@ -804,6 +814,17 @@ export function initThief(ctx) {
     return '🦹 في حرامي في البيت! اتحركوا بالراحة واقفلوا عليه الباب والشباك';
   }
 
+  // 🐕 الكلب (نسخة 140): نباح بيصحّي النايمين، أو بيخوّف الحرامي فيهرب، أو بيمسكه من هدومه
+  function dog(kind, x, z, name) {
+    if (!T || !amHost()) return;
+    if (kind === 'bark') { if (now() - lastNoise > 2500) noise('bark', x, z); return; }
+    if (['caught', 'police', 'end', 'out', 'vault', 'dogheld', 'climb'].includes(T.ph) || T.inside || T.kf) return;
+    const c = T.c; c.path = []; T.arc = null; c.root.position.y = 0; c.root.visible = true;
+    T.dog = 1; T.seen = 1; T.dogName = name;
+    if (kind === 'scare') { say('كلب!! 😱🐕'); sfx('screamM', { at: { x: c.pos.x, z: c.pos.z }, vol: .5 }); toFence(); }
+    else { setPh('dogheld'); c.mode = 'kneel'; c.face(x, z); say('آآه! الكلب ماسكني 😱 سيبني!'); sfx('screamM', { at: { x: c.pos.x, z: c.pos.z }, vol: .6 }); }
+    pubNow();
+  }
   const dbg = () => T && { ph: T.ph, solo: T.solo && T.solo.name, back: T.back, grabBtn: grabBtn.style.display, myLoud, myV: +myV.toFixed(2), kf: T.kf ? T.kf.i : -1, win: (() => { const g = world.windows[WINS[T.wi].gi]; return g ? +g.scale.x.toFixed(2) : null; })(), en: T.en, wo: T.wo, ld: T.ld, inside: T.inside, x: +T.c.pos.x.toFixed(2), z: +T.c.pos.z.toFixed(2), y: +T.c.root.position.y.toFixed(2), mode: T.c.mode, seen: T.seen, dressed: T.dressed, model: !!T.c.model, res: T.res, pol: T.pol, gone: T.gone, host: T.host, vis: T.c.root.visible, wi: T.wi, loot: T.loot, door: doorLocked, flash: T.c.flash && T.c.flash.visible, tv: T.c.tvProp && T.c.tvProp.visible, acts: world.items.thief && world.items.thief.actions.map(a => a.id).join(',') };
-  return { char: () => T && T.c, bump, grab, dbg, start, stop, update, act, marks, banner, tvGone, applyStolen, active: () => !!T, busy: () => !!(T && ['caught', 'police', 'end'].includes(T.ph)) };
+  return { char: () => T && T.c, bump, grab, dbg, dog, start, stop, update, act, marks, banner, tvGone, applyStolen, active: () => !!T, busy: () => !!(T && ['caught', 'police', 'end'].includes(T.ph)) };
 }

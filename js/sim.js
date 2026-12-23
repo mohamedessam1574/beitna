@@ -78,3 +78,31 @@ export function makeBill(c, t) {
 }
 // حالة الفاتورة: 0 عادي، 1 إنذار، 2 النور يقطع. الإنذار لازم يتشاف يوم كامل قبل أي قطع
 export const billStage = (b, t) => { if (!b || b.pay) return 0; const d = (t - b.t) / 864e5; return d >= BILL.cut && b.wt && t - b.wt >= BILL.grace ? 2 : d >= BILL.warn ? 1 : 0; };
+
+/* ===================== 🧹 تراب ومواعين وزبالة وأعطال ===================== */
+// التراب بيزيد بوجودكم جوه، وكل يوم لعب بيزوّد حبة. الغياب مهما طال بيتحسب يوم واحد بس.
+export const HOUSE = {
+  hr: { liv: 2.4, kit: 2.4, bed: 1.2, bath: 1.7, baby: .9 }, day: { liv: 4, kit: 4, bed: 3, bath: 3, baby: 2 },
+  see: 30, dirty: 62, plates: 10, bin: 5, binMax: 7, gap: 6, fee: 45,
+};
+export const newHouse = () => ({ r: { liv: 6, kit: 6, bed: 4, bath: 5, baby: 3 }, p: 0, b: 0, last: '', n: 0 });
+export function stepHouse(cur, o) {   // o: {ms, day, people, rnd}
+  const h = { ...newHouse(), ...(cur || {}) }, H = Math.min(o.ms, 180e3) / 3600e3; h.r = { ...newHouse().r, ...(h.r || {}) };
+  const k = o.people > 1 ? 1.25 : 1, nd = h.last !== o.day;
+  for (const q in HOUSE.hr) h.r[q] = +clamp(h.r[q] + HOUSE.hr[q] * H * k + (nd && h.last ? HOUSE.day[q] : 0)).toFixed(3);
+  if (h.lk) { h.lk = { ...h.lk, sv: +Math.min(1, (h.lk.sv || 0) + H * .4).toFixed(3) }; h.r[h.lk.at === 'ksink' ? 'kit' : 'bath'] = +clamp(h.r[h.lk.at === 'ksink' ? 'kit' : 'bath'] + H * 6).toFixed(3); }
+  if (nd) {
+    h.last = o.day; h.n = (h.n || 0) + 1;
+    // عطل واحد بس في المرة، ومش قبل كام يوم من اللي قبله
+    if (!h.lk && !h.fr && h.n > HOUSE.gap) { if (o.rnd < .09) h.lk = { at: 'ksink', sv: 0, t: o.t }; else if (o.rnd < .14) h.lk = { at: 'bsink', sv: 0, t: o.t }; else if (o.rnd < .18 && h.n > 9) h.fr = { t: o.t }; if (h.lk || h.fr) h.n = 0; }
+  }
+  return h;
+}
+export const didHouse = (cur, k, v = 1) => {
+  const h = { ...newHouse(), ...(cur || {}) }; h.r = { ...newHouse().r, ...(h.r || {}) };
+  if (k === 'plate') h.p = clamp(h.p + v, 0, 12); else if (k === 'wash') h.p = clamp(h.p - v, 0, 12); else if (k === 'bin') h.b = +clamp(h.b + v, 0, HOUSE.binMax).toFixed(2); else if (k === 'empty') h.b = 0;
+  else if (k in h.r) h.r[k] = +clamp(h.r[k] + v).toFixed(3);
+  return h;
+};
+// حالة البيت من 0 (زبالة) لـ 1 (بيلمع)
+export const tidyOf = h => { if (!h || !h.r) return 1; const r = { ...newHouse().r, ...h.r }, d = (r.liv * 1.4 + r.kit * 1.3 + r.bed + r.bath + r.baby * .5) / 5.2; return clamp(1 - d / 110 - (h.p || 0) * .02 - Math.max(0, (h.b || 0) - 4) * .05 - (h.lk ? .06 : 0), 0, 1); };

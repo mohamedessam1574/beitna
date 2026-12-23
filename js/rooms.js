@@ -1,6 +1,6 @@
 // 💡 نور البيت كله بمفاتيح زي الحقيقة (كل أوضة لوحدها، أباجورات، نور برا والزينة) + 👕 تغيير اللبس ورا برافان. متزامن أونلاين.
 import * as THREE from 'three';
-import { Avatar, OUTFITS } from './avatar.js?v=146';
+import { Avatar, OUTFITS } from './avatar.js?v=147';
 
 export function initRooms(ctx) {
   const { scene, net, world, toast, sfx } = ctx;
@@ -112,8 +112,9 @@ export function initRooms(ctx) {
       const arm = world.box(g, .3, .015, .015, brass, x / 2, H - .63, z / 2, false); arm.rotation.y = -a;
       const sh = world.cyl(g, .07, .12, .14, sm, x, H - .62, z, 16); sh.castShadow = false; first = first || sh;
     }
-    g.position.set(-4.7, 0, 3.2); scene.add(g);
-    newLamps.push({ shade: first, pos: [-4.7, 1.95, 3.2], room: 'liv' });
+    // (نسخة 143، طلب محمد) كانت فوق الخط اللي بين الكنبة والتلفزيون فبتداري الشاشة، فاتنقلت ناحية الحيطة اللي ورا
+    g.position.set(-4.9, 0, 1.35); scene.add(g);
+    newLamps.push({ shade: first, pos: [-4.9, 1.95, 1.35], room: 'liv' });
   }
   // لمبة سقف الحمام (بلافونيرة مدوّرة)
   {

@@ -84,9 +84,37 @@ export function rug(c1, c2, c3) {
   return tex(c);
 }
 
-export function asphalt(rx, ry) {
-  const t = noise('#4a4c50', 0.12, 256, rx, ry, 8000);
-  return t;
+// أسفلت فيه حبيبات وحصى صغير وبقع (نسخة 143)
+function asphaltCanvas() {
+  const [c, g] = cv(256);
+  g.fillStyle = '#45474b'; g.fillRect(0, 0, 256, 256);
+  for (let k = 0; k < 6; k++) { g.fillStyle = `rgba(${rnd(20, 70) | 0},${rnd(20, 70) | 0},${rnd(25, 75) | 0},.18)`; g.beginPath(); g.ellipse(rnd(0, 256), rnd(0, 256), rnd(20, 70), rnd(10, 40), rnd(0, 3), 0, 7); g.fill(); }
+  for (let k = 0; k < 16000; k++) { const v = rnd(52, 92) | 0; g.fillStyle = `rgb(${v},${v},${v + 3})`; const r = rnd(.6, 1.8); g.fillRect(rnd(0, 256), rnd(0, 256), r, r); }
+  for (let k = 0; k < 350; k++) { const v = rnd(105, 135) | 0; g.fillStyle = `rgb(${v},${v - 4},${v - 10})`; g.fillRect(rnd(0, 256), rnd(0, 256), 1.6, 1.6); }
+  return c;
+}
+let _asph = null;
+export function asphalt(rx, ry) { _asph = _asph || asphaltCanvas(); return tex(_asph, rx, ry); }
+export function asphaltBump(rx, ry) { _asph = _asph || asphaltCanvas(); const t = tex(_asph, rx, ry); t.colorSpace = THREE.NoColorSpace; return t; }
+// بلاط الرصيف
+export function paving(rx, ry) {
+  const [c, g] = cv(256, 128);
+  g.fillStyle = '#8f887d'; g.fillRect(0, 0, 256, 128);
+  for (let j = 0; j < 2; j++) for (let i = 0; i < 4; i++) {
+    g.fillStyle = shade('#aaa397', rnd(.93, 1.06)); g.fillRect(i * 64 + 2 + (j % 2) * 32, j * 64 + 2, 60, 60);
+    if (i === 0 && j % 2) g.fillRect(2 - 32, j * 64 + 2, 60, 60);
+  }
+  for (let k = 0; k < 2500; k++) { g.fillStyle = `rgba(0,0,0,${rnd(.03, .1)})`; g.fillRect(rnd(0, 256), rnd(0, 128), 1.5, 1.5); }
+  return tex(c, rx, ry);
+}
+// دهان الحيطة: لون أبيض بحبيبات خفيفة جداً، وصورة للملمس
+export function plaster() {
+  const [c, g] = cv(256), [b, h] = cv(256);
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, 256, 256); h.fillStyle = '#808080'; h.fillRect(0, 0, 256, 256);
+  for (let k = 0; k < 2200; k++) { const x = rnd(0, 256), y = rnd(0, 256), r = rnd(4, 16); g.fillStyle = `rgba(${Math.random() < .5 ? '0,0,0' : '255,250,240'},${rnd(.006, .014)})`; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+  for (let k = 0; k < 14000; k++) { const v = rnd(110, 150) | 0; h.fillStyle = `rgb(${v},${v},${v})`; h.fillRect(rnd(0, 256), rnd(0, 256), 1.2, 1.2); }
+  const map = tex(c), bump = tex(b); bump.colorSpace = THREE.NoColorSpace;
+  return { map, bump };
 }
 
 export function screen() {

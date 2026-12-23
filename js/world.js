@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as T from './textures.js?v=146';
+import * as T from './textures.js?v=147';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -449,15 +449,16 @@ export function buildWorld(scene, grid) {
   const root = new THREE.Group(); scene.add(root);
 
   // الأرض والجنينة
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), new THREE.MeshStandardMaterial({ map: T.grass(30, 30), roughness: 1 }));
+  // الأرض لحد الأفق (نسخة 143): قبل كده كانت 90 متر بس والضباب بيغطي آخرها
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), new THREE.MeshStandardMaterial({ map: T.grass(166, 166), roughness: 1 }));
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; ground.userData.floor = true;
   root.add(ground); world.floors.push(ground);
 
   // الشارع والرصيف
-  const road = new THREE.Mesh(new THREE.PlaneGeometry(90, 5), new THREE.MeshStandardMaterial({ map: T.asphalt(20, 1), roughness: .95 }));
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(500, 5), new THREE.MeshStandardMaterial({ map: T.asphalt(100, 1), bumpMap: T.asphaltBump(100, 1), bumpScale: 2, roughness: .9 }));
   road.rotation.x = -Math.PI / 2; road.position.set(0, .01, 21); road.receiveShadow = true; root.add(road);
-  for (let x = -44; x < 44; x += 4) box(root, 2, .01, .15, M('#f2f2f2'), x, .012, 21, false);
-  box(root, 90, .12, 2, M('#b9b3a8'), 0, 0, 17.6, false);
+  for (let x = -250; x < 250; x += 4) box(root, 2, .01, .15, M('#f2f2f2', { roughness: .6 }), x, .012, 21, false);
+  box(root, 500, .12, 2, new THREE.MeshStandardMaterial({ map: T.paving(250, 2), roughness: .85 }), 0, 0, 17.6, false);
 
   // ممر الحجارة
   for (let z = 6.6; z < 16; z += .7) {
@@ -498,13 +499,19 @@ export function buildWorld(scene, grid) {
   box(root, 1.4, .08, 1.2, M('#cfc6b8'), -4, 0, 6.7, false);
 
   // الحيطان
-  const wallInner = new THREE.MeshStandardMaterial({ color: '#f1e7d8', roughness: .75 }), wallTop = M('#8a7f73');
+  // الحيطة بخامة الدهان (نسخة 143): حبيبات خفيفة وملمس بدل لون مسطّح
+  const plaster = T.plaster();
+  const wallInner = new THREE.MeshStandardMaterial({ color: '#f1e7d8', roughness: .82, map: plaster.map, bumpMap: plaster.bump, bumpScale: .6 }), wallTop = M('#8a7f73');
   world.wallPaint = wallInner;
   const wall = (x1, z1, x2, z2, col) => {
     const ax = z1 === z2 ? 'x' : 'z';
     const L = ax === 'x' ? Math.abs(x2 - x1) : Math.abs(z2 - z1);
     const geo = new THREE.BoxGeometry(ax === 'x' ? L + .15 : .15, H, ax === 'x' ? .15 : L + .15);
     geo.translate(0, H / 2, 0);
+    // الخامة بمقاس الحيطة الحقيقي (متر ونص لكل حتة) بدل ما تتمط على طول الحيطة
+    { const P = geo.attributes.position, N = geo.attributes.normal, U = geo.attributes.uv, ox = (x1 + x2) / 2, oz = (z1 + z2) / 2;
+      for (let i = 0; i < P.count; i++) { const nx = Math.abs(N.getX(i)), nz = Math.abs(N.getZ(i)), px = P.getX(i) + ox, py = P.getY(i), pz = P.getZ(i) + oz;
+        U.setXY(i, (nx > .5 ? pz : px) / 1.5, (nx > .5 || nz > .5 ? py : pz) / 1.5); } }
     const m = new THREE.Mesh(geo, wallInner);
     m.position.set((x1 + x2) / 2, 0, (z1 + z2) / 2);
     m.castShadow = true; m.receiveShadow = true;

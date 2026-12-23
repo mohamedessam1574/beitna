@@ -29,5 +29,6 @@ node tools/release.mjs --check # لازم يقول ✓
 - RoomEnvironment: three.js (MIT)
 - Street people (`models/crowd_*`): lighter versions made from the same Microsoft Rocketbox avatars and animations (MIT License, © Microsoft)
 - Car, traffic vehicles, city, trees, shop signs and car radio music (v154): original, made in code for this game; shop names are invented
+- Cinema films (v157), streamed from their official YouTube channels: Spring, Big Buck Bunny, Sintel, Charge, Wing It!, Sprite Fright © Blender Foundation / Blender Studio (CC BY, studio.blender.org). The posters in the game are our own drawings
 - Firebase JS SDK 10.12.2 in `vendor/firebase` (Apache License 2.0, © Google LLC)
 - Sounds: real recordings (CC0 / public domain, plus Oculus Audio Pack 01 by Oculus VR, LLC under CC BY 4.0). Full list in `sounds/CREDITS.md`

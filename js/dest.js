@@ -1,7 +1,7 @@
 // أماكن الخروجات: البحر، السينما، المطعم، الملاهي
 import * as THREE from 'three';
-import { Grid } from './path.js?v=156';
-import * as T from './textures.js?v=156';
+import { Grid } from './path.js?v=157';
+import * as T from './textures.js?v=157';
 
 export const PLACES = {
   beach: { name: 'البحر', icon: '🏖️', cost: 15 },
@@ -89,47 +89,7 @@ export function buildDests(scene, world, loadProp) {
     loadProp('tree_palm', 5).then(p => [[-11, -1], [11, -.5], [-12, 9], [12, 9]].forEach(([x, z], i) => { const o = i ? p.obj.clone() : p.obj; o.position.set(x, 0, z); o.rotation.y = i; d.group.add(o); d.grid.blockRect(x, z, .6, .6); })).catch(() => { });
   }
 
-  /* 🎬 السينما */
-  {
-    const d = make('cinema', T.noise('#7a1f2b', .05, 256, 20, 20), [-6.5, -4.5, 6.5, 7.5], [0, 6.5]);
-    const wallM = M('#3a1a24'); const H = 1.4;
-    box(d.group, 14, H, .2, wallM, 0, 0, 8); box(d.group, .2, H, 13, wallM, -7, 0, 1.5); box(d.group, .2, H, 13, wallM, 7, 0, 1.5);
-    box(d.group, 14, 4.6, .3, M('#1a1a1a'), 0, 0, -5.2);
-    const scrCanvas = document.createElement('canvas'); scrCanvas.width = 320; scrCanvas.height = 160;
-    const sctx = scrCanvas.getContext('2d'), stex = new THREE.CanvasTexture(scrCanvas); stex.colorSpace = THREE.SRGBColorSpace;
-    const screenM = new THREE.Mesh(new THREE.PlaneGeometry(10, 4.4), new THREE.MeshBasicMaterial({ map: stex }));
-    screenM.position.set(0, 2.6, -5.0); d.group.add(screenM);
-    const glow = new THREE.PointLight('#9fc8ff', 0, 14, 1.5); glow.position.set(0, 2.5, -2); d.group.add(glow); d.glow = glow;
-    let ft = 0;
-    d.anims.push((dt, t) => {
-      if ((ft += dt) < .08) return; ft = 0;
-      const g = sctx, W = 320, Hh = 160, sc = Math.floor(t / 8) % 2;
-      if (!sc) { // فيلم رومانسي
-        const gr = g.createLinearGradient(0, 0, 0, Hh); gr.addColorStop(0, '#ff9a7a'); gr.addColorStop(1, '#6b3a7a'); g.fillStyle = gr; g.fillRect(0, 0, W, Hh);
-        g.fillStyle = '#ffe9a8'; g.beginPath(); g.arc(160, 120, 30 + Math.sin(t) * 2, 0, 7); g.fill();
-        g.fillStyle = '#2a1a3a'; g.fillRect(0, 125, W, 35);
-        g.font = '30px serif'; g.textAlign = 'center'; g.fillText('🧍‍♂️', 130 + Math.sin(t * .5) * 10, 128); g.fillText('🧍‍♀️', 190 - Math.sin(t * .5) * 10, 128);
-        g.fillText('❤️', 160, 70 + Math.sin(t * 2) * 6);
-      } else { // أكشن
-        g.fillStyle = '#10142a'; g.fillRect(0, 0, W, Hh);
-        for (let i = 0; i < 30; i++) { g.fillStyle = '#fff'; g.fillRect((i * 53 + t * 80) % W, (i * 37) % Hh, 2, 2); }
-        g.font = '40px serif'; g.textAlign = 'center'; g.fillText('🚀', (t * 70) % (W + 80) - 40, 80 + Math.sin(t * 3) * 20); g.fillText('🌍', 260, 120);
-      }
-      stex.needsUpdate = true;
-    });
-    const seatM = M('#c0392b'), legM = M('#222');
-    const seatRow = (z, id) => {
-      const g = new THREE.Group();
-      for (let i = 0; i < 6; i++) { const x = -3.75 + i * 1.5; box(g, 1.1, .45, .9, seatM, x, 0, 0); box(g, 1.1, .8, .2, seatM, x, .45, .35); box(g, .1, .7, .9, legM, x - .6, 0, 0); }
-      d.add(g, 0, z, 0, [9.5, .9], id ? { id, name: 'كراسي السينما 🍿', actions: [{ id: 'watch', label: 'اقعدوا اتفرجوا 🎬' }], spots: [{ ax: -.75, az: -1.05, px: -.75, pz: -.05, py: .45, ry: Math.PI }, { ax: .75, az: -1.05, px: .75, pz: -.05, py: .45, ry: Math.PI }] } : null);
-      return g;
-    };
-    seatRow(-1, null); const mid = seatRow(1.3, 'c_seats'); seatRow(3.6, null);
-    const pop = new THREE.Group();
-    box(pop, 1.6, 1.0, .7, M('#f2c14e'), 0, 0, 0); box(pop, 1.4, .9, .6, new THREE.MeshStandardMaterial({ color: '#fff8e0', transparent: true, opacity: .6 }), 0, 1.0, 0);
-    for (let i = 0; i < 20; i++) sph(pop, .07, M('#fff6d0'), (Math.random() - .5) * 1.2, 1.1 + Math.random() * .6, (Math.random() - .5) * .4);
-    d.add(pop, 5.2, 6.2, Math.PI, [1.6, .7], { id: 'c_pop', name: 'فشار 🍿', actions: [{ id: 'popcorn', label: 'هاتلنا فشار 🍿 (10 ج)' }], spots: [{ az: .9 }] });
-  }
+  /* 🎬 السينما بقت في js/cinema.js (نسخة 156) */
 
   /* 🍔 المطعم */
   {
@@ -210,7 +170,7 @@ export function buildDests(scene, world, loadProp) {
   }
 
   // كل مكان: ركن صور للسينما والمطعم كمان
-  ['cinema', 'food'].forEach(id => {
+  ['food'].forEach(id => {
     const d = out[id];
     const sign = new THREE.Group(); cyl(sign, .05, .05, 1.6, M('#8a5a33'), 0, 0, 0, 6); box(sign, 1.1, .6, .06, M('#fff3d6'), 0, 1.4, 0);
     d.add(sign, -5.5, 6.8, 0, [.3, .3], { id: 'photo', name: 'ركن الصور 📸', actions: [{ id: 'photo', label: 'اتصوروا سوا 📸' }], spots: [{ az: .7, ry: 0 }] });

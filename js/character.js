@@ -134,8 +134,8 @@ export class Character {
     if (!this.path.length && onArrive) { const f = onArrive; this.onArrive = null; f(); }
   }
   clearPose() {
-    if (this.pose) { this.root.position.set(this.pose.backX, 0, this.pose.backZ); this.pose = null; }
-    this.root.position.y = 0;
+    if (this.pose) { this.root.position.set(this.pose.backX, this.floorY || 0, this.pose.backZ); this.pose = null; }
+    this.root.position.y = this.floorY || 0;   // floorY: ارتفاع الأرض تحته في الأماكن المدرّجة
   }
   // وضعية عند حاجة (اقعد، نام...)
   setPose(kind, spot) {

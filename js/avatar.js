@@ -3,9 +3,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character, gateStep } from './character.js?v=156';
-import { dressGar } from './garments.js?v=156';
-import { clearArm, clearIdleArms, seatFeet, sitDown, standUp, risePose, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface, stride } from './body.js?v=156';
+import { Character, gateStep } from './character.js?v=157';
+import { dressGar } from './garments.js?v=157';
+import { clearArm, clearIdleArms, seatFeet, sitDown, standUp, risePose, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface, stride } from './body.js?v=157';
 
 // شخصيات واقعية (Quaternius Universal Base Characters - CC0) + الكرتونية القديمة
 export const MODELS = {
@@ -183,7 +183,7 @@ function hitObj(obj, o, d, far) {
 // بندوّر على الكرسي/الكنبة تحت المكان: ارتفاع القعدة وضهر الكرسي
 export function fitSeat(spot) {
   const r = { x: spot.px, z: spot.pz, y: spot.py || 0 };
-  const obj = spot.obj; if (!obj) return r;
+  const obj = spot.obj; if (!obj) { if (spot.floor !== undefined) { r.floor = spot.floor; r.edge = spot.edge || .3; if (spot.arm) r.arm = spot.arm; } return r; }   // كرسي مقاسه معروف (السينما)
   // كرسي السفرة ممكن يكون لسه مشدود لبرّه: بنقيس على مكانه الأصلي
   obj.children.forEach(o => { if (o.userData.z0 !== undefined) o.position.z = o.userData.z0; });
   const fx = Math.sin(spot.ry), fz = Math.cos(spot.ry), base = Math.max(r.y, .35);

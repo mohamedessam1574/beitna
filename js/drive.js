@@ -1,7 +1,7 @@
 // سواقة حقيقية: شارع واسع بأربع حارات وفيه لفّات، دركسيون حقيقي، وعربيات رايحة وجاية
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { asphalt } from './textures.js?v=154';
+import { asphalt } from './textures.js?v=155';
 
 const ROAD_LEN = 1100;           // طول المشوار بالمتر
 const LANE = 3.5, HALF = LANE * 2 + .3; // 4 حارات + جزيرة في النص
@@ -119,21 +119,12 @@ export function initDrive(ctx) {
     sm.position.set(0, 6.1, .22); arch.add(sm); built.signMesh = sm;
     // عربيتك
     const car = new THREE.Group(); g.add(car); built.car = car;
-    ctx.loadProp('sedan', 1.5).then(p => { car.add(p.obj); }).catch(() => box(car, 1.8, 1.2, 4.2, M('#c62f2f'), 0, .2, 0));
+    const T = ctx.trip(), hero = built.hero = T.raceCar('#8f1d22'); car.add(hero.root); car.rotation.order = 'YXZ';   // نفس عربية المشوار (نسخة 154)
     // عربية المنافس في السباق
     const rival = new THREE.Group(); rival.visible = false; g.add(rival); built.rival = rival;
-    ctx.loadProp('sedan_sports', 1.5).then(p => rival.add(p.obj)).catch(() => box(rival, 1.8, 1.2, 4.2, M('#3b7be0'), 0, .2, 0));
+    const rv = built.rv = T.raceCar('#1d4f9c'); rival.add(rv.root);
     // الزحمة
     built.traffic = [];
-    const models = ['suv', 'taxi', 'hatchback_sports', 'sedan', 'van', 'police_car', 'truck', 'sedan_sports', 'suv_luxury', 'delivery_van'];
-    Promise.all(models.map(n => ctx.loadProp(n, n === 'truck' ? 2.8 : /van/.test(n) ? 2.1 : 1.5).catch(() => null))).then(list => {
-      list = list.filter(Boolean);
-      for (let i = 0; i < 40; i++) {
-        const p = list[i % list.length]; const o = new THREE.Group();
-        if (p) o.add(p.obj.clone()); else box(o, 1.8, 1.3, 4, M('#3b7be0'), 0, .2, 0);
-        g.add(o); built.traffic.push(o);
-      }
-    });
     return built;
   }
 
@@ -260,7 +251,7 @@ export function initDrive(ctx) {
     if (built) built.g.visible = false;
     controls.enabled = true;
     const pass = ctx.seatChars();
-    pass.forEach(c => c && c.root.scale.setScalar(1));
+    [...pass, ctx.rivalChar()].forEach(c => { if (c) { c.root.rotation.set(0, c.yaw, 0); c.root.position.y = 0; c.pose = null; c.seat = null; c.mode = 'idle'; } });
     st = null;
     ctx.onArrive(res);
   }
@@ -324,18 +315,13 @@ export function initDrive(ctx) {
     built.traffic.forEach((o, i) => { if (st.race) { o.visible = false; return; } const tr = trafficAt(i, st.el, st.seed); o.visible = Math.abs(tr.z - st.z) < 160; if (!o.visible) return; o.position.set(tr.x, 0, tr.z); o.rotation.y = tr.yaw; });
     // الركاب جوه العربية
     const seats = ctx.seatChars();
-    seats.forEach((c, i) => {
-      if (!c) return;
-      const sx = i === 0 ? .38 : -.38;
-      c.root.scale.setScalar(.62);
-      c.root.position.set(st.x + Math.cos(st.yaw) * sx + Math.sin(st.yaw) * .15, .28, st.z - Math.sin(st.yaw) * sx + Math.cos(st.yaw) * .15);
-      c.yaw = c.targetYaw = st.yaw; c.root.rotation.y = st.yaw; c.mode = 'drive'; c.path = [];
-      c.root.visible = st.cam !== 1;
-    });
+    const H = built.hero, S = { yaw: st.yaw, wheel: st.steer, wheelA: st.steer * 5.2, acc: st.in.brake ? -5 : st.in.gas ? 3 : 0, gas: st.in.gas, brk: st.in.brake, t: st.el };
+    H.roll(st.v * dt, st.steer * .3); H.steerW.rotation.z = -S.wheelA; H.setLights({ head: st.night, brake: !!st.in.brake, park: true, left: 0, right: 0 });
+    ctx.trip().seatIn(H, S, [seats[0]], dt);
     // الكاميرا
     const fx = Math.sin(st.yaw), fz = Math.cos(st.yaw);
     if (st.cam === 1) { // من فوق الكبّوت
-      camT.set(st.x + fx * .4, 1.45, st.z + fz * .4); camera.position.copy(camT);
+      camT.set(st.x + fx * 1.2, 1.34, st.z + fz * 1.2); camera.position.copy(camT);
       lookT.set(st.x + fx * 20, 1.2, st.z + fz * 20); look.copy(lookT);
     } else {
       const back = st.cam === 2 ? 14 : 6.5 + Math.abs(st.v) * .06, h = st.cam === 2 ? 7 : 2.6;
@@ -367,7 +353,7 @@ export function initDrive(ctx) {
       const V = st.rvRemote; R.x += (V.x - R.x) * Math.min(1, dt * 8); R.z += (V.z - R.z) * Math.min(1, dt * 8);
       let dy = V.yaw - R.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); R.yaw += dy * Math.min(1, dt * 8);
     }
-    built.rival.position.set(R.x, 0, R.z); built.rival.rotation.y = R.yaw;
+    built.rival.position.set(R.x, 0, R.z); built.rival.rotation.y = R.yaw; built.rv.roll((R.v || st.v) * dt, 0); { const c = ctx.rivalChar(); if (c) ctx.trip().seatIn(built.rv, { yaw: R.yaw, wheel: 0, wheelA: 0, acc: 0, gas: 1, brk: 0, t: st.el }, [c], dt); }
     if (hud) {
       const c = hud.querySelector('.drv-count'), left = (race.go - net.now()) / 1000;
       if (c) { if (left > 0) { c.textContent = Math.ceil(left); c.style.display = ''; if (st.lastC !== Math.ceil(left)) { st.lastC = Math.ceil(left); ctx.sfx('tick'); } } else if (left > -1) { c.textContent = 'انطلق! 🏁'; if (!st.goSnd) { st.goSnd = 1; ctx.sfx('horn'); } } else c.style.display = 'none'; }
@@ -389,6 +375,6 @@ export function initDrive(ctx) {
     ctx.toast(msg || ['حاسب!! 😱', 'يا نهار! 🚗💥', 'خلّي بالك يا أسطى 😅'][st.crashes % 3], 1200);
     if (navigator.vibrate) try { navigator.vibrate(150); } catch { }
   }
-  function setNight(n) { if (!built) return; built.wins.forEach(w => { w.emissive.set(n ? '#ffcf7a' : '#000'); w.emissiveIntensity = n ? .5 : 0; }); built.lamps.forEach(l => { if (!l) return; l.material.emissive.set(n ? '#ffd28a' : '#000'); l.material.emissiveIntensity = n ? 1.2 : 0; }); }
+  function setNight(n) { if (!built) return; if (st) st.night = n; ctx.trip().envFor(built.hero, n); ctx.trip().envFor(built.rv, n); built.wins.forEach(w => { w.emissive.set(n ? '#ffcf7a' : '#000'); w.emissiveIntensity = n ? .5 : 0; }); built.lamps.forEach(l => { if (!l) return; l.material.emissive.set(n ? '#ffd28a' : '#000'); l.material.emissiveIntensity = n ? 1.2 : 0; }); }
   return { start, update, quit, setNight, get active() { return !!st; }, get driver() { return st?.driver; } };
 }

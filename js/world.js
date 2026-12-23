@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as T from './textures.js?v=140';
+import * as T from './textures.js?v=141';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -280,8 +280,41 @@ const F = {
     box(g, W - .06, .12, D - .06, M('#ffe9f0'), 0, .35, 0);
     for (let i = 0; i <= 12; i++) { const x = -W / 2 + i * (W / 12); box(g, .025, .55, .025, p, x, .4, D / 2); box(g, .025, .55, .025, p, x, .4, -D / 2); }
     [D / 2, -D / 2].forEach(z => box(g, W, .04, .05, w, 0, .95, z));
-    cyl(g, .01, .01, .6, M('#ddd'), 0, 1.0, 0, 6);
-    ['#f6b5c5', '#a8d8f0', '#ffe08a'].forEach((c, i) => sph(g, .06, M(c), Math.cos(i * 2.1) * .18, 1.5, Math.sin(i * 2.1) * .18));
+    // المعلّقة (نسخة 141، طلب محمد): ماسكة في سور السرير من ورا، عمود طالع وبيلف فوق راس النونة،
+    // والكورات والنجمة والسحابة متعلقين بخيوط من دراع بيلف بالراحة (وبموسيقى هادية لو اتشغلت)
+    const MX = .12, BZ = -D / 2 - .018, wood = M('#f7f1e6', { roughness: .5 });
+    box(g, .07, .09, .045, wood, MX, .9, BZ - .012);                                        // المشبك على السور
+    cyl(g, .013, .013, .55, wood, MX, .97, BZ, 10);                                         // العمود
+    const arm = new THREE.QuadraticBezierCurve3(new THREE.Vector3(MX, 1.51, BZ), new THREE.Vector3(MX, 1.66, BZ + .12), new THREE.Vector3(MX, 1.6, 0));
+    mesh(new THREE.TubeGeometry(arm, 16, .012, 8, false), wood, g);                          // الدراع المقوّس
+    cyl(g, .045, .05, .05, M('#ffffff', { roughness: .35 }), MX, 1.55, 0, 18);              // علبة المزيكا
+    cyl(g, .012, .012, .03, M('#ffd36b', { roughness: .4, metalness: .3 }), MX, 1.6, 0, 10); // المفتاح
+    const spin = new THREE.Group(); spin.position.set(MX, 1.535, 0); g.add(spin);
+    cyl(spin, .006, .006, .04, wood, 0, -.04, 0, 6);
+    const hub = new THREE.Group(); hub.position.y = -.04; spin.add(hub);
+    const toyMats = ['#f6a9bf', '#9fd0f0', '#ffd86b', '#ffffff'];
+    const toys = [];
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2, R = .17;
+      const rod = mesh(new THREE.CylinderGeometry(.005, .005, R, 6), wood, hub, Math.cos(a) * R / 2, -.012, Math.sin(a) * R / 2);
+      rod.rotation.set(0, -a, Math.PI / 2 + .14);
+      const sw = new THREE.Group(); sw.position.set(Math.cos(a) * R, -.035, Math.sin(a) * R); hub.add(sw);
+      const L = .12 + (i % 2) * .05;
+      mesh(new THREE.CylinderGeometry(.0018, .0018, L, 4), M('#ffffff'), sw, 0, -L / 2, 0, false);   // الخيط
+      const toy = new THREE.Group(); toy.position.y = -L - .045; sw.add(toy);
+      if (i === 2) {        // نجمة
+        const sh = new THREE.Shape(); for (let k = 0; k < 10; k++) { const aa = Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? .022 : .05; k ? sh.lineTo(Math.cos(aa) * r, Math.sin(aa) * r) : sh.moveTo(Math.cos(aa) * r, Math.sin(aa) * r); }
+        const st = mesh(new THREE.ExtrudeGeometry(sh, { depth: .016, bevelEnabled: true, bevelSize: .006, bevelThickness: .006, bevelSegments: 2 }), M(toyMats[i], { roughness: .45 }), toy, 0, 0, -.008);
+      } else if (i === 3) { // سحابة
+        [[-.03, 0, .03], [0, .012, .04], [.032, 0, .03], [0, -.012, .032]].forEach(([x, y, r]) => sph(toy, r, M('#ffffff', { roughness: .9 }), x, y, 0));
+      } else {              // كورة بخطوط
+        sph(toy, .045, M(toyMats[i], { roughness: .55 }), 0, 0, 0);
+        const ring = mesh(new THREE.TorusGeometry(.046, .005, 6, 20), M('#ffffff', { roughness: .6 }), toy); ring.rotation.x = Math.PI / 2;
+      }
+      toys.push({ sw, toy, ph: i * 1.7 });
+    }
+    g.userData.dyn = true;   // متندمجش مع باقي العفش عشان المعلّقة بتلف
+    g.userData.mobile = { spin, toys };
     return g;
   },
   teddy() {
@@ -679,8 +712,13 @@ export function buildWorld(scene, grid) {
   });
   add(F.toyBox(), 3.7, -3.0, Math.PI / 2, [.7, .45]);
   add(F.shelf(), 7.55, -5.35, -Math.PI / 2, [.8, .35]);
-  const nl = new THREE.Group(); const nb = sph(nl, .1, M('#ffe9b3', { emissive: '#000' }), 0, 2.3, 0); add(nl, 5.5, -2.8);
-  world.lamps.push({ shade: nb, pos: [5.5, 2.2, -2.8], small: true });
+  // لمبة أوضة النونة: كانت كورة طايرة في الهوا (نسخة 141، طلب محمد)، بقت معلّقة من السقف بقاعدة وسلك زي باقي اللمبات
+  const nl = new THREE.Group();
+  cyl(nl, .06, .06, .03, M('#f7f1e6', { roughness: .5 }), 0, H - .03, 0, 14);
+  cyl(nl, .006, .006, .5, M('#d9d2c4'), 0, H - .53, 0, 6);
+  cyl(nl, .035, .045, .05, M('#f7f1e6', { roughness: .5 }), 0, H - .58, 0, 12);
+  const nb = sph(nl, .1, M('#ffe9b3', { emissive: '#000' }), 0, H - .66, 0); add(nl, 5.5, -2.8);
+  world.lamps.push({ shade: nb, pos: [5.5, H - .75, -2.8], small: true });
 
   /* الجنينة */
   // الشجر بيتهز مع الريح وقت المطر (نسخة 114)

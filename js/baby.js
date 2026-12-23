@@ -1,8 +1,9 @@
 // النونة: الطلب ← الحمل ← الولادة ← الاسم ← الرعاية والكبر
 import * as THREE from 'three';
-import { sfx } from './audio.js?v=140';
-import { playMini } from './minigames.js?v=140';
-import { Avatar as Character } from './avatar.js?v=140';
+import { sfx, musicBoxNote } from './audio.js?v=141';
+import { playMini } from './minigames.js?v=141';
+import { Avatar as Character } from './avatar.js?v=141';
+import { BabyBody } from './babymodel.js?v=141';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NAMES = { f: ['ليلى', 'مريم', 'فريدة', 'حور', 'جنى', 'ملك', 'سلمى', 'كارما'], m: ['ياسين', 'آدم', 'يوسف', 'عمر', 'مالك', 'زين', 'سليم', 'حمزة'] };
@@ -15,6 +16,9 @@ const STAGE_TXT = {
 };
 const SCALE = { infant: .34, crawl: .42, walk: .5, child: .62, kid: .74, big: .86 };
 const atLeast = (st, min) => STAGES.indexOf(st) >= STAGES.indexOf(min);
+// لحد ما يمشي هو بيبي حقيقي معمول بالكود (نسخة 141)، ومن سن الطفل وطالع بيبقى شخصية عادية صغيرة
+const kindOf = st => (st === 'infant' || st === 'crawl' || st === 'walk') ? 'baby' : 'kid';
+const BSCALE = { infant: 1, crawl: 1.12, walk: 1.3 };
 // الحاجات اللي النونة بتتعلمها منكم: كل مهارة ليها سن، وبتحتاج كذا مرة تعليم منكم انتوا الاتنين
 const SKILLS = [
   { k: 'smile', st: 'infant', ic: '😊', f: 'تضحك لما تشوفكم', m: 'يضحك لما يشوفكم', n: 2 },
@@ -45,6 +49,7 @@ export function initBaby(ctx) {
   // ميعاد الولادة: الحمل الجديد بعد 8 ساعات من بدايته، والحمل القديم (3 أيام أو 24 ساعة) بيتعدل مرة واحدة يخلص بعد 8 ساعات من دلوقتي
   const dueOf = () => b.due || b.start + 3 * DAY; // حمل قديم من غير ميعاد: لحد ما يتعدل
   let dueFix = false;
+  let mobUntil = 0, mobAng = 0, mobSpd = .16, noteI = 0, noteT = 0, mobT = 0;   // المعلّقة
   let b = { stage: 'none' }, album = {}, ent = null, namingOpen = null, lastCry = 0, hostT = 0, wishBusy = false;
   const now = () => net.now();
   const isF = () => b.g === 'f';
@@ -184,17 +189,21 @@ export function initBaby(ctx) {
 
   /* ---------------- النونة في البيت ---------------- */
   function ensureEnt() {
-    if (ent && ent.g === b.g) { ent.char.setLook(b.look || {}); return; }
+    const kind = kindOf(stageOf());
+    if (ent && ent.g === b.g && ent.kind === kind) { ent.char.setLook(b.look || {}); return; }
     removeEnt();
-    const char = new Character({ g: b.g || 'f', look: { ...(b.look || {}), model: b.g === 'm' ? 'mini_male_f' : 'mini_female_b' } });
+    const char = kind === 'baby' ? new BabyBody({ g: b.g || 'f', look: b.look || {} })
+      : new Character({ g: b.g || 'f', look: { ...(b.look || {}), model: b.g === 'm' ? 'mini_male_f' : 'mini_female_b' } });
     char.root.userData.pick = 'baby';
     const crib = world.items.crib;
     char.place(crib.x - .3, crib.z, -Math.PI / 2); scene.add(char.root);
     const reg = () => char.root.traverse(o => { if (o.isMesh) { o.userData.item = 'baby'; if (!world.pickables.includes(o)) world.pickables.push(o); } });
     char.onModel = reg; reg();
     world.items.baby = { id: 'baby', name: '👶', actions: [], spots: [], x: 0, z: 0, ry: 0 };
-    ent = { char, g: b.g, tag: ctx.makeTag(''), x: crib.x, z: crib.z, path: [], wait: 3, t: 0, trick: 0, trickT: 8 };
+    ent = { char, g: b.g, kind, tag: ctx.makeTag(''), x: crib.x, z: crib.z, path: [], wait: 3, t: 0, trick: 0, trickT: 8 };
   }
+  // مكان البيبي جوه السرير (بيحترم لو السرير اتحرك أو اتلف)
+  const cribAt = (lx, lz) => { const c = world.items.crib, r = c.ry || 0; return [c.x + lx * Math.cos(r) + lz * Math.sin(r), c.z - lx * Math.sin(r) + lz * Math.cos(r)]; };
   function removeEnt() {
     if (!ent) return;
     scene.remove(ent.char.root); ent.char.dispose && ent.char.dispose(); ent.tag.el.remove();
@@ -209,10 +218,35 @@ export function initBaby(ctx) {
   const hbone = (ch, n) => ch && ch.model ? (ch._bb && ch._bbM === ch.model ? ch._bb : (ch._bbM = ch.model, ch._bb = {}), ch._bb[n] !== undefined ? ch._bb[n] : (ch._bb[n] = ch.model.getObjectByName(n) || null)) : null;
   let bottle = null, rockT = 0, holdRef = null, swayYaw = 0;
   const realDbg = { follow: 0, sway: 0, bottle: false };
+  /* الشيلة زي الحقيقة (نسخة 141، طلب محمد): البيبي نايم في حضن اللي شايله قدام صدره، راسه في كوع الإيد الشمال،
+     الإيد الشمال تحت ضهره والإيد اليمين تحت قعدته (الدراعين بيتحركوا بـIK)، ومش داخل في جسمه.
+     مكانه مربوط بضهر اللي شايله، فلو قعد أو هزّ البيبي بينزل ويتحرك معاه */
+  const _c = new THREE.Vector3(), _hT = new THREE.Vector3(), _pl = new THREE.Vector3();
+  const CR = { x: .02, y: .1, z: .27, tilt: .14 };   // من فقرة الضهر (Bip01_Spine): شمال/فوق/قدام
+  function placeCradle(c, holder, dt, st) {
+    const sp = hbone(holder, 'Bip01_Spine'); if (!sp || !holder.armIK) return false;
+    if (holder._abM !== holder.model) { holder.armBones = null; holder._abM = holder.model; }   // لو الموديل اتغير، عضم الدراع يتحسب من جديد
+    holder.root.updateMatrixWorld(true);
+    sp.getWorldPosition(_c);
+    const cy = Math.cos(holder.yaw), sy = Math.sin(holder.yaw), k = BSCALE[st] || 1;
+    const W = (lx, ly, lz, out) => out.set(_c.x + lx * cy + lz * sy, _c.y + ly, _c.z - lx * sy + lz * cy);
+    const dz = CR.z + (k - 1) * .1;
+    W(CR.x, CR.y, dz, c.root.position);
+    c.yaw = c.targetYaw = holder.yaw - Math.PI / 2;       // راسه ناحية شمال اللي شايله
+    c.root.rotation.set(CR.tilt, c.yaw, 0, 'YXZ');
+    // وشه لصدر اللي شايله
+    const bx = holder.pos.x - c.root.position.x, bz = holder.pos.z - c.root.position.z;
+    c.heldSide = (bx * Math.cos(c.yaw) - bz * Math.sin(c.yaw)) >= 0 ? 1 : -1;
+    // الإيدين تحت البيبي: الشمال تحت ضهره (والكوع عند راسه)، واليمين تحت قعدته
+    const busyR = holder.mode === 'feedb';
+    W(CR.x - .06, CR.y + .03, dz - .03, _hT); W(.35, -1, -.35, _pl).sub(_c); holder.armIK('L', _hT.clone(), _pl.clone().normalize());
+    if (!busyR) { W(CR.x - .17 * k, CR.y + .03, dz - .04, _hT); W(-.35, -1, -.3, _pl).sub(_c); holder.armIK('R', _hT.clone(), _pl.clone().normalize()); }
+    return true;
+  }
   function realBaby(c, holder, st, dt) {
     realDbg.follow = 0; realDbg.sway = 0;
     // 1) متشال: البيبي بيتبع الإيدين لو الإيدين اتحركوا عن وقفة الشيل العادية (قعدة، هدهدة...)
-    if (holder && holder.rb) {
+    if (holder && holder.rb && !c.cradled) {
       const L = hbone(holder, 'Bip01_L_Hand'), R = hbone(holder, 'Bip01_R_Hand');
       if (L && R) {
         _hm.copy(L.getWorldPosition(_h1)).add(R.getWorldPosition(_h2)).multiplyScalar(.5).sub(holder.pos);
@@ -269,20 +303,26 @@ export function initBaby(ctx) {
   }
   function update(dt) {
     if (!ent) return;
-    const st = stageOf(), c = ent.char;
-    c.root.scale.setScalar(SCALE[st]);
+    let st = stageOf();
+    if (ent.kind !== kindOf(st)) { const look = b.look; ensureEnt(); if (!ent) return; ent.char.setLook(look || {}); }
+    const c = ent.char, real = !!c.baby;
+    c.root.scale.setScalar(real ? BSCALE[st] : SCALE[st]);
+    if (real) { c.stage = st; c.held = false; c.inCrib = false; c.cradled = false; c.root.rotation.x = 0; }
     ent.t += dt;
     const holder = b.holder && (b.holder === net.uid || ctx.onlineUids().includes(b.holder)) ? ctx.charOf(b.holder) : null;
     ctx.allChars().forEach(ch => (ch.carry = ch === holder));
     if (holder) {
       const y = holder.yaw;
-      c.root.position.set(holder.pos.x + Math.sin(y) * .32, holder.pos.y + (st === 'infant' ? 1.02 : .85), holder.pos.z + Math.cos(y) * .32);
+      c.root.position.set(holder.pos.x + Math.sin(y) * .32, holder.pos.y + (real ? (st === 'infant' ? 1.01 : .95) : st === 'infant' ? 1.02 : .85), holder.pos.z + Math.cos(y) * .32);
+      if (real) { c.held = true; c.cradled = !!(holder.rb && placeCradle(c, holder, dt, st)); realDbg.cradle = c.cradled; }
       c.yaw = c.targetYaw = y + Math.PI / 2; c.root.rotation.y = c.yaw;
       c.mode = st === 'infant' || st === 'crawl' ? (b.napUntil > now() ? 'sleep' : 'lie') : 'idle';
       ent.x = holder.pos.x; ent.z = holder.pos.z; ent.path = [];
     } else if (st === 'infant') {
       const crib = world.items.crib;
-      c.root.position.set(crib.x - .3, .42, crib.z); c.yaw = c.targetYaw = -Math.PI / 2; c.root.rotation.y = c.yaw;
+      if (real) { const [bx, bz] = cribAt(-.06, 0); c.root.position.set(bx, .47, bz); c.yaw = c.targetYaw = -Math.PI / 2 + (crib.ry || 0); c.inCrib = true; }
+      else { c.root.position.set(crib.x - .3, .42, crib.z); c.yaw = c.targetYaw = -Math.PI / 2; }
+      c.root.rotation.y = c.yaw;
       c.mode = b.napUntil > now() ? 'sleep' : 'lie';
       if ((ent.trickT -= dt) <= 0) { ent.trickT = 18 + Math.random() * 25; if (b.napUntil < now()) doTrick(); }
       ent.x = crib.x; ent.z = crib.z + .7;
@@ -312,8 +352,8 @@ export function initBaby(ctx) {
         c.mode = st === 'crawl' ? 'crawl' : 'walk';
       } else c.mode = st === 'crawl' ? 'crawl' : (b.napUntil > now() ? 'sit' : 'idle');
       c.root.position.set(ent.x, 0, ent.z);
-      if (c.mode === 'sit') c.root.position.y = .3;
-      if (c.mode === 'sitread') { c.mode = 'sit'; c.root.position.y = .3; }
+      if (c.mode === 'sitread') c.mode = 'sit';
+      if (c.mode === 'sit' && !real) c.root.position.y = .3;
     }
     try { realBaby(c, holder, st, dt); } catch (e) { console.warn('baby real', e); }
     c.update(dt);
@@ -325,9 +365,9 @@ export function initBaby(ctx) {
     if (ent.tag.nm.textContent !== nmT) ent.tag.nm.textContent = nmT;
     const emoT = low < 22 && !big(st) ? '😭' : (n.h ?? 100) < 35 ? '🍼' : (n.s ?? 100) < 35 ? '🥱' : (n.c ?? 100) < 35 ? '🧷' : b.napUntil > now() ? '💤' : '';
     if (ent.tag.emo.textContent !== emoT) ent.tag.emo.textContent = emoT;
-    c.root.getWorldPosition(V); V.y += st === 'infant' ? .45 : 1.15 * SCALE[st] + .25;
+    c.root.getWorldPosition(V); V.y += real ? (st === 'infant' ? (holder ? .32 : .36) : st === 'crawl' ? .5 : .72) : st === 'infant' ? .45 : 1.15 * SCALE[st] + .25;
     const s = ctx.project(V);
-    const d = s.vis ? '' : 'none', tr = `translate3d(${Math.round(s.x)}px, ${Math.round(s.y)}px, 0) translate(-50%,-100%)`;
+    const d = s.vis && !holder ? '' : 'none', tr = `translate3d(${Math.round(s.x)}px, ${Math.round(s.y)}px, 0) translate(-50%,-100%)`;
     if (ent.tag.el.style.display !== d) ent.tag.el.style.display = d;
     if (s.vis && ent._tr !== tr) { ent._tr = tr; ent.tag.el.style.transform = tr; }
     const it = world.items.baby; if (it) { it.x = ent.x; it.z = ent.z; it.name = (b.name || 'النونة') + ' 👶'; it.actions = actionsList(); }
@@ -495,6 +535,49 @@ export function initBaby(ctx) {
     if (b.stage === 'pregnant') crib.actions = [{ id: 'prep', label: 'جهّزوا أوضة النونة 🧸' }];
     else if (b.stage === 'baby') crib.actions = [{ id: 'babymenu', label: 'شوف النونة 👶' }];
     else crib.actions = [{ id: 'soon', label: 'النونة لسه مجتش… افتح 👶 من الزراير', disabled: true }];
+    crib.actions = [...crib.actions, mobUntil > now() ? { id: 'mobile', label: 'وقّف مزيكا المعلّقة 🔇' } : { id: 'mobile', label: 'شغّل مزيكا المعلّقة 🎶' }];
+  }
+  /* ---------------- المعلّقة (نسخة 141، طلب محمد) ----------------
+     بتلف بالراحة على طول، ولما حد يشغّلها بتلف أسرع وبتطلع مزيكا علبة موسيقى هادية لمدة 4 دقايق،
+     وفي الآخر بتهدى بالراحة زي الحقيقية. التشغيل متزامن بين الاتنين */
+  net.on('nursery/mobile', v => { mobUntil = +v || 0; syncCrib(); });
+  // تهويدة برامز (Wiegenlied، 1868، ملكية عامة) بنغمة علبة موسيقى
+  const NOTE = { C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392, A4: 440, B4: 493.88, Bb4: 466.16, C5: 523.25 };
+  const MELODY = [['E4', .5], ['E4', .5], ['G4', 2], ['E4', .5], ['E4', .5], ['G4', 2], ['E4', .5], ['G4', .5], ['C5', 1], ['B4', 1.5], ['A4', .5], ['A4', 1], ['G4', 1],
+    ['D4', .5], ['E4', .5], ['F4', 1], ['D4', 1], ['D4', .5], ['E4', .5], ['F4', 2], ['D4', .5], ['F4', .5], ['B4', .5], ['A4', .5], ['G4', 1], ['B4', 1], ['C5', 2],
+    ['C4', .5], ['C4', .5], ['C5', 2], ['A4', .5], ['F4', .5], ['G4', 2], ['E4', .5], ['C4', .5], ['F4', 1], ['G4', 1], ['A4', 1], ['G4', 2],
+    ['C4', .5], ['C4', .5], ['C5', 2], ['A4', .5], ['F4', .5], ['G4', 2], ['E4', .5], ['C4', .5], ['F4', 1], ['E4', 1], ['D4', 1], ['C4', 3], [null, 2]];
+  const _tq = new THREE.Quaternion(), _ta = new THREE.Vector3();
+  function updateMobile(dt) {
+    const crib = world.items.crib, M = crib && crib.obj && crib.obj.userData.mobile; if (!M) return;
+    mobT += dt;
+    const left = mobUntil - now(), on = left > 0, wind = on ? Math.min(1, left / 15000) : 0;
+    const want = on ? .16 + .3 * Math.max(.2, wind) : .16;
+    mobSpd += (want - mobSpd) * (1 - Math.exp(-dt * 1.2));
+    mobAng += mobSpd * dt; M.spin.rotation.y = mobAng;
+    // كل لعبة بتتمرجح على خيطها وبتطلع لبره شوية كل ما المعلّقة تلف أسرع
+    M.toys.forEach(t => {
+      _ta.set(-t.sw.position.z, 0, t.sw.position.x).normalize();
+      _tq.setFromAxisAngle(_ta, .04 + mobSpd * .35 + Math.sin(mobT * 1.9 + t.ph) * .045);
+      t.sw.quaternion.copy(_tq);
+      t.toy.rotation.y = Math.sin(mobT * .7 + t.ph) * .9;
+    });
+    if (on && shown) {
+      noteT -= dt * (.55 + .45 * wind);   // في الآخر المزيكا بتبطّأ مع اللف
+      let guard = 0;
+      while (noteT <= 0 && guard++ < 4) {
+        const [n, beats] = MELODY[noteI % MELODY.length];
+        if (n) musicBoxNote(NOTE[n] * 2, { at: { x: crib.x, z: crib.z }, vol: .85 });
+        noteT += beats * .42; noteI++;
+      }
+    } else { noteI = 0; noteT = .1; }
+    if (!on && mobUntil && left > -1500 && left < 0) syncCrib();
+  }
+  function toggleMobile() {
+    const it = world.items.crib, on = mobUntil > now();
+    const go = () => { const m = ctx.me(); m && m.face(it.x, it.z); sfx('click'); net.set('nursery/mobile', on ? 0 : now() + 4 * 60000); mobUntil = on ? 0 : now() + 4 * 60000; syncCrib(); if (!on) ctx.toast('المعلّقة شغالة 🎶'); };
+    const sp = it.spots && it.spots[0];
+    return sp ? ctx.walkTo(sp.ax, sp.az, go) : go();
   }
   async function pregTask(key, label, reward) {
     const r = await net.tx(`baby/pdone/${dayKey()}/${key}`, cur => cur ? undefined : net.uid);
@@ -503,6 +586,7 @@ export function initBaby(ctx) {
   function crib(actionId) {
     const it = world.items.crib;
     if (actionId === 'babymenu') return ctx.openBabyPanel();
+    if (actionId === 'mobile') return toggleMobile();
     if (actionId === 'prep') return ctx.walkTo(it.spots[0].ax, it.spots[0].az, () => { const m = ctx.me(); m.face(it.x, it.z); m.act('clean'); m.tag.emo.textContent = '🧸'; setTimeout(() => { m.mode = 'idle'; m.tag.emo.textContent = ''; pregTask('prep', 'أوضة النونة بقت تحفة 🧸 +5 ❤️', { coins: 20, xp: 25, love: 5 }); }, 3000); });
   }
 
@@ -597,5 +681,5 @@ export function initBaby(ctx) {
 
   let shown = true;
   function setVisible(v) { shown = v; if (ent) { ent.char.root.visible = v; ent.tag.el.classList.toggle('hide', !v); } }
-  return { realDbg: () => realDbg, update: dt => shown && update(dt), act, crib, panel, setVisible, get stage() { return b.stage; }, get info() { return b.stage === 'baby' && ent ? { name: nm(), g: b.g, st: stageOf() } : null; } };
+  return { realDbg: () => realDbg, update: dt => { try { updateMobile(dt); } catch (e) { console.warn('mobile', e); } shown && update(dt); }, act, crib, panel, setVisible, get stage() { return b.stage; }, get info() { return b.stage === 'baby' && ent ? { name: nm(), g: b.g, st: stageOf() } : null; } };
 }

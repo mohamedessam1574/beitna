@@ -206,6 +206,22 @@ export function loopKeys() { return [...loops.keys()]; }
 let accT = 0;
 export function tickAudio(dt) { if (!ctx || (accT += dt) < .1) return; accT = 0; loops.forEach(h => apply(h, .15)); }
 
+/* ---------- 🎶 نوتة علبة موسيقى (معلّقة سرير النونة، نسخة 141) ----------
+   نغمة صافية بتخفت بالراحة + توافقية عالية قصيرة زي سنان علبة الموسيقى، وبتطلع من مكان السرير */
+export function musicBoxNote(f, o = {}) {
+  if (!ctx || !sfxOn) return;
+  const at = o.at || null, near = 1.4, far = 12;
+  if (at && spatial(at, near, far).g < .004) return;
+  const t = ctx.currentTime + .02, out = chain((o.vol ?? 1) * .11, at, near, far);
+  [[1, 1, 1.7], [2, .16, .7], [3.98, .28, .32]].forEach(([k, a, d]) => {
+    const os = ctx.createOscillator(), g = ctx.createGain();
+    os.type = 'sine'; os.frequency.value = f * k;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    os.connect(g); g.connect(out); os.start(t); os.stop(t + d + .05);
+  });
+  setTimeout(() => { try { out.disconnect(); out._pan && out._pan.disconnect(); } catch { } }, 2000);
+}
+
 /* ---------- الرسايل الصوتية لازم تتسمع حتى لو الموبايل صامت ---------- */
 export function voiceMode(on) { session(on ? 'playback' : 'ambient'); }
 export function recMode(on) { session(on ? 'play-and-record' : 'ambient'); }

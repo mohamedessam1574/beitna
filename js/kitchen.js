@@ -208,7 +208,7 @@ export function initKitchen(ctx) {
       const r = await net.tx('kitchen/pot', cur => { if (!cur || now() < cur.ready || now() >= cur.burn) return undefined; got = cur; return null; });
       if (!r.committed || !got) { ctx.goIdle(); toast('الأكل مش جاهز أو حد غرفه 🤷'); return; }
       const d = DISHES[got.dish];
-      setHold(`plate:${got.dish}:${got.q || 0}:0`);
+      setHold(`plate:${got.dish}:${got.q || 0}:0`); if (ctx.did) { ctx.did('plate'); ctx.did('cook'); }
       ctx.goIdle();
       sfx('success');
       ctx.reward({ coins: 25 + (got.q || 0) * 5, xp: 25 }, `${d.ic} ال${d.n} في الطبق! +${25 + (got.q || 0) * 5} ج`);
@@ -251,6 +251,11 @@ export function initKitchen(ctx) {
       const b = baby();
       toast(`🍼 الببرونة دافية وجاهزة، روح رضّع ${b ? b.name : 'النونة'}`, 2800);
     });
+  }
+  // الطبق بيتساب في الحوض وبيتكوّم مع اللي قبله (house.js)
+  function leavePlate(tok) {
+    const it = I.ksink, sp = it.spots[0];
+    ctx.walkTo(sp.ax, sp.az, async () => { const m = me(); m.face(it.x, it.z); m.act('take'); ctx.publish({ act: 'take', obj: null, face: [it.x, it.z] }); await wait(900); if (!alive(tok, 'take')) return; setHold(null); ctx.goIdle(); sfx('cutlery', { at: at('ksink') }); ctx.did('plate'); });
   }
   function washPlate(tok) {
     goPose('ksink', 'dishes', async () => {
@@ -437,7 +442,7 @@ export function initKitchen(ctx) {
     if (k === 'table') return toTable(tok);
     if (k === 'sink') return washPlate(tok);
     if (k === 'baby') return ctx.babyAct('feed');
-    if (k === 'drop') { setHold(null); toast('سبته 👌'); }
+    if (k === 'drop') { if (h && h.t === 'empty' && ctx.did) return leavePlate(tok); setHold(null); toast('سبته 👌'); }
   }
   // الببرونة للنونة (بيناديها baby.js)
   const hasBottle = () => st().hold === 'bottle';
@@ -462,7 +467,7 @@ export function initKitchen(ctx) {
     if (h.t === 'ingr') { title = `${d.ing.join('')} مكونات ال${d.n}`; btns = [['next', d.chop ? '🔪 قطّعهم' : '🔥 على النار'], ['back', '↩️ رجّعهم']]; }
     else if (h.t === 'chop') { title = `🔪 ${d.n} متقطّعة`; btns = [['next', '🔥 على النار'], ['back', '↩️ رجّعهم']]; }
     else if (h.t === 'plate') { title = `${d.ic} طبق ${d.n}`; btns = [...(p ? [['feed', `🥄 أكّل ${nm}`]] : []), ['eat', '😋 كُله انت'], ...(table ? [] : [['table', '🍽️ على السفرة']])]; }
-    else if (h.t === 'empty') { title = '🍽️ طبق فاضي'; btns = [['sink', '🧽 ودّيه الحوض'], ['drop', '✋ سيبه']]; }
+    else if (h.t === 'empty') { title = '🍽️ طبق فاضي'; btns = [['sink', '🧽 اغسله'], ['drop', '✋ سيبه في الحوض']]; }
     else if (h.t === 'cup') { title = `${dr.ic} ${dr.n}`; btns = [...(p ? [['give', `${dr.ic} ودّيه لـ${nm}`]] : []), ['sip', '😋 اشربه انت']]; }
     else if (h.t === 'bottle') { title = '🍼 ببرونة دافية'; btns = [...(b ? [['baby', `🍼 رضّع ${esc(b.name)}`]] : []), ['drop', '✋ سيبها']]; }
     else { bar.classList.add('hide'); return; }
@@ -852,5 +857,5 @@ export function initKitchen(ctx) {
   });
   net.on('album', v => { album = v || {}; if (ctx.panelKind() === 'album') albumPanel(); });
 
-  return { act, onEvent, onDine, update, marks, albumPanel, hasBottle, useBottle, ateSnack, cancel: () => { flow++; }, hunger: () => hungerOf(uid()), hungerOf, holdProp: placeProp, cupOf: c => { const e = props.get(c); return e && e.key.startsWith('cup') ? e.obj : null; } };
+  return { potOn: () => potState() === 'cooking' || potState() === 'ready', act, onEvent, onDine, update, marks, albumPanel, hasBottle, useBottle, ateSnack, cancel: () => { flow++; }, hunger: () => hungerOf(uid()), hungerOf, holdProp: placeProp, cupOf: c => { const e = props.get(c); return e && e.key.startsWith('cup') ? e.obj : null; } };
 }

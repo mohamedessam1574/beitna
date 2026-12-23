@@ -2,10 +2,10 @@
 // الطيار بيرن الجرس وبيسلّمك الكرتونة وتفتحها بإيدك. مكونات الطبخ بتتشترى وبتخلص من التلاجة،
 // تكييف بيبرّد أو يدفّي الأوضة، ميكروويف، بلايستيشن بماتش كورة حقيقي، شاشة أكبر، وهدايا تديها لحبيبك بإيدك.
 import * as THREE from 'three';
-import { SHOP } from './world.js?v=157';
-import { OUTFITS } from './avatar.js?v=157';
-import { DISHES } from './kitchen.js?v=157';
-import { dock } from './doorstack.js?v=157';
+import { SHOP } from './world.js?v=158';
+import { OUTFITS } from './avatar.js?v=158';
+import { DISHES } from './kitchen.js?v=158';
+import { dock } from './doorstack.js?v=158';
 
 /* ======================= الكتالوج ======================= */
 export const CATS = [
@@ -411,8 +411,8 @@ export function initShop(ctx) {
   }
 
   /* ======================= التكييف ======================= */
-  const AC_ON_COST = 5, AC_MAX = 2 * 3600e3, TARGET_C = 23, TARGET_H = 24;
-  const acOn = () => !!(ac && ac.on && now() - ac.t0 < AC_MAX && world.items.ac);
+  const AC_ON_COST = 0, AC_MAX = 2 * 3600e3, TARGET_C = 23, TARGET_H = 24;
+  const acOn = () => !!(ac && ac.on && now() - ac.t0 < AC_MAX && world.items.ac && !(ctx.noPower && ctx.noPower()));
   function roomTemp() {
     const out = outsideTemp(now()), base = out + 2.5;
     if (!acOn()) {
@@ -437,7 +437,7 @@ export function initShop(ctx) {
       if (!r.committed) return toast(`محتاجين ${money(AC_ON_COST)} للكهربا 😅`);
       await net.set('shop/ac', { on: true, t0: now(), by: uid(), mode: acMode() });
       const m = acMode();
-      toast(`${m === 'cool' ? '❄️ التكييف شغال على 23° تبريد' : '🔥 التكييف شغال على 24° تدفية'} · كهربا ${money(AC_ON_COST)} · هيقفل لوحده بعد ساعتين`, 4000);
+      toast(`${m === 'cool' ? '❄️ التكييف شغال على 23° تبريد' : '🔥 التكييف شغال على 24° تدفية'} · بيتحسب على عداد الكهربا · هيقفل لوحده بعد ساعتين`, 4000);
     });
   }
   // هوا طالع من التكييف
@@ -703,7 +703,7 @@ export function initShop(ctx) {
     if (I.ac) {
       const T = Math.round(roomTemp());
       I.ac.name = `التكييف ${acOn() ? (acMode() === 'cool' ? '❄️' : '🔥') : ''} (الأوضة ${T}°)`;
-      I.ac.actions = [A('ac', acOn() ? 'اقفل التكييف 🔕' : `شغّل التكييف (${acMode() === 'cool' ? 'تبريد 23°' : 'تدفية 24°'}) · كهربا ${money(AC_ON_COST)}`)];
+      I.ac.actions = [A('ac', acOn() ? 'اقفل التكييف 🔕' : `شغّل التكييف (${acMode() === 'cool' ? 'تبريد 23°' : 'تدفية 24°'}) · على عداد الكهربا`)];
     }
     if (I.micro) {
       const a = [];

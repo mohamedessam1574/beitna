@@ -201,14 +201,14 @@ export function initMaid(ctx) {
     for (const p of SWEEP.slice(0, 4)) { await walkTo(p[0], p[1]); await doFor('sweep', 5.5, { tool: 'broom' }); }
     if (ctx.feathers && ctx.feathers() > 0) { ctx.sweepFeathers && ctx.sweepFeathers(); await sayIt('لمّيت الريش اللي كان على الأرض 🪶'); }
     await hold(null);
-    done.sweep = 1;
+    done.sweep = 1; ctx.did && ctx.did('m:sweep');
   }
   async function mop() {
     await walkTo(MOP[0][0], MOP[0][1]);
     await step({ act: null, tool: 'mop', bucket: [MOP[0][0] + .5, MOP[0][1] + .3], x: c().pos.x, z: c().pos.z, vis: 1 });
     for (const p of MOP) { await walkTo(p[0], p[1]); await doFor('mop', 5, { tool: 'mop', bucket: [MOP[0][0] + .5, MOP[0][1] + .3], wet: [5, 3.2] }); }
     await step({ act: null, tool: null, bucket: null, wet: [5, 3.2], x: c().pos.x, z: c().pos.z, vis: 1 });
-    done.mop = 1;
+    done.mop = 1; ctx.did && ctx.did('m:mop');
   }
   async function dishes() {
     if (!await goItem('ksink')) return;
@@ -226,7 +226,7 @@ export function initMaid(ctx) {
       await doFor('clean', 3, { crash: [sx, sz], tool: 'broom' });
       await step({ act: null, tool: null, crash: null, x: c().pos.x, z: c().pos.z, vis: 1 });
     } else await doFor('dishes', 5);
-    done.dishes = 1;
+    done.dishes = 1; ctx.did && ctx.did('m:dishes');
   }
   async function laundry() {
     if (!await goItem('washer')) return;

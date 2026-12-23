@@ -58,3 +58,23 @@ export function careFor(h, k, now) {
   if (i.sv <= 0) heal(n, now);
   return n;
 }
+
+/* ===================== 🧾 العدادات والفواتير ===================== */
+// الأسعار اتحسبت على دخل كابل عادي (مهام + طبخ + شغل = 100 لـ 300 ج في يوم اللعب)، فيوم السكن كله بيقف بحوالي 18 لـ 25 ج.
+// العدّ على الأيام اللي فتحتوا فيها اللعبة بس: غياب أسبوع = مفيش فاتورة للأسبوع ده.
+export const BILL = { rent: 11, rentMax: 330, elDay: 2, wDay: .5, gDay: .4, warn: 5, cut: 8, grace: 864e5 };
+// ج في الساعة من الاستعمال الفعلي
+export const USEH = { lamp: .16, tv: .7, ps: .5, ac: 3.2, washer: 4, water: 9, drip: 1.1, gas: 5, heater: 6, fridge: .25 };
+export function addUse(cur, u, ms, day, mon) {
+  const c = { mon, el: 0, w: 0, g: 0, days: 0, last: '', ...(cur || {}) }, H = Math.min(ms, 180e3) / 3600e3, was = c.last;
+  c.el += (u.el || 0) * H; c.w += (u.w || 0) * H; c.g += (u.g || 0) * H; if (u.lk) c.lk = (c.lk || 0) + u.lk * H;
+  if (was !== day) { c.last = day; c.days++; c.el += BILL.elDay; c.w += BILL.wDay; c.g += BILL.gDay; }
+  for (const k of ['el', 'w', 'g', 'lk']) if (c[k]) c[k] = +c[k].toFixed(4);
+  return c;
+}
+export function makeBill(c, t) {
+  const el = Math.round(c.el), w = Math.round(c.w), g = Math.round(c.g), rent = Math.min(BILL.rentMax, c.days * BILL.rent), old = Math.round(c.old || 0);
+  return { id: c.mon, el, w, g, rent, old, lk: Math.round(c.lk || 0), days: c.days, sum: el + w + g + rent + old, t };
+}
+// حالة الفاتورة: 0 عادي، 1 إنذار، 2 النور يقطع. الإنذار لازم يتشاف يوم كامل قبل أي قطع
+export const billStage = (b, t) => { if (!b || b.pay) return 0; const d = (t - b.t) / 864e5; return d >= BILL.cut && b.wt && t - b.wt >= BILL.grace ? 2 : d >= BILL.warn ? 1 : 0; };

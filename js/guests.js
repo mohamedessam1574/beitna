@@ -2,7 +2,7 @@
 // الضيوف بيتكلموا بالعامية المصرية، بيقعدوا في الصالة، تعملهم شاي أو تقدّملهم أكل من اللي طبختوه،
 // وبيعلّقوا على نضافة البيت والأكل، وكل ضيف بيمشي بانطباع حلو أو وحش. كله متزامن أونلاين.
 import * as THREE from 'three';
-import { dock } from './doorstack.js?v=157';
+import { dock } from './doorstack.js?v=158';
 
 const PORCH = [[-4.35, 7.65], [-3.6, 7.85]];
 const STREET = [-4, 17.2];
@@ -361,6 +361,7 @@ export function initGuests(ctx) {
     const mess = ctx.mess();
     if (mess.feathers > 12) { s -= 10; notes.push('feathers'); }
     if (mess.pillows) s -= 5 * mess.pillows;
+    if (mess.tidy < .6) s -= Math.round((.6 - mess.tidy) * 30);   // تراب ومواعين (house.js)
     const dirt = Object.keys(world.items).filter(k => k.startsWith('dirt')).length;
     s -= 6 * dirt;
     return { s: Math.max(-14, Math.min(14, s)), notes };

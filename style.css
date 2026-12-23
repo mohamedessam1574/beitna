@@ -601,6 +601,12 @@ body.ds-on .funbar{top:max(calc(env(safe-area-inset-top) + 172px), calc(var(--ds
 .dln+.dln{margin-top:7px;padding-top:7px;border-top:1px solid rgba(255,255,255,.14)}
 .dln b{font-size:13px}
 .dln button{border:0;border-radius:999px;background:rgba(255,255,255,.92);color:#1d2430;font:800 12.5px Cairo,sans-serif;padding:4px 13px;min-height:30px;margin:4px 0 0 4px}
+.billp{text-align:start;font-family:Cairo,sans-serif;min-width:min(74vw,320px)}
+.billp h3{margin:0;font-size:19px}.billp .bs{color:var(--muted)}
+.billp .bl{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed rgba(0,0,0,.16);font-weight:700}
+.billp .bl small{display:block;font-weight:600;font-size:12px;color:var(--muted)}
+.billp .bl b{white-space:nowrap}.billp .tot{border:0;font-size:18px;padding:10px 0}
+.billp .btn{width:100%;margin-top:7px}.billp .bok{text-align:center;font-weight:800;color:#2f9e5b}
 
 /* المشوار بالعربية (نسخة 154) */
 .tr{position:fixed;inset:0;z-index:15;pointer-events:none;font-family:Cairo,sans-serif;color:#fff;direction:rtl}

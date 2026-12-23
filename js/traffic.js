@@ -1,9 +1,9 @@
 // 🚦 زحمة حقيقية (نسخة 153): كل عربية ماشية في حارتها، بتقف في الإشارة وورا اللي قدامها وللناس اللي بتعدّي، وبتلف في التقاطعات بإشارة.
 // اللي سايق موبايله هو اللي بيحسب الزحمة ويبعتها، فالتاني بيشوف نفس العربيات في نفس الأماكن.
 import * as THREE from 'three';
-import { VX, HZ, isMain, HW, laneOff, CURB, WALK, signalAt, hasSignal, JAY, LOTS, HOME, BUMPS } from './city.js?v=152';
-import { carPool, KIND_LEN, KIND_W, CAR_K } from './car.js?v=152';
-import { createCrowd } from './crowd.js?v=152';
+import { VX, HZ, isMain, HW, laneOff, CURB, WALK, signalAt, hasSignal, JAY, LOTS, HOME, BUMPS } from './city.js?v=153';
+import { carPool, KIND_LEN, KIND_W, CAR_K } from './car.js?v=153';
+import { createCrowd } from './crowd.js?v=153';
 
 const KN = ['sedan', 'hatch', 'suv', 'taxi', 'micro', 'pickup', 'tuktuk', 'bus'], WT = [6, 5, 3, 5, 4, 2, 3, 1];
 const COLS = ['#e9e9e4', '#b9bdc0', '#6f767c', '#2a2d31', '#7c1f22', '#1f3a5c', '#c9b896', '#3f5a48', '#a8a39a', '#8f2f24'];
@@ -114,7 +114,7 @@ export function createTraffic({ scene, loadGLB, light }) {
   /* ---------- الراكنين على الجنب وفي الساحات ---------- */
   function park() {
     parked.length = 0; const r = rng(seed + 9);
-    for (const [ax, i, a, b] of SEG) { if (isMain(ax, i)) continue; for (const d of [-1, 1]) for (let q = a + 12; q < b - 12; q += 6.2) { if (r() < .42) continue; const [x, z] = posOf(ax, i, d, 5.05, q + .1); if (Object.values(LOTS).some(L => { const e = L.rect; return x > e.x0 - 9 && x < e.x1 + 9 && z > e.z0 - 7 && z < e.z1 + 7; })) continue; if (Math.hypot(x - HOME.x, z - HOME.z) < 9) continue; if (JAY.some(j => j.ax === ax && j.i === i && Math.abs(j.at - q) < 5) || BUMPS.some(j => j.ax === ax && j.i === i && Math.abs(j.at - q) < 4)) continue; const k = [0, 1, 1, 0, 2, 5, 0][(r() * 7) | 0]; parked.push({ k, c: (r() * COLS.length) | 0, x: x + (r() - .5) * .25, z: z + (r() - .5) * .25, yaw: yawOf(ax, d) + (r() - .5) * .05, len: KIND_LEN[KN[k]] * CAR_K, wd: KIND_W[KN[k]] * CAR_K }); } }
+    for (const [ax, i, a, b] of SEG) { if (isMain(ax, i)) continue; for (const d of [-1, 1]) for (let q = a + 12; q < b - 12; q += 6.2) { if (r() < .42) continue; const [x, z] = posOf(ax, i, d, 5.05, q + .1); if (Object.values(LOTS).some(L => { const e = L.rect; return x > e.x0 - 9 && x < e.x1 + 9 && z > e.z0 - 7 && z < e.z1 + 7; })) continue; if (Math.abs(z - HOME.z) < 3 && x > HOME.x - 9 && x < HOME.x + 30) continue; if (JAY.some(j => j.ax === ax && j.i === i && Math.abs(j.at - q) < 5) || BUMPS.some(j => j.ax === ax && j.i === i && Math.abs(j.at - q) < 4)) continue; const k = [0, 1, 1, 0, 2, 5, 0][(r() * 7) | 0]; parked.push({ k, c: (r() * COLS.length) | 0, x: x + (r() - .5) * .25, z: z + (r() - .5) * .25, yaw: yawOf(ax, d) + (r() - .5) * .05, len: KIND_LEN[KN[k]] * CAR_K, wd: KIND_W[KN[k]] * CAR_K }); } }
     for (const [id, L] of Object.entries(LOTS)) if (id !== 'gas') L.bays.forEach((b, k) => { if (k === L.free || k === L.free - 1 || r() < .2) return; const kk = [0, 1, 2, 0, 1][(r() * 5) | 0]; parked.push({ k: kk, c: (r() * COLS.length) | 0, x: b.x, z: b.z, yaw: b.yaw + (r() < .3 ? Math.PI : 0) + (r() - .5) * .06, len: KIND_LEN[KN[kk]] * CAR_K, wd: KIND_W[KN[kk]] * CAR_K }); });
   }
   /* ---------- اللي سايق بيبعت، واللي جنبه بيستقبل ---------- */
@@ -134,13 +134,13 @@ export function createTraffic({ scene, loadGLB, light }) {
   let night = false;
   function draw(dt, t, me, cam, T) {
     pools.forEach(p => p.begin()); const bl = Math.floor(t * 2.8) % 2;
-    const put = (c, br, ind, roll) => { const d = Math.hypot(c.x - cam.x, c.z - cam.z); if (d > 190) return; lampv[0] = night ? 2.4 : 0; lampv[1] = br ? 2.6 : night ? .7 : 0; lampv[2] = ind === 1 && bl ? 2.6 : 0; lampv[3] = ind === 2 && bl ? 2.6 : 0; pools[c.k].put(c.x, c.y || 0, c.z, c.yaw, COLS[c.c] || COLS[0], lampv, roll, 0, d > 42); };
-    for (const c of parked) { const d = Math.hypot(c.x - me.x, c.z - me.z); if (d < 110) { lampv.fill(0); pools[c.k].put(c.x, 0, c.z, c.yaw, COLS[c.c], lampv, 0, 0, d > 34); } }
+    const put = (c, br, ind, roll) => { const d = Math.hypot(c.x - cam.x, c.z - cam.z); if (d > 190 || d < api.clear) return; lampv[0] = night ? 2.4 : 0; lampv[1] = br ? 2.6 : night ? .7 : 0; lampv[2] = ind === 1 && bl ? 2.6 : 0; lampv[3] = ind === 2 && bl ? 2.6 : 0; pools[c.k].put(c.x, c.y || 0, c.z, c.yaw, COLS[c.c] || COLS[0], lampv, roll, 0, d > 42); };
+    for (const c of parked) { const d = Math.hypot(c.x - me.x, c.z - me.z); if (d < 110 && Math.hypot(c.x - cam.x, c.z - cam.z) > api.clear) { lampv.fill(0); pools[c.k].put(c.x, 0, c.z, c.yaw, COLS[c.c], lampv, 0, 0, d > 34); } }
     if (R.host) for (const c of cars) put(c, c.brake, c.ind, c.roll); else for (const h of hist.values()) { const q = T - DEL, P = h.P; let a = P[0], b = P[P.length - 1]; for (let i = 0; i < P.length - 1; i++) if (q >= P[i].t && q <= P[i + 1].t) { a = P[i]; b = P[i + 1]; } if (q > P[P.length - 1].t) { a = P[Math.max(0, P.length - 2)]; b = P[P.length - 1]; } const k = b.t > a.t ? Math.min(1.8, Math.max(0, (q - a.t) / (b.t - a.t))) : 0, ox = h.x, oz = h.z; h.x = a.x + (b.x - a.x) * k; h.z = a.z + (b.z - a.z) * k; h.yaw = a.y + wrap(b.y - a.y) * Math.min(1.2, k); if (ox !== undefined) h.roll += Math.hypot(h.x - ox, h.z - oz) / .36; put(h, h.f & 1, h.f >> 1, h.roll); }
     pools.forEach(p => p.end());
   }
-  return {
-    get crowd() { return crowd; }, parked, live, get cars() { return cars; }, KN, get jay() { return jay; },
+  const api = {
+    clear: 0, get crowd() { return crowd; }, parked, live, get cars() { return cars; }, KN, get jay() { return jay; },
     begin({ seed: s, host, x, z }) { seed = s | 0; R = { r: rng(seed + 3), host, x, z }; cars = []; hist.clear(); park(); if (crowd) people(); if (host) for (let i = 0; i < (light ? 20 : 28); i++) { const c = spawn(R.r, { x, z }, true); c && cars.push(c); } },
     // me: عربيتنا { x, z, yaw, v }، T: وقت الشبكة بالثواني من بداية المشوار
     update(dt, T, me, cam) {
@@ -155,4 +155,5 @@ export function createTraffic({ scene, loadGLB, light }) {
     end() { R = null; pools.forEach(p => { p.begin(); p.end(); }); if (crowd) crowd.people.forEach(p => (p.visible = false)), crowd.update(0, null); },
     dispose() { dead = true; pools.forEach(p => p.dispose()); crowd && crowd.dispose(); },
   };
+  return api;
 }

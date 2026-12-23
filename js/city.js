@@ -1,8 +1,8 @@
 // 🏙️ مدينة صغيرة بشوارع مصرية (نسخة 153، طلب محمد): 3 شوارع بالطول و4 بالعرض وكورنيش، بإشارات ومطبات وعبور مشاة وعمارات ومحلات.
 // كل حتة مدموجة في قطع قليلة عشان الموبايل، واللي بعيد في الضباب مبيترسمش.
 import * as THREE from 'three';
-import { facadeAtlas, shopAtlas, roadTex, paveTex, signTex } from './citytex.js?v=152';
-import { plantTrees } from './flora.js?v=152';
+import { facadeAtlas, shopAtlas, roadTex, paveTex, signTex } from './citytex.js?v=153';
+import { plantTrees } from './flora.js?v=153';
 
 export const VX = [-130, 0, 130], HZ = [0, -130, -260, -390];
 export const isMain = (ax, i) => ax === 'v' ? i === 1 : i === 3;
@@ -180,7 +180,7 @@ export function buildCity(scene, { loadGLB } = {}) {
     for (let i = 0; i < 2 + q() * 4; i++) { const [px, pz] = P((q() - .5) * (w - 2), d / 2 - .7 - q() * 2), a = q() * 6; C.cyl(px, top, pz, .03, .03, .9 + q() * .5, 5, col('#777'), false); C.cyl(px + Math.cos(a) * .12, top + .95, pz + Math.sin(a) * .12, .1, .46, .14, 9, col('#c9ccce'), false); }
   }
   // صف عمارات على حرف بلوك
-  let bseed = 100; const chunkOf = () => ({ F: new B3(), S: new B3(), C: new B3() }), flush = ch => { add(ch.F.mesh(mF)); add(ch.S.mesh(mS, false)); add(ch.C.mesh(mC)); };
+  let bseed = 100; const chunkOf = () => ({ F: new B3(), S: new B3(), C: new B3() }), flush = ch => { add(ch.F.mesh(mF, false)); add(ch.S.mesh(mS, false)); add(ch.C.mesh(mC, false)); };
   function row(ax, fixed, a0, a1, ry, d, opt = {}) { let a = a0, ch = chunkOf(), cnt = 0; while (a < a1 - 7) { let w = 11 + r() * 9; if (a1 - a - w < 9) w = a1 - a; const m = a + w / 2, fl = opt.low ? 1 + (r() * 2 | 0) : 3 + (Math.pow(r(), 1.3) * 8 | 0); building(ch, ax === 'h' ? m : fixed, ax === 'h' ? fixed : m, w - .02, d, ry, fl, bseed += 17); a += w; if (++cnt % 3 === 0) { flush(ch); ch = chunkOf(); } } flush(ch); }
   const DP = 12, wk = WALK;
   for (const b of BLOCKS) {

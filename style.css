@@ -631,3 +631,6 @@ body.ds-on .funbar{top:max(calc(env(safe-area-inset-top) + 172px), calc(var(--ds
 .trfade{position:fixed;inset:0;background:#000;z-index:60;opacity:0;transition:opacity .45s;pointer-events:none}
 .ticket{direction:rtl;background:#fffdf5;color:#222;border-radius:6px;padding:14px 16px;font-weight:700;font-size:15px;box-shadow:0 2px 0 #d8d0b8;text-align:right}
 .ticket div{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed #cfc7b0}
+
+body.intrip #tags,body.intrip .tag{display:none!important}
+@media (orientation:landscape) and (max-height:520px){.tr-ind{left:calc(env(safe-area-inset-left) + 188px);bottom:calc(env(safe-area-inset-bottom) + 20px)}.tr-gear{bottom:calc(env(safe-area-inset-bottom) + 160px)}.tr-ped button{height:78px}.tr-ped button[data-p=gas]{height:112px}.tr-gear{bottom:calc(env(safe-area-inset-bottom) + 144px)}.tr-wheel{width:150px;height:150px}.tr-act{bottom:calc(env(safe-area-inset-bottom) + 24px)}.tr-msg{top:calc(env(safe-area-inset-top) + 78px)}}

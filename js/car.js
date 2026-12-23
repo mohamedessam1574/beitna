@@ -346,6 +346,8 @@ export function carMats() {
     indBase: () => S('#c96a1c', { emissive: '#ff8a1a', emissiveIntensity: 0, roughness: .2 }),
   });
 }
+// نور خفيف جوه الصالون: الشمس مش بتدخل، بس النور المرتدّ من الشارع بيبان على الفرش
+export function cabinGlow(k) { const M = carMats(); for (const n of ['plastic', 'dash', 'carpet', 'seat', 'seatM', 'liner', 'card']) { const m = M[n]; if (!m.userData.cg) { m.userData.cg = 1; m.emissive.copy(m.color); if (m.map) { m.emissiveMap = m.map; m.needsUpdate = true; } } m.emissiveIntensity = k; } }
 const paintMat = color => new THREE.MeshPhysicalMaterial({ color, roughness: .34, metalness: .45, clearcoat: 1, clearcoatRoughness: .04, envMapIntensity: 1.1, side: THREE.DoubleSide });
 const orient = (g, cz = 0) => { // الوش لبرّه دايماً
   const p = g.attributes.position, n = g.attributes.normal; let s = 0; for (let i = 0; i < p.count; i += 3) { const z = p.getZ(i); s += n.getX(i) * p.getX(i) + n.getY(i) * (p.getY(i) - .55) + n.getZ(i) * (z - clamp(z, -1.4, 1.2)); }

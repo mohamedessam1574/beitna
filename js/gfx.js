@@ -95,14 +95,14 @@ export function initGfx({ renderer, scene, camera, world, isMobile, store, lite,
     [2, 4].forEach(i => { const f = world.floors[i]; if (f && f.material && !f.userData.gfxTile && f.material.map) { f.material.roughness = .28; f.userData.gfxTile = 1; shiny.add(f.material); f.material.userData.shine = .9; } });
     [1, 3].forEach(i => { const f = world.floors[i]; if (f && f.userData.realWood && f.material.roughness >= 1) { f.material.roughness = .82; shiny.add(f.material); f.material.userData.shine = .7; } });
     scene.traverse(o => {
-      if (!o.isMesh || !o.material || Array.isArray(o.material) || shiny.has(o.material)) return;
+      if (!o.isMesh || !o.material || Array.isArray(o.material) || shiny.has(o.material) || o.material.userData.ownEnv) return;
       const m = o.material; if (!m.isMeshStandardMaterial) return;
       if (m.metalness >= .5 || (m.roughness <= .12)) { m.userData.shine = m.metalness >= .5 ? 1.6 : 1.1; shiny.add(m); }
     });
   }
   function setShine(k) {
     shiny.forEach(m => {
-      if (!isHigh() && !m.userData.shine) return;
+      if (m.userData.ownEnv || (!isHigh() && !m.userData.shine)) return;
       if (m.envMap !== envTex) { m.envMap = envTex; m.needsUpdate = true; }
       m.envMapIntensity = (m.userData.shine || 1) * k * (isHigh() ? 1 : .7);
     });

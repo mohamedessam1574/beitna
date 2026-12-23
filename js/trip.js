@@ -1,11 +1,11 @@
 // 🚗 المشوار بالعربية (نسخة 153، طلب محمد): بتركبوا وتربطوا الحزام، وبتسوقوا في شوارع حقيقية بإشارات وزحمة وناس، وبتركنوا وتنزلوا.
 // اللي سايق موبايله بيبعت مكان العربية والزحمة، واللي جنبه بيشوف نفس المشوار من مكانه.
 import * as THREE from 'three';
-import { buildCar, CAR_K, carMats, trafficMats } from './car.js?v=152';
-import { buildCity, VX, HZ, isMain, HW, LOTS, HOME, BUMPS, pushOut, inLot, signalAt, hasSignal, CURB } from './city.js?v=152';
-import { createTraffic, nextNode } from './traffic.js?v=152';
-import { restHands } from './body.js?v=152';
-import { floraTick } from './flora.js?v=152';
+import { buildCar, CAR_K, carMats, trafficMats, cabinGlow } from './car.js?v=153';
+import { buildCity, VX, HZ, isMain, HW, LOTS, HOME, BUMPS, pushOut, inLot, signalAt, hasSignal, CURB } from './city.js?v=153';
+import { createTraffic, nextNode } from './traffic.js?v=153';
+import { restHands } from './body.js?v=153';
+import { floraTick } from './flora.js?v=153';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t, sm = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
@@ -47,20 +47,20 @@ export function initTrip(ctx) {
   /* انعكاس الشارع على الدهان والإزاز */
   function env(night) {
     const s = new THREE.Scene(), c = document.createElement('canvas'); c.width = 32; c.height = 256; const g = c.getContext('2d'), q = g.createLinearGradient(0, 0, 0, 256);
-    (night ? [[0, '#060a14'], [.45, '#141d33'], [.5, '#2a2c38'], [.505, '#15151a'], [1, '#08080a']] : [[0, '#3f7fc9'], [.40, '#cfe3f3'], [.5, '#eef3f5'], [.505, '#6d6a64'], [1, '#3a3835']]).forEach(([a, b]) => q.addColorStop(a, b)); g.fillStyle = q; g.fillRect(0, 0, 32, 256);
+    (night ? [[0, '#0a0c12'], [.40, '#1a1a1e'], [.5, '#5a4630'], [.505, '#4a3f33'], [1, '#2b2824']] : [[0, '#3f7fc9'], [.40, '#cfe3f3'], [.5, '#eef3f5'], [.505, '#a39e94'], [1, '#6f6b63']]).forEach(([a, b]) => q.addColorStop(a, b)); g.fillStyle = q; g.fillRect(0, 0, 32, 256);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; s.add(new THREE.Mesh(new THREE.SphereGeometry(50, 24, 16), new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide })));
     for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283, h = 8 + ((i * 7) % 5) * 4; const m = new THREE.Mesh(new THREE.BoxGeometry(9, h, 5), new THREE.MeshBasicMaterial({ color: night ? ['#1c1712', '#4a3820', '#14110e', '#6b4d26'][i % 4] : ['#b79f80', '#cbb899', '#a18a6d', '#d6cab2'][i % 4] })); m.position.set(Math.sin(a) * 34, h / 2 - 1, Math.cos(a) * 34); m.lookAt(0, h / 2, 0); s.add(m); }
     const pm = new THREE.PMREMGenerator(renderer), r = pm.fromScene(s, .01).texture; pm.dispose(); return r;
   }
   function setEnv(night) {
-    try { envT = env(night); } catch { return; } const k = night ? .55 : 1;
+    try { envT = env(night); } catch { return; } const k = night ? .95 : 1; cabinGlow(night ? .05 : .2);
     const S = new Set([...Object.values(carMats()).filter(m => m && m.isMaterial), trafficMats().m, trafficMats().glass, car.paint]); car.root.traverse(o => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial) S.add(o.material); });
     S.forEach(m => { if (!m.isMeshStandardMaterial) return; m.userData.ownEnv = 1; if (m.userData.e0 === undefined) m.userData.e0 = m.envMapIntensity; m.envMap = envT; m.envMapIntensity = m.userData.e0 * k; m.needsUpdate = true; });
   }
   function build() {
     city = buildCity(scene, ctx); traffic = createTraffic({ scene, loadGLB: ctx.loadGLB, light: ctx.isMobile });
     car = buildCar({ color: ctx.color || '#8f1d22' }); car.root.visible = false; scene.add(car.root);
-    spot = new THREE.SpotLight('#fff0d0', 0, 46, .62, .55, 1.3); spot.position.set(0, .75, 2.2); spot.target.position.set(0, 0, 16); car.root.add(spot, spot.target);
+    spot = new THREE.SpotLight('#fff0d0', 0, 46, .62, .55, 1.3); spot.position.set(0, .8, 2.9); spot.target.position.set(0, 0, 17); car.root.add(spot, spot.target);
     // العلامة الأرضية: الركنة الفاضية
     const m = new THREE.MeshBasicMaterial({ color: '#3fd07f', transparent: true, opacity: .32, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 }); car.bay = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 5.4).rotateX(-Math.PI / 2), m); car.bay.visible = false; scene.add(car.bay);
     mirrorRT = new THREE.WebGLRenderTarget(320, 76, { samples: 0 }); mcam = new THREE.PerspectiveCamera(17, 320 / 76, .4, 120); mirrorRT.texture.colorSpace = THREE.SRGBColorSpace;
@@ -68,6 +68,7 @@ export function initTrip(ctx) {
   }
 
   /* ---------- القعدة جوه العربية ---------- */
+  const TR = () => car.P.top || (car.P.top = Math.max(...car.P.rail.map(q => q[1])));
   const local = (x, y, z, o = V()) => car.body.localToWorld(o.set(x, y, z));   // بمقاس العربية الحقيقي
   const bone = (c, n) => { if (c._tbM !== c.model) { c._tbM = c.model; c._tb = {}; } return c._tb[n] !== undefined ? c._tb[n] : (c._tb[n] = c.model.getObjectByName('Bip01_' + n) || null); };
   function turnW(b, q) { b.parent.updateWorldMatrix(true, false); b.parent.getWorldQuaternion(_q2); b.quaternion.premultiply(_q.copy(_q2).invert().multiply(q).multiply(_q2)); b.updateMatrixWorld(true); }
@@ -81,7 +82,7 @@ export function initTrip(ctx) {
     const p = bone(c, 'Spine'); if (p) { c.lean('Bip01_Spine', f, -.17); c.root.updateMatrixWorld(true); }
     // هزة الجسم مع الفرامل واللفّات
     c.lean('Bip01_Spine1', f, -.05 - clamp(st.acc * .012, -.07, .05)); c.lean('Bip01_Neck', f, .16);
-    const hd = bone(c, 'Head'); if (hd) { const want = role === 'd' ? clamp(st.wheel * .35, -.4, .4) + (st.lookBack ? -.9 * 0 : 0) : (Math.sin(t * .23) > .55 ? .55 : Math.sin(t * .17) < -.6 ? -.6 : clamp(st.wheel * .2, -.2, .2)); c._hy = lerp(c._hy || 0, want, Math.min(1, dt * 3)); turnW(hd, new THREE.Quaternion().setFromAxisAngle(up, c._hy)); }
+    const hd = bone(c, 'Head'); if (hd) { const want = role === 'd' ? clamp(st.wheel * .35, -.4, .4) + (st.lookBack ? -.9 * 0 : 0) : (Math.sin(t * .23) > .55 ? .55 : Math.sin(t * .17) < -.6 ? -.6 : clamp(st.wheel * .2, -.2, .2)); c._hy = lerp(c._hy || 0, want, Math.min(1, dt * 3)); turnW(hd, new THREE.Quaternion().setFromAxisAngle(up, c._hy)); if (c.g === 'f') turnW(hd, new THREE.Quaternion().setFromAxisAngle(l, -.17)); }
     c.root.updateMatrixWorld(true);
     // الرجلين: الدواسات للسواق، ومفرودة للي جنبه
     for (const s of ['L', 'R']) { const k = s === 'L' ? 1 : -1, H = bone(c, `${s}_Thigh`).getWorldPosition(V()); let x = sg * S.x + k * .11, y = car.P.clr + .165, z = .70; if (role === 'd' && s === 'R') { const br = st.brk ? 1 : 0; x = S.x + lerp(-.115, .0, st._ft = lerp(st._ft || 0, br, Math.min(1, dt * 12))) - .02; y += .02; z = .73 + (st.gas || st.brk ? .025 : 0); } else if (role !== 'd') z = .66 + k * .03; const T = local(x, y, z).clone(); c.legIK(s, T, V().copy(up).addScaledVector(f, .35).addScaledVector(l, k * .12).normalize()); const ft = bone(c, `${s}_Foot`), toe = bone(c, `${s}_Toe0`); if (ft && toe) { const d = toe.getWorldPosition(V()).sub(ft.getWorldPosition(V())).normalize(), w = f.clone().addScaledVector(up, role === 'd' && s === 'R' ? .30 : .05).addScaledVector(l, k * .12).normalize(); turnW(ft, new THREE.Quaternion().setFromUnitVectors(d, w)); } }
@@ -91,17 +92,24 @@ export function initTrip(ctx) {
     } else restHands(c, { noLap: 0 }, dt);
   }
   // الحزام: شريط من القايم للكتف للحزام
+  // بنقرا شكل الجسم الحقيقي مرة واحدة، والشريط بيتشد عليه زي الحزام بالظبط (مبيغرزش ومبيطيرش)
+  function torso(c) {
+    const out = []; c.root.updateMatrixWorld(true); const v = V(); c.model.traverse(o => { if (!o.isSkinnedMesh || !o.visible || /_(head|opacity)$/.test(o.material.name || '')) return; o.skeleton.update(); const g = o.geometry, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, bn = o.skeleton.bones.map(q => /Arm|arm|Hand|Finger|Head|Thigh|Calf|Foot|Toe/.test(q.name) && !/UpperArm/.test(q.name)); for (let i = 0; i < g.attributes.position.count; i++) { let m = 0, mw = -1; for (let k = 0; k < 4; k++) { const w = sw.getComponent(i, k); if (w > mw) { mw = w; m = si.getComponent(i, k); } } if (bn[m]) continue; o.getVertexPosition(i, v); v.applyMatrix4(o.matrixWorld); car.body.worldToLocal(v); out.push(v.x, v.y, v.z); } }); return out;
+  }
+  function ribbon(P, A, B, z0, w, n = 26) { // من A لـ B، وقدّام الجسم على طول. الإحداثيات بتاعة العربية (z لقدام)
+    const H = []; for (let i = 0; i <= n; i++) { const u = i / n, x = lerp(A.x, B.x, u), y = lerp(A.y, B.y, u); let z = -9; for (let k = 0; k < P.length; k += 3) if (Math.abs(P[k] - x) < .034 && Math.abs(P[k + 1] - y) < .03 && P[k + 2] > z) z = P[k + 2]; H.push({ x, y, z: i === 0 ? A.z : i === n ? B.z : z < -5 ? null : z + .010 }); }
+    const S = H.filter(h => h.z !== null), hull = []; S.forEach((p, i) => { p.s = H.indexOf(p) / n; while (hull.length > 1) { const a = hull[hull.length - 2], b = hull[hull.length - 1]; if ((b.z - a.z) * (p.s - a.s) <= (p.z - a.z) * (b.s - a.s)) hull.pop(); else break; } hull.push(p); });
+    const pos = [], ix = [], ax = V(B.x - A.x, B.y - A.y, 0).normalize(), sd = V(-ax.y, ax.x, 0).multiplyScalar(w); let j = 0; for (let i = 0; i <= n; i++) { const s = i / n; while (j < hull.length - 2 && hull[j + 1].s < s) j++; const a = hull[j], b = hull[j + 1] || a, k = b.s > a.s ? (s - a.s) / (b.s - a.s) : 0, z = lerp(a.z, b.z, clamp(k, 0, 1)), x = H[i].x, y = H[i].y; pos.push(x - sd.x, y - sd.y, z, x + sd.x, y + sd.y, z); if (i) { const q = i * 2; ix.push(q - 2, q - 1, q, q - 1, q + 1, q); } }
+    return { pos, ix };
+  }
   function beltFor(c, role) {
-    const sg = role === 'd' ? 1 : -1, S = car.seat, T = car.P.rail[0][1]; if (!c || !c.surface) return null; const f = V(Math.sin(st.yaw), 0, Math.cos(st.yaw)), l = V(Math.cos(st.yaw), 0, -Math.sin(st.yaw)), pts = [], N = [];
-    const put = (p, n) => { if (p) { pts.push(car.body.worldToLocal(p)); N.push(n); } };
-    const sh = bone(c, sg > 0 ? 'L_Clavicle' : 'R_Clavicle').getWorldPosition(V()), arm = bone(c, sg > 0 ? 'L_UpperArm' : 'R_UpperArm').getWorldPosition(V()), pv = bone(c, 'Pelvis').getWorldPosition(V());
-    put(local(sg * .66, T + .23, -.24).clone(), 0); const top = sh.lerp(arm, .55); put(top.clone().add(V(0, .062, 0)).addScaledVector(f, -.03), 1); put(top.clone().add(V(0, .055, 0)).addScaledVector(f, .055), 1);
-    for (const [b, u, k] of [['Spine2', .75, .55], ['Spine2', .35, .28], ['Spine1', .6, 0], ['Spine1', .1, -.28], ['Spine', .4, -.55]]) { const d = f.clone().addScaledVector(l, sg * k).normalize(), p = c.surface(b, u, d, V(), .012); if (p) put(p.clone(), 1); }
-    put(pv.clone().addScaledVector(l, -sg * .19).addScaledVector(f, .02).add(V(0, .04, 0)), 0); if (pts.length < 6) return null;
-    const cur = new THREE.CatmullRomCurve3(pts, false, 'centripetal'), n = 40, pos = [], ix = [], cx = V(sg * S.x, S.y + .25, S.z - .15); let k = 0;
-    for (let i = 0; i <= n; i++) { const p = cur.getPoint(i / n), t = cur.getTangent(i / n), o = V().subVectors(p, cx); o.y *= .3; o.normalize(); const w = V().crossVectors(t, o).normalize().multiplyScalar(.021); pos.push(p.x - w.x, p.y - w.y, p.z - w.z, p.x + w.x, p.y + w.y, p.z + w.z); if (i) { ix.push(k - 2, k - 1, k, k - 1, k + 1, k); } k += 2; }
-    const a = pv.clone().addScaledVector(l, sg * .19).addScaledVector(f, .02), b = pv.clone().addScaledVector(l, -sg * .19).addScaledVector(f, .02), base = k; for (let i = 0; i <= 8; i++) { const u = i / 8, p = a.clone().lerp(b, u).addScaledVector(f, .125 * Math.sin(Math.PI * clamp(u, .02, .98)) ** .5).add(V(0, .055, 0)); const q0 = car.body.worldToLocal(p.clone().add(V(0, .02, 0))), q1 = car.body.worldToLocal(p.clone().add(V(0, -.02, 0)).addScaledVector(f, .012)); pos.push(q0.x, q0.y, q0.z, q1.x, q1.y, q1.z); if (i) ix.push(k - 2, k - 1, k, k - 1, k + 1, k); k += 2; }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals(); const m = new THREE.Mesh(g, carMats().belt); m.castShadow = false; m.receiveShadow = true; car.body.add(m); return m;
+    const sg = role === 'd' ? 1 : -1, S = car.seat; if (!c || !c.rb) return null; const P = torso(c); if (P.length < 300) return null;
+    const sh = car.body.worldToLocal(bone(c, sg > 0 ? 'L_Clavicle' : 'R_Clavicle').getWorldPosition(V())), ar = car.body.worldToLocal(bone(c, sg > 0 ? 'L_UpperArm' : 'R_UpperArm').getWorldPosition(V())), pv = car.body.worldToLocal(bone(c, 'Pelvis').getWorldPosition(V()));
+    const top = sh.lerp(ar, .5); let ty = -9; for (let k = 0; k < P.length; k += 3) if (Math.abs(P[k] - top.x) < .03 && Math.abs(P[k + 2] - top.z) < .05 && P[k + 1] > ty) ty = P[k + 1]; top.y = (ty > 0 ? ty : top.y + .05) + .008; top.z += .02;
+    const buckle = V(pv.x - sg * .185, pv.y - .035, pv.z + .03), outer = V(pv.x + sg * .185, pv.y - .035, pv.z + .03), g = new THREE.BufferGeometry(), pos = [], ix = [], put = r => { const b = pos.length / 3; pos.push(...r.pos); r.ix.forEach(i => ix.push(i + b)); };
+    put(ribbon(P, top, buckle, 0, .022)); const lap = ribbon(P, V(outer.x, pv.y + .075, outer.z), V(buckle.x, pv.y + .075, buckle.z), 0, .022, 16); put(lap);
+    { const an = V(sg * .585, TR() - .17, -.34), b = pos.length / 3, d = V(0, .0, 1), w = .022; pos.push(an.x, an.y - w, an.z, an.x, an.y + w, an.z, pos[0], pos[1], pos[2], pos[3], pos[4], pos[5]); ix.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); }
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals(); const m = new THREE.Mesh(g, carMats().belt); m.receiveShadow = true; car.body.add(m); return m;
   }
   const dropBelts = () => { belts.forEach(b => { b.parent && b.parent.remove(b); b.geometry.dispose(); }); belts = []; };
   // الركوب: واقف جنب الباب، بيفتحه، يقعد، ويقفله
@@ -182,7 +190,7 @@ export function initTrip(ctx) {
     st = { dest, name, driver, seed, t0, rental, x: HOME.x, z: HOME.z, yaw: HOME.yaw, v: 0, wheel: 0, wheelA: 0, steer: 0, in: {}, acc: 0, gear: 'P', ind: 0, lights: ctx.isNight() ? 1 : 0, fuel: fuel ?? 100, radio: 0, belt: 0, cam: 0, crashes: 0, viol: [], phase: 'board', pub: 0, tpub: 0, el: 0, t: 0, bob: 0, bobV: 0, pit: 0, pitV: 0, rol: 0, rolV: 0, snaps: [], camJ: 1, litSeen: {}, parkT: 0 };
     Object.values(car.doors).forEach(d => { d.k = d.to = 0; d.g.rotation.y = 0; }); dropBelts(); setEnv(ctx.isNight()); city.night(ctx.isNight()); traffic.setNight(ctx.isNight());
     traffic.begin({ seed, host: driver, x: st.x, z: st.z }); controls.enabled = false; showHud(); if (hud) hud.classList.add('wait'); pose();
-    st.sun0 = { l: ctx.sun.shadow.camera.right, far: ctx.sun.shadow.camera.far }; Object.assign(ctx.sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, far: 130 }); ctx.sun.shadow.camera.updateProjectionMatrix();
+    ctx.hemi.groundColor0 ||= ctx.hemi.groundColor.clone(); st.sun0 = { l: ctx.sun.shadow.camera.right, far: ctx.sun.shadow.camera.far }; Object.assign(ctx.sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, far: 130 }); ctx.sun.shadow.camera.updateProjectionMatrix();
     if (!driver) un.push(net.on('ride', v => { if (!v || !st || v.t0 !== t0) return; st.snaps.push({ t: (net.now() - t0) / 1000, ...v }); if (st.snaps.length > 6) st.snaps.shift(); if (v.tr && v.tr !== st.lastTr) { st.lastTr = v.tr; traffic.recv(v.tr, (net.now() - t0) / 1000); } if (v.arrived && st.phase !== 'out') finish(true); }));
     un.push(net.on('ride/honk', v => { if (v && st && !st.driver) ctx.sfx('horn', { vol: .8 }); }), net.on('ride/radio', v => { if (v != null && st && v !== st.radio) setRadio(v); }));
     camera.position.copy(car.root.position).add(V(-3.5, 2.2, 6.4)); look.copy(car.root.position).add(V(0, 1, 0)); ctx.sfx('carDoor', { vol: 0 });
@@ -254,7 +262,7 @@ export function initTrip(ctx) {
   function stop(res) {
     un.forEach(f => f && f()); un = []; if (hud) hud.remove(); hud = null; document.querySelectorAll('.vs').forEach(e => { if (e.querySelector('[data-a=go]')) e.remove(); });
     ['car_radio', 'car_skid', 'car_street'].forEach(k => ctx.loopOff(k, .3)); traffic.end(); city.g.visible = false; car.root.visible = false; car.bay.visible = false; spot.intensity = 0; dropBelts(); controls.enabled = true; camera.near = .1; ctx.resize(); headVis(null);
-    const s0 = st.sun0, sc = ctx.sun.shadow.camera; Object.assign(sc, { left: -s0.l, right: s0.l, top: s0.l, bottom: -s0.l, far: s0.far }); sc.updateProjectionMatrix(); ctx.sun.target.position.set(0, 0, 0); ctx.sun.target.updateMatrixWorld();
+    ctx.moon.color.set('#8fa8ff'); ctx.hemi.groundColor.copy(ctx.hemi.groundColor0); const s0 = st.sun0, sc = ctx.sun.shadow.camera; Object.assign(sc, { left: -s0.l, right: s0.l, top: s0.l, bottom: -s0.l, far: s0.far }); sc.updateProjectionMatrix(); ctx.sun.target.position.set(0, 0, 0); ctx.sun.target.updateMatrixWorld();
     ctx.seatChars().forEach(c => { if (!c) return; c.root.rotation.set(0, c.yaw, 0); c.pose = null; c._ease = null; c.seat = null; c.mode = 'idle'; c._haL = c._haR = undefined; c.root.position.y = 0; }); st = null; ctx.showCityEnv && ctx.showCityEnv(false); ctx.onArrive(res);
   }
   function quit() { if (!st) return; const r = { dest: st.dest, quit: true, fuel: st.fuel, rental: st.rental }; if (st.driver) net.update('ride', { arrived: true, quit: true }); st.phase = 'out'; stop(r); }
@@ -262,17 +270,18 @@ export function initTrip(ctx) {
   // من عينك: وشك انت مبيترسمش عشان ميغطيش الكاميرا
   let hidden = null; function headVis(c) { if (hidden === c) return; if (hidden && hidden.model) hidden.model.traverse(o => { if (o.isMesh && o.userData.hd) { o.visible = true; o.userData.hd = 0; } }); hidden = c; if (c && c.model) c.model.traverse(o => { if (o.isMesh && o.visible && /_(head|opacity)$/.test((o.material && o.material.name) || '')) { o.visible = false; o.userData.hd = 1; } }); }
   function cams(dt, t) {
-    const f = V(Math.sin(st.yaw), 0, Math.cos(st.yaw)), l = V(Math.cos(st.yaw), 0, -Math.sin(st.yaw)), P = car.root.position, port = innerWidth < innerHeight, asp = innerWidth / innerHeight, board = st.phase === 'board' || st.phase === 'park'; let fov = port ? 58 : 44, cam = board ? 9 : st.cam, near = .1; const me = ctx.me(), role = st.driver ? 1 : -1; st.lastCam = cam;
+    const f = V(Math.sin(st.yaw), 0, Math.cos(st.yaw)), l = V(Math.cos(st.yaw), 0, -Math.sin(st.yaw)), P = car.root.position, port = innerWidth < innerHeight, asp = innerWidth / innerHeight, board = st.phase === 'board' || st.phase === 'park'; let fov = port ? 58 : 44, cam = board ? 9 : st.cam, near = .1; const me = ctx.me(), role = st.driver ? 1 : -1; st.lastCam = cam; traffic.clear = cam === 0 || cam === 3 ? 3.4 : 0;
     if (cam === 1 || cam === 2) near = .03; if (camera.near !== near) { camera.near = near; }
     headVis(cam === 1 ? me : null);
-    if (cam === 9) { const k = sm((st.phase === 'park' ? st.pT : st.t) / 5), a = st.phase === 'park' ? 2.4 : 2.55 - k * .75, d = port ? 6.6 : 5.6; const to = P.clone().addScaledVector(f, Math.cos(a) * -d * .75 + (st.phase === 'park' ? -1 : 0)).addScaledVector(l, Math.sin(a) * d * (st.phase === 'park' ? 1 : 1)); to.y = 2.2; camera.position.lerp(to, st.camJ ? 1 : Math.min(1, dt * 2.5)); lookT.copy(P).add(V(0, .85, 0)); look.lerp(lookT, st.camJ ? 1 : Math.min(1, dt * 4)); st.camJ = 0; camera.up.set(0, 1, 0); }
+    if (cam === 9) { const k = sm((st.phase === 'park' ? st.pT : st.t) / 5), a = st.phase === 'park' ? 2.4 : 2.55 - k * .75, d = port ? 8.6 : 7; const to = P.clone().addScaledVector(f, Math.cos(a) * -d * .75 + (st.phase === 'park' ? -1 : 0)).addScaledVector(l, Math.sin(a) * d * (st.phase === 'park' ? 1 : 1)); to.y = 2.5; fov = port ? 52 : 42; camera.position.lerp(to, st.camJ ? 1 : Math.min(1, dt * 2.5)); lookT.copy(P).add(V(0, .85, 0)); look.lerp(lookT, st.camJ ? 1 : Math.min(1, dt * 4)); st.camJ = 0; camera.up.set(0, 1, 0); }
     else if (cam === 0 || cam === 3) { const v = Math.max(0, st.v), back = (cam === 3 ? 13 : port ? 6.9 : 6.2) + v * .07, h = cam === 3 ? 6.5 : 2.45; const y = st.camYaw = st.camYaw === undefined || st.camJ ? st.yaw : st.camYaw + wrap(st.yaw - st.camYaw) * Math.min(1, dt * (st.gear === 'R' ? 1.5 : 3.6)); const cf = V(Math.sin(y), 0, Math.cos(y)), to = P.clone().addScaledVector(cf, -back); to.y = h; camera.position.copy(to); look.copy(P).addScaledVector(cf, 6.5).add(V(0, .9, 0)); st.camJ = 0; fov += v * .25; camera.up.set(0, 1, 0); }
-    else if (cam === 1) { const hb = me && me.model && bone(me, 'Head'); if (hb) { hb.getWorldPosition(_b); st.eye = st.eye && !st.camJ ? st.eye.lerp(car.root.worldToLocal(_b.clone()), Math.min(1, dt * 6)) : car.root.worldToLocal(_b.clone()); } const e = car.root.localToWorld((st.eye || V(role * .4, 1.42, -.2)).clone().add(V(0, .09, .10))); camera.position.copy(e); const q = car.root.localToWorld((st.eye || V()).clone().add(V(st.driver ? -.02 + st.wheel * 1.4 : .5, -.42, 6))); look.copy(q); st.camJ = 0; fov = port ? clamp(2 * Math.atan(Math.tan(.50) / asp) * 57.3, 60, 84) : 62; car.root.getWorldQuaternion(_q); camera.up.set(0, 1, 0).applyQuaternion(_q); }
-    else { car.body.localToWorld(camera.position.set(0, car.P.rail[0][1] + .27, .80)); car.body.localToWorld(look.set(0, car.P.rail[0][1] - .02, -.5)); st.camJ = 0; fov = port ? 92 : 66; camera.up.set(0, 1, 0); }
+    else if (cam === 1) { const e = car.EYE || [.03, .25, -.05]; car.body.localToWorld(camera.position.set(role * (car.seat.x - e[0]), TR() - e[1], e[2])); car.body.localToWorld(look.set(role * (car.seat.x - e[0]) + (st.driver ? st.wheel * 1.6 : .55), TR() - e[1] - 1.05, 6)); st.camJ = 0; fov = car.EF || (port ? 88 : 62); car.root.getWorldQuaternion(_q); camera.up.set(0, 1, 0).applyQuaternion(_q); }
+    else { const solo = !ctx.seatChars()[1], cx = solo ? car.seat.x * .8 : 0; car.body.localToWorld(camera.position.set(cx * .6, TR() - .20, .98)); car.body.localToWorld(look.set(cx, TR() - .33, -.5)); st.camJ = 0; fov = solo ? (port ? 62 : 46) : port ? 88 : 56; camera.up.set(0, 1, 0); }
+    if (car.mirrorG) { const G = car.mirrorG; if (!G.p0) G.p0 = G.position.clone(); G.visible = cam !== 2; const nr = cam === 1 && port; G.position.copy(G.p0); if (nr) { G.position.x = role * .17; G.position.y -= .012; } G.rotation.y = Math.PI + (nr ? role * .30 : role * .5); }
     if (st.shake > 0) { st.shake = Math.max(0, st.shake - dt * 1.8); camera.position.x += (Math.random() - .5) * st.shake * .12; camera.position.y += (Math.random() - .5) * st.shake * .12; }
     camera.lookAt(look); if (Math.abs(camera.fov - fov) > .05) camera.fov += (fov - camera.fov) * (Math.abs(camera.fov - fov) > 14 ? 1 : Math.min(1, dt * 3)); camera.updateProjectionMatrix();
   }
-  let mN = 0; function mirror() { if (st.cam !== 1 || st.phase !== 'drive' || !mirrorRT || !renderer.setRenderTarget) return; if (car.mirror.material.map !== mirrorRT.texture) { car.mirror.material.map = mirrorRT.texture; car.mirror.material.color.set('#ffffff'); car.mirror.material.needsUpdate = true; } if (++mN % (ctx.gfxHigh() ? 2 : 4)) return; car.body.localToWorld(mcam.position.set(0, car.P.rail[0][1] + .30, -1.05)); car.body.localToWorld(_c.set(0, car.P.rail[0][1] - .05, -9)); mcam.lookAt(_c); const sh = renderer.shadowMap.autoUpdate, nu = renderer.shadowMap.needsUpdate; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = false; renderer.setRenderTarget(mirrorRT); renderer.render(scene, mcam); renderer.setRenderTarget(null); renderer.shadowMap.autoUpdate = sh; renderer.shadowMap.needsUpdate = nu; }
+  let mN = 0; function mirror() { if (st.cam !== 1 || st.phase !== 'drive' || !mirrorRT || !renderer.setRenderTarget) return; if (car.mirror.material.map !== mirrorRT.texture) { car.mirror.material.map = mirrorRT.texture; car.mirror.material.color.set('#ffffff'); car.mirror.material.needsUpdate = true; } if (++mN % (ctx.gfxHigh() ? 2 : 4)) return; car.body.localToWorld(mcam.position.set(0, TR() - .1, -1.9)); car.body.localToWorld(_c.set(0, TR() - .35, -9)); mcam.lookAt(_c); const sh = renderer.shadowMap.autoUpdate, nu = renderer.shadowMap.needsUpdate; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = false; renderer.setRenderTarget(mirrorRT); renderer.render(scene, mcam); renderer.setRenderTarget(null); renderer.shadowMap.autoUpdate = sh; renderer.shadowMap.needsUpdate = nu; }
 
   /* ---------- كل فريم ---------- */
   function update(dt, t0) {
@@ -288,7 +297,7 @@ export function initTrip(ctx) {
       const q = T - .28, S = st.snaps; if (S.length) { let a = S[0], b = S[S.length - 1]; for (let i = 0; i < S.length - 1; i++) if (q >= S[i].t && q <= S[i + 1].t) { a = S[i]; b = S[i + 1]; } if (q > S[S.length - 1].t) a = b; const k = b.t > a.t ? clamp((q - a.t) / (b.t - a.t), 0, 1) : 1, px = st.x, pz = st.z, nx = lerp(a.x, b.x, k), nz = lerp(a.z, b.z, k), ny = a.yaw + wrap(b.yaw - a.yaw) * k, e = Math.min(1, dt * 14), v = lerp(a.v || 0, b.v || 0, k), dy = wrap(ny - st.yaw) * e; st.x += (nx - st.x) * e; st.z += (nz - st.z) * e; st.yaw = wrap(st.yaw + dy); st.acc = lerp(st.acc, clamp((v - st.v) / Math.max(dt, .001), -9, 6), Math.min(1, dt * 5)); st.lat = dt ? v * dy / dt : 0; st.v = v; st.wheel = lerp(st.wheel, b.w || 0, Math.min(1, dt * 10)); st.wheelA = st.wheel * 5.2; st.steer = st.wheel * .60 / (1 + Math.abs(v) * .085); const f = b.f | 0; st.lights = f & 1; st.brk = !!(f & 2); st.ind = (f >> 2) & 3; st.gas = !!(f & 16); st.gear = f & 64 ? 'P' : f & 32 ? 'R' : 'D'; if (b.ph === 'park' && st.phase === 'drive') { st.phase = 'park'; st.pT = 0; hud && hud.classList.add('wait'); } if (b.hit && b.hit !== st.hitSeen) { if (st.hitSeen !== undefined) { ctx.sfx('crash', { vol: .7 }); st.shake = .5; } st.hitSeen = b.hit; } else if (st.hitSeen === undefined) st.hitSeen = 0; }
       if ((st.navT = (st.navT || 0) - dt) <= 0) { st.navT = .4; st.S = streetOf(st.x, st.z, st.yaw); if (st.phase === 'drive') navigate(); }
     }
-    springs(dt); pose(); car.tick(dt); car.roll(st.v * dt, st.steer); car.steerW.rotation.z = -st.wheelA;
+    scene.environmentIntensity = night ? .34 : .5; if (night) { ctx.hemi.color.set('#cdbfae'); ctx.hemi.groundColor.set('#6b5a45'); ctx.hemi.intensity = 1.15; ctx.moon.intensity = .16; ctx.moon.color.set('#e6d5c0'); } else if (ctx.hemi.groundColor0) ctx.hemi.groundColor.copy(ctx.hemi.groundColor0); springs(dt); pose(); car.tick(dt); car.roll(st.v * dt, st.steer); car.steerW.rotation.z = -st.wheelA;
     // صوت الإشارة والكلاكس، ونور الفرامل
     const bl = Math.floor(T * 2.8) % 2; if (st.ind && bl !== st.lb) { ctx.sfx('tick', { vol: .5 }); } st.lb = bl; if (st.driver && st.ind) { const w = st.wheel * (st.ind === 1 ? 1 : -1); if (w > .4) st.indT = 1; else if (st.indT && w < .1) { st.ind = 0; st.indT = 0; } }
     const on = st.phase !== 'board' || T > 5.2, pk = st.phase === 'park' && st.pT > .6; car.setLights({ head: st.lights && on && !pk, brake: (st.brk || (st.phase === 'drive' && st.v === 0 && st.gear !== 'P')) && on, park: on && !pk, left: st.ind === 1 && bl, right: st.ind === 2 && bl }); spot.intensity = st.lights && on && !pk ? (night ? 160 : 12) : 0;

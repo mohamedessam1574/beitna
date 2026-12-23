@@ -13,8 +13,24 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=152">
+<!-- الخط مبيوقفش فتح اللعبة لو سيرفر جوجل بطيء -->
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+  /* شكل شاشة التحميل بس (باقي الشكل في style.css وبينزل مع اللعبة) */
+  html,body{margin:0;height:100%;overflow:hidden;background:#1d2b3a;font-family:Cairo,system-ui,sans-serif}
+  body:not(.ready)>*:not(#loading){visibility:hidden}
+  #loading{position:fixed;inset:0;z-index:50;display:grid;place-items:center;align-content:center;gap:10px;padding:16px;box-sizing:border-box;color:#fff;text-align:center;background:radial-gradient(120% 90% at 50% 0,#33506a,#1d2b3a 55%,#141c26)}
+  #loading .spin{width:46px;height:46px;box-sizing:border-box;border-radius:50%;border:5px solid rgba(255,255,255,.25);border-top-color:#fff;animation:ldsp 1s linear infinite;margin:auto}
+  @keyframes ldsp{to{transform:rotate(360deg)}}
+  #loading p{margin:12px 0 0;font-size:17px}
+  #ldBar{width:220px;height:8px;border-radius:8px;background:rgba(255,255,255,.18);overflow:hidden;direction:ltr}
+  #ldBar i{display:block;height:100%;width:0;border-radius:8px;background:#ffb84d;transition:width .25s}
+  #ldInfo{font-size:13px;opacity:.75;min-height:20px}
+  #ldHelp{display:none;margin-top:8px;max-width:320px}
+  #ldHelp p{font-size:15px;line-height:1.6;margin:0 0 10px}
+  #ldHelp button{display:block;width:100%;margin:8px 0 0;padding:13px;border:0;border-radius:14px;font:700 16px Cairo,system-ui,sans-serif;background:#e2574c;color:#fff}
+  #ldHelp button.alt{background:rgba(255,255,255,.16)}
+</style>
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
 </script>
@@ -137,22 +153,204 @@
   </div>
 </div>
 
-<div id="loading" class="screen"><div class="spin"></div><p>بنجهّز البيت…</p></div>
+<div id="loading"><div class="spin"></div><p id="ldMsg">بنجهّز البيت…</p><div id="ldBar"><i></i></div><div id="ldInfo"></div>
+  <div id="ldHelp"><p id="ldHelpMsg"></p><button id="ldRetry" type="button">جرّب تاني</button><button id="ldOld" type="button" class="alt" style="display:none">افتح النسخة اللي على موبايلك</button></div></div>
 
 <script>
   // لو حصلت مشكلة تظهر على الشاشة بدل ما اللعبة تفضل معلقة
   window.__fail = function (msg) {
     var l = document.getElementById('loading'); if (!l || window.__failed) return;
+    document.body.classList.add('ready');
     // بعد ما اللعبة تبدأ: أي غلطة صغيرة (صوت، يوتيوب، نت) بتتسجّل بس، ومبقتش بتقفل اللعبة وترجّعك لشاشة "حصلت مشكلة"
     if (window.__started) { try { console.warn('[beitna]', msg); var a = JSON.parse(localStorage.getItem('beitna_errs') || '[]'); a.push([Date.now(), String(msg).slice(0, 200)]); localStorage.setItem('beitna_errs', JSON.stringify(a.slice(-20))); } catch (x) { } return; }
     window.__failed = true;
     l.classList.remove('hide');
-    l.innerHTML = '<div class="card" style="text-align:center;color:var(--ink)"><h3 style="margin:0 0 8px">حصلت مشكلة 😕</h3><p style="margin:0 0 6px">' + String(msg).replace(/</g, '&lt;') + '</p><button class="btn primary" onclick="location.reload()">جرّب تاني</button></div>';
+    l.innerHTML = '<div class="card" style="text-align:center;color:var(--ink)"><h3 style="margin:0 0 8px">حصلت مشكلة 😕</h3><p style="margin:0 0 6px">' + String(msg).replace(/</g, '&lt;') + '</p><button class="btn primary" onclick="window.__retry()">جرّب تاني</button></div>';
   };
   addEventListener('error', function (e) { if (e.message) window.__fail(e.message); });
   addEventListener('unhandledrejection', function (e) { window.__fail((e.reason && e.reason.message) || e.reason); });
 </script>
-<script type="module" src="js/main.js?v=152"></script>
+<!-- قايمة ملفات النسخة: بتتكتب لوحدها من tools/release.mjs، متتعدلش بالإيد -->
+<script id="rel" type="application/json">{"v":"153","files":[{"k":"lib","p":"dist/lib-8f8033b7ce.js","n":784521,"z":203580},{"k":"fb","p":"dist/fb-b202209a03.js","n":316712,"z":91265},{"k":"css","p":"dist/css-f352018b23.css","n":48765,"z":10759},{"k":"app","p":"dist/app-25b9d685c7.js","n":1040097,"z":386065}],"assets":{"models/CREDITS.txt":"8a5484","models/LICENSE-CC0.txt":"a2010f","models/LICENSE-Rocketbox.md":"17474e","models/bush.glb":"682a79","models/bush_large.glb":"3866b5","models/cat.glb":"a7bf89","models/chair_sheen.glb":"61b945","models/delivery_van.glb":"1a98a2","models/flower_red.glb":"ca591d","models/hatchback_sports.glb":"12ce01","models/mini_female_a.glb":"20624d","models/mini_female_b.glb":"d116f7","models/mini_female_c.glb":"0bc906","models/mini_female_d.glb":"fb8369","models/mini_female_e.glb":"cd079f","models/mini_female_f.glb":"304be8","models/mini_male_a.glb":"d3ddd3","models/mini_male_b.glb":"ca4c27","models/mini_male_c.glb":"1c2877","models/mini_male_d.glb":"eb7582","models/mini_male_e.glb":"ebdb0b","models/mini_male_f.glb":"4e6377","models/plant_pot.glb":"69a8ef","models/police_car.glb":"02e649","models/pouf.glb":"bbec52","models/pug.glb":"732050","models/rb_f_1.glb":"c07cde","models/rb_f_1_cloth.png":"44de03","models/rb_f_2.glb":"703711","models/rb_f_2_cloth.png":"316669","models/rb_f_3.glb":"30c679","models/rb_f_3_cloth.png":"710870","models/rb_f_4.glb":"0f2a0e","models/rb_f_4_cloth.png":"d00ed7","models/rb_f_5.glb":"5441e5","models/rb_f_5_cloth.png":"7dfc15","models/rb_m_1.glb":"fba027","models/rb_m_1_cloth.png":"d2401a","models/rb_m_2.glb":"717a5a","models/rb_m_2_cloth.png":"316b5a","models/rb_m_3.glb":"bd900c","models/rb_m_3_cloth.png":"05fef7","models/rb_m_4.glb":"b0c48b","models/rb_m_4_cloth.png":"db6527","models/real_f_a.glb":"369656","models/real_f_b.glb":"40a1ee","models/real_f_mask.png":"90ae1d","models/real_m_a.glb":"756c87","models/real_m_b.glb":"4a1c24","models/real_m_mask.png":"69aea7","models/sedan.glb":"68276d","models/sedan_sports.glb":"3479dc","models/shiba.glb":"4c528f","models/sofa_velvet.glb":"c05aa9","models/suv.glb":"6a6506","models/suv_luxury.glb":"336b6f","models/taxi.glb":"55f06e","models/tree_fat.glb":"f360b1","models/tree_oak.glb":"874b53","models/tree_palm.glb":"2b2efb","models/truck.glb":"cdf209","models/van.glb":"cd1d82","models/vase_flowers.glb":"cbdd66","textures/grass.jpg":"d6dcc5","textures/wood_b.jpg":"8c0409","textures/wood_d.jpg":"2c3f3e","textures/wood_r.jpg":"fc0727","icons/f_a.png":"26c157","icons/f_b.png":"574d7b","icons/f_c.png":"0acfe2","icons/f_d.png":"9ef9bb","icons/f_e.png":"cffdf0","icons/f_f.png":"05bb25","icons/m_a.png":"2fe3a6","icons/m_b.png":"12211f","icons/m_c.png":"aa710e","icons/m_d.png":"b40702","icons/m_e.png":"ce3f9a","icons/m_f.png":"9b9609","icons/rb_f_1.png":"b95deb","icons/rb_f_1.webp":"95ddc7","icons/rb_f_2.png":"3d5c25","icons/rb_f_2.webp":"c784bc","icons/rb_f_3.png":"c4d375","icons/rb_f_3.webp":"ddb7ae","icons/rb_f_4.png":"844ad8","icons/rb_f_4.webp":"c5d83a","icons/rb_f_5.png":"cd29a1","icons/rb_f_5.webp":"4b0700","icons/rb_m_1.png":"c61d32","icons/rb_m_1.webp":"cdf752","icons/rb_m_2.png":"9dcab2","icons/rb_m_2.webp":"a61ef4","icons/rb_m_3.png":"80f1e4","icons/rb_m_3.webp":"49862b","icons/rb_m_4.png":"14a93e","icons/rb_m_4.webp":"dc9d20","icons/real_f_a.png":"48babb","icons/real_f_b.png":"2616cf","icons/real_m_a.png":"bbed0c","icons/real_m_b.png":"a49bcf"}}</script>
+<script>
+/* ============ فتح اللعبة (نسخة 153) ============
+   كل كود اللعبة في 4 ملفات في dist/ اسمهم من محتواهم، فمستحيل ملفين من نسختين يتخلطوا.
+   الملف اللي نزل بيتحفظ على الموبايل، واللي بيقف بيتعاد، ولو النت واقف بتظهر رسالة وزرار بدل ما الدايرة تلف على طول.
+   لو dist/ أقدم من الكود (حد نسي يشغّل tools/release.mjs) بنفتح من ملفات js/ زي الأول. */
+(function () {
+  var MAIN = 'js/main.js?v=153', CSS = 'style.css?v=153';
+  var CACHE = 'beitna-app-1', ASSETS = 'beitna-assets-1';
+  var el = function (id) { return document.getElementById(id); };
+  var ls = function (k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem('beitna_' + k)); if (v === null) localStorage.removeItem('beitna_' + k); else localStorage.setItem('beitna_' + k, JSON.stringify(v)); } catch (e) { } return null; };
+  var q = new URLSearchParams(location.search), local = /^(localhost|127\.|\[)/.test(location.hostname);
+  var REL = {}; try { REL = JSON.parse(el('rel').textContent); } catch (e) { }
+  var ver = MAIN.split('=')[1]; window.__VER = ver;
+  var raw = !REL.files || String(REL.v) !== ver || q.has('raw') || (q.has('local') && !q.has('bundle'));
+  var stage = 'load', tries = 0, asked = false, t0 = Date.now();
+  var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  var within = function (p, ms) { return Promise.race([p, sleep(ms).then(function () { throw new Error('timeout'); })]); };
+  function reopen(k, v) { var p = new URLSearchParams(location.search); p.delete('old'); p.delete('r'); p.set(k, v); location.replace(location.pathname + '?' + p); }
+  var started = function () { return !!window.__started || !!window.__failed; };
+
+  /* ---- الشاشة ---- */
+  function msg(t) { el('ldMsg') && (el('ldMsg').textContent = t); }
+  function info() { var i = el('ldInfo'); if (!i) return; i.textContent = 'نسخة ' + ver + (raw || stage !== 'load' ? '' : ' · ' + pct() + '٪') + (tries ? ' · محاولة ' + (tries + 1) : ''); }
+  var got = {}, total = 0;
+  function pct() { var n = 0; for (var k in got) n += got[k]; return total ? Math.min(100, Math.floor(n / total * 100)) : 0; }
+  function draw() { var b = document.querySelector('#ldBar i'); if (b) b.style.width = (stage === 'load' ? pct() * .85 : stage === 'build' ? 90 : 97) + '%'; info(); }
+  function help(t) {
+    if (started() || !el('ldHelp')) return;
+    el('ldHelpMsg').textContent = t; el('ldHelp').style.display = 'block';
+    if (!q.has('old')) good().then(function (v) { if (v && v !== ver && el('ldOld')) el('ldOld').style.display = 'block'; });
+  }
+  function noHelp() { if (el('ldHelp')) el('ldHelp').style.display = 'none'; }
+  window.__stage = function (s) { if (stage === s) return; stage = s; if (s === 'net') msg('بنوصّل بالسيرفر…'); mark(); draw(); };
+  // «جرّب تاني»: أول مرة تحميل عادي، ولو اتكررت بنمسح المحفوظ من اللعبة (مش الفلوس ولا البيت) ونبدأ على نضيف
+  window.__retry = function () {
+    var n = (ls('retry') || 0) + 1; ls('retry', n); el('ldRetry') && (el('ldRetry').textContent = 'ثانية واحدة…');
+    var go = function () { reopen('r', Date.now()); };
+    if (n < 2) return go();
+    var jobs = [];
+    try { if (window.caches) jobs.push(caches.delete(CACHE)); } catch (e) { }
+    try { if (navigator.serviceWorker) jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); })); } catch (e) { }
+    within(Promise.all(jobs), 2500).then(go, go);
+  };
+  el('ldRetry').onclick = window.__retry;
+  el('ldOld').onclick = function () { reopen('old', 1); };
+
+  /* ---- لو الموبايل قفل اللعبة وهي بتتبني مرتين ورا بعض (ذاكرة)، بتفتح أخف لمدة يوم ---- */
+  var prev = ls('boot'), crash = prev && !prev.clean && prev.stage !== 'load' && Date.now() - prev.t < 10 * 60e3 ? (prev.n || 0) + 1 : 0;
+  if (crash >= 2) ls('liteUntil', Date.now() + 24 * 3600e3);
+  function mark(clean) { if (started() && !clean) return; ls('boot', { t: Date.now(), stage: stage, n: crash, v: ver, clean: !!clean }); }
+  mark();
+  var hid = function () { if (!started()) mark(document.hidden || undefined); };
+  document.addEventListener('visibilitychange', hid);
+  addEventListener('pagehide', function () { if (!started()) mark(true); });
+
+  /* ---- الملفات ---- */
+  function box() { return window.caches ? within(caches.open(CACHE), 2500) : Promise.reject(new Error('no cache')); }
+  function good() { return box().then(function (c) { return c.match('./__good'); }).then(function (r) { return r ? r.text() : null; }).catch(function () { return null; }); }
+  function fromCache(f) {
+    return within(box().then(function (c) { return c.match(f.p); }).then(function (r) { return r ? r.arrayBuffer() : null; }), 4000)
+      .then(function (b) { return b && b.byteLength === f.n ? b : null; }).catch(function () { return null; });
+  }
+  // تحميل بمراقبة: لو مفيش ولا بايت وصل في 12 ثانية بنقطع ونحاول تاني من غير ما نستنى للآخر
+  function download(f, quiet) {
+    var ac = window.AbortController ? new AbortController() : null, last = Date.now(), n = 0, timer, dead;
+    var stall = new Promise(function (_, rej) {
+      timer = setInterval(function () { if (Date.now() - last > 12000) { clearInterval(timer); dead = true; rej(new Error('stall')); ac && ac.abort(); } }, 500);
+    });
+    var run = fetch(f.p, { cache: f.again ? 'reload' : 'default', signal: ac ? ac.signal : undefined }).then(function (r) {
+      last = Date.now();
+      if (!r.ok) { var e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
+      if (!r.body || !r.body.getReader) return r.arrayBuffer();
+      var rd = r.body.getReader(), chunks = [];
+      return (function pump() {
+        return rd.read().then(function (x) {
+          if (dead) throw new Error('stall');
+          last = Date.now();
+          if (x.done) { var out = new Uint8Array(n), o = 0; chunks.forEach(function (c) { out.set(c, o); o += c.length; }); return out.buffer; }
+          chunks.push(x.value); n += x.value.length; if (!quiet) { got[f.k] = Math.min(n, f.n); draw(); }
+          return pump();
+        });
+      })();
+    }).then(function (b) { if (b.byteLength !== f.n) throw new Error('size'); return b; });
+    run.catch(function () { });
+    return Promise.race([run, stall]).then(function (b) { clearInterval(timer); return b; }, function (e) { clearInterval(timer); throw e; });
+  }
+  function save(f, b) {
+    return box().then(function (c) { return c.put(f.p, new Response(b, { headers: { 'Content-Type': /css$/.test(f.p) ? 'text/css' : 'text/javascript' } })); }).catch(function () { });
+  }
+  function get(f) {
+    return fromCache(f).then(function (b) {
+      if (b) { got[f.k] = f.n; draw(); return b; }
+      return (function again(i) {
+        return download(f).catch(function (e) {
+          f.again = true; tries = Math.max(tries, i + 1); got[f.k] = 0; draw();
+          // الملف مش على السيرفر: يبقى الصفحة دي أقدم من الموقع، فبنجيب الصفحة الجديدة مرة واحدة
+          if (e.status === 404 && !q.has('r') && !q.has('old')) { reopen('r', Date.now()); return new Promise(function () { }); }
+          msg('النت بطيء شوية، بنحاول تاني…');
+          if (i >= 2) help('النت بيقطع واللعبة لسه بتحاول. جرّب شبكة تانية أو دوس «جرّب تاني».');
+          return sleep(Math.min(6000, 600 * Math.pow(2, i))).then(function () { return again(i + 1); });
+        });
+      })(0).then(function (b) { save(f, b); return b; });
+    });
+  }
+
+  /* ---- موديل أو صورة اتغيرت في النسخة دي: بنشيل القديمة من المحفوظ ---- */
+  function freshAssets() {
+    var now = REL.assets || {}, old = ls('assets') || {}, ch = Object.keys(old).filter(function (k) { return now[k] !== old[k]; });
+    ls('assets', now);
+    if (!ch.length || !window.caches) return Promise.resolve();
+    return within(caches.open(ASSETS).then(function (c) { return Promise.all(ch.map(function (k) { return c.delete(k, { ignoreSearch: true }); })); }), 2500).catch(function () { });
+  }
+
+  /* ---- بعد ما اللعبة تفتح ---- */
+  // النسخة دي كاملة على الموبايل: بنعلّم عليها عشان تفتح حتى لو النت واقع، وبنمسح الأقدم
+  function keep(R, page) {
+    var idx = './__index/' + R.v, want = {}; R.files.forEach(function (f) { want[new URL(f.p, location).href] = 1; });
+    want[new URL(idx, location).href] = 1; want[new URL('./__good', location).href] = 1;
+    return box().then(function (c) {
+      return c.put(idx, new Response(page, { headers: { 'Content-Type': 'text/html; charset=utf-8' } }))
+        .then(function () { return Promise.all(R.files.map(function (f) { return c.match(f.p); })); })
+        .then(function (a) { if (a.some(function (x) { return !x; })) throw 0; return c.put('./__good', new Response(String(R.v))); })
+        .then(function () { return c.keys(); })
+        .then(function (ks) { return Promise.all(ks.map(function (k) { return want[k.url] ? 0 : c.delete(k); })); });
+    });
+  }
+  // بنبص على الموقع: لو نفس النسخة بنثبّتها، ولو نزلت أحدث بننزّلها في الخلفية فتفتح بيها المرة الجاية على طول
+  function checkNew() {
+    fetch(location.pathname, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) {
+      var d = new DOMParser().parseFromString(t, 'text/html').getElementById('rel'), R = d && JSON.parse(d.textContent), m = t.match(/js\/main\.js\?v=(\d+)/);
+      if (!R || !R.files || !m || String(R.v) !== m[1]) return;
+      var go = Promise.resolve();
+      R.files.forEach(function (f) { go = go.then(function () { return fromCache(f); }).then(function (b) { return b || download(f, true).then(function (b) { return save(f, b); }); }); });
+      return go.then(function () { return keep(R, t); });
+    }).catch(function () { });
+  }
+  function opened() {
+    ls('boot', null); ls('retry', null); noHelp();
+    if (raw || (local && !q.has('sw'))) return;
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () { });
+    setTimeout(checkNew, 5000);
+  }
+  function watch() {
+    var t = Date.now(), iv = setInterval(function () {
+      if (started()) { clearInterval(iv); if (window.__started) opened(); return; }
+      if (stage !== 'load' && !asked && !document.hidden && Date.now() - t > 30000) { asked = true; help('اللعبة بتاخد وقت أكتر من العادي. استنى شوية أو دوس «جرّب تاني».'); }
+    }, 200);
+  }
+
+  /* ---- التشغيل ---- */
+  function build() { stage = 'build'; mark(); msg('بنجهّز البيت…'); if (!tries) noHelp(); draw(); }
+  // بنسيب الشاشة تترسم قبل ما الموبايل ينشغل ببناء البيت
+  function paint() { return new Promise(function (r) { var d = 0, f = function () { if (!d) { d = 1; r(); } }; requestAnimationFrame(function () { setTimeout(f, 30); }); setTimeout(f, 400); }); }
+  function runRaw() {
+    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = CSS;
+    l.onload = l.onerror = function () { document.body.classList.add('ready'); }; document.head.appendChild(l);
+    var s = document.createElement('script'); s.type = 'module'; s.src = MAIN;
+    s.onerror = function () { window.__fail('النت قطع وملفات اللعبة مكملتش تحميل. دوس «جرّب تاني».'); };
+    build(); if (!total) watch(); document.body.appendChild(s);
+    if (!q.has('local') && window.caches) caches.delete(ASSETS).catch(function () { });
+  }
+  function runBundle() {
+    total = REL.files.reduce(function (a, f) { return a + f.n; }, 0); draw(); watch();
+    Promise.all([Promise.all(REL.files.map(get)), freshAssets()]).then(function (r) {
+      var by = {}; REL.files.forEach(function (f, i) { by[f.k] = r[0][i]; });
+      var dec = function (b) { return new TextDecoder().decode(b); }, js = function (t) { return URL.createObjectURL(new Blob([t], { type: 'text/javascript' })); };
+      var st = document.createElement('style'); st.textContent = dec(by.css); document.head.appendChild(st);
+      var app = js(dec(by.app).split('"beitna:lib"').join(JSON.stringify(js(by.lib))).split('"beitna:fb"').join(JSON.stringify(js(by.fb))));
+      build(); document.body.classList.add('ready');
+      return paint().then(function () { return import(app); }).catch(function (e) {
+        // المتصفح رفض يشغّل الملف المتجمّع أصلًا: بنفتح من ملفات js/ زي زمان
+        if (window.__appRan || started()) throw e;
+        raw = true; runRaw();
+      });
+    }).catch(function (e) { window.__fail((e && e.message) || e); });
+  }
+  raw ? runRaw() : runBundle();
+})();
+</script>
 <div id="rotate"><div class="ph">📱</div><b>لف الموبايل بالطول 🔄</b><span>اللعبة شغالة بالطول بس</span></div>
 </body>
 </html>

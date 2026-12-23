@@ -43,3 +43,7 @@ The CC0 and public-domain files were collected through the Robj1925/free-sfx-lib
 ## Still made in code
 
 Two sounds have no free recording yet and are still generated in code: the zaghrouta and the baby crying.
+
+## معمول للعبة نفسها (نسخة 153)
+
+`radio_calm`, `radio_shaabi`, `radio_love` ومعاهم `skid`: ألحان وأصوات أصلية اتعملت بالكود مخصوص للعبة، مش مأخوذة من أي أغنية.

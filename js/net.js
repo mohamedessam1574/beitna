@@ -1,7 +1,6 @@
 // الأونلاين: Firebase Realtime Database + وضع تجربة من غير نت
-import { firebaseConfig } from './config.js?v=152';
+import { firebaseConfig } from './config.js?v=153';
 
-const V = '10.12.2';
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const online = !!firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith('PASTE');
 
@@ -62,11 +61,7 @@ export class LocalNet {
 /* ---------- Firebase ---------- */
 class FireNet {
   async init() {
-    const [{ initializeApp }, auth, db] = await Promise.all([
-      import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
-      import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
-      import(`https://www.gstatic.com/firebasejs/${V}/firebase-database.js`),
-    ]);
+    const { app: { initializeApp }, auth, db } = await import('./fb.js?v=153');
     this.D = db;
     const app = initializeApp(firebaseConfig);
     // ?fresh = هوية جديدة مؤقتة (للتجربة من نفس الجهاز كلاعب تاني)

@@ -1,5 +1,21 @@
 # بيتنا 🏠
 
+## ⚠️ قبل أي نشر (من نسخة 153)
+
+اللعبة بتفتح من ملفات متجمّعة في `dist/`، مش من `js/` على طول. فبعد ما تخلّص تعديلك وتدمج آخر main:
+
+```
+node tools/release.mjs 160     # بدل 160 حط رقم النسخة الجديد
+node tools/release.mjs --check # لازم يقول ✓
+```
+
+الأمر بيغيّر رقم النسخة في كل الملفات، ويجمّع اللعبة، ويكتب قايمة الملفات جوه `index.html`. ارفع `dist/` و `index.html` و `js/` مع بعض في نفس الـ commit.
+
+- لو حصل تعارض (conflict) في `dist/` أو قايمة `rel` في `index.html`: خد أي نسخة منهم وشغّل الأمر تاني.
+- لو نسيته: اللعبة هتفتح من `js/` بالطريقة القديمة، أبطأ ومن غير إعادة محاولة.
+- التجربة على الجهاز: `?local` بيشغّل ملفات `js/` مباشرة من غير تجميع، و `?local&bundle` بيشغّل المتجمّع، و `&sw` بيشغّل الحفظ على الموبايل.
+- أي ملف كود جديد لازم يتستورد بـ `import` من `js/` عشان يدخل في التجميع. لو غيّرت موديل أو صورة بنفس الاسم، الأمر بيعرف لوحده.
+
 لعبة حياة أونلاين لاتنين: بيت 3D، شات، مهمات، ونونة.
 
 - العب من هنا: https://mohamedessam1574.github.io/beitna/
@@ -11,4 +27,5 @@
 - Glam Velvet Sofa, Sheen Chair, Diffuse Transmission Plant, Specular Silk Pouf, Glass Vase Flowers: Khronos glTF Sample Assets (CC-BY 4.0, see each model's original LICENSE)
 - Wood floor textures: three.js examples (MIT); grass texture: OpenGameArt "dark grass" (CC-BY 3.0)
 - RoomEnvironment: three.js (MIT)
+- Firebase JS SDK 10.12.2 in `vendor/firebase` (Apache License 2.0, © Google LLC)
 - Sounds: real recordings (CC0 / public domain, plus Oculus Audio Pack 01 by Oculus VR, LLC under CC BY 4.0). Full list in `sounds/CREDITS.md`

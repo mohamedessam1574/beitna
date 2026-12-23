@@ -31,7 +31,7 @@ export function bodyOf(model) {
 }
 
 // معلومات جسم الموديل في وضع الربط: محاور الجسم وكل نقطة فين بالنسبة للحوض
-function infoOf(mesh) {
+export function infoOf(mesh) {
   const geo = mesh.geometry;
   if (geo.userData.wearInfo) return geo.userData.wearInfo;
   const sk = mesh.skeleton, bones = sk.bones;
@@ -65,7 +65,7 @@ function infoOf(mesh) {
     for (let i = 0; i < n; i++) { const c = CAT[i]; if ((c !== 0 && c !== 2 && c !== 3) || Math.abs(T[i] - t) > w) continue; k++; if (LAT[i] < l0) l0 = LAT[i]; if (LAT[i] > l1) l1 = LAT[i]; if (FW[i] < f0) f0 = FW[i]; if (FW[i] > f1) f1 = FW[i]; }
     return k ? { cl: (l0 + l1) / 2, cf: (f0 + f1) / 2, a: (l1 - l0) / 2, b: (f1 - f0) / 2, front: f1 } : null;
   };
-  const info = { P, up, side, fwd, H, T, LAT, FW, CAT, U, n, slice, bi, tKnee: (tOf(LC) + tOf(RC)) / 2, tWaist: S1 ? tOf(S1) : .25 };
+  const info = { P, up, side, fwd, H, T, LAT, FW, CAT, U, n, slice, bi, tKnee: (tOf(LC) + tOf(RC)) / 2, tWaist: S1 ? tOf(S1) : .25, tFoot: tOf(LF), LU, RU, LH, RH, aL, aR, aL2, aR2 };
   return (geo.userData.wearInfo = info);
 }
 
@@ -161,7 +161,7 @@ function skirtGeo(I, kind, g, bix) {
 }
 
 // حاجة صغيرة ثابتة على عضمة واحدة (عقدة الحزام وطرفه، وطرف الفوطة المدسوس)
-function rigid(I, parts, bone) {
+export function rigid(I, parts, bone) {
   const geos = parts.map(({ geo, t, lat, fw, rx = 0, rz = 0, col }) => {
     const g = geo.toNonIndexed();
     g.rotateX(rx); g.rotateZ(rz);

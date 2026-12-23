@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character, gateStep } from './character.js?v=141';
+import { Character, gateStep } from './character.js?v=142';
+import { dressGar } from './garments.js?v=142';
 
 // شخصيات واقعية (Quaternius Universal Base Characters - CC0) + الكرتونية القديمة
 export const MODELS = {
@@ -71,6 +72,16 @@ export const OUTFITS = {
   out: { n: 'لبس خروج', ic: '👔', m: ['#22314f', '#c9b48c', '#4a3426'], f: ['#7d2440', '#1c1c22', '#141414'] },
   pj: { n: 'بيجامة', ic: '🌙', m: ['#86a9d6', '#86a9d6', '#d8d2c8'], f: ['#f0a6c2', '#f0a6c2', '#ece3d9'], pat: 1 },
   sport: { n: 'لبس رياضة', ic: '🏃', m: ['#ececec', '#2a2b31', '#f4f4f4'], f: ['#3fb0b0', '#2a2b31', '#f4f4f4'] },
+  // لبس بجد فوق الجسم (garments.js، نسخة 142): لكل واحد لبسه
+  suit: { n: 'بدلة الشغل', ic: '👔', g: 'm', gar: 'suit' },
+  leather: { n: 'جاكيت جلد', ic: '🧥', g: 'm', gar: 'leather' },
+  track: { n: 'ترينج جيم', ic: '🏋️', g: 'm', gar: 'track' },
+  galab: { n: 'جلابية', ic: '🕌', g: 'm', gar: 'galab' },
+  evening: { n: 'فستان سهرة', ic: '👗', g: 'f', gar: 'evening' },
+  dress: { n: 'فستان خروج', ic: '🌸', g: 'f', gar: 'dress' },
+  abaya: { n: 'عباية', ic: '🧕', g: 'f', gar: 'abaya' },
+  homeset: { n: 'طقم بيت', ic: '🩷', g: 'f', f: ['#f3b6c8', '#8d8d99', '#f0e6dc'] },
+  maid: { n: 'لبس الخدامة', ic: '🧹', g: 'f', gar: 'maidu', hide: 1 },
 };
 const CLOTH_REF = { rb_m_1: [.307, .169, .337], rb_m_2: [.14, .357, .303], rb_m_3: [.329, .345, .327], rb_m_4: [.255, .403, .453], rb_f_1: [.494, .316, .158], rb_f_2: [.486, .279, .141], rb_f_3: [.522, .541, .365], rb_f_4: [.668, .331, .205], rb_f_5: [.368, .321, .214] };
 const clothMasks = {};
@@ -205,7 +216,11 @@ export class Avatar extends Character {
     if (!this.rbU || this._outfitOn === want) return;
     if ((this._sleepDr || this._bathDr) && !instant) { this._outfitOn = want; return; }
     const go = () => {
-      const o = OUTFITS[want], c = o && o[this.g === 'f' ? 'f' : 'm'], U = this.rbU;
+      const o = OUTFITS[want], g = this.g === 'f' ? 'f' : 'm', U = this.rbU;
+      // لبس بقطع حقيقية: الجاكيت/الفستان فوق الجسم، واللي تحته (القميص، البنطلون، الجزمة) بيتلوّن
+      const gar = o && o.gar ? (typeof o.gar === 'string' ? (!o.g || o.g === g ? o.gar : null) : o.gar[g] || null) : null;
+      const under = dressGar(this, gar);
+      const c = under || (o && o[g]);
       U.uK.value = c ? 1 : 0; U.uPat.value = o && o.pat ? 1 : 0;
       if (c) { U.uTop.value.set(c[0]); U.uBot.value.set(c[1]); U.uShoe.value.set(c[2]); }
     };
@@ -217,6 +232,7 @@ export class Avatar extends Character {
   sleepDress(on) {
     if (!this.rbU || !!on === !!this._sleepDr) return;
     this._sleepDr = !!on;
+    if (on) dressGar(this, null);
     if (on) { const o = OUTFITS.pj, c = o[this.g === 'f' ? 'f' : 'm'], U = this.rbU; U.uK.value = 1; U.uPat.value = 1; U.uTop.value.set(c[0]); U.uBot.value.set(c[1]); U.uShoe.value.set(c[2]); }
     else { this._outfitOn = null; if (!this._bathDr) this.applyOutfit(true); }
   }
@@ -226,6 +242,7 @@ export class Avatar extends Character {
     const key = cols ? cols.join() : null;
     if (key === (this._bathDr || null)) return;
     this._bathDr = key;
+    if (cols) dressGar(this, null);
     if (cols) { const U = this.rbU; U.uK.value = 1; U.uPat.value = 0; U.uTop.value.set(cols[0]); U.uBot.value.set(cols[1]); U.uShoe.value.set(cols[2]); }
     else { this._outfitOn = null; this._sleepDr ? (this._sleepDr = false, this.sleepDress(true)) : this.applyOutfit(true); }
   }

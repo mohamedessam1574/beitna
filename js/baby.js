@@ -1,9 +1,9 @@
 // النونة: الطلب ← الحمل ← الولادة ← الاسم ← الرعاية والكبر
 import * as THREE from 'three';
-import { sfx, musicBoxNote } from './audio.js?v=141';
-import { playMini } from './minigames.js?v=141';
-import { Avatar as Character } from './avatar.js?v=141';
-import { BabyBody } from './babymodel.js?v=141';
+import { sfx, musicBoxNote } from './audio.js?v=142';
+import { playMini } from './minigames.js?v=142';
+import { Avatar as Character } from './avatar.js?v=142';
+import { BabyBody } from './babymodel.js?v=142';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NAMES = { f: ['ليلى', 'مريم', 'فريدة', 'حور', 'جنى', 'ملك', 'سلمى', 'كارما'], m: ['ياسين', 'آدم', 'يوسف', 'عمر', 'مالك', 'زين', 'سليم', 'حمزة'] };
@@ -681,5 +681,13 @@ export function initBaby(ctx) {
 
   let shown = true;
   function setVisible(v) { shown = v; if (ent) { ent.char.root.visible = v; ent.tag.el.classList.toggle('hide', !v); } }
-  return { realDbg: () => realDbg, update: dt => { try { updateMobile(dt); } catch (e) { console.warn('mobile', e); } shown && update(dt); }, act, crib, panel, setVisible, get stage() { return b.stage; }, get info() { return b.stage === 'baby' && ent ? { name: nm(), g: b.g, st: stageOf() } : null; } };
+  // 🧹 الخدامة بتشيل النونة وتأكّلها (نسخة 142)
+  const maid = {
+    maidCan: () => !!(ent && b.stage === 'baby' && !big(stageOf()) && (!b.holder || b.holder === 'maid')),
+    maidNeeded: () => !!(ent && b.stage === 'baby' && !big(stageOf()) && !b.holder && ((b.needs || {}).h ?? 100) < 40),
+    pos: () => ent ? { x: ent.char.root.position.x, z: ent.char.root.position.z } : null,
+    maidHold: on => net.update('baby', { holder: on ? 'maid' : null }),
+    maidFeed: () => bump({ h: 65, f: 6 }),
+  };
+  return { ...maid, realDbg: () => realDbg, update: dt => { try { updateMobile(dt); } catch (e) { console.warn('mobile', e); } shown && update(dt); }, act, crib, panel, setVisible, get stage() { return b.stage; }, get info() { return b.stage === 'baby' && ent ? { name: nm(), g: b.g, st: stageOf() } : null; } };
 }

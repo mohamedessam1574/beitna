@@ -51,8 +51,9 @@ export function initHunger(ctx) {
       s.prev = h;
       setBubble(p, st);
       const mul = st === 3 ? .5 : st === 2 ? .72 : 1;
-      c.walkMul = mul;
-      c.speed = 2.1 * mul;
+      // _lfSpd: الجري في خناقة الهزار والتعب بعد الشغل (نسخة 142)
+      c.walkMul = mul * (c._lfSpd || 1);
+      c.speed = 2.1 * mul * (c._lfSpd || 1);
       // الكركرة
       if (st >= 1 && FREE.has(c.mode)) {
         if ((s.growlT -= dt) <= 0) {

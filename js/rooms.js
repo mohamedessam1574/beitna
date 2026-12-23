@@ -1,6 +1,6 @@
 // 💡 نور البيت كله بمفاتيح زي الحقيقة (كل أوضة لوحدها، أباجورات، نور برا والزينة) + 👕 تغيير اللبس ورا برافان. متزامن أونلاين.
 import * as THREE from 'three';
-import { Avatar, OUTFITS } from './avatar.js?v=141';
+import { Avatar, OUTFITS } from './avatar.js?v=142';
 
 export function initRooms(ctx) {
   const { scene, net, world, toast, sfx } = ctx;
@@ -222,8 +222,8 @@ export function initRooms(ctx) {
     });
   }
   // الدولاب: اختار لبسك
-  function outfitHTML(cur) {
-    return `<h4 style="margin:10px 0 6px">👕 غيّر هدومك</h4><div class="outfits">${Object.entries(OUTFITS).filter(([k, o]) => !o.shop || (ctx.hasOutfit && ctx.hasOutfit(k))).map(([k, o]) => `<button class="btn${k === cur ? ' on' : ''}" data-o="${k}">${o.ic} ${o.n}</button>`).join('')}</div>`;
+  function outfitHTML(cur, g) {
+    return `<h4 style="margin:10px 0 6px">👕 غيّر هدومك</h4><div class="outfits">${Object.entries(OUTFITS).filter(([k, o]) => (!o.shop || (ctx.hasOutfit && ctx.hasOutfit(k))) && !o.hide && (!o.g || !g || o.g === g)).map(([k, o]) => `<button class="btn${k === cur ? ' on' : ''}" data-o="${k}">${o.ic} ${o.n}</button>`).join('')}</div>`;
   }
 
   net.onShared((k, v) => {

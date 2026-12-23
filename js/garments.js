@@ -1,0 +1,284 @@
+// 👔 لبس بجد فوق الجسم (نسخة 142): بدلة شغل بجاكيت وكرافتة، جاكيت جلد، ترينج بخطوط، جلابية، فستان سهرة،
+// فستان خروج، عباية. كل قطعة متفصّلة على جسم الشخصية نفسها (نفس العضم) فبتتحرك معاها في المشي والقعدة،
+// والجيبة الطويلة نازلة لحد الرجلين وبتمشي مع متوسط الرجلين عشان متتقطعش زي البنطلون.
+import * as THREE from 'three';
+import { bodyOf, infoOf, rigid } from './wear.js?v=142';
+
+const _v = new THREE.Vector3(), _c = new THREE.Color(), _o = new THREE.Vector3();
+const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const rnd = i => { const x = Math.sin(i * 12.9898) * 43758.5453; return x - Math.floor(x); };
+
+/* ---------- قماش ---------- */
+let weaveT = null, flowerT = null;
+const weave = () => weaveT || (weaveT = (() => {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d');
+  x.fillStyle = '#ffffff'; x.fillRect(0, 0, 64, 64);
+  for (let i = 0; i < 64; i += 2) { x.fillStyle = `rgba(0,0,0,${.03 + (i % 4 ? .02 : 0)})`; x.fillRect(0, i, 64, 1); x.fillRect(i, 0, 1, 64); }
+  for (let i = 0; i < 300; i++) { const v = 225 + Math.floor(Math.random() * 30); x.fillStyle = `rgba(${v},${v},${v},.5)`; x.fillRect(Math.random() * 64, Math.random() * 64, 1, 1); }
+  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(10, 10); t.colorSpace = THREE.SRGBColorSpace; return t;
+})());
+// ورد صغير على فستان الخروج
+const flowers = () => flowerT || (flowerT = (() => {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d');
+  x.fillStyle = '#8fbcdc'; x.fillRect(0, 0, 128, 128);
+  const fl = (cx, cy, r, col) => { x.fillStyle = col; for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2; x.beginPath(); x.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, r * .75, 0, 7); x.fill(); } x.fillStyle = '#f6d36b'; x.beginPath(); x.arc(cx, cy, r * .55, 0, 7); x.fill(); };
+  const pts = [[16, 20], [70, 12], [110, 40], [40, 60], [90, 80], [20, 104], [64, 112], [118, 108]];
+  pts.forEach(([a, b], i) => fl(a, b, 4 + (i % 3), i % 2 ? '#f7f2ee' : '#f2b8c6'));
+  x.fillStyle = 'rgba(90,140,90,.55)'; pts.forEach(([a, b]) => { x.beginPath(); x.ellipse(a + 9, b + 4, 4, 2, .6, 0, 7); x.fill(); });
+  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 6); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+})());
+const mats = {};
+const MAT = {
+  cloth: () => mats.cloth || (mats.cloth = new THREE.MeshStandardMaterial({ color: '#fff', vertexColors: true, map: weave(), roughness: .88, side: THREE.DoubleSide })),
+  wool: () => mats.wool || (mats.wool = new THREE.MeshStandardMaterial({ color: '#fff', vertexColors: true, map: weave(), roughness: .78, side: THREE.DoubleSide })),
+  leather: () => mats.leather || (mats.leather = new THREE.MeshStandardMaterial({ color: '#fff', vertexColors: true, roughness: .38, metalness: .05, side: THREE.DoubleSide })),
+  satin: () => mats.satin || (mats.satin = new THREE.MeshStandardMaterial({ color: '#fff', vertexColors: true, roughness: .5, metalness: .04, side: THREE.DoubleSide })),
+  flower: () => mats.flower || (mats.flower = new THREE.MeshStandardMaterial({ color: '#fff', vertexColors: true, map: flowers(), roughness: .85, side: THREE.DoubleSide })),
+  plain: () => mats.plain || (mats.plain = new THREE.MeshStandardMaterial({ color: '#fff', vertexColors: true, roughness: .6, side: THREE.DoubleSide })),
+  metal: () => mats.metal || (mats.metal = new THREE.MeshStandardMaterial({ color: '#fff', vertexColors: true, roughness: .25, metalness: .85 })),
+};
+
+/* ---------- طبقة على الجسم نفسه (منفوخة شوية) ---------- */
+// pick(i, v) بترجع null (مش متغطي) أو { pf: النفخة, col: لون }
+function shell(mesh, I, pick) {
+  const geo = mesh.geometry, pos = geo.attributes.position, nor = geo.attributes.normal, n = I.n;
+  const keep = new Uint8Array(n), P2 = new Float32Array(n * 3), CL = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    // أول الإيد عند الرسغ (كُم القميص الأحمر بتاع الموديل كان بيبان تحت الكُم): بنعامله كأنه آخر الدراع
+    if (I.CAT[i] === 5 && I.U[i] === 0) { _v.fromBufferAttribute(pos, i); const L = I.LAT[i] < 0; const u = _v.sub(L ? I.LU : I.RU).dot(L ? I.aL : I.aR) / (L ? I.aL2 : I.aR2); I.U[i] = u; }
+    if (I.CAT[i] === 5 && I.U[i] > 1.035) continue;
+    const r = I.CAT[i] === 5 ? (I.CAT[i] = 1, (() => { const x = pick(i); I.CAT[i] = 5; return x; })()) : pick(i);
+    if (!r) continue;
+    keep[i] = 1;
+    const nx = nor.getX(i), ny = nor.getY(i), nz = nor.getZ(i), nl = Math.hypot(nx, ny, nz) || 1, d = r.pf * I.H / nl;
+    P2[i * 3] = pos.getX(i) + nx * d; P2[i * 3 + 1] = pos.getY(i) + ny * d; P2[i * 3 + 2] = pos.getZ(i) + nz * d;
+    _c.set(r.col).multiplyScalar(r.sh ?? (.96 + rnd(i) * .05)); CL[i * 3] = _c.r; CL[i * 3 + 1] = _c.g; CL[i * 3 + 2] = _c.b;
+  }
+  const idx = geo.index, out = [];
+  for (let q = 0; q < idx.count; q += 3) { const a = idx.getX(q), b = idx.getX(q + 1), c = idx.getX(q + 2); if (keep[a] && keep[b] && keep[c]) out.push(a, b, c); }
+  const sg = new THREE.BufferGeometry();
+  sg.setAttribute('position', new THREE.BufferAttribute(P2, 3));
+  sg.setAttribute('normal', nor);
+  if (geo.attributes.uv) sg.setAttribute('uv', geo.attributes.uv);
+  sg.setAttribute('skinIndex', geo.attributes.skinIndex); sg.setAttribute('skinWeight', geo.attributes.skinWeight);
+  sg.setAttribute('color', new THREE.BufferAttribute(CL, 3));
+  sg.setIndex(out);
+  return sg;
+}
+// اتجاه النقطة حوالين الدراع (عشان خطوط الترينج تبقى فوق الكُم)
+function armUp(I, i, pos) {
+  const L = I.LAT[i] < 0, A = L ? I.LU : I.RU, a = L ? I.aL : I.aR, u = I.U[i];
+  _v.fromBufferAttribute(pos, i); _o.copy(A).addScaledVector(a, u); _v.sub(_o);
+  _v.addScaledVector(a, -_v.dot(a) / (L ? I.aL2 : I.aR2));
+  const l = _v.length() || 1; return _v.dot(I.up) / l;
+}
+
+/* ---------- جيبة / ديل (من فوق ماشية مع الحوض، ومن تحت مع الرجلين) ---------- */
+// o: { t0, t1, flare, pf, col(h, th) , split: قد إيه كل ناحية بتمشي مع رجلها (0 = متوسط الرجلين), legW, open }
+function skirt(I, bix, o) {
+  const NR = o.rows || 16, NS = 40, rows = [];
+  const hip = I.slice(-.08) || { cl: 0, cf: 0, a: .25, b: .18 };
+  let pa = 0, pb = 0;
+  for (let r = 0; r < NR; r++) {
+    const h = r / (NR - 1), t = o.t0 + (o.t1 - o.t0) * h;
+    const s = t < -.08 ? hip : (I.slice(t) || hip);
+    let a = Math.max(s.a, s.b * 1.1), b = Math.max(s.b, s.a * .62);
+    if (t < 0 && r) { a = Math.max(a, pa); b = Math.max(b, pb); }
+    pa = a; pb = b;
+    const fl = o.flare * Math.pow(h, o.fpow || 1.2);
+    const pf = (o.pf ?? .035) + fl;
+    rows.push({ t, h, cl: t < -.08 ? hip.cl : s.cl, cf: t < -.08 ? hip.cf : s.cf, a: a + pf, b: b + pf * .92 });
+  }
+  const V = NR * (NS + 1), P = new Float32Array(V * 3), CL = new Float32Array(V * 3), UV = new Float32Array(V * 2), SI = new Uint16Array(V * 4), SW = new Float32Array(V * 4), ind = [];
+  const p = new THREE.Vector3(), split = o.split ?? .45, legMax = o.legW ?? .85;
+  for (let r = 0; r < NR; r++) {
+    const R = rows[r];
+    for (let s = 0; s <= NS; s++) {
+      const th = s / NS * Math.PI * 2, sn = Math.sin(th), cs = Math.cos(th), k = r * (NS + 1) + s;
+      // كسرات القماش الطويل: تموج خفيف بيزيد تحت
+      const wv = 1 + (o.folds || 0) * R.h * Math.sin(th * 9 + rnd(s) * .6);
+      p.copy(I.P).addScaledVector(I.up, R.t * I.H).addScaledVector(I.side, (R.cl + R.a * wv * sn) * I.H).addScaledVector(I.fwd, (R.cf + R.b * wv * cs) * I.H);
+      P.set([p.x, p.y, p.z], k * 3);
+      UV.set([s / NS * 4, R.h * (o.uvy || 3)], k * 2);
+      _c.set(o.col(R.h, th, R.t)).multiplyScalar(.95 + rnd(k) * .05 - (o.folds ? .05 * Math.max(0, Math.sin(th * 9)) * R.h : 0)); CL.set([_c.r, _c.g, _c.b], k * 3);
+      const legK = legMax - .35 * Math.max(0, -cs), wLeg = sstep(o.legFrom ?? .1, 1, R.h) * legK;
+      const side = Math.max(0, Math.min(1, .5 + sn * .9)), sideK = .5 + (side - .5) * split * 2;
+      const wR = wLeg * sideK, wL = wLeg - wR;
+      const wS = Math.max(0, Math.min(1, (R.t - .08) / .3)) * (1 - wLeg) * .7, wP = 1 - wLeg - wS;
+      // تحت الركبة القماش ماشي مع السمانة (وهو قاعد بينزل من الركبة لتحت بدل ما يطلع لقدام زي اللوح)
+      const below = bix.LC >= 0 && R.t < I.tKnee + .02;
+      SI.set([bix.S, bix.P, below ? bix.LC : bix.L, below ? bix.RC : bix.R], k * 4); SW.set([wS, wP, wL, wR], k * 4);
+      if (r < NR - 1 && s < NS) { const a = k, b = k + 1, c = k + NS + 1, d = k + NS + 2; ind.push(a, c, b, b, c, d); }
+    }
+  }
+  const sg = new THREE.BufferGeometry();
+  sg.setAttribute('position', new THREE.BufferAttribute(P, 3));
+  sg.setAttribute('uv', new THREE.BufferAttribute(UV, 2));
+  sg.setAttribute('color', new THREE.BufferAttribute(CL, 3));
+  sg.setAttribute('skinIndex', new THREE.BufferAttribute(SI, 4)); sg.setAttribute('skinWeight', new THREE.BufferAttribute(SW, 4));
+  sg.setIndex(ind); sg.computeVertexNormals();
+  return sg;
+}
+
+/* ---------- أشكال اللبس ---------- */
+// الياقة V: عرض الفتحة عند ارتفاع t
+const vNeck = (t, t0, w) => t > t0 ? (t - t0) / (.95 - t0) * w : -1;
+const torso = c => c === 0;
+const SPECS = {
+  // 👔 بدلة الشغل: جاكيت بياقة وزراير، قميص أبيض، كرافتة، بنطلون من نفس القماش وجزمة سودا
+  suit: (I, body, bix) => {
+    const J = '#262a35', LAP = '#1b1e27', tie = '#7a1f2b';
+    const parts = [{ geo: shell(body, I, i => {
+      const c = I.CAT[i], t = I.T[i], lat = I.LAT[i], fw = I.FW[i];
+      if (c === 1) return I.U[i] < 1.005 ? { pf: .03 + .006 * sstep(.85, .95, I.U[i]), col: J } : null;
+      // ديل الجاكيت: نازل على أول الفخد وماشي مع الرجل
+      if (c === 2) return t > -.24 ? { pf: .034, col: J, sh: t < -.2 ? .9 : undefined } : null;
+      if (!torso(c) || t > 1.0) return null;
+      const e = vNeck(t, .34, .13);
+      if (fw > 0 && e > 0 && Math.abs(lat) < e) return null;
+      const lap = fw > 0 && e > 0 && Math.abs(lat) < e + .035;
+      return { pf: .032 + (lap ? .006 : 0) + (t < .05 ? .006 : 0), col: lap ? LAP : J, sh: lap ? .9 : undefined };
+    }), mat: MAT.wool() }];
+    // الكرافتة والزراير على الصدر
+    const front = t => (I.slice(t) || { front: .2 }).front;
+    const bits = [];
+    for (let k = 0; k < 7; k++) { const t = .86 - k * .085; bits.push({ geo: new THREE.BoxGeometry(.05 + k * .004, .09, .012), t, lat: 0, fw: front(t) + .038, col: tie }); }
+    bits.push({ geo: new THREE.BoxGeometry(.045, .03, .018), t: .9, lat: 0, fw: front(.9) + .04, col: tie });
+    bits.push({ geo: new THREE.CylinderGeometry(.012, .012, .006, 10), t: .26, lat: .005, fw: front(.26) + .045, rx: Math.PI / 2, col: '#11131a' });
+    bits.push({ geo: new THREE.CylinderGeometry(.012, .012, .006, 10), t: .14, lat: .005, fw: front(.14) + .045, rx: Math.PI / 2, col: '#11131a' });
+    parts.push({ geo: rigid(I, bits, bix.S2 >= 0 ? bix.S2 : bix.S), mat: MAT.plain() });
+    return { parts, under: ['#f2f2ef', J, '#141414'] };
+  },
+  // 🧥 جاكيت جلد بسوستة وياقة واقفة، تيشيرت غامق، جينز وبوت
+  leather: (I, body, bix) => {
+    const L = '#3a2318', T = '#2b2b2e';
+    const parts = [{ geo: shell(body, I, i => {
+      const c = I.CAT[i], t = I.T[i], lat = I.LAT[i], fw = I.FW[i];
+      if (c === 1) return I.U[i] < 1.005 ? { pf: .036 + .008 * sstep(.88, .96, I.U[i]), col: L, sh: .9 + .15 * Math.max(0, armUp(I, i, body.geometry.attributes.position)) } : null;
+      if (!torso(c) || t < -.07 || t > 1.02) return null;
+      const e = vNeck(t, .84, .05);
+      if (fw > 0 && e > 0 && Math.abs(lat) < e) return null;
+      return { pf: .036 + (t > .92 ? .01 : 0) + (t < -.02 ? .006 : 0), col: L, sh: .88 + .16 * rnd(i >> 3) };
+    }), mat: MAT.leather() }];
+    const front = t => (I.slice(t) || { front: .2 }).front;
+    const z = []; for (let k = 0; k < 9; k++) { const t = .8 - k * .1; z.push({ geo: new THREE.BoxGeometry(.012, .1, .01), t, lat: .02, fw: front(t) + .043, col: '#b9b4a8' }); }
+    parts.push({ geo: rigid(I, z, bix.S2 >= 0 ? bix.S2 : bix.S), mat: MAT.metal() });
+    return { parts, under: [T, '#3c5a80', '#5a3a22'] };
+  },
+  // 🏃 ترينج جيم: جاكيت وبنطلون كحلي بخطين أبيض على الكُم والجنب، وكوتشي أبيض
+  track: (I, body, bix) => {
+    const N = '#1f2b4d', W = '#f1f1f1', pos = body.geometry.attributes.position;
+    const parts = [{ geo: shell(body, I, i => {
+      const c = I.CAT[i], t = I.T[i], lat = I.LAT[i], fw = I.FW[i];
+      if (c === 1) { if (I.U[i] > 1.005) return null; return { pf: .03 + (I.U[i] > .93 ? .008 : 0), col: N }; }
+      if (c === 2 || c === 3) { if (t < I.tFoot + .12) return null; return { pf: .03 + (t < I.tFoot + .2 ? .008 : 0), col: N }; }
+      if (!torso(c) || t > 1.0) return null;
+      return { pf: .032 + (t > .93 ? .008 : 0), col: t > .95 ? W : N };
+    }), mat: MAT.cloth() }];
+    const front = t => (I.slice(t) || { front: .2 }).front;
+    const z = []; for (let k = 0; k < 14; k++) { const t = .88 - k * .065; z.push({ geo: new THREE.BoxGeometry(.016, .08, .01), t, lat: 0, fw: front(t) + .046, col: W }); }
+    parts.push({ geo: rigid(I, z, bix.S2 >= 0 ? bix.S2 : bix.S), mat: MAT.plain() });
+    return { parts, under: [N, N, '#f4f4f4'] };
+  },
+  // 🕌 جلابية واسعة لحد الكعب بكُم واسع وفتحة صغيرة عند الرقبة
+  galab: (I, body, bix) => {
+    const G = '#e8e1d0';
+    const parts = [{ geo: shell(body, I, i => {
+      const c = I.CAT[i], t = I.T[i], lat = I.LAT[i], fw = I.FW[i];
+      if (c === 1) return I.U[i] < 1.005 ? { pf: .04 + .03 * sstep(.4, .95, I.U[i]), col: G } : null;
+      if (!torso(c) || t < -.06 || t > 1.0) return null;
+      const e = vNeck(t, .8, .035);
+      if (fw > 0 && e > 0 && Math.abs(lat) < e) return null;
+      return { pf: .045 + (fw > 0 && Math.abs(lat) < e + .02 ? .004 : 0), col: G };
+    }), mat: MAT.cloth() }];
+    parts.push({ geo: skirt(I, bix, { t0: .04, t1: I.tFoot + .1, flare: .16, pf: .05, split: .2, legW: .55, folds: .05, col: () => G }), mat: MAT.cloth() });
+    return { parts, under: [G, G, '#6b4a2e'] };
+  },
+  // 👗 فستان سهرة ستان طويل لحد الأرض بكُم طويل وحزام دهبي
+  evening: (I, body, bix) => {
+    const D = '#6d1830', GOLD = '#c9a24a';
+    const parts = [{ geo: shell(body, I, i => {
+      const c = I.CAT[i], t = I.T[i], lat = I.LAT[i], fw = I.FW[i];
+      if (c === 1) return I.U[i] < 1.005 ? { pf: .024, col: D } : null;
+      if (!torso(c) || t < -.04 || t > .98) return null;
+      if (fw > 0 && t > .86 && Math.abs(lat) < (t - .86) * .6) return null;
+      return { pf: .026, col: D, sh: .9 + .14 * Math.max(0, I.FW[i] * 3) };
+    }), mat: MAT.satin() }];
+    parts.push({ geo: skirt(I, bix, { t0: I.tWaist - .04, t1: I.tFoot + .02, flare: .2, fpow: 1.5, pf: .03, split: .25, legW: .6, folds: .06, col: () => D }), mat: MAT.satin() });
+    const sl = I.slice(I.tWaist) || { front: .2 };
+    parts.push({ geo: rigid(I, [{ geo: new THREE.TorusGeometry(.085, .012, 6, 28).scale(1, 1, .7), t: I.tWaist - .02, lat: 0, fw: sl.cf ?? 0, rx: Math.PI / 2, col: GOLD }], bix.S), mat: MAT.metal() });
+    return { parts, under: [D, D, GOLD] };
+  },
+  // 👗 فستان خروج بورد صغير لحد نص السمانة وكُم تلت أرباع
+  dress: (I, body, bix, c) => {
+    const B = '#ffffff';
+    const parts = [{ geo: shell(body, I, i => {
+      const cc = I.CAT[i], t = I.T[i], lat = I.LAT[i], fw = I.FW[i];
+      if (cc === 1) return I.U[i] < .72 ? { pf: .026 + (I.U[i] > .68 ? .006 : 0), col: B } : null;
+      if (!torso(cc) || t < -.04 || t > .98) return null;
+      if (fw > 0 && t > .84 && Math.abs(lat) < (t - .84) * .7) return null;
+      return { pf: .028, col: B };
+    }), mat: MAT.flower() }];
+    const mid = I.tKnee + (I.tFoot - I.tKnee) * .5;
+    parts.push({ geo: skirt(I, bix, { t0: I.tWaist - .04, t1: mid, flare: .13, pf: .03, split: .55, legW: .75, folds: .04, uvy: 5, col: () => B }), mat: MAT.flower() });
+    return { parts, under: ['#8fbcdc', 'skin', '#efe8df'] };
+  },
+  // 🧕 عباية سودا واسعة لحد الأرض، والكُم واسع بطرف دهبي
+  abaya: (I, body, bix) => {
+    const A = '#17171a', GOLD = '#a8854a';
+    const parts = [{ geo: shell(body, I, i => {
+      const c = I.CAT[i], t = I.T[i], lat = I.LAT[i], fw = I.FW[i];
+      if (c === 1) { if (I.U[i] > 1.005) return null; return { pf: .038 + .05 * sstep(.45, .95, I.U[i]), col: I.U[i] > .93 ? GOLD : A }; }
+      if (!torso(c) || t < -.06 || t > 1.0) return null;
+      if (fw > 0 && t > .88 && Math.abs(lat) < (t - .88) * .5) return null;
+      return { pf: .042, col: A };
+    }), mat: MAT.cloth() }];
+    parts.push({ geo: skirt(I, bix, { t0: .06, t1: I.tFoot + .02, flare: .2, pf: .05, split: .2, legW: .55, folds: .05, col: h => h > .955 ? GOLD : A }), mat: MAT.cloth() });
+    return { parts, under: [A, A, '#121212'] };
+  },
+  // 🧹 لبس الخدامة: جلابية كحلي لحد نص السمانة بمريلة بيضا قدام، وكُم لحد الكوع
+  maidu: (I, body, bix) => {
+    const N = '#2e3d5c', W = '#f2efe6';
+    const parts = [{ geo: shell(body, I, i => {
+      const c = I.CAT[i], t = I.T[i], lat = I.LAT[i], fw = I.FW[i];
+      if (c === 1) return I.U[i] < .62 ? { pf: .03 + (I.U[i] > .56 ? .008 : 0), col: N } : null;
+      if (!torso(c) || t < -.04 || t > .99) return null;
+      if (fw > 0 && t > .88 && Math.abs(lat) < (t - .88) * .6) return null;
+      const bib = fw > .02 && t < .62 && t > I.tWaist - .08 && Math.abs(lat) < .1;
+      return { pf: .03 + (bib ? .006 : 0), col: bib ? W : N };
+    }), mat: MAT.cloth() }];
+    const mid = I.tKnee + (I.tFoot - I.tKnee) * .55;
+    parts.push({ geo: skirt(I, bix, { t0: I.tWaist - .06, t1: mid, flare: .12, pf: .036, split: .55, legW: .75, folds: .03, col: (h, th) => Math.cos(th) > .55 && h < .85 ? W : N }), mat: MAT.cloth() });
+    return { parts, under: [N, '#3a3030', '#2b2420'] };
+  },
+};
+
+const SKIN = { rb_m_1: '#bb846d', rb_m_2: '#cd977b', rb_m_3: '#cd977b', rb_m_4: '#835642', rb_f_1: '#d4a18a', rb_f_2: '#d3a088', rb_f_3: '#d4a18a', rb_f_4: '#cd9177', rb_f_5: '#c48f6e' };
+
+function build(c, body, key) {
+  const I = infoOf(body); if (!I || !SPECS[key]) return null;
+  const bix = { P: I.bi('Bip01_Pelvis'), S: Math.max(0, I.bi('Bip01_Spine')), L: I.bi('Bip01_L_Thigh'), R: I.bi('Bip01_R_Thigh'), S2: I.bi('Bip01_Spine2'), LC: I.bi('Bip01_L_Calf'), RC: I.bi('Bip01_R_Calf') };
+  const geoCache = body.geometry.userData.gar || (body.geometry.userData.gar = {});
+  const spec = geoCache[key] || (geoCache[key] = SPECS[key](I, body, bix, c));
+  const objs = spec.parts.map(({ geo, mat }) => {
+    const o = new THREE.SkinnedMesh(geo, mat); o.bind(body.skeleton, body.bindMatrix);
+    o.frustumCulled = false; o.castShadow = true; o.receiveShadow = true; o.userData.wear = 1;
+    if (body.userData.item) o.userData.item = body.userData.item;
+    body.add(o); return o;
+  });
+  return { objs, under: spec.under.map(x => x === 'skin' ? (SKIN[c.modelName] || '#d4a18a') : x) };
+}
+
+// key: اسم القطعة أو null. بترجع ألوان اللي تحت [فوق، تحت، جزمة] أو null
+export function dressGar(c, key) {
+  const G = c._gar || (c._gar = { model: null, sets: {}, on: null });
+  if (G.model !== c.model) { G.model = c.model; G.sets = {}; G.on = null; G.body = bodyOf(c.model); }
+  const want = key && G.body && c.rb ? key : null;
+  for (const k in G.sets) G.sets[k] && G.sets[k].objs.forEach(o => (o.visible = k === want));
+  if (want && !(want in G.sets)) {
+    try { G.sets[want] = build(c, G.body, want); } catch (e) { console.warn('garment', e); G.sets[want] = null; }
+  }
+  G.on = want && G.sets[want] ? want : null;
+  return G.on ? G.sets[G.on].under : null;
+}
+export const garDbg = c => c._gar ? { on: c._gar.on, keys: Object.keys(c._gar.sets) } : null;

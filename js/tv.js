@@ -241,7 +241,7 @@ export function initTV(ctx) {
     i = ((i % N) + N) % N;
     const changed = i !== ch || pstate === 'off' || pstate === 'fail';
     ch = i; chBy = by || null; if (n !== undefined) chN = n;
-    switchT = .75; osdT = 3.2; drawOsd();
+    switchT = .75; osdT = 2.2; drawOsd();
     if (box && big) box.bar.querySelector('b').textContent = `${ch + 1} • ${CHANNELS[ch].name}`;
     if (box) box.bar.classList.toggle('music', isMusic() && !useSp());
     if (changed) { srcI = 0; if (pstate !== 'off' || active()) tune(); }
@@ -281,7 +281,7 @@ export function initTV(ctx) {
   function tvPos(out) { const s = screenMesh(); if (!s) return null; s.getWorldPosition(out); return out; }
   function distMe() { const m = ctx.me(); if (!m || !tvPos(_p)) return 99; return Math.hypot(m.pos.x - _p.x, m.pos.z - _p.z); }
   function active() {
-    return !!(world.tv.on && ctx.home() && !ctx.powerOut() && ctx.me() && !document.hidden && distMe() < 14);
+    return !!(world.tv.on && ctx.home() && !ctx.powerOut() && ctx.me() && !document.hidden && distMe() < 21);
   }
   // الصوت بيوطى بالتدريج زي الحقيقة (نسخة 124، طلب محمد): أعلى صوت قدامه وبيقل كل ما تبعد،
   // الأوضة التانية أوطى، والباب المقفول بيكتمه، ولو وشك للتلفزيون أوضح من لو ضهرك ليه
@@ -290,8 +290,11 @@ export function initTV(ctx) {
     farMute = false;
     if (!ctx.sfxOn() || !active()) { smV = 0; return 0; }
     const m = ctx.me(), d = distMe();
-    let v = d <= 1.5 ? 1 : 1 / (1 + (d - 1.5) * .18);              // 3م ≈ 0.8، 5م ≈ 0.6، 8م ≈ 0.46
-    v *= Math.min(1, Math.max(0, (14 - d) / 3));                     // بيختفي خالص قبل 14 متر
+    // نسخة 143 (طلب محمد): الصوت بيوصل المطبخ وآخر البيت أوطى بدل ما يختفي بعد 14 متر،
+    // وكل ما تعلّي بالريموت يوصل لأبعد، ولو وطّيته يتسمع جنبه بس
+    const reach = .45 + .55 * userVol;                               // 1 = أعلى صوت
+    let v = d <= 1.5 ? 1 : 1 / (1 + (d - 1.5) * .13 / reach);        // 5م ≈ 0.69، 10م ≈ 0.48، 15م (المطبخ) ≈ 0.36
+    v *= Math.min(1, Math.max(0, (20 - d) / 4));                     // برّه البيت بعيد خالص بيختفي
     const room = ctx.muffle ? ctx.muffle(m.pos.x, m.pos.z, _p.x, _p.z) : 1;
     v *= room;
     if (!ctx.inside(m.pos.x, m.pos.z)) v *= .5;
@@ -300,8 +303,8 @@ export function initTV(ctx) {
       const dot = (Math.sin(yaw) * dx + Math.cos(yaw) * dz) / L;
       v *= .82 + .18 * (dot + 1) / 2;
     }
-    // الآيفون مبيسمحش للعبة تغيّر درجة صوت يوتيوب: يا شغال يا مقفول، فبنقفله لو بعدت قوي أو بينك وبينه باب مقفول
-    if (ios && !big && (d > 9 || room < .5 || !ctx.inside(m.pos.x, m.pos.z) && room < .9)) farMute = true;
+    // الآيفون مبيسمحش للعبة تغيّر درجة صوت يوتيوب: يا شغال يا مقفول، فبيفضل شغال في الصالة والمطبخ ويتقفل لو بينك وبينه باب مقفول أو بعدت قوي برّه
+    if (ios && !big && (room < .5 || !ctx.inside(m.pos.x, m.pos.z) && (room < .9 || d > 12) || v * userVol < .18)) farMute = true;
     v *= .85 * userVol;
     smV = smV < 0 ? v : smV + (v - smV) * .45;                       // بيتغير بنعومة مش مرة واحدة
     return Math.abs(smV - v) < .01 ? v : smV;
@@ -323,7 +326,7 @@ export function initTV(ctx) {
   function songGo(d) {
     if (!player || !ready) return;
     try { if (d > 0) player.nextVideo(); else player.previousVideo(); } catch { }
-    pstate = 'load'; loadT = 0; switchT = .45; osdT = 2.4; drawOsd();
+    pstate = 'load'; loadT = 0; switchT = .45; osdT = 2.2; drawOsd();
   }
   function songStep(d) {
     if (!isMusic() || spCtl) return;
@@ -447,18 +450,26 @@ export function initTV(ctx) {
 
   /* ---------- لوحة الريموت على الشاشة ---------- */
   const ui = document.createElement('div'); ui.id = 'tvRemote'; ui.className = 'hide';
-  ui.innerHTML = `<div class="tvch"><b>1</b><span></span></div>
-    <button data-t="next" aria-label="القناة اللي بعدها">▲</button>
+  // نسخة 143 (طلب محمد): الريموت شريط رفيع بالعرض تحت، وبيصغر لوحده لزرار صغير في الركن لو سبته كام ثانية
+  ui.innerHTML = `<div class="tvch" data-t="ch"><b>1</b><span></span></div>
     <button data-t="prev" aria-label="القناة اللي قبلها">▼</button>
+    <button data-t="next" aria-label="القناة اللي بعدها">▲</button>
     <button data-t="msrc" class="xs2 msrc hide" aria-label="غيّر مصدر الأغاني"></button>
-    <div class="tvrow song"><button data-t="sprev" class="xs" aria-label="الأغنية اللي فاتت">⏮</button><button data-t="snext" class="xs" aria-label="أغنية تانية">⏭</button></div>
-    <div class="tvrow"><button data-t="vdn" class="xs" aria-label="وطّي الصوت">➖</button><button data-t="vup" class="xs" aria-label="علّي الصوت">➕</button></div>
-    <i class="tvvol"></i>
+    <span class="tvrow song"><button data-t="sprev" class="xs" aria-label="الأغنية اللي فاتت">⏮</button><button data-t="snext" class="xs" aria-label="أغنية تانية">⏭</button></span>
+    <span class="tvrow"><button data-t="vdn" class="xs" aria-label="وطّي الصوت">−</button><button data-t="vup" class="xs" aria-label="علّي الصوت">+</button></span>
     <button data-t="find" class="sm find" aria-label="دوّر في يوتيوب">🔍</button>
     <button data-t="big" class="sm" aria-label="اتفرج كبير">⛶</button>
-    <button data-t="snd" class="sm hide" aria-label="شغّل بالصوت">▶</button>`;
+    <button data-t="snd" class="sm hide" aria-label="شغّل بالصوت">▶</button>
+    <button data-t="min" class="xs min" aria-label="صغّر الريموت">✕</button>
+    <i class="tvvol"></i>`;
+  let uiTouch = 0, uiMini = false;
+  const setMini = on => { uiMini = on; ui.classList.toggle('mini', on); };
+  ui.addEventListener('pointerdown', () => { uiTouch = performance.now(); }, true);
   ui.onclick = e => {
-    const t = e.target.closest('button')?.dataset.t; if (!t) return;
+    const t = e.target.closest('button,.tvch')?.dataset.t; if (!t) return;
+    uiTouch = performance.now();
+    if (uiMini) { setMini(false); return; }                    // الدوسة على الزرار الصغير بتفتح الريموت بس
+    if (t === 'ch' || t === 'min') { setMini(true); return; }
     if (t === 'next') press(1); else if (t === 'prev') press(-1);
     else if (t === 'big') { if (!world.tv.on) press(0); setBig(!big); }
     else if (t === 'snd') soundTap();
@@ -589,12 +600,15 @@ export function initTV(ctx) {
     remotes.forEach((r, c) => { if (!chars.includes(c)) placeRemote(c, false, t); });
     // لوحة الريموت تظهر وانت قاعد قدام التلفزيون
     const show = watching(me) && ctx.home() && !(ctx.uiBusy && ctx.uiBusy());
-    if (show !== uiShown) { ui.classList.toggle('hide', !show); uiShown = show; if (!show && big) setBig(false); if (!show) closeSearch(); }
+    if (show !== uiShown) { ui.classList.toggle('hide', !show); uiShown = show; if (show) { setMini(false); uiTouch = performance.now(); } if (!show && big) setBig(false); if (!show) closeSearch(); }
     if (show && uiCh !== ch) { uiCh = ch; ui.querySelector('.tvch b').textContent = world.tv.on ? ch + 1 : '⏻'; ui.querySelector('.tvch span').textContent = CHANNELS[ch].name; ui.querySelector('.song').classList.toggle('hide', !isMusic() || useSp()); if (box) box.bar.classList.toggle('music', isMusic() && !useSp());
       const ms = ui.querySelector('.msrc'); ms.classList.toggle('hide', !isMusic() || !SPOTIFY_ON); ms.textContent = useSp() ? 'سبوتيفاي' : 'يوتيوب'; ms.classList.toggle('sp', useSp()); }
     if (show && uiVol !== userVol) { uiVol = userVol; const k = Math.round(userVol * 10); ui.querySelector('.tvvol').style.setProperty('--v', k * 10 + '%'); ui.querySelector('.tvvol').title = k; }
     const ask = needTap || needPlay;
     if (show && uiSnd !== ask) { uiSnd = ask; ui.querySelector('[data-t=snd]').classList.toggle('hide', !ask); ui.querySelector('[data-t=big]').classList.toggle('pulse', ask); }
+    // بعد 5 ثواني من غير ما تلمسه بيصغر (إلا لو محتاج دوسة تشغيل أو البحث مفتوح)
+    if (show && !uiMini && !ask && !big && performance.now() - uiTouch > 5000 && document.getElementById('tvSearch')?.classList.contains('hide') !== false) setMini(true);
+    if (show && uiMini && ask) setMini(false);
   }
   const _tmpC = new THREE.Color();
   function onOff(on) { uiCh = -1; if (!on) { kill(); if (big) setBig(false); osdT = 0; } else { switchT = .75; osdT = 3.2; drawOsd(); uiCh = -1; } }

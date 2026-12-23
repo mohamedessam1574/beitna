@@ -1,7 +1,7 @@
 // أماكن الخروجات: البحر، السينما، المطعم، الملاهي
 import * as THREE from 'three';
-import { Grid } from './path.js?v=150';
-import * as T from './textures.js?v=150';
+import { Grid } from './path.js?v=151';
+import * as T from './textures.js?v=151';
 
 export const PLACES = {
   beach: { name: 'البحر', icon: '🏖️', cost: 15 },
@@ -30,7 +30,7 @@ export function buildDests(scene, world, loadProp) {
         const it = { ...def, obj, x, z, ry };
         it.spots = (def.spots || [{}]).map(sp => {
           const [ax, az] = loc(sp.ax ?? 0, sp.az ?? 0), [px, pz] = loc(sp.px ?? sp.ax ?? 0, sp.pz ?? sp.az ?? 0);
-          return Object.defineProperty({ ax, az, px, pz, py: sp.py ?? 0, ry: ry + (sp.ry ?? (sp.py == null ? Math.PI : 0)) }, 'obj', { value: obj });
+          return Object.defineProperty({ ax, az, px, pz, py: sp.py ?? 0, lz: sp.lz || 0, ry: ry + (sp.ry ?? (sp.py == null ? Math.PI : 0)) }, 'obj', { value: obj });
         });
         d.items[def.id] = it;
         obj.traverse(o => { if (o.isMesh) { o.userData.item = def.id; d.pickables.push(o); } });
@@ -63,7 +63,7 @@ export function buildDests(scene, world, loadProp) {
     };
     umb(-5, 1.5, '#e2574c'); umb(5, 2, '#f2c14e'); umb(-9, 5, '#3b7be0'); umb(9, 6, '#2f9e6a');
     const towel = F.rug(T.rug('#ff8fb1', '#ffffff', '#e2574c'), 1.9, 2.2);
-    d.add(towel, -5, 1.5, .2, null, { id: 'b_towel', name: 'الفوطة تحت الشمسية ⛱️', actions: [{ id: 'sit', label: 'اقعدوا' }, { id: 'lie', label: 'اتشمسوا ☀️' }], spots: [{ ax: -.45, az: 1.4, px: -.45, pz: .3, py: .02 }, { ax: .45, az: 1.4, px: .45, pz: .3, py: .02 }] });
+    d.add(towel, -5, 1.5, .2, null, { id: 'b_towel', name: 'الفوطة تحت الشمسية ⛱️', actions: [{ id: 'sit', label: 'اقعدوا' }, { id: 'lie', label: 'اتشمسوا ☀️' }], spots: [{ ax: -.45, az: 1.4, px: -.45, pz: .3, py: .02, lz: .42 }, { ax: .45, az: 1.4, px: .45, pz: .3, py: .02, lz: .42 }] });
     // قلعة الرمل
     const cs = new THREE.Group(); const sand = M('#d9bf80');
     cyl(cs, .5, .6, .35, sand, 0, 0, 0, 10); cyl(cs, .3, .38, .3, sand, 0, .35, 0, 10); mesh(new THREE.ConeGeometry(.22, .35, 8), sand, cs, 0, .82, 0);
@@ -142,7 +142,7 @@ export function buildDests(scene, world, loadProp) {
       const candle = cyl(g, .04, .04, .14, M('#fff6d8', { emissive: '#ffb347', emissiveIntensity: .4 }), 0, .79, 0, 8);
       sph(g, .025, new THREE.MeshBasicMaterial({ color: '#ffcc55' }), 0, .97, 0);
       [-1, 1].forEach(sd => { const ch = F.chair('#8b3a3a'); ch.position.set(0, 0, sd * .8); ch.rotation.y = sd > 0 ? Math.PI : 0; g.add(ch); });
-      d.add(g, x, z, 0, [1.2, 1.2], id ? { id, name: 'ترابيزتكم 🕯️', actions: [{ id: 'order', label: 'اطلبوا أكل 🍽️' }, { id: 'dine', label: 'اقعدوا' }], spots: [{ az: -1.15, pz: -.8, py: .48, ry: 0 }, { az: 1.15, pz: .8, py: .48, ry: Math.PI }] } : null);
+      d.add(g, x, z, 0, [1.2, 2.1], id ? { id, name: 'ترابيزتكم 🕯️', actions: [{ id: 'order', label: 'اطلبوا أكل 🍽️' }, { id: 'dine', label: 'اقعدوا' }], spots: [{ ax: -.95, az: -.9, px: 0, pz: -.8, py: .48, ry: 0 }, { ax: .95, az: .9, px: 0, pz: .8, py: .48, ry: Math.PI }] } : null);
       return g;
     };
     const main = tbl(0, 1.5, 'r_table'); d.foodSpot = main;
@@ -159,22 +159,32 @@ export function buildDests(scene, world, loadProp) {
     const d = make('fair', T.grass(30, 30), [-12, -3, 12, 10], [0, 8]);
     // العجلة
     const wheel = new THREE.Group(), stand = M('#ffffff');
-    [-1, 1].forEach(sd => { const l1 = box(d.group, .2, 6.4, .2, stand, sd * .9 - 1.6, 0, -6); l1.rotation.z = -.25 * sd; const l2 = box(d.group, .2, 6.4, .2, stand, sd * .9 + 1.6, 0, -6); l2.rotation.z = .25 * sd; });
-    wheel.position.set(0, 6, -6); d.group.add(wheel);
-    const ring = mesh(new THREE.TorusGeometry(4.5, .12, 8, 40), M('#e2574c'), wheel); ring.castShadow = true;
-    for (let i = 0; i < 4; i++) { const sp = mesh(new THREE.BoxGeometry(.08, 9, .08), M('#f2c14e'), wheel); sp.rotation.z = i * Math.PI / 4; }
+    // نسخة 151: حلقتين والكباين متعلقة بينهم، والكبينة بقت مفتوحة بأرضية وكنبة وسقف (كانت علبة مقفولة والرجلين طالعة من تحتها)
+    const WY = 6.7;
+    [-1.15, 1.15].forEach(z => [-1, 1].forEach(sd => { const l = box(d.group, .2, 7.0, .2, stand, sd * 1.25, 0, -6 + z); l.position.set(sd * 1.25, WY / 2, -6 + z); l.rotation.z = sd * .36; }));
+    wheel.position.set(0, WY, -6); d.group.add(wheel);
+    const spokeG = new THREE.BoxGeometry(.08, 9, .08);
+    [-.82, .82].forEach(z => {
+      const ring = mesh(new THREE.TorusGeometry(4.5, .08, 8, 48), M('#e2574c'), wheel, 0, 0, z); ring.castShadow = true;
+      for (let i = 0; i < 4; i++) { const sp = mesh(spokeG, M('#f2c14e'), wheel, 0, 0, z); sp.rotation.z = i * Math.PI / 4; }
+    });
+    const axle = mesh(new THREE.CylinderGeometry(.16, .16, 2.5, 14), M('#d9dde2', { metalness: .6, roughness: .3 }), wheel); axle.rotation.x = Math.PI / 2;
     const cabs = [];
     const cols = ['#3b7be0', '#2f9e6a', '#8e5bd6', '#ff8fb1'];
     for (let i = 0; i < 8; i++) {
-      const c = new THREE.Group();
-      box(c, 1.3, .7, 1.1, M(cols[i % 4]), 0, -.9, 0); box(c, 1.3, .08, 1.1, M('#fff'), 0, 0, 0);
-      cyl(c, .03, .03, .9, M('#ddd'), 0, -.9, 0, 4);
+      const c = new THREE.Group(), col = M(cols[i % 4]), w = M('#ffffff'), F0 = -1.85;
+      const rod = mesh(new THREE.CylinderGeometry(.035, .035, 1.64, 8), M('#d9dde2', { metalness: .6, roughness: .3 }), c); rod.rotation.x = Math.PI / 2;
+      box(c, 1.5, .07, 1.36, w, 0, F0 - .07, 0);                                             // الأرضية
+      box(c, 1.5, .5, .05, col, 0, F0, .66); box(c, 1.5, .95, .05, col, 0, F0, -.66);          // قدام واطي وورا مسند
+      [-1, 1].forEach(x => { box(c, .05, .6, 1.36, col, x * .73, F0, 0); [-1, 1].forEach(z => cyl(c, .022, .022, 1.75, w, x * .72, F0, z * .64, 6)); });
+      box(c, 1.38, .4, .46, w, 0, F0, -.4); box(c, 1.38, .06, .48, col, 0, F0 + .39, -.39);     // الكنبة
+      const roof = mesh(new THREE.ConeGeometry(1.12, .34, 4), col, c, 0, .02, 0); roof.rotation.y = Math.PI / 4; roof.scale.z = .92; box(c, 1.56, .05, 1.42, w, 0, -.15, 0);
       d.group.add(c); cabs.push(c);
     }
     d.wheel = { g: wheel, cabs, ang: 0 };
     d.anims.push((dt) => {
       d.wheel.ang += dt * .25;
-      cabs.forEach((c, i) => { const a = d.wheel.ang + i * Math.PI / 4; c.position.set(Math.sin(a) * 4.5, 6 + Math.cos(a) * 4.5, -6); });
+      cabs.forEach((c, i) => { const a = d.wheel.ang + i * Math.PI / 4; c.position.set(Math.sin(a) * 4.5, WY + Math.cos(a) * 4.5, -6); c.rotation.z = Math.sin(d.wheel.ang * 3 + i) * .025; });
       wheel.rotation.z = -d.wheel.ang;
     });
     const gate = new THREE.Group(); box(gate, 3, .3, .4, M('#e2574c'), 0, 0, 0);

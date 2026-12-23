@@ -19,9 +19,9 @@ export async function run(c) {
     me.place(sp.ax, sp.az, 0); await wait(100);
     me.setPose('sit', sp); await wait(60);
     const e1 = me._ease ? +me._ease.k.toFixed(2) : -1, bx = me.body.position.length();
-    await wait(700);
-    ok(e1 > 0 && !me._ease, 'sit eases in: k after 60ms', e1, '| body offset', bx.toFixed(2), '| done after .7s', !me._ease);
-    me.clearPose(); await wait(60); const e2 = me._ease ? +me._ease.k.toFixed(2) : -1; me.mode = 'idle'; await wait(600);
+    await wait(1400);
+    ok(e1 > 0 && !me._ease, 'sit eases in: k after 60ms', e1, '| body offset', bx.toFixed(2), '| done after 1.4s', !me._ease);
+    me.clearPose(); await wait(60); const e2 = me._ease ? +me._ease.k.toFixed(2) : -1; me.mode = 'idle'; await wait(1100);
     ok(e2 > 0 && !me._ease, 'stand eases out: k', e2);
     // 3) الإيد على مفتاح النور
     const sw = I.sw_liv, ss = sw.spots[0]; me.place(ss.ax, ss.az, 0); me.face(sw.x, sw.z); await wait(400);

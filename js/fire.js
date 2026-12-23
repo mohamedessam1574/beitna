@@ -12,8 +12,8 @@
 // لو مفيش حاجة متسابة مفيش حريقة. ولكل حريقة مكانها: المطبخ، السفرة، أوضة النوم، الصالة، الحمام.
 // زيت مولّع + مية = النار بتكبر (غطّي الحلة)، وحريقة الكهربا المية مبتطفيهاش غير لما تقفل السكينة.
 import * as THREE from 'three';
-import { roomOf } from './doors.js?v=150';
-import { dockTop } from './doorstack.js?v=150';
+import { roomOf } from './doors.js?v=151';
+import { dockTop } from './doorstack.js?v=151';
 
 // أماكن النار: البوتاجاز، الدولاب اللي فوقه، الرخامة، الحوض، ركنة الميكروويف، التلاجة
 const SPOTS = [
@@ -51,7 +51,7 @@ const ZONES = {
 const zIdx = zn => SPOTS.map((S, i) => S.zn === zn ? i : -1).filter(i => i >= 0);
 // الطفايتين على حيطة المطبخ (ناحية الصالة)
 const EXT = [
-  { x: .13, z: 5.0, ry: Math.PI / 2, sx: .85, sz: 4.6 },
+  { x: .13, z: 5.32, ry: Math.PI / 2, sx: .85, sz: 5.05 },
   { x: .13, z: .9, ry: Math.PI / 2, sx: .85, sz: .9 },
 ];
 const VALVE = { x: 7.9, z: 2.55, sx: 7.0, sz: 2.55 };
@@ -63,7 +63,7 @@ const ARR = 20, ARR_AUTO = 10, AUTO_AT = 110, END_AT = 150;
 const TRUCK_Z = 19.4, FM_START = [-2.6, 17.9];
 // الأسباب: بعد كام ثانية من التحذير بتولّع
 const POT_FIRE = 50, OIL_FIRE = 25, WASH_FIRE = 70, STRIP_WARN = 180, STRIP_FIRE = 240, WASH_OLD = 6, CAND_LIFE = 15 * 60;
-const CANDLES = { candleT: { x: 3.45, y: .78, z: 3.2, warn: 150, fire: 180, zn: 'table', sp: 6, nm: 'شمعة السفرة', room: 'main' }, candleB: { x: -7.78, y: .98, z: -4.0, warn: 80, fire: 110, zn: 'bed', sp: 9, nm: 'الشمعة اللي على الشباك', room: 'bed' } };
+const CANDLES = { candleT: { x: 3.02, y: .78, z: 3.24, warn: 150, fire: 180, zn: 'table', sp: 6, nm: 'شمعة السفرة', room: 'main' }, candleB: { x: -7.78, y: .98, z: -4.0, warn: 80, fire: 110, zn: 'bed', sp: 9, nm: 'الشمعة اللي على الشباك', room: 'bed' } };
 const STRIP = { x: -7.4, z: 2.25 };
 const OIL = ['eggs', 'fries'];
 // اللي ممكن يتحرق، وتصليحه بكام (الجديد بالضعف)
@@ -116,8 +116,8 @@ export function initFire(ctx) {
     return g;
   }
   const exts = EXT.map((e, i) => {
-    const g = extMesh(); g.position.set(e.x, .72, e.z); g.rotation.y = e.ry; scene.add(g);
-    const br = new THREE.Mesh(new THREE.BoxGeometry(.18, .06, .05), M('#555', { metalness: .6 })); br.position.set(e.x - .03, 1.08, e.z); br.rotation.y = e.ry; scene.add(br);
+    const g = extMesh(); g.position.set(e.x, .72, e.z); g.rotation.y = e.ry; (world.root || scene).add(g);
+    const br = new THREE.Mesh(new THREE.BoxGeometry(.18, .06, .05), M('#555', { metalness: .6 })); br.position.set(e.x - .03, 1.08, e.z); br.rotation.y = e.ry; (world.root || scene).add(br);
     const id = 'ext' + i;
     world.items[id] = { id, name: 'طفاية الحريق 🧯', actions: [], spots: [{ ax: e.sx, az: e.sz }], x: e.x, z: e.z, ry: 0, dyn: true, obj: g };
     g.traverse(o => { if (o.isMesh) { o.userData.item = id; world.pickables.push(o); } });
@@ -126,19 +126,19 @@ export function initFire(ctx) {
   const valve = new THREE.Group();
   const pipe = new THREE.Mesh(new THREE.CylinderGeometry(.018, .018, .5, 8), M('#c9a227', { metalness: .7, roughness: .3 })); pipe.position.y = .3; valve.add(pipe);
   const knob = new THREE.Mesh(new THREE.BoxGeometry(.16, .03, .03), M('#e2b100', { metalness: .5 })); knob.position.set(0, .35, -.05); valve.add(knob);
-  valve.position.set(VALVE.x, .2, VALVE.z); scene.add(valve);
+  valve.position.set(VALVE.x, .2, VALVE.z); (world.root || scene).add(valve);
   world.items.gasvalve = { id: 'gasvalve', name: 'محبس الغاز 🔧', actions: [], spots: [{ ax: VALVE.sx, az: VALVE.sz }], x: VALVE.x, z: VALVE.z, ry: 0, dyn: true };
   valve.traverse(o => { if (o.isMesh) { o.userData.item = 'gasvalve'; world.pickables.push(o); } });
 
   /* ---------------- السواد والدخان والبودرة والمية واللي اتحرق بعد الحريقة ---------------- */
   let mess = {}, msgSeen = 0;
   const soot = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.9), new THREE.MeshStandardMaterial({ map: sootTex, transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2 }));
-  soot.position.set(7.91, 1.55, 3.2); soot.rotation.y = -Math.PI / 2; soot.visible = false; scene.add(soot);
-  const powder = new THREE.Group(); scene.add(powder);
+  soot.position.set(7.91, 1.55, 3.2); soot.rotation.y = -Math.PI / 2; soot.visible = false; (world.root || scene).add(soot);
+  const powder = new THREE.Group(); (world.root || scene).add(powder);
   const powderMat = new THREE.MeshStandardMaterial({ map: softTex, color: '#f3f1ec', transparent: true, depthWrite: false, roughness: 1, opacity: .9 });
   const waterMat = new THREE.MeshStandardMaterial({ map: softTex, color: '#8fbfe6', transparent: true, depthWrite: false, roughness: .05, metalness: .2, opacity: .7 });
   const spotSootMat = new THREE.MeshStandardMaterial({ map: sootTex, transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -3, opacity: .85 });
-  const linger = new THREE.Group(); scene.add(linger); // دخان خفيف فاضل في المطبخ لحد ما تنضفوا
+  const linger = new THREE.Group(); (world.root || scene).add(linger); // دخان خفيف فاضل في المطبخ لحد ما تنضفوا
   for (let i = 0; i < 6; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: softTex, color: '#4a4440', transparent: true, depthWrite: false, opacity: .16 })); s.position.set(2.2 + (i % 3) * 2.2, 2.3 + (i % 2) * .15, 1.2 + Math.floor(i / 3) * 2.6); s.scale.setScalar(3.2); s.userData.ph = i; linger.add(s); }
   linger.visible = false;
   net.on('firemess', v => { mess = v || {}; showMess(); });
@@ -354,7 +354,7 @@ export function initFire(ctx) {
     if (id === 'lid') {
       const Z = ZONES.kitchen;
       return ctx.walkTo(Z.ap[0], Z.ap[1], () => {
-        if (!F) return; m.face(SPOTS[0].x, SPOTS[0].z); m.mode = 'hand'; sfx('latch', { at: SPOTS[0] }); setTimeout(() => { if (m.mode === 'hand' && !spraying) ctx.goIdle(); }, 900);
+        if (!F) return; m.face(SPOTS[0].x, SPOTS[0].z); m.act('switch'); m._tch = { x: SPOTS[0].x, y: 1.12, z: SPOTS[0].z }; sfx('latch', { at: SPOTS[0] }); setTimeout(() => { if (m.mode === 'switch' && !spraying) ctx.goIdle(); }, 900);
         net.set(`fire/run/${F.id}/fe/lid`, now()); toast('غطّيت الحلة 🍳 النار اتخنقت من غير هوا', 2500); ctx.publish({});
       });
     }
@@ -1010,7 +1010,15 @@ export function initFire(ctx) {
         // الجردل قدامه بإيديه الاتنين، ولما يرمي بيتقلب لقدام
         const thr = c.mode === 'hand';
         g.position.set(0, thr ? .95 : .62, thr ? .5 : .36); g.rotation.set(thr ? -1.1 : 0, 0, 0);
-        if (c.armIK && c.model) {
+        if (!thr && c.grab && c.rb && c.model) {
+          // شايله من الإيد بتاعته جنبه، وتقيل فجسمه مايل الناحية التانية (نسخة 151)
+          const full = key === 'b2', r = new THREE.Vector3(-Math.cos(c.yaw), 0, Math.sin(c.yaw)), F = new THREE.Vector3(Math.sin(c.yaw), 0, Math.cos(c.yaw)), wk = c.mode === 'walk' ? Math.sin((c.t || 0) * 7) : 0;
+          if (full) { c.lean('Bip01_Spine1', r.clone().negate(), .1); c.root.updateMatrixWorld(true); }
+          const P = c.model.getObjectByName('Bip01_R_UpperArm').getWorldPosition(new THREE.Vector3()).addScaledVector(r, .12).addScaledVector(F, .03 + wk * .05); P.y -= c.g === 'f' ? .53 : .57;
+          c.grab('R', P, new THREE.Vector3(0, -1, 0), r.clone().negate(), r.clone().multiplyScalar(.6).addScaledVector(F, -.8), .95);
+          const q = new THREE.Vector3(); if (!c.palm('R', q)) q.copy(P); c.root.worldToLocal(q);
+          g.position.set(q.x, q.y - .43, q.z); g.rotation.set(wk * .08, Math.PI / 2, 0);
+        } else if (c.armIK && c.model) {
           const r = _w.set(-Math.cos(c.yaw), 0, Math.sin(c.yaw)), y = thr ? 1.25 : .95, z = thr ? .55 : .36;
           // الكفين على جناب الجردل نفسه
           const F = new THREE.Vector3(Math.sin(c.yaw), 0, Math.cos(c.yaw)); g.updateMatrixWorld(true);
@@ -1048,9 +1056,9 @@ export function initFire(ctx) {
     const wick = new THREE.Mesh(new THREE.CylinderGeometry(.003, .003, .02, 4), M('#222')); wick.position.y = .155; g.add(wick);
     const fl = new THREE.Sprite(flameMat.clone()); fl.position.y = .19; fl.scale.set(.045, .08, 1); fl.renderOrder = 5; g.add(fl);
     const glow = new THREE.Sprite(emberMat.clone()); glow.material.color.set('#ffb347'); glow.material.opacity = .35; glow.position.y = .19; glow.scale.setScalar(.22); g.add(glow);
-    g.position.set(C.x, C.y, C.z); scene.add(g);
+    g.position.set(C.x, C.y, C.z); (world.root || scene).add(g);
     g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.userData.item = id; world.pickables.push(o); } });
-    const ap = id === 'candleT' ? [3.45, 2.2] : [-7.05, -4.0];
+    const ap = id === 'candleT' ? [2.45, 3.24] : [-7.05, -4.0];
     world.items[id] = { id, name: `${C.nm} 🕯️`, actions: [], spots: [{ ax: ap[0], az: ap[1] }], x: C.x, z: C.z, ry: 0, dyn: true, obj: g };
     candles[id] = { g, fl, glow, ap };
   });
@@ -1068,7 +1076,7 @@ export function initFire(ctx) {
     for (let i = 0; i < 4; i++) { const h = new THREE.Mesh(new THREE.BoxGeometry(.04, .006, .03), M('#333')); h.position.set(-.12 + i * .07, .052, 0); stripG.add(h); }
     const sw = new THREE.Mesh(new THREE.BoxGeometry(.03, .02, .04), new THREE.MeshStandardMaterial({ color: '#e33', emissive: '#a00', emissiveIntensity: .6 })); sw.position.set(.155, .055, 0); stripG.add(sw);
     const cab = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .55, 6), M('#ddd')); cab.rotation.z = Math.PI / 2; cab.position.set(-.45, .01, 0); stripG.add(cab); }
-  stripG.position.set(STRIP.x, 0, STRIP.z); scene.add(stripG);
+  stripG.position.set(STRIP.x, 0, STRIP.z); (world.root || scene).add(stripG);
   stripG.traverse(o => { if (o.isMesh) { o.userData.item = 'strip'; world.pickables.push(o); } });
   world.items.strip = { id: 'strip', name: 'المشترك 🔌', actions: [], spots: [{ ax: -6.85, az: 2.25 }], x: STRIP.x, z: STRIP.z, ry: 0, dyn: true, obj: stripG };
   const tvOn = () => !!(ctx.tvOn && ctx.tvOn());
@@ -1094,7 +1102,7 @@ export function initFire(ctx) {
     const g = new THREE.Group();
     const d = new THREE.Mesh(new THREE.CylinderGeometry(.09, .1, .035, 18), M('#f4f4f0', { roughness: .6 })); g.add(d);
     const led = new THREE.Mesh(new THREE.SphereGeometry(.012, 8, 6), ledMat); led.position.set(.05, -.02, 0); g.add(led);
-    g.position.set(x, 2.56, z); scene.add(g);
+    g.position.set(x, 2.56, z); (world.root || scene).add(g);
   });
 
   // التحذير: كل الأجهزة بتشوفه (توست + دخان خفيف أو شرار في مكانه + الكاشف بيصفّر)
@@ -1201,10 +1209,10 @@ export function initFire(ctx) {
       const cid = item && candles[item.id] ? item.id : null; if (!cid) return true;
       const c = candles[cid];
       ctx.walkTo(c.ap[0], c.ap[1], () => {
-        const C = CANDLES[cid]; m.face(C.x, C.z); m.mode = 'hand'; setTimeout(() => { if (m.mode === 'hand') ctx.goIdle(); }, 900);
+        const C = CANDLES[cid]; m.face(C.x, C.z); m.act('switch'); setTimeout(() => { if (m.mode === 'switch') ctx.goIdle(); }, 1100);   // الإيد بتوصل للشمعة (نسخة 151)
         if (id === 'candon') { sfx('click', { at: C }); net.set(`fire/cand/${cid}`, { on: 1, t: now(), by: uid() }); toast(cid === 'candleB' ? 'ولّعت الشمعة 🕯️ متسيبهاش والعة جنب الستارة وانتوا نايمين' : 'ولّعت الشمعة 🕯️ جو رومانسي، بس متسيبهاش لوحدها', 2600); }
         else { sfx('wipe', { at: C, vol: .5 }); net.set(`fire/cand/${cid}`, null); toast('طفيت الشمعة 💨', 1500); }
-        ctx.publish({});
+        ctx.publish({ act: 'switch', obj: null, face: [C.x, C.z] });
       });
       return true;
     }

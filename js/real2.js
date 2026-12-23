@@ -27,21 +27,29 @@ export function initReal2(ctx) {
   const dbgS = { sw: 0, door: 0, look: 0, phone: 0, umb: 0, steam: 0, curtains: 0, curtK: 0 };
 
   /* ================= الإيد على مفتاح النور ================= */
-  const SWITCHES = ['sw_liv', 'sw_kit', 'bswitch', 'sw_bath', 'sw_baby', 'sw_out', 'bedlampL', 'bedlampR'];
-  function switchHands(cs) {
+  const SWITCHES = ['sw_liv', 'sw_kit', 'bswitch', 'sw_bath', 'sw_baby', 'sw_out', 'bedlampL', 'bedlampR', 'candleT', 'candleB'];
+  const _q3 = new THREE.Vector3(), sm2 = x => x * x * (3 - 2 * x);
+  function switchHands(cs, dt) {
     let n = 0;
     for (const c of cs) {
-      if (c.mode !== 'switch' || !canIK(c) || !frame(c)) continue;
+      if (c.mode !== 'switch' || !canIK(c) || !frame(c)) { c._swk = 0; c._tch = null; continue; }
       let best = null, bd = 1.4;
-      for (const id of SWITCHES) { const it = I(id); if (!it || !it.obj) continue; const d = Math.hypot(it.x - c.pos.x, it.z - c.pos.z); if (d < bd) { bd = d; best = it; } }
-      if (!best) continue;
-      // مفتاح الحيطة على ارتفاع 1.16، وزرار الأباجورة فوق الكومودينو
-      _a.set(best.x, best.id && best.id.startsWith('bedlamp') ? .72 : 1.16, best.z);
-      // نقرب الهدف لناحية الشخصية حبة عشان الإيد تلمس المفتاح مش تدخل في الحيطة
-      _t.set(c.pos.x - _a.x, 0, c.pos.z - _a.z); if (_t.lengthSq() > 1e-4) _a.addScaledVector(_t.normalize(), .05);
-      // الإيد اللي ناحية المفتاح
-      const side = _l.dot(_t.set(_a.x - c.pos.x, 0, _a.z - c.pos.z)) > .15 ? 'L' : 'R';
-      c.armIK(side, reach(c, side, _a.clone()), pole(side, -.2));
+      if (c._tch) _a.copy(c._tch);
+      else {
+        for (const id of SWITCHES) { const it = I(id); if (!it || !it.obj) continue; const d = Math.hypot(it.x - c.pos.x, it.z - c.pos.z); if (d < bd) { bd = d; best = it; } }
+        if (!best) continue;
+        // مفتاح الحيطة على ارتفاع 1.16، وزرار الأباجورة فوق الكومودينو، والشمعة عند الفتيلة
+        const cd = best.id && best.id.startsWith('candle');
+        _a.set(best.x, cd ? best.obj.position.y + .2 : best.id && best.id.startsWith('bedlamp') ? .72 : 1.16, best.z);
+        // نقرب الهدف لناحية الشخصية حبة عشان الإيد تلمس المفتاح مش تدخل في الحيطة
+        _t.set(c.pos.x - _a.x, 0, c.pos.z - _a.z); if (_t.lengthSq() > 1e-4) _a.addScaledVector(_t.normalize(), cd ? .1 : .075);
+      }
+      // الإيد اللي ناحية المفتاح، بتتمد بالراحة والصوابع باصة عليه (نسخة 151)
+      const side = _l.dot(_t.set(_a.x - c.pos.x, 0, _a.z - c.pos.z)) > .15 ? 'L' : 'R', sg = side === 'L' ? 1 : -1, hn = wpos(c, `Bip01_${side}_Hand`, _b).clone();
+      c._swk = Math.min(1, (c._swk || 0) + (dt || .016) * 4.5); const k = sm2(c._swk), sh = wpos(c, `Bip01_${side}_UpperArm`, _q3);
+      const far = sh.distanceTo(_a) - .64; if (far > 0 && c.lean) { c.lean('Bip01_Spine1', _t.set(_a.x - sh.x, 0, _a.z - sh.z).normalize(), Math.min(.45, far * 1.2) * k); c.root.updateMatrixWorld(true); }
+      const F = new THREE.Vector3().subVectors(_a, wpos(c, `Bip01_${side}_UpperArm`, _q3)).normalize(), T = hn.lerp(reach(c, side, _a.clone(), .74), k);
+      if (!(c.grab && c.grab(side, T, F, new THREE.Vector3(0, -1, 0).addScaledVector(_l, -sg * .4), pole(side, -.6), .35))) c.armIK(side, reach(c, side, T), pole(side, -.2));
       n++;
     }
     dbgS.sw = n;
@@ -272,7 +280,7 @@ export function initReal2(ctx) {
 
   function update(dt, t) {
     const cs = chars();
-    try { switchHands(cs); } catch (e) { console.warn('real2 sw', e); }
+    try { switchHands(cs, dt); } catch (e) { console.warn('real2 sw', e); }
     try { doorHands(cs); } catch (e) { console.warn('real2 door', e); }
     try { phoneHands(t, cs); } catch (e) { console.warn('real2 phone', e); }
     try { umbrellas(cs); } catch (e) { console.warn('real2 umb', e); }

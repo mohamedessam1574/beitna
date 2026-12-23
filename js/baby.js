@@ -1,9 +1,9 @@
 // النونة: الطلب ← الحمل ← الولادة ← الاسم ← الرعاية والكبر
 import * as THREE from 'three';
-import { sfx, musicBoxNote } from './audio.js?v=150';
-import { playMini } from './minigames.js?v=150';
-import { Avatar as Character } from './avatar.js?v=150';
-import { BabyBody } from './babymodel.js?v=150';
+import { sfx, musicBoxNote } from './audio.js?v=151';
+import { playMini } from './minigames.js?v=151';
+import { Avatar as Character } from './avatar.js?v=151';
+import { BabyBody } from './babymodel.js?v=151';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NAMES = { f: ['ليلى', 'مريم', 'فريدة', 'حور', 'جنى', 'ملك', 'سلمى', 'كارما'], m: ['ياسين', 'آدم', 'يوسف', 'عمر', 'مالك', 'زين', 'سليم', 'حمزة'] };
@@ -188,6 +188,7 @@ export function initBaby(ctx) {
   }
 
   /* ---------------- النونة في البيت ---------------- */
+  let shown = true;   // البيبي مبيظهرش في المشاوير
   function ensureEnt() {
     const kind = kindOf(stageOf());
     if (ent && ent.g === b.g && ent.kind === kind) { ent.char.setLook(b.look || {}); return; }
@@ -196,7 +197,7 @@ export function initBaby(ctx) {
       : new Character({ g: b.g || 'f', look: { ...(b.look || {}), model: b.g === 'm' ? 'mini_male_f' : 'mini_female_b' } });
     char.root.userData.pick = 'baby';
     const crib = world.items.crib;
-    char.place(crib.x - .3, crib.z, -Math.PI / 2); scene.add(char.root);
+    char.place(crib.x - .3, crib.z, -Math.PI / 2); char.root.visible = shown; scene.add(char.root);
     const reg = () => char.root.traverse(o => { if (o.isMesh) { o.userData.item = 'baby'; if (!world.pickables.includes(o)) world.pickables.push(o); } });
     char.onModel = reg; reg();
     world.items.baby = { id: 'baby', name: '👶', actions: [], spots: [], x: 0, z: 0, ry: 0 };
@@ -681,7 +682,6 @@ export function initBaby(ctx) {
       .then(r => { if (r.committed) sfx('party'); });
   });
 
-  let shown = true;
   function setVisible(v) { shown = v; if (ent) { ent.char.root.visible = v; ent.tag.el.classList.toggle('hide', !v); } }
   // 🧹 الخدامة بتشيل النونة وتأكّلها (نسخة 142)
   const maid = {

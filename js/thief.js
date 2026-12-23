@@ -122,7 +122,7 @@ export function initThief(ctx) {
   /* ---------------- إنشاء ومسح ---------------- */
   function start(slot, seed) {
     stop();
-    const c = new ctx.Character({ g: 'm', look: { model: 'rb_m_2' } });
+    const c = new ctx.Character({ g: 'm', look: { model: 'rb_m_2' } }); c.noFx = true;
     c.root.userData.pick = 'thief'; c.root.userData.hideTag = true;
     c.speed = SNEAK; scene.add(c.root);
     const r = seed || Math.random;
@@ -305,7 +305,7 @@ export function initThief(ctx) {
       if (t - T.pt > 45000) { say('فلت منه! 🏃'); c.mode = 'idle'; toFence(); }
       return;
     }
-    if (T.ph === 'wait') { c.root.visible = true; setPh('in0'); arc([c.pos.x, c.pos.z], T.plan[0], 1.1, 1.1, 'scared', () => { noise('stHard', c.pos.x, c.pos.z, false); setPh('sneak'); if (!goTo(T.plan[1][0], T.plan[1][1], SNEAK, () => { setPh('pry'); c.mode = 'take'; c.face(WINS[T.wi].x, WINS[T.wi].z); }, true)) { c.place(...T.plan[1]); setPh('pry'); c.mode = 'take'; } }); }
+    if (T.ph === 'wait') { c.root.visible = true; setPh('in0'); arc([c.pos.x, c.pos.z], T.plan[0], 1.1, 1.1, 'walk', () => { noise('stHard', c.pos.x, c.pos.z, false); setPh('sneak'); if (!goTo(T.plan[1][0], T.plan[1][1], SNEAK, () => { setPh('pry'); c.mode = 'take'; c.face(WINS[T.wi].x, WINS[T.wi].z); }, true)) { c.place(...T.plan[1]); setPh('pry'); c.mode = 'take'; } }); }
     if (T.kf) { stepKf(dt); return; }
     if (T.arc) {
       const A = T.arc; A.t += dt; const k = Math.min(1, A.t / A.dur), e = k * k * (3 - 2 * k);
@@ -438,7 +438,7 @@ export function initThief(ctx) {
   function vault(f) {
     const c = T.c; setPh('vault');
     noise('stHard', c.pos.x, c.pos.z, false);
-    arc([c.pos.x, c.pos.z], f[1], 1.0, 1.15, 'scared', () => {
+    arc([c.pos.x, c.pos.z], f[1], 1.0, 1.15, 'walk', () => {
       const dx = f[1][0] - f[0][0], dz = f[1][1] - f[0][1], L = Math.hypot(dx, dz) || 1;
       setPh('out'); T.outFrom = f[1]; T.outDir = [dx / L, dz / L]; T.outT = 0; c.speed = RUN;
       if (T.en) say(pick(SAY.bye));
@@ -463,6 +463,11 @@ export function initThief(ctx) {
   }
   function catchIt(together, soloBy) {
     const c = T.c; c.path = []; T.arc = null; T.kf = null; c.root.position.y = 0; setPh('caught'); c.mode = 'kneel';
+    // بيركع ووشه للي مسكه، ومش لازق في الرخامة أو الحيطة (نسخة 151)
+    { const P = players().filter(p => awake(p.c)).sort((a, b) => dist2(a.c, c.pos.x, c.pos.z) - dist2(b.c, c.pos.x, c.pos.z))[0], G = grid();
+      const w = P ? Math.atan2(P.c.pos.x - c.pos.x, P.c.pos.z - c.pos.z) : c.yaw; let best = null;
+      for (let i = 0; i < 12; i++) { const y = w + i * Math.PI / 6, clear = d => G.freeAt(c.pos.x + Math.sin(y) * d, c.pos.z + Math.cos(y) * d), v = (clear(.35) ? 0 : 4) + (clear(.7) ? 0 : 2) + (clear(-.45) ? 0 : 1.5) + (P && dist2(P.c, c.pos.x, c.pos.z) < 1.2 && Math.cos(y - w) > .6 ? 1.2 : 0) + (1 - Math.cos(y - w)); if (!best || v < best[0]) best = [v, y]; }
+      if (best) c.targetYaw = c.yaw = best[1]; }
     T.tog = together ? 1 : 0; T.solo = soloBy || null;
     say(pick(SAY.caught)); sfx('win'); ctx.shake(.15, .4);
     // اللي سرقه بيرجع مكانه
@@ -739,12 +744,12 @@ export function initThief(ctx) {
     policeCar(dt);
   }
   // لمسات الحركة: التسحيب، الكشاف، شيل التلفزيون، إيدين لفوق
+  const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
   function visuals(dt) {
     const c = T.c;
     if (!c.model) return;
     if (!T.dressed) { T.dressed = true; dress(c); }
-    const walking = c.mode === 'walk', act = c.actions && (c.actions.walk || c.actions['walk#b']);
-    if (act && walking) act.timeScale = T.sk ? .62 : Math.max(1.35, c.speed / 2.1 * 1.35);
+    const walking = c.mode === 'walk';   // سرعة الخطوة بقت محسوبة في avatar.js من المسافة الحقيقية
     const f = _a.set(Math.sin(c.yaw), 0, Math.cos(c.yaw)), r = _b.set(-Math.cos(c.yaw), 0, Math.sin(c.yaw)); // r = يمين الحرامي
     if (T.sk && walking) { c.lean('Bip01_Spine1', f, .32); c.lean('Bip01_Head', f, -.18); }
     // وهو بيتسلّق الشباك: ضهره مايل لقدام وراسه واطية عشان تعدّي من الفتحة، وإيديه على الحافة لحد ما يطلع عليها
@@ -754,8 +759,8 @@ export function initThief(ctx) {
       const w = WINS[T.wi];
       if (w && seg <= 2 && T.ld !== 'tv') {
         const y = SILL + .02;
-        c.armIK('L', _c.set(w.x - r.x * .26, y, w.z - r.z * .26), _p.copy(r).negate().add(_s.set(0, -1, 0)));
-        c.armIK('R', _d.set(w.x + r.x * .26, y, w.z + r.z * .26), _p.copy(r).add(_s.set(0, -1, 0)));
+        // الكفين قافلين على حافة الشباك
+        for (const [sd, sg] of [['L', -1], ['R', 1]]) c.grab(sd, _c.set(w.x + r.x * .26 * sg, y, w.z + r.z * .26 * sg), f.clone().add(V3(0, -.25, 0)), V3(0, -1, 0), _p.copy(r).multiplyScalar(sg).add(_s.set(0, -1, 0)), .45);
       }
       c.flash.visible = false;
       return;
@@ -766,22 +771,22 @@ export function initThief(ctx) {
     c.flash.visible = night;
     const L = (x, y, z, out) => c.root.localToWorld(out.set(x, y, z));
     if (tvOn) {
-      c.armIK('L', L(.47, 1.16, .36, _c), _p.copy(r).negate().add(_s.set(0, -1, 0)));
-      c.armIK('R', L(-.47, 1.16, .36, _c), _p.copy(r).add(_s.set(0, -1, 0)));
+      for (const [sd, sg] of [['L', -1], ['R', 1]]) c.grab(sd, L(-.47 * sg, 1.13, .38, _c), f.clone().add(V3(0, -.3, 0)), r.clone().multiplyScalar(-sg).add(V3(0, .3, 0)), _p.copy(r).multiplyScalar(sg).add(_s.set(0, -1, 0)), .4);
     } else if (T.ph === 'search') {
       const k = performance.now() / 1000;
-      c.armIK('R', L(-.12 + Math.sin(k * 7) * .08, c.mode === 'hide' ? .55 : .98, .5 + Math.cos(k * 5) * .06, _c), _p.copy(r).add(_s.set(0, -1, 0)));
+      // بيقلّب في الدرج بإيديه الاتنين
+      for (const [sd, sg] of [['R', 1], ['L', -1]]) c.grab(sd, L(-.12 * sg + Math.sin(k * 7 + sg) * .07, c.mode === 'hide' ? .55 : .98, .5 + Math.cos(k * 5 + sg * 2) * .06, _c), f.clone().add(V3(0, -.6, 0)), V3(0, -1, 0).addScaledVector(r, -.3 * sg), _p.copy(r).multiplyScalar(sg).add(_s.set(0, -1, 0)), .4 + .3 * Math.sin(k * 7 + sg));
       c.flash.visible = false;
     } else if (night && c.mode !== 'scared') {
-      c.armIK('R', L(-.2, 1.16, .3, _c), _p.copy(r).add(_s.set(0, -1, 0)));
+      c.grab('R', L(-.2, 1.16, .32, _c), f.clone().add(V3(0, -.1, 0)).addScaledVector(r, -.1), r.clone().negate(), _p.copy(r).add(_s.set(0, -1, 0)), .85);
     }
     if (['caught', 'police'].includes(T.ph) && c.root.visible) {
-      c.armIK('L', L(.2, c.mode === 'kneel' ? 1.55 : 2.15, .05, _c), _p.copy(r).negate().add(_s.set(0, -.3, -.5)));
-      c.armIK('R', L(-.2, c.mode === 'kneel' ? 1.55 : 2.15, .05, _c), _p.copy(r).add(_s.set(0, -.3, -.5)));
+      // رافع إيديه والكفين باينين
+      for (const [sd, sg] of [['L', -1], ['R', 1]]) c.grab(sd, L(-.24 * sg, c.mode === 'kneel' ? 1.5 : 2.05, .1, _c), V3(0, 1, 0), f, _p.copy(r).multiplyScalar(sg).add(_s.set(0, -.6, 0)), .06);
     }
     if (T.ph === 'stun' || c.mode === 'wet') {
-      c.armIK('L', L(.12, 1.86, .1, _c), _p.copy(r).negate().add(_s.set(0, -.4, 0)));
-      c.armIK('R', L(-.12, 1.86, .1, _c), _p.copy(r).add(_s.set(0, -.4, 0)));
+      const hb = c.model.getObjectByName('Bip01_Head'), hp = hb ? hb.getWorldPosition(_c) : L(0, 1.7, .05, _c);
+      for (const [sd, sg] of [['L', -1], ['R', 1]]) c.grab(sd, hp.clone().addScaledVector(r, .095 * sg).add(V3(0, .12, 0)), V3(0, 1, 0).addScaledVector(r, -.5 * sg), r.clone().multiplyScalar(-sg), _p.copy(r).multiplyScalar(sg).add(_s.set(0, -.2, 0)), .2);
     }
   }
   // القلب بيدق لما الحرامي قريب منك جوه البيت

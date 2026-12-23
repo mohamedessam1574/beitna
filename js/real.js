@@ -260,12 +260,13 @@ export function initReal(ctx) {
     T.obj.updateMatrixWorld();
     for (const ch of chairs) {
       const w = ch.o.getWorldPosition(_a);
-      const sat = cs.some(c => c.pose && Math.hypot(c.pos.x - w.x, c.pos.z - w.z) < .3);
+      const sat = cs.some(c => c.pose && Math.hypot(c.pos.x - w.x, c.pos.z - w.z) < (c._ease ? .5 : .36));
       // داخل يقعد (رايح مكان الكرسي) أو لسه قايم: الكرسي بيتشد لبرّه
-      const coming = !sat && cs.some(c => c.mode === 'walk' && c.path && c.path.length && (() => { const e = c.path[c.path.length - 1]; const d = Math.hypot(e.x - w.x, e.y - w.z); return d < .5 && Math.hypot(c.pos.x - w.x, c.pos.z - w.z) < 1.6; })());
+      const coming = !sat && cs.some(c => c.mode === 'walk' && c.path && c.path.length && (() => { const e = c.path[c.path.length - 1]; const d = Math.hypot(e.x - w.x, e.y - w.z); return d < .85 && Math.hypot(c.pos.x - w.x, c.pos.z - w.z) < 1.6; })());
       if (ch.sat && !sat) ch.left = performance.now();
       ch.sat = sat;
-      const out = coming || (!sat && performance.now() - (ch.left || 0) < 900);
+      const sinking = sat && cs.some(c => c.pose && c._ease && c._ease.sit && c._ease.k > .42 && Math.hypot(c.pos.x - w.x, c.pos.z - w.z) < .5);   // لسه بينزل: الكرسي مستنيه لبرّه (نسخة 151)
+      const out = coming || sinking || (!sat && performance.now() - (ch.left || 0) < 900);
       const was = ch.k;
       ch.k += Math.max(-dt * 2.2, Math.min(dt * 2.6, (out ? 1 : 0) - ch.k));
       if (was < .05 && ch.k >= .05) sfx('drawer', { at: { x: w.x, z: w.z }, vol: .25 });

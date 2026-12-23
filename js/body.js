@@ -171,6 +171,10 @@ function flatFoot(c, side, turn, k = 1, tip = 0) {
   f.parent.getWorldQuaternion(_q3).invert(); _q3.multiply(_q1);
   k < 1 ? f.quaternion.slerp(_q3, k) : f.quaternion.copy(_q3); f.updateMatrixWorld(true);
 }
+function seatZ(c, s, L1, L2, hy, seat) {
+  const z = Math.max(.3, Math.sqrt(Math.max(.01, L1 * L1 - Math.max(0, hy - L2) ** 2)));
+  return Math.max(z + (s === 'L' ? .03 : -.03) + Math.sin((c.t || 0) * .11 + (s === 'L' ? 1 : -1)) * .015, (seat.edge || 0) + .1);
+}
 export function seatFeet(c, seat = {}) {
   const F = feet(c); if (!F || !c.legIK) return;
   c.root.updateMatrixWorld(true); dirs(c);
@@ -179,8 +183,7 @@ export function seatFeet(c, seat = {}) {
     const sg = s === 'L' ? 1 : -1, H = B(c, `${s}_Thigh`).getWorldPosition(_H), K = B(c, `${s}_Calf`).getWorldPosition(_K), A = B(c, `${s}_Foot`).getWorldPosition(_A);
     const L1 = H.distanceTo(K), L2 = K.distanceTo(A), hy = H.y - floor - F[s].h;
     // الركبة فوق القدم، وأبعد من حرف الكرسي عشان السمانة متدخلش فيه
-    let z = Math.max(.3, Math.sqrt(Math.max(.01, L1 * L1 - Math.max(0, hy - L2) ** 2)));
-    z = Math.max(z + (s === 'L' ? .03 : -.03) + Math.sin(t * .11 + sg) * .015, (seat.edge || 0) + .1);
+    const z = seatZ(c, s, L1, L2, hy, seat);
     const x = girl ? .1 : .16;
     _A.copy(H).addScaledVector(_lf, sg * (x - .096)).addScaledVector(_fw, z); _A.y = floor + F[s].h;
     const far = _A.distanceTo(H) > L1 + L2 - .02;
@@ -188,6 +191,80 @@ export function seatFeet(c, seat = {}) {
     c.legIK(s, _A.clone(), _pl.clone().normalize());
     flatFoot(c, s, sg * (girl ? .1 : .2), 1, far ? .35 : 0);
   }
+}
+/* ---------- القعدة والقومة (نسخة 151) ----------
+   بيخطو خطوتين لحد قدام الكرسي وهو واقف، وبعدين ينزل بضهره ورجله ثابتة على الأرض. والقومة بالعكس. */
+const S01 = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+const _ow = V(), _fr = V(), _ft = V();
+const stand0 = (c, x, z, yaw, sg, out) => out.set(x + Math.cos(yaw) * sg * .1, 0, z - Math.sin(yaw) * sg * .1);
+// بيرجّع إزاحة الجسم في الدنيا، والرجلين بتتظبط بعدها
+export function sitDown(c, seat, e, dt) {
+  const F = feet(c); if (!F || !c.legIK) return false;
+  const P = c.root.position, floor = seat.floor || 0, girl = c.g === 'f', yaw0 = c.yaw + e.dyaw;
+  e.k -= dt / e.dur; const u = 1 - Math.max(0, e.k), a = S01(u / .52), b = S01((u - .44) / .56);
+  c.root.updateMatrixWorld(true); dirs(c);
+  const hp = s => B(c, `${s}_Thigh`).getWorldPosition(V()), HL = hp('L'), HR = hp('R'), K = B(c, 'L_Calf').getWorldPosition(_K), A = B(c, 'L_Foot').getWorldPosition(_A);
+  const L1 = HL.distanceTo(K), L2 = K.distanceTo(A), cur = HL.clone().add(HR).multiplyScalar(.5);
+  // الحوض هيبقى فين لما يقعد، والقدمين هتبقى فين
+  const end = P.clone(); end.y += girl ? .177 : .162;   // الحوض فوق وش الكرسي (متقاس)
+  const T = {}; let zm = 0;
+  for (const s of ['L', 'R']) {
+    const sg = s === 'L' ? 1 : -1, z = seatZ(c, s, L1, L2, end.y - floor - F[s].h, seat); zm += z / 2;
+    T[s] = end.clone().addScaledVector(_lf, sg * (girl ? .1 : .16)).addScaledVector(_fw, z).setY(floor + F[s].h);
+  }
+  const desk = !!seat.desk;   // السفرة: واقف بين الكرسي والترابيزة، وبعدين رجليه تدخل تحتها
+  const st = floor + F.L.h + (L1 + L2) * .985, H = _ow.set(P.x + e.dx, st, P.z + e.dz).lerp(V().copy(end).addScaledVector(_fw, desk ? .06 : zm * .92).setY(st), a).lerp(end, b);
+  // وهو نازل الجسم بيميل لقدام شوية عشان ميقعش
+  H.sub(cur); const c1 = Math.cos(c.yaw), s1 = Math.sin(c.yaw), Bd = c.body, turn = e.dyaw * (1 - a);
+  if (e.k <= 0) return false;
+  Bd.position.x += H.x * c1 - H.z * s1; Bd.position.z += H.x * s1 + H.z * c1; Bd.position.y += H.y; Bd.rotation.y += turn;
+  c.root.updateMatrixWorld(true);
+  // اللفة بتبقى حوالين الحوض
+  const c2 = hp('L').add(hp('R')).multiplyScalar(.5); H.add(cur).sub(c2); Bd.position.x += H.x * c1 - H.z * s1; Bd.position.z += H.x * s1 + H.z * c1; c.root.updateMatrixWorld(true);
+  const bow = Math.sin(Math.PI * Math.max(0, Math.min(1, (u - .44) / .5))); if (bow > .01) c.lean('Bip01_Spine1', _fw, bow * .38);
+  const first = e.dx * Math.cos(yaw0) - e.dz * Math.sin(yaw0) < 0 ? 'L' : 'R';   // الرجل اللي ناحية الكرسي بتخطي الأول
+  for (const s of ['L', 'R']) {
+    const sg = s === 'L' ? 1 : -1, w = S01((u - (s === first ? .02 : .24)) / .3);
+    stand0(c, P.x + e.dx, P.z + e.dz, yaw0, sg, _ft).setY(floor + F[s].h).lerp(desk ? _H.copy(end).addScaledVector(_lf, sg * .12).addScaledVector(_fw, .06).setY(floor + F[s].h) : T[s], w); if (desk) _ft.lerp(T[s], S01((u - .52) / .42)); _ft.y += Math.sin(w * Math.PI) * .07;
+    _pl.copy(_fw).addScaledVector(UP, .35).addScaledVector(_lf, sg * .1).normalize();
+    c.legIK(s, _ft.clone(), _pl.clone()); flatFoot(c, s, sg * (girl ? .1 : .2) * w + e.dyaw * (1 - w), 1);
+  }
+  return true;
+}
+const ARM = ['UpperArm', 'Forearm', 'Hand'];
+const armQ = (c, s) => ARM.map(n => B(c, `${s}_${n}`).quaternion.clone());
+const armBack = (c, s, q, k) => { ARM.forEach((n, i) => B(c, `${s}_${n}`).quaternion.slerp(q[i], k)); B(c, `${s}_UpperArm`).updateMatrixWorld(true); };
+// أول ما يقوم: بنفتكر الحوض والقدمين كانوا فين
+export function risePose(c) {
+  const o = {}; c.root.updateMatrixWorld(true);
+  for (const s of ['L', 'R']) o[s] = B(c, `${s}_Foot`).getWorldPosition(V());
+  o.hip = B(c, 'L_Thigh').getWorldPosition(V()).y; o.aL = armQ(c, 'L'); o.aR = armQ(c, 'R'); return o;
+}
+export function standUp(c, e, dt) {
+  const F = feet(c); if (!F || !c.legIK) return false;
+  e.k -= dt / e.dur; const u = 1 - Math.max(0, e.k), walk = c.mode === 'walk', P = c.root.position, floor = P.y || 0;
+  const up = S01(u / (walk ? .8 : .6)), a = S01((u - (walk ? 0 : .3)) / (walk ? 1 : .7)), Bd = c.body;
+  c.root.updateMatrixWorld(true);
+  const T = {}; if (!walk) for (const s of ['L', 'R']) T[s] = B(c, `${s}_Foot`).getWorldPosition(V());
+  const hy = B(c, 'L_Thigh').getWorldPosition(_H).y, c1 = Math.cos(c.yaw), s1 = Math.sin(c.yaw);
+  const px = walk ? e.dx : e.wx - P.x, pz = walk ? e.dz : e.wz - P.z;
+  // الجسم بيميل لقدام فوق القدمين وهو بيقوم
+  const mx = (e.from.L.x + e.from.R.x) / 2 - e.wx, mz = (e.from.L.z + e.from.R.z) / 2 - e.wz, m = walk || e.desk ? 0 : up * .9 * (1 - a);
+  _ow.set(px * (1 - a) + mx * m, Math.min(0, e.from.hip - hy) * (1 - up), pz * (1 - a) + mz * m);
+  Bd.position.x += _ow.x * c1 - _ow.z * s1; Bd.position.z += _ow.x * s1 + _ow.z * c1; Bd.position.y += _ow.y; Bd.rotation.y += e.dyaw * (1 - a);
+  c.root.updateMatrixWorld(true); dirs(c);
+  { const k = 1 - S01(u / .4); if (k > 0) { armBack(c, 'L', e.from.aL, k); armBack(c, 'R', e.from.aR, k); } }
+  if (!walk) c.lean('Bip01_Spine1', _fw, Math.sin(Math.PI * Math.min(1, u / .55)) * .38);
+  if (walk) { floorFeet(c, floor); return e.k > 0; }
+  const first = (T.L.x + T.R.x - e.from.L.x - e.from.R.x) * _lf.x + (T.L.z + T.R.z - e.from.L.z - e.from.R.z) * _lf.z > 0 ? 'L' : 'R';
+  for (const s of ['L', 'R']) {
+    const sg = s === 'L' ? 1 : -1, w = S01((u - (s === first ? .4 : .66)) / .32);
+    _ft.copy(e.from[s]); if (e.desk) _ft.lerp(V().set(e.wx + _lf.x * sg * .12 + _fw.x * .06, 0, e.wz + _lf.z * sg * .12 + _fw.z * .06), S01(u / .38));
+    _ft.lerp(T[s], w); _ft.y = floor + F[s].h + Math.sin(w * Math.PI) * .06;
+    _pl.copy(_fw).addScaledVector(UP, .35).addScaledVector(_lf, sg * .1).normalize();
+    c.legIK(s, _ft.clone(), _pl.clone()); flatFoot(c, s, sg * .12 + e.dyaw * (1 - w), 1);
+  }
+  return e.k > 0;
 }
 // القدم متنزلش تحت الأرض (وهو موطي على ركبته): بنرفعها ونفردها
 export function floorFeet(c, floor = 0) {
@@ -215,7 +292,7 @@ function onThigh(c, S, side, s, out, up = .035) {
   else out.copy(H).lerp(K, s);
   return out.addScaledVector(_n, r + up);
 }
-export function restHands(c, seat = {}, dt = .016) {
+export function restHands(c, seat = {}, dt = .016, wt = 1) {   // wt: قد إيه الإيد وصلت (وهو لسه بينزل)
   if (!c.armIK || !c.rb) return;
   const S = prep(c); if (!S || !S.L_Thigh) return;
   c.root.updateMatrixWorld(true); prep(c); dirs(c);
@@ -226,6 +303,7 @@ export function restHands(c, seat = {}, dt = .016) {
   c._lap += (wantLap - c._lap) * Math.min(1, dt * 1.6);
   const lap = smooth(clamp(c._lap, 0, 1));
   for (const s of ['L', 'R']) {
+    const q0 = wt < 1 ? armQ(c, s) : null;
     const sg = s === 'L' ? 1 : -1, sh = B(c, `${s}_UpperArm`).getWorldPosition(_w1).clone();
     const E = B(c, `${s}_Forearm`).getWorldPosition(V()), W = B(c, `${s}_Hand`).getWorldPosition(V()), reach = sh.distanceTo(E) + E.distanceTo(W) - .02;
     const T = V(), fd = V(), pm = V(), pole = V().copy(lf).multiplyScalar(sg * .75).addScaledVector(fw, -.6).addScaledVector(UP, -.35);
@@ -240,7 +318,7 @@ export function restHands(c, seat = {}, dt = .016) {
       const arm = seat.arm && seat.arm[s];
       // على الفخد: أبعد حتة ناحية الركبة الدراع يوصلها وهو مرتاح
       let k = seat.crouch ? .8 : .56; for (; k > .2; k -= .04) { onThigh(c, S, s, k, T); if (T.distanceTo(sh) < reach) break; }
-      T.addScaledVector(lf, sg * -.012);
+      T.addScaledVector(lf, sg * -.012); if (c._skirt) T.y += c._skirt;
       _d.subVectors(B(c, `${s}_Calf`).getWorldPosition(_K), B(c, `${s}_Thigh`).getWorldPosition(_H)).normalize();
       fd.copy(_d).addScaledVector(lf, -sg * .28).addScaledVector(UP, -.1); pm.copy(_n).negate();
       if (arm && c._lap < .5) {                                  // مسند الكرسي
@@ -248,7 +326,7 @@ export function restHands(c, seat = {}, dt = .016) {
         fd.copy(fw).addScaledVector(UP, -.12); pm.copy(UP).negate(); pole.copy(lf).multiplyScalar(sg * .5).addScaledVector(fw, -1);
       } else if (lap > .001) {                                   // الإيدين على بعض في الحجر
         const a = onThigh(c, S, 'L', .3, V(), .04), b = onThigh(c, S, 'R', .3, V(), .04), m = a.lerp(b, .5);
-        m.addScaledVector(lf, sg * .085).addScaledVector(fw, s === 'L' ? .02 : .0); m.y += s === 'L' ? .045 : .01;
+        m.addScaledVector(lf, sg * .085).addScaledVector(fw, s === 'L' ? .02 : .0); m.y += (s === 'L' ? .045 : .01) + (c._skirt || 0);
         if (m.distanceTo(sh) > reach) m.sub(sh).setLength(reach).add(sh);
         T.lerp(m, lap); fd.lerp(V().copy(lf).multiplyScalar(-sg).addScaledVector(fw, .55).addScaledVector(UP, -.12), lap); pm.lerp(V().copy(UP).negate(), lap);
       }
@@ -257,6 +335,7 @@ export function restHands(c, seat = {}, dt = .016) {
     handTo(c, s, fd, pm);
     grip(c, s, seat.rope ? .95 : .16 + (lap * .12));
     if (!seat.rope) liftTips(c, S, s);
+    if (q0) armBack(c, s, q0, 1 - wt);
   }
 }
 // أطراف الصوابع متدخلش في الفخد: بنرفع الكف حبة

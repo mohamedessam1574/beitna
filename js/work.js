@@ -66,8 +66,9 @@ export function initWork(ctx) {
       if (!want) continue;
       const hb = c.model.getObjectByName('Bip01_R_Hand');
       if (!hb) { b.visible = false; continue; }
-      hb.getWorldPosition(_h);
-      b.position.copy(_h); b.position.y += .02;
+      // اليد جوه قبضة الإيد (نسخة 151)
+      if (c.palm && c.palm('R', _h)) { c.grip && c.grip('R', .95); b.position.copy(_h); b.position.y += .035; }
+      else { hb.getWorldPosition(_h); b.position.copy(_h); b.position.y += .02; }
       b.rotation.set(0, c.yaw + Math.PI / 2, 0);
     }
     for (const [c, b] of bags) if (!ctx.allChars().includes(c)) { scene.remove(b); bags.delete(c); }

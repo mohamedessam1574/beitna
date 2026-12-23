@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as T from './textures.js?v=150';
+import * as T from './textures.js?v=151';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -663,9 +663,9 @@ export function buildWorld(scene, grid) {
   // الكراسي جزء من السفرة: بتتنقل وتتلف معاها
   const dt = F.diningTable();
   [[-.4, -.72, 0], [.4, -.72, 0], [-.4, .72, Math.PI], [.4, .72, Math.PI]].forEach(([dx, dz, r]) => { const c = F.chair(); c.userData.mv = 1; c.userData.z0 = dz; c.position.set(dx, 0, dz); c.rotation.y = r; dt.add(c); });
-  add(dt, 3.6, 3.2, 0, [1.7, 1.0], {
+  add(dt, 3.6, 3.2, 0, [1.7, 1.9], {   // الكراسي محسوبة: محدش يعدي من وسطها (نسخة 151)
     id: 'table', name: 'السفرة', actions: [{ id: 'sit', label: 'اقعد على السفرة' }, { id: 'dine', label: 'اتغدّى' }],
-    spots: [{ ax: -.4, az: -1.05, px: -.4, pz: -.72, py: .48, ry: 0 }, { ax: .4, az: 1.05, px: .4, pz: .72, py: .48, ry: Math.PI }],
+    spots: [{ ax: -1.15, az: -.85, px: -.4, pz: -.72, py: .48, ry: 0 }, { ax: 1.15, az: .85, px: .4, pz: .72, py: .48, ry: Math.PI }],   // بيدخل على الكرسي من الجنب مش من ضهره
   });
   const kl = new THREE.Group(); cyl(kl, .01, .01, 1.0, M('#333'), 0, 1.6, 0, 4);
   const kshade = cyl(kl, .25, .1, .2, M('#2f2f2f'), 0, 1.45, 0, 16);

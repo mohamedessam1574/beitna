@@ -87,7 +87,7 @@ export async function run(ctx) {
   }
   if (sec(5)) {
   // 5) المشترك: التلفزيون + التكييف
-  if (!world.items.ac) { const W = await import('./world.js?v=150'); W.placeShopItem(world, 'ac'); }
+  if (!world.items.ac) { const W = await import('./world.js?v=151'); W.placeShopItem(world, 'ac'); }
   net.set('shop/ac', { on: true, t0: net.now(), by: 'x' });
   net.setShared ? net.setShared('tv', true) : 0;
   await wait(1500);

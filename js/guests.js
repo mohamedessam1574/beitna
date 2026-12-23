@@ -2,7 +2,7 @@
 // الضيوف بيتكلموا بالعامية المصرية، بيقعدوا في الصالة، تعملهم شاي أو تقدّملهم أكل من اللي طبختوه،
 // وبيعلّقوا على نضافة البيت والأكل، وكل ضيف بيمشي بانطباع حلو أو وحش. كله متزامن أونلاين.
 import * as THREE from 'three';
-import { dock } from './doorstack.js?v=150';
+import { dock } from './doorstack.js?v=151';
 
 const PORCH = [[-4.35, 7.65], [-3.6, 7.85]];
 const STREET = [-4, 17.2];
@@ -667,11 +667,13 @@ export function initGuests(ctx) {
       const it = world.items[g.id]; if (it) { it.x = c.pos.x; it.z = c.pos.z; }
       // الشاي والأكل في إيد الضيف
       let hold = null;
+      c._eats = false;
       const s = V && V.srv && V.srv[g.i], f = V && V.food && V.food[g.i];
       if (V && V.st === 'in' && g.phase === 'seated') {
         if (f && now() - f.t < 32000) hold = `plate:${f.dish}:${f.q || 0}:${Math.min(2, Math.floor((now() - f.t) / 10000))}`;
         else if (s && now() - s.t < 45000) hold = 'cup:' + s.d;
         c._sipping = !!(hold && hold.startsWith('cup') && Math.sin((now() - (s?.t || 0)) / 1000 * .9) > .55);
+        c._eats = !!(hold && hold.startsWith('plate'));   // بياكل بالمعلقة بجد (نسخة 151)
         // صوت الأكل
         if (f && now() - f.t < 30000) { const n = Math.floor((now() - f.t) / 5000); if (n !== g.bite) { g.bite = n; sfx('crunch', { at: c.pos, vol: .5 }); } }
       }

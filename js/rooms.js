@@ -1,6 +1,6 @@
 // 💡 نور البيت كله بمفاتيح زي الحقيقة (كل أوضة لوحدها، أباجورات، نور برا والزينة) + 👕 تغيير اللبس ورا برافان. متزامن أونلاين.
 import * as THREE from 'three';
-import { Avatar, OUTFITS } from './avatar.js?v=150';
+import { Avatar, OUTFITS } from './avatar.js?v=151';
 
 export function initRooms(ctx) {
   const { scene, net, world, toast, sfx } = ctx;
@@ -113,7 +113,7 @@ export function initRooms(ctx) {
       const sh = world.cyl(g, .07, .12, .14, sm, x, H - .62, z, 16); sh.castShadow = false; first = first || sh;
     }
     // (نسخة 143، طلب محمد) كانت فوق الخط اللي بين الكنبة والتلفزيون فبتداري الشاشة، فاتنقلت ناحية الحيطة اللي ورا
-    g.position.set(-4.9, 0, 1.35); scene.add(g);
+    g.position.set(-4.9, 0, 1.35); (world.root || scene).add(g);
     newLamps.push({ shade: first, pos: [-4.9, 1.95, 1.35], room: 'liv' });
   }
   // لمبة سقف الحمام (بلافونيرة مدوّرة)
@@ -121,7 +121,7 @@ export function initRooms(ctx) {
     const g = new THREE.Group(), sm = new THREE.MeshStandardMaterial({ color: '#fbfaf5', roughness: .35, emissive: '#000' });
     world.cyl(g, .2, .2, .02, M('#e6e6e6'), 0, H - .02, 0, 24);
     const d = world.sph(g, .18, sm, 0, H - .03, 0); d.scale.y = .35; d.castShadow = false;
-    g.position.set(1, 0, -3); scene.add(g);
+    g.position.set(1, 0, -3); (world.root || scene).add(g);
     newLamps.push({ shade: d, pos: [1, 2.2, -3], room: 'bath' });
   }
   // لمبة على حيطة باب البيت من برا (فانوس)
@@ -132,7 +132,7 @@ export function initRooms(ctx) {
     world.box(g, .16, .03, .16, bk, 0, 1.92, .2);
     const gl = world.box(g, .13, .2, .13, gm, 0, 1.95, .2, false); gl.castShadow = false;
     world.box(g, .17, .03, .17, bk, 0, 2.15, .2);
-    g.position.set(-4.95, 0, 6.08); scene.add(g);
+    g.position.set(-4.95, 0, 6.08); (world.root || scene).add(g);
     const w = wallOf(-4.95, 6); if (w) w.kids.push(g);
     newLamps.push({ shade: gl, pos: [-4.95, 2.0, 6.55], outdoor: true, porch: true });
   }

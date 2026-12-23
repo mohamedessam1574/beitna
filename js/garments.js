@@ -2,7 +2,7 @@
 // فستان خروج، عباية. كل قطعة متفصّلة على جسم الشخصية نفسها (نفس العضم) فبتتحرك معاها في المشي والقعدة،
 // والجيبة الطويلة نازلة لحد الرجلين وبتمشي مع متوسط الرجلين عشان متتقطعش زي البنطلون.
 import * as THREE from 'three';
-import { bodyOf, infoOf, rigid } from './wear.js?v=150';
+import { bodyOf, infoOf, rigid } from './wear.js?v=151';
 
 const _v = new THREE.Vector3(), _c = new THREE.Color(), _o = new THREE.Vector3();
 const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -101,7 +101,7 @@ function skirt(I, bix, o) {
       P.set([p.x, p.y, p.z], k * 3);
       UV.set([s / NS * 4, R.h * (o.uvy || 3)], k * 2);
       _c.set(o.col(R.h, th, R.t)).multiplyScalar(.95 + rnd(k) * .05 - (o.folds ? .05 * Math.max(0, Math.sin(th * 9)) * R.h : 0)); CL.set([_c.r, _c.g, _c.b], k * 3);
-      const legK = legMax - .35 * Math.max(0, -cs), wLeg = sstep(o.legFrom ?? .1, 1, R.h) * legK;
+      const legK = legMax - .35 * Math.max(0, -cs), wLeg = sstep(.04, .3, -R.t) * legK;   // القماش بيمشي مع الفخد من أول الورك، زي الجلد اللي تحته (نسخة 151)
       const side = Math.max(0, Math.min(1, .5 + sn * .9)), sideK = .5 + (side - .5) * split * 2;
       const wR = wLeg * sideK, wL = wLeg - wR;
       const wS = Math.max(0, Math.min(1, (R.t - .08) / .3)) * (1 - wLeg) * .7, wP = 1 - wLeg - wS;
@@ -111,7 +111,7 @@ function skirt(I, bix, o) {
       if (r < NR - 1 && s < NS) { const a = k, b = k + 1, c = k + NS + 1, d = k + NS + 2; ind.push(a, c, b, b, c, d); }
     }
   }
-  const sg = new THREE.BufferGeometry();
+  const sg = new THREE.BufferGeometry(); sg.userData.hem = o.t1;
   sg.setAttribute('position', new THREE.BufferAttribute(P, 3));
   sg.setAttribute('uv', new THREE.BufferAttribute(UV, 2));
   sg.setAttribute('color', new THREE.BufferAttribute(CL, 3));
@@ -191,7 +191,7 @@ const SPECS = {
       if (fw > 0 && e > 0 && Math.abs(lat) < e) return null;
       return { pf: .045 + (fw > 0 && Math.abs(lat) < e + .02 ? .004 : 0), col: G };
     }), mat: MAT.cloth() }];
-    parts.push({ geo: skirt(I, bix, { t0: .04, t1: I.tFoot + .1, flare: .16, pf: .05, split: .2, legW: .55, folds: .05, col: () => G }), mat: MAT.cloth() });
+    parts.push({ geo: skirt(I, bix, { t0: .04, t1: I.tFoot + .1, flare: .16, pf: .05, split: .2, legW: .97, folds: .05, col: () => G }), mat: MAT.cloth() });
     return { parts, under: [G, G, '#6b4a2e'] };
   },
   // 👗 فستان سهرة ستان طويل لحد الأرض بكُم طويل وحزام دهبي
@@ -204,7 +204,7 @@ const SPECS = {
       if (fw > 0 && t > .86 && Math.abs(lat) < (t - .86) * .6) return null;
       return { pf: .026, col: D, sh: .9 + .14 * Math.max(0, I.FW[i] * 3) };
     }), mat: MAT.satin() }];
-    parts.push({ geo: skirt(I, bix, { t0: I.tWaist - .04, t1: I.tFoot + .02, flare: .2, fpow: 1.5, pf: .03, split: .25, legW: .6, folds: .06, col: () => D }), mat: MAT.satin() });
+    parts.push({ geo: skirt(I, bix, { t0: I.tWaist - .04, t1: I.tFoot + .02, flare: .2, fpow: 1.5, pf: .03, split: .25, legW: .97, folds: .06, col: () => D }), mat: MAT.satin() });
     const sl = I.slice(I.tWaist) || { front: .2 };
     parts.push({ geo: rigid(I, [{ geo: new THREE.TorusGeometry(.085, .012, 6, 28).scale(1, 1, .7), t: I.tWaist - .02, lat: 0, fw: sl.cf ?? 0, rx: Math.PI / 2, col: GOLD }], bix.S), mat: MAT.metal() });
     return { parts, under: [D, D, GOLD] };
@@ -220,7 +220,7 @@ const SPECS = {
       return { pf: .028, col: B };
     }), mat: MAT.flower() }];
     const mid = I.tKnee + (I.tFoot - I.tKnee) * .5;
-    parts.push({ geo: skirt(I, bix, { t0: I.tWaist - .04, t1: mid, flare: .13, pf: .03, split: .55, legW: .75, folds: .04, uvy: 5, col: () => B }), mat: MAT.flower() });
+    parts.push({ geo: skirt(I, bix, { t0: I.tWaist - .04, t1: mid, flare: .13, pf: .03, split: .55, legW: .97, folds: .04, uvy: 5, col: () => B }), mat: MAT.flower() });
     return { parts, under: ['#8fbcdc', 'skin', '#efe8df'] };
   },
   // 🧕 عباية سودا واسعة لحد الأرض، والكُم واسع بطرف دهبي
@@ -233,7 +233,7 @@ const SPECS = {
       if (fw > 0 && t > .88 && Math.abs(lat) < (t - .88) * .5) return null;
       return { pf: .042, col: A };
     }), mat: MAT.cloth() }];
-    parts.push({ geo: skirt(I, bix, { t0: .06, t1: I.tFoot + .02, flare: .2, pf: .05, split: .2, legW: .55, folds: .05, col: h => h > .955 ? GOLD : A }), mat: MAT.cloth() });
+    parts.push({ geo: skirt(I, bix, { t0: .06, t1: I.tFoot + .02, flare: .2, pf: .05, split: .2, legW: .97, folds: .05, col: h => h > .955 ? GOLD : A }), mat: MAT.cloth() });
     return { parts, under: [A, A, '#121212'] };
   },
   // 🧹 لبس الخدامة: جلابية كحلي لحد نص السمانة بمريلة بيضا قدام، وكُم طويل بأساور بيضا
@@ -248,12 +248,25 @@ const SPECS = {
       return { pf: .03 + (bib ? .006 : 0), col: bib ? W : N };
     }), mat: MAT.cloth() }];
     const mid = I.tKnee + (I.tFoot - I.tKnee) * .55;
-    parts.push({ geo: skirt(I, bix, { t0: I.tWaist - .06, t1: mid, flare: .12, pf: .036, split: .55, legW: .75, folds: .03, col: (h, th) => Math.cos(th) > .55 && h < .85 ? W : N }), mat: MAT.cloth() });
+    parts.push({ geo: skirt(I, bix, { t0: I.tWaist - .06, t1: mid, flare: .12, pf: .036, split: .55, legW: .97, folds: .03, col: (h, th) => Math.cos(th) > .55 && h < .85 ? W : N }), mat: MAT.cloth() });
     return { parts, under: [N, '#3a3030', '#2b2420'] };
   },
 };
 
 const SKIN = { rb_m_1: '#bb846d', rb_m_2: '#cd977b', rb_m_3: '#cd977b', rb_m_4: '#835642', rb_f_1: '#d4a18a', rb_f_2: '#d3a088', rb_f_3: '#d4a18a', rb_f_4: '#cd9177', rb_f_5: '#c48f6e' };
+
+// الرجل اللي تحت الجيبة مبتترسمش (محدش شايفها)، فالركبة مبتخرقش القماش وانت ماشي أو قاعد (نسخة 151)
+function underSkirt(body, I, hem) {
+  const g = body.geometry, ix = g.index; if (!ix) return null;
+  const top = -.16, bot = hem + .2, hid = i => (I.CAT[i] === 2 || I.CAT[i] === 3) && I.T[i] < top && I.T[i] > bot;
+  const keep = [], out = new THREE.BufferGeometry();
+  for (let q = 0; q < ix.count; q += 3) { const a = ix.getX(q), b = ix.getX(q + 1), c = ix.getX(q + 2); if (!(hid(a) && hid(b) && hid(c))) keep.push(a, b, c); }
+  for (const k in g.attributes) out.setAttribute(k, g.attributes[k]);
+  if (g.morphAttributes) out.morphAttributes = g.morphAttributes; out.morphTargetsRelative = g.morphTargetsRelative;
+  out.userData = g.userData; out.boundingBox = g.boundingBox; out.boundingSphere = g.boundingSphere;
+  if (g.groups.length) return null;   // جسم بكذا خامة: نسيبه زي ما هو
+  out.setIndex(keep); return out;
+}
 
 function build(c, body, key) {
   const I = infoOf(body); if (!I || !SPECS[key]) return null;
@@ -266,19 +279,22 @@ function build(c, body, key) {
     if (body.userData.item) o.userData.item = body.userData.item;
     body.add(o); return o;
   });
-  return { objs, under: spec.under.map(x => x === 'skin' ? (SKIN[c.modelName] || '#d4a18a') : x) };
+  const hem = spec.parts.map(p => p.geo.userData.hem).find(h => h !== undefined);
+  if (hem !== undefined && !('bare' in spec)) spec.bare = underSkirt(body, I, hem);
+  return { objs, bare: spec.bare || null, under: spec.under.map(x => x === 'skin' ? (SKIN[c.modelName] || '#d4a18a') : x) };
 }
 
 // key: اسم القطعة أو null. بترجع ألوان اللي تحت [فوق، تحت، جزمة] أو null
 export function dressGar(c, key) {
   const G = c._gar || (c._gar = { model: null, sets: {}, on: null });
-  if (G.model !== c.model) { G.model = c.model; G.sets = {}; G.on = null; G.body = bodyOf(c.model); }
+  if (G.model !== c.model) { G.model = c.model; G.sets = {}; G.on = null; G.body = bodyOf(c.model); G.full = null; }
   const want = key && G.body && c.rb ? key : null;
   for (const k in G.sets) G.sets[k] && G.sets[k].objs.forEach(o => (o.visible = k === want));
   if (want && !(want in G.sets)) {
     try { G.sets[want] = build(c, G.body, want); } catch (e) { console.warn('garment', e); G.sets[want] = null; }
   }
   G.on = want && G.sets[want] ? want : null;
+  const S = G.on && G.sets[G.on]; if (G.body) { if (!G.full) G.full = G.body.geometry; G.body.geometry = S && S.bare ? S.bare : G.full; }
   return G.on ? G.sets[G.on].under : null;
 }
 export const garDbg = c => c._gar ? { on: c._gar.on, keys: Object.keys(c._gar.sets) } : null;

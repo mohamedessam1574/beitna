@@ -3,9 +3,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character, gateStep } from './character.js?v=150';
-import { dressGar } from './garments.js?v=150';
-import { clearArm, clearIdleArms, seatFeet, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface, stride } from './body.js?v=150';
+import { Character, gateStep } from './character.js?v=151';
+import { dressGar } from './garments.js?v=151';
+import { clearArm, clearIdleArms, seatFeet, sitDown, standUp, risePose, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface, stride } from './body.js?v=151';
 
 // شخصيات واقعية (Quaternius Universal Base Characters - CC0) + الكرتونية القديمة
 export const MODELS = {
@@ -130,7 +130,7 @@ const CLIP = {
   sit: 'sit', ride: 'sit', watch: 'sit', dine: 'sit', toilet: 'sit', guitar: 'idle', swing: 'sit', drive: 'drive',
   sleep: 'die', lie: 'die', nap: 'die',
   hug: 'holding-both', rock: 'holding-both', sing: 'holding-both', feedb: 'holding-both',
-  wish: 'idle', cook: 'interact-right', dishes: 'interact-right', wash: 'interact-right', laundry: 'crouch', sprinkle: 'interact-right', bbq: 'interact-right',
+  wish: 'idle', kick: 'idle', cook: 'interact-right', dishes: 'interact-right', wash: 'interact-right', laundry: 'crouch', sprinkle: 'interact-right', bbq: 'interact-right',
   fix: 'interact-right', open: 'pick-up', take: 'interact-right', chop: 'interact-right', brew: 'interact-right', feedp: 'interact-right', give: 'interact-right', eat: 'interact-right', drink: 'interact-right', water: 'interact-left',
   count: 'idle', slow: 'idle', push: 'holding-both', soak: 'sit', fill: 'interact-right', robe: 'interact-right', switch: 'interact-right', kneel: 'crouch', hide: 'crouch', pet: 'crouch', feed: 'crouch', clean: 'crouch', bathe: 'crouch', change: 'crouch', crawl: 'crouch',
 };
@@ -240,6 +240,7 @@ export class Avatar extends Character {
       // لبس بقطع حقيقية: الجاكيت/الفستان فوق الجسم، واللي تحته (القميص، البنطلون، الجزمة) بيتلوّن
       const gar = o && o.gar ? (typeof o.gar === 'string' ? (!o.g || o.g === g ? o.gar : null) : o.gar[g] || null) : null;
       const under = dressGar(this, gar);
+      this._skirt = under && ['galab', 'evening', 'dress', 'abaya', 'maidu'].includes(gar) ? .03 : 0;   // سُمك الجيبة: الإيد فوق القماش مش تحته
       const c = under || (o && o[g]);
       U.uK.value = c ? 1 : 0; U.uPat.value = o && o.pat ? 1 : 0;
       if (c) { U.uTop.value.set(c[0]); U.uBot.value.set(c[1]); U.uShoe.value.set(c[2]); }
@@ -361,18 +362,58 @@ export class Avatar extends Character {
     const p0 = this.root.position.clone(), y0 = this.yaw, had = !!this.pose;
     super.setPose(kind, spot);
     this.seat = null;
+    if (kind === 'lie' && spot && spot.lz) { this.root.position.x += Math.sin(this.yaw) * spot.lz; this.root.position.z += Math.cos(this.yaw) * spot.lz; }   // الراس تفضل على الفوطة
     if (spot && SEATED.has(kind) && kind !== 'swing') {
       const f = this.seat = fitSeat(spot);
       this.root.position.set(f.x, f.y, f.z);
     }
     // القعدة بالراحة (طلب محمد): الجسم بيلف ضهره للكرسي وينزل في نص ثانية بدل ما يتنقل مرة واحدة
     if (spot && !had && (SEATED.has(kind) || kind === 'nap') && kind !== 'swing') this.easeFrom(p0, y0, .5);
+    if (this._ease && spot && !had && SEATED.has(kind) && this.rb && this.model) { this._ease.sit = true; this._ease.dur = .75 + .4 * Math.min(1, Math.hypot(this._ease.dx, this._ease.dz)); }   // بيخطو وينزل على الكرسي (نسخة 151)
   }
   clearPose() {
     const was = this.pose && (SEATED.has(this.pose.kind) || this.pose.kind === 'nap') && this.pose.kind !== 'swing';
     const p0 = this.root.position.clone(), y0 = this.yaw;
+    const rise = was && this.pose.kind !== 'nap' && this.rb && this.model && this.root.visible ? risePose(this) : null, desk = !!(this.seat && this.seat.desk);
     super.clearPose();
     if (was) this.easeFrom(p0, y0, .4);   // والقومة كمان بالراحة
+    if (was && this._ease && rise && Math.abs(p0.y - this.root.position.y) < 1.2) Object.assign(this._ease, { up: true, desk, from: rise, wx: p0.x, wz: p0.z, dur: .95 });
+  }
+  // خطوة تمهيد بين 0 و1
+  _dirs() { const s = Math.sin(this.yaw), c = Math.cos(this.yaw); return { f: new THREE.Vector3(s, 0, c), l: new THREE.Vector3(c, 0, -s) }; }
+  _bp(n) { return this.model.getObjectByName('Bip01_' + n).getWorldPosition(new THREE.Vector3()); }
+  fright() {
+    const { f, l } = this._dirs(), k = THREE.MathUtils.smoothstep(this._mt, 0, .22), up = new THREE.Vector3(0, 1, 0);
+    this.lean('Bip01_Spine1', f, -.12 * k); this.root.updateMatrixWorld(true);
+    const hd = this._bp('Head');
+    for (const s of ['L', 'R']) {
+      const sg = s === 'L' ? 1 : -1, P = hd.clone().addScaledVector(f, .125).addScaledVector(l, sg * .062).add(new THREE.Vector3(0, -.03, 0));
+      this.grab(s, this._bp(`${s}_Hand`).lerp(P, k), up.clone().multiplyScalar(k).addScaledVector(l, -sg * .35).addScaledVector(f, .3 * (1 - k)), f.clone().negate().addScaledVector(l, -sg * .5), l.clone().multiplyScalar(sg * .7).add(new THREE.Vector3(0, -1, 0)), .3);
+    }
+  }
+  shiver() {
+    const { f, l } = this._dirs(), k = THREE.MathUtils.smoothstep(this._mt, 0, .35), up = new THREE.Vector3(0, 1, 0);
+    this.lean('Bip01_Spine1', f, .16 * k); this.lean('Bip01_Head', f, .2 * k); this.root.updateMatrixWorld(true);
+    for (const s of ['R', 'L']) {
+      const o = s === 'L' ? 'R' : 'L', sg = s === 'L' ? 1 : -1, sh = this._bp(`${o}_UpperArm`), el = this._bp(`${o}_Forearm`);
+      const P = sh.lerp(el, .5).addScaledVector(f, .075 + (s === 'L' ? .03 : 0)).addScaledVector(l, sg * .01); P.y += Math.sin(this.t * 7 + sg) * .02;
+      this.grab(s, this._bp(`${s}_Hand`).lerp(P, k), l.clone().multiplyScalar(-sg).addScaledVector(up, .35), f.clone().negate(), l.clone().multiplyScalar(sg * .5).add(new THREE.Vector3(0, -1, 0)).addScaledVector(f, .3), .3);
+    }
+  }
+  // وقعة الموزة: الرجلين بتطير لقدام وينزل على ضهره، وبعدين بيتوجع وركبته مرفوعة
+  slipFall() {
+    const { f, l } = this._dirs(), B = this.body, t = this._mt, k = Math.min(1, t / .42), e = k * k * (3 - 2 * k), up = new THREE.Vector3(0, 1, 0);
+    B.rotation.set(-Math.PI / 2 * e, 0, 0); B.position.set(0, .135 * e + Math.sin(Math.PI * k) * .06, .85 * e); this.root.updateMatrixWorld(true);
+    const fly = Math.max(0, 1 - Math.max(0, t - .3) / .35), g = this.root.position.y;
+    for (const s of ['L', 'R']) {
+      const sg = s === 'L' ? 1 : -1, H = this._bp(`${s}_Thigh`), bend = s === 'R' ? 1 : .15;
+      const T = H.clone().addScaledVector(f, (.82 - .4 * bend) * (1 - fly) + .62 * fly).addScaledVector(l, sg * .08); T.y = g + .1 + fly * (.5 + sg * .1) * e;
+      this.legIK(s, H.clone().addScaledVector(f, .1).lerp(T, 1), up.clone().addScaledVector(l, sg * .25));
+      const sh = this._bp(`${s}_UpperArm`), rub = s === 'R' ? THREE.MathUtils.smoothstep(t, .8, 1.2) : 0;
+      const P = sh.clone().addScaledVector(l, sg * .5).addScaledVector(f, .05); P.y = g + .05 + fly * .4;
+      if (rub) { const hd = this._bp('Head').addScaledVector(l, -.1).addScaledVector(f, -.09 + Math.sin(this.t * 9) * .025); hd.y += .05; P.lerp(hd, rub); }
+      this.grab(s, P, l.clone().multiplyScalar(sg * (1 - rub * 1.6)).addScaledVector(f, -.3 - rub * .4), new THREE.Vector3(0, -1, 0).lerp(l.clone().multiplyScalar(-sg), rub), l.clone().multiplyScalar(sg).addScaledVector(f, .5), .2);
+    }
   }
   // الجسم بيبدأ من المكان القديم ويوصل للجديد بالتدريج (المكان الحقيقي للحسابات بيتغير على طول)
   easeFrom(p0, y0, dur) {
@@ -525,6 +566,7 @@ export class Avatar extends Character {
     if (this.carry && (mode === 'idle' || mode === 'hand')) clip = 'holding-both';
     const hb = !!(this.holdBoth && this.rb && this.clips && this.clips['holding-both'] && (mode === 'idle' || mode === 'walk' || mode === 'hand'));
     if (hb && this.clips[clip]) { const b = clip + '#b'; if (!this.clips[b]) this.clips[b] = masked(this.clips[clip], false); clip = b; }
+    if (this._ease && this._ease.sit && this._ease.k > .56 && this.clips.idle) clip = 'idle';   // لسه واقف قدام الكرسي
     this.play(clip);
     this.armsLayer(hb);
     // المشي على قد السرعة الحقيقية: سرعة الخطوة وطولها محسوبين من المسافة اللي اتمشت فعلًا (نسخة 150)
@@ -546,20 +588,39 @@ export class Avatar extends Character {
     else if (this.rb && ['sleep', 'lie', 'slip'].includes(mode)) { B.rotation.order = 'YXZ'; B.rotation.set(-Math.PI / 2, 0, 0); B.position.y = .12; B.position.z = mode === 'slip' ? .9 : .3; }
     else if (['sleep', 'lie', 'nap'].includes(mode)) { B.position.y = this.real ? .02 : SLEEP.y; B.rotation.y = SLEEP.r; B.position.z = this.real ? -.45 : SLEEP.z; }
     if (this.rb && mode === 'swing') B.position.y = .01 - BUTT;
-    else if (this.rb && SEATED.has(mode)) { B.position.y = .01 - BUTT; seatFeet(this, this.seat || {}); restHands(this, this.seat || {}, dt); }
+    else if (this.rb && (SEATED.has(mode) || mode === 'ride')) {
+      B.position.y = .01 - BUTT; const e = this._ease && this._ease.sit ? this._ease : null;
+      if (e && sitDown(this, this.seat || {}, e, dt)) { const w = Math.min(1, Math.max(0, (1 - e.k - .5) / .42)); if (w > 0) restHands(this, this.seat || {}, dt, w * w * (3 - 2 * w)); }
+      else {
+        if (e) this._ease = null;
+        seatFeet(this, this.seat || {}); restHands(this, this.seat || {}, dt);
+      }
+    }
     else if (this.rb && mode === 'soak') { B.position.y = .01 - BUTT; this.fixLegs(); }
     else if (this.rb && mode === 'guitar') B.position.y = 0;
     else if (this.rb && (clip === 'crouch' || clip === 'pick-up')) { if (this.g === 'm') { _dir.set(-Math.sin(this.yaw), 0, -Math.cos(this.yaw)); this.lean('Bip01_Spine1', _dir, mode === 'clean' ? 0 : .32); this.lean('Bip01_Head', _dir, .15); } if (mode === 'clean') { _dir.set(Math.sin(this.yaw), 0, Math.cos(this.yaw)); this.lean('Bip01_Spine1', _dir, this.g === 'm' ? .12 : .5); } floorFeet(this); restHands(this, { noLap: 1, crouch: 1 }, dt); this._ikd = null; }
     else if (['sit', 'watch', 'dine', 'toilet', 'guitar', 'swing', 'ride'].includes(mode)) { B.position.y = this.rb ? .16 : -.02; if (this.rb) B.position.z = -.08; }
+    // شوطة الكورة: الرجل بترجع لورا وبعدين لقدام والدراعات بتوازن (نسخة 151)
+    if (mode === 'kick' && this.rb) {
+      const k = this._kt = (this._kt || 0) + dt, u = k < .22 ? -Math.sin(k / .22 * Math.PI / 2) : k < .42 ? -1 + 2.2 * ((k - .22) / .2) : 1.2 * Math.max(0, 1 - (k - .42) / .35), ft = this.model.getObjectByName('Bip01_R_Foot');
+      _dir.set(Math.sin(this.yaw), 0, Math.cos(this.yaw)); this.lean('Bip01_Spine1', _dir, -.12 * u);
+      if (ft) { const T = ft.getWorldPosition(new THREE.Vector3()).addScaledVector(_dir, u * .42); T.y += Math.abs(u) * .16 + (u > 0 ? u * .12 : 0); this.legIK('R', T, _dir.clone()); }
+    } else this._kt = 0;
     if (mode === 'drive') B.position.y = this.rb ? .05 : -.1;
     if (mode === 'slow') { B.rotation.z = Math.sin(this.t * 1.7) * .035; B.position.y = Math.abs(Math.sin(this.t * 1.7)) * .012; }
     if (mode === 'push') { B.rotation.x = .12; }
     if (mode === 'laugh') B.rotation.x = Math.sin(this.t * 16) * .05;
-    if (mode === 'scared') { B.position.y = Math.abs(Math.sin(this.t * 14)) * .25; B.rotation.z = Math.sin(this.t * 25) * .08; }
-    if (mode === 'wet') B.rotation.z = Math.sin(this.t * 40) * .04;
-    if (mode === 'slip') B.position.y = .05;
+    this._mt = this._mk === mode ? (this._mt || 0) + dt : 0; this._mk = mode;   // بقاله قد إيه في الحركة دي
+    // الخضة: نطة لفوق وبعدين رعشة صغيرة والإيدين على البُق. والمبلول: حاضن نفسه وبيترعش (نسخة 151)
+    if (mode === 'scared') { const h = Math.max(0, 1 - this._mt / .5); B.position.y = Math.abs(Math.sin(this._mt * 9)) * .2 * h; B.rotation.z = Math.sin(this.t * 25) * (.012 + .05 * h); if (this.rb && !this.noFx) this.fright(dt); }
+    if (mode === 'wet') { B.rotation.z = Math.sin(this.t * 40) * .014; if (this.rb && !this.noFx) this.shiver(); }
+    if (mode === 'slip') { if (this.rb) this.slipFall(); else B.position.y = .05; }
     if (str > 1 && mode === 'walk') { B.position.y -= .03 * (str - 1); stride(this, str); }
-    if (this._ease) {
+    if (this._ease && this._ease.up) {
+      const e = this._ease, P = this.root.position;
+      if (this.pose || LYING.has(mode) || mode === 'slip' || Math.hypot(P.x - e.wx, P.z - e.wz) > 2.4 || (!SEATED.has(mode) && !standUp(this, e, dt))) this._ease = null;
+    } else if (this._ease && this._ease.sit) { if (!SEATED.has(mode)) this._ease = null; }
+    else if (this._ease) {
       const e = this._ease; e.k -= dt / e.dur;
       if (e.k <= 0) this._ease = null;
       else {

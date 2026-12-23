@@ -568,7 +568,7 @@ export function initKitchen(ctx) {
       if (m === 'push') { const k = (c.pushK || 0) * .18; c.armIK('L', front(_pl, .38 + k, .18, .3), pole('L', -.2)); c.armIK('R', front(_pr, .38 + k, -.18, .3), pole('R', -.2)); return true; }
       return false;
     }
-    if (m === 'feedp' || (m === 'eat' && BOTH.has(h.t))) {
+    if (m === 'feedp' || ((m === 'eat' || c._eats) && BOTH.has(h.t))) {
       // الطبق على كف الشمال، والمعلقة رايحة جاية من الطبق للبُق (طرف المعلقة هو اللي بيوصل، مش الإيد)
       const C = front(_c, .3, .1, .5);
       c.grab('L', _pl.copy(C).add(_t2.set(0, -.012, 0)), _d1.copy(_f).multiplyScalar(.8).addScaledVector(_l, -.6), _t2.set(0, 1, 0), pole('L'), .2); h._c = C.clone();
@@ -662,7 +662,7 @@ export function initKitchen(ctx) {
       e = { key, obj: makeProp(h), spoon: null }; scene.add(e.obj); props.set(c, e);
     }
     const mo = e.obj.userData.mound; if (mo) { const k = Math.max(.25, 1 - h.b / BITES); mo.scale.set(k, .42 * k, k); }
-    const feeding = c.mode === 'feedp' || (c.mode === 'eat' && BOTH.has(h.t));
+    const feeding = c.mode === 'feedp' || ((c.mode === 'eat' || c._eats) && BOTH.has(h.t));
     const B = bonesOf(c), yaw = c.yaw;
     const fx = Math.sin(yaw), fz = Math.cos(yaw);
     e.obj.quaternion.setFromAxisAngle(_up, yaw);

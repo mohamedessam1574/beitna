@@ -1,0 +1,323 @@
+// 🎬 التفاعلات زي الحقيقة (نسخة 125، طلب محمد): كل حاجة بتتحسب من اللي كل واحد بيعمله دلوقتي (حركته ومكانه)،
+// فالاتنين بيشوفوا نفس الحاجة من غير أي حاجة زيادة على الشبكة.
+// - التلاجة والدولاب والغسالة والميكروويف بيتفتحوا وانت بتستعملهم ويتقفلوا بعدها
+// - الأكل والشرب من التلاجة: ساندوتش أو علبة عصير في إيدك
+// - شغل البيت بحاجة في الإيد: إسفنجة وطبق في الحوض، رشاشة للزرع، هدوم للغسالة، ماشة في الشواية
+// - الجيتار: إيد على الرقبة وإيد بتعزف على الأوتار
+// - كراسي السفرة بتتشد وانت داخل تقعد وترجع وانت قاعد
+// - الهدية: الشريطة بتتفك والغطا بيتشال وبيطلع اللي جواها
+// - أكل السمك وانت واقف بترش بصوابعك، وغسيل الوش بمية نازلة من الحنفية
+// - النوم على الكنبة: مخدة تحت راسك، ركبة متنية ودراعات مرتاحة، والكوتشي مقلوع جنب الكنبة
+import * as THREE from 'three';
+
+export function initReal(ctx) {
+  const { world, scene, sfx } = ctx;
+  const I = id => world.items[id];
+  const chars = () => (ctx.chars() || []).filter(c => c && c.root && c.root.visible);
+  const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .6, ...o });
+  const box = (p, w, h, d, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = true; p.add(o); return o; };
+  const near = (c, it, d) => !!(it && it.obj && it.obj.visible !== false && Math.hypot(c.pos.x - it.x, c.pos.z - it.z) < d);
+  const sm = k => k * k * (3 - 2 * k);
+  const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _f = new THREE.Vector3(), _l = new THREE.Vector3(), _n = new THREE.Vector3(), _t = new THREE.Vector3(), _q = new THREE.Quaternion(), _up = new THREE.Vector3(0, 1, 0);
+  const bone = (c, n) => { if (!c.model) return null; c._rb = c._rbM === c.model ? c._rb : (c._rbM = c.model, {}); return c._rb[n] !== undefined ? c._rb[n] : (c._rb[n] = c.model.getObjectByName(n) || null); };
+  const wpos = (c, n, out) => { const b = bone(c, n); return b ? b.getWorldPosition(out) : null; };
+  // اتجاهات الشخصية: قدام وشمال، ونقطة قدامه تحت الرقبة
+  const frame = c => { _f.set(Math.sin(c.yaw), 0, Math.cos(c.yaw)); _l.set(Math.cos(c.yaw), 0, -Math.sin(c.yaw)); return wpos(c, 'Bip01_Neck', _n); };
+  const front = (out, fw, lf, dn) => out.copy(_n).addScaledVector(_f, fw).addScaledVector(_l, lf).add(_t.set(0, -dn, 0));
+  const pole = (side, up = -.5) => new THREE.Vector3().copy(_l).multiplyScalar(side === 'L' ? .7 : -.7).addScaledVector(_f, -.25).add(_t.set(0, up, 0)).normalize();
+  const canIK = c => !!(c.armIK && c.model && c.rb);
+
+  /* ================= الأجهزة اللي بتتفتح ================= */
+  const APP = [
+    { id: 'fridge', d: 1.4, modes: ['eat', 'drink', 'take'], snd: 'drawer' },
+    { id: 'micro', d: 1.1, modes: ['take'], snd: 'drawer' },
+    { id: 'washer', d: 1.4, modes: ['laundry'], snd: 'drawer' },
+    { id: 'wardrobe', d: 1.5, modes: [], snd: 'doorOpen' },
+  ].map(a => ({ ...a, k: 0, until: 0 }));
+  const pulse = (id, s = 4) => { const a = APP.find(q => q.id === id); if (a) a.until = performance.now() + s * 1000; };
+  function appliances(dt, cs) {
+    const now = performance.now();
+    for (const a of APP) {
+      const it = I(a.id), doors = it && it.obj && it.obj.userData.doors; if (!doors) continue;
+      if (a.id === 'wardrobe' && ctx.hsOn && ctx.hsOn()) continue; // الاستغماية بتفتح الدولاب بنفسها
+      const want = now < a.until || cs.some(c => a.modes.includes(c.mode) && near(c, it, a.d));
+      const was = a.k;
+      a.k += Math.max(-dt * 2.6, Math.min(dt * 3.2, (want ? 1 : 0) - a.k));
+      if (was === a.k) continue;
+      if (was < .02 && a.k >= .02) sfx(a.snd, { at: { x: it.x, z: it.z }, vol: .45 });
+      if (was > .15 && a.k <= .15) sfx('doorClose', { at: { x: it.x, z: it.z }, vol: .3 });
+      const e = sm(a.k);
+      doors.forEach((d, i) => { d.p.rotation.y = d.open * e * (a.id === 'fridge' && i === 1 ? .9 : 1); });
+    }
+  }
+
+  /* ================= الحاجات اللي في الإيد ================= */
+  const mk = {
+    sandwich() { const g = new THREE.Group(); box(g, .11, .025, .08, M('#e8c17a'), 0, 0, 0); box(g, .115, .012, .085, M('#7fc97f'), 0, .016, 0); box(g, .11, .012, .08, M('#c0392b'), 0, .026, 0); box(g, .11, .025, .08, M('#e8c17a'), 0, .045, 0); return g; },
+    juice() { const g = new THREE.Group(); box(g, .06, .11, .04, M('#f39c12'), 0, 0, 0); box(g, .061, .04, .041, M('#ffffff'), 0, .02, 0); const s = box(g, .006, .06, .006, M('#ffffff'), .015, .08, 0); s.rotation.z = .3; return g; },
+    plate() { const g = new THREE.Group(); const p = new THREE.Mesh(new THREE.CylinderGeometry(.11, .08, .015, 20), M('#f7f5f0', { roughness: .3 })); p.rotation.x = -1.1; g.add(p); const f = new THREE.Mesh(new THREE.CircleGeometry(.05, 12), M('#ffffff', { transparent: true, opacity: .8 })); f.position.set(0, .01, .006); f.rotation.x = -1.1 + Math.PI / 2 - Math.PI / 2; g.add(f); return g; },
+    sponge() { const g = new THREE.Group(); box(g, .08, .03, .05, M('#f6d743', { roughness: 1 }), 0, 0, 0); box(g, .08, .01, .05, M('#2f9e6d', { roughness: 1 }), 0, -.02, 0); return g; },
+    can() {
+      const g = new THREE.Group(), m = M('#2f8fd0', { roughness: .4 });
+      const b = new THREE.Mesh(new THREE.CylinderGeometry(.07, .08, .16, 14), m); g.add(b);
+      const sp = new THREE.Mesh(new THREE.CylinderGeometry(.012, .018, .22, 8), m); sp.rotation.x = Math.PI / 2 - .5; sp.position.set(0, .03, .14); g.add(sp);
+      const h = new THREE.Mesh(new THREE.TorusGeometry(.06, .012, 6, 12, Math.PI), m); h.position.set(0, .06, -.04); h.rotation.y = Math.PI / 2; g.add(h);
+      g.userData.spout = new THREE.Vector3(0, .1, .24);
+      return g;
+    },
+    clothes() { const g = new THREE.Group(); [['#e2574c', 0], ['#3b6ea8', .03], ['#ffffff', .055]].forEach(([c, y], i) => { const s = box(g, .2 - i * .03, .035, .14, M(c, { roughness: 1 }), i * .01, y, 0); s.rotation.y = i * .4; }); return g; },
+    tongs() { const g = new THREE.Group(), m = M('#c9ccd0', { metalness: .85, roughness: .25 }); [-1, 1].forEach(s => { const a = box(g, .012, .006, .3, m, s * .012, 0, .13); a.rotation.y = s * .06; }); box(g, .03, .02, .06, M('#222'), 0, 0, -.02); return g; },
+    flakes() { const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, .07, 10), M('#f2c14e')); g.add(b); const t = new THREE.Mesh(new THREE.CylinderGeometry(.026, .026, .015, 10), M('#e2574c')); t.position.y = .04; g.add(t); return g; },
+  };
+  const held = new Map(); // char -> {kind, obj}
+  function hold(c, kind) {
+    let h = held.get(c);
+    if (h && h.kind !== kind) { scene.remove(h.obj); held.delete(c); h = null; }
+    if (!kind) return null;
+    if (!h) { h = { kind, obj: mk[kind]() }; scene.add(h.obj); held.set(c, h); }
+    return h.obj;
+  }
+  // حاجتين في الإيدين (طبق وإسفنجة)
+  const held2 = new Map();
+  function hold2(c, kind) {
+    let h = held2.get(c);
+    if (h && h.kind !== kind) { scene.remove(h.obj); held2.delete(c); h = null; }
+    if (!kind) return null;
+    if (!h) { h = { kind, obj: mk[kind]() }; scene.add(h.obj); held2.set(c, h); }
+    return h.obj;
+  }
+  const yawQ = (c, x = 0) => _q.setFromEuler(new THREE.Euler(x, c.yaw, 0, 'YXZ'));
+  // نقط المية / أكل السمك اللي بتنزل
+  const drops = [];
+  const dropGeo = new THREE.SphereGeometry(.012, 5, 4), waterM = M('#8fd3ff', { transparent: true, opacity: .75, roughness: .1 }), flakeM = M('#e67e22');
+  function drip(p, v, m, floor, life = 1.2) {
+    let d = drops.find(q => !q.on);
+    if (!d) { if (drops.length > 60) return; d = { o: new THREE.Mesh(dropGeo, m), v: new THREE.Vector3() }; scene.add(d.o); drops.push(d); }
+    d.on = true; d.o.visible = true; d.o.material = m; d.o.position.copy(p); d.v.copy(v); d.floor = floor; d.life = life; d.flake = m === flakeM;
+  }
+  function animDrops(dt) {
+    for (const d of drops) {
+      if (!d.on) continue;
+      d.life -= dt;
+      if (d.o.position.y > d.floor) { d.v.y -= (d.flake ? 1.2 : 9.8) * dt; if (d.flake) d.v.y = Math.max(d.v.y, -.35); d.o.position.addScaledVector(d.v, dt); }
+      else { d.o.position.y = d.floor; d.v.set(0, 0, 0); }
+      if (d.life <= 0) { d.on = false; d.o.visible = false; }
+    }
+  }
+
+  /* ================= الإيدين في كل شغلانة ================= */
+  let dripT = 0;
+  function hands(dt, t, cs) {
+    dripT -= dt;
+    const live = new Set(), live2 = new Set();
+    for (const c of cs) {
+      const m = c.mode;
+      // الأكل والشرب من التلاجة: الحاجة في الإيد اليمين وبتروح للبُق مع حركة الأكل
+      if ((m === 'eat' || m === 'drink') && near(c, I('fridge'), 1.4) && c.model) {
+        const o = hold(c, m === 'eat' ? 'sandwich' : 'juice'); live.add(c);
+        const hb = wpos(c, 'Bip01_R_Hand', _a);
+        if (hb) { frame(c); o.position.copy(hb).addScaledVector(_f, .05).add(_t.set(0, .01, 0)); o.quaternion.copy(yawQ(c)); }
+        continue;
+      }
+      if (!canIK(c) || !frame(c)) continue;
+      // المواعين: طبق في الشمال فوق الحوض والإسفنجة بتلف عليه
+      if (m === 'dishes' && near(c, I('ksink'), 1.3)) {
+        front(_a, .42, .1, .62); c.armIK('L', _a, pole('L'));
+        front(_b, .43, -.02, .6).add(_t.set(Math.cos(t * 7) * .04, Math.sin(t * 9) * .015, 0).applyQuaternion(yawQ(c)));
+        c.armIK('R', _b, pole('R'));
+        const p = hold2(c, 'plate'); live2.add(c); p.position.copy(_a).addScaledVector(_l, -.05); p.quaternion.copy(yawQ(c));
+        const s = hold(c, 'sponge'); live.add(c); s.position.copy(_b).add(_t.set(0, .02, 0)); s.quaternion.copy(yawQ(c));
+        continue;
+      }
+      // سقي الزرع: الرشاشة في اليمين مايلة والمية نازلة
+      if (m === 'water') {
+        const tilt = .55 + Math.sin(t * 1.5) * .08;
+        front(_b, .38, -.16, .55); c.armIK('R', _b, pole('R'));
+        const o = hold(c, 'can'); live.add(c); o.position.copy(_b).add(_t.set(0, -.06, 0)); o.quaternion.copy(yawQ(c, tilt));
+        if (dripT <= 0) { const sp = o.localToWorld(_t.copy(o.userData.spout)); drip(sp, _a.copy(_f).multiplyScalar(.4).add(_t.set((Math.random() - .5) * .1, -.2, 0)), waterM, .05, 1); }
+        continue;
+      }
+      // الغسالة: قاعد قدامها والهدوم في إيده بتدخل الباب
+      if (m === 'laundry' && near(c, I('washer'), 1.4)) {
+        const it = I('washer'); it.obj.updateMatrixWorld(); const door = it.obj.localToWorld(_a.set(0, .45, .32));
+        const k = (Math.sin(t * 2.2) + 1) / 2;
+        _b.copy(_n).addScaledVector(_f, .3).add(_t.set(0, -.45, 0)).lerp(door, .35 + k * .5);
+        c.armIK('L', _t.copy(_b).addScaledVector(_l, .08), pole('L', -.2)); c.armIK('R', _a.copy(_b).addScaledVector(_l, -.08), pole('R', -.2));
+        const o = hold(c, 'clothes'); live.add(c); o.position.copy(_b).add(_t.set(0, -.02, 0)); o.quaternion.copy(yawQ(c));
+        continue;
+      }
+      // الشواية: ماشة في اليمين بتقلب
+      if (m === 'bbq') {
+        const k = Math.max(0, Math.sin(t * 3)); front(_b, .45, -.1, .62 - k * .06); c.armIK('R', _b, pole('R'));
+        const o = hold(c, 'tongs'); live.add(c); o.position.copy(_b); o.quaternion.copy(yawQ(c, .35 + k * .3));
+        continue;
+      }
+      // الوش: الإيدين تحت المية وبعدين على الوش
+      if (m === 'wash' && near(c, I('bsink'), 1.2)) {
+        const ph = (t % 2.4) / 2.4, k = ph < .4 ? 0 : ph < .55 ? sm((ph - .4) / .15) : ph < .85 ? 1 : 1 - sm((ph - .85) / .15);
+        const hd = wpos(c, 'Bip01_Head', _a);
+        for (const s of ['L', 'R']) {
+          const sd = s === 'L' ? 1 : -1;
+          front(_b, .4, sd * .05, .62);
+          if (hd) _b.lerp(_t.copy(hd).addScaledVector(_f, .1).addScaledVector(_l, sd * .05).add(new THREE.Vector3(0, -.04, 0)), k);
+          c.armIK(s, _b, pole(s, -.3));
+        }
+        continue;
+      }
+      // أكل السمك: واقف ورافع إيده فوق الحوض وبيرش بصوابعه
+      if (m === 'sprinkle' && near(c, I('aquarium'), 1.4)) {
+        const it = I('aquarium');
+        _b.set(it.x, 1.5, it.z).lerp(_n, .35).add(_t.set(Math.sin(t * 14) * .01, Math.sin(t * 3) * .02, 0));
+        c.armIK('R', _b, pole('R', -.2));
+        const o = hold(c, 'flakes'); live.add(c); o.position.copy(_b).add(_t.set(0, -.03, 0)); o.quaternion.copy(yawQ(c, 2.2));
+        if (dripT <= 0) drip(_a.copy(_b).add(_t.set(0, -.06, 0)), _t.set((Math.random() - .5) * .08, -.1, (Math.random() - .5) * .08), flakeM, 1.3, 2.2);
+        continue;
+      }
+      // الجيتار: الشمال على الرقبة واليمين بتعزف على الأوتار
+      if (m === 'guitar' && c.heldGuitar) {
+        const g = c.heldGuitar; g.updateWorldMatrix(true, false);
+        c.armIK('L', g.localToWorld(_a.set(0, .98, .05)), pole('L', -.6));
+        c.armIK('R', g.localToWorld(_b.set(.02, .4 + Math.sin(t * 9) * .035, .1)), pole('R', -.3));
+        continue;
+      }
+    }
+    if (dripT <= 0) dripT = .09;
+    for (const [c] of held) if (!live.has(c)) hold(c, null);
+    for (const [c] of held2) if (!live2.has(c)) hold2(c, null);
+  }
+
+  /* ================= مية الحنفية في الحمام ================= */
+  let stream = null;
+  function faucet(cs) {
+    const it = I('bsink'); if (!it || !it.obj) return;
+    if (!stream) {
+      stream = new THREE.Mesh(new THREE.CylinderGeometry(.007, .01, .17, 8), M('#bfe8ff', { transparent: true, opacity: .6, roughness: .05 }));
+      stream.position.set(0, .885, -.1); stream.castShadow = false; it.obj.add(stream);
+    }
+    stream.visible = cs.some(c => c.mode === 'wash' && near(c, it, 1.2));
+    if (stream.visible) stream.scale.x = stream.scale.z = .9 + Math.random() * .25;
+  }
+
+  /* ================= كراسي السفرة ================= */
+  const chairs = [];
+  function tableChairs(dt, cs) {
+    const T = I('table'); if (!T || !T.obj) return;
+    if (!chairs.length) T.obj.children.forEach(o => { if (o.isGroup && Math.abs(Math.abs(o.position.z) - .72) < .01) chairs.push({ o, z: o.position.z, k: 0, sat: false }); });
+    if (ctx.hsOn && ctx.hsOn()) return;
+    T.obj.updateMatrixWorld();
+    for (const ch of chairs) {
+      const w = ch.o.getWorldPosition(_a);
+      const sat = cs.some(c => c.pose && Math.hypot(c.pos.x - w.x, c.pos.z - w.z) < .3);
+      // داخل يقعد (رايح مكان الكرسي) أو لسه قايم: الكرسي بيتشد لبرّه
+      const coming = !sat && cs.some(c => c.mode === 'walk' && c.path && c.path.length && (() => { const e = c.path[c.path.length - 1]; const d = Math.hypot(e.x - w.x, e.y - w.z); return d < .5 && Math.hypot(c.pos.x - w.x, c.pos.z - w.z) < 1.6; })());
+      if (ch.sat && !sat) ch.left = performance.now();
+      ch.sat = sat;
+      const out = coming || (!sat && performance.now() - (ch.left || 0) < 900);
+      const was = ch.k;
+      ch.k += Math.max(-dt * 2.2, Math.min(dt * 2.6, (out ? 1 : 0) - ch.k));
+      if (was < .05 && ch.k >= .05) sfx('drawer', { at: { x: w.x, z: w.z }, vol: .25 });
+      if (was !== ch.k || Math.abs(ch.o.position.z - ch.z) > .001 && ch.k === 0) ch.o.position.z = ch.z + Math.sign(ch.z) * sm(ch.k) * .32;
+    }
+  }
+
+  /* ================= الهدية ================= */
+  let gift = null;
+  function giftAnim(dt, cs) {
+    const it = I('gift'); if (!it || !it.obj) return;
+    const g = it.obj;
+    if (!gift) {
+      const kids = g.children.slice();
+      const glow = new THREE.Mesh(new THREE.OctahedronGeometry(.09), M('#ffd54a', { emissive: '#ffb300', emissiveIntensity: .9, metalness: .6, roughness: .2 }));
+      glow.position.set(0, .3, 0); glow.visible = false; g.add(glow);
+      gift = { kids, base: kids.map(o => ({ p: o.position.clone(), r: o.rotation.clone(), s: o.scale.clone() })), k: 0, glow, vis: g.visible };
+    }
+    if (g.visible && !gift.vis) reset();
+    gift.vis = g.visible;
+    if (!g.visible) return;
+    const opening = cs.some(c => c.mode === 'open' && near(c, it, 1.3));
+    if (!opening && gift.k === 0) return;
+    if (opening) gift.k = Math.min(1, gift.k + dt / 1.3);
+    const k = gift.k, [, lid, rv, rh, b1, b2] = gift.kids, B = gift.base;
+    const untie = sm(Math.min(1, k / .3));
+    [rv, rh].forEach((o, i) => { if (!o) return; const b = B[i + 2]; o.scale.set(b.s.x, b.s.y * (1 - untie), b.s.z); o.position.y = b.p.y + (1 - (1 - untie)) * .28; o.visible = untie < .98; });
+    [b1, b2].forEach((o, i) => { if (!o) return; const b = B[i + 4]; o.position.set(b.p.x + (i ? 1 : -1) * untie * .25, b.p.y + untie * .4, b.p.z); o.rotation.z = b.r.z + untie * 3; o.visible = untie < .95; });
+    const off = sm(Math.max(0, Math.min(1, (k - .25) / .45)));
+    if (lid) { const b = B[1]; lid.position.set(b.p.x + off * .5, b.p.y + Math.sin(off * Math.PI) * .35 - off * .45, b.p.z + off * .15); lid.rotation.set(b.r.x, b.r.y, b.r.z - off * 1.2); }
+    const pop = Math.max(0, (k - .55) / .45);
+    gift.glow.visible = pop > 0; gift.glow.position.y = .3 + sm(Math.min(1, pop)) * .45; gift.glow.rotation.y += dt * 4; gift.glow.scale.setScalar(.6 + pop * .6);
+  }
+  function reset() {
+    if (!gift) return;
+    gift.kids.forEach((o, i) => { const b = gift.base[i]; o.position.copy(b.p); o.rotation.copy(b.r); o.scale.copy(b.s); o.visible = true; });
+    gift.glow.visible = false; gift.k = 0;
+  }
+
+  /* ================= النوم على الكنبة ================= */
+  const naps = new Map(); // char -> {pillow, shoes, shoe}
+  const pillowM = M('#f3efe6', { roughness: .95 }), sockC = new THREE.Color('#3b4a66');
+  function makeShoes(col) {
+    const g = new THREE.Group(), up = M(col, { roughness: .6 }), sole = M('#f1f1ef', { roughness: .7 });
+    [-1, 1].forEach(s => {
+      const sh = new THREE.Group(); sh.position.set(s * .07, 0, s * .03); sh.rotation.y = s * .15;
+      const u = new THREE.Mesh(new THREE.SphereGeometry(.07, 12, 8), up); u.scale.set(.72, .55, 1.85); u.position.set(0, .045, .01); sh.add(u);
+      const so = new THREE.Mesh(new THREE.BoxGeometry(.1, .02, .26), sole); so.position.y = .01; sh.add(so);
+      sh.traverse(o => { if (o.isMesh) o.castShadow = true; }); g.add(sh);
+    });
+    return g;
+  }
+  function napping(dt, cs) {
+    const list = new Set(cs.filter(c => c.mode === 'nap' && c.model));
+    for (const [c, n] of naps) if (!list.has(c)) {
+      scene.remove(n.pillow); scene.remove(n.shoes);
+      const U = c.rbU || c.realU; if (U && U.uShoe && n.shoe) U.uShoe.value.copy(n.shoe);
+      naps.delete(c);
+    }
+    const sofa = I('sofa');
+    for (const c of list) {
+      let n = naps.get(c);
+      const U = c.rbU || c.realU;
+      if (!n) {
+        const pillow = new THREE.Mesh(new THREE.SphereGeometry(.2, 16, 10), pillowM); pillow.scale.set(1.15, .32, .8); pillow.castShadow = true; pillow.receiveShadow = true; scene.add(pillow);
+        const shoe = U && U.uShoe ? U.uShoe.value.clone() : new THREE.Color('#2e2f33');
+        const shoes = makeShoes('#' + shoe.getHexString()); scene.add(shoes);
+        n = { pillow, shoes, shoe }; naps.set(c, n);
+      }
+      // شراب بدل الكوتشي، والكوتشي على الأرض جنب الكنبة
+      if (U && U.uShoe && !U.uShoe.value.equals(sockC)) U.uShoe.value.copy(sockC);
+      const hd = wpos(c, 'Bip01_Head', _a), pv = wpos(c, 'Bip01_Pelvis', _b);
+      if (hd && pv) {
+        const ax = _t.subVectors(hd, pv).setY(0).normalize();
+        n.pillow.position.set(hd.x + ax.x * .05, hd.y - .13, hd.z + ax.z * .05);
+        n.pillow.rotation.y = Math.atan2(ax.x, ax.z) + Math.PI / 2;
+        const ft = wpos(c, 'Bip01_R_Foot', new THREE.Vector3());
+        if (ft && sofa) { const fr = new THREE.Vector3(Math.sin(sofa.ry), 0, Math.cos(sofa.ry)); n.shoes.position.set(ft.x + fr.x * .6, 0, ft.z + fr.z * .6); n.shoes.rotation.y = sofa.ry + .3; }
+      }
+      if (!c.rb || !c.armIK) continue;
+      // دراعات مرتاحة على البطن، وركبة متنية
+      const sp = wpos(c, 'Bip01_Spine1', new THREE.Vector3()), pl = pv && pv.clone();
+      if (sp && pl) {
+        const belly = sp.clone().lerp(pl, .35).add(new THREE.Vector3(0, .13, 0));
+        const side = new THREE.Vector3().crossVectors(_up, _t.subVectors(sp, pl).setY(0).normalize());
+        c.armIK('R', belly.clone().addScaledVector(side, -.04), new THREE.Vector3(0, .3, 0).addScaledVector(side, -1).normalize());
+        c.armIK('L', belly.clone().addScaledVector(side, .07).add(new THREE.Vector3(0, .01, 0)).addScaledVector(_t.subVectors(sp, pl).setY(0).normalize(), .12), new THREE.Vector3(0, .3, 0).addScaledVector(side, 1).normalize());
+        if (c.legIK) {
+          const fr = wpos(c, 'Bip01_R_Foot', new THREE.Vector3());
+          if (fr) c.legIK('R', fr.lerp(pl, .28).add(new THREE.Vector3(0, .02, 0)), new THREE.Vector3(0, 1, 0));
+        }
+      }
+    }
+  }
+
+  function update(dt, t) {
+    const cs = chars();
+    try { appliances(dt, cs); } catch (e) { console.warn('real app', e); }
+    try { hands(dt, t, cs); } catch (e) { console.warn('real hands', e); }
+    try { faucet(cs); } catch (e) { }
+    try { tableChairs(dt, cs); } catch (e) { console.warn('real chairs', e); }
+    try { giftAnim(dt, cs); } catch (e) { console.warn('real gift', e); }
+    try { napping(dt, cs); } catch (e) { console.warn('real nap', e); }
+    animDrops(dt);
+  }
+  const dbg = () => ({ app: Object.fromEntries(APP.map(a => [a.id, +a.k.toFixed(2)])), held: [...held].map(([c, h]) => h.kind), held2: [...held2].map(([c, h]) => h.kind), chairs: chairs.map(c => +c.k.toFixed(2)), gift: gift && +gift.k.toFixed(2), stream: !!(stream && stream.visible), naps: naps.size, drops: drops.filter(d => d.on).length });
+  return { update, pulse, dbg, resetGift: reset };
+}

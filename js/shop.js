@@ -2,9 +2,9 @@
 // الطيار بيرن الجرس وبيسلّمك الكرتونة وتفتحها بإيدك. مكونات الطبخ بتتشترى وبتخلص من التلاجة،
 // تكييف بيبرّد أو يدفّي الأوضة، ميكروويف، بلايستيشن بماتش كورة حقيقي، شاشة أكبر، وهدايا تديها لحبيبك بإيدك.
 import * as THREE from 'three';
-import { SHOP } from './world.js?v=123';
-import { OUTFITS } from './avatar.js?v=123';
-import { DISHES } from './kitchen.js?v=123';
+import { SHOP } from './world.js?v=142';
+import { OUTFITS } from './avatar.js?v=142';
+import { DISHES } from './kitchen.js?v=142';
 
 /* ======================= الكتالوج ======================= */
 export const CATS = [
@@ -13,6 +13,7 @@ export const CATS = [
   { id: 'mkt', n: 'سوبرماركت', ic: '🛒' },
   { id: 'gift', n: 'هدايا', ic: '🎁' },
   { id: 'wear', n: 'لبس', ic: '👕' },
+  { id: 'svc', n: 'خدمات', ic: '🧹' },
 ];
 const DEV = [
   { id: 'micro', name: 'ميكروويف', icon: '♨️', price: 350, lvl: 2, d: 'بيسخّن البيتزا الفروزن والفشار في ثواني' },
@@ -38,11 +39,13 @@ export const MKT = {
   milk: { name: 'لبن أطفال', icon: '🍼', price: 10, u: 4, un: 'ببرونة' },
   fpizza: { name: 'بيتزا فروزن', icon: '🍕', price: 30, u: 2, un: 'بيتزا', micro: 1 },
   corn: { name: 'فشار ميكروويف', icon: '🍿', price: 8, u: 3, un: 'كيس', micro: 1 },
+  catfood: { name: 'أكل قطط', icon: '🐟', price: 12, u: 4, un: 'طبق' },
+  dogfood: { name: 'أكل كلاب', icon: '🍖', price: 18, u: 4, un: 'طبق' },
 };
 export const USE = {
   eggs: { egg: 2, butter: 1 }, fries: { potato: 1, salt: 1 }, pasta: { pasta: 1, tomato: 1, onion: 1 },
   molokhia: { molokhia: 1, chicken: 1, garlic: 1 }, koshary: { rice: 1, pasta: 1, onion: 1, tomato: 1 },
-  tea: { tea: 1 }, coffee: { coffee: 1 }, bottle: { milk: 1 }, pizza: { fpizza: 1 }, popcorn: { corn: 1 },
+  tea: { tea: 1 }, coffee: { coffee: 1 }, bottle: { milk: 1 }, pizza: { fpizza: 1 }, popcorn: { corn: 1 }, catfood: { catfood: 1 }, dogfood: { dogfood: 1 },
 };
 const STARTER = { egg: 6, butter: 3, potato: 2, salt: 6, pasta: 3, tomato: 3, onion: 3, molokhia: 1, chicken: 1, garlic: 3, rice: 2, tea: 8, coffee: 6, milk: 3 };
 const GIFTS = {
@@ -88,6 +91,7 @@ export function initShop(ctx) {
   const money = n => `${n} ج`;
   const vf = (g, m, f) => g === 'f' ? f : m;
   const pron = g => g === 'f' ? 'ها' : 'ه';
+  const ext = {};
   let orders = {}, pantry = null, inv = {}, wardrobe = {}, ac = null, gifts = {}, tab = 'dev', flow = 0, refreshT = 0, pantryInit = false;
 
   /* ======================= العروض: كل 3 أيام خصم على حاجة ======================= */
@@ -781,12 +785,14 @@ export function initShop(ctx) {
     if (tab === 'mkt') items = Object.entries(MKT).map(([id, s]) => card({ id, ...s, lvl: 1 }, 'mkt'));
     if (tab === 'gift') items = Object.entries(GIFTS).map(([id, s]) => card({ id, ...s }, 'gift'));
     if (tab === 'wear') items = Object.entries(WEAR).map(([id, s]) => card({ id, name: s.n, icon: s.ic, price: s.price, lvl: 1 }, 'wear'));
+    if (tab === 'svc') items = ext.svc ? ext.svc.items() : [];   // خدمات (الخدامة، نسخة 142)
     const note = tab === 'mkt' ? '<p class="shnote">كل أكلة بتاخد مكوناتها من التلاجة، ولما تخلص لازم تطلبوا تاني 🧊</p>' : tab === 'gift' ? '<p class="shnote">الهدية بتيجي ديليفري، وبعدين تدوس على حبيبك وتديهاله بإيدك ❤️</p>' : tab === 'wear' ? '<p class="shnote">اللبس بيوصل لدولابك، وتلبسه من الدولاب في أوضة النوم 👕</p>' : '';
     const html = `<p style="margin:0 2px 6px;color:var(--muted);font-weight:700">معاكم ${money(ctx.eco().coins)} · لفل ${lvl()} · التوصيل ببلاش 🛵</p>` + dealHTML + ordHTML + tabs + note + `<div class="shop">${items.join('')}</div>`;
     ctx.openPanel('shop', fridge ? '🧊 التلاجة والسوبرماركت' : '🛍️ المحل', html);
     const body = ctx.$('panelBody');
     body.onclick = e => {
       const t = e.target.closest('[data-tab]'); if (t) { sfx('click'); tab = t.dataset.tab; return open(); }
+      const sv = e.target.closest('[data-svc]'); if (sv && !sv.disabled && ext.svc) { sfx('click'); return ext.svc.buy(sv.dataset.svc); }
       const b = e.target.closest('[data-buy]'); if (b && !b.disabled) { const [c, id] = b.dataset.buy.split(':'); buy(c, id); }
     };
   }
@@ -855,7 +861,7 @@ export function initShop(ctx) {
   net.on('shop/gifts', v => { gifts = v || {}; });
 
   return {
-    open: () => open(), act, psOn: () => !!(ps && ps.on), update, marks, onEvent, mateActions, extraProp, drawTV, hasOutfit,
+    open: () => open(), ext, openTab: t => { tab = t; open(); }, act, psOn: () => !!(ps && ps.on), update, marks, onEvent, mateActions, extraProp, drawTV, hasOutfit,
     ringing: () => !!(ringing() && guy && guy.phase === 'door'),
     guyChar: () => guy && guy.c && guy.c.root.visible ? guy.c : null,
     missing, missTxt, use, pantry: P, mkt: MKT,

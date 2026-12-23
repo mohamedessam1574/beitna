@@ -281,7 +281,7 @@ export function initTV(ctx) {
   function tvPos(out) { const s = screenMesh(); if (!s) return null; s.getWorldPosition(out); return out; }
   function distMe() { const m = ctx.me(); if (!m || !tvPos(_p)) return 99; return Math.hypot(m.pos.x - _p.x, m.pos.z - _p.z); }
   function active() {
-    return !!(world.tv.on && ctx.home() && !ctx.powerOut() && ctx.me() && !document.hidden && distMe() < 14);
+    return !!(world.tv.on && ctx.home() && !ctx.powerOut() && ctx.me() && !document.hidden && distMe() < 21);
   }
   // الصوت بيوطى بالتدريج زي الحقيقة (نسخة 124، طلب محمد): أعلى صوت قدامه وبيقل كل ما تبعد،
   // الأوضة التانية أوطى، والباب المقفول بيكتمه، ولو وشك للتلفزيون أوضح من لو ضهرك ليه
@@ -290,8 +290,11 @@ export function initTV(ctx) {
     farMute = false;
     if (!ctx.sfxOn() || !active()) { smV = 0; return 0; }
     const m = ctx.me(), d = distMe();
-    let v = d <= 1.5 ? 1 : 1 / (1 + (d - 1.5) * .18);              // 3م ≈ 0.8، 5م ≈ 0.6، 8م ≈ 0.46
-    v *= Math.min(1, Math.max(0, (14 - d) / 3));                     // بيختفي خالص قبل 14 متر
+    // نسخة 143 (طلب محمد): الصوت بيوصل المطبخ وآخر البيت أوطى بدل ما يختفي بعد 14 متر،
+    // وكل ما تعلّي بالريموت يوصل لأبعد، ولو وطّيته يتسمع جنبه بس
+    const reach = .45 + .55 * userVol;                               // 1 = أعلى صوت
+    let v = d <= 1.5 ? 1 : 1 / (1 + (d - 1.5) * .13 / reach);        // 5م ≈ 0.69، 10م ≈ 0.48، 15م (المطبخ) ≈ 0.36
+    v *= Math.min(1, Math.max(0, (20 - d) / 4));                     // برّه البيت بعيد خالص بيختفي
     const room = ctx.muffle ? ctx.muffle(m.pos.x, m.pos.z, _p.x, _p.z) : 1;
     v *= room;
     if (!ctx.inside(m.pos.x, m.pos.z)) v *= .5;
@@ -300,8 +303,8 @@ export function initTV(ctx) {
       const dot = (Math.sin(yaw) * dx + Math.cos(yaw) * dz) / L;
       v *= .82 + .18 * (dot + 1) / 2;
     }
-    // الآيفون مبيسمحش للعبة تغيّر درجة صوت يوتيوب: يا شغال يا مقفول، فبنقفله لو بعدت قوي أو بينك وبينه باب مقفول
-    if (ios && !big && (d > 9 || room < .5 || !ctx.inside(m.pos.x, m.pos.z) && room < .9)) farMute = true;
+    // الآيفون مبيسمحش للعبة تغيّر درجة صوت يوتيوب: يا شغال يا مقفول، فبيفضل شغال في الصالة والمطبخ ويتقفل لو بينك وبينه باب مقفول أو بعدت قوي برّه
+    if (ios && !big && (room < .5 || !ctx.inside(m.pos.x, m.pos.z) && (room < .9 || d > 12) || v * userVol < .18)) farMute = true;
     v *= .85 * userVol;
     smV = smV < 0 ? v : smV + (v - smV) * .45;                       // بيتغير بنعومة مش مرة واحدة
     return Math.abs(smV - v) < .01 ? v : smV;

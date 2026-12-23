@@ -3,6 +3,8 @@
 // بانيو برغوة وبطة صفرا، سشوار وفوطة وبُرنس، وتغسلوا سنانكم مع بعض قدام المراية.
 // كل ده متزامن أونلاين، والشكل محترم دايماً: إزاز مغبّش، فوط، ورغوة.
 import * as THREE from 'three';
+import { wear, wearDbg } from './wear.js?v=142';
+import { makeMirror } from './mirror.js?v=142';
 
 const SHOWER = ['shower', 'shampoo', 'rinse', 'selfscrub', 'scrub', 'hairwash'];
 const WETFEET = 40000, WETHAIR = 5 * 60000, TOWEL_MS = 4 * 60000, ROBE_MS = 12 * 60000;
@@ -55,11 +57,40 @@ export function initBath(ctx) {
     P(1.1, 1.9, 0, 1.05, .568, 0); P(1.1, 1.9, -.568, 1.05, 0, Math.PI / 2); P(1.1, 1.9, 0, 1.05, -.548, 0); P(1.1, 1.9, .548, 1.05, 0, Math.PI / 2);
     top = new THREE.Mesh(new THREE.PlaneGeometry(1.12, 1.12), topMat); top.rotation.x = Math.PI / 2; top.position.y = 2.0; top.renderOrder = 3; showerObj.add(top);
   }
+  let mirror = null, tapStream = null;
   if (I.bsink) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(.58, .78), mirrorMat); m.position.set(0, 1.6, -.262); m.renderOrder = 2; I.bsink.obj.add(m);
+    // 🪞 المراية بقت بتعكس بجد (كانت لوح أسود) — بتشتغل بس لما تكون قريب منها
+    try {
+      const sk = I.bsink;
+      mirror = makeMirror(.56, .76, { res: mob ? 256 : 512, every: mob ? 2 : 1, active: () => home() && !!me() && Math.hypot(me().pos.x - sk.x, me().pos.z - sk.z) < 3.4 });
+      mirror.position.set(0, 1.6, -.2635); sk.obj.add(mirror);
+      // البرواز بدل اللوح الأسود
+      sk.obj.traverse(o => { const pr = o.isMesh && o.geometry && o.geometry.parameters; if (pr && pr.width === .6 && pr.height === .8 && o !== mirror) o.material = new THREE.MeshStandardMaterial({ color: '#c3cbd1', metalness: .5, roughness: .35 }); });
+      // بزبوز الحنفية والمية اللي نازلة منه
+      const chrome = new THREE.MeshStandardMaterial({ color: '#cfd4d8', metalness: .9, roughness: .2 });
+      const sp = new THREE.Mesh(new THREE.CylinderGeometry(.011, .011, .09, 10), chrome); sp.rotation.x = Math.PI / 2; sp.position.set(0, 1.015, -.11); sk.obj.add(sp);
+      tapStream = new THREE.Mesh(new THREE.CylinderGeometry(.006, .008, .2, 8, 1, true), new THREE.MeshStandardMaterial({ color: '#dff1ff', transparent: true, opacity: .7, roughness: .05, metalness: .1, depthWrite: false }));
+      tapStream.position.set(0, .91, -.068); tapStream.visible = false; sk.obj.add(tapStream);
+    } catch (e) { console.warn('mirror', e); }
   }
 
+  // حد جوه الكابينة؟ (من مكانه، مش بس من الحركة)
+  const _sl = V();
+  function inShowerBox(c) { if (!showerObj) return false; _sl.copy(c.root.position); showerObj.worldToLocal(_sl); return Math.abs(_sl.x) < .5 && Math.abs(_sl.z) < .5 && _sl.y < 1; }
+
   /* =================== المية من الدش =================== */
+  // عمود مية باين نازل من راس الدش (الخطوط الرفيعة لوحدها مكانتش بتبان على الموبايل)
+  let column = null;
+  if (I.shower) {
+    const t = canvasTex(64, 256, (x, w, h) => {
+      x.clearRect(0, 0, w, h);
+      for (let i = 0; i < 70; i++) { const px = rnd(0, w), py = rnd(0, h), L = rnd(18, 70); x.strokeStyle = `rgba(235,246,255,${rnd(.35, .9)})`; x.lineWidth = rnd(.8, 2); x.beginPath(); x.moveTo(px, py); x.lineTo(px, py + L); x.stroke(); }
+    });
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 2);
+    column = new THREE.Mesh(new THREE.CylinderGeometry(.06, .2, 1.9, 18, 1, true), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: .55, depthWrite: false, side: THREE.DoubleSide, color: '#e6f3ff' }));
+    column.position.set(.27, 1.05, -.36); column.renderOrder = 4; column.visible = false; I.shower.obj.add(column);
+  }
   const ND = mob ? 46 : 90;
   const dropGeo = new THREE.BufferGeometry(), dropArr = new Float32Array(ND * 6);
   dropGeo.setAttribute('position', new THREE.BufferAttribute(dropArr, 3));
@@ -82,6 +113,7 @@ export function initBath(ctx) {
     d.live = true;
   }
   function updateDrops(dt, on) {
+    if (column) { column.visible = on; if (on) { column.material.map.offset.y += dt * 2.6; column.material.opacity = .5 + Math.sin(performance.now() / 90) * .05; } }
     drops.visible = on || D.some(d => d.live);
     if (!drops.visible) return;
     let i = 0;
@@ -119,21 +151,22 @@ export function initBath(ctx) {
   function placeSteam(o, first) {
     const src = showerObj ? showerObj.getWorldPosition(_p) : _p.set(1, 0, -3);
     const near = first || Math.random() < .5;
-    o.s.position.set(near ? src.x + rnd(-.6, .4) : rnd(room.x0, room.x1), rnd(.5, 1.3), near ? src.z + rnd(-.4, .8) : rnd(room.z0, room.z1));
+    const up = near && shw && shw.on; // والدش شغال البخار بيطلع من فوق الكابينة
+    o.s.position.set(near ? src.x + rnd(-.5, .4) : rnd(room.x0, room.x1), up ? rnd(1.5, 2.1) : rnd(.5, 1.3), near ? src.z + rnd(-.45, .45) : rnd(room.z0, room.z1));
     o.v.set(rnd(-.12, .12), rnd(.03, .1), rnd(-.12, .12));
   }
   steamS.forEach(o => placeSteam(o, true));
   function updateSteam(dt, t) {
-    const hot = home() && shw && shw.on ? Math.max(0, (shw.temp - .4) / .5) : 0;
+    const hot = home() && shw && shw.on ? Math.max(0, (shw.temp - .3) / .45) : 0;
     const tubHot = tubLevel() > .5 && tubTemp() > .5 ? .5 : 0;
     const target = Math.min(1, hot + tubHot);
-    if (target > steam) steam = Math.min(target, steam + dt * (.025 + .05 * hot)); else steam = Math.max(0, steam - dt / 50);
+    if (target > steam) steam = Math.min(target, steam + dt * (.04 + .09 * hot)); else steam = Math.max(0, steam - dt / 50);
     // الإزاز والمراية بيغبّشوا بسرعة وبيروقوا بالراحة
     if (steam > mirrorFog) mirrorFog = Math.min(steam * 1.1, mirrorFog + dt / 12); else mirrorFog = Math.max(0, mirrorFog - dt / 90);
     if (steam > glassFog) glassFog = Math.min(steam * 1.2, glassFog + dt / 9); else glassFog = Math.max(0, glassFog - dt / 70);
     mirrorMat.opacity = Math.min(.9, mirrorFog * .95);
-    const occ = chars().some(c => c.root.visible && SHOWER.includes(c.mode) && dataOf(c).obj === 'shower');
-    const priv = occ ? .8 : 0;
+    const occ = chars().some(c => c.root.visible && (SHOWER.includes(c.mode) || inShowerBox(c)));
+    const priv = occ ? .9 : 0;
     frostMat.opacity = Math.max(priv, Math.min(.85, glassFog * .9));
     topMat.opacity = occ ? .9 : 0; if (top) top.visible = occ;
     panes.forEach(p => (p.visible = frostMat.opacity > .01));
@@ -179,8 +212,11 @@ export function initBath(ctx) {
   const dripT = new Map();
   function drips(c, dt) {
     const b = bathOf(c), wet = b && b.wh && b.wh > now() && c.root.visible && !SHOWER.includes(c.mode) && c.mode !== 'soak';
-    c.setWetHair && c.setWetHair(b && b.wh && b.wh > now() ? Math.min(1, (b.wh - now()) / 60000 + .3) : 0);
-    if (!wet) return;
+    // الشعر بينشف بالتدريج والسشوار أو الفوطة شغالين
+    const drying = c.mode === 'dry' ? 1 / 9.5 : c.mode === 'towdry' ? 1 / 6.5 : chars().some(o => (o.mode === 'dryp' || o.mode === 'towp') && targetOf(o) === c) ? 1 / 9.5 : 0;
+    c._dryP = wet ? Math.min(1, (c._dryP || 0) + drying * dt) : 0;
+    c.setWetHair && c.setWetHair(b && b.wh && b.wh > now() ? Math.min(1, (b.wh - now()) / 60000 + .3) * (1 - c._dryP) : 0);
+    if (!wet || c._dryP > .5) return;
     let t = (dripT.get(c) || 0) - dt; if (t > 0) { dripT.set(c, t); return; }
     dripT.set(c, rnd(.35, .9));
     const h = wp(c, 'Bip01_Head', _a); if (!h) return;
@@ -284,10 +320,16 @@ export function initBath(ctx) {
     m.scale.set(rx, L, rz);
   }
   function updateWrap(c) {
-    const b = bathOf(c), kind = b && b.tw && (!b.te || b.te > now()) ? b.tw : null;
+    const b = bathOf(c); let kind = b && b.tw && (!b.te || b.te > now()) ? b.tw : null;
     const g = dataOf(c).g || c.g || 'm';
-    const inWater = c.mode === 'soak' || (SHOWER.includes(c.mode) && dataOf(c).obj === 'shower');
-    if (!kind || inWater || !c.root.visible || !home() || !bone(c, 'Bip01_Spine2')) { const w = wraps.get(c); if (w) w.g.visible = false; return; }
+    // جوه الدش: من غير هدوم البيت — ملفوف فوطة ورا الإزاز المغبّش (خيال بس، ومحترم)
+    const inShower = c.root.visible && (SHOWER.includes(c.mode) && dataOf(c).obj === 'shower' || inShowerBox(c) && SHOWER.includes(c.mode));
+    if (inShower) kind = 't';
+    const inWater = c.mode === 'soak';
+    const off = !kind || inWater || c._sleepDr || !c.root.visible || !home() || !bone(c, 'Bip01_Spine2');
+    // الموديلات الحقيقية: بُرنس/فوطة متفصّلين على الجسم (wear.js)
+    if (c.rb && wear(c, off ? null : kind, g)) { const w = wraps.get(c); if (w) w.g.visible = false; return; }
+    if (off) { const w = wraps.get(c); if (w) w.g.visible = false; return; }
     const w = wrapFor(c, kind, g === 'f' ? 'f' : 'm'); w.g.visible = true;
     const chest = wp(c, 'Bip01_Spine2', V()), pelvis = wp(c, 'Bip01_Spine', V()), neck = wp(c, 'Bip01_Neck', V());
     const lk = wp(c, 'Bip01_L_Calf', V()), rk = wp(c, 'Bip01_R_Calf', V()), lt = wp(c, 'Bip01_L_Thigh', V()), rt = wp(c, 'Bip01_R_Thigh', V());
@@ -324,14 +366,20 @@ export function initBath(ctx) {
       const b = new THREE.Mesh(new THREE.IcosahedronGeometry(.065, 2), new THREE.MeshStandardMaterial({ map: t, roughness: .9 })); b.scale.set(1, .85, 1); g.add(b);
       const fm = new THREE.Mesh(new THREE.IcosahedronGeometry(.05, 1), foamMat); fm.position.set(.02, .03, .03); fm.scale.setScalar(.8); g.add(fm); return g;
     },
+    // فرشة سنان: الإيد ماسكة أولها (z=0) وراسها عند البق (z=.16) وعليها رغوة
     brush(g0) {
       const g = new THREE.Group();
-      const h = new THREE.Mesh(new THREE.BoxGeometry(.16, .014, .02), mat(g0 === 'f' ? '#f07aa0' : '#3d8fd6', { roughness: .3 })); g.add(h);
-      const head = new THREE.Mesh(new THREE.BoxGeometry(.028, .02, .02), mat('#ffffff', { roughness: .8 })); head.position.set(.085, .016, 0); g.add(head);
+      const h = new THREE.Mesh(new THREE.BoxGeometry(.013, .011, .17), mat(g0 === 'f' ? '#f07aa0' : '#3d8fd6', { roughness: .3 })); h.position.z = .075; g.add(h);
+      const hd = new THREE.Mesh(new THREE.BoxGeometry(.014, .016, .03), mat('#f5f5f5', { roughness: .9 })); hd.position.set(0, .012, .15); g.add(hd);
+      const fm = new THREE.Mesh(new THREE.IcosahedronGeometry(.016, 1), foamMat); fm.position.set(0, .022, .152); fm.scale.set(1, .7, 1.4); g.add(fm);
+      g.userData.foam = fm;
       return g;
     },
     dryer() {
       const g = new THREE.Group(), body = mat('#2b2d33', { roughness: .35 }), acc = mat('#c94f6d', { roughness: .4 });
+      // هوا سخن طالع من البوز
+      const air = new THREE.Mesh(new THREE.CylinderGeometry(.03, .07, .16, 14, 1, true), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .12, depthWrite: false, side: THREE.DoubleSide }));
+      air.rotation.x = Math.PI / 2; air.position.z = .24; g.add(air); g.userData.air = air;
       const b = new THREE.Mesh(new THREE.CylinderGeometry(.045, .05, .2, 16), body); b.rotation.x = Math.PI / 2; g.add(b);
       const n = new THREE.Mesh(new THREE.CylinderGeometry(.03, .042, .06, 14), acc); n.rotation.x = Math.PI / 2; n.position.z = .125; g.add(n);
       const hd = new THREE.Mesh(new THREE.BoxGeometry(.035, .14, .04), body); hd.position.set(0, -.08, -.03); hd.rotation.x = .25; g.add(hd);
@@ -357,6 +405,7 @@ export function initBath(ctx) {
   function arms(c, t) {
     const m = c.mode, g = dataOf(c).g || c.g;
     let key = null;
+    if (m !== 'brush') c._brushT = 0;
     const head = wp(c, 'Bip01_Head', V()); if (!head) return propFor(c, null);
     fwd(c, _c); leftOf(c, _b);
     const k = idOf(c) * 1.7;
@@ -399,13 +448,17 @@ export function initBath(ctx) {
     } else if (m === 'brush') {
       key = 'brush';
       const mo = mouthOf(c, V()); if (mo) {
-        const T = V().copy(mo).addScaledVector(_c, .05).addScaledVector(_b, -.06 + Math.sin(t * 13 + k) * .025); T.y -= .02;
-        c.armIK('R', T, pole(c, 'R', -.6, .2));
+        // الإيد قدام البق شوية ومايلة يمين، وبتروح وتيجي زي الغسيل بجد
+        const T = V().copy(mo).addScaledVector(_c, .07).addScaledVector(_b, -.1 + Math.sin(t * 12 + k) * .022); T.y -= .03 + Math.cos(t * 6 + k) * .01;
+        c.armIK('R', T, pole(c, 'R', -.7, .2));
       }
+      // الإيد التانية سانده على طرف الحوض
+      if (I.bsink && dataOf(c).obj === 'bsink') { const lc = I.bsink.obj.worldToLocal(V().copy(c.root.position)); const rim = I.bsink.obj.localToWorld(V().set(THREE.MathUtils.clamp(lc.x + .13, -.2, .2), .9, .12)); c.armIK('L', rim, pole(c, 'L', -.4, .3)); }
     } else if (m === 'dry') {
       key = 'dryer';
-      const T = V().copy(head).addScaledVector(_b, -.25).addScaledVector(_c, .04 + Math.sin(t * 1.4) * .05); T.y += .04 + Math.sin(t * 2.2) * .05;
-      c.armIK('R', T, pole(c, 'R', -.5, .1));
+      // السشوار في الإيد اليمين جنب الراس وفوقها شوية، والبوز ناحية الشعر
+      const T = V().copy(head).addScaledVector(_b, -.3).addScaledVector(_c, .07 + Math.sin(t * 1.4) * .04); T.y += Math.sin(t * 2.2) * .04;
+      c.armIK('R', T, pole(c, 'R', -.8, .1));
       const T2 = V().copy(head).addScaledVector(_b, .03 + Math.sin(t * 5) * .04).addScaledVector(_c, -.02); T2.y += .1;
       c.armIK('L', T2, pole(c, 'L', .7, .1));
     } else if (m === 'towdry') {
@@ -426,11 +479,17 @@ export function initBath(ctx) {
     const hp = handOf(c, 'R', V()); if (!hp) return;
     obj.position.copy(hp).addScaledVector(_c, .03);
     if (key === 'dryer') {
+      // الإيد ماسكة الإيد بتاعة السشوار، والبوز موجّه للشعر
       const o = m === 'dryp' ? targetOf(c) : c, oh = o && wp(o, 'Bip01_Head', V());
-      obj.position.y += .04;
-      if (oh) { oh.y += .06; obj.lookAt(oh); }
+      obj.position.copy(hp);
+      if (oh) { oh.y += .09; oh.addScaledVector(leftOf(o, _e), Math.sin(t * 1.7) * .04); obj.lookAt(oh); }
+      obj.updateMatrixWorld(); obj.position.sub(V().set(0, -.115, -.02).applyQuaternion(obj.quaternion));
+      if (obj.userData.air) obj.userData.air.material.opacity = .08 + Math.random() * .08;
     } else if (key === 'brush') {
-      obj.quaternion.setFromAxisAngle(UP, c.yaw - Math.PI / 2 + .25);
+      const mo = mouthOf(c, V());
+      obj.position.copy(hp);
+      if (mo) { obj.lookAt(mo); obj.scale.set(1, 1, THREE.MathUtils.clamp(hp.distanceTo(mo) / .15, .7, 1.25)); }
+      if (obj.userData.foam) obj.userData.foam.scale.setScalar(.8 + Math.sin(t * 9) * .15 + Math.min(.5, (c._brushT = (c._brushT || 0) + .016) * .08));
     } else obj.quaternion.setFromAxisAngle(UP, c.yaw);
   }
 
@@ -584,7 +643,7 @@ export function initBath(ctx) {
     }
     if (I.bsink) {
       const b = st().bath || {}, wet = b.wh && b.wh > now();
-      I.bsink.actions = [A('brush', 'اغسل سنانك 🪥'), A('dry', wet ? 'نشّف شعرك بالسشوار 💨' : 'سشوار لشعرك 💨'), ...(wet ? [A('towdry', 'نشّف شعرك بالفوطة 🧺')] : []), ...(I.bsink._base || (I.bsink._base = I.bsink.actions.filter(x => !x.b)))];
+      I.bsink.actions = [A('brush', 'اغسل سنانك 🪥'), ...(wet ? [A('dry', 'نشّف شعرك بالسشوار 💨'), A('towdry', 'نشّف شعرك بالفوطة 🧺')] : []), ...(I.bsink._base || (I.bsink._base = I.bsink.actions.filter(x => !x.b)))];
     }
   }
   function mateActions(p) {
@@ -920,6 +979,7 @@ export function initBath(ctx) {
     for (const c of [...foamOf.keys()]) if (!chars().includes(c)) { const f = foamOf.get(c); scene.remove(f.hm, f.bm); foamOf.delete(c); }
     for (const c of [...wraps.keys()]) if (!chars().includes(c)) { scene.remove(wraps.get(c).g); wraps.delete(c); }
     updatePrints(dt); updateDrips(dt); updateTub(dt, t); sounds(dt);
+    if (tapStream) tapStream.visible = chars().some(c => c.root.visible && c.mode === 'brush' && dataOf(c).obj === 'bsink');
     // البرنس اللي حد لابسه مش بيبان متعلّق
     if (robesObj) for (const k of ['m', 'f']) robesObj.userData.hang[k].visible = !chars().some(c => { const b = bathOf(c); return b && b.tw === 'r' && (dataOf(c).g || c.g) === k; });
   }
@@ -942,6 +1002,6 @@ export function initBath(ctx) {
 
   // للتجربة الأوتوماتيك بس
   let printsMade = 0; const pr0 = footprints; footprints = (c, dt) => { const n = printN; pr0(c, dt); if (printN !== n) printsMade++; };
-  const dbg = () => ({ drops: drops.visible, frost: frostMat.opacity, steam, mirror: mirrorFog, foam: c => foamFor(c), prop: c => props.get(c)?.key || null, shw, tub, level: tubLevel, wrap: c => !!(wraps.get(c) && wraps.get(c).g.visible), prints: () => printsMade });
+  const dbg = () => ({ drops: drops.visible, frost: frostMat.opacity, steam, mirror: mirrorFog, foam: c => foamFor(c), prop: c => props.get(c)?.key || null, shw, tub, level: tubLevel, wrap: c => !!(wraps.get(c) && wraps.get(c).g.visible) || !!(c._wear && c._wear.on), wear: c => wearDbg(c), prints: () => printsMade, column: () => !!(column && column.visible), tap: () => !!(tapStream && tapStream.visible), mirrorObj: () => mirror, propObj: c => props.get(c)?.obj || null, dryP: c => c._dryP || 0, wetK: c => c._wetK || 0, inBox: c => inShowerBox(c) });
   return { dbg, act, update, marks, mateActions, onEvent: ev => onCall(ev) || onEvent(ev), clean: () => cleanOf(uid()), dress: () => { const b = { ...(st().bath || {}) }; if (b.tw) { delete b.tw; delete b.te; setBath(b); } } };
 }

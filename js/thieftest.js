@@ -30,6 +30,27 @@ export async function run(ctx) {
   await until(() => d() && d().ph === 'search', 40000);
   L('searching', d());
   const slot = ctx.evNow().slot;
+  if (mode === 'solo' || mode === 'loud') {
+    const c = thief.char(), f = [Math.sin(c.yaw), Math.cos(c.yaw)];
+    const at = k => me().pos.set(c.pos.x - f[0] * k, 0, c.pos.z - f[1] * k);
+    if (mode === 'loud') {
+      await wait(1500); const c2 = thief.char(); f[0] = Math.sin(c2.yaw); f[1] = Math.cos(c2.yaw);
+      at(3.2); me().mode = 'idle'; await wait(800); L('behind at 3.2m standing ->', 'seen', d().seen); me().mode = 'walk';
+      for (let i = 0; i < 25 && !d().seen; i++) { me().pos.x += .12 * (i % 2 ? 1 : -1); await wait(30); }
+      L('ran behind him ->', 'seen', d().seen, d().ph, 'myLoud', d().myLoud, d().myV);
+      me().mode = 'idle'; clearInterval(iv); L('END'); return;
+    }
+    at(3); me().mode = 'idle'; await wait(1200); L('behind at 3m, slow ->', 'seen', d().seen, d().ph);
+    for (let k = 3; k > 1.0; k -= .1) { at(k); await wait(60); }
+    await wait(400); L('behind at 1m ->', 'seen', d().seen, 'grab btn', d().grabBtn, ctx.$ ? '' : '');
+    document.getElementById('grabBtn').click();
+    await until(() => d().ph === 'caught', 3000, 50); L('after grab', d().ph, 'solo', d().solo, 'back', d().back, 'ld', d().ld);
+    me().pos.set(-14, 0, 14);
+    thief.act('thcall'); await until(() => d().ph === 'police', 4000); L('police', d().ph);
+    await until(() => !d() || d().res, 40000, 300);
+    L('final', d() && d().res, 'toast', document.getElementById('toast').textContent);
+    clearInterval(iv); L('END'); return;
+  }
   if (mode === 'catch') {
     net.set(`evt/${slot}/lk/door`, true); net.set(`evt/${slot}/lk/win`, true);
     await wait(800); L('locked', d().door);

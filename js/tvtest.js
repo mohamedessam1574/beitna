@@ -25,6 +25,9 @@ export async function run(c) {
       for (const k of [1, 2, 3, 4, 5]) await at(+(tvp.x + nrm.x * k).toFixed(2), +(tvp.z + nrm.z * k).toFixed(2), true, 'front' + k);
       for (const k of [-7, -4, 4, 7]) await at(+(tvp.x + nrm.x * 3 + nrm.z * k).toFixed(2), +(tvp.z + nrm.z * 3 - nrm.x * k).toFixed(2), true, 'side' + k);
       await at(+(tvp.x + nrm.x * 3).toFixed(2), +(tvp.z + nrm.z * 3).toFixed(2), false, 'back3');
+      await at(6.8, 3.1, true, 'kitchen-stove'); await at(6.8, .9, true, 'kitchen-fridge'); await at(6.8, 3.1, false, 'kitchen-back');
+      const R = document.getElementById('tvRemote');
+      if (R) { for (let i = 0; i < 6; i++) R.querySelector('[data-t=vdn]')?.click(); await wait(300); await at(6.8, 3.1, true, 'kitchen-vol' + localStorage.getItem('tvVol')); for (let i = 0; i < 6; i++) R.querySelector('[data-t=vup]')?.click(); await wait(300); log('vol back', localStorage.getItem('tvVol')); }
       await at(-4, -3, true, 'bedroom'); await at(5, -3, true, 'babyroom'); await at(1, -3, true, 'bath'); await at(0, 9, true, 'outside');
       log('DONE'); return;
     }

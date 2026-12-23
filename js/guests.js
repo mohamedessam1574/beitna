@@ -2,6 +2,7 @@
 // الضيوف بيتكلموا بالعامية المصرية، بيقعدوا في الصالة، تعملهم شاي أو تقدّملهم أكل من اللي طبختوه،
 // وبيعلّقوا على نضافة البيت والأكل، وكل ضيف بيمشي بانطباع حلو أو وحش. كله متزامن أونلاين.
 import * as THREE from 'three';
+import { dock } from './doorstack.js?v=144';
 
 const PORCH = [[-4.35, 7.65], [-3.6, 7.85]];
 const STREET = [-4, 17.2];
@@ -633,8 +634,9 @@ export function initGuests(ctx) {
     const serve = !ring && home && V && V.st === 'in' && h && (h.t === 'cup' || (h.t === 'plate' && !h.b)) ? G.filter(g => g && g.phase === 'seated' && !(h.t === 'cup' ? V.srv && V.srv[g.i] : V.food && V.food[g.i])) : [];
     const sig = ring ? 'r' + V.id : serve.length ? 's' + h.t + serve.map(g => g.i).join() : '';
     if (sig === barSig) return; barSig = sig;
-    if (!sig) { bar.classList.add('hide'); bar.classList.remove('ring'); return; }
-    if (ring) bar.innerHTML = `<b>🔔 ${ctx.esc(V.g.map(d => d.n).join(' و'))} على الباب</b><div><button data-d="open">🚪 افتح الباب</button></div>`;
+    if (!sig) { bar.classList.add('hide'); bar.classList.remove('ring'); dock(bar, false); return; }
+    dock(bar, !!ring);
+    if (ring) bar.innerHTML = `<b>🔔 ${ctx.esc(V.g.map(d => d.n).join(' و'))} على الباب</b><div><button data-d="open">🚪 افتح</button></div>`;
     else bar.innerHTML = `<b>${h.t === 'cup' ? DRINKS[h.d]?.ic + ' قدّم ال' + DRINKS[h.d]?.n : '🍽️ قدّم الأكل'} للضيوف</b><div>${serve.map(g => `<button data-d="${h.t === 'cup' ? 'drink' : 'food'}:${g.i}">${ctx.esc(g.def.n)}</button>`).join('')}</div>`;
     bar.classList.toggle('ring', !!ring);
     bar.classList.remove('hide');

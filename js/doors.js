@@ -29,6 +29,18 @@ export function initDoors(ctx) {
   const fWood = new THREE.MeshStandardMaterial({ color: '#5b3320', roughness: .42 }), fDark = new THREE.MeshStandardMaterial({ color: '#3e2214', roughness: .5 });
   const fMetal = new THREE.MeshStandardMaterial({ color: '#c9a24a', metalness: .85, roughness: .25 }), chrome = new THREE.MeshStandardMaterial({ color: '#cfd3d6', metalness: .9, roughness: .2 });
   const extM = new THREE.MeshStandardMaterial({ color: '#efe3cf', roughness: .8 });
+  const bellM = new THREE.MeshStandardMaterial({ color: '#fff7d6', emissive: '#ffd060', emissiveIntensity: .5 });
+  // نسخة 143 (طلب محمد): الباب بيلمع وزرار الجرس بيرمش طول ما في حد واقف برّه بيرن
+  const glowC = new THREE.Color('#ffb547');
+  [fWood, fDark].forEach(m => { m.emissive = glowC.clone(); m.emissiveIntensity = 0; });
+  let glowK = 0;
+  function glow(dt, t) {
+    const on = !!(ctx.atDoor && ctx.atDoor());
+    glowK += Math.max(-dt * 2, Math.min(dt * 2, (on ? 1 : 0) - glowK));
+    const p = .5 + .5 * Math.sin(t / 260);
+    fWood.emissiveIntensity = glowK * (.18 + .22 * p); fDark.emissiveIntensity = glowK * (.12 + .16 * p);
+    bellM.emissiveIntensity = .5 + glowK * (1.4 * p);
+  }
   const box = (p, w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y + h / 2, z); o.castShadow = true; o.receiveShadow = true; p.add(o); return o; };
   const cyl = (p, r, l, m, x, y, z, seg = 16) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, l, seg), m); o.rotation.x = Math.PI / 2; o.position.set(x, y, z); p.add(o); return o; };
   const label = (text, w, h, bg, fg, px = 64) => {
@@ -75,7 +87,7 @@ export function initDoors(ctx) {
       // برّه: جرس جنب الباب، نمرة البيت فوقه، ودواسة قدام الباب
       const out = new THREE.Group(); out.position.set(0, 0, .085); g.add(out);
       box(out, .08, .12, .02, chrome, w + .3, 1.28, 0);
-      cyl(out, .018, .015, new THREE.MeshStandardMaterial({ color: '#fff7d6', emissive: '#ffd060', emissiveIntensity: .5 }), w + .3, 1.34, .012);
+      cyl(out, .018, .015, bellM, w + .3, 1.34, .012);
       const plate = label('١٢', .26, .2, '#1e3a5f', '#ffffff', 120); plate.position.set(w + .32, 1.95, .005); out.add(plate);
       const mat = new THREE.Group(); mat.position.set(w / 2, 0, .5); g.add(mat);
       box(mat, 1.05, .018, .58, new THREE.MeshStandardMaterial({ color: '#6b4a2e', roughness: 1 }), 0, 0, 0);
@@ -193,6 +205,7 @@ export function initDoors(ctx) {
     if ((refT -= dt) <= 0) { refT = .3; refreshActions(); }
     syncGrid();
     const cs = chars(), me = ctx.me(), t = performance.now();
+    glow(dt, t);
     for (const d of Object.values(D)) {
       const s = S(d.id), locked = d.front ? fLocked() : !!(d.bolt && s.lock);
       // ترباس الحمام: الباب بيبقى حيطة لأي حد (حتى اللي قافله لازم يفتح الترباس الأول) (نسخة 114، طلب محمد)

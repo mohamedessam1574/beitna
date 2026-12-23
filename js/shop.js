@@ -2,9 +2,10 @@
 // الطيار بيرن الجرس وبيسلّمك الكرتونة وتفتحها بإيدك. مكونات الطبخ بتتشترى وبتخلص من التلاجة،
 // تكييف بيبرّد أو يدفّي الأوضة، ميكروويف، بلايستيشن بماتش كورة حقيقي، شاشة أكبر، وهدايا تديها لحبيبك بإيدك.
 import * as THREE from 'three';
-import { SHOP } from './world.js?v=143';
-import { OUTFITS } from './avatar.js?v=143';
-import { DISHES } from './kitchen.js?v=143';
+import { SHOP } from './world.js?v=144';
+import { OUTFITS } from './avatar.js?v=144';
+import { DISHES } from './kitchen.js?v=144';
+import { dock } from './doorstack.js?v=144';
 
 /* ======================= الكتالوج ======================= */
 export const CATS = [
@@ -752,10 +753,12 @@ export function initShop(ctx) {
     const mine = myBox(), rg = ringing(), lb = leftBox();
     let sig = '', html = '';
     if (home && mine && /^(box|bag):/.test(h)) { const n = list().filter(x => x.st === 'got' && x.got === uid()).reduce((a, x) => a + (x.items || []).length, 0); sig = 'o' + mine.id + n; html = `<b>📦 طلب من المحل (${n} حاجة)</b><div><button data-s="open">📦 افتح الكرتونة</button></div>`; }
-    else if (home && rg && guy && guy.phase === 'door' && !h) { sig = 'r' + rg.id; html = `<b>🛵 الطيار على الباب بالطلب</b><div><button data-s="recv">🚪 استلم الطلب</button></div>`; }
+    else if (home && rg && guy && guy.phase === 'door' && !h) { sig = 'r' + rg.id; html = `<b>🛵 الطيار على الباب بالطلب</b><div><button data-s="recv">🚪 استلم</button></div>`; }
     else if (home && lb && !h) { sig = 'l' + lb.id; html = `<b>📦 في كرتونة مستنياك على الباب</b><div><button data-s="pick">📦 هاتها</button></div>`; }
     if (sig === barSig) return; barSig = sig;
-    if (!sig) { bar.classList.add('hide'); bar.classList.remove('ring'); return; }
+    if (!sig) { bar.classList.add('hide'); bar.classList.remove('ring'); dock(bar, false); return; }
+    // الطيار على الباب أو كرتونة متسابة برّه: شريط رفيع فوق. كرتونة في إيدك: تحت زي ما هي
+    dock(bar, sig[0] === 'r' || sig[0] === 'l');
     bar.innerHTML = html; bar.classList.toggle('ring', sig[0] === 'r'); bar.classList.remove('hide');
   }
 
@@ -843,6 +846,8 @@ export function initShop(ctx) {
     if (ctx.place() !== 'home') return;
     if (mw && world.items.micro) want.set('micro', now() < mw.ready ? '⏳' : '🔔');
     if (leftBox() && world.items.parcel) want.set('parcel', '📦');
+    // جرس فوق باب البيت والطيار بيرن (لو الضيوف مش حاطين جرس بالفعل)
+    if (ringing() && guy && guy.phase === 'door' && !want.has('frontdoor') && world.items.door_front) want.set('door_front', '🔔');
     if (ps && ps.on && world.items.ps) want.set('ps', '⚽');
   }
 

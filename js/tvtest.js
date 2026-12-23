@@ -113,7 +113,7 @@ export async function run(c) {
     R.querySelector('[data-t=big]').click(); await wait(500);
     log('big:', c.tv.dbg().big, 'box', document.getElementById('tvbox').style.transform); await wait(1500); log('big dbg', D());
     document.querySelector('.tvbigbar [data-t=close]').click(); await wait(300); log('big closed:', !c.tv.dbg().big);
-    const st = document.getElementById('btnStand');
+    const st = document.getElementById('btnStand') || document.createElement('i');  // الزرار اتشال في نسخة 144
     log('stand btn shown while seated:', !st.classList.contains('hide'));
     document.getElementById('btnChat').click(); await wait(400);
     log('chat open:', !document.getElementById('chat').classList.contains('hide'), 'remote hidden:', R.classList.contains('hide'), 'stand hidden:', st.classList.contains('hide'));

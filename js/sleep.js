@@ -30,7 +30,7 @@ export function initSleep(ctx) {
   const hugBtn = document.createElement('button'); hugBtn.className = 'standbtn hugbtn hide'; hugBtn.textContent = '🤗 حضن';
   const hugAsk = document.createElement('div'); hugAsk.className = 'hugask hide';
   hugAsk.innerHTML = '<b></b><div><button class="btn primary" data-a="yes">🤗 تعالى</button><button class="btn" data-a="no">مش دلوقتي</button></div>';
-  (document.getElementById('btnStand') || document.body).after(hugBtn); document.body.appendChild(hugAsk);
+  document.body.appendChild(hugBtn); document.body.appendChild(hugAsk);
   const partnerOnBed = list => { const p = ctx.partnerHere(); if (!p || !p.data?.on) return null; const e = list.find(x => x.c === p.char && x.sleep); return e ? p : null; };
   hugBtn.onclick = () => {
     const p = ctx.partnerHere(); if (!p) return;

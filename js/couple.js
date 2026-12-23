@@ -340,7 +340,7 @@ export function initCouple(ctx) {
     let title = '', btns = [];
     if (st().hand && p) { title = `🤝 ماسك إيد ${esc(p.data.name)}`; btns = [['letgo', '✋ سيب الإيد']]; }
     else if (m.mode === 'push') { title = '🪢 زقّ المرجيحة'; btns = [['push', '🪢 زقّ'], ['stop', '✋ خلاص']]; }
-    else if (m.mode === 'slow') { title = '💃🕺 بترقصوا سلو'; btns = [['stop', '✋ كفاية رقص']]; }
+    // زرار «كفاية رقص» اتشال (نسخة 144، طلب محمد): الجويستيك أو دوسة على الأرض بتوقف الرقصة
     const sig = title + btns.length;
     if (sig === barSig) return; barSig = sig;
     if (!title) { bar.classList.add('hide'); return; }
@@ -363,5 +363,6 @@ export function initCouple(ctx) {
     if (id === 'slow') return slow();
     if (id === 'cuddle') return cuddle(item);
   }
-  return { act, post, onEvent, hug, slow, toggleHand, letGo, mateActions, swingAmp, get holding() { return !!(hand || st().hand); } };
+  const endSlow = () => { if (co.slow && (co.slow.a === uid() || co.slow.b === uid())) net.set('couple/slow', null); };
+  return { act, post, onEvent, hug, slow, endSlow, toggleHand, letGo, mateActions, swingAmp, get holding() { return !!(hand || st().hand); } };
 }

@@ -563,3 +563,21 @@ body.building .pfscore{display:none!important}
 .slip td{padding:5px 4px;border-bottom:1px solid rgba(127,127,127,.2)}
 .slip td:last-child{text-align:left;font-weight:700}
 .slip .tot td{font-weight:800;font-size:16px;border-bottom:0}
+/* نسخة 143 (طلب محمد): تنبيه «على الباب» شريط رفيع فوق تحت «مش أونلاين» بدل ما يغطي البيت، وكذا واحد تحت بعض */
+#doorstack{position:fixed;top:calc(env(safe-area-inset-top) + 140px);left:calc(env(safe-area-inset-left) + 12px);right:calc(env(safe-area-inset-right) + 12px);z-index:12;display:flex;flex-direction:column;align-items:flex-start;gap:5px;pointer-events:none}
+#doorstack>.holdbar.slim{position:static;transform:none;left:auto;bottom:auto;max-width:100%;pointer-events:auto;display:flex;align-items:center;gap:8px;padding:4px 4px 4px 12px;padding-inline-start:12px;padding-inline-end:4px;border-radius:999px;min-height:38px;box-shadow:0 6px 18px rgba(0,0,0,.3);animation:dsIn .25s ease-out;border:1.5px solid rgba(255,196,90,.55)}
+#doorstack>.holdbar.slim.hide{display:none}
+#doorstack>.holdbar.slim b{margin:0;font-size:13px;flex:0 1 auto;min-width:0}
+#doorstack>.holdbar.slim div{flex:none;flex-wrap:nowrap}
+#doorstack>.holdbar.slim button{min-height:30px;padding:2px 13px;font-size:13px;border-radius:999px}
+#doorstack>.holdbar.slim.ring{animation:dsIn .25s ease-out, dsGlow 1.4s ease-in-out infinite}
+@keyframes dsIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes dsGlow{0%,100%{box-shadow:0 6px 18px rgba(0,0,0,.3),0 0 0 0 rgba(255,190,70,0)}50%{box-shadow:0 6px 18px rgba(0,0,0,.3),0 0 0 4px rgba(255,190,70,.35)}}
+body.building #doorstack{display:none}
+/* الرسايل اللي بتطلع فوق تنزل تحت الشريط بدل ما تركب عليه */
+body.ds-on .toast{top:max(calc(env(safe-area-inset-top) + 150px), calc(var(--dsBottom, 0px) + 8px))}
+body.ds-on .funbar{top:max(calc(env(safe-area-inset-top) + 172px), calc(var(--dsBottom, 0px) + 8px))}
+/* الجرس فوق باب البيت بيتهز */
+.mark.ringmk{font-size:26px;animation:bob 1.2s ease-in-out infinite, mkRing 1.6s ease-in-out infinite}
+@keyframes mkRing{0%,60%,100%{rotate:0deg}65%{rotate:-18deg}72%{rotate:16deg}79%{rotate:-10deg}86%{rotate:6deg}}
+.banner{top:max(calc(env(safe-area-inset-top) + 100px), calc(var(--statsBottom, 0px) + 6px))}

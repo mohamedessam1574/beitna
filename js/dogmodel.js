@@ -2,7 +2,7 @@
 // ودان واقفة، بوز طويل وفك بيتفتح (نباح ونهجان ولسان بره)، وديل كثيف بيتهز.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { loft, chainW, furMaterial, addAttrs, smooth } from './catmodel.js?v=143';
+import { loft, chainW, furMaterial, addAttrs, smooth } from './catmodel.js?v=144';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const TAU = Math.PI * 2;

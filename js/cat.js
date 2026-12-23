@@ -3,15 +3,13 @@
 // بتتمطع وتلحس نفسها، بتخربش الكنبة وتوقّع الريموت من على الترابيزة، بتمشي وراك وتتمسح في رجلك وتقعد في حضنك،
 // وبتتخض وتستخبى لما الحرامي يدخل. جهاز واحد (الأصغر في الـ uid) هو اللي بيقرر، والتاني بيشوف نفس الخطة بالظبط.
 import * as THREE from 'three';
-import { buildCat } from './catmodel.js?v=144';
+import { buildCat } from './catmodel.js?v=145';
 
 export const CAT_DOOR = [-4.72, 6.88];
 const BOWL = { x: 6.0, z: 5.64 }, WATER = { x: 6.32, z: 5.64 };
 const BOX = { x: -1.16, z: .46 };
 const WIN = { x: -7.58, z: 1.38, out: [-8.75, 1.38] };
-const SOFA = { a: [-3.8, 3.92], top: [-2.98, 3.92, .56] };
 const SCR = { x: -2.95, z: 4.64 };
-const BED = { a: [-3.25, -3.55], top: [-3.88, -3.98, .6] };
 const TABLE = { a: [-5.05, 4.12], top: [-5.08, 3.62, .43] };
 const REMOTE = { x: -5.12, z: 3.42, y: .435 }, REMOTE_FLOOR = [-5.5, 3.95];
 const HIDE = { a: [2.42, 3.2], in: [3.45, 3.2] };
@@ -443,13 +441,43 @@ export function initCat(ctx) {
   function planStretch() { runPlan([{ k: 'pose', p: 'stretch', d: 2.5 }, { k: 'pose', p: 'arch', d: 1.5 }, { k: 'go', ...farPoint(C.x, C.z, 1.5, 4) }, { k: 'pose', p: 'sit', d: 5 }], 'stretch'); }
   function planWander() { const p = farPoint(C.x, C.z, 2, 6); runPlan([{ k: 'go', ...p }, { k: 'pose', p: Math.random() < .5 ? 'sit' : 'loaf', d: 5 + Math.random() * 8, tu: Math.random() < .3 ? 1 : 0 }], 'wander'); }
   function planLoaf() { runPlan([{ k: 'go', x: RUG[0] + Math.random() - .5, z: RUG[1] + Math.random() * .6 }, { k: 'pose', p: 'loaf', d: 15 }, { k: 'pose', p: 'loafsleep', d: 25 }], 'loaf'); }
+  // مكان تنام فيه فوق الكنبة/السرير: بنقيس السطح الحقيقي بشعاع لتحت (الكنبة الحقيقية مقوّسة ومش زي الصندوق القديم)،
+  // ولازم يكون مستوي حوالين جسمها، ومفيش حد قاعد جنبه، ويتوصله من الأرض (نسخة 145، طلب محمد: كانت نايمة في الهوا قدام الكنبة)
+  const _rc = new THREE.Raycaster(), _down = new THREE.Vector3(0, -1, 0), _o = new THREE.Vector3(), _n = new THREE.Vector3();
+  function visMeshes(obj) { const out = []; obj.traverseVisible(o => { if (o.isMesh) out.push(o); }); return out; }
+  function topAt(meshes, x, z) {
+    _rc.set(_o.set(x, 1.6, z), _down); _rc.far = 1.6;
+    const h = _rc.intersectObjects(meshes, false)[0]; if (!h) return null;
+    let flat = true; if (h.face) { _n.copy(h.face.normal).transformDirection(h.object.matrixWorld); flat = _n.y > .8; }
+    return { y: h.point.y, flat };
+  }
+  function restSpot(itemId, cands, apprZ, along) {
+    const it = world.items[itemId]; if (!it || !it.obj) return null;
+    const o = it.obj; o.updateMatrixWorld(true);
+    const meshes = visMeshes(o), people = chars().map(([, c]) => c.pos);
+    for (const [lx, lz] of cands) {
+      const p = o.localToWorld(new THREE.Vector3(lx, 0, lz));
+      if (people.some(q => Math.hypot(q.x - p.x, q.z - p.z) < .6)) continue;
+      const t = topAt(meshes, p.x, p.z); if (!t || !t.flat || t.y < .25 || t.y > .85) continue;
+      let ok = true;
+      for (const [dx, dz] of [[.14, 0], [-.14, 0], [0, .1], [0, -.1]]) { const q = o.localToWorld(new THREE.Vector3(lx + dx, 0, lz + dz)); const u = topAt(meshes, q.x, q.z); if (!u || Math.abs(u.y - t.y) > .06) { ok = false; break; } }
+      if (!ok) continue;
+      const a = o.localToWorld(new THREE.Vector3(lx, 0, apprZ)), f = grid().nearestFree(a.x, a.z, 1.2);
+      if (!f || !pathOk(C.x, C.z, f[0], f[1])) continue;
+      const yaw = Math.atan2(p.x - f[0], p.z - f[1]) + (along ? Math.PI / 2 : 0);
+      return { x: +p.x.toFixed(2), z: +p.z.toFixed(2), y: +t.y.toFixed(3), ax: +f[0].toFixed(2), az: +f[1].toFixed(2), yaw: +yaw.toFixed(2) };
+    }
+    return null;
+  }
+  const sofaSpot = () => restSpot('sofa', [[.7, .1], [-.7, .1], [.55, .05], [-.55, .05], [.7, .18], [-.7, .18], [.35, .08], [-.35, .08], [0, .08]], .95, true);
+  const bedSpot = () => restSpot('bed', [[.6, .85], [-.6, .85], [.55, .65], [-.55, .65], [0, .9]], 1.55, false);
   function planSleep() {
     const where = Math.random();
-    const bedOpen = pathOk(C.x, C.z, BED.a[0], BED.a[1]);
-    const sofaBusy = chars().some(([, c]) => c.pose && c.pose.kind && Math.hypot(c.pos.x - SOFA.top[0], c.pos.z - SOFA.top[1]) < .5);
     const d = 60 + Math.random() * 90;
-    if (where < .45 && !sofaBusy) runPlan([{ k: 'go', x: SOFA.a[0], z: SOFA.a[1] }, { k: 'jump', x: SOFA.top[0], y: SOFA.top[2], z: SOFA.top[1] }, { k: 'pose', p: 'loaf', d: 4, yaw: Math.PI }, { k: 'pose', p: 'curl', d, yaw: Math.PI }, { k: 'pose', p: 'stretch', d: 2, yaw: -Math.PI / 2 }, { k: 'jump', x: SOFA.a[0], y: 0, z: SOFA.a[1] }], 'sleep');
-    else if (where < .8 && bedOpen) runPlan([{ k: 'go', x: BED.a[0], z: BED.a[1] }, { k: 'jump', x: BED.top[0], y: BED.top[2], z: BED.top[1] }, { k: 'pose', p: 'loaf', d: 3, yaw: .8 }, { k: 'pose', p: 'curl', d, yaw: .8 }, { k: 'pose', p: 'stretch', d: 2, yaw: .8 }, { k: 'jump', x: BED.a[0], y: 0, z: BED.a[1] }], 'sleep');
+    const up = (sp, kind) => runPlan([{ k: 'go', x: sp.ax, z: sp.az }, { k: 'jump', x: sp.x, y: sp.y, z: sp.z }, { k: 'pose', p: 'loaf', d: 3, yaw: sp.yaw }, { k: 'pose', p: 'curl', d, yaw: sp.yaw }, { k: 'pose', p: 'stretch', d: 2, yaw: sp.yaw }, { k: 'jump', x: sp.ax, y: 0, z: sp.az }], kind);
+    const s1 = where < .45 && sofaSpot(), s2 = !s1 && where < .8 && bedSpot();
+    if (s1) up(s1, 'sleep');
+    else if (s2) up(s2, 'sleep');
     else runPlan([{ k: 'go', x: RUG[0], z: RUG[1] }, { k: 'pose', p: 'loaf', d: 4 }, { k: 'pose', p: 'side', d: d * .6 }, { k: 'pose', p: 'stretch', d: 2 }], 'sleep');
   }
 

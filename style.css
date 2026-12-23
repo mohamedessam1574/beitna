@@ -671,3 +671,5 @@ body.intrip #toast{display:none!important}
 .cn-map button.on{background:#b3202c}
 .card:has(.cn) #modalClose{display:none}
 .cn .cn-no{display:block;width:100%;margin-top:8px}
+.cn-hud.high{right:12px;bottom:auto;top:calc(150px + env(safe-area-inset-top));justify-content:center}
+.cn-say{pointer-events:auto;font:800 14px Cairo,sans-serif;color:#fff;background:rgba(18,10,12,.72);border-radius:12px;padding:12px 16px}

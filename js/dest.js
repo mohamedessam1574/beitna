@@ -1,7 +1,7 @@
 // أماكن الخروجات: البحر، السينما، المطعم، الملاهي
 import * as THREE from 'three';
-import { Grid } from './path.js?v=158';
-import * as T from './textures.js?v=158';
+import { Grid } from './path.js?v=159';
+import * as T from './textures.js?v=159';
 
 export const PLACES = {
   beach: { name: 'البحر', icon: '🏖️', cost: 15 },
@@ -114,60 +114,7 @@ export function buildDests(scene, world, loadProp) {
     loadProp('flower_red', .5).then(p => [[-6.3, 7], [6.3, 7]].forEach(([x, z], i) => { const o = i ? p.obj.clone() : p.obj; o.position.set(x, 0, z); d.group.add(o); })).catch(() => { });
   }
 
-  /* 🎡 الملاهي */
-  {
-    const d = make('fair', T.grass(30, 30), [-12, -3, 12, 10], [0, 8]);
-    // العجلة
-    const wheel = new THREE.Group(), stand = M('#ffffff');
-    // نسخة 151: حلقتين والكباين متعلقة بينهم، والكبينة بقت مفتوحة بأرضية وكنبة وسقف (كانت علبة مقفولة والرجلين طالعة من تحتها)
-    const WY = 6.7;
-    [-1.15, 1.15].forEach(z => [-1, 1].forEach(sd => { const l = box(d.group, .2, 7.0, .2, stand, sd * 1.25, 0, -6 + z); l.position.set(sd * 1.25, WY / 2, -6 + z); l.rotation.z = sd * .36; }));
-    wheel.position.set(0, WY, -6); d.group.add(wheel);
-    const spokeG = new THREE.BoxGeometry(.08, 9, .08);
-    [-.82, .82].forEach(z => {
-      const ring = mesh(new THREE.TorusGeometry(4.5, .08, 8, 48), M('#e2574c'), wheel, 0, 0, z); ring.castShadow = true;
-      for (let i = 0; i < 4; i++) { const sp = mesh(spokeG, M('#f2c14e'), wheel, 0, 0, z); sp.rotation.z = i * Math.PI / 4; }
-    });
-    const axle = mesh(new THREE.CylinderGeometry(.16, .16, 2.5, 14), M('#d9dde2', { metalness: .6, roughness: .3 }), wheel); axle.rotation.x = Math.PI / 2;
-    const cabs = [];
-    const cols = ['#3b7be0', '#2f9e6a', '#8e5bd6', '#ff8fb1'];
-    for (let i = 0; i < 8; i++) {
-      const c = new THREE.Group(), col = M(cols[i % 4]), w = M('#ffffff'), F0 = -1.85;
-      const rod = mesh(new THREE.CylinderGeometry(.035, .035, 1.64, 8), M('#d9dde2', { metalness: .6, roughness: .3 }), c); rod.rotation.x = Math.PI / 2;
-      box(c, 1.5, .07, 1.36, w, 0, F0 - .07, 0);                                             // الأرضية
-      box(c, 1.5, .5, .05, col, 0, F0, .66); box(c, 1.5, .95, .05, col, 0, F0, -.66);          // قدام واطي وورا مسند
-      [-1, 1].forEach(x => { box(c, .05, .6, 1.36, col, x * .73, F0, 0); [-1, 1].forEach(z => cyl(c, .022, .022, 1.75, w, x * .72, F0, z * .64, 6)); });
-      box(c, 1.38, .4, .46, w, 0, F0, -.4); box(c, 1.38, .06, .48, col, 0, F0 + .39, -.39);     // الكنبة
-      const roof = mesh(new THREE.ConeGeometry(1.12, .34, 4), col, c, 0, .02, 0); roof.rotation.y = Math.PI / 4; roof.scale.z = .92; box(c, 1.56, .05, 1.42, w, 0, -.15, 0);
-      d.group.add(c); cabs.push(c);
-    }
-    d.wheel = { g: wheel, cabs, ang: 0 };
-    d.anims.push((dt) => {
-      d.wheel.ang += dt * .25;
-      cabs.forEach((c, i) => { const a = d.wheel.ang + i * Math.PI / 4; c.position.set(Math.sin(a) * 4.5, WY + Math.cos(a) * 4.5, -6); c.rotation.z = Math.sin(d.wheel.ang * 3 + i) * .025; });
-      wheel.rotation.z = -d.wheel.ang;
-    });
-    const gate = new THREE.Group(); box(gate, 3, .3, .4, M('#e2574c'), 0, 0, 0);
-    d.add(gate, 0, -1.8, 0, [3, .4], { id: 'f_wheel', name: 'العجلة الدوارة 🎡', actions: [{ id: 'ride', label: 'اركبوا العجلة (10 ج)' }], spots: [{ az: 1.0, ry: Math.PI }] });
-    // النيشان
-    const booth = new THREE.Group();
-    box(booth, 2.6, 1.1, 1, M('#8e5bd6'), 0, 0, 0);
-    [-1.2, 1.2].forEach(x => box(booth, .12, 2.4, .12, M('#fff'), x, 1.1, -.4));
-    const roof = box(booth, 2.8, .2, 1.3, M('#f2c14e'), 0, 3.4, -.2);
-    for (let i = 0; i < 5; i++) box(booth, .4, .35, .05, M(i % 2 ? '#fff' : '#e2574c'), -1 + i * .5, 2.2, -.45);
-    d.add(booth, -6.5, 2, .5, [2.6, 1], { id: 'f_shoot', name: 'النيشان 🎯', actions: [{ id: 'shoot', label: 'العب نيشان 🎯' }], spots: [{ az: 1.1 }] });
-    // غزل البنات
-    const cc = new THREE.Group();
-    box(cc, 1.2, .9, .8, M('#ffffff'), 0, .2, 0); cyl(cc, .03, .03, 1.1, M('#ddd'), 0, 1.1, 0, 6);
-    [[0, 2.2, '#ff8fb1'], [.3, 2.0, '#a8d8f0'], [-.3, 2.0, '#ffd6e8']].forEach(([x, y, c]) => sph(cc, .25, M(c), x, y, 0));
-    d.add(cc, 6.5, 2, -.5, [1.2, .8], { id: 'f_candy', name: 'غزل البنات 🍭', actions: [{ id: 'candy', label: 'هاتلنا غزل بنات 🍭 (10 ج)' }], spots: [{ az: 1.0 }] });
-    // لمبات ملونة
-    d.fairy = [];
-    for (let i = 0; i < 30; i++) { const b = sph(d.group, .08, new THREE.MeshStandardMaterial({ color: ['#ff5a5a', '#ffd24a', '#5ad1ff', '#7dff7a'][i % 4], emissive: ['#ff5a5a', '#ffd24a', '#5ad1ff', '#7dff7a'][i % 4], emissiveIntensity: .8 }), -11 + i * .76, 3 + Math.sin(i * .5) * .3, 9.5); b.castShadow = false; }
-    [-10, 10].forEach(x => cyl(d.group, .06, .06, 3.2, M('#555'), x, 0, 9.5, 6));
-    const sign = new THREE.Group(); cyl(sign, .05, .05, 1.6, M('#8a5a33'), 0, 0, 0, 6); box(sign, 1.1, .6, .06, M('#fff3d6'), 0, 1.4, 0);
-    d.add(sign, 3, 8.5, 0, [.3, .3], { id: 'photo', name: 'ركن الصور 📸', actions: [{ id: 'photo', label: 'اتصوروا سوا 📸' }], spots: [{ az: .9, ry: 0 }] });
-  }
+  /* 🎡 الملاهي بقت في js/fair.js (نسخة 159) */
 
   // كل مكان: ركن صور للسينما والمطعم كمان
   ['food'].forEach(id => {

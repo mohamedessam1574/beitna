@@ -1,9 +1,9 @@
 // 🎟️ أدوات مشتركة لأماكن الخروجات الحقيقية (نسخة 157): كاتب أشكال، ناس، حيطان بتختفي من ورا الكاميرا، ولوحات
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { rbx } from './car.js?v=158';
-import { createCrowd } from './crowd.js?v=158';
-import { Grid } from './path.js?v=158';
+import { rbx } from './car.js?v=159';
+import { createCrowd } from './crowd.js?v=159';
+import { Grid } from './path.js?v=159';
 
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t, sm = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };

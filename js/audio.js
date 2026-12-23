@@ -156,13 +156,13 @@ const LOOPS = {
   fry: .42, sink: .45, faucet: .45, shower: .5, washer: .55, fridge_hum: .22, boil: .35, bubbles: .3, fountain: .45,
   fire: .55, tv: .42, purr: .45, rain: .5, eng_lo: .5, eng_hi: .5, amb_day: .32, amb_night: .26, amb_sea: .55, amb_crowd: .4,
   hairdryer: .42, tubfill: .5, slosh: .4, brush: .38, drain: .45,
-  radio_calm: .55, radio_shaabi: .5, radio_love: .6, skid: .4,   // راديو العربية وصوت الكاوتش (نسخة 154)
+  radio_calm: .55, radio_shaabi: .5, radio_love: .6, skid: .4, fair_music: .4, coaster: .6, clack: .5,   // راديو العربية وصوت الكاوتش (نسخة 154)
 };
 const LEN = {
   fry: 12, sink: 12, faucet: 10, shower: 9, washer: 12, fridge_hum: 10, boil: 3.4, bubbles: 10, fountain: 12, fire: 2.4, tv: 16,
   purr: 6, rain: 3.2, eng_lo: 3.3, eng_hi: 3.1, amb_day: 18, amb_night: 18, amb_sea: 18, amb_crowd: 18,
   hairdryer: 4.5, tubfill: 7, slosh: 6.4, brush: 3.0, drain: 6.5,
-  radio_calm: 22.326, radio_shaabi: 18.462, radio_love: 26.667, skid: 1.6,
+  radio_calm: 22.326, radio_shaabi: 18.462, radio_love: 26.667, skid: 1.6, fair_music: 18.947, coaster: 4, clack: 2,
 };
 const loops = new Map();
 export function loopOn(key, name, o = {}) {

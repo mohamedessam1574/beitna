@@ -46,4 +46,4 @@ Two sounds have no free recording yet and are still generated in code: the zaghr
 
 ## معمول للعبة نفسها (نسخة 154)
 
-`radio_calm`, `radio_shaabi`, `radio_love` ومعاهم `skid`: ألحان وأصوات أصلية اتعملت بالكود مخصوص للعبة، مش مأخوذة من أي أغنية.
+`radio_calm`, `radio_shaabi`, `radio_love` ومعاهم `skid` و`fair_music` و`coaster` و`clack`: ألحان وأصوات أصلية اتعملت بالكود مخصوص للعبة، مش مأخوذة من أي أغنية.

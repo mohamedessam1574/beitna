@@ -223,6 +223,8 @@ export function musicBoxNote(f, o = {}) {
 }
 
 /* ---------- الرسايل الصوتية لازم تتسمع حتى لو الموبايل صامت ---------- */
+// محرّك الصوت نفسه (للرسايل الصوتية): بينده من دوسة عشان المتصفح يسمح
+export function audioCtx() { init(); if (ctx && ctx.state !== 'running') ctx.resume().catch(() => { }); return ctx; }
 export function voiceMode(on) { session(on ? 'playback' : 'ambient'); }
 export function recMode(on) { session(on ? 'play-and-record' : 'ambient'); }
 

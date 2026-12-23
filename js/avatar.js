@@ -3,9 +3,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character, gateStep } from './character.js?v=160';
-import { dressGar } from './garments.js?v=160';
-import { clearArm, clearIdleArms, seatFeet, sitDown, standUp, risePose, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface, stride } from './body.js?v=160';
+import { Character, gateStep } from './character.js?v=161';
+import { dressGar } from './garments.js?v=161';
+import { clearArm, clearIdleArms, seatFeet, sitDown, standUp, risePose, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface, stride } from './body.js?v=161';
 
 // شخصيات واقعية (Quaternius Universal Base Characters - CC0) + الكرتونية القديمة
 export const MODELS = {
@@ -86,6 +86,7 @@ export const OUTFITS = {
   doctor: { n: 'بالطو الدكتور', ic: '🩺', g: 'm', gar: 'doctor', hide: 1 },
   maid: { n: 'لبس الخدامة', ic: '🧹', g: 'f', gar: 'maidu', hide: 1 },
   fixer: { n: 'لبس الصنايعي', ic: '🧰', g: 'm', m: ['#35506e', '#2c4058', '#3a2c20'], hide: 1 },
+  swim: { n: 'لبس البحر', ic: '🏖️', gar: { m: 'swimm', f: 'swimf' }, hide: 1 },
   fireman: { n: 'بدلة المطافي', ic: '🚒', g: 'm', gar: 'fireman', hide: 1 },
 };
 const CLOTH_REF = { rb_m_1: [.307, .169, .337], rb_m_2: [.14, .357, .303], rb_m_3: [.329, .345, .327], rb_m_4: [.255, .403, .453], rb_f_1: [.494, .316, .158], rb_f_2: [.486, .279, .141], rb_f_3: [.522, .541, .365], rb_f_4: [.668, .331, .205], rb_f_5: [.368, .321, .214] };
@@ -244,7 +245,7 @@ export class Avatar extends Character {
       // لبس بقطع حقيقية: الجاكيت/الفستان فوق الجسم، واللي تحته (القميص، البنطلون، الجزمة) بيتلوّن
       const gar = o && o.gar ? (typeof o.gar === 'string' ? (!o.g || o.g === g ? o.gar : null) : o.gar[g] || null) : null;
       const under = dressGar(this, gar);
-      this._skirt = under && ['galab', 'evening', 'dress', 'abaya', 'maidu', 'bride'].includes(gar) ? .03 : 0;   // سُمك الجيبة: الإيد فوق القماش مش تحته
+      this._skirt = under && ['galab', 'evening', 'dress', 'abaya', 'maidu', 'bride', 'swimf'].includes(gar) ? .03 : 0;   // سُمك الجيبة: الإيد فوق القماش مش تحته
       const c = under || (o && o[g]);
       U.uK.value = c ? 1 : 0; U.uPat.value = o && o.pat ? 1 : 0;
       if (c) { U.uTop.value.set(c[0]); U.uBot.value.set(c[1]); U.uShoe.value.set(c[2]); }

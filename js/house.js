@@ -2,8 +2,8 @@
 // وكل كام يوم حنفية بتنقّط أو التلاجة بتقف. المقشة والمساحة والشنطة في ركن المطبخ، والزبالة بتطلع بإيدك لصندوق الشارع،
 // والحنفية بتتصلّح بالمفتاح، أو الأسطى حسن ييجي يشتغل قدامك. الحساب في sim.js والحالة في daily/house.
 import * as THREE from 'three';
-import { HOUSE, newHouse, stepHouse, didHouse, tidyOf, cairo, clamp, hash } from './sim.js?v=160';
-import { initVisitor, inHand } from './visitor.js?v=160';
+import { HOUSE, newHouse, stepHouse, didHouse, tidyOf, cairo, clamp, hash } from './sim.js?v=161';
+import { initVisitor, inHand } from './visitor.js?v=161';
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const FIXER = 'الأسطى حسن', CORNER = [3.36, .34], BIN = [4.12, .36], STREET = [-.75, 15.75];

@@ -2,7 +2,7 @@
 // فستان خروج، عباية. كل قطعة متفصّلة على جسم الشخصية نفسها (نفس العضم) فبتتحرك معاها في المشي والقعدة،
 // والجيبة الطويلة نازلة لحد الرجلين وبتمشي مع متوسط الرجلين عشان متتقطعش زي البنطلون.
 import * as THREE from 'three';
-import { bodyOf, infoOf, rigid } from './wear.js?v=160';
+import { bodyOf, infoOf, rigid } from './wear.js?v=161';
 
 const _v = new THREE.Vector3(), _c = new THREE.Color(), _o = new THREE.Vector3();
 const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -286,6 +286,31 @@ const SPECS = {
       return { pf: .04 + (strap ? .012 : 0) + (t > .93 ? .008 : 0), col: strap ? K : near(t, .12, .05) ? K : near(t, .45, .055) ? Y : N };
     }), mat: MAT.wool() }];
     return { parts, under: [N, N, '#101012'] };
+  },
+  // 🏖️ لبس البحر (نسخة 160): هو تيشيرت بحر بكُم لحد الكوع وشورت لحد الركبة، وهي بوركيني بكُم طويل وتونيك
+  swimm: (I, body) => {
+    const N = '#16324f', S = '#25a5a8', O = '#d8573a', W = '#f1ece0';
+    const parts = [{ geo: shell(body, I, i => {
+      const c = I.CAT[i], t = I.T[i], lat = I.LAT[i], u = I.U[i];
+      if (c === 1) return u < .5 ? { pf: .016 + .006 * sstep(.4, .5, u), col: u > .43 ? S : N } : null;
+      if (c === 2 || c === 3) { if (t < I.tKnee + .02) return null; const k = sstep(-.1, I.tKnee, t); return { pf: .034 + .03 * k, col: t < I.tKnee + .06 ? '#b8432c' : O }; }
+      if (!torso(c) || t > 1.0) return null;
+      if (t < .06) return { pf: .034, col: O };
+      return { pf: .018, col: t > .955 ? S : Math.abs(lat) > .175 ? S : N };
+    }), mat: MAT.plain() }];
+    return { parts, under: [N, '#1a2b40', '#20262e'] };   // ليجن بحر تحت الشورت وجزمة مية
+  },
+  swimf: (I, body, bix) => {
+    const T = '#0e5f6b', K = '#0a3440', C = '#e58a6b';
+    const parts = [{ geo: shell(body, I, i => {
+      const c = I.CAT[i], t = I.T[i], lat = I.LAT[i], fw = I.FW[i], u = I.U[i];
+      if (c === 1) return u < 1.0 ? { pf: .015, col: u > .93 ? C : T } : null;
+      if (c === 2 || c === 3) { if (t < I.tFoot + .1) return null; return { pf: .016, col: K }; }
+      if (!torso(c) || t > 1.0) return null;
+      return { pf: .02, col: T };
+    }), mat: MAT.plain() }];
+    parts.push({ geo: skirt(I, bix, { t0: .10, t1: I.tKnee + .16, flare: .07, pf: .03, split: .75, legW: .95, folds: .035, col: h => h > .93 ? C : T }), mat: MAT.plain() });
+    return { parts, under: [T, K, '#20262e'] };
   },
   // 🧹 لبس الخدامة: جلابية كحلي لحد نص السمانة بمريلة بيضا قدام، وكُم طويل بأساور بيضا
   maidu: (I, body, bix) => {

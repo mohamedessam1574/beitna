@@ -2,7 +2,7 @@
 // كراسي المطعم بتتشد لبرّه وانت بتقعد، والأكل اللي طلبته بينزل قدامك وبتاكله بالشوكة.
 import * as THREE from 'three';
 
-const TREAT = { b_ice: 'ice', c_pop: 'pop', f_candy: 'candy' };
+const TREAT = { b_ice: 'ice', b_corn: 'corn', b_fres: 'fres', c_pop: 'pop', f_candy: 'candy' };
 const EAT_T = 26000;
 export function initOuting(ctx) {
   const { scene } = ctx;
@@ -17,6 +17,12 @@ export function initOuting(ctx) {
       const c = add(g, new THREE.ConeGeometry(.026, .11, 14), M('#d79a55')); c.rotation.x = Math.PI; c.position.y = -.01;
       g.userData.eat = [add(g, new THREE.SphereGeometry(.034, 16, 12), M('#ff9ab8', { roughness: .5 }), 0, .065), add(g, new THREE.SphereGeometry(.03, 16, 12), M('#fff3d6', { roughness: .5 }), .004, .11)];
       g.userData.top = .13;
+    } else if (k === 'corn') {
+      const c = add(g, new THREE.CylinderGeometry(.021, .027, .17, 14), M('#e9b93a')); c.position.y = .06; g.userData.eat = []; g.userData.rows = []; const K = new THREE.SphereGeometry(.0068, 6, 5), a = M('#f4cd55'), b = M('#a86a22');
+      for (let y = 0; y < 13; y++) { const R = new THREE.Group(); for (let i = 0; i < 12; i++) { const q = i / 12 * 6.283 + (y % 2) * .26, r = .0245 - .0004 * y; add(R, K, (i * 7 + y * 5) % 11 < 3 ? b : a, Math.cos(q) * r, -.015 + y * .0118, Math.sin(q) * r); } g.add(R); g.userData.rows.push(R); }
+      for (let i = 0; i < 4; i++) { const l = add(g, new THREE.ConeGeometry(.016, .12, 5), M('#9db45a', { side: THREE.DoubleSide })); l.position.set(Math.cos(i * 1.57) * .018, -.06, Math.sin(i * 1.57) * .018); l.rotation.set(Math.sin(i * 1.57) * .3 + Math.PI, 0, -Math.cos(i * 1.57) * .3); } g.userData.top = .1;
+    } else if (k === 'fres') {
+      const w = M('#e7bf7a', { roughness: .9 }), n = M('#8a5a2c'); g.userData.eat = []; g.userData.rows = []; for (let i = 0; i < 18; i++) { const R = new THREE.Group(), y0 = .13 - i * .0073, h = Math.sqrt(Math.max(.0004, .066 ** 2 - (y0 - .066) ** 2)); for (const z of [-.008, .008]) add(R, new THREE.BoxGeometry(h * 2, .0074, .004), w, 0, y0, z); add(R, new THREE.BoxGeometry(h * 1.9, .0074, .011), n, 0, y0, 0); g.add(R); g.userData.rows.push(R); } g.userData.top = .12;
     } else if (k === 'candy') {
       add(g, new THREE.CylinderGeometry(.004, .004, .3, 6), M('#f3e3c3'), 0, .04);
       const p = M('#ff9fd0', { roughness: 1, emissive: '#5a1f3c', emissiveIntensity: .25 }), h = new THREE.Group(); h.position.y = .25; g.add(h);
@@ -61,6 +67,7 @@ export function initOuting(ctx) {
     c.grab('R', bp(c, 'R_Hand').lerp(P, on), f.clone().multiplyScalar(.5).addScaledVector(l, .85), l.clone().multiplyScalar(.6).addScaledVector(f, -.5), l.clone().multiplyScalar(-.75).add(DN), .85);
     if (!c.palm('R', p.g.position)) p.g.position.copy(P);
     p.g.rotation.set(0, c.yaw, 0); if (bite > .6) c.lean('Bip01_Head', f, .1 * (bite - .6) / .4);
+    if (p.g.userData.rows) { const R = p.g.userData.rows, cut = Math.floor(clamp((t - .7) / 3.6) * R.length * .75); R.forEach((r, i) => (r.visible = k === 'corn' ? R.length - 1 - i >= cut : i >= cut)); return; }
     const n = 1 - .6 * clamp((t - .6) / 3.6); p.g.userData.eat.forEach((o, i) => { o.scale.setScalar(p.g.userData.eat.length > 1 ? (i ? Math.max(.001, 1 - 1.4 * clamp((t - .6) / 2.4)) : Math.min(1, n + .25)) : n); });
   }
 

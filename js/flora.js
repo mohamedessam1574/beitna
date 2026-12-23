@@ -10,11 +10,11 @@ function mats() {
   if (_M) return _M;
   const r = rng(5), [c, g] = cv(256, 256);
   // غصن مليان ورق
-  for (let i = 0; i < 260; i++) { const a = r() * 6.28, d = Math.sqrt(r()) * 104, x = 128 + Math.cos(a) * d, y = 128 + Math.sin(a) * d, l = 26 + r() * 26 | 0; g.save(); g.translate(x, y); g.rotate(r() * 6.28); g.fillStyle = `hsl(${88 + r() * 26},${34 + r() * 18}%,${l}%)`; g.beginPath(); g.ellipse(0, 0, 13 + r() * 6, 5 + r() * 2.5, 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(210,230,160,.25)'; g.lineWidth = 1; g.beginPath(); g.moveTo(-12, 0); g.lineTo(12, 0); g.stroke(); g.restore(); }
+  for (let i = 0; i < 260; i++) { const a = r() * 6.28, d = Math.sqrt(r()) * 104, x = 128 + Math.cos(a) * d, y = 128 + Math.sin(a) * d, l = 15 + r() * 19 | 0; g.save(); g.translate(x, y); g.rotate(r() * 6.28); g.fillStyle = `hsl(${80 + r() * 26},${26 + r() * 16}%,${l}%)`; g.beginPath(); g.ellipse(0, 0, 13 + r() * 6, 5 + r() * 2.5, 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(210,230,160,.25)'; g.lineWidth = 1; g.beginPath(); g.moveTo(-12, 0); g.lineTo(12, 0); g.stroke(); g.restore(); }
   const [p, q] = cv(128, 512);
   // سعفة نخل
   q.strokeStyle = '#7c8a45'; q.lineWidth = 6; q.beginPath(); q.moveTo(64, 0); q.lineTo(64, 512); q.stroke();
-  for (let y = 24; y < 506; y += 7) { const L = 60 * Math.pow(Math.sin(Math.PI * Math.min(1, (y + 30) / 560)), .6); for (const s of [-1, 1]) { q.strokeStyle = `hsl(${84 + r() * 18},38%,${28 + r() * 16}%)`; q.lineWidth = 4.2; q.beginPath(); q.moveTo(64, y); q.lineTo(64 + s * L, y + 26); q.stroke(); } }
+  for (let y = 24; y < 506; y += 7) { const L = 60 * Math.pow(Math.sin(Math.PI * Math.min(1, (y + 30) / 560)), .6); for (const s of [-1, 1]) { q.strokeStyle = `hsl(${78 + r() * 18},30%,${20 + r() * 14}%)`; q.lineWidth = 4.2; q.beginPath(); q.moveTo(64, y); q.lineTo(64 + s * L, y + 26); q.stroke(); } }
   const S = o => new THREE.MeshStandardMaterial({ roughness: .9, side: THREE.DoubleSide, ...o });
   const leaf = S({ map: tex(c), alphaTest: .45 }), palm = S({ map: tex(p), alphaTest: .4 });
   // الورق بيتهز مع الهوا هزة خفيفة

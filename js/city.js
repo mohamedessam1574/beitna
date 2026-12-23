@@ -114,7 +114,7 @@ export function buildCity(scene, { loadGLB } = {}) {
   const W1 = col('#ffffff');
   const add = m => { if (m) g.add(m); return m; };
   /* الأرض */
-  { const a = [VX[0] - wV(0) - 60, VX[2] + wV(2) + 60, HZ[3] - wH(3) - 24, HZ[0] + wH(0) + 60], b = new B3(), S = 9; b.quad(V(a[0], 0, a[3]), V(a[1], 0, a[3]), V(a[1], 0, a[2]), V(a[0], 0, a[2]), V(0, 1, 0), [a[0] / S, a[3] / S, a[1] / S, a[3] / S, a[1] / S, a[2] / S, a[0] / S, a[2] / S], W1);
+  { const a = [VX[0] - wV(0) - 60, VX[2] + wV(2) + 60, HZ[3] - wH(3) - 24, HZ[0] + wH(0) + 60], b = new B3(), S = 13; b.quad(V(a[0], 0, a[3]), V(a[1], 0, a[3]), V(a[1], 0, a[2]), V(a[0], 0, a[2]), V(0, 1, 0), [a[0] / S, a[3] / S, a[1] / S, a[3] / S, a[1] / S, a[2] / S, a[0] / S, a[2] / S], W1);
     // تغيير بسيط في اللون على مساحات كبيرة عشان التكرار ميبانش، ومسار العجل أغمق
     const m = new THREE.MeshStandardMaterial({ map: RT.map, bumpMap: RT.bump, bumpScale: 1.1, roughness: .93 }); m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW = position.xz;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vW; float rh(vec2 p){ return fract(sin(dot(p, vec2(41.3,289.1))) * 43758.5); } float rn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(rh(i),rh(i+vec2(1,0)),f.x), mix(rh(i+vec2(0,1)),rh(i+vec2(1,1)),f.x), f.y); }').replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= .80 + .32 * rn(vW * .11) + .10 * rn(vW * .9);'); };
     const k = b.mesh(m, false); add(k); CITYROAD.mat = m; }

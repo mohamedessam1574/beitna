@@ -1,0 +1,308 @@
+// 🚗 المشوار بالعربية (نسخة 153، طلب محمد): بتركبوا وتربطوا الحزام، وبتسوقوا في شوارع حقيقية بإشارات وزحمة وناس، وبتركنوا وتنزلوا.
+// اللي سايق موبايله بيبعت مكان العربية والزحمة، واللي جنبه بيشوف نفس المشوار من مكانه.
+import * as THREE from 'three';
+import { buildCar, CAR_K, carMats, trafficMats } from './car.js?v=152';
+import { buildCity, VX, HZ, isMain, HW, LOTS, HOME, BUMPS, pushOut, inLot, signalAt, hasSignal, CURB } from './city.js?v=152';
+import { createTraffic, nextNode } from './traffic.js?v=152';
+import { restHands } from './body.js?v=152';
+import { floraTick } from './flora.js?v=152';
+
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t, sm = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+const BOARD = 6.4;                  // ركوب وحزام وتشغيل
+const WB = 2.67 * CAR_K;
+const I = { // أيقونات خطوط (من غير إيموجي)
+  left: '<path d="M14 5l-8 7 8 7v-4h6v-6h-6z"/>', right: '<path d="M10 5l8 7-8 7v-4H4v-6h6z"/>', cam: '<path d="M3 7h4l2-2h6l2 2h4v12H3z"/><circle cx="12" cy="13" r="3.6"/>', light: '<path d="M10 6a6 6 0 100 12h2V6zM15 8h6M15 12h6M15 16h6"/>', radio: '<path d="M4 9h16v11H4zM6 9l10-5"/><circle cx="9" cy="14.5" r="2.6"/><path d="M14 13h4M14 16h4"/>', menu: '<path d="M5 7h14M5 12h14M5 17h14"/>',
+  up: '<path d="M12 20V6M6 11l6-6 6 6"/>', tl: '<path d="M18 20v-7a3 3 0 00-3-3H6M10 5L5 10l5 5"/>', tr: '<path d="M6 20v-7a3 3 0 013-3h9M14 5l5 5-5 5"/>', park: '<path d="M8 20V5h5a4.5 4.5 0 010 9H8"/>', uturn: '<path d="M18 20V10a5 5 0 00-10 0v6M4 12l4 4 4-4"/>', fuel: '<path d="M5 20V5h8v15M4 20h10M7 8h4M13 11h2v6a2 2 0 004 0V9l-3-3"/>',
+};
+const ic = (n, s = 24) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
+
+/* ---------- خريطة الطريق: أقرب سكة للمكان ---------- */
+const NODE = ax => ax === 'v' ? HZ : VX;
+export function streetOf(x, z, yaw) { // انت في أنهي شارع وماشي ناحية فين
+  const fx = Math.sin(yaw), fz = Math.cos(yaw), preferV = Math.abs(fz) > Math.abs(fx); let best = null;
+  for (const [ax, L, q] of [['v', VX, x], ['h', HZ, z]]) L.forEach((c, i) => { const o = Math.abs(q - c), w = HW(isMain(ax, i)); if (o > w + 1.5) return; const s = o - (ax === 'v' ? preferV : !preferV) * 30; if (!best || s < best.s) best = { ax, i, s }; });
+  if (!best) return null; best.d = best.ax === 'v' ? (fz >= 0 ? 1 : -1) : (fx >= 0 ? 1 : -1); best.a = best.ax === 'v' ? z : x; return best;
+}
+export function route(st, L) { // Dijkstra على التقاطعات
+  const goalD = isMain(L.ax, L.i) ? (L.ax === 'v' ? -L.side : L.side) : 0, ga = (L.a + L.b) / 2, open = [{ ax: st.ax, i: st.i, d: st.d, a: st.a, c: 0, path: [] }], seen = new Map();
+  while (open.length) {
+    open.sort((p, q) => p.c - q.c); const n = open.shift(), nn = nextNode(n.ax, n.a, n.d);
+    if (n.goal) return n; const key = n.ax + n.i + n.d + ':' + nn.k; if (seen.has(key)) continue; seen.set(key, 1);
+    if (n.ax === L.ax && n.i === L.i && (!goalD || goalD === n.d)) { const q = n.d * (ga - n.a); if (q > -4 && (nn.k < 0 || q < nn.dist)) { open.push({ goal: 1, c: n.c + Math.max(0, q), path: [...n.path, { t: 'P', a: ga, ax: n.ax, i: n.i, d: n.d }] }); } }
+    if (nn.k < 0) continue; const N = NODE(n.ax), at = N[nn.k], c = n.c + nn.dist, nx = nn.k + (n.ax === 'v' ? -n.d : n.d);
+    if (nx >= 0 && nx < N.length) open.push({ ax: n.ax, i: n.i, d: n.d, a: at + n.d * .1, c, path: [...n.path, { t: 'S', ax: n.ax, i: n.i, d: n.d, a: at, k: nn.k }] });
+    const ox = n.ax === 'v' ? 'h' : 'v', ON = NODE(ox); for (const nd of [1, -1]) { const e = n.i + (ox === 'v' ? -nd : nd); if (e < 0 || e >= ON.length) continue; const right = nd === (n.ax === 'v' ? -n.d : n.d); open.push({ ax: ox, i: nn.k, d: nd, a: ON[n.i] + nd * .1, c: c + 9, path: [...n.path, { t: right ? 'R' : 'L', ax: n.ax, i: n.i, d: n.d, a: at, k: nn.k }] }); }
+  }
+  return null;
+}
+
+export function initTrip(ctx) {
+  const { scene, camera, controls, net, renderer } = ctx;
+  let city = null, car = null, traffic = null, st = null, hud = null, envT = null, spot = null, mirrorRT = null, mcam = null, belts = [];
+  const keys = {}; addEventListener('keydown', e => { if (e.target.tagName !== 'INPUT') keys[e.code] = true; }); addEventListener('keyup', e => { keys[e.code] = false; });
+  const _a = V(), _b = V(), _c = V(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), look = V(), lookT = V(), out = { x: 0, z: 0 };
+
+  /* انعكاس الشارع على الدهان والإزاز */
+  function env(night) {
+    const s = new THREE.Scene(), c = document.createElement('canvas'); c.width = 32; c.height = 256; const g = c.getContext('2d'), q = g.createLinearGradient(0, 0, 0, 256);
+    (night ? [[0, '#060a14'], [.45, '#141d33'], [.5, '#2a2c38'], [.505, '#15151a'], [1, '#08080a']] : [[0, '#3f7fc9'], [.40, '#cfe3f3'], [.5, '#eef3f5'], [.505, '#6d6a64'], [1, '#3a3835']]).forEach(([a, b]) => q.addColorStop(a, b)); g.fillStyle = q; g.fillRect(0, 0, 32, 256);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; s.add(new THREE.Mesh(new THREE.SphereGeometry(50, 24, 16), new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide })));
+    for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283, h = 8 + ((i * 7) % 5) * 4; const m = new THREE.Mesh(new THREE.BoxGeometry(9, h, 5), new THREE.MeshBasicMaterial({ color: night ? ['#1c1712', '#4a3820', '#14110e', '#6b4d26'][i % 4] : ['#b79f80', '#cbb899', '#a18a6d', '#d6cab2'][i % 4] })); m.position.set(Math.sin(a) * 34, h / 2 - 1, Math.cos(a) * 34); m.lookAt(0, h / 2, 0); s.add(m); }
+    const pm = new THREE.PMREMGenerator(renderer), r = pm.fromScene(s, .01).texture; pm.dispose(); return r;
+  }
+  function setEnv(night) {
+    try { envT = env(night); } catch { return; } const k = night ? .55 : 1;
+    const S = new Set([...Object.values(carMats()).filter(m => m && m.isMaterial), trafficMats().m, trafficMats().glass, car.paint]); car.root.traverse(o => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial) S.add(o.material); });
+    S.forEach(m => { if (!m.isMeshStandardMaterial) return; m.userData.ownEnv = 1; if (m.userData.e0 === undefined) m.userData.e0 = m.envMapIntensity; m.envMap = envT; m.envMapIntensity = m.userData.e0 * k; m.needsUpdate = true; });
+  }
+  function build() {
+    city = buildCity(scene, ctx); traffic = createTraffic({ scene, loadGLB: ctx.loadGLB, light: ctx.isMobile });
+    car = buildCar({ color: ctx.color || '#8f1d22' }); car.root.visible = false; scene.add(car.root);
+    spot = new THREE.SpotLight('#fff0d0', 0, 46, .62, .55, 1.3); spot.position.set(0, .75, 2.2); spot.target.position.set(0, 0, 16); car.root.add(spot, spot.target);
+    // العلامة الأرضية: الركنة الفاضية
+    const m = new THREE.MeshBasicMaterial({ color: '#3fd07f', transparent: true, opacity: .32, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 }); car.bay = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 5.4).rotateX(-Math.PI / 2), m); car.bay.visible = false; scene.add(car.bay);
+    mirrorRT = new THREE.WebGLRenderTarget(320, 76, { samples: 0 }); mcam = new THREE.PerspectiveCamera(17, 320 / 76, .4, 120); mirrorRT.texture.colorSpace = THREE.SRGBColorSpace;
+    car.mirror.geometry = car.mirror.geometry.clone(); { const u = car.mirror.geometry.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, 1 - u.getX(i)); }
+  }
+
+  /* ---------- القعدة جوه العربية ---------- */
+  const local = (x, y, z, o = V()) => car.body.localToWorld(o.set(x, y, z));   // بمقاس العربية الحقيقي
+  const bone = (c, n) => { if (c._tbM !== c.model) { c._tbM = c.model; c._tb = {}; } return c._tb[n] !== undefined ? c._tb[n] : (c._tb[n] = c.model.getObjectByName('Bip01_' + n) || null); };
+  function turnW(b, q) { b.parent.updateWorldMatrix(true, false); b.parent.getWorldQuaternion(_q2); b.quaternion.premultiply(_q.copy(_q2).invert().multiply(q).multiply(_q2)); b.updateMatrixWorld(true); }
+  function seated(c, role, dt, t) {
+    if (!c || !c.model) return; const sg = role === 'd' ? 1 : -1, S = car.seat, yaw = st.yaw;
+    if (c.mode !== 'sit' || !c.pose) { c.path = []; c.mode = 'sit'; c.pose = { kind: 'sit', backX: 0, backZ: 0 }; }
+    c._ease = null; c.targetYaw = c.yaw = yaw; c.seat = { floor: -9, noLap: 0 }; c.root.visible = true; if (c.blob) c.blob.visible = false;
+    local(sg * S.x, S.y - .015, S.z - .06, c.root.position); c.root.rotation.set(car.root.rotation.x, yaw, car.root.rotation.z, 'YXZ');
+    if (!c.rb) return; c.body.position.set(0, -.49, 0); c.body.rotation.set(0, 0, 0); c.root.updateMatrixWorld(true);
+    const f = _a.set(Math.sin(yaw), 0, Math.cos(yaw)).clone(), l = V(Math.cos(yaw), 0, -Math.sin(yaw)), up = V(0, 1, 0);
+    const p = bone(c, 'Spine'); if (p) { c.lean('Bip01_Spine', f, -.17); c.root.updateMatrixWorld(true); }
+    // هزة الجسم مع الفرامل واللفّات
+    c.lean('Bip01_Spine1', f, -.05 - clamp(st.acc * .012, -.07, .05)); c.lean('Bip01_Neck', f, .16);
+    const hd = bone(c, 'Head'); if (hd) { const want = role === 'd' ? clamp(st.wheel * .35, -.4, .4) + (st.lookBack ? -.9 * 0 : 0) : (Math.sin(t * .23) > .55 ? .55 : Math.sin(t * .17) < -.6 ? -.6 : clamp(st.wheel * .2, -.2, .2)); c._hy = lerp(c._hy || 0, want, Math.min(1, dt * 3)); turnW(hd, new THREE.Quaternion().setFromAxisAngle(up, c._hy)); }
+    c.root.updateMatrixWorld(true);
+    // الرجلين: الدواسات للسواق، ومفرودة للي جنبه
+    for (const s of ['L', 'R']) { const k = s === 'L' ? 1 : -1, H = bone(c, `${s}_Thigh`).getWorldPosition(V()); let x = sg * S.x + k * .11, y = car.P.clr + .165, z = .70; if (role === 'd' && s === 'R') { const br = st.brk ? 1 : 0; x = S.x + lerp(-.115, .0, st._ft = lerp(st._ft || 0, br, Math.min(1, dt * 12))) - .02; y += .02; z = .73 + (st.gas || st.brk ? .025 : 0); } else if (role !== 'd') z = .66 + k * .03; const T = local(x, y, z).clone(); c.legIK(s, T, V().copy(up).addScaledVector(f, .35).addScaledVector(l, k * .12).normalize()); const ft = bone(c, `${s}_Foot`), toe = bone(c, `${s}_Toe0`); if (ft && toe) { const d = toe.getWorldPosition(V()).sub(ft.getWorldPosition(V())).normalize(), w = f.clone().addScaledVector(up, role === 'd' && s === 'R' ? .30 : .05).addScaledVector(l, k * .12).normalize(); turnW(ft, new THREE.Quaternion().setFromUnitVectors(d, w)); } }
+    c.root.updateMatrixWorld(true);
+    if (role === 'd') { // الإيدين على الدركسيون وبتلف معاه
+      const R = car.wheelR, a = st.wheelA; for (const s of ['L', 'R']) { const k = s === 'L' ? 1 : -1, base = k * 1.22; let q = base - (((a + .95) % 1.9 + 1.9) % 1.9 - .95); c['_ha' + s] = c['_ha' + s] === undefined ? q : lerp(c['_ha' + s], q, Math.min(1, dt * 14)); q = c['_ha' + s]; const P = car.col.localToWorld(V(Math.sin(q) * R, Math.cos(q) * R, -.004)), C = car.col.localToWorld(V(0, 0, 0)), inw = C.clone().sub(P).normalize(), tan = V().crossVectors(inw, f).normalize(); if (tan.y < 0) tan.negate(); c.grab(s, P, f.clone().multiplyScalar(.75).addScaledVector(tan, .7), inw, l.clone().multiplyScalar(k * .55).addScaledVector(up, -1), .92); }
+    } else restHands(c, { noLap: 0 }, dt);
+  }
+  // الحزام: شريط من القايم للكتف للحزام
+  function beltFor(c, role) {
+    const sg = role === 'd' ? 1 : -1, S = car.seat, T = car.P.rail[0][1]; if (!c || !c.surface) return null; const f = V(Math.sin(st.yaw), 0, Math.cos(st.yaw)), l = V(Math.cos(st.yaw), 0, -Math.sin(st.yaw)), pts = [], N = [];
+    const put = (p, n) => { if (p) { pts.push(car.body.worldToLocal(p)); N.push(n); } };
+    const sh = bone(c, sg > 0 ? 'L_Clavicle' : 'R_Clavicle').getWorldPosition(V()), arm = bone(c, sg > 0 ? 'L_UpperArm' : 'R_UpperArm').getWorldPosition(V()), pv = bone(c, 'Pelvis').getWorldPosition(V());
+    put(local(sg * .66, T + .23, -.24).clone(), 0); const top = sh.lerp(arm, .55); put(top.clone().add(V(0, .062, 0)).addScaledVector(f, -.03), 1); put(top.clone().add(V(0, .055, 0)).addScaledVector(f, .055), 1);
+    for (const [b, u, k] of [['Spine2', .75, .55], ['Spine2', .35, .28], ['Spine1', .6, 0], ['Spine1', .1, -.28], ['Spine', .4, -.55]]) { const d = f.clone().addScaledVector(l, sg * k).normalize(), p = c.surface(b, u, d, V(), .012); if (p) put(p.clone(), 1); }
+    put(pv.clone().addScaledVector(l, -sg * .19).addScaledVector(f, .02).add(V(0, .04, 0)), 0); if (pts.length < 6) return null;
+    const cur = new THREE.CatmullRomCurve3(pts, false, 'centripetal'), n = 40, pos = [], ix = [], cx = V(sg * S.x, S.y + .25, S.z - .15); let k = 0;
+    for (let i = 0; i <= n; i++) { const p = cur.getPoint(i / n), t = cur.getTangent(i / n), o = V().subVectors(p, cx); o.y *= .3; o.normalize(); const w = V().crossVectors(t, o).normalize().multiplyScalar(.021); pos.push(p.x - w.x, p.y - w.y, p.z - w.z, p.x + w.x, p.y + w.y, p.z + w.z); if (i) { ix.push(k - 2, k - 1, k, k - 1, k + 1, k); } k += 2; }
+    const a = pv.clone().addScaledVector(l, sg * .19).addScaledVector(f, .02), b = pv.clone().addScaledVector(l, -sg * .19).addScaledVector(f, .02), base = k; for (let i = 0; i <= 8; i++) { const u = i / 8, p = a.clone().lerp(b, u).addScaledVector(f, .125 * Math.sin(Math.PI * clamp(u, .02, .98)) ** .5).add(V(0, .055, 0)); const q0 = car.body.worldToLocal(p.clone().add(V(0, .02, 0))), q1 = car.body.worldToLocal(p.clone().add(V(0, -.02, 0)).addScaledVector(f, .012)); pos.push(q0.x, q0.y, q0.z, q1.x, q1.y, q1.z); if (i) ix.push(k - 2, k - 1, k, k - 1, k + 1, k); k += 2; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals(); const m = new THREE.Mesh(g, carMats().belt); m.castShadow = false; m.receiveShadow = true; car.body.add(m); return m;
+  }
+  const dropBelts = () => { belts.forEach(b => { b.parent && b.parent.remove(b); b.geometry.dispose(); }); belts = []; };
+  // الركوب: واقف جنب الباب، بيفتحه، يقعد، ويقفله
+  function boarding(c, role, el, dt) {
+    if (!c) return; const sg = role === 'd' ? 1 : -1, yaw = st.yaw, f = V(Math.sin(yaw), 0, Math.cos(yaw)), l = V(Math.cos(yaw), 0, -Math.sin(yaw)), base = car.root.position, S = car.seat, id = role === 'd' ? 'fl' : 'fr', y0 = sg < 0 && !st.rental ? CURB : 0;
+    c.root.visible = true; const P = base.clone().addScaledVector(l, sg * 1.62).addScaledVector(f, -.62);
+    if (el < 1.75) { // جاي على الباب
+      const k = sm(el / 1.0), from = base.clone().addScaledVector(l, sg * 2.7).addScaledVector(f, -1.9); if (c.pose) c.clearPose(); c._ease = null; c.path = []; const p = from.lerp(P, k); c.mode = k < 1 ? 'walk' : 'idle'; if (c.mode === 'walk') c.path = []; c.root.position.set(p.x, y0, p.z); const to = Math.atan2(-l.x * sg * .7 + f.x * .7, -l.z * sg * .7 + f.z * .7); c.targetYaw = to; if (el < .15) c.yaw = to;
+      if (el > .85 && c.rb) { const h = car.B.belt(car.P.doors[1]) - .10, H = car.doors[id], hp = H.g.localToWorld(V(sg * (car.B.X(-.1, .8) + .03) - H.off.x, h, car.P.doors[1] + .16 - H.off.z)); c.root.updateMatrixWorld(true); const w = sm((el - .85) / .3), r = sg > 0 ? 'R' : 'L', hb = bone(c, `${r}_Hand`); if (hb) c.grab(r, hb.getWorldPosition(V()).lerp(hp, w), l.clone().multiplyScalar(-sg), f.clone(), l.clone().multiplyScalar(sg * .4).add(V(0, -1, 0)), .6); }
+      if (el > 1.1) car.door(id, 1); return;
+    }
+    if (el < 3.15) { // بينزل على الكرسي
+      if (!c.pose) { c.root.position.set(P.x, y0, P.z); const s = local(sg * S.x, S.y - .015, S.z - .06).clone(); c.setPose('sit', { px: s.x, py: s.y, pz: s.z, ry: yaw }); c.seat = { floor: car.P.clr * CAR_K + .09 }; c.targetYaw = yaw; if (c._ease) c._ease.dur = 1.25; } c.root.rotation.y = c.yaw = yaw; return;
+    }
+    if (el > 2.95 && el < 3.3) car.door(id, 0);
+    seated(c, role, dt, st.t);
+    // الحزام: الإيد بتاخده من الجنب للنص
+    if (c.rb && el > 4.0 && el < 5.1) { const u = sm((el - 4.0) / .9), r = sg > 0 ? 'R' : 'L', A = local(sg * .56, S.y + .52, -.20).clone(), Bk = local(sg * .13, S.y + .10, .02).clone(), pt = A.lerp(Bk, u).addScaledVector(f, .22 * Math.sin(Math.PI * u) + .06); c.grab(r, pt, l.clone().multiplyScalar(sg * (1 - 2 * u) * .6).addScaledVector(f, .3), l.clone().multiplyScalar(-sg), l.clone().multiplyScalar(-sg * .6).add(V(0, -1, 0)), .8); }
+  }
+
+  /* ---------- الشاشات جوه ---------- */
+  function gauges(t) {
+    const G = car.gauge, g = G.g, k = Math.round(Math.abs(st.v) * 3.6), rp = clamp(.12 + (Math.abs(st.v) % 9) / 9 * .55 + (st.gas ? .12 : 0), .1, .95), bl = Math.floor(t * 2.8) % 2, key = [k, Math.round(rp * 30), Math.round(st.fuel), st.ind * bl, st.gear, st.lights, st.belt].join(); if (key === G.key) return; G.key = key;
+    g.fillStyle = '#0a0d12'; g.fillRect(0, 0, 512, 200); const dial = (x, v, n, lab, big) => { g.lineWidth = 3; g.strokeStyle = '#2c3a4a'; g.beginPath(); g.arc(x, 112, 78, 2.4, 7.02); g.stroke(); for (let i = 0; i <= n; i++) { const a = 2.4 + i / n * 4.62; g.strokeStyle = '#cfe0ee'; g.lineWidth = i % 2 ? 2 : 4; g.beginPath(); g.moveTo(x + Math.cos(a) * 78, 112 + Math.sin(a) * 78); g.lineTo(x + Math.cos(a) * (i % 2 ? 70 : 64), 112 + Math.sin(a) * (i % 2 ? 70 : 64)); g.stroke(); } const a = 2.4 + clamp(v, 0, 1) * 4.62; g.strokeStyle = '#ff4b36'; g.lineWidth = 5; g.beginPath(); g.moveTo(x, 112); g.lineTo(x + Math.cos(a) * 66, 112 + Math.sin(a) * 66); g.stroke(); g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.font = '700 34px Arial'; g.fillText(big, x, 166); g.fillStyle = '#8fa6b8'; g.font = '600 15px Cairo,Arial'; g.fillText(lab, x, 186); };
+    dial(98, k / 160, 16, 'كم/س', k); dial(414, rp, 8, 'لفة', Math.round(rp * 7)); g.fillStyle = '#ffffff'; g.font = '800 44px Arial'; g.textAlign = 'center'; g.fillText(st.gear, 256, 96);
+    g.fillStyle = '#26313d'; g.fillRect(206, 122, 100, 12); g.fillStyle = st.fuel < 15 ? '#ff4b36' : '#54c98a'; g.fillRect(206, 122, clamp(st.fuel, 0, 100), 12); g.fillStyle = '#8fa6b8'; g.font = '600 15px Cairo,Arial'; g.fillText('بنزين', 256, 152);
+    const ar = (x, d, on) => { g.fillStyle = on ? '#3fe07a' : '#1d2730'; g.beginPath(); g.moveTo(x, 34); g.lineTo(x + d * 24, 18); g.lineTo(x + d * 24, 50); g.fill(); }; ar(200, 1, st.ind === 1 && bl); ar(312, -1, st.ind === 2 && bl); if (!st.belt) { g.fillStyle = '#ff4b36'; g.fillText('الحزام', 256, 182); } else if (st.lights) { g.fillStyle = '#5fb0ff'; g.fillText('النور', 256, 182); } G.t.needsUpdate = true;
+  }
+  const RADIO = [null, ['نغم إف إم', 'radio_calm', '93.4'], ['طرب شعبي', 'radio_shaabi', '98.8'], ['ليل هادي', 'radio_love', '102.6']];
+  function map(t) { // خريطة على شاشة التابلوه
+    const S = car.screen, g = S.g; if (t - (st.mapT || 0) < .33) return; st.mapT = t; const z = 1.5, X = x => 256 - (x - st.x) * z, Y = y => 170 - (y - st.z) * z; g.save(); g.fillStyle = '#e9e4d6'; g.fillRect(0, 0, 512, 300); g.translate(256, 170); g.rotate(st.yaw); g.translate(-256, -170);
+    g.fillStyle = '#9fcbe0'; g.fillRect(X(400), Y(HZ[3] - 29), 1200, 400); g.lineCap = 'round'; const ln = (a, b, c, d, w, col) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(X(a), Y(b)); g.lineTo(X(c), Y(d)); g.stroke(); }; for (const p of ['#c9c0aa', '#ffffff']) { VX.forEach((x, i) => ln(x, HZ[0], x, HZ[3], (isMain('v', i) ? 24 : 16) + (p[1] === 'c' ? 5 : 0), p)); HZ.forEach((y, i) => ln(VX[0], y, VX[2], y, (isMain('h', i) ? 24 : 16) + (p[1] === 'c' ? 5 : 0), p)); }
+    if (st.nav) { g.strokeStyle = '#2f7de0'; g.lineWidth = 9; g.lineJoin = 'round'; g.beginPath(); g.moveTo(X(st.x), Y(st.z)); for (const p of st.nav.path) { const x = p.ax === 'v' ? VX[p.i] : p.a, y = p.ax === 'v' ? p.a : HZ[p.i]; g.lineTo(X(x), Y(y)); } g.stroke(); } const L = LOTS[st.dest]; if (L) { g.fillStyle = '#d9412e'; g.beginPath(); g.arc(X(L.gate.x), Y(L.gate.z), 11, 0, 7); g.fill(); } { const f = LOTS.gas.gate; g.fillStyle = '#1f7a4a'; g.fillRect(X(f.x) - 7, Y(f.z) - 7, 14, 14); } g.restore();
+    g.fillStyle = '#1f6fe0'; g.beginPath(); g.moveTo(256, 150); g.lineTo(272, 188); g.lineTo(256, 180); g.lineTo(240, 188); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 3; g.stroke();
+    g.fillStyle = 'rgba(16,22,30,.88)'; g.fillRect(0, 0, 512, 46); g.fillStyle = '#fff'; g.font = '700 25px Cairo,Arial'; g.textBaseline = 'middle'; g.textAlign = 'right'; g.fillText(st.navTxt || '', 498, 24); g.textAlign = 'left'; const r = RADIO[st.radio]; g.fillStyle = '#9fc4e8'; g.font = '600 20px Cairo,Arial'; g.fillText(r ? r[0] + ' ' + r[2] : 'الراديو مقفول', 14, 24); g.textBaseline = 'alphabetic'; S.t.needsUpdate = true;
+  }
+
+  /* ---------- أزرار السواقة ---------- */
+  function showHud() {
+    hud = document.createElement('div'); hud.className = 'tr' + (st.driver ? '' : ' pas');
+    hud.innerHTML = `<div class="tr-nav"><span class="tr-ni">${ic('up', 30)}</span><div><b class="tr-nt">…</b><small class="tr-ns"></small></div></div>
+      <button class="tr-b tr-menu" data-menu aria-label="القايمة">${ic('menu')}</button>
+      <div class="tr-side"><button class="tr-b" data-cam aria-label="الكاميرا">${ic('cam')}</button><button class="tr-b" data-radio aria-label="الراديو">${ic('radio')}</button>${st.driver ? `<button class="tr-b" data-light aria-label="النور">${ic('light')}</button>` : ''}</div>
+      <div class="tr-spd"><b>0</b><small>كم/س</small><i class="tr-fuel"><i></i></i></div>
+      ${st.driver ? `<div class="tr-wheel"><svg viewBox="0 0 160 160"><circle cx="80" cy="80" r="68" fill="none" stroke="#17191d" stroke-width="17"/><circle cx="80" cy="80" r="68" fill="none" stroke="#3a3e45" stroke-width="3"/><path d="M20 74h40l8 14v0h24l8-14h40v14l-36 8-10 14v34H66v-34L56 96 20 88z" fill="#24272c"/><circle cx="80" cy="86" r="19" fill="#17191d"/><path d="M72 84c0-3 5-5 9-6l5-4v24l-5-4c-4-1-9-3-9-6z" fill="#8a919b"/></svg></div>
+      <div class="tr-ind"><button class="tr-b" data-ind="1" aria-label="إشارة شمال">${ic('left')}</button><button class="tr-b" data-ind="2" aria-label="إشارة يمين">${ic('right')}</button></div>
+      <button class="tr-gear" data-gear><i data-g="P">P</i><i data-g="R">R</i><i data-g="D">D</i></button>
+      <div class="tr-ped"><button data-p="brk" aria-label="فرامل"><i></i><span>فرامل</span></button><button data-p="gas" aria-label="بنزين"><i></i><span>بنزين</span></button></div>` : `<div class="tr-pas">قاعد جنب السواق</div>`}
+      <div class="tr-msg hide"></div><button class="tr-act hide"></button>`;
+    document.body.appendChild(hud); const $ = s => hud.querySelector(s);
+    $('[data-cam]').onclick = () => { st.cam = (st.cam + 1) % 4; ctx.sfx('click'); st.camJ = 1; msg(['من ورا العربية', 'من عينك جوه', 'انتو الاتنين', 'من بعيد'][st.cam], 1100); };
+    $('[data-radio]').onclick = () => { const r = (st.radio + 1) % RADIO.length; ctx.sfx('switch'); setRadio(r); net.set('ride/radio', r); };
+    $('[data-menu]').onclick = menu; const L = $('[data-light]'); if (L) L.onclick = () => { st.lights = st.lights ? 0 : 1; ctx.sfx('switch'); };
+    if (!st.driver) return;
+    hud.querySelectorAll('[data-ind]').forEach(b => { b.onclick = () => { const k = +b.dataset.ind; st.ind = st.ind === k ? 0 : k; st.indT = 0; ctx.sfx('switch', { vol: .6 }); }; });
+    $('[data-gear]').onclick = () => { if (Math.abs(st.v) > 1.2) { msg('اقف الأول', 900); return; } st.gear = st.gear === 'D' ? 'R' : 'D'; ctx.sfx('switch'); };
+    hud.querySelectorAll('[data-p]').forEach(b => { const k = b.dataset.p, on = e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch { } st && (st.in[k] = 1); b.classList.add('on'); }, off = () => { st && (st.in[k] = 0); b.classList.remove('on'); }; b.addEventListener('pointerdown', on); for (const e of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(e, off); });
+    // الدركسيون: بتلفه بصباعك، والدوسة في النص كلاكس
+    const w = $('.tr-wheel'); let dr = null; const ang = e => { const r = w.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2; return { a: Math.atan2(x, -y), d: Math.hypot(x, y) / (r.width / 2) }; };
+    w.addEventListener('pointerdown', e => { e.preventDefault(); const p = ang(e); if (p.d < .30) { horn(); return; } try { w.setPointerCapture(e.pointerId); } catch { } dr = { a: p.a, x: e.clientX }; st.hold = 1; });
+    w.addEventListener('pointermove', e => { if (!dr || !st) return; const p = ang(e); let d = p.d > .22 ? wrap(p.a - dr.a) : 0; dr.a = p.a; st.wheel = clamp(st.wheel - d / 2.3, -1, 1); });
+    const up = () => { dr = null; if (st) st.hold = 0; }; for (const e of ['pointerup', 'pointercancel', 'lostpointercapture']) w.addEventListener(e, up); hud.w = w.querySelector('svg');
+  }
+  let msgT = 0; function msg(t, ms = 2200, kind = '') { if (!hud) return; const m = hud.querySelector('.tr-msg'); m.textContent = t; m.className = 'tr-msg ' + kind; clearTimeout(msgT); msgT = setTimeout(() => m.classList.add('hide'), ms); }
+  function act(label, fn) { if (!hud) return; const b = hud.querySelector('.tr-act'); if (!label) { b.classList.add('hide'); b.onclick = null; b._l = null; return; } if (b._l === label) return; b._l = label; b.textContent = label; b.classList.remove('hide'); b.onclick = () => { act(null); fn(); }; }
+  function menu() {
+    const d = document.createElement('div'); d.className = 'vs'; d.innerHTML = `<div class="vs-card"><h3>المشوار</h3><button class="btn primary" data-a="go">كمّل السواقة</button>${st.driver ? '<button class="btn" data-a="skip">وصّلنا على طول</button>' : ''}<button class="btn" data-a="home">ارجع البيت</button></div>`; document.body.appendChild(d); st.in = {};
+    d.onclick = e => { const a = e.target.dataset.a; if (!a) return; d.remove(); if (!st) return; if (a === 'skip') { st.skipped = 1; finish(); } if (a === 'home') quit(); };
+  }
+  function horn() { ctx.sfx('horn', { vol: .8 }); net.set('ride/honk', Math.random()); st.honk = 1; }
+  function setRadio(r) { if (!st) return; st.radio = r; if (st.radioKey) ctx.loopOff(st.radioKey, .3); st.radioKey = null; const R = RADIO[r]; if (R) { st.radioKey = 'car_radio'; ctx.loopOn('car_radio', R[1], { vol: st.cam === 1 || st.cam === 2 ? .8 : .55 }); msg(R[0] + ' ' + R[2], 1300); } else msg('الراديو اتقفل', 900); }
+
+  /* ---------- البداية ---------- */
+  let un = [];
+  function start({ dest, name, driver, seed, t0, fuel, rental, color }) {
+    if (!city) build(); if (color) car.setColor(color);
+    city.g.visible = true; car.root.visible = true; car.bay.visible = false; ctx.showCityEnv && ctx.showCityEnv(true);
+    st = { dest, name, driver, seed, t0, rental, x: HOME.x, z: HOME.z, yaw: HOME.yaw, v: 0, wheel: 0, wheelA: 0, steer: 0, in: {}, acc: 0, gear: 'P', ind: 0, lights: ctx.isNight() ? 1 : 0, fuel: fuel ?? 100, radio: 0, belt: 0, cam: 0, crashes: 0, viol: [], phase: 'board', pub: 0, tpub: 0, el: 0, t: 0, bob: 0, bobV: 0, pit: 0, pitV: 0, rol: 0, rolV: 0, snaps: [], camJ: 1, litSeen: {}, parkT: 0 };
+    Object.values(car.doors).forEach(d => { d.k = d.to = 0; d.g.rotation.y = 0; }); dropBelts(); setEnv(ctx.isNight()); city.night(ctx.isNight()); traffic.setNight(ctx.isNight());
+    traffic.begin({ seed, host: driver, x: st.x, z: st.z }); controls.enabled = false; showHud(); if (hud) hud.classList.add('wait'); pose();
+    st.sun0 = { l: ctx.sun.shadow.camera.right, far: ctx.sun.shadow.camera.far }; Object.assign(ctx.sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, far: 130 }); ctx.sun.shadow.camera.updateProjectionMatrix();
+    if (!driver) un.push(net.on('ride', v => { if (!v || !st || v.t0 !== t0) return; st.snaps.push({ t: (net.now() - t0) / 1000, ...v }); if (st.snaps.length > 6) st.snaps.shift(); if (v.tr && v.tr !== st.lastTr) { st.lastTr = v.tr; traffic.recv(v.tr, (net.now() - t0) / 1000); } if (v.arrived && st.phase !== 'out') finish(true); }));
+    un.push(net.on('ride/honk', v => { if (v && st && !st.driver) ctx.sfx('horn', { vol: .8 }); }), net.on('ride/radio', v => { if (v != null && st && v !== st.radio) setRadio(v); }));
+    camera.position.copy(car.root.position).add(V(-3.5, 2.2, 6.4)); look.copy(car.root.position).add(V(0, 1, 0)); ctx.sfx('carDoor', { vol: 0 });
+  }
+  function pose() { car.root.position.set(st.x, st.bob, st.z); car.root.rotation.set(st.pit, st.yaw, st.rol, 'YXZ'); car.root.updateMatrixWorld(true); }
+
+  /* ---------- مخالفات وخبطات ---------- */
+  function viol(k, txt, gapS = 8) { const n = st.t; if (st.litSeen[k] && n - st.litSeen[k] < gapS) return; st.litSeen[k] = n; st.viol.push(k); msg(txt, 2600, 'bad'); ctx.sfx('whistle', { vol: .7 }); }
+  function crash(txt, hard = 1) { if (st.hitT && st.t - st.hitT < 1.3) return; st.hitT = st.t; st.crashes++; ctx.sfx('crash', { vol: .5 + .5 * hard }); st.shake = .6 * hard; msg(txt, 1900, 'bad'); net.update('ride', { hit: Math.random() }); if (navigator.vibrate) try { navigator.vibrate(120); } catch { } }
+
+  /* ---------- السواقة نفسها ---------- */
+  function drive(dt) {
+    const I2 = st.in, gas = st.gas = !!(I2.gas || keys.ArrowUp || keys.KeyW), brk = st.brk = !!(I2.brk || keys.ArrowDown || keys.KeyS || keys.Space), kl = keys.ArrowLeft || keys.KeyA, kr = keys.ArrowRight || keys.KeyD; let v = st.v;
+    if (kl || kr) st.wheel += ((kl ? 1 : 0) - (kr ? 1 : 0) - st.wheel) * Math.min(1, dt * 2.6); else if (!st.hold) st.wheel -= st.wheel * Math.min(1, dt * (1.1 + Math.min(3, Math.abs(v) * .35)));   // الدركسيون بيرجع لوحده وانت ماشي
+    const g = st.gear === 'R' ? -1 : st.gear === 'D' ? 1 : 0, sp = Math.abs(v), can = st.fuel > 0; let a = 0;
+    if (gas && g && can) a += g * (g < 0 ? 2.6 : 4.4 * Math.max(.06, 1 - (sp / 30) ** 1.4)); else if (g && can && sp < 1.4 && !brk) a += g * .7;   // الأوتوماتيك بيزحف لوحده
+    if (brk) a -= Math.sign(v) * Math.min(sp / dt, 8.4); a -= Math.sign(v) * Math.min(sp / dt, .22 + sp * .035 + (gas ? 0 : .35)); if (!g && !brk) a -= Math.sign(v) * Math.min(sp / dt, 3);
+    v += a * dt; if (g > 0) v = Math.max(brk && v < .05 ? 0 : -.4, v); if (g < 0) v = Math.min(brk && v > -.05 ? 0 : .4, Math.max(-5, v)); if (brk && Math.abs(v) < .08) v = 0; st.acc = lerp(st.acc, clamp((v - st.v) / dt, -9, 6), Math.min(1, dt * 7)); st.v = v;
+    const mx = .60 / (1 + sp * .085); st.steer += (st.wheel * mx - st.steer) * Math.min(1, dt * 9); st.wheelA = st.wheel * 5.2;
+    const be = Math.atan(.5 * Math.tan(st.steer)), dx = Math.sin(st.yaw + be) * v * dt, dz = Math.cos(st.yaw + be) * v * dt; st.x += dx; st.z += dz; const dy = v * Math.sin(be) / (WB / 2) * dt; st.yaw = wrap(st.yaw + dy); st.lat = v * dy / dt;
+    if (can && !st.rental) st.fuel = Math.max(0, st.fuel - Math.abs(v) * dt * .024 - dt * .01);
+    // فرملة جامدة أو لفّة عنيفة: صوت كاوتش
+    if ((brk && sp > 9) || Math.abs(st.lat) > 7.5) { if (!st.skid) { st.skid = 1; ctx.loopOn('car_skid', 'skid', { vol: .5 }); } } else if (st.skid) { st.skid = 0; ctx.loopOff('car_skid', .15); }
+    // الرصيف والحيطان
+    const fx = Math.sin(st.yaw), fz = Math.cos(st.yaw); for (const s of [1.55, -1.55]) { const px = st.x + fx * s, pz = st.z + fz * s, d = pushOut(px, pz, 1.02, out); if (d > 0) { st.x += out.x * d; st.z += out.z * d; const vn = -(fx * out.x + fz * out.z) * v; if (vn > 2.4) crash('خبطت في الرصيف', Math.min(1, vn / 9)); else if (vn > .5 && !st.rub) { st.rub = 1; ctx.sfx('creak', { vol: .5 }); } if (vn > 0) st.v *= Math.max(0, 1 - vn / Math.max(.5, sp) * .9); const side = (fx * out.z - fz * out.x) * Math.sign(s); st.yaw += -side * Math.min(.02, d * .25) * Math.sign(1); } else st.rub = 0; }
+    // العربيات
+    for (const s of [1.6, 0, -1.6]) { const h = traffic.hit(st.x + fx * s, st.z + fz * s, .98); if (!h) continue; st.x += h.nx * h.p; st.z += h.nz * h.p; const rv = v * (fx * -h.nx + fz * -h.nz) + (h.mv && h.c.v ? h.c.v * (Math.sin(h.c.yaw) * h.nx + Math.cos(h.c.yaw) * h.nz) : 0); if (rv > 1.2) crash(['حاسب', 'خبطت العربية', 'خلّي بالك يا أسطى'][st.crashes % 3], Math.min(1, rv / 9)); if (h.mv) { h.c.v = 0; h.c.stuck = -2; } const vn = v * (fx * -h.nx + fz * -h.nz); if (vn > 0) st.v = v * Math.max(-.1, 1 - vn / Math.max(.5, sp) * 1.05); }
+    // الناس: العربية بتفرمل لوحدها قبل ما تلمس حد
+    for (const p of traffic.live) { const rx = p.x - st.x, rz = p.z - st.z, f = rx * fx + rz * fz, l = Math.abs(rx * fz - rz * fx); if (l < 1.35 && f * Math.sign(v || 1) > 0 && Math.abs(f) < 3.3 && sp > .4) { if (sp > 3.5) { viol('ped', 'حاسب! فيه حد بيعدّي', 6); st.shake = .5; ctx.sfx('scream', { vol: .5, g: p.g }); } st.v = 0; } }
+    for (const J of traffic.jay) if (J.st === 1 && J.polite && !J.th && sp < 1.5) { J.th = 1; msg('شكراً يا أسطى', 1500); } else if (J.st !== 1) J.th = 0;
+    // المطبات
+    for (const b of BUMPS) { const q = b.ax === 'v' ? VX[b.i] : HZ[b.i]; for (const [s, key] of [[1.5, 'f'], [-1.5, 'r']]) { const px = st.x + fx * s, pz = st.z + fz * s, o = b.ax === 'v' ? px - q : pz - q, d = (b.ax === 'v' ? pz : px) - b.at, h = Math.abs(o) < HW(isMain(b.ax, b.i)) ? Math.max(0, 1 - (d / .9) ** 2) : 0, k = 'b' + key; if (h > 0 && !(st[k] > 0)) { if (sp > 8) { st.shake = Math.max(st.shake || 0, .55); ctx.sfx('knock', { vol: 1 }); if (key === 'f') msg('مطب! هدّي قبله', 1500, 'bad'); st.bobV += Math.min(1.6, sp * .13); } else if (key === 'f') ctx.sfx('knock', { vol: .35 }); } st[k] = h; } }
+    st.bobT = ((st.bf || 0) + (st.br || 0)) * .5 * .085; st.pitT = ((st.br || 0) - (st.bf || 0)) * .028;
+    // الإشارات والسرعة والاتجاه
+    const S = streetOf(st.x, st.z, st.yaw); if (S) { const nn = nextNode(S.ax, S.a, S.d); if (nn.k >= 0) { const i = S.ax === 'v' ? S.i : nn.k, j = S.ax === 'v' ? nn.k : S.i, stop = nn.dist - HW(isMain(S.ax === 'v' ? 'h' : 'v', nn.k)) - 5.2 - 2.4, id = S.ax + i + j; if (st.lastStop && st.lastStop.id === id && st.lastStop.d > 0 && stop <= 0 && v > 1.5 && hasSignal(i, j) && signalAt(i, j, S.ax, st.t) === 0) viol('red', 'كسرت الإشارة', 4); st.lastStop = { id, d: stop }; const dl = stop > 0 && stop < 40 && hasSignal(i, j) ? signalAt(i, j, S.ax, st.t) : -1; st.sig = dl; }
+      const off = S.ax === 'v' ? (st.x - VX[S.i]) * -S.d : (st.z - HZ[S.i]) * S.d, al = Math.abs(S.ax === 'v' ? Math.cos(st.yaw) : Math.sin(st.yaw)); if (off < -1.2 && al > .9 && sp > 4 && !(S.a > 1e9)) { st.wrong = (st.wrong || 0) + dt; if (st.wrong > 2.4) { st.wrong = 0; viol('wrong', 'انت ماشي عكس الاتجاه', 7); } } else st.wrong = 0; }
+    if (sp > 20.8) viol('speed', 'رادار! السرعة هنا 60', 12);
+    st.S = S;
+  }
+  // السوستة: العربية بتميل وتنزل مع الفرامل واللفّات والمطبات
+  function springs(dt) { const n = Math.max(1, Math.ceil(dt / .012)), h = dt / n; for (let i = 0; i < n; i++) { const f = (x, v, to, k, d) => (to - x) * k - v * d; st.bobV += f(st.bob, st.bobV, st.bobT || 0, 190, 13) * h; st.bob += st.bobV * h; const pt = (st.pitT || 0) - st.acc * .0045; st.pitV += f(st.pit, st.pitV, pt, 120, 13) * h; st.pit += st.pitV * h; st.rolV += f(st.rol, st.rolV, clamp((st.lat || 0) * .006, -.05, .05), 110, 13) * h; st.rol += st.rolV * h; } }
+
+  /* ---------- الطريق للمكان ---------- */
+  function navigate() {
+    const L = LOTS[st.dest]; if (inLot(st.dest, st.x, st.z, .5)) { st.nav = null; st.navTxt = 'اركن في المكان الأخضر'; setNav('park', 'اركن', 'في المكان الأخضر'); return; }
+    if (!st.S) { return; } const q = route(st.S, L); st.nav = q; if (!q || !q.path.length) { setNav('uturn', 'لف وارجع', ''); return; }
+    const p = q.path.find(p => p.t !== 'S'); if (!p) return; const idx = q.path.indexOf(p); let d = 0, a = st.S.a, ax = st.S.ax; for (let k = 0; k <= idx; k++) { d = Math.abs(q.path[k].a - a); if (k < idx && q.path[k].t !== 'S') { a = q.path[k].a; } } const m = d < 18 ? '' : 'بعد ' + Math.round(d / 10) * 10 + ' م'; const nm = p.t === 'P' ? L.name + (m ? '' : ' قدامك') : city.NAMES[p.ax === 'v' ? 'h' : 'v'][p.k];
+    const side = p.t === 'P' ? (L.ax === 'v' ? (L.side === -p.d ? 'على يمينك' : 'على شمالك') : (L.side === p.d ? 'على يمينك' : 'على شمالك')) : ''; setNav(p.t === 'P' ? 'park' : p.t === 'L' ? 'tl' : 'tr', (p.t === 'P' ? L.name + ' ' + side : p.t === 'L' ? 'لف شمال' : 'لف يمين') + (d < 18 && p.t !== 'P' ? ' دلوقتي' : ''), m ? m + (p.t === 'P' ? '' : ' · ' + nm) : nm);
+    st.navTxt = (p.t === 'P' ? L.name : p.t === 'L' ? 'شمال' : 'يمين') + ' ' + m; st.turnHint = d < 60 ? p.t : null;
+  }
+  function setNav(i, a, b) { if (!hud) return; const k = i + a + b; if (hud.nk === k) return; hud.nk = k; hud.querySelector('.tr-ni').innerHTML = ic(i, 30); hud.querySelector('.tr-nt').textContent = a; hud.querySelector('.tr-ns').textContent = b; }
+
+  /* ---------- الركنة والبنزينة ---------- */
+  function parking(dt) {
+    const L = LOTS[st.dest], inn = inLot(st.dest, st.x, st.z, .3); car.bay.visible = inn || Math.hypot(st.x - L.gate.x, st.z - L.gate.z) < 45; const bays = [L.bays[L.free], L.bays[L.free - 1]], b = bays.reduce((p, q) => Math.hypot(q.x - st.x, q.z - st.z) < Math.hypot(p.x - st.x, p.z - st.z) ? q : p); car.bay.position.set(b.x, .02, b.z); car.bay.rotation.y = b.yaw; car.bay.material.opacity = .22 + .12 * Math.sin(st.t * 3);
+    if (!inn) { act(st.near ? null : null); return; } const dx = st.x - b.x, dz = st.z - b.z, f = Math.abs(dx * Math.sin(b.yaw) + dz * Math.cos(b.yaw)), l = Math.abs(dx * Math.cos(b.yaw) - dz * Math.sin(b.yaw)), a = Math.abs(wrap(st.yaw - b.yaw)), ok = f < 1.5 && l < .95 && Math.min(a, Math.PI - a) < .3; if (ok && Math.abs(st.v) < .25) { st.parkT += dt; if (st.parkT > .5) { st.clean = l < .4 && Math.min(a, Math.PI - a) < .1; leave(); } return; } st.parkT = 0;
+    if (Math.abs(st.v) < .5) { st.stopT = (st.stopT || 0) + dt; if (st.stopT > 1.4) act('خلّي السايس يركنها', () => { st.valet = { x: st.x, z: st.z, yaw: st.yaw, b, k: 0 }; }); } else st.stopT = 0;
+  }
+  function valet(dt) { const T = st.valet, D = Math.hypot(T.b.x - T.x, T.b.z - T.z); T.k = Math.min(1, T.k + dt / Math.max(1.6, D / 4)); const k = sm(T.k), c = V(T.b.x - Math.sin(T.b.yaw) * 6, 0, T.b.z - Math.cos(T.b.yaw) * 6), ox = st.x, oz = st.z; st.x = (1 - k) ** 2 * T.x + 2 * k * (1 - k) * c.x + k * k * T.b.x; st.z = (1 - k) ** 2 * T.z + 2 * k * (1 - k) * c.z + k * k * T.b.z; st.yaw = T.yaw + wrap(T.b.yaw - T.yaw) * sm(k * 1.15); st.v = Math.hypot(st.x - ox, st.z - oz) / Math.max(dt, .001); if (T.k >= 1) { st.v = 0; st.valet = null; leave(); } }
+  function gas() {
+    if (st.rental) return; const P = LOTS.gas.pumps; const n = P.find(p => Math.hypot(st.x - p.x, st.z - p.z) < 4.8); if (n && Math.abs(st.v) < .4 && st.fuel < 92 && !st.filling) act('فوّل العربية (10 ج)', async () => { if (!await ctx.pay(10)) return; st.filling = 3.6; ctx.sfx('pour'); msg('العامل بيفوّل…', 3000); }); else if (!inLot('gas', st.x, st.z) && hud && hud.querySelector('.tr-act')._l === 'فوّل العربية (10 ج)') act(null);
+  }
+  /* ---------- الوصول والنزول ---------- */
+  function leave() { if (st.phase !== 'drive') return; st.phase = 'park'; st.pT = 0; st.gear = 'P'; st.v = 0; st.ind = 0; act(null); car.bay.visible = false; net.update('ride', { ph: 'park' }); hud && hud.classList.add('wait'); ctx.sfx('switch'); }
+  function finish(remote) {
+    if (!st || st.phase === 'out') return; st.phase = 'out'; if (st.driver) { net.update('ride', { arrived: true }); } const cnt = k => st.viol.filter(x => x === k).length;
+    const res = { dest: st.dest, crashes: st.crashes, viol: st.viol.length, red: cnt('red'), speed: cnt('speed'), wrong: cnt('wrong'), ped: cnt('ped'), clean: st.clean, driver: st.driver, skipped: st.skipped, fuel: st.fuel, rental: st.rental }; ctx.fade(() => stop(res));
+  }
+  function stop(res) {
+    un.forEach(f => f && f()); un = []; if (hud) hud.remove(); hud = null; document.querySelectorAll('.vs').forEach(e => { if (e.querySelector('[data-a=go]')) e.remove(); });
+    ['car_radio', 'car_skid', 'car_street'].forEach(k => ctx.loopOff(k, .3)); traffic.end(); city.g.visible = false; car.root.visible = false; car.bay.visible = false; spot.intensity = 0; dropBelts(); controls.enabled = true; camera.near = .1; ctx.resize(); headVis(null);
+    const s0 = st.sun0, sc = ctx.sun.shadow.camera; Object.assign(sc, { left: -s0.l, right: s0.l, top: s0.l, bottom: -s0.l, far: s0.far }); sc.updateProjectionMatrix(); ctx.sun.target.position.set(0, 0, 0); ctx.sun.target.updateMatrixWorld();
+    ctx.seatChars().forEach(c => { if (!c) return; c.root.rotation.set(0, c.yaw, 0); c.pose = null; c._ease = null; c.seat = null; c.mode = 'idle'; c._haL = c._haR = undefined; c.root.position.y = 0; }); st = null; ctx.showCityEnv && ctx.showCityEnv(false); ctx.onArrive(res);
+  }
+  function quit() { if (!st) return; const r = { dest: st.dest, quit: true, fuel: st.fuel, rental: st.rental }; if (st.driver) net.update('ride', { arrived: true, quit: true }); st.phase = 'out'; stop(r); }
+
+  // من عينك: وشك انت مبيترسمش عشان ميغطيش الكاميرا
+  let hidden = null; function headVis(c) { if (hidden === c) return; if (hidden && hidden.model) hidden.model.traverse(o => { if (o.isMesh && o.userData.hd) { o.visible = true; o.userData.hd = 0; } }); hidden = c; if (c && c.model) c.model.traverse(o => { if (o.isMesh && o.visible && /_(head|opacity)$/.test((o.material && o.material.name) || '')) { o.visible = false; o.userData.hd = 1; } }); }
+  function cams(dt, t) {
+    const f = V(Math.sin(st.yaw), 0, Math.cos(st.yaw)), l = V(Math.cos(st.yaw), 0, -Math.sin(st.yaw)), P = car.root.position, port = innerWidth < innerHeight, asp = innerWidth / innerHeight, board = st.phase === 'board' || st.phase === 'park'; let fov = port ? 58 : 44, cam = board ? 9 : st.cam, near = .1; const me = ctx.me(), role = st.driver ? 1 : -1; st.lastCam = cam;
+    if (cam === 1 || cam === 2) near = .03; if (camera.near !== near) { camera.near = near; }
+    headVis(cam === 1 ? me : null);
+    if (cam === 9) { const k = sm((st.phase === 'park' ? st.pT : st.t) / 5), a = st.phase === 'park' ? 2.4 : 2.55 - k * .75, d = port ? 6.6 : 5.6; const to = P.clone().addScaledVector(f, Math.cos(a) * -d * .75 + (st.phase === 'park' ? -1 : 0)).addScaledVector(l, Math.sin(a) * d * (st.phase === 'park' ? 1 : 1)); to.y = 2.2; camera.position.lerp(to, st.camJ ? 1 : Math.min(1, dt * 2.5)); lookT.copy(P).add(V(0, .85, 0)); look.lerp(lookT, st.camJ ? 1 : Math.min(1, dt * 4)); st.camJ = 0; camera.up.set(0, 1, 0); }
+    else if (cam === 0 || cam === 3) { const v = Math.max(0, st.v), back = (cam === 3 ? 13 : port ? 6.9 : 6.2) + v * .07, h = cam === 3 ? 6.5 : 2.45; const y = st.camYaw = st.camYaw === undefined || st.camJ ? st.yaw : st.camYaw + wrap(st.yaw - st.camYaw) * Math.min(1, dt * (st.gear === 'R' ? 1.5 : 3.6)); const cf = V(Math.sin(y), 0, Math.cos(y)), to = P.clone().addScaledVector(cf, -back); to.y = h; camera.position.copy(to); look.copy(P).addScaledVector(cf, 6.5).add(V(0, .9, 0)); st.camJ = 0; fov += v * .25; camera.up.set(0, 1, 0); }
+    else if (cam === 1) { const hb = me && me.model && bone(me, 'Head'); if (hb) { hb.getWorldPosition(_b); st.eye = st.eye && !st.camJ ? st.eye.lerp(car.root.worldToLocal(_b.clone()), Math.min(1, dt * 6)) : car.root.worldToLocal(_b.clone()); } const e = car.root.localToWorld((st.eye || V(role * .4, 1.42, -.2)).clone().add(V(0, .09, .10))); camera.position.copy(e); const q = car.root.localToWorld((st.eye || V()).clone().add(V(st.driver ? -.02 + st.wheel * 1.4 : .5, -.42, 6))); look.copy(q); st.camJ = 0; fov = port ? clamp(2 * Math.atan(Math.tan(.50) / asp) * 57.3, 60, 84) : 62; car.root.getWorldQuaternion(_q); camera.up.set(0, 1, 0).applyQuaternion(_q); }
+    else { car.body.localToWorld(camera.position.set(0, car.P.rail[0][1] + .27, .80)); car.body.localToWorld(look.set(0, car.P.rail[0][1] - .02, -.5)); st.camJ = 0; fov = port ? 92 : 66; camera.up.set(0, 1, 0); }
+    if (st.shake > 0) { st.shake = Math.max(0, st.shake - dt * 1.8); camera.position.x += (Math.random() - .5) * st.shake * .12; camera.position.y += (Math.random() - .5) * st.shake * .12; }
+    camera.lookAt(look); if (Math.abs(camera.fov - fov) > .05) camera.fov += (fov - camera.fov) * (Math.abs(camera.fov - fov) > 14 ? 1 : Math.min(1, dt * 3)); camera.updateProjectionMatrix();
+  }
+  let mN = 0; function mirror() { if (st.cam !== 1 || st.phase !== 'drive' || !mirrorRT || !renderer.setRenderTarget) return; if (car.mirror.material.map !== mirrorRT.texture) { car.mirror.material.map = mirrorRT.texture; car.mirror.material.color.set('#ffffff'); car.mirror.material.needsUpdate = true; } if (++mN % (ctx.gfxHigh() ? 2 : 4)) return; car.body.localToWorld(mcam.position.set(0, car.P.rail[0][1] + .30, -1.05)); car.body.localToWorld(_c.set(0, car.P.rail[0][1] - .05, -9)); mcam.lookAt(_c); const sh = renderer.shadowMap.autoUpdate, nu = renderer.shadowMap.needsUpdate; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = false; renderer.setRenderTarget(mirrorRT); renderer.render(scene, mcam); renderer.setRenderTarget(null); renderer.shadowMap.autoUpdate = sh; renderer.shadowMap.needsUpdate = nu; }
+
+  /* ---------- كل فريم ---------- */
+  function update(dt, t0) {
+    if (!st) return; const T = st.t = (net.now() - st.t0) / 1000, ch = ctx.seatChars(), night = ctx.isNight();
+    if (night !== st.night) { if (st.night !== undefined) { setEnv(night); city.night(night); traffic.setNight(night); if (night) st.lights = 1; } st.night = night; }
+    city.signals(T); floraTick(T);
+    if (st.phase === 'board' && T >= BOARD) { st.phase = 'drive'; st.gear = 'D'; st.belt = 1; st.camJ = 1; hud && hud.classList.remove('wait'); if (st.driver) { net.update('ride', { ph: 'drive' }); msg(st.fuel < 15 && !st.rental ? 'البنزين قليل، فيه بنزينة في شارع التحرير' : 'يلا بينا', 1800); } ctx.loopOn('car_street', 'amb_crowd', { vol: .16 }); }
+    if (st.driver) {
+      if (st.phase === 'drive') { if (st.valet) valet(dt); else { if (st.filling > 0) { st.filling -= dt; st.v = 0; st.fuel = Math.min(100, st.fuel + dt * 30); if (st.filling <= 0) { st.fuel = 100; msg('اتفوّلت', 1200); } } else drive(dt); parking(dt); gas(); } if (st.fuel <= 0 && !st.empty) { st.empty = 1; msg('البنزين خلص! استنوا، حد جاي بجركن', 4000, 'bad'); setTimeout(() => { if (st) { st.fuel = 22; st.empty = 0; msg('حطّلكم جركن بنزين', 2000); } }, 6500); } }
+      if ((st.navT = (st.navT || 0) - dt) <= 0) { st.navT = .3; if (st.phase === 'drive') navigate(); }
+      if ((st.pub -= dt) <= 0) { st.pub = .11; const m = { x: +st.x.toFixed(2), z: +st.z.toFixed(2), yaw: +st.yaw.toFixed(3), v: +st.v.toFixed(1), w: +st.wheel.toFixed(2), f: (st.lights ? 1 : 0) + (st.brk ? 2 : 0) + st.ind * 4 + (st.gas ? 16 : 0) + (st.gear === 'R' ? 32 : 0) + (st.gear === 'P' ? 64 : 0) }; const d = {}; for (const k in m) if (!st.sent || st.sent[k] !== m[k]) d[k] = m[k]; st.sent = m; if ((st.tpub -= .11) <= 0) { st.tpub = .36; if (ctx.withPartner()) d.tr = traffic.pack(st); } if (Object.keys(d).length) net.update('ride', d); }
+    } else { // اللي جنبه: بنمشي ورا آخر أخبار بربع ثانية عشان الحركة تبقى ناعمة
+      const q = T - .28, S = st.snaps; if (S.length) { let a = S[0], b = S[S.length - 1]; for (let i = 0; i < S.length - 1; i++) if (q >= S[i].t && q <= S[i + 1].t) { a = S[i]; b = S[i + 1]; } if (q > S[S.length - 1].t) a = b; const k = b.t > a.t ? clamp((q - a.t) / (b.t - a.t), 0, 1) : 1, px = st.x, pz = st.z, nx = lerp(a.x, b.x, k), nz = lerp(a.z, b.z, k), ny = a.yaw + wrap(b.yaw - a.yaw) * k, e = Math.min(1, dt * 14), v = lerp(a.v || 0, b.v || 0, k), dy = wrap(ny - st.yaw) * e; st.x += (nx - st.x) * e; st.z += (nz - st.z) * e; st.yaw = wrap(st.yaw + dy); st.acc = lerp(st.acc, clamp((v - st.v) / Math.max(dt, .001), -9, 6), Math.min(1, dt * 5)); st.lat = dt ? v * dy / dt : 0; st.v = v; st.wheel = lerp(st.wheel, b.w || 0, Math.min(1, dt * 10)); st.wheelA = st.wheel * 5.2; st.steer = st.wheel * .60 / (1 + Math.abs(v) * .085); const f = b.f | 0; st.lights = f & 1; st.brk = !!(f & 2); st.ind = (f >> 2) & 3; st.gas = !!(f & 16); st.gear = f & 64 ? 'P' : f & 32 ? 'R' : 'D'; if (b.ph === 'park' && st.phase === 'drive') { st.phase = 'park'; st.pT = 0; hud && hud.classList.add('wait'); } if (b.hit && b.hit !== st.hitSeen) { if (st.hitSeen !== undefined) { ctx.sfx('crash', { vol: .7 }); st.shake = .5; } st.hitSeen = b.hit; } else if (st.hitSeen === undefined) st.hitSeen = 0; }
+      if ((st.navT = (st.navT || 0) - dt) <= 0) { st.navT = .4; st.S = streetOf(st.x, st.z, st.yaw); if (st.phase === 'drive') navigate(); }
+    }
+    springs(dt); pose(); car.tick(dt); car.roll(st.v * dt, st.steer); car.steerW.rotation.z = -st.wheelA;
+    // صوت الإشارة والكلاكس، ونور الفرامل
+    const bl = Math.floor(T * 2.8) % 2; if (st.ind && bl !== st.lb) { ctx.sfx('tick', { vol: .5 }); } st.lb = bl; if (st.driver && st.ind) { const w = st.wheel * (st.ind === 1 ? 1 : -1); if (w > .4) st.indT = 1; else if (st.indT && w < .1) { st.ind = 0; st.indT = 0; } }
+    const on = st.phase !== 'board' || T > 5.2, pk = st.phase === 'park' && st.pT > .6; car.setLights({ head: st.lights && on && !pk, brake: (st.brk || (st.phase === 'drive' && st.v === 0 && st.gear !== 'P')) && on, park: on && !pk, left: st.ind === 1 && bl, right: st.ind === 2 && bl }); spot.intensity = st.lights && on && !pk ? (night ? 160 : 12) : 0;
+    // الناس اللي جوه
+    if (st.phase === 'board') { boarding(ch[0], 'd', T, dt); boarding(ch[1], 'p', T - .25, dt); if (T > 1.1 && !st.s1) { st.s1 = 1; ctx.sfx('doorOpen', { vol: .8 }); } if (T > 3.42 && !st.s2) { st.s2 = 1; ctx.sfx('carDoor'); } if (T > 5.0 && !st.s3) { st.s3 = 1; ctx.sfx('click', { vol: .9 }); } if (T > 5.2 && !st.s4) { st.s4 = 1; ctx.sfx('engine'); } if (T > 5.05 && !st.belt) st.belt = 1; }
+    else if (st.phase === 'park') { st.pT += dt; ch.forEach((c, i) => seated(c, i ? 'p' : 'd', dt, T)); if (st.pT > .9 && belts.length) { dropBelts(); ctx.sfx('click'); } if (st.pT > 1.3) { car.door('fl', 1); if (ch[1]) car.door('fr', 1); if (!st.s5) { st.s5 = 1; ctx.sfx('doorOpen'); } } if (st.pT > 2.3 && st.driver) finish(); }
+    else ch.forEach((c, i) => seated(c, i ? 'p' : 'd', dt, T));
+    if (st.phase !== 'park' && T > 5.05 && belts.length < ch.filter(Boolean).length && ch.every(c => !c || (c.model && c.mode === 'sit'))) { dropBelts(); belts = ch.map((c, i) => c && beltFor(c, i ? 'p' : 'd')).filter(Boolean); if (!belts.length) belts = [new THREE.Mesh(new THREE.BufferGeometry())]; }
+    cams(dt, T); traffic.update(dt, T, st, camera);
+    // الشمس بتمشي مع العربية
+    const s = ctx.sun, D = ctx.sunDir(); s.target.position.set(st.x, 0, st.z); s.target.updateMatrixWorld(); s.position.set(st.x + D.x * 55, D.y * 55, st.z + D.z * 55);
+    if (st.cam === 1 || st.cam === 2) { gauges(T); map(T); mirror(); }
+    if (hud) { const k = Math.round(Math.abs(st.v) * 3.6); if (hud.k !== k) { hud.k = k; hud.querySelector('.tr-spd b').textContent = k; } const fu = st.rental ? 100 : Math.round(st.fuel); if (hud.fu !== fu) { hud.fu = fu; const i = hud.querySelector('.tr-fuel i'); i.style.width = fu + '%'; i.classList.toggle('low', fu < 15); } if (hud.w) hud.w.style.transform = `rotate(${(-st.wheel * 132).toFixed(1)}deg)`; const gk = st.gear + st.ind * bl + st.lights + (st.turnHint || ''); if (hud.gk !== gk) { hud.gk = gk; hud.querySelectorAll('[data-g]').forEach(e => e.classList.toggle('on', e.dataset.g === st.gear)); hud.querySelectorAll('[data-ind]').forEach(e => { e.classList.toggle('on', st.ind === +e.dataset.ind && !!bl); }); const L = hud.querySelector('[data-light]'); L && L.classList.toggle('on', !!st.lights); } }
+    ctx.engine && (on && !pk ? ctx.engine(clamp(Math.abs(st.v) / 26 + (st.gas ? .08 : 0), 0, 1)) : 0); if (pk || !on) { ctx.loopOff('eng_lo', .3); ctx.loopOff('eng_hi', .3); }
+  }
+  return { start, update, quit, setNight() { }, get active() { return !!st; }, get driver() { return st?.driver; }, get st() { return st; }, get car() { return car; }, get traffic() { return traffic; }, get city() { return city; }, build: () => { if (!city) build(); }, finish, leave };
+}

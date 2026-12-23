@@ -63,7 +63,7 @@ export function shopAtlas() {
     inn(g, 0); h.globalAlpha = .8; inn(h, 1); h.globalAlpha = 1;
     // بضاعة على الرفوف
     const pal = { ph: ['#ffffff', '#7ad0a4', '#4a90c8', '#e8f3ee'], food: ['#e2b13c', '#c0392b', '#f6efe0'], groc: ['#d9412e', '#f2c14e', '#3b7be0', '#2f9e6a', '#ffffff'], bread: ['#d79a4e', '#c0803a', '#e8bd7a'], mob: ['#1c1e26', '#5fd0ff', '#e8eef2'], cafe: ['#5b3a22', '#d8b98a', '#8a5a33'], book: ['#c0392b', '#3b7be0', '#f2c14e', '#2f9e6a', '#8e5bd6'], fruit: ['#e8912e', '#d9412e', '#8cc152', '#f2d14e', '#7a2f5a'], hair: ['#c9d3da', '#22313f', '#a33'], wear: ['#d46a92', '#5b7fa6', '#f3e1c7', '#2f2f38'], juice: ['#a9d15a', '#e8912e', '#d9412e'], nuts: ['#b9813e', '#8a5a2c', '#e0c08a'], meat: ['#b33a3a', '#8a2626', '#e6b0a4'], sweet: ['#e8bd7a', '#f6e2ea', '#b9643c'], home: ['#d9412e', '#3b7be0', '#f2c14e', '#cfd4d8'] }[kind];
-    for (let s = 0; s < 5; s++) { const sy = y + 104 + s * 33; let px = x + gx + 4; while (px < x + gx + 142) { const w = 7 + r() * 12, hh = 12 + r() * 13; g.fillStyle = pal[(r() * pal.length) | 0]; g.fillRect(px, sy - hh, w, hh); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(px + w - 2, sy - hh, 2, hh); px += w + 1.5; } g.fillStyle = '#57534c'; g.fillRect(x + gx, sy, 152, 4); }
+    g.globalAlpha = .78; for (let s = 0; s < 5; s++) { const sy = y + 104 + s * 33; let px = x + gx + 4; while (px < x + gx + 142) { const w = 7 + r() * 12, hh = 12 + r() * 13; g.fillStyle = pal[(r() * pal.length) | 0]; g.fillRect(px, sy - hh, w, hh); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(px + w - 2, sy - hh, 2, hh); px += w + 1.5; } g.fillStyle = '#57534c'; g.fillRect(x + gx, sy, 152, 4); } g.globalAlpha = 1;
     const ref = g.createLinearGradient(x + gx, y + 72, x + gx + 152, y + 248); ref.addColorStop(0, 'rgba(255,255,255,.34)'); ref.addColorStop(.3, 'rgba(255,255,255,.05)'); ref.addColorStop(.55, 'rgba(200,225,240,.20)'); ref.addColorStop(.62, 'rgba(255,255,255,0)'); g.fillStyle = ref; g.fillRect(x + gx, y + 72, 152, 176);
     g.strokeStyle = '#c9ced1'; g.lineWidth = 5; g.strokeRect(x + gx, y + 72, 152, 176); g.strokeRect(x + dx, y + 72, 74, 186); g.fillStyle = '#c9ced1'; g.fillRect(x + dx + (dx === 12 ? 60 : 8), y + 150, 5, 40);
   });
@@ -73,10 +73,10 @@ export function shopAtlas() {
 export function roadTex() {
   const r = rng(9), [c, g] = cv(512), [b, k] = cv(512); g.fillStyle = '#56585c'; g.fillRect(0, 0, 512, 512); k.fillStyle = '#808080'; k.fillRect(0, 0, 512, 512);
   for (let i = 0; i < 26; i++) { const v = r() * 60 | 0; g.fillStyle = `rgba(${v + 30},${v + 30},${v + 34},.10)`; g.beginPath(); g.ellipse(r() * 512, r() * 512, 30 + r() * 90, 16 + r() * 50, r() * 3, 0, 7); g.fill(); }
-  for (let i = 0; i < 42000; i++) { const v = 62 + r() * 56 | 0, x = r() * 512, y = r() * 512, s = .7 + r() * 1.5; g.fillStyle = `rgb(${v},${v},${v + 2})`; g.fillRect(x, y, s, s); const w = 90 + r() * 90 | 0; k.fillStyle = `rgb(${w},${w},${w})`; k.fillRect(x, y, s, s); }
+  for (let i = 0; i < 42000; i++) { const v = 66 + r() * 44 | 0, x = r() * 512, y = r() * 512, s = .7 + r() * 1.5; g.fillStyle = `rgb(${v},${v},${v + 2})`; g.fillRect(x, y, s, s); const w = 90 + r() * 90 | 0; k.fillStyle = `rgb(${w},${w},${w})`; k.fillRect(x, y, s, s); }
   // شروخ ورقعة ترميم
   g.strokeStyle = 'rgba(25,25,28,.55)'; for (let i = 0; i < 6; i++) { let x = r() * 512, y = r() * 512; g.lineWidth = 1 + r(); g.beginPath(); g.moveTo(x, y); for (let j = 0; j < 14; j++) { x += (r() - .5) * 44; y += (r() - .2) * 26; g.lineTo(x, y); } g.stroke(); }
-  g.fillStyle = 'rgba(38,39,42,.5)'; g.fillRect(300, 120, 92, 58); g.fillRect(60, 380, 64, 82);
+  g.fillStyle = 'rgba(38,39,42,.22)'; g.fillRect(300, 120, 92, 40);
   return { map: ctex(c, true, true), bump: ctex(b, false, true) };
 }
 export function paveTex() {

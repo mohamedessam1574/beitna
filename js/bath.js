@@ -3,8 +3,8 @@
 // بانيو برغوة وبطة صفرا، سشوار وفوطة وبُرنس، وتغسلوا سنانكم مع بعض قدام المراية.
 // كل ده متزامن أونلاين، والشكل محترم دايماً: إزاز مغبّش، فوط، ورغوة.
 import * as THREE from 'three';
-import { wear, wearDbg } from './wear.js?v=148';
-import { makeMirror } from './mirror.js?v=148';
+import { wear, wearDbg } from './wear.js?v=149';
+import { makeMirror } from './mirror.js?v=149';
 
 const SHOWER = ['shower', 'shampoo', 'rinse', 'selfscrub', 'scrub', 'hairwash'];
 const WETFEET = 40000, WETHAIR = 5 * 60000, TOWEL_MS = 4 * 60000, ROBE_MS = 12 * 60000;
@@ -979,7 +979,7 @@ export function initBath(ctx) {
     for (const c of [...foamOf.keys()]) if (!chars().includes(c)) { const f = foamOf.get(c); scene.remove(f.hm, f.bm); foamOf.delete(c); }
     for (const c of [...wraps.keys()]) if (!chars().includes(c)) { scene.remove(wraps.get(c).g); wraps.delete(c); }
     updatePrints(dt); updateDrips(dt); updateTub(dt, t); sounds(dt);
-    if (tapStream) tapStream.visible = chars().some(c => c.root.visible && c.mode === 'brush' && dataOf(c).obj === 'bsink');
+    if (tapStream) tapStream.visible = chars().some(c => c.root.visible && (c.mode === 'brush' || (c.mode === 'handwash' && dataOf(c).wc && dataOf(c).wc.s === 'wash')) && dataOf(c).obj === 'bsink');
     // البرنس اللي حد لابسه مش بيبان متعلّق
     if (robesObj) for (const k of ['m', 'f']) robesObj.userData.hang[k].visible = !chars().some(c => { const b = bathOf(c); return b && b.tw === 'r' && (dataOf(c).g || c.g) === k; });
   }

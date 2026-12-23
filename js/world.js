@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as T from './textures.js?v=148';
+import * as T from './textures.js?v=149';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -699,10 +699,10 @@ export function buildWorld(scene, grid) {
     id: 'shower', name: 'الدُش 🚿', actions: [{ id: 'shower', label: 'خد شاور 🚿', b: 1 }], spots: [{ az: 1.0, px: .12, pz: -.16, ry: Math.PI }, { az: 1.0, px: .12, pz: .3, ry: Math.PI }],
   });
   add(F.toilet(), -.45, -5.45, 0, [.45, .65], {
-    id: 'toilet', name: 'التواليت 🚽', actions: [{ id: 'toilet', label: 'استخدم' }], spots: [{ az: .7, pz: .3, py: .44, ry: 0 }],
+    id: 'toilet', name: 'التواليت 🚽', actions: [{ id: 'toilet', label: 'استخدم' }], spots: [{ az: .7, pz: .3, py: .44, ry: 0 }, { az: .48 }, { ax: .2, az: .4 }],
   });
   add(F.bathSink(), .75, -5.65, 0, [.6, .45], {
-    id: 'bsink', name: 'الحوض', actions: [{ id: 'wash', label: 'اغسل وشك 💦' }], spots: [{ az: .44 }, { ax: -.29, az: .47 }, { ax: .29, az: .47 }],
+    id: 'bsink', name: 'الحوض', actions: [{ id: 'wash', label: 'اغسل وشك 💦' }], spots: [{ az: .44 }, { ax: -.29, az: .47 }, { ax: .29, az: .47 }, { ax: .62, az: .24 }],
   });
   add(F.washer(), 2.5, -3.5, -Math.PI / 2, [.62, .6], {
     id: 'washer', name: 'الغسالة 🧺', actions: [{ id: 'laundry', label: 'شغّل الغسيل' }], spots: [{ az: .7 }],

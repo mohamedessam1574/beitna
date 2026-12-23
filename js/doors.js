@@ -241,7 +241,7 @@ export function initDoors(ctx) {
       _q.setFromAxisAngle(_y, k * OPEN);
       const off = new THREE.Vector3((d.w - .06) / 2, 0, 0).applyQuaternion(_q);
       d.proxy.matrix.compose(_v.add(off), _q, _s); d.proxy.matrixWorld.copy(d.proxy.matrix);
-      if (block && me && Math.hypot(me.pos.x - d.cx, me.pos.z - d.z) < 1.4 && (warnT -= dt) <= 0) {
+      if (block && me && Math.hypot(me.pos.x - d.cx, me.pos.z - d.z) < 1.4 && !(ctx.wcBusy && ctx.wcBusy()) && (warnT -= dt) <= 0) {
         warnT = 6;
         if (d.front) toast(meIn() ? 'باب البيت مقفول بالمفتاح 🔑 دوس على الباب وافتح الكالون' : 'باب البيت مقفول بالمفتاح 🔑 دوس على الباب وافتح بمفتاحك', 2600);
         else toast(s.lock === uid() ? 'الباب مقفول بالترباس 🔒 دوس على الباب وافتح الترباس الأول' : `الحمام مقفول 🔒 ${partnerName()} جوه، اخبط على الباب ✊`, 2600);
@@ -263,7 +263,7 @@ export function initDoors(ctx) {
         const d = D[k.room] || FD, mine = k.room === 'front' ? meIn() : myRoom() === k.room;
         const who = k.name || partnerName(), f = k.g === 'f';
         if (k.bell) { sfx('doorbell', { at: { x: d.cx, z: d.z + .1 }, far: 45, near: 6, vol: 1.1 }); toast(`🔔 ${who} ${f ? 'بترن' : 'بيرن'} جرس الباب، ${f ? 'افتحلها' : 'افتحله'}`, 3000); }
-        else { sfx('knock', { at: { x: d.cx, z: d.z }, vol: mine ? 1 : .7 }); toast(`${who} ${f ? 'بتخبط' : 'بيخبط'} على ${k.room === 'bath' ? 'باب الحمام' : 'الباب'} ✊🚪`, 2600); }
+        else { sfx('knock', { at: { x: d.cx, z: d.z }, vol: mine ? 1 : .7 }); toast(`${who} ${f ? 'بتخبط' : 'بيخبط'} على ${k.room === 'bath' ? 'باب الحمام' : 'الباب'} ✊🚪`, 2600); ctx.onKnock && ctx.onKnock(k); }
       }
     }
     refreshActions();
@@ -298,5 +298,7 @@ export function initDoors(ctx) {
   const frontOpen = () => FD.a;
   const frontLocked = () => fLocked();
   const dbg = () => ({ st, D, roomOf, muffle, cs: () => chars().map(c => [c.name || '?', c.mode, +c.pos.x.toFixed(2), +c.pos.z.toFixed(2), (c.path || []).length]) });
-  return { update, act, hold, listen: () => net.on('doors', onNet), muffle, shutRoom, occ, blocks, dbg, roomOf, frontOpen, frontLocked };
+  // للتواليت (نسخة 149): الباب نفسه ومين قافل الترباس
+  const door = id => D[id] || null, lockOf = id => S(id).lock || null;
+  return { update, act, hold, listen: () => net.on('doors', onNet), muffle, shutRoom, occ, blocks, dbg, roomOf, frontOpen, frontLocked, door, lockOf };
 }

@@ -2,10 +2,10 @@
 // الطيار بيرن الجرس وبيسلّمك الكرتونة وتفتحها بإيدك. مكونات الطبخ بتتشترى وبتخلص من التلاجة،
 // تكييف بيبرّد أو يدفّي الأوضة، ميكروويف، بلايستيشن بماتش كورة حقيقي، شاشة أكبر، وهدايا تديها لحبيبك بإيدك.
 import * as THREE from 'three';
-import { SHOP } from './world.js?v=148';
-import { OUTFITS } from './avatar.js?v=148';
-import { DISHES } from './kitchen.js?v=148';
-import { dock } from './doorstack.js?v=148';
+import { SHOP } from './world.js?v=149';
+import { OUTFITS } from './avatar.js?v=149';
+import { DISHES } from './kitchen.js?v=149';
+import { dock } from './doorstack.js?v=149';
 
 /* ======================= الكتالوج ======================= */
 export const CATS = [
@@ -42,11 +42,12 @@ export const MKT = {
   corn: { name: 'فشار ميكروويف', icon: '🍿', price: 8, u: 3, un: 'كيس', micro: 1 },
   catfood: { name: 'أكل قطط', icon: '🐟', price: 12, u: 4, un: 'طبق' },
   dogfood: { name: 'أكل كلاب', icon: '🍖', price: 18, u: 4, un: 'طبق' },
+  tpaper: { name: 'ورق تواليت', icon: '🧻', price: 15, u: 4, un: 'لفة' },
 };
 export const USE = {
   eggs: { egg: 2, butter: 1 }, fries: { potato: 1, salt: 1 }, pasta: { pasta: 1, tomato: 1, onion: 1 },
   molokhia: { molokhia: 1, chicken: 1, garlic: 1 }, koshary: { rice: 1, pasta: 1, onion: 1, tomato: 1 },
-  tea: { tea: 1 }, coffee: { coffee: 1 }, bottle: { milk: 1 }, pizza: { fpizza: 1 }, popcorn: { corn: 1 }, catfood: { catfood: 1 }, dogfood: { dogfood: 1 },
+  tea: { tea: 1 }, coffee: { coffee: 1 }, bottle: { milk: 1 }, pizza: { fpizza: 1 }, popcorn: { corn: 1 }, catfood: { catfood: 1 }, dogfood: { dogfood: 1 }, tpaper: { tpaper: 1 },
 };
 const STARTER = { egg: 6, butter: 3, potato: 2, salt: 6, pasta: 3, tomato: 3, onion: 3, molokhia: 1, chicken: 1, garlic: 3, rice: 2, tea: 8, coffee: 6, milk: 3 };
 const GIFTS = {

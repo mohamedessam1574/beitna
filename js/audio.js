@@ -248,6 +248,12 @@ function puff(dur, vol, f0, f1, delay, at, q = 1.4) {
   src.onended = () => { try { out.disconnect(); out._pan && out._pan.disconnect(); } catch { } };
 }
 const SYN = {
+  // التواليت (نسخة 149): الشطاف، ورق التواليت، التانك وهو بيتملي، بخاخة المعطر، الغطا
+  shattaf: (o = {}) => { const at = o.at || null, v = o.vol ?? 1; for (let i = 0; i < 4; i++) puff(.62, .2 * v, 2600 - i * 120, 2100, i * .5, at, .9); },
+  tpaper: (o = {}) => { const at = o.at || null, v = o.vol ?? 1; for (let i = 0; i < 5; i++) puff(.07, .16 * v, 1700, 1200, i * .1, at, 1.1); puff(.16, .22 * v, 3200, 1800, .55, at, 1.4); },
+  refill: (o = {}) => { const at = o.at || null, v = o.vol ?? 1; for (let i = 0; i < 9; i++) puff(.6, .1 * v * (1 - i / 11), 700 + i * 40, 900 + i * 40, i * .5, at, 2.2); },
+  aerosol: (o = {}) => { const at = o.at || null, v = o.vol ?? 1; puff(.42, .26 * v, 6200, 5200, 0, at, .7); },
+  lid: (o = {}) => { const at = o.at || null, v = o.vol ?? 1; puff(.07, .5 * v, 420, 260, 0, at, 2.5); puff(.05, .2 * v, 1400, 900, .01, at, 3); },
   // عطسة: «آآه…» بنفَس طالع، وبعدين «تشّو» قوية
   sneeze: (o = {}) => { const at = o.at || null, v = o.vol ?? 1, hi = o.g === 'f' ? 1.25 : 1; puff(.5, .09 * v, 700 * hi, 1500 * hi, 0, at, 2); puff(.32, .5 * v, 3200 * hi, 1100 * hi, .58, at, .9); puff(.18, .18 * v, 900 * hi, 500 * hi, .72, at, 1.5); },
   // كحة صغيرة مكتومة

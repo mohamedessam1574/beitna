@@ -12,8 +12,8 @@
 // لو مفيش حاجة متسابة مفيش حريقة. ولكل حريقة مكانها: المطبخ، السفرة، أوضة النوم، الصالة، الحمام.
 // زيت مولّع + مية = النار بتكبر (غطّي الحلة)، وحريقة الكهربا المية مبتطفيهاش غير لما تقفل السكينة.
 import * as THREE from 'three';
-import { roomOf } from './doors.js?v=151';
-import { dockTop } from './doorstack.js?v=151';
+import { roomOf } from './doors.js?v=152';
+import { dockTop } from './doorstack.js?v=152';
 
 // أماكن النار: البوتاجاز، الدولاب اللي فوقه، الرخامة، الحوض، ركنة الميكروويف، التلاجة
 const SPOTS = [
@@ -536,7 +536,7 @@ export function initFire(ctx) {
   }
   function newBrigade(call) {
     clearBrigade();
-    const c = new ctx.Character({ g: 'm', look: { model: 'rb_m_4' } });
+    const c = new ctx.Character({ g: 'm', look: { model: 'rb_m_4', outfit: 'fireman' } });
     c.root.userData.hideTag = true; c.root.visible = false; c.speed = 2.9; scene.add(c.root);
     // الخوذة الصفرا وأنبوبة الأكسجين على ضهره
     const helm = new THREE.Group();
@@ -549,7 +549,7 @@ export function initFire(ctx) {
     const noz = new THREE.Mesh(new THREE.CylinderGeometry(.025, .04, .32, 10), M('#2a2a2a', { metalness: .5 })); noz.rotation.x = Math.PI / 2; noz.position.set(.05, 1.02, .42); noz.visible = false; c.root.add(noz);
     const truck = truckMesh(); truck.visible = false; scene.add(truck);
     const hoseM = new THREE.MeshStandardMaterial({ color: '#7d1a12', roughness: .7 });
-    B = { t: call.t, auto: !!call.auto, arr: call.auto ? ARR_AUTO : ARR, ph: 'drive', c, helm, noz, truck, hose: null, hoseM, trail: [], hoseT: 0, sirenT: 0, x: -45, waterT: 0 };
+    B = { t: call.t, auto: !!call.auto, arr: call.auto ? ARR_AUTO : ARR, ph: 'drive', c, helm, noz, tank, truck, hose: null, hoseM, trail: [], hoseT: 0, sirenT: 0, x: -45, waterT: 0 };
   }
   function clearBrigade() {
     if (!B) return;
@@ -574,9 +574,15 @@ export function initFire(ctx) {
     if (B.hose) { scene.remove(B.hose); B.hose.geometry.dispose(); B.hose = null; }
     if (!B.c.root.visible || B.trail.length < 1) return;
     const pts = B.trail.map(([x, z]) => new THREE.Vector3(x, .05, z));
-    const c = B.c; pts.push(new THREE.Vector3(c.pos.x, B.ph === 'spray' ? .95 : .5, c.pos.z));
+    const c = B.c, rx = -Math.cos(c.yaw), rz = Math.sin(c.yaw), bx = -Math.sin(c.yaw), bz = -Math.cos(c.yaw);
+    // الخرطوم ماشي على الأرض جنبه اليمين، وطالع تحت دراعه للفوهة (مش من بين رجليه)
+    const at = (r, b, y) => new THREE.Vector3(c.pos.x + rx * r + bx * b, y, c.pos.z + rz * r + bz * b);
+    while (pts.length > 1 && Math.hypot(pts[pts.length - 1].x - c.pos.x, pts[pts.length - 1].z - c.pos.z) < .75) pts.pop();
+    if (B.ph === 'spray' && B.noz.visible && B.tail) { pts.push(at(.4, .55, .06), at(.38, .25, .45), at(.36, .02, .86)); pts.push(B.tail.clone()); }
+    else pts.push(at(.36, .45, .06), at(.34, .2, .5), at(.3, .02, .82));
     if (pts.length < 2) return;
     const curve = new THREE.CatmullRomCurve3(pts);
+    const gp = curve.getPoint.bind(curve); curve.getPoint = (t, o) => { const p = gp(t, o); if (p.y < .045) p.y = .045; return p; };   // ميغطسش تحت الأرض
     B.hose = new THREE.Mesh(new THREE.TubeGeometry(curve, Math.min(200, pts.length * 4), .035, 6, false), B.hoseM);
     B.hose.castShadow = true; scene.add(B.hose);
   }
@@ -636,8 +642,22 @@ export function initFire(ctx) {
         if (B.ph === 'spray' && B.noz.visible && c.armIK && c.model) {
           const r = _w.set(-Math.cos(c.yaw), 0, Math.sin(c.yaw));
           const F = new THREE.Vector3(Math.sin(c.yaw), 0, Math.cos(c.yaw)), dn = new THREE.Vector3(0, -1, 0);
-          c.grab('R', c.root.localToWorld(_p.set(.03, 1.07, .32)), new THREE.Vector3().copy(F).multiplyScalar(.4).addScaledVector(r, -.9), dn, _s.copy(r).add(_v.set(0, -1, 0)), .85);
-          c.grab('L', c.root.localToWorld(_p.set(.05, 1.02, .52)), new THREE.Vector3().copy(F).multiplyScalar(.4).addScaledVector(r, .9), new THREE.Vector3(0, 1, 0), _s.copy(r).negate().add(_v.set(0, -1, 0)), .85);
+          c.grab('R', c.root.localToWorld(_p.set(-.02, 1.07, .3)), new THREE.Vector3().copy(F).multiplyScalar(.4).addScaledVector(r, -.9), dn, _s.copy(r).add(_v.set(0, -1, 0)), .85);
+          c.grab('L', c.root.localToWorld(_p.set(.0, 1.04, .5)), new THREE.Vector3().copy(F).multiplyScalar(.4).addScaledVector(r, .9), new THREE.Vector3(0, 1, 0), _s.copy(r).negate().add(_v.set(0, -1, 0)), .85);
+          // الفوهة جوه الكفّين نفسهم، والمية بتطلع من طرفها (نسخة 152)
+          const A = new THREE.Vector3(), Z = new THREE.Vector3(), q = new THREE.Quaternion();
+          if (c.palm && c.palm('R', A, q) && c.palm('L', Z, q)) {
+            const d = Z.clone().sub(A).normalize(), mid = A.clone().add(Z).multiplyScalar(.5).addScaledVector(d, .05);
+            B.noz.position.copy(c.root.worldToLocal(mid.clone())); B.noz.quaternion.copy(c.root.getWorldQuaternion(q).invert()).multiply(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), d));
+            B.tip = mid.clone().addScaledVector(d, .2); B.tail = mid.clone().addScaledVector(d, -.2);
+          }
+        }
+        // أنبوبة الهوا لازقة في ضهره وبتميل معاه
+        const sp = c._bp && c.model && c.rb ? [c._bp('Spine2'), c._bp('Spine')] : null;
+        if (sp && sp[0]) {
+          const u = sp[0].clone().sub(sp[1]).normalize(), bk = new THREE.Vector3(-Math.sin(c.yaw), 0, -Math.cos(c.yaw)); bk.addScaledVector(u, -bk.dot(u)).normalize();
+          const q = new THREE.Quaternion();
+          B.tank.position.copy(c.root.worldToLocal(sp[0].clone().addScaledVector(u, -.06).addScaledVector(bk, .235))); B.tank.quaternion.copy(c.root.getWorldQuaternion(q).invert()).multiply(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), u));
         }
         headPos(c, _p); B.helm.position.copy(_p); B.helm.rotation.y = c.yaw;
       }
@@ -657,7 +677,7 @@ export function initFire(ctx) {
   }
   function hoseWater(c, S) {
     const fw = _v.set(Math.sin(c.yaw), 0, Math.cos(c.yaw));
-    const ox = c.pos.x + fw.x * .6, oz = c.pos.z + fw.z * .6, oy = 1.02;
+    const ox = B.tip ? B.tip.x : c.pos.x + fw.x * .6, oz = B.tip ? B.tip.z : c.pos.z + fw.z * .6, oy = B.tip ? B.tip.y : 1.02;
     for (let n = 0; n < 3; n++) {
       if (parts.length > 260) return;
       const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: softTex, color: n ? '#b9dcf7' : '#f0f8ff', transparent: true, depthWrite: false, opacity: .85 }));

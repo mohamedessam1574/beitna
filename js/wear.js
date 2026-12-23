@@ -63,6 +63,16 @@ export function infoOf(mesh) {
   const slice = (t, w = .035) => {
     let l0 = 1e9, l1 = -1e9, f0 = 1e9, f1 = -1e9, k = 0;
     for (let i = 0; i < n; i++) { const c = CAT[i]; if ((c !== 0 && c !== 2 && c !== 3) || Math.abs(T[i] - t) > w) continue; k++; if (LAT[i] < l0) l0 = LAT[i]; if (LAT[i] > l1) l1 = LAT[i]; if (FW[i] < f0) f0 = FW[i]; if (FW[i] > f1) f1 = FW[i]; }
+    // القماش المفرود نقطه قليلة (العباية الطويلة مثلا)، فبناخد كمان قطع الخطوط اللي معدّية عند الارتفاع ده (نسخة 152)
+    const ix = geo.index; if (ix) {
+      const ok = i => CAT[i] === 0 || CAT[i] === 2 || CAT[i] === 3;
+      for (let q = 0; q < ix.count; q += 3) for (let e = 0; e < 3; e++) {
+        const i = ix.getX(q + e), j = ix.getX(q + (e + 1) % 3), a = T[i] - t, b = T[j] - t;
+        if (a * b >= 0 || !ok(i) || !ok(j)) continue;
+        const u = a / (a - b), l = LAT[i] + (LAT[j] - LAT[i]) * u, f = FW[i] + (FW[j] - FW[i]) * u;
+        k++; if (l < l0) l0 = l; if (l > l1) l1 = l; if (f < f0) f0 = f; if (f > f1) f1 = f;
+      }
+    }
     return k ? { cl: (l0 + l1) / 2, cf: (f0 + f1) / 2, a: (l1 - l0) / 2, b: (f1 - f0) / 2, front: f1 } : null;
   };
   const info = { P, up, side, fwd, H, T, LAT, FW, CAT, U, n, slice, bi, tKnee: (tOf(LC) + tOf(RC)) / 2, tWaist: S1 ? tOf(S1) : .25, tFoot: tOf(LF), LU, RU, LH, RH, aL, aR, aL2, aR2 };

@@ -117,14 +117,14 @@ export function initCouple(ctx) {
   }
 
   /* =================== 💃 رقصة سلو =================== */
-  function slow() {
+  function slow(at = null) {   // at: مكان الرقصة (الفرح)
     const p = partner();
     if (!p) { toast(net.offline ? 'محتاج حبيبك يكون أونلاين 💔' : 'حبيبك مش هنا دلوقتي 💔'); return; }
     if (ctx.place() !== 'home') { toast('الرقصة السلو في البيت 🏠'); return; }
     const m = me(), pc = p.char;
     if (dist(m, pc) > 8) { toast('قرّب من حبيبك الأول 🚶'); return; }
     letGo(false);
-    let cx = (m.pos.x + pc.pos.x) / 2, cz = (m.pos.z + pc.pos.z) / 2;
+    let cx = (m.pos.x + pc.pos.x) / 2, cz = (m.pos.z + pc.pos.z) / 2; if (at && at.x !== undefined && at.z !== undefined) { cx = at.x; cz = at.z; }
     if (!ctx.grid().rectFree || !ctx.grid().freeAt(cx, cz)) { const f = ctx.grid().nearestFree(cx, cz, 3); if (f) [cx, cz] = f; }
     const a0 = Math.atan2(m.pos.x - cx, m.pos.z - cz), t0 = now() + 3000;
     net.set('couple/slow', { a: uid(), b: p.uid, ga: ctx.myG(), gb: p.data.g, cx: +cx.toFixed(2), cz: +cz.toFixed(2), a0: +a0.toFixed(3), t0 });

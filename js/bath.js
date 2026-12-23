@@ -3,8 +3,8 @@
 // بانيو برغوة وبطة صفرا، سشوار وفوطة وبُرنس، وتغسلوا سنانكم مع بعض قدام المراية.
 // كل ده متزامن أونلاين، والشكل محترم دايماً: إزاز مغبّش، فوط، ورغوة.
 import * as THREE from 'three';
-import { wear, wearDbg } from './wear.js?v=151';
-import { makeMirror } from './mirror.js?v=151';
+import { wear, wearDbg } from './wear.js?v=152';
+import { makeMirror } from './mirror.js?v=152';
 
 const SHOWER = ['shower', 'shampoo', 'rinse', 'selfscrub', 'scrub', 'hairwash'];
 const WETFEET = 40000, WETHAIR = 5 * 60000, TOWEL_MS = 4 * 60000, ROBE_MS = 12 * 60000;
@@ -452,9 +452,9 @@ export function initBath(ctx) {
         }
       } else {
         key = 'dryer';
-        const T = V().copy(oh).addScaledVector(ob, .28).addScaledVector(ol, Math.sin(t * 1.3) * .09); T.y += .05 + Math.sin(t * 2.1) * .05;
+        const dh = Math.max(0, Math.min(.16, (oh.y - head.y) * .8)), T = V().copy(oh).addScaledVector(ob, .3).addScaledVector(ol, -.05 + Math.sin(t * 1.3) * .06); T.y += .03 - dh + Math.sin(t * 2.1) * .04;   // الأقصر بيمسكه أوطى
         c.grab('R', T, V().copy(_c).multiplyScalar(.4).addScaledVector(_b, .9), V().copy(_c).addScaledVector(_b, .1).add(V().set(0, -.1, 0)), pole(c, 'R', -.5), .8);
-        const T2 = V().copy(oh).addScaledVector(ob, .03).addScaledVector(ol, -.04 + Math.sin(t * 5) * .05); T2.y += .16;
+        const T2 = V().copy(oh).addScaledVector(ob, .03).addScaledVector(ol, -.04 + Math.sin(t * 5) * .05); T2.y += .14 - dh * .7; T2.addScaledVector(ol, .06);
         c.grab('L', T2, V().copy(_c).add(V().set(0, .5, 0)), V().set(0, -1, 0).addScaledVector(_c, .5), pole(c, 'L', .2), .3);
       }
     } else if (m === 'brush') {

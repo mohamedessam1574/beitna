@@ -206,6 +206,12 @@ export function initDoors(ctx) {
     syncGrid();
     const cs = chars(), me = ctx.me(), t = performance.now();
     glow(dt, t);
+    // اللي داخل من باب مقفول بيبطّأ خطوته لحد ما إيده تمسك الأُكرة والباب يتفتح (نسخة 152)
+    for (const c of cs) {
+      let slow = false;
+      if (c.mode === 'walk' && c.path && c.path.length && c.speed !== undefined) for (const d of Object.values(D)) { if (d.a > .5 || d.blocked || !S(d.id).shut) continue; const r = Math.hypot(c.pos.x - d.cx, c.pos.z - d.z); if (r < 1.2 && r > .35 && crossing(c, d)) { slow = d.id || true; break; } }
+      if (slow) { c._spk = .4; c._dsp = slow; } else if (c._dsp) { c._spk = 1; c._dsp = 0; }
+    }
     for (const d of Object.values(D)) {
       const s = S(d.id), locked = d.front ? fLocked() : !!(d.bolt && s.lock);
       // ترباس الحمام: الباب بيبقى حيطة لأي حد (حتى اللي قافله لازم يفتح الترباس الأول) (نسخة 114، طلب محمد)
@@ -213,14 +219,14 @@ export function initDoors(ctx) {
       let want;
       if (d.front) {
         // باب البيت: بيتفتح لحد داخل أو خارج، ومش بيتقفل وحد واقف في الفتحة
-        const near = cs.some(c => Math.hypot(c.pos.x - d.cx, c.pos.z - d.z) < FNEAR && crossing(c, d));
+        const near = cs.some(c => { const r = Math.hypot(c.pos.x - d.cx, c.pos.z - d.z); return r < FNEAR && (r < .92 || !(c.path && c.path.length)) && crossing(c, d); });
         const inGap = cs.some(c => Math.abs(c.pos.x - d.cx) < d.w / 2 + .1 && Math.abs(c.pos.z - d.z) < .45);
         const held = t < (d.holdT || 0), req = t - (d.req || 0) < 900;
         want = locked ? 0 : !s.shut ? 1 : near || inGap || held || req ? 1 : 0;
         d.why = near ? 'near' : inGap ? 'gap' : held ? 'hold' : req ? 'req' : '';
       } else {
         // الباب بيتفتح بس لحد ماشي ناحيته، مش لحد واقف جنبه
-        const near = cs.some(c => c.mode === 'walk' && Math.hypot(c.pos.x - d.cx, c.pos.z - d.z) < NEAR);
+        const near = cs.some(c => { if (c.mode !== 'walk') return false; const r = Math.hypot(c.pos.x - d.cx, c.pos.z - d.z); return r < NEAR && (r < .85 || !(c.path && c.path.length)); });
         want = locked ? 0 : !s.shut ? 1 : near || t - (d.req || 0) < 600 ? 1 : 0;
       }
       const prev = d.a;

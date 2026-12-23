@@ -160,7 +160,7 @@ export class Character {
     if (this.mode === 'walk' && this.path.length) {
       const p = this.root.position, tgt = this.path[0];
       const dx = tgt.x - p.x, dz = tgt.y - p.z, d = Math.hypot(dx, dz);
-      const step = this.speed * dt;
+      const step = this.speed * (this._spk || 1) * dt;
       if (d <= step) {
         p.x = tgt.x; p.z = tgt.y; this.path.shift();
         if (!this.path.length) { this.mode = 'idle'; const f = this.onArrive; this.onArrive = null; f && f(); }

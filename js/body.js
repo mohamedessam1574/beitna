@@ -206,6 +206,7 @@ export function sitDown(c, seat, e, dt) {
   const hp = s => B(c, `${s}_Thigh`).getWorldPosition(V()), HL = hp('L'), HR = hp('R'), K = B(c, 'L_Calf').getWorldPosition(_K), A = B(c, 'L_Foot').getWorldPosition(_A);
   const L1 = HL.distanceTo(K), L2 = K.distanceTo(A), cur = HL.clone().add(HR).multiplyScalar(.5);
   // الحوض هيبقى فين لما يقعد، والقدمين هتبقى فين
+  const fy = P.y + e.dy - floor;   // لو جاي من أرض أوطى (الكوشة فوق درجة)
   const end = P.clone(); end.y += girl ? .177 : .162;   // الحوض فوق وش الكرسي (متقاس)
   const T = {}; let zm = 0;
   for (const s of ['L', 'R']) {
@@ -213,7 +214,7 @@ export function sitDown(c, seat, e, dt) {
     T[s] = end.clone().addScaledVector(_lf, sg * (girl ? .1 : .16)).addScaledVector(_fw, z).setY(floor + F[s].h);
   }
   const desk = !!seat.desk;   // السفرة: واقف بين الكرسي والترابيزة، وبعدين رجليه تدخل تحتها
-  const st = floor + F.L.h + (L1 + L2) * .985, H = _ow.set(P.x + e.dx, st, P.z + e.dz).lerp(V().copy(end).addScaledVector(_fw, desk ? .06 : zm * .92).setY(st), a).lerp(end, b);
+  const st = floor + F.L.h + (L1 + L2) * .985, H = _ow.set(P.x + e.dx, st + fy, P.z + e.dz).lerp(V().copy(end).addScaledVector(_fw, desk ? .06 : zm * .92).setY(st), a).lerp(end, b);
   // وهو نازل الجسم بيميل لقدام شوية عشان ميقعش
   H.sub(cur); const c1 = Math.cos(c.yaw), s1 = Math.sin(c.yaw), Bd = c.body, turn = e.dyaw * (1 - a);
   if (e.k <= 0) return false;
@@ -225,7 +226,7 @@ export function sitDown(c, seat, e, dt) {
   const first = e.dx * Math.cos(yaw0) - e.dz * Math.sin(yaw0) < 0 ? 'L' : 'R';   // الرجل اللي ناحية الكرسي بتخطي الأول
   for (const s of ['L', 'R']) {
     const sg = s === 'L' ? 1 : -1, w = S01((u - (s === first ? .02 : .24)) / .3);
-    stand0(c, P.x + e.dx, P.z + e.dz, yaw0, sg, _ft).setY(floor + F[s].h).lerp(desk ? _H.copy(end).addScaledVector(_lf, sg * .12).addScaledVector(_fw, .06).setY(floor + F[s].h) : T[s], w); if (desk) _ft.lerp(T[s], S01((u - .52) / .42)); _ft.y += Math.sin(w * Math.PI) * .07;
+    stand0(c, P.x + e.dx, P.z + e.dz, yaw0, sg, _ft).setY(floor + F[s].h + fy).lerp(desk ? _H.copy(end).addScaledVector(_lf, sg * .12).addScaledVector(_fw, .06).setY(floor + F[s].h) : T[s], w); if (desk) _ft.lerp(T[s], S01((u - .52) / .42)); _ft.y += Math.sin(w * Math.PI) * .07;
     _pl.copy(_fw).addScaledVector(UP, .35).addScaledVector(_lf, sg * .1).normalize();
     c.legIK(s, _ft.clone(), _pl.clone()); flatFoot(c, s, sg * (girl ? .1 : .2) * w + e.dyaw * (1 - w), 1);
   }
@@ -260,7 +261,7 @@ export function standUp(c, e, dt) {
   for (const s of ['L', 'R']) {
     const sg = s === 'L' ? 1 : -1, w = S01((u - (s === first ? .4 : .66)) / .32);
     _ft.copy(e.from[s]); if (e.desk) _ft.lerp(V().set(e.wx + _lf.x * sg * .12 + _fw.x * .06, 0, e.wz + _lf.z * sg * .12 + _fw.z * .06), S01(u / .38));
-    _ft.lerp(T[s], w); _ft.y = floor + F[s].h + Math.sin(w * Math.PI) * .06;
+    const y0 = e.from[s].y; _ft.lerp(T[s], w); _ft.y = y0 + (floor + F[s].h - y0) * w + Math.sin(w * Math.PI) * .06;
     _pl.copy(_fw).addScaledVector(UP, .35).addScaledVector(_lf, sg * .1).normalize();
     c.legIK(s, _ft.clone(), _pl.clone()); flatFoot(c, s, sg * .12 + e.dyaw * (1 - w), 1);
   }

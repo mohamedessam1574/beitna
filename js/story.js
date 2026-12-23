@@ -1,5 +1,6 @@
 // 💕 قصة حبكم: من التعارف لحد الفرح
 import * as THREE from 'three';
+import { initWedding, STEP_H, SEAT_H } from './wedding.js?v=152';
 
 export const STAGES = [
   { id: 'meet', name: 'التعارف', ic: '👋', goals: [
@@ -143,10 +144,7 @@ export function initStory(ctx) {
   }
   function showRing(ch) {
     if (ringMesh) scene.remove(ringMesh);
-    const g = new THREE.Group();
-    const r = new THREE.Mesh(new THREE.TorusGeometry(.09, .022, 10, 24), new THREE.MeshStandardMaterial({ color: '#f2c14e', metalness: .9, roughness: .2 }));
-    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(.045), new THREE.MeshStandardMaterial({ color: '#dff6ff', metalness: .2, roughness: .05, emissive: '#5ad1ff', emissiveIntensity: .4 }));
-    gem.position.y = .11; g.add(r, gem);
+    const g = wd.ringBox(); g.visible = false;   // علبة بحجمها الحقيقي في إيده (نسخة 152)
     g.userData.ch = ch; g.userData.t = 0; scene.add(g); ringMesh = g;
     setTimeout(() => { if (ringMesh === g) { scene.remove(g); ringMesh = null; } }, 14000);
   }
@@ -216,6 +214,7 @@ export function initStory(ctx) {
     wedBar.classList.remove('hide');
   }
   const KOSHA = { x: 5, z: 10.2 };
+  const wd = initWedding({ ...ctx, sliced: () => sliceCake() });
   // ندوّر على حتة فاضية في الجنينة للفرح
   function findSpot() {
     const gr = ctx.world.grid; let best = null, bd = 1e9;
@@ -240,17 +239,20 @@ export function initStory(ctx) {
     red.rotation.x = -Math.PI / 2; red.position.set(KOSHA.x, .04, KOSHA.z + 3.2); g.add(red);
     // الكوشة
     const white = M('#ffffff'), gold = M('#e8c25a', { metalness: .6, roughness: .3 });
-    box(g, 4, .25, 1.6, white, KOSHA.x, 0, KOSHA.z - .3, false);
+    box(g, 4, STEP_H, 1.6, white, KOSHA.x, 0, KOSHA.z - .3, false);
     [-1.7, 1.7].forEach(dx => cyl(g, .07, .07, 2.8, gold, KOSHA.x + dx, 0, KOSHA.z - .8, 10));
     const arc = new THREE.Mesh(new THREE.TorusGeometry(1.7, .09, 8, 30, Math.PI), gold); arc.position.set(KOSHA.x, 2.8, KOSHA.z - .8); g.add(arc);
     const fl = ['#ff8fb1', '#ffffff', '#ffd1dc', '#ff5a7a'];
     for (let i = 0; i <= 18; i++) { const a = i / 18 * Math.PI; sph(g, .13, M(fl[i % 4]), KOSHA.x + Math.cos(a) * 1.7, 2.8 + Math.sin(a) * 1.7 - .13, KOSHA.z - .8); }
     // كراسي العرسان
-    [-.5, .5].forEach(dx => { box(g, .55, .5, .5, gold, KOSHA.x + dx, .25, KOSHA.z - .55, false); box(g, .55, .7, .08, white, KOSHA.x + dx, .75, KOSHA.z - .78, false); });
+const seats = new THREE.Group(); g.add(seats);
+    [-.5, .5].forEach(dx => { const x = KOSHA.x + dx, z = KOSHA.z - .5, h = SEAT_H - STEP_H; box(seats, .6, h - .08, .5, gold, x, STEP_H, z, false); box(seats, .54, .08, .5, white, x, SEAT_H - .08, z, false); box(seats, .6, .78, .08, white, x, SEAT_H, z - .29, false); box(seats, .66, .06, .1, gold, x, SEAT_H + .78, z - .29, false); });
     // التورتة
     box(g, .9, .75, .6, white, KOSHA.x + 2.6, 0, KOSHA.z + .3, false);
     const cake = new THREE.Group(); cake.position.set(KOSHA.x + 2.6, .75, KOSHA.z + .3); g.add(cake);
-    [[.24, .18], [.18, .16], [.12, .14]].reduce((y, [r, h]) => { cyl(cake, r, r, h, M('#fff6ec'), 0, y, 0, 18); sph(cake, .035, M('#ff5a7a'), 0, y + h + .02, r * .7); return y + h; }, 0);
+    let top = null;
+    [[.24, .18], [.18, .16], [.12, .14]].reduce((y, [r, h], i) => { const c = cyl(cake, r, r, h, M('#fff6ec'), 0, y, 0, 24); if (i === 2) top = c || cake.children[cake.children.length - 1]; for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2; sph(cake, .014, M(k % 2 ? '#ff8fb1' : '#ffffff'), Math.cos(a) * r, y + h, Math.sin(a) * r); } return y + h; }, 0);
+    deco.top = top;
     deco.cake = cake;
     // كراسي المعازيم
     for (let r = 0; r < 3; r++) [-1, 1].forEach(sd => { for (let k = 0; k < 2; k++) { const x = KOSHA.x + sd * (1.3 + k * .7), z = KOSHA.z + 2.4 + r * 1.2; box(g, .5, .45, .5, white, x, 0, z, false); box(g, .5, .5, .07, white, x, .45, z + .22, false); } });
@@ -264,14 +266,26 @@ export function initStory(ctx) {
     if (G) for (let i = 0; i < 6; i++) {
       const gg = i % 2 ? 'f' : 'm', list = models[gg], ch = new G({ g: gg, look: { model: list[(i * 3 + 1) % list.length] } });
       const sd = i < 3 ? -1 : 1, k = i % 3;
-      ch.place(KOSHA.x + sd * (1.3 + (k % 2) * .7), KOSHA.z + 2.6 + k * 1.2, Math.PI);
+      const gx = KOSHA.x + sd * (1.3 + (k % 2) * .7), gz = KOSHA.z + 2.4 + k * 1.2;
+      ch.look.outfit = gg === 'f' ? (k ? 'evening' : 'abaya') : (k === 1 ? 'out' : 'suit'); ch.applyOutfit && ch.applyOutfit(true);
+      ch.place(gx, gz - .52, Math.PI); ch._gs = Object.defineProperty({ ax: gx, az: gz - .52, px: gx, pz: gz, py: .45, ry: Math.PI }, 'obj', { value: g });
       ch.mode = 'idle'; scene.add(ch.root); guests.push(ch);
     }
+    const chairs = []; for (let r = 0; r < 3; r++) [-1, 1].forEach(sd => { for (let k = 0; k < 2; k++) chairs.push([KOSHA.x + sd * (1.3 + k * .7), KOSHA.z + 2.4 + r * 1.2]); });
+    wd.open(KOSHA, { seats, cake, guests, chairs });
     ctx.setFocus && ctx.setFocus(KOSHA.x, KOSHA.z + 1.5);
     toast('🎊 الفرح بدأ! دوسوا على الزراير اللي تحت بالترتيب', 4000); sfx('party');
   }
+  // التورتة اتقطع منها حتة من الدور اللي فوق
+  function sliceCake() {
+    if (!deco || !deco.top) return; const r = .12, h = .14, a = .5;
+    deco.top.geometry = new THREE.CylinderGeometry(r, r, h, 24, 1, false, a / 2, Math.PI * 2 - a);
+    const inn = new THREE.MeshStandardMaterial({ color: '#c98a4b', roughness: .95, side: THREE.DoubleSide });
+    [a / 2, -a / 2].forEach(q => { const p = new THREE.Mesh(new THREE.PlaneGeometry(r, h), inn); p.position.set(Math.sin(q) * r / 2, 0, Math.cos(q) * r / 2); p.rotation.y = q - Math.PI / 2; deco.top.add(p); });
+    sfx('party'); ctx.flyEmoji(ctx.me(), '🎂'); toast('🎂 قطعتوا التورتة! بالهنا 😋', 3000);
+  }
   function removeDeco() {
-    if (!deco) return; scene.remove(deco); deco = null; hidden.forEach(o => (o.visible = true)); hidden = [];
+    if (!deco) return; wd.close(); scene.remove(deco); deco = null; hidden.forEach(o => (o.visible = true)); hidden = [];
     guests.forEach(c => scene.remove(c.root)); guests = []; extras.forEach(e => e.parent && e.parent.remove(e)); extras = [];
     seenSteps = {}; wedBar && wedBar.classList.add('hide');
   }
@@ -296,23 +310,19 @@ export function initStory(ctx) {
     if (!fresh) return;
     if (k === 'zaffa') {
       sfx('zaffa'); setTimeout(() => sfx('zaghrouta'), 2200);
-      const x = KOSHA.x + (mg === 'f' ? .5 : -.5);
-      ctx.walkTo(x, KOSHA.z + .3, () => { me.face(x, KOSHA.z + 5); ctx.publish({}); });
-      guests.forEach(c => { c.mode = 'dance'; });
+      wd.zaffa();
       toast('🥁 الزفّة! العرسان داخلين 👰🤵', 3000);
     }
     if (k === 'dance') {
-      me.act('dance'); ctx.publish({ act: 'dance', obj: null }); guests.forEach(c => { c.mode = 'dance'; });
+      wd.dance();
       sfx('guitar'); toast('💃 الرقصة السلو 🕺❤️', 3000);
       ctx.flyEmoji(me, '💕');
     }
     if (k === 'cake') {
-      sfx('party'); ctx.flyEmoji(me, '🎂'); toast('🎂 قطعتوا التورتة! بالهنا 😋', 3000);
-      if (deco?.cake) deco.cake.scale.setScalar(.8);
+      wd.cut();
     }
     if (k === 'photo') {
-      const f = document.createElement('div'); f.className = 'flash'; document.body.appendChild(f);
-      sfx('click'); setTimeout(() => f.remove(), 700);
+      wd.photo(() => { const f = document.createElement('div'); f.className = 'flash'; document.body.appendChild(f); sfx('click'); setTimeout(() => f.remove(), 700); });
       net.tx('album/wedding', x => x ? undefined : { text: '👰🤵 صورة فرحنا ❤️ أحلى يوم في حياتنا', t: net.now() });
       toast('📸 صورة الفرح اتحطت في الألبوم ❤️', 3000);
     }
@@ -340,12 +350,12 @@ export function initStory(ctx) {
     }
     if (ringMesh) {
       const ch = ringMesh.userData.ch; ringMesh.userData.t += dt;
-      if (ch) ringMesh.position.set(ch.pos.x, 1.2 + Math.sin(t * 3) * .05, ch.pos.z);
-      ringMesh.rotation.y += dt * 2;
+      const o = ctx.partner(); if (ch) wd.proposal(ch, ch === ctx.me() ? o && o.char : ctx.me(), ringMesh, dt, t);
     }
     if (deco) {
       deco.bulbs.forEach((b, i) => { b.material.emissiveIntensity = .4 + Math.abs(Math.sin(t * 3 + i)) * .8; });
       guests.forEach(c => c.update(dt));
+      wd.update(dt, t);
     }
   }
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

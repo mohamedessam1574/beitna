@@ -64,7 +64,8 @@ export function initReal2(ctx) {
       const d = D[id], a = d.a || 0, was = doorPrev[id] ?? a; doorPrev[id] = a;
       const moving = Math.abs(a - was) > 1e-4;
       if (moving) dbgS.doorInfo = id + ':' + a.toFixed(2);
-      if (!d.pivot || !(a > .01 && a < .9) || (!moving && !d._grab)) { d._grab = null; continue; }
+      const soon = a <= .01 && cs.some(c => c._dsp === d.id);   // الإيد بتتمد للأُكرة قبل ما الباب يتحرك (نسخة 152)
+      if (!d.pivot || !((a > .01 || soon) && a < .9) || (!moving && !d._grab && !soon)) { d._grab = null; continue; }
       // مين اللي بيفتح؟ أقرب واحد ماشي ناحية الباب
       let who = null, wd = 1.5;
       for (const c of cs) { if (!canIK(c)) continue; const dd = Math.hypot(c.pos.x - d.cx, c.pos.z - d.z); if (dd < wd && (c.mode === 'walk' || c.mode === 'idle')) { wd = dd; who = c; } }
@@ -79,7 +80,7 @@ export function initReal2(ctx) {
       // الباب بيبدأ يتفتح وانت لسه جاي، فالإيد بتتمد ناحية الأوكرة وتزقه (ولو وصلتلها بتمسكها بالظبط)
       dbgS.doorGap = +tgt.distanceTo(_a).toFixed(2);
       const ahead = _f.dot(_t.set(_a.x - who.pos.x, 0, _a.z - who.pos.z).normalize());
-      if (Math.hypot(_a.x - who.pos.x, _a.z - who.pos.z) < 1.4 && ahead > .2) { who.armIK(side, tgt, pole(side, -.3)); n++; }
+      if (Math.hypot(_a.x - who.pos.x, _a.z - who.pos.z) < 1.4 && ahead > .2) { const o = who._dgo === d ? who._dgk : 0; who._dgo = d; who._dgk = Math.min(1, (o || 0) + .12); const T = wpos(who, `Bip01_${side}_Hand`, new THREE.Vector3()).lerp(tgt, sm2(who._dgk)); if (!(who.grab && who.grab(side, T, _f.clone().addScaledVector(_l, side === 'L' ? -.5 : .5), new THREE.Vector3(0, -1, 0).addScaledVector(_f, .3), pole(side, -.6), .7))) who.armIK(side, T, pole(side, -.3)); n++; }
     }
     dbgS.door = n;
   }

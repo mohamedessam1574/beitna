@@ -27,5 +27,7 @@ node tools/release.mjs --check # لازم يقول ✓
 - Glam Velvet Sofa, Sheen Chair, Diffuse Transmission Plant, Specular Silk Pouf, Glass Vase Flowers: Khronos glTF Sample Assets (CC-BY 4.0, see each model's original LICENSE)
 - Wood floor textures: three.js examples (MIT); grass texture: OpenGameArt "dark grass" (CC-BY 3.0)
 - RoomEnvironment: three.js (MIT)
+- Street people (`models/crowd_*`): lighter versions made from the same Microsoft Rocketbox avatars and animations (MIT License, © Microsoft)
+- Car, traffic vehicles, city, trees, shop signs and car radio music (v154): original, made in code for this game; shop names are invented
 - Firebase JS SDK 10.12.2 in `vendor/firebase` (Apache License 2.0, © Google LLC)
 - Sounds: real recordings (CC0 / public domain, plus Oculus Audio Pack 01 by Oculus VR, LLC under CC BY 4.0). Full list in `sounds/CREDITS.md`

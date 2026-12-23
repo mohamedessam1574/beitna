@@ -1569,14 +1569,15 @@ const rideChars = () => {
 };
 const blackEl = document.createElement('div'); blackEl.className = 'trfade'; document.body.appendChild(blackEl);
 const black = on => { blackEl.style.opacity = on ? 1 : 0; return new Promise(r => setTimeout(r, on ? 460 : 60)); };
-function ensureTrip() {
+function ensureTrip() { return tripMod().then(t => { t.build(); return t; }); }
+function tripMod() {
   return tripP ||= import('./trip.js?v=153').then(m => {
     trip = m.initTrip({
       scene, camera, controls, net, renderer, sfx, loopOn, loopOff, toast, engine: carEngine, loadGLB, sun, hemi, moon, resize, isMobile,
       isNight: () => isNight, sunDir: () => sunDir, me: () => me, seatChars: rideChars, gfxHigh: () => gfx.isHigh(), pay: buyTreat,
       withPartner: () => !net.offline && !!partner(), fade: async f => { await black(true); f(); black(false); }, onArrive: tripDone,
     });
-    trip.build(); return trip;
+    return trip;
   }).catch(e => { console.warn('trip', e); tripP = null; throw e; });
 }
 // وصلتوا: لو فيه مخالفات بتتخصم من مكافأة المشوار، ومفيش أي فلوس بتتاخد منكم
@@ -1595,7 +1596,8 @@ function tripDone(res) {
 function ensureDrive() {
   if (raceD) return raceD;
   raceD = initDrive({
-    scene, camera, controls, net, world, loadProp, toast, sfx, engine: carEngine,
+    scene, camera, controls, net, world, loadProp, toast, sfx, engine: carEngine, trip: () => trip,
+    rivalChar: () => { const p = raceInfo && raceInfo.b !== 'bot' && partner(); return p && p.data.place === 'road' ? p.char : null; },
     seatChars: rideChars,
     onArrive: res => {
       rideInfo = null;
@@ -1624,9 +1626,9 @@ function onRace(v) {
   }
   if (v.status === 'go' && (v.a === net.uid || v.b === net.uid) && net.now() < v.go + 3000) goRace(v);
 }
-function goRace(v) {
+async function goRace(v) {
   if (raceInfo || drive.active) return;
-  raceInfo = v; cancelTimed(); followHand = false; me.clearPose(); me.mode = 'idle'; me.path = [];
+  raceInfo = v; try { await tripMod(); } catch { raceInfo = null; return; } cancelTimed(); followHand = false; me.clearPose(); me.mode = 'idle'; me.path = [];
   place = 'road';
   world.root.visible = false; Object.values(dests).forEach(d => (d.group.visible = false));
   if (catApi) catApi.setVisible(false); if (dogApi) dogApi.setVisible(false);

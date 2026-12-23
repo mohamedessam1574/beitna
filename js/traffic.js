@@ -134,8 +134,8 @@ export function createTraffic({ scene, loadGLB, light }) {
   let night = false;
   function draw(dt, t, me, cam, T) {
     pools.forEach(p => p.begin()); const bl = Math.floor(t * 2.8) % 2;
-    const put = (c, br, ind, roll) => { const d = Math.hypot(c.x - cam.x, c.z - cam.z); if (d > 190 || d < api.clear) return; lampv[0] = night ? 2.4 : 0; lampv[1] = br ? 2.6 : night ? .7 : 0; lampv[2] = ind === 1 && bl ? 2.6 : 0; lampv[3] = ind === 2 && bl ? 2.6 : 0; pools[c.k].put(c.x, c.y || 0, c.z, c.yaw, COLS[c.c] || COLS[0], lampv, roll, 0, d > 42); };
-    for (const c of parked) { const d = Math.hypot(c.x - me.x, c.z - me.z); if (d < 110 && Math.hypot(c.x - cam.x, c.z - cam.z) > api.clear) { lampv.fill(0); pools[c.k].put(c.x, 0, c.z, c.yaw, COLS[c.c], lampv, 0, 0, d > 34); } }
+    const put = (c, br, ind, roll) => { const d = Math.hypot(c.x - cam.x, c.z - cam.z); if (d > 190 || d < api.clear) return; lampv[0] = night ? 2.4 : 0; lampv[1] = br ? 2.6 : night ? .7 : 0; lampv[2] = ind === 1 && bl ? 2.6 : 0; lampv[3] = ind === 2 && bl ? 2.6 : 0; pools[c.k].put(c.x, c.y || 0, c.z, c.yaw, COLS[c.c] || COLS[0], lampv, roll, 0, d > 30); };
+    for (const c of parked) { const d = Math.hypot(c.x - me.x, c.z - me.z); if (d < 110 && Math.hypot(c.x - cam.x, c.z - cam.z) > api.clear) { lampv.fill(0); pools[c.k].put(c.x, 0, c.z, c.yaw, COLS[c.c], lampv, 0, 0, d > 24); } }
     if (R.host) for (const c of cars) put(c, c.brake, c.ind, c.roll); else for (const h of hist.values()) { const q = T - DEL, P = h.P; let a = P[0], b = P[P.length - 1]; for (let i = 0; i < P.length - 1; i++) if (q >= P[i].t && q <= P[i + 1].t) { a = P[i]; b = P[i + 1]; } if (q > P[P.length - 1].t) { a = P[Math.max(0, P.length - 2)]; b = P[P.length - 1]; } const k = b.t > a.t ? Math.min(1.8, Math.max(0, (q - a.t) / (b.t - a.t))) : 0, ox = h.x, oz = h.z; h.x = a.x + (b.x - a.x) * k; h.z = a.z + (b.z - a.z) * k; h.yaw = a.y + wrap(b.y - a.y) * Math.min(1.2, k); if (ox !== undefined) h.roll += Math.hypot(h.x - ox, h.z - oz) / .36; put(h, h.f & 1, h.f >> 1, h.roll); }
     pools.forEach(p => p.end());
   }
@@ -149,6 +149,7 @@ export function createTraffic({ scene, loadGLB, light }) {
       if (R.host) { for (const c of cars) step(c, dt, T, me); cars = cars.filter(c => Math.hypot(c.x - me.x, c.z - me.z) < 175 && c.stuck < 45); if (cars.length < (light ? 20 : 28) && R.r() < dt * 3) { const c = spawn(R.r, me, false); c && cars.push(c); } }
       draw(dt, T, me, cam.position, T); crowd && crowd.update(dt, cam, 68);
     },
+    seen: () => [...hist.values()].map(h => { const P = h.P[h.P.length - 1]; return [h.k, P.x, P.z]; }),
     pack, recv, setNight(n) { night = n; },
     // بندوّر على خبطة: دايرة عند x,z
     hit(x, z, r) { let best = null; const test = (c, mv) => { const fx = Math.sin(c.yaw), fz = Math.cos(c.yaw), dx = x - c.x, dz = z - c.z; if (Math.abs(dx) + Math.abs(dz) > 14) return; const f = dx * fx + dz * fz, l = dx * fz - dz * fx, cf = Math.max(-c.len / 2 + .15, Math.min(c.len / 2 - .15, f)), cl = Math.max(-c.wd / 2 + .1, Math.min(c.wd / 2 - .1, l)); let ex = f - cf, el = l - cl, d = Math.hypot(ex, el); if (d > r) return; let p = r - d; if (d < 1e-4) { const a = c.wd / 2 - Math.abs(l); el = Math.sign(l) || 1; ex = 0; d = 1; p = a + r; } if (!best || p > best.p) best = { c, p, nx: (ex * fx + el * fz) / d, nz: (ex * fz - el * fx) / d, mv }; }; for (const c of parked) test(c, false); if (R && R.host) for (const c of cars) test(c, true); else for (const h of hist.values()) if (h.x !== undefined) test({ ...h, len: KIND_LEN[KN[h.k]] * CAR_K, wd: KIND_W[KN[h.k]] * CAR_K }, true); return best; },

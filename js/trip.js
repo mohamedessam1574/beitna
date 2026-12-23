@@ -1,4 +1,4 @@
-// 🚗 المشوار بالعربية (نسخة 153، طلب محمد): بتركبوا وتربطوا الحزام، وبتسوقوا في شوارع حقيقية بإشارات وزحمة وناس، وبتركنوا وتنزلوا.
+// 🚗 المشوار بالعربية (نسخة 154، طلب محمد): بتركبوا وتربطوا الحزام، وبتسوقوا في شوارع حقيقية بإشارات وزحمة وناس، وبتركنوا وتنزلوا.
 // اللي سايق موبايله بيبعت مكان العربية والزحمة، واللي جنبه بيشوف نفس المشوار من مكانه.
 import * as THREE from 'three';
 import { buildCar, CAR_K, carMats, trafficMats, cabinGlow } from './car.js?v=153';
@@ -53,7 +53,7 @@ export function initTrip(ctx) {
     const pm = new THREE.PMREMGenerator(renderer), r = pm.fromScene(s, .01).texture; pm.dispose(); return r;
   }
   function setEnv(night) {
-    try { envT = env(night); } catch { return; } const k = night ? .95 : 1; cabinGlow(night ? .05 : .2);
+    try { envT = env(night); } catch { return; } const k = night ? .95 : 1; cabinGlow(night ? .13 : .2);
     const S = new Set([...Object.values(carMats()).filter(m => m && m.isMaterial), trafficMats().m, trafficMats().glass, car.paint]); car.root.traverse(o => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial) S.add(o.material); });
     S.forEach(m => { if (!m.isMeshStandardMaterial) return; m.userData.ownEnv = 1; if (m.userData.e0 === undefined) m.userData.e0 = m.envMapIntensity; m.envMap = envT; m.envMapIntensity = m.userData.e0 * k; m.needsUpdate = true; });
   }
@@ -73,13 +73,13 @@ export function initTrip(ctx) {
   const bone = (c, n) => { if (c._tbM !== c.model) { c._tbM = c.model; c._tb = {}; } return c._tb[n] !== undefined ? c._tb[n] : (c._tb[n] = c.model.getObjectByName('Bip01_' + n) || null); };
   function turnW(b, q) { b.parent.updateWorldMatrix(true, false); b.parent.getWorldQuaternion(_q2); b.quaternion.premultiply(_q.copy(_q2).invert().multiply(q).multiply(_q2)); b.updateMatrixWorld(true); }
   function seated(c, role, dt, t) {
-    if (!c || !c.model) return; const sg = role === 'd' ? 1 : -1, S = car.seat, yaw = st.yaw;
+    if (!c || !c.model) return; const sg = role === 'd' ? 1 : -1, S = car.seat, yaw = st.yaw; c._st = (c._tm === c.model ? c._st || 0 : 0) + dt; c._tm = c.model;
     if (c.mode !== 'sit' || !c.pose) { c.path = []; c.mode = 'sit'; c.pose = { kind: 'sit', backX: 0, backZ: 0 }; }
     c._ease = null; c.targetYaw = c.yaw = yaw; c.seat = { floor: -9, noLap: 0 }; c.root.visible = true; if (c.blob) c.blob.visible = false;
-    local(sg * S.x, S.y - .015, S.z - .06, c.root.position); c.root.rotation.set(car.root.rotation.x, yaw, car.root.rotation.z, 'YXZ');
+    const F = c._fit = lerp(c._fit || 0, fits.get(c.model) || 0, Math.min(1, dt * 2.5)); local(sg * S.x, S.y - .015 - Math.min(F, .085), S.z - .06, c.root.position); c.root.rotation.set(car.root.rotation.x, yaw, car.root.rotation.z, 'YXZ');
     if (!c.rb) return; c.body.position.set(0, -.49, 0); c.body.rotation.set(0, 0, 0); c.root.updateMatrixWorld(true);
     const f = _a.set(Math.sin(yaw), 0, Math.cos(yaw)).clone(), l = V(Math.cos(yaw), 0, -Math.sin(yaw)), up = V(0, 1, 0);
-    const p = bone(c, 'Spine'); if (p) { c.lean('Bip01_Spine', f, -.17); c.root.updateMatrixWorld(true); }
+    const p = bone(c, 'Spine'); if (p) { c.lean('Bip01_Spine', f, -.17 - Math.max(0, F - .085) * 2.6); c.root.updateMatrixWorld(true); }
     // هزة الجسم مع الفرامل واللفّات
     c.lean('Bip01_Spine1', f, -.05 - clamp(st.acc * .012, -.07, .05)); c.lean('Bip01_Neck', f, .16);
     const hd = bone(c, 'Head'); if (hd) { const want = role === 'd' ? clamp(st.wheel * .35, -.4, .4) + (st.lookBack ? -.9 * 0 : 0) : (Math.sin(t * .23) > .55 ? .55 : Math.sin(t * .17) < -.6 ? -.6 : clamp(st.wheel * .2, -.2, .2)); c._hy = lerp(c._hy || 0, want, Math.min(1, dt * 3)); turnW(hd, new THREE.Quaternion().setFromAxisAngle(up, c._hy)); if (c.g === 'f') turnW(hd, new THREE.Quaternion().setFromAxisAngle(l, -.17)); }
@@ -91,6 +91,9 @@ export function initTrip(ctx) {
       const R = car.wheelR, a = st.wheelA; for (const s of ['L', 'R']) { const k = s === 'L' ? 1 : -1, base = k * 1.22; let q = base - (((a + .95) % 1.9 + 1.9) % 1.9 - .95); c['_ha' + s] = c['_ha' + s] === undefined ? q : lerp(c['_ha' + s], q, Math.min(1, dt * 14)); q = c['_ha' + s]; const P = car.col.localToWorld(V(Math.sin(q) * R, Math.cos(q) * R, -.004)), C = car.col.localToWorld(V(0, 0, 0)), inw = C.clone().sub(P).normalize(), tan = V().crossVectors(inw, f).normalize(); if (tan.y < 0) tan.negate(); c.grab(s, P, f.clone().multiplyScalar(.75).addScaledVector(tan, .7), inw, l.clone().multiplyScalar(k * .55).addScaledVector(up, -1), .92); }
     } else restHands(c, { noLap: 0 }, dt);
   }
+  // الطويل بينزّل الكرسي شوية ويفرد ضهره، عشان راسه متخبطش في السقف
+  const fits = new Map();
+  function fit(c) { if (!c || !c.model || fits.has(c.model) || !(c._st > 1.2)) return; fits.set(c.model, 0); let m = -9; c.root.updateMatrixWorld(true); const v = V(); c.model.traverse(o => { if (!o.isSkinnedMesh || !o.visible || !/_(head|opacity)$/.test(o.material.name || '')) return; o.skeleton.update(); for (let i = 0; i < o.geometry.attributes.position.count; i += 2) { o.getVertexPosition(i, v); v.applyMatrix4(o.matrixWorld); car.body.worldToLocal(v); if (v.y > m) m = v.y; } }); if (m > 0) { fits.set(c.model, Math.max(0, m - (TR() - .055))); window.__fit = [m, TR()]; } }
   // الحزام: شريط من القايم للكتف للحزام
   // بنقرا شكل الجسم الحقيقي مرة واحدة، والشريط بيتشد عليه زي الحزام بالظبط (مبيغرزش ومبيطيرش)
   function torso(c) {
@@ -125,7 +128,7 @@ export function initTrip(ctx) {
       if (!c.pose) { c.root.position.set(P.x, y0, P.z); const s = local(sg * S.x, S.y - .015, S.z - .06).clone(); c.setPose('sit', { px: s.x, py: s.y, pz: s.z, ry: yaw }); c.seat = { floor: car.P.clr * CAR_K + .09 }; c.targetYaw = yaw; if (c._ease) c._ease.dur = 1.25; } c.root.rotation.y = c.yaw = yaw; return;
     }
     if (el > 2.95 && el < 3.3) car.door(id, 0);
-    seated(c, role, dt, st.t);
+    seated(c, role, dt, st.t); fit(c);
     // الحزام: الإيد بتاخده من الجنب للنص
     if (c.rb && el > 4.0 && el < 5.1) { const u = sm((el - 4.0) / .9), r = sg > 0 ? 'R' : 'L', A = local(sg * .56, S.y + .52, -.20).clone(), Bk = local(sg * .13, S.y + .10, .02).clone(), pt = A.lerp(Bk, u).addScaledVector(f, .22 * Math.sin(Math.PI * u) + .06); c.grab(r, pt, l.clone().multiplyScalar(sg * (1 - 2 * u) * .6).addScaledVector(f, .3), l.clone().multiplyScalar(-sg), l.clone().multiplyScalar(-sg * .6).add(V(0, -1, 0)), .8); }
   }
@@ -189,7 +192,7 @@ export function initTrip(ctx) {
     city.g.visible = true; car.root.visible = true; car.bay.visible = false; ctx.showCityEnv && ctx.showCityEnv(true);
     st = { dest, name, driver, seed, t0, rental, x: HOME.x, z: HOME.z, yaw: HOME.yaw, v: 0, wheel: 0, wheelA: 0, steer: 0, in: {}, acc: 0, gear: 'P', ind: 0, lights: ctx.isNight() ? 1 : 0, fuel: fuel ?? 100, radio: 0, belt: 0, cam: 0, crashes: 0, viol: [], phase: 'board', pub: 0, tpub: 0, el: 0, t: 0, bob: 0, bobV: 0, pit: 0, pitV: 0, rol: 0, rolV: 0, snaps: [], camJ: 1, litSeen: {}, parkT: 0 };
     Object.values(car.doors).forEach(d => { d.k = d.to = 0; d.g.rotation.y = 0; }); dropBelts(); setEnv(ctx.isNight()); city.night(ctx.isNight()); traffic.setNight(ctx.isNight());
-    traffic.begin({ seed, host: driver, x: st.x, z: st.z }); controls.enabled = false; showHud(); if (hud) hud.classList.add('wait'); pose();
+    ctx.seatChars().forEach(c => { if (c) c._st = c._fit = 0; }); traffic.begin({ seed, host: driver, x: st.x, z: st.z }); controls.enabled = false; showHud(); if (hud) hud.classList.add('wait'); pose();
     ctx.hemi.groundColor0 ||= ctx.hemi.groundColor.clone(); st.sun0 = { l: ctx.sun.shadow.camera.right, far: ctx.sun.shadow.camera.far }; Object.assign(ctx.sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, far: 130 }); ctx.sun.shadow.camera.updateProjectionMatrix();
     if (!driver) un.push(net.on('ride', v => { if (!v || !st || v.t0 !== t0) return; st.snaps.push({ t: (net.now() - t0) / 1000, ...v }); if (st.snaps.length > 6) st.snaps.shift(); if (v.tr && v.tr !== st.lastTr) { st.lastTr = v.tr; traffic.recv(v.tr, (net.now() - t0) / 1000); } if (v.arrived && st.phase !== 'out') finish(true); }));
     un.push(net.on('ride/honk', v => { if (v && st && !st.driver) ctx.sfx('horn', { vol: .8 }); }), net.on('ride/radio', v => { if (v != null && st && v !== st.radio) setRadio(v); }));
@@ -251,7 +254,7 @@ export function initTrip(ctx) {
   }
   function valet(dt) { const T = st.valet, D = Math.hypot(T.b.x - T.x, T.b.z - T.z); T.k = Math.min(1, T.k + dt / Math.max(1.6, D / 4)); const k = sm(T.k), c = V(T.b.x - Math.sin(T.b.yaw) * 6, 0, T.b.z - Math.cos(T.b.yaw) * 6), ox = st.x, oz = st.z; st.x = (1 - k) ** 2 * T.x + 2 * k * (1 - k) * c.x + k * k * T.b.x; st.z = (1 - k) ** 2 * T.z + 2 * k * (1 - k) * c.z + k * k * T.b.z; st.yaw = T.yaw + wrap(T.b.yaw - T.yaw) * sm(k * 1.15); st.v = Math.hypot(st.x - ox, st.z - oz) / Math.max(dt, .001); if (T.k >= 1) { st.v = 0; st.valet = null; leave(); } }
   function gas() {
-    if (st.rental) return; const P = LOTS.gas.pumps; const n = P.find(p => Math.hypot(st.x - p.x, st.z - p.z) < 4.8); if (n && Math.abs(st.v) < .4 && st.fuel < 92 && !st.filling) act('فوّل العربية (10 ج)', async () => { if (!await ctx.pay(10)) return; st.filling = 3.6; ctx.sfx('pour'); msg('العامل بيفوّل…', 3000); }); else if (!inLot('gas', st.x, st.z) && hud && hud.querySelector('.tr-act')._l === 'فوّل العربية (10 ج)') act(null);
+    if (st.rental) return; const P = LOTS.gas.pumps; const n = P.find(p => Math.hypot(st.x - p.x, st.z - p.z) < 4.8); if (n && Math.abs(st.v) < .4 && st.fuel < 92 && !st.filling) act('فوّل العربية (10 ج)', async () => { if (!await ctx.pay(10)) { msg('الفلوس مش مكفية', 1800, 'bad'); return; } st.filling = 3.6; ctx.sfx('pour'); msg('العامل بيفوّل…', 3000); }); else if (!inLot('gas', st.x, st.z) && hud && hud.querySelector('.tr-act')._l === 'فوّل العربية (10 ج)') act(null);
   }
   /* ---------- الوصول والنزول ---------- */
   function leave() { if (st.phase !== 'drive') return; st.phase = 'park'; st.pT = 0; st.gear = 'P'; st.v = 0; st.ind = 0; act(null); car.bay.visible = false; net.update('ride', { ph: 'park' }); hud && hud.classList.add('wait'); ctx.sfx('switch'); }
@@ -273,7 +276,7 @@ export function initTrip(ctx) {
     const f = V(Math.sin(st.yaw), 0, Math.cos(st.yaw)), l = V(Math.cos(st.yaw), 0, -Math.sin(st.yaw)), P = car.root.position, port = innerWidth < innerHeight, asp = innerWidth / innerHeight, board = st.phase === 'board' || st.phase === 'park'; let fov = port ? 58 : 44, cam = board ? 9 : st.cam, near = .1; const me = ctx.me(), role = st.driver ? 1 : -1; st.lastCam = cam; traffic.clear = cam === 0 || cam === 3 ? 3.4 : 0;
     if (cam === 1 || cam === 2) near = .03; if (camera.near !== near) { camera.near = near; }
     headVis(cam === 1 ? me : null);
-    if (cam === 9) { const k = sm((st.phase === 'park' ? st.pT : st.t) / 5), a = st.phase === 'park' ? 2.4 : 2.55 - k * .75, d = port ? 8.6 : 7; const to = P.clone().addScaledVector(f, Math.cos(a) * -d * .75 + (st.phase === 'park' ? -1 : 0)).addScaledVector(l, Math.sin(a) * d * (st.phase === 'park' ? 1 : 1)); to.y = 2.5; fov = port ? 52 : 42; camera.position.lerp(to, st.camJ ? 1 : Math.min(1, dt * 2.5)); lookT.copy(P).add(V(0, .85, 0)); look.lerp(lookT, st.camJ ? 1 : Math.min(1, dt * 4)); st.camJ = 0; camera.up.set(0, 1, 0); }
+    if (cam === 9) { const k = sm((st.phase === 'park' ? st.pT : st.t) / 5), a = st.phase === 'park' ? 2.4 : 2.55 - k * .75, d = st.phase === 'park' ? (port ? 11 : 7.5) : port ? 8.6 : 7; const to = P.clone().addScaledVector(f, Math.cos(a) * -d * .75 + (st.phase === 'park' ? -1 : 0)).addScaledVector(l, Math.sin(a) * d * (st.phase === 'park' ? 1 : 1)); to.y = 2.5; fov = port ? 52 : 42; camera.position.lerp(to, st.camJ ? 1 : Math.min(1, dt * 2.5)); lookT.copy(P).add(V(0, .85, 0)); look.lerp(lookT, st.camJ ? 1 : Math.min(1, dt * 4)); st.camJ = 0; camera.up.set(0, 1, 0); }
     else if (cam === 0 || cam === 3) { const v = Math.max(0, st.v), back = (cam === 3 ? 13 : port ? 6.9 : 6.2) + v * .07, h = cam === 3 ? 6.5 : 2.45; const y = st.camYaw = st.camYaw === undefined || st.camJ ? st.yaw : st.camYaw + wrap(st.yaw - st.camYaw) * Math.min(1, dt * (st.gear === 'R' ? 1.5 : 3.6)); const cf = V(Math.sin(y), 0, Math.cos(y)), to = P.clone().addScaledVector(cf, -back); to.y = h; camera.position.copy(to); look.copy(P).addScaledVector(cf, 6.5).add(V(0, .9, 0)); st.camJ = 0; fov += v * .25; camera.up.set(0, 1, 0); }
     else if (cam === 1) { const e = car.EYE || [.03, .25, -.05]; car.body.localToWorld(camera.position.set(role * (car.seat.x - e[0]), TR() - e[1], e[2])); car.body.localToWorld(look.set(role * (car.seat.x - e[0]) + (st.driver ? st.wheel * 1.6 : .55), TR() - e[1] - 1.05, 6)); st.camJ = 0; fov = car.EF || (port ? 88 : 62); car.root.getWorldQuaternion(_q); camera.up.set(0, 1, 0).applyQuaternion(_q); }
     else { const solo = !ctx.seatChars()[1], cx = solo ? car.seat.x * .8 : 0; car.body.localToWorld(camera.position.set(cx * .6, TR() - .20, .98)); car.body.localToWorld(look.set(cx, TR() - .33, -.5)); st.camJ = 0; fov = solo ? (port ? 62 : 46) : port ? 88 : 56; camera.up.set(0, 1, 0); }
@@ -288,7 +291,7 @@ export function initTrip(ctx) {
     if (!st) return; const T = st.t = (net.now() - st.t0) / 1000, ch = ctx.seatChars(), night = ctx.isNight();
     if (night !== st.night) { if (st.night !== undefined) { setEnv(night); city.night(night); traffic.setNight(night); if (night) st.lights = 1; } st.night = night; }
     city.signals(T); floraTick(T);
-    if (st.phase === 'board' && T >= BOARD) { st.phase = 'drive'; st.gear = 'D'; st.belt = 1; st.camJ = 1; hud && hud.classList.remove('wait'); if (st.driver) { net.update('ride', { ph: 'drive' }); msg(st.fuel < 15 && !st.rental ? 'البنزين قليل، فيه بنزينة في شارع التحرير' : 'يلا بينا', 1800); } ctx.loopOn('car_street', 'amb_crowd', { vol: .16 }); }
+    if (st.phase === 'board' && T >= BOARD) { st.phase = 'drive'; Object.keys(car.doors).forEach(k => car.door(k, 0)); st.gear = 'D'; st.belt = 1; st.camJ = 1; hud && hud.classList.remove('wait'); if (st.driver) { net.update('ride', { ph: 'drive' }); msg(st.fuel < 15 && !st.rental ? 'البنزين قليل، فيه بنزينة في شارع التحرير' : 'يلا بينا', 1800); } ctx.loopOn('car_street', 'amb_crowd', { vol: .16 }); }
     if (st.driver) {
       if (st.phase === 'drive') { if (st.valet) valet(dt); else { if (st.filling > 0) { st.filling -= dt; st.v = 0; st.fuel = Math.min(100, st.fuel + dt * 30); if (st.filling <= 0) { st.fuel = 100; msg('اتفوّلت', 1200); } } else drive(dt); parking(dt); gas(); } if (st.fuel <= 0 && !st.empty) { st.empty = 1; msg('البنزين خلص! استنوا، حد جاي بجركن', 4000, 'bad'); setTimeout(() => { if (st) { st.fuel = 22; st.empty = 0; msg('حطّلكم جركن بنزين', 2000); } }, 6500); } }
       if ((st.navT = (st.navT || 0) - dt) <= 0) { st.navT = .3; if (st.phase === 'drive') navigate(); }
@@ -304,8 +307,8 @@ export function initTrip(ctx) {
     // الناس اللي جوه
     if (st.phase === 'board') { boarding(ch[0], 'd', T, dt); boarding(ch[1], 'p', T - .25, dt); if (T > 1.1 && !st.s1) { st.s1 = 1; ctx.sfx('doorOpen', { vol: .8 }); } if (T > 3.42 && !st.s2) { st.s2 = 1; ctx.sfx('carDoor'); } if (T > 5.0 && !st.s3) { st.s3 = 1; ctx.sfx('click', { vol: .9 }); } if (T > 5.2 && !st.s4) { st.s4 = 1; ctx.sfx('engine'); } if (T > 5.05 && !st.belt) st.belt = 1; }
     else if (st.phase === 'park') { st.pT += dt; ch.forEach((c, i) => seated(c, i ? 'p' : 'd', dt, T)); if (st.pT > .9 && belts.length) { dropBelts(); ctx.sfx('click'); } if (st.pT > 1.3) { car.door('fl', 1); if (ch[1]) car.door('fr', 1); if (!st.s5) { st.s5 = 1; ctx.sfx('doorOpen'); } } if (st.pT > 2.3 && st.driver) finish(); }
-    else ch.forEach((c, i) => seated(c, i ? 'p' : 'd', dt, T));
-    if (st.phase !== 'park' && T > 5.05 && belts.length < ch.filter(Boolean).length && ch.every(c => !c || (c.model && c.mode === 'sit'))) { dropBelts(); belts = ch.map((c, i) => c && beltFor(c, i ? 'p' : 'd')).filter(Boolean); if (!belts.length) belts = [new THREE.Mesh(new THREE.BufferGeometry())]; }
+    else ch.forEach((c, i) => { seated(c, i ? 'p' : 'd', dt, T); fit(c); });
+    if (st.phase !== 'park' && T > 5.05 && belts.length < ch.filter(Boolean).length && ch.every(c => !c || (c.model && c._st > 1.7))) { dropBelts(); belts = ch.map((c, i) => c && beltFor(c, i ? 'p' : 'd')).filter(Boolean); if (!belts.length) belts = [new THREE.Mesh(new THREE.BufferGeometry())]; }
     cams(dt, T); traffic.update(dt, T, st, camera);
     // الشمس بتمشي مع العربية
     const s = ctx.sun, D = ctx.sunDir(); s.target.position.set(st.x, 0, st.z); s.target.updateMatrixWorld(); s.position.set(st.x + D.x * 55, D.y * 55, st.z + D.z * 55);
@@ -313,5 +316,9 @@ export function initTrip(ctx) {
     if (hud) { const k = Math.round(Math.abs(st.v) * 3.6); if (hud.k !== k) { hud.k = k; hud.querySelector('.tr-spd b').textContent = k; } const fu = st.rental ? 100 : Math.round(st.fuel); if (hud.fu !== fu) { hud.fu = fu; const i = hud.querySelector('.tr-fuel i'); i.style.width = fu + '%'; i.classList.toggle('low', fu < 15); } if (hud.w) hud.w.style.transform = `rotate(${(-st.wheel * 132).toFixed(1)}deg)`; const gk = st.gear + st.ind * bl + st.lights + (st.turnHint || ''); if (hud.gk !== gk) { hud.gk = gk; hud.querySelectorAll('[data-g]').forEach(e => e.classList.toggle('on', e.dataset.g === st.gear)); hud.querySelectorAll('[data-ind]').forEach(e => { e.classList.toggle('on', st.ind === +e.dataset.ind && !!bl); }); const L = hud.querySelector('[data-light]'); L && L.classList.toggle('on', !!st.lights); } }
     ctx.engine && (on && !pk ? ctx.engine(clamp(Math.abs(st.v) / 26 + (st.gas ? .08 : 0), 0, 1)) : 0); if (pk || !on) { ctx.loopOff('eng_lo', .3); ctx.loopOff('eng_hi', .3); }
   }
-  return { start, update, quit, setNight() { }, get active() { return !!st; }, get driver() { return st?.driver; }, get st() { return st; }, get car() { return car; }, get traffic() { return traffic; }, get city() { return city; }, build: () => { if (!city) build(); }, finish, leave };
+  // السباق (js/drive.js) بيستخدم نفس العربية ونفس القعدة
+  function seatIn(C, S, list, dt) { const a = car, b = st; car = C; st = S; try { C.root.updateMatrixWorld(true); list.forEach((c, i) => { if (c) { seated(c, i ? 'p' : 'd', dt, S.t); fit(c); } }); } finally { car = a; st = b; } }
+  function raceCar(color, dark) { const C = buildCar({ color }); if (dark) C.root.traverse(o => { if (o.isMesh && o.material === carMats().glass) { o.material = o.material.clone(); o.material.opacity = .82; } }); return C; }
+  function envFor(C, night) { const a = car; car = C; try { setEnv(night); } finally { car = a; } }
+  return { seatIn, raceCar, envFor, start, update, quit, setNight() { }, get active() { return !!st; }, get driver() { return st?.driver; }, get st() { return st; }, get car() { return car; }, get traffic() { return traffic; }, get city() { return city; }, build: () => { if (!city) build(); }, finish, leave };
 }

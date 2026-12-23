@@ -51,7 +51,9 @@ function coons(a, b, l, r, bump) {
 const place = (g, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')); m.setPosition(x, y, z); return g.applyMatrix4(m); };
 const bx = (w, h, d, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => place(new THREE.BoxGeometry(w, h, d), x, y, z, rx, ry, rz);
 // صندوق حوافه مدوّرة شوية
+let LOD = 1;   // 1 قريبة، 2 بعيدة
 export function rbx(w, h, d, r = .02, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 3) {
+  if (LOD === 2) return bx(w, h, d, x, y, z, rx, ry, rz); if (LOD === 1.5) s = 1;
   const g = new THREE.BoxGeometry(w, h, d, s, s, s), p = g.attributes.position, n = g.attributes.normal, a = w / 2 - r, b = h / 2 - r, c = d / 2 - r, v = V(), q = V();
   for (let i = 0; i < p.count; i++) {
     v.fromBufferAttribute(p, i); const sx = [-w / 2, -a, a, w / 2], pick = (val, H, I) => { const t = Math.round((val + H) / (2 * H) * s); return t === 0 ? -H : t === s ? H : t === 1 ? -I : I; };
@@ -155,6 +157,7 @@ export function wheelGeo(R, W, lod = 0) {
   const seg = lod === 2 ? 10 : lod ? 18 : 40, r = R * .68, h = W / 2;
   const lathe = (pts, s = seg) => { const g = new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), s); g.rotateZ(-Math.PI / 2); return g; };
   const tire = lathe([[r, -h * .84], [r + .02, -h * .97], [R - .035, -h], [R - .008, -h * .8], [R, -h * .55], [R, 0], [R, h * .55], [R - .008, h * .8], [R - .035, h], [r + .02, h * .97], [r, h * .84]]);
+  if (lod === 2) return (_wheelC[key] = { tire: join([lathe([[r * .9, -h * .8], [R, -h * .7], [R, h * .7], [r * .9, h * .8]], 12)]), rim: join([cylG(r * .92, r * .92, .02, 10, h * .55, 0, 0, 0, 0, -Math.PI / 2), cylG(r * .92, r * .92, .02, 10, -h * .55, 0, 0, 0, 0, -Math.PI / 2)]), disc: null });
   const parts = [lathe([[r * .93, -h * .8], [r, -h * .84], [r * 1.01, -h * .7], [r * .9, -h * .4], [r * .88, h * .3], [r * .95, h * .72], [r * 1.01, h * .86], [r * .985, h * .9], [r * .94, h * .78], [r * .9, h * .55]].reverse())];
   // خمس شُعب مزدوجة، والوش لبرّه (+x)
   const n = 5; for (let i = 0; i < n; i++) for (const d of lod ? [0] : [-.13, .13]) {
@@ -228,6 +231,12 @@ export function bodyParts(P, lod = 0) {
   add('ind', zone(FR, .80, .975, T0 - .035, T0 - .004, .010, 5, 2, true), { lamp: 'il' }); add('ind', zone(FR, -.80, -.975, T0 - .035, T0 - .004, .010, 5, 2), { lamp: 'ir' });
   add('black', zone(FR, -1, 1, P.clr - .012, P.clr + .12, .006, 30, 3, true));
   add('chrome', [rbx(.62, .018, .02, .006, 0, T0 + .06, FR(0, T0 + .06).z - .006), cylG(.032, .032, .09, 14, .5, P.clr + .02, FR(.6, P.clr + .05).z + .03, Math.PI / 2, 0, 0)]);
+  if (!lod) { // تفاصيل الضهر: فواصل الشنطة والاكصدام، عواكس حمرا، وواقي أسود تحت
+    const L = T0 - .175; add('black', zone(FR, -.99, .99, L, L + .0065, .0025, 30, 1, true));
+    for (const s of [1, -1]) { add('black', zone(FR, .487 * s, .494 * s, L, u => yR(u) - .004, .0022, 1, 10, s > 0)); add('refl', zone(FR, .60 * s, .84 * s, L - .115, L - .085, .006, 6, 1, s > 0)); }
+    add('black', zone(FR, -.62, .62, P.clr + .1, u => P.clr + .185 - .05 * Math.pow(Math.abs(u) / .62, 6), .0055, 18, 3, true));
+    add('refl', rbx(.24, .016, .012, .004, 0, P.deckY + .012, FR(0, P.deckY).z + .10));
+  }
   if (P.plate) { const pz = FF(0, .40 + S * .6).z + .012, rz = FR(0, T0 - .08).z - .012; add('plateF', place(new THREE.PlaneGeometry(.36, .17), 0, .40 + S * .6, pz + .004, 0, 0, 0)); add('plateR', place(new THREE.PlaneGeometry(.36, .17), 0, T0 - .075, rz - .004, 0, Math.PI, 0)); add('black', [bx(.38, .19, .012, 0, .40 + S * .6, pz - .004), bx(.38, .19, .012, 0, T0 - .075, rz + .004)]); }
   // الكبوت
   const zc = P.rail[0][2], bL = s => v => { const z = lerp(P.jf, zc - .02, v); return V(s * X(z, belt(z)), belt(z), z); };
@@ -338,7 +347,7 @@ export function carMats() {
   const [gc, g] = cv(128, 128); g.fillStyle = '#0c0d0f'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#2b2f33'; for (let y = 0; y < 128; y += 16) g.fillRect(0, y, 128, 5); for (let x = 0; x < 128; x += 32) g.fillRect(x, 0, 4, 128); const gt = ctex(gc);
   const [fc, f] = cv(128, 128); f.fillStyle = '#8a8d92'; f.fillRect(0, 0, 128, 128); for (let i = 0; i < 9000; i++) { const v = 118 + Math.random() * 40 | 0; f.fillStyle = `rgb(${v},${v},${v + 3})`; f.fillRect(Math.random() * 128, Math.random() * 128, 1, 2); } f.fillStyle = 'rgba(30,32,36,.55)'; for (const x of [30, 97]) f.fillRect(x, 0, 1.5, 128); const ft = ctex(fc); ft.wrapS = ft.wrapT = THREE.RepeatWrapping;
   return (_mats = {
-    black: S('#15171a', { roughness: .62, side: THREE.DoubleSide }), grille: S('#ffffff', { map: gt, roughness: .45, metalness: .4 }), chrome: S('#e6e9ec', { roughness: .12, metalness: 1 }), tire: S('#1b1c1e', { roughness: .92 }), rim: S('#b9bec4', { roughness: .28, metalness: .95 }), disc: S('#6d7176', { roughness: .4, metalness: .9 }),
+    refl: S('#a3141a', { roughness: .18, emissive: '#4a0508', emissiveIntensity: .35, side: THREE.DoubleSide }), black: S('#15171a', { roughness: .62, side: THREE.DoubleSide }), grille: S('#ffffff', { map: gt, roughness: .45, metalness: .4 }), chrome: S('#e6e9ec', { roughness: .12, metalness: 1 }), tire: S('#1b1c1e', { roughness: .92 }), rim: S('#c9ced4', { roughness: .32, metalness: .55 }), disc: S('#6d7176', { roughness: .4, metalness: .9 }),
     glass: new THREE.MeshPhysicalMaterial({ color: '#1f2d2c', roughness: .04, metalness: 0, transparent: true, opacity: .26, side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 1.5 }),
     fog: S('#dfe8ee', { roughness: .1, metalness: .3 }), plastic: S('#3a3d42', { envMapIntensity: 1.4, roughness: .75, side: THREE.DoubleSide }), dash: S('#4a4d52', { envMapIntensity: 1.4, roughness: .82, side: THREE.DoubleSide }), trimA: S('#aab0b6', { roughness: .32, metalness: .85, side: THREE.DoubleSide }), carpet: S('#2c2c2e', { envMapIntensity: 1.4, roughness: 1, side: THREE.DoubleSide }), seat: S('#b5a893', { envMapIntensity: 1.5, map: ft, roughness: .95, side: THREE.DoubleSide }), seatM: S('#3a3d42', { roughness: .8 }), liner: S('#cfc8ba', { envMapIntensity: 1.6, roughness: 1, side: THREE.DoubleSide }), card: S('#6d675e', { envMapIntensity: 1.5, roughness: .8, side: THREE.DoubleSide }), belt: S('#17181b', { roughness: .8, side: THREE.DoubleSide }),
     headBase: () => new THREE.MeshPhysicalMaterial({ map: L.map, emissiveMap: L.em, emissive: '#fff6e0', emissiveIntensity: 0, roughness: .08, metalness: .2, clearcoat: 1 }),
@@ -348,7 +357,7 @@ export function carMats() {
 }
 // نور خفيف جوه الصالون: الشمس مش بتدخل، بس النور المرتدّ من الشارع بيبان على الفرش
 export function cabinGlow(k) { const M = carMats(); for (const n of ['plastic', 'dash', 'carpet', 'seat', 'seatM', 'liner', 'card']) { const m = M[n]; if (!m.userData.cg) { m.userData.cg = 1; m.emissive.copy(m.color); if (m.map) { m.emissiveMap = m.map; m.needsUpdate = true; } } m.emissiveIntensity = k; } }
-const paintMat = color => new THREE.MeshPhysicalMaterial({ color, roughness: .34, metalness: .45, clearcoat: 1, clearcoatRoughness: .04, envMapIntensity: 1.1, side: THREE.DoubleSide });
+const paintMat = color => new THREE.MeshPhysicalMaterial({ color, roughness: .3, metalness: .38, clearcoat: 1, clearcoatRoughness: .03, envMapIntensity: 1.5, side: THREE.DoubleSide });
 const orient = (g, cz = 0) => { // الوش لبرّه دايماً
   const p = g.attributes.position, n = g.attributes.normal; let s = 0; for (let i = 0; i < p.count; i += 3) { const z = p.getZ(i); s += n.getX(i) * p.getX(i) + n.getY(i) * (p.getY(i) - .55) + n.getZ(i) * (z - clamp(z, -1.4, 1.2)); }
   if (s < 0) { const ix = g.index ? g.index.array : null; if (ix) for (let i = 0; i < ix.length; i += 3) { const t = ix[i]; ix[i] = ix[i + 1]; ix[i + 1] = t; } for (let i = 0; i < n.count; i++) n.setXYZ(i, -n.getX(i), -n.getY(i), -n.getZ(i)); }
@@ -429,9 +438,8 @@ function stamp(L) { // [{k, g, w?:[y,z]}] -> شكل واحد
   return mergeGeometries(G, false);
 }
 const wheelsOf = (L, R, W, pos) => { const w = wheelGeo(R, W, LOD); for (const [x, z] of pos) { const f = g => { g = g.clone(); if (x < 0) g.rotateY(Math.PI); return g.translate(x, R, z); }; L.push({ k: 'tire', g: f(w.tire), w: [R, z] }, { k: 'rim', g: f(w.rim), w: [R, z] }); } };
-const dude = (L, x, y, z, shirt = 'shirt') => { L.push({ k: shirt, g: rbx(.40, .50, .22, .09, x, y + .30, z - .06, -.12) }, { k: 'skin', g: place(new THREE.SphereGeometry(.105, 10, 8).scale(.88, 1.1, 1), x, y + .72, z - .06) }, { k: 'hair', g: place(new THREE.SphereGeometry(.112, 10, 6, 0, 7, 0, 1.7).scale(.9, 1.05, 1.02), x, y + .735, z - .075) }, { k: shirt, g: rbx(.09, .09, .40, .03, x + .2, y + .32, z + .15, .25) }, { k: shirt, g: rbx(.09, .09, .40, .03, x - .2, y + .32, z + .15, .25) }); };
+const dude = (L, x, y, z, shirt = 'shirt') => { L.push({ k: shirt, g: rbx(.40, .50, .22, .09, x, y + .30, z - .06, -.12) }, { k: 'skin', g: place(new THREE.SphereGeometry(.105, LOD === 2 ? 6 : 10, LOD === 2 ? 4 : 8).scale(.88, 1.1, 1), x, y + .72, z - .06) }, { k: 'hair', g: place(new THREE.SphereGeometry(.112, LOD === 2 ? 6 : 10, LOD === 2 ? 3 : 6, 0, 7, 0, 1.7).scale(.9, 1.05, 1.02), x, y + .735, z - .075) }, { k: shirt, g: rbx(.09, .09, .40, .03, x + .2, y + .32, z + .15, .25) }, { k: shirt, g: rbx(.09, .09, .40, .03, x - .2, y + .32, z + .15, .25) }); };
 const platesOf = (L, y0, z0, y1, z1) => { L.push({ k: 'plate', g: bx(.36, .17, .012, 0, y0, z0) }, { k: 'plateB', g: bx(.36, .055, .016, 0, y0 + .055, z0) }, { k: 'plate', g: bx(.36, .17, .012, 0, y1, z1) }, { k: 'plateB', g: bx(.36, .055, .016, 0, y1 + .055, z1) }); };
-let LOD = 1;   // 1 قريبة، 2 بعيدة
 function fromStyle(name, extra) {
   const P = STYLES[name], B = bodyParts({ ...P, plate: false }, LOD), L = [], gl = [];
   for (const x of B.list) { let g = x.g; if (x.k === 'liner' || (LOD === 2 && ['chrome', 'fog', 'mirror'].includes(x.k))) continue; if (['paint', 'glass', 'head', 'tail', 'ind', 'grille'].includes(x.k)) orient(g); if (x.k === 'glass') { gl.push(g); continue; } L.push({ k: x.k === 'ind' ? (x.lamp === 'il' ? 'indl' : 'indr') : x.k, g }); }

@@ -3,8 +3,8 @@
 // بانيو برغوة وبطة صفرا، سشوار وفوطة وبُرنس، وتغسلوا سنانكم مع بعض قدام المراية.
 // كل ده متزامن أونلاين، والشكل محترم دايماً: إزاز مغبّش، فوط، ورغوة.
 import * as THREE from 'three';
-import { wear, wearDbg } from './wear.js?v=155';
-import { makeMirror } from './mirror.js?v=155';
+import { wear, wearDbg } from './wear.js?v=156';
+import { makeMirror } from './mirror.js?v=156';
 
 const SHOWER = ['shower', 'shampoo', 'rinse', 'selfscrub', 'scrub', 'hairwash'];
 const WETFEET = 40000, WETHAIR = 5 * 60000, TOWEL_MS = 4 * 60000, ROBE_MS = 12 * 60000;
@@ -734,6 +734,7 @@ export function initBath(ctx) {
   async function rinse(tok) { if (!shw || !shw.on) setTemp(tempKey(myTemp)); if (await timed('rinse', 4, tok)) addClean(8); }
   async function selfScrub(tok) { sfx('wipe', { vol: .7 }); if (await timed('selfscrub', 5, tok)) addClean(10); }
   function leaveShower(walkOut) {
+    ctx.washed && ctx.washed(!!(shw && shw.temp > .35));   // الدش الدافي بيدفّي بعد المطر (نسخة 154)
     if (!inShower) return;
     inShower = false;
     const others = chars().filter(c => c !== me() && SHOWER.includes(c.mode) && dataOf(c).obj === 'shower');

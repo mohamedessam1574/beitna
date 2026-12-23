@@ -2,10 +2,10 @@
 // الطيار بيرن الجرس وبيسلّمك الكرتونة وتفتحها بإيدك. مكونات الطبخ بتتشترى وبتخلص من التلاجة،
 // تكييف بيبرّد أو يدفّي الأوضة، ميكروويف، بلايستيشن بماتش كورة حقيقي، شاشة أكبر، وهدايا تديها لحبيبك بإيدك.
 import * as THREE from 'three';
-import { SHOP } from './world.js?v=155';
-import { OUTFITS } from './avatar.js?v=155';
-import { DISHES } from './kitchen.js?v=155';
-import { dock } from './doorstack.js?v=155';
+import { SHOP } from './world.js?v=156';
+import { OUTFITS } from './avatar.js?v=156';
+import { DISHES } from './kitchen.js?v=156';
+import { dock } from './doorstack.js?v=156';
 
 /* ======================= الكتالوج ======================= */
 export const CATS = [
@@ -43,13 +43,15 @@ export const MKT = {
   catfood: { name: 'أكل قطط', icon: '🐟', price: 12, u: 4, un: 'طبق' },
   dogfood: { name: 'أكل كلاب', icon: '🍖', price: 18, u: 4, un: 'طبق' },
   tpaper: { name: 'ورق تواليت', icon: '🧻', price: 15, u: 4, un: 'لفة' },
+  med: { name: 'دوا البيت', icon: '💊', price: 25, u: 2, un: 'علبة' },
 };
 export const USE = {
   eggs: { egg: 2, butter: 1 }, fries: { potato: 1, salt: 1 }, pasta: { pasta: 1, tomato: 1, onion: 1 },
   molokhia: { molokhia: 1, chicken: 1, garlic: 1 }, koshary: { rice: 1, pasta: 1, onion: 1, tomato: 1 },
-  tea: { tea: 1 }, coffee: { coffee: 1 }, bottle: { milk: 1 }, pizza: { fpizza: 1 }, popcorn: { corn: 1 }, catfood: { catfood: 1 }, dogfood: { dogfood: 1 }, tpaper: { tpaper: 1 },
+  tea: { tea: 1 }, coffee: { coffee: 1 }, bottle: { milk: 1 }, pizza: { fpizza: 1 }, popcorn: { corn: 1 }, catfood: { catfood: 1 }, dogfood: { dogfood: 1 }, tpaper: { tpaper: 1 }, med: { med: 1 },
+  soup: { potato: 1, onion: 1, salt: 1 },
 };
-const STARTER = { egg: 6, butter: 3, potato: 2, salt: 6, pasta: 3, tomato: 3, onion: 3, molokhia: 1, chicken: 1, garlic: 3, rice: 2, tea: 8, coffee: 6, milk: 3 };
+const STARTER = { egg: 6, butter: 3, potato: 2, salt: 6, pasta: 3, tomato: 3, onion: 3, molokhia: 1, chicken: 1, garlic: 3, rice: 2, tea: 8, coffee: 6, milk: 3, med: 2 };
 const GIFTS = {
   rose: { name: 'بوكيه ورد', icon: '💐', price: 40, love: 3 },
   choco: { name: 'شوكولاتة', icon: '🍫', price: 30, love: 3 },
@@ -867,7 +869,7 @@ export function initShop(ctx) {
   net.on('shop/gifts', v => { gifts = v || {}; });
 
   return {
-    open: () => open(), ext, openTab: t => { tab = t; open(); }, act, psOn: () => !!(ps && ps.on), update, marks, onEvent, mateActions, extraProp, drawTV, hasOutfit,
+    acOn, open: () => open(), ext, openTab: t => { tab = t; open(); }, act, psOn: () => !!(ps && ps.on), update, marks, onEvent, mateActions, extraProp, drawTV, hasOutfit,
     ringing: () => !!(ringing() && guy && guy.phase === 'door'),
     guyChar: () => guy && guy.c && guy.c.root.visible ? guy.c : null,
     missing, missTxt, use, pantry: P, mkt: MKT,

@@ -2,7 +2,7 @@
 // فستان خروج، عباية. كل قطعة متفصّلة على جسم الشخصية نفسها (نفس العضم) فبتتحرك معاها في المشي والقعدة،
 // والجيبة الطويلة نازلة لحد الرجلين وبتمشي مع متوسط الرجلين عشان متتقطعش زي البنطلون.
 import * as THREE from 'three';
-import { bodyOf, infoOf, rigid } from './wear.js?v=155';
+import { bodyOf, infoOf, rigid } from './wear.js?v=156';
 
 const _v = new THREE.Vector3(), _c = new THREE.Color(), _o = new THREE.Vector3();
 const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -250,6 +250,29 @@ const SPECS = {
     }), mat: MAT.cloth() }];
     parts.push({ geo: skirt(I, bix, { t0: .06, t1: I.tFoot + .02, flare: .2, pf: .05, split: .2, legW: .97, folds: .05, col: h => h > .955 ? GOLD : A }), mat: MAT.cloth() });
     return { parts, under: [A, A, '#121212'] };
+  },
+  // 🩺 بالطو الدكتور: بالطو أبيض مفتوح لحد نص الفخد، قميص لبني وكرافتة، وسماعة حوالين الرقبة (نسخة 154)
+  doctor: (I, body, bix) => {
+    const W = '#f3f5f4', LAP = '#e3e7e7', K = '#1f2226', T0 = .56;
+    const parts = [{ geo: shell(body, I, i => {
+      const c = I.CAT[i], t = I.T[i], lat = I.LAT[i], fw = I.FW[i];
+      if (c === 1) return I.U[i] < 1.0 ? { pf: .026 + .008 * sstep(.8, .95, I.U[i]), col: W } : null;
+      if (!torso(c) || t < -.05 || t > .99) return null;
+      const e = vNeck(t, T0, .115);
+      if (fw > 0 && e > 0 && Math.abs(lat) < e) return null;
+      const lap = fw > 0 && e > 0 && Math.abs(lat) < e + .045;
+      return { pf: .028 + (lap ? .007 : 0), col: lap ? LAP : W, sh: lap ? .95 : undefined };
+    }), mat: MAT.plain() }];
+    parts.push({ geo: skirt(I, bix, { t0: I.tWaist - .02, t1: I.tKnee + .1, flare: .05, pf: .034, split: .8, legW: .92, folds: .012, col: (h, th) => Math.abs(th < Math.PI ? th : th - Math.PI * 2) < .05 ? '#cfd4d4' : W }), mat: MAT.plain() });
+    const front = t => (I.slice(t) || { front: .2 }).front, bits = [];
+    for (let k = 0; k < 5; k++) { const t = .9 - k * .07; bits.push({ geo: new THREE.BoxGeometry(.042 + k * .004, .075, .01), t, lat: 0, fw: front(t) + .03, col: '#27456b' }); }
+    for (const t of [.48, .32, .16]) bits.push({ geo: new THREE.CylinderGeometry(.011, .011, .006, 10), t, lat: .012, fw: front(t) + .04, rx: Math.PI / 2, col: '#d5d9d9' });
+    // السماعة: نازلة على الصدر من الناحيتين
+    for (const s of [-1, 1]) for (let k = 0; k < 15; k++) { const t = .97 - k * .03; bits.push({ geo: new THREE.SphereGeometry(.0105, 7, 5).scale(1, 1.9, 1), t, lat: s * (.088 + .03 * Math.sin(k / 14 * Math.PI)), fw: front(t) + .046, col: K }); }
+    bits.push({ geo: new THREE.CylinderGeometry(.026, .026, .012, 16), t: .53, lat: -.088, fw: front(.53) + .05, rx: Math.PI / 2, col: '#b9bec4' });
+    bits.push({ geo: new THREE.BoxGeometry(.075, .012, .008), t: .55, lat: .13, fw: front(.55) + .034, col: LAP });
+    parts.push({ geo: rigid(I, bits, bix.S2 >= 0 ? bix.S2 : bix.S), mat: MAT.plain() });
+    return { parts, under: ['#bcd3e6', '#39404d', '#1d1a18'] };
   },
   // 🚒 بدلة المطافي: جاكيت وبنطلون تقيل بشرايط فسفوري عاكسة، وحزام أنبوبة الهوا على الكتاف (نسخة 152)
   fireman: (I, body) => {

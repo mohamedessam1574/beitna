@@ -3,9 +3,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character, gateStep } from './character.js?v=155';
-import { dressGar } from './garments.js?v=155';
-import { clearArm, clearIdleArms, seatFeet, sitDown, standUp, risePose, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface, stride } from './body.js?v=155';
+import { Character, gateStep } from './character.js?v=156';
+import { dressGar } from './garments.js?v=156';
+import { clearArm, clearIdleArms, seatFeet, sitDown, standUp, risePose, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface, stride } from './body.js?v=156';
 
 // شخصيات واقعية (Quaternius Universal Base Characters - CC0) + الكرتونية القديمة
 export const MODELS = {
@@ -83,6 +83,7 @@ export const OUTFITS = {
   abaya: { n: 'عباية', ic: '🧕', g: 'f', gar: 'abaya' },
   homeset: { n: 'طقم بيت', ic: '🩷', g: 'f', f: ['#f3b6c8', '#8d8d99', '#f0e6dc'] },
   bride: { n: 'فستان الفرح', ic: '👰', g: 'f', gar: 'bride', hide: 1 },
+  doctor: { n: 'بالطو الدكتور', ic: '🩺', g: 'm', gar: 'doctor', hide: 1 },
   maid: { n: 'لبس الخدامة', ic: '🧹', g: 'f', gar: 'maidu', hide: 1 },
   fireman: { n: 'بدلة المطافي', ic: '🚒', g: 'm', gar: 'fireman', hide: 1 },
 };

@@ -7,6 +7,7 @@ export const DISHES = {
   fries: { n: 'بطاطس محمرة', ic: '🍟', ing: ['🥔', '🧂'], chop: true, cook: 45, h: 32, food: '#e8b444', bits: ['#f3c75a', '#d99a2b'], raw: ['#c9a06a', '#b98a55'] },
   pasta: { n: 'مكرونة بالصلصة', ic: '🍝', ing: ['🍝', '🍅', '🧅'], chop: true, cook: 60, h: 42, food: '#d4502a', bits: ['#f2c46b', '#b83a1e'], raw: ['#f0d08a', '#e2432b', '#e9dcc4'] },
   molokhia: { n: 'ملوخية بالفراخ', ic: '🥬', ing: ['🥬', '🍗', '🧄'], chop: true, cook: 75, h: 48, food: '#3d6b26', bits: ['#c98a4a', '#2e5a1c'], raw: ['#4f8a2e', '#e3b07c', '#f1ece0'] },
+  soup: { n: 'شوربة خضار', ic: '🍲', ing: ['🥔', '🧅', '🧂'], chop: true, cook: 50, h: 28, food: '#d9a441', bits: ['#6da544', '#e07b2e'], raw: ['#c9a06a', '#e9dcc4', '#f1ece0'], bowl: 1 },
   koshary: { n: 'كشري', ic: '🍛', ing: ['🍚', '🍝', '🧅', '🍅'], chop: true, cook: 90, h: 55, food: '#a8662f', bits: ['#7a3e1a', '#d9b98a', '#c0392b'], raw: ['#f1ece0', '#f0d08a', '#e9dcc4', '#e2432b'] },
 };
 const DRINKS = { tea: { n: 'شاي', ic: '🍵', t: 7, h: 6 }, coffee: { n: 'قهوة', ic: '☕', t: 8, h: 6 } };
@@ -285,6 +286,7 @@ export function initKitchen(ctx) {
       if (!r.committed || !got) return;
       const d = DISHES[got.dish];
       addFood(uid(), d.h + (got.q || 0) * 3);
+      ctx.ate && ctx.ate(got.dish, { by: got.by === uid() ? null : got.name, old: now() - (got.t || 0) > 8 * 3600e3 });
       ctx.flyEmoji(me(), '😋');
       toast(`يا سلام على ال${d.n} ${d.ic} تسلم إيد ${got.by === uid() ? 'نفسك 😄' : got.name}`, 3000);
       ctx.reward({ xp: 10, love: got.by === uid() ? 0 : 2 });
@@ -305,7 +307,7 @@ export function initKitchen(ctx) {
       b++; sfx('cutlery', { at: m.pos }); setTimeout(() => sfx('crunch', { at: m.pos }), 500);
       if (b < BITES) { setHold(`plate:${h.d}:${h.q}:${b}`); setTimeout(bite, 1700); return; }
       setHold('empty');
-      addFood(uid(), d.h + h.q * 3);
+      addFood(uid(), d.h + h.q * 3); ctx.ate && ctx.ate(h.d, {});
       if (m.mode === 'eat') ctx.goIdle();
       ctx.bubble(m, `يا سلام على ال${d.n} 😋`);
       setTimeout(() => toast('الطبق فاضي، ودّيه الحوض 🧽', 2500), 1500);
@@ -325,7 +327,7 @@ export function initKitchen(ctx) {
       if (tok !== flow) return;
       setHold(null); m._sipping = false;
       if (m.mode === 'drink') ctx.goIdle(); else m.tag.emo.textContent = ctx.emo(m.mode);
-      addFood(uid(), dr.h);
+      addFood(uid(), dr.h); ctx.drank && ctx.drank(k, from);
       ctx.bubble(m, from ? `تسلم إيدك يا ${from} ❤️ أحلى ${dr.n}` : `${dr.n} حلو ${dr.ic}`);
       if (from) ctx.flyEmoji(m, '❤️');
     }, 6500);
@@ -410,13 +412,13 @@ export function initKitchen(ctx) {
       m.tag.emo.textContent = '😋';
       toast(`${ev.name} ${vf(ev.g, 'بيأكّلك', 'بتأكّلك')} ${d.n} بإيد${pron(ev.g)} 🥄❤️`, 3500);
       for (let i = 0; i < (ev.n || BITES); i++) setTimeout(() => { sfx('crunch', { at: m.pos }); ctx.flyEmoji(m, i % 2 ? '😋' : '❤️'); }, 1800 + i * 2000);
-      setTimeout(() => { if (m.mode === 'eat') ctx.goIdle(); else m.tag.emo.textContent = ctx.emo(m.mode); ctx.bubble(m, `تسلم إيدك يا ${ev.name} 😋❤️`); }, 1800 + (ev.n || BITES) * 2000);
+      setTimeout(() => { if (m.mode === 'eat') ctx.goIdle(); else m.tag.emo.textContent = ctx.emo(m.mode); ctx.bubble(m, `تسلم إيدك يا ${ev.name} 😋❤️`); ctx.ate && ctx.ate(ev.dish, { by: ev.name, uid: ev.from }); }, 1800 + (ev.n || BITES) * 2000);
       return true;
     }
     if (ev.type === 'drink') { toast(`${ev.name} ${vf(ev.g, 'عملّك', 'عملتلك')} ${DRINKS[ev.k]?.n} ${DRINKS[ev.k]?.ic}❤️`, 3000); drinkSelf(ev.k, ev.name); return true; }
     if (ev.type === 'cover') {
       if (!LYING.includes(m.mode)) return true;
-      ctx.publish({ cov: 1 }); sfx('blanket', { at: m.pos });
+      ctx.publish({ cov: 1 }); sfx('blanket', { at: m.pos }); ctx.covered && ctx.covered(ev.name);
       toast(`${ev.name} ${vf(ev.g, 'غطّاك', 'غطّتك')} وانت نايم 🛏️❤️`, 3500);
       return true;
     }
@@ -472,7 +474,7 @@ export function initKitchen(ctx) {
   const MATS = {};
   const mat = (c, o = {}) => MATS[c + JSON.stringify(o)] || (MATS[c + JSON.stringify(o)] = new THREE.MeshStandardMaterial({ color: c, roughness: .55, ...o }));
   const G = {
-    plate: new THREE.CylinderGeometry(.15, .11, .022, 22), mound: new THREE.SphereGeometry(.1, 14, 8), bit: new THREE.SphereGeometry(.022, 6, 5),
+    plate: new THREE.CylinderGeometry(.15, .11, .022, 22), mound: new THREE.SphereGeometry(.1, 14, 8), soup: new THREE.CylinderGeometry(.108, .062, .062, 24, 1, true), liq: new THREE.CircleGeometry(.1, 24), bit: new THREE.SphereGeometry(.022, 6, 5),
     bowl: new THREE.CylinderGeometry(.12, .085, .085, 16), cube: new THREE.BoxGeometry(.03, .03, .03),
     glass: new THREE.CylinderGeometry(.032, .025, .1, 12), tea: new THREE.CylinderGeometry(.029, .023, .075, 12),
     cup: new THREE.CylinderGeometry(.042, .032, .065, 14), top: new THREE.CircleGeometry(.038, 14), handle: new THREE.TorusGeometry(.022, .006, 6, 10, Math.PI),
@@ -487,6 +489,12 @@ export function initKitchen(ctx) {
       if (h.t === 'empty') { const s = new THREE.Mesh(G.smear, mat('#c9a07a', { roughness: .8 })); s.rotation.x = -Math.PI / 2; s.position.y = .012; g.add(s); }
       else {
         const d = DISHES[h.d] || DISHES.pasta;
+        if (d.bowl) {   // الشوربة في طبق غويط مش كومة
+          const bw = new THREE.Mesh(G.soup, white); bw.position.y = .032; g.add(bw);
+          const lq = new THREE.Mesh(G.liq, mat(d.food, { roughness: .18 })); lq.rotation.x = -Math.PI / 2; lq.position.y = .058; g.add(lq);
+          d.bits.forEach((c, i) => { for (let j = 0; j < 3; j++) { const b = new THREE.Mesh(G.bit, mat(c, { roughness: .6 })), a = i * 1.9 + j * 2.2; b.scale.set(.7, .35, .7); b.position.set(Math.cos(a) * .055, .059, Math.sin(a) * .055); g.add(b); } });
+          return shad(g);
+        }
         const mo = new THREE.Mesh(G.mound, mat(d.food, { roughness: .7 })); mo.scale.set(1, .42, 1); mo.position.y = .012; g.add(mo); g.userData.mound = mo;
         d.bits.forEach((c, i) => { for (let j = 0; j < 2; j++) { const b = new THREE.Mesh(G.bit, mat(c, { roughness: .7 })); const a = i * 2.1 + j * 3.3; b.position.set(Math.cos(a) * .05, .045, Math.sin(a) * .05); mo.add(b); b.scale.set(1, 2.3, 1); } });
       }
@@ -649,6 +657,7 @@ export function initKitchen(ctx) {
   }
   function placeProp(c, h) {
     c.holdBoth = false;
+    if (h && ctx.ownProp && ctx.ownProp(h.t)) h = null;   // ترمومتر ودوا: بيترسموا في daily.js (نسخة 154)
     let e = props.get(c);
     const key = h ? `${h.t}:${h.d || ''}` : '';
     try { arms(c, h); } catch (err) { }

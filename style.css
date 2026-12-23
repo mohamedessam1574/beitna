@@ -597,6 +597,10 @@ body.ds-on .funbar{top:max(calc(env(safe-area-inset-top) + 172px), calc(var(--ds
 .evprog i{display:block;height:100%;background:#7bd88f;border-radius:3px;transition:width .4s}
 .evmore{display:none;font-weight:600;font-size:12.5px;opacity:.9;margin-top:5px;line-height:1.55;max-width:78vw}
 .evbar.open .evmore{display:block}
+/* نسخة 154: شريط الحياة اليومية (js/notes.js) */
+.dln+.dln{margin-top:7px;padding-top:7px;border-top:1px solid rgba(255,255,255,.14)}
+.dln b{font-size:13px}
+.dln button{border:0;border-radius:999px;background:rgba(255,255,255,.92);color:#1d2430;font:800 12.5px Cairo,sans-serif;padding:4px 13px;min-height:30px;margin:4px 0 0 4px}
 
 /* المشوار بالعربية (نسخة 154) */
 .tr{position:fixed;inset:0;z-index:15;pointer-events:none;font-family:Cairo,sans-serif;color:#fff;direction:rtl}

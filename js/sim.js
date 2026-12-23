@@ -1,0 +1,60 @@
+// 🧮 حسابات الحياة اليومية (نسخة 156): أرقام ومعادلات بس، من غير رسم، عشان تتجرب على أيام كتير لوحدها.
+// الوقت حقيقي زي باقي اللعبة. وانت برّه اللعبة شخصيتك بترتاح، فمفيش غياب بيجيب مصيبة.
+export const clamp = (v, a = 0, b = 100) => Math.max(a, Math.min(b, v));
+export const hash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return ((h >>> 0) % 100000) / 100000; };
+const partsF = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+export const cairo = ms => { const p = Object.fromEntries(partsF.formatToParts(new Date(ms)).map(x => [x.type, x.value])); return { y: +p.year, m: +p.month, d: +p.day, h: +p.hour + p.minute / 60, day: `${p.year}-${p.month}-${p.day}`, mon: `${p.year}-${p.month}` }; };
+
+/* ===================== ⚡ الطاقة والمرض ===================== */
+// كل الأرقام في الساعة. day: صاحي بالنهار، night: سهران من 12 لـ 5 الفجر، work: في الشغل، bed: نايم على السرير، nap: غفوة، off: برّه اللعبة
+export const EN = { day: 14, night: 34, work: 6, bed: 600, nap: 330, sit: -6, off: 16, debtNight: 32, debtBed: 260, debtOff: 8, debtDay: 3 };
+export const ILL = {
+  cold: { n: 'دور برد', ic: '🤧' }, tummy: { n: 'مغص', ic: '🤢' }, tired: { n: 'إرهاق', ic: '😮‍💨' },
+};
+export const CARE = { med: 26, soup: 24, warm: 8, cover: 7, meal: 8, doc: 45, temp: 2 };
+export const MED_GAP = 25 * 60e3, IMMUNE = 3 * 864e5, NEIGHBOR = 72;
+export const newHealth = t => ({ e: 88, d: 0, ch: 0, wk: 0, ex: 0, im: 0, t });
+export const tiredOf = h => h ? clamp(Math.max((46 - h.e) / 42, (h.d - 12) / 78 * .85), 0, 1) : 0;
+// الحرارة اللي بتطلع في الترمومتر: بتعلى مع شدة البرد بس
+export const tempOf = h => { const i = h && h.ill; if (!i) return 36.6 + (h ? hash(Math.round(h.t / 36e5)) * .3 : 0); const k = i.sv / 100; return 36.8 + (i.k === 'cold' ? 2.0 * k : i.k === 'tummy' ? .8 * k : .4 * k); };
+
+// o: { ms, on: جوه اللعبة, bed, nap, seated, work, night, hunger, wet: زيادة البلل في الدقيقة, care }
+export function stepHealth(h, o) {
+  const H = o.ms / 3600e3, M = o.ms / 60e3; if (!(H > 0)) return h;
+  const n = { ...h, ill: h.ill ? { ...h.ill } : undefined }; if (!n.ill) delete n.ill;
+  if (!o.on) {   // برّه اللعبة: نوم وراحة
+    n.e = clamp(n.e + (o.work ? -EN.work : EN.off) * H, o.work ? Math.min(n.e, 25) : 0, 100); n.d = clamp(n.d - EN.debtOff * H); n.ch = n.wk = n.ex = 0;
+    if (n.ill) { n.ill.sv -= 5 * H; if (n.ill.sv <= 0) heal(n, o.now); }
+    n.t = o.now; return n;
+  }
+  if (o.bed) { n.e = clamp(n.e + EN.bed * H); n.d = clamp(n.d - EN.debtBed * H); }
+  else if (o.nap) { n.e = clamp(n.e + EN.nap * H, 0, Math.max(n.e, 85)); n.d = clamp(n.d - EN.debtBed * .4 * H); }
+  else { n.e = clamp(n.e - ((o.night ? EN.night : EN.day) + (o.seated ? EN.sit : 0)) * H); n.d = clamp(n.d + (o.night ? EN.debtNight : -EN.debtDay) * H, 0, 90); }
+  const weak = (o.hunger ?? 70) < 15 || tiredOf(n) > .65;
+  n.ch = clamp(n.ch + (o.wet > 0 ? o.wet * (weak ? 1.5 : 1) : -12) * M);
+  n.wk = clamp(n.wk + ((o.hunger ?? 70) < 8 ? 1 : (o.hunger ?? 70) > 28 ? -4 : 0) * M, 0, 30);
+  n.ex = clamp(n.ex + (n.e < 5 && !o.bed && !o.nap ? 1 : -3) * M, 0, 30);
+  if (n.ill) {
+    const i = n.ill, age = (o.now - i.t0) / 60e3;
+    i.sv += (o.bed ? -2.6 : o.nap ? -1.8 : age < 30 && !i.cr ? .9 : -.35) * M;
+    if (i.k === 'tired' && (o.bed || o.nap)) i.sv -= 5 * M;
+    i.sv = Math.min(82, i.sv);
+    if (i.sv <= 0) heal(n, o.now);
+  } else if (o.now > (n.im || 0)) {
+    if (n.ch >= 100) n.ill = { k: 'cold', sv: 34, t0: o.now, w: 'rain' };
+    else if (n.wk >= 22) n.ill = { k: 'cold', sv: 30, t0: o.now, w: 'food' };
+    else if (n.ex >= 16) n.ill = { k: 'tired', sv: 36, t0: o.now, w: 'late' };
+    if (n.ill) n.ch = n.wk = n.ex = 0;
+  }
+  n.t = o.now; return n;
+}
+export function heal(n, now) { delete n.ill; n.im = now + IMMUNE; n.ch = n.wk = n.ex = 0; n.ok = now; return n; }
+export function careFor(h, k, now) {
+  const n = { ...h, ill: h.ill ? { ...h.ill } : null }; if (!n.ill) return h;
+  const i = n.ill;
+  if (k === 'med') { if (i.m && now - i.m < MED_GAP) return h; i.m = now; }
+  else if (k !== 'doc') { const c = i.c || {}; if (c[k] && now - c[k] < 12 * 60e3) return h; i.c = { ...c, [k]: now }; }
+  i.cr = 1; i.sv -= CARE[k] * (k === 'soup' && i.k === 'tummy' ? .8 : 1); if (k === 'doc') i.dr = now;
+  if (i.sv <= 0) heal(n, now);
+  return n;
+}

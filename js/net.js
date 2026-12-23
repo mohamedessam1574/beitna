@@ -1,5 +1,5 @@
 // الأونلاين: Firebase Realtime Database + وضع تجربة من غير نت
-import { firebaseConfig } from './config.js?v=145';
+import { firebaseConfig } from './config.js?v=146';
 
 const V = '10.12.2';
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';

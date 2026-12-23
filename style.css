@@ -581,3 +581,19 @@ body.ds-on .funbar{top:max(calc(env(safe-area-inset-top) + 172px), calc(var(--ds
 .mark.ringmk{font-size:26px;animation:bob 1.2s ease-in-out infinite, mkRing 1.6s ease-in-out infinite}
 @keyframes mkRing{0%,60%,100%{rotate:0deg}65%{rotate:-18deg}72%{rotate:16deg}79%{rotate:-10deg}86%{rotate:6deg}}
 .banner{top:max(calc(env(safe-area-inset-top) + 100px), calc(var(--statsBottom, 0px) + 6px))}
+/* نسخة 146 (طلب محمد): كارت الحدث بقى شريط رفيع غامق فوق زي شريط الباب */
+#doorstack>.evbar{pointer-events:auto;cursor:pointer;background:rgba(20,26,36,.86);color:#fff;border-radius:18px;padding:6px 10px;padding-inline-start:9px;font:700 13px Cairo,sans-serif;max-width:100%;box-shadow:0 6px 18px rgba(0,0,0,.3);border:1.5px solid rgba(255,196,90,.5);animation:dsIn .25s ease-out;-webkit-tap-highlight-color:transparent}
+#doorstack>.evbar.hide{display:none}
+.evrow{display:flex;align-items:center;gap:7px;min-height:24px}
+.evrow .evic{font-size:15px;line-height:1}
+.evrow b{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.evn{font-size:12px;opacity:.8;font-variant-numeric:tabular-nums}
+.evtime{background:rgba(255,255,255,.14);border-radius:999px;padding:0 8px;font-size:12.5px;font-variant-numeric:tabular-nums;direction:ltr;line-height:20px}
+.evtime.late{background:#e0524a;animation:evBlink 1s steps(2,jump-none) infinite}
+@keyframes evBlink{50%{opacity:.45}}
+.evchev{font-size:10px;opacity:.55;transition:transform .2s}
+.evbar.open .evchev{transform:rotate(180deg)}
+.evprog{display:block;height:3px;border-radius:3px;background:rgba(255,255,255,.16);margin-top:5px;overflow:hidden}
+.evprog i{display:block;height:100%;background:#7bd88f;border-radius:3px;transition:width .4s}
+.evmore{display:none;font-weight:600;font-size:12.5px;opacity:.9;margin-top:5px;line-height:1.55;max-width:78vw}
+.evbar.open .evmore{display:block}

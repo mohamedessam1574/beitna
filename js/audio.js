@@ -88,6 +88,8 @@ const S = {
   stGrass: { f: ['st_grass1', 'st_grass2', 'st_grass3', 'st_grass4'], v: .3, r: .07 },
   stHard: { f: ['st_hard1', 'st_hard2', 'st_hard3', 'st_hard4'], v: .3, r: .07 },
   stSand: { f: ['st_sand1', 'st_sand2', 'st_sand3'], v: .32, r: .07 },
+  stTile: { f: ['st_hard1', 'st_hard2', 'st_hard3', 'st_hard4'], v: .24, r: .1 },
+  stCarpet: { f: ['st_wood1', 'st_wood2', 'st_wood3', 'st_wood4'], v: .11, r: .05 },
   sitSoft: { f: ['sit_soft'], v: .7 }, creak: { f: ['creak'], v: .5, r: .08 }, blanket: { f: ['blanket'], v: .7 },
   yawn: { f: ['yawn'], v: .5 }, cloth: { f: ['cloth', 'cloth2'], v: .6, r: .06 }, drawer: { f: ['drawer'], v: .6 },
   latch: { f: ['latch'], v: .6 }, wipe: { f: ['wipe'], v: .5, r: .08 }, switch: { f: ['switch'], v: .6 }, tvOn: { f: ['tv_on'], v: .7 },
@@ -204,6 +206,22 @@ export function loopKeys() { return [...loops.keys()]; }
 let accT = 0;
 export function tickAudio(dt) { if (!ctx || (accT += dt) < .1) return; accT = 0; loops.forEach(h => apply(h, .15)); }
 
+/* ---------- 🎶 نوتة علبة موسيقى (معلّقة سرير النونة، نسخة 141) ----------
+   نغمة صافية بتخفت بالراحة + توافقية عالية قصيرة زي سنان علبة الموسيقى، وبتطلع من مكان السرير */
+export function musicBoxNote(f, o = {}) {
+  if (!ctx || !sfxOn) return;
+  const at = o.at || null, near = 1.4, far = 12;
+  if (at && spatial(at, near, far).g < .004) return;
+  const t = ctx.currentTime + .02, out = chain((o.vol ?? 1) * .11, at, near, far);
+  [[1, 1, 1.7], [2, .16, .7], [3.98, .28, .32]].forEach(([k, a, d]) => {
+    const os = ctx.createOscillator(), g = ctx.createGain();
+    os.type = 'sine'; os.frequency.value = f * k;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    os.connect(g); g.connect(out); os.start(t); os.stop(t + d + .05);
+  });
+  setTimeout(() => { try { out.disconnect(); out._pan && out._pan.disconnect(); } catch { } }, 2000);
+}
+
 /* ---------- الرسايل الصوتية لازم تتسمع حتى لو الموبايل صامت ---------- */
 export function voiceMode(on) { session(on ? 'playback' : 'ambient'); }
 export function recMode(on) { session(on ? 'play-and-record' : 'ambient'); }
@@ -239,6 +257,18 @@ const SYN = {
   // دقة قلب (لب-دب) لما الحرامي قريب
   heart: (o = {}) => { const v = Math.min(1, o.vol ?? .7); tone(95, .16, 'sine', .32 * v, 48); tone(190, .07, 'triangle', .05 * v, 90); tone(85, .18, 'sine', .26 * v, 44, .2); tone(170, .07, 'triangle', .04 * v, 80, .2); },
   // سارينة البوليس
+  // الجوع (نسخة 127): كركرة بطن، تأفف، تثاؤب
+  growl: (o = {}) => { const at = o.at || null, v = o.vol ?? 1; for (let i = 0; i < 6; i++) puff(.14 + Math.random() * .12, .55 * v, 120 + Math.random() * 90, 60 + Math.random() * 30, i * .12 + Math.random() * .05, at, 8); },
+  sigh: (o = {}) => { const at = o.at || null, v = o.vol ?? 1, hi = o.g === 'f' ? 1.25 : 1; puff(.85, .3 * v, 1100 * hi, 380 * hi, 0, at, 1.1); },
+  yawn: (o = {}) => { const at = o.at || null, v = o.vol ?? 1, hi = o.g === 'f' ? 1.3 : 1; puff(1.3, .22 * v, 420 * hi, 260 * hi, 0, at, 2.5); puff(.6, .16 * v, 700 * hi, 300 * hi, 1.1, at, 1.2); },
+  // القطة (نسخة 139): فحيح، زقزقة عصافير، «مررر» صغيرة، خربشة
+  hiss: (o = {}) => { const at = o.at || null; puff(.9, .5 * (o.vol ?? 1), 5200, 3600, 0, at, .7); },
+  chirp: (o = {}) => { const v = .03 * (o.vol ?? 1); for (let i = 0; i < 3 + (Math.random() * 3 | 0); i++) tone(3200 + Math.random() * 900, .07, 'sine', v, 4600 + Math.random() * 600, i * .11); },
+  trill: (o = {}) => { const v = .05 * (o.vol ?? 1); tone(520, .16, 'triangle', v, 760); tone(760, .12, 'sine', v * .7, 620, .14); },
+  scratch: (o = {}) => { const at = o.at || null; for (let i = 0; i < 4; i++) puff(.09, .22 * (o.vol ?? 1), 2600, 1800, i * .12, at, 1.2); },
+  // الكلب (نسخة 140): نباح «هاو» بصوت تخين، وعياط رفيع
+  bark: (o = {}) => { const at = o.at || null, v = o.vol ?? 1; puff(.16, .9 * v, 900, 380, 0, at, 1.6); puff(.12, .5 * v, 1700, 600, .01, at, 2.2); tone(260, .14, 'sawtooth', .035 * v, 150); },
+  whine: (o = {}) => { const v = .03 * (o.vol ?? 1); tone(900, .35, 'sine', v, 1250); tone(1250, .3, 'sine', v * .8, 820, .32); },
   siren: () => { for (let i = 0; i < 2; i++) { tone(640, .5, 'triangle', .045, 1250, i * 1.0); tone(1250, .5, 'triangle', .045, 640, i * 1.0 + .5); } },
 };
 

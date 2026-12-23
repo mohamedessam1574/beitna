@@ -23,6 +23,7 @@ export async function run(c) {
     log('  bar:', [...document.querySelectorAll('.bathbar button')].map(b => b.textContent).join(' | '));
     await wait(1500);
     log('  drops visible', c.bathDbg().drops, 'frost', c.bathDbg().frost.toFixed(2));
+    if (!bar('hot')) { await press('cold'); await wait(300); } // لو المية فاضلة سخنة من تجربة قبل كده
     await press('hot'); await wait(4000); log('✓ hot water, steam', c.bathDbg().steam.toFixed(2), 'mirror', c.bathDbg().mirror.toFixed(2));
     await press('sham'); await until(() => me().mode === 'shampoo', 3000, 'shampoo'); await wait(1500);
     const hd = headOf(me()); log('✓ shampoo: hands to head', handTo(me(), 'L', hd), handTo(me(), 'R', hd), 'foam', c.bathDbg().foam(me()).hair.toFixed(2));

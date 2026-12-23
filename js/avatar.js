@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character, gateStep } from './character.js?v=123';
+import { Character, gateStep } from './character.js?v=142';
+import { dressGar } from './garments.js?v=142';
 
 // شخصيات واقعية (Quaternius Universal Base Characters - CC0) + الكرتونية القديمة
 export const MODELS = {
@@ -71,6 +72,16 @@ export const OUTFITS = {
   out: { n: 'لبس خروج', ic: '👔', m: ['#22314f', '#c9b48c', '#4a3426'], f: ['#7d2440', '#1c1c22', '#141414'] },
   pj: { n: 'بيجامة', ic: '🌙', m: ['#86a9d6', '#86a9d6', '#d8d2c8'], f: ['#f0a6c2', '#f0a6c2', '#ece3d9'], pat: 1 },
   sport: { n: 'لبس رياضة', ic: '🏃', m: ['#ececec', '#2a2b31', '#f4f4f4'], f: ['#3fb0b0', '#2a2b31', '#f4f4f4'] },
+  // لبس بجد فوق الجسم (garments.js، نسخة 142): لكل واحد لبسه
+  suit: { n: 'بدلة الشغل', ic: '👔', g: 'm', gar: 'suit' },
+  leather: { n: 'جاكيت جلد', ic: '🧥', g: 'm', gar: 'leather' },
+  track: { n: 'ترينج جيم', ic: '🏋️', g: 'm', gar: 'track' },
+  galab: { n: 'جلابية', ic: '🕌', g: 'm', gar: 'galab' },
+  evening: { n: 'فستان سهرة', ic: '👗', g: 'f', gar: 'evening' },
+  dress: { n: 'فستان خروج', ic: '🌸', g: 'f', gar: 'dress' },
+  abaya: { n: 'عباية', ic: '🧕', g: 'f', gar: 'abaya' },
+  homeset: { n: 'طقم بيت', ic: '🩷', g: 'f', f: ['#f3b6c8', '#8d8d99', '#f0e6dc'] },
+  maid: { n: 'لبس الخدامة', ic: '🧹', g: 'f', gar: 'maidu', hide: 1 },
 };
 const CLOTH_REF = { rb_m_1: [.307, .169, .337], rb_m_2: [.14, .357, .303], rb_m_3: [.329, .345, .327], rb_m_4: [.255, .403, .453], rb_f_1: [.494, .316, .158], rb_f_2: [.486, .279, .141], rb_f_3: [.522, .541, .365], rb_f_4: [.668, .331, .205], rb_f_5: [.368, .321, .214] };
 const clothMasks = {};
@@ -110,7 +121,7 @@ function dressRb(ch, m, name) {
 
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
 const cache = {};
-export const loadGLB = name => cache[name] || (cache[name] = new Promise((res, rej) => loader.load(`models/${name}.glb?v=6`, res, undefined, rej)));
+export const loadGLB = name => cache[name] || (cache[name] = new Promise((res, rej) => loader.load(`models/${name}.glb?v=7`, res, undefined, rej)));
 
 const SCALE = 2.55;
 const CLIP = {
@@ -118,7 +129,7 @@ const CLIP = {
   sit: 'sit', ride: 'sit', watch: 'sit', dine: 'sit', toilet: 'sit', guitar: 'idle', swing: 'sit', drive: 'drive',
   sleep: 'die', lie: 'die', nap: 'die',
   hug: 'holding-both', rock: 'holding-both', sing: 'holding-both', feedb: 'holding-both',
-  cook: 'interact-right', dishes: 'interact-right', wash: 'interact-right', laundry: 'interact-left', bbq: 'interact-right',
+  cook: 'interact-right', dishes: 'interact-right', wash: 'interact-right', laundry: 'crouch', sprinkle: 'interact-right', bbq: 'interact-right',
   fix: 'interact-right', open: 'pick-up', take: 'interact-right', chop: 'interact-right', brew: 'interact-right', feedp: 'interact-right', give: 'interact-right', eat: 'interact-right', drink: 'interact-right', water: 'interact-left',
   count: 'idle', slow: 'idle', push: 'holding-both', soak: 'sit', fill: 'interact-right', robe: 'interact-right', switch: 'interact-right', kneel: 'crouch', hide: 'crouch', pet: 'crouch', feed: 'crouch', clean: 'crouch', bathe: 'crouch', change: 'crouch', crawl: 'crouch',
 };
@@ -203,9 +214,13 @@ export class Avatar extends Character {
   applyOutfit(instant) {
     const want = this.look?.outfit || 'home';
     if (!this.rbU || this._outfitOn === want) return;
-    if (this._sleepDr && !instant) { this._outfitOn = want; return; }
+    if ((this._sleepDr || this._bathDr) && !instant) { this._outfitOn = want; return; }
     const go = () => {
-      const o = OUTFITS[want], c = o && o[this.g === 'f' ? 'f' : 'm'], U = this.rbU;
+      const o = OUTFITS[want], g = this.g === 'f' ? 'f' : 'm', U = this.rbU;
+      // لبس بقطع حقيقية: الجاكيت/الفستان فوق الجسم، واللي تحته (القميص، البنطلون، الجزمة) بيتلوّن
+      const gar = o && o.gar ? (typeof o.gar === 'string' ? (!o.g || o.g === g ? o.gar : null) : o.gar[g] || null) : null;
+      const under = dressGar(this, gar);
+      const c = under || (o && o[g]);
       U.uK.value = c ? 1 : 0; U.uPat.value = o && o.pat ? 1 : 0;
       if (c) { U.uTop.value.set(c[0]); U.uBot.value.set(c[1]); U.uShoe.value.set(c[2]); }
     };
@@ -217,8 +232,19 @@ export class Avatar extends Character {
   sleepDress(on) {
     if (!this.rbU || !!on === !!this._sleepDr) return;
     this._sleepDr = !!on;
+    if (on) dressGar(this, null);
     if (on) { const o = OUTFITS.pj, c = o[this.g === 'f' ? 'f' : 'm'], U = this.rbU; U.uK.value = 1; U.uPat.value = 1; U.uTop.value.set(c[0]); U.uBot.value.set(c[1]); U.uShoe.value.set(c[2]); }
-    else { this._outfitOn = null; this.applyOutfit(true); }
+    else { this._outfitOn = null; if (!this._bathDr) this.applyOutfit(true); }
+  }
+  // البُرنس/الفوطة: اللبس اللي تحت يبقى جلد (أو لون البُرنس) والجزمة شبشب حمام — cols = [فوق, تحت, رجلين] أو null
+  bathDress(cols) {
+    if (!this.rbU) return;
+    const key = cols ? cols.join() : null;
+    if (key === (this._bathDr || null)) return;
+    this._bathDr = key;
+    if (cols) dressGar(this, null);
+    if (cols) { const U = this.rbU; U.uK.value = 1; U.uPat.value = 0; U.uTop.value.set(cols[0]); U.uBot.value.set(cols[1]); U.uShoe.value.set(cols[2]); }
+    else { this._outfitOn = null; this._sleepDr ? (this._sleepDr = false, this.sleepDress(true)) : this.applyOutfit(true); }
   }
   // الشعر المبلول بيغمق ويلمع
   setWetHair(k) {
@@ -227,9 +253,18 @@ export class Avatar extends Character {
   }
   async loadModel(name) {
     this.modelName = name;
+    // لحد ما الموديل يوصل (النت بطيء): شكل بسيط بلون الهدوم مكان الشخصية بدل ما تبقى مش باينة خالص (نسخة 133)
+    if (!this.model && !this._ph && this.holder) {
+      const L = this.look || {}, ph = new THREE.Group(), sk = new THREE.MeshStandardMaterial({ color: L.skin || '#e8c4a8', roughness: .8 });
+      const sh = new THREE.MeshStandardMaterial({ color: L.shirt || '#5b7fa6', roughness: .85 }), pa = new THREE.MeshStandardMaterial({ color: L.pants || '#2f3e5c', roughness: .85 });
+      const add = (geo, m, y) => { const o = new THREE.Mesh(geo, m); o.position.y = y; o.castShadow = true; ph.add(o); return o; };
+      add(new THREE.CapsuleGeometry(.14, .5, 4, 10), pa, .45); add(new THREE.CapsuleGeometry(.19, .38, 4, 12), sh, 1.12); add(new THREE.SphereGeometry(.13, 14, 10), sk, 1.6);
+      this._ph = ph; this.holder.add(ph);
+    }
     let g;
-    try { g = await loadGLB(name); } catch (e) { console.warn('model', e); if (!this.fallback) { this.fallback = true; Character.prototype.build.call(this); super.setLook(this.look); } return; }
+    try { g = await loadGLB(name); } catch (e) { console.warn('model', e); if (this._ph) { this._ph.removeFromParent(); this._ph = null; } if (!this.fallback) { this.fallback = true; Character.prototype.build.call(this); super.setLook(this.look); } return; }
     if (this.modelName !== name) return;
+    if (this._ph) { this._ph.removeFromParent(); this._ph = null; }
     this.freeModel();
     this.holder.clear();
     const m = cloneSkinned(g.scene);
@@ -257,7 +292,7 @@ export class Avatar extends Character {
     }
     this.head = null; m.traverse(o => { if (o.isBone && (o.name === 'head' || o.name === 'Head' || o.name === 'Bip01 Head')) this.head = o; });
     if (this.faceURL) this.setFace(this.faceURL, true);
-    this._outfitOn = null; this.applyOutfit(true);
+    this._outfitOn = null; this._bathDr = null; this.applyOutfit(true);
     this.onModel && this.onModel(m);
   }
   // لما الشخصية تمشي من المشهد (ضيف، حرامي، موديل قديم) بنفضّي اللي كانت ماسكاه من ذاكرة كارت الشاشة
@@ -303,11 +338,26 @@ export class Avatar extends Character {
     if (this.look && this.look.shirt) this.belly.material.color.set('#e9b48f');
   }
   setPose(kind, spot) {
+    const p0 = this.root.position.clone(), y0 = this.yaw, had = !!this.pose;
     super.setPose(kind, spot);
     if (spot && SEATED.has(kind) && kind !== 'swing') {
       const f = fitSeat(spot);
       this.root.position.set(f.x, f.y, f.z);
     }
+    // القعدة بالراحة (طلب محمد): الجسم بيلف ضهره للكرسي وينزل في نص ثانية بدل ما يتنقل مرة واحدة
+    if (spot && !had && (SEATED.has(kind) || kind === 'nap') && kind !== 'swing') this.easeFrom(p0, y0, .5);
+  }
+  clearPose() {
+    const was = this.pose && (SEATED.has(this.pose.kind) || this.pose.kind === 'nap') && this.pose.kind !== 'swing';
+    const p0 = this.root.position.clone(), y0 = this.yaw;
+    super.clearPose();
+    if (was) this.easeFrom(p0, y0, .4);   // والقومة كمان بالراحة
+  }
+  // الجسم بيبدأ من المكان القديم ويوصل للجديد بالتدريج (المكان الحقيقي للحسابات بيتغير على طول)
+  easeFrom(p0, y0, dur) {
+    const p = this.root.position, dx = p0.x - p.x, dy = p0.y - p.y, dz = p0.z - p.z, dyaw = Math.atan2(Math.sin(y0 - this.yaw), Math.cos(y0 - this.yaw));
+    if (Math.hypot(dx, dz) > 2 || (Math.hypot(dx, dy, dz) < .02 && Math.abs(dyaw) < .05)) { this._ease = null; return; }
+    this._ease = { dx, dy, dz, dyaw, k: 1, dur };
   }
   // لما القعدة أوطى من الكرسي اللي في الحركة (أو على الأرض): الركب بتطلع لفوق والرجلين على الأرض، من غير ما تدخل فيها
   fixLegs() {
@@ -425,7 +475,7 @@ export class Avatar extends Character {
     if (hb && this.clips[clip]) { const b = clip + '#b'; if (!this.clips[b]) this.clips[b] = masked(this.clips[clip], false); clip = b; }
     this.play(clip);
     this.armsLayer(hb);
-    if (this.actions[clip]) this.actions[clip].timeScale = clip.startsWith('walk') ? 1.35 : 1;
+    if (this.actions[clip]) this.actions[clip].timeScale = clip.startsWith('walk') ? 1.35 * (this.walkMul || 1) : 1;   // walkMul: أبطأ وهو جعان
     this.mixer && this.mixer.update(dt);
 
     // لمسات إضافية
@@ -444,6 +494,16 @@ export class Avatar extends Character {
     if (mode === 'scared') { B.position.y = Math.abs(Math.sin(this.t * 14)) * .25; B.rotation.z = Math.sin(this.t * 25) * .08; }
     if (mode === 'wet') B.rotation.z = Math.sin(this.t * 40) * .04;
     if (mode === 'slip') B.position.y = .05;
+    if (this._ease) {
+      const e = this._ease; e.k -= dt / e.dur;
+      if (e.k <= 0) this._ease = null;
+      else {
+        const s = e.k * e.k * (3 - 2 * e.k), c = Math.cos(this.yaw), sn = Math.sin(this.yaw);
+        // من إحداثيات الدنيا لإحداثيات الشخصية
+        B.position.x += (e.dx * c - e.dz * sn) * s; B.position.z += (e.dx * sn + e.dz * c) * s; B.position.y += e.dy * s;
+        B.rotation.y += e.dyaw * s;
+      }
+    }
     this.blob.visible = !['sleep', 'lie', 'nap'].includes(mode) && this.root.position.y < .1;
   }
 }
@@ -452,10 +512,14 @@ export class Avatar extends Character {
 export async function loadProp(name, height) {
   const g = await loadGLB(name);
   const m = cloneSkinned(g.scene);
-  const box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3());
-  m.scale.setScalar(height / size.y);
-  const b2 = new THREE.Box3().setFromObject(m); m.position.y -= b2.min.y;
-  m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  // الموديلات اللي بعضم (زي القطة) لازم نقيسها بعد العضم ما يتحرك، لأن حجمها الحقيقي غير حجم الشكل الخام بـ100 مرة.
+  // قبل كده القطة كانت بتطلع أصغر من حبة رز فمش باينة خالص (نسخة 136)
+  let skinned = false; m.traverse(o => { if (o.isSkinnedMesh) skinned = true; });
+  const measure = () => { m.updateMatrixWorld(true); if (skinned) m.traverse(o => { if (o.isSkinnedMesh) o.skeleton.update(); }); return new THREE.Box3().setFromObject(m, skinned); };
+  const size = measure().getSize(new THREE.Vector3());
+  m.scale.setScalar(height / (size.y || 1));
+  const b2 = measure(); m.position.y -= b2.min.y;
+  m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.isSkinnedMesh) o.frustumCulled = false; } });
   const wrap = new THREE.Group(); wrap.add(m);
   const mixer = g.animations.length ? new THREE.AnimationMixer(m) : null;
   const clips = {}; g.animations.forEach(c => (clips[c.name.split('|').pop()] = c));

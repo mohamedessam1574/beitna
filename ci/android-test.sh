@@ -13,6 +13,7 @@ timeout 120 adb wait-for-device; for i in $(seq 100); do [ "$(adb shell getprop 
 # شهادة تجربة مؤقتة على المحاكي بس
 keytool -genkeypair -keystore /tmp/d.jks -storepass android -alias d -dname CN=d -keyalg RSA -validity 30 2>/dev/null
 BT=$(ls -d $ANDROID_HOME/build-tools/[0-9]* | grep -v rc | sort -V | tail -1); $BT/zipalign -f -p 4 $APK /tmp/d.apk; $BT/apksigner sign --ks /tmp/d.jks --ks-pass pass:android /tmp/d.apk
+adb shell settings put secure immersive_mode_confirmations confirmed; adb shell wm size 540x1200; adb shell wm density 210
 adb install -r /tmp/d.apk; adb shell dumpsys package com.google.android.webview | grep -m1 versionName
 shot(){ adb exec-out screencap -p > /tmp/s.png; convert /tmp/s.png -resize 50% -quality 80 $O/and-$1.jpg 2>/dev/null || cp /tmp/s.png $O/and-$1.png; }
 log(){ adb logcat -d -s BEITNA:I AndroidRuntime:E | tail -30; adb logcat -c; }

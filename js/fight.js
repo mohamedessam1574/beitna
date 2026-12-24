@@ -50,6 +50,7 @@ export function initFight(ctx) {
     const pc = p.char, m = me();
     if (busyPose(pc)) return toast(`${p.data.name} ${vf(p.data.g, 'مش فاضي', 'مش فاضية')} دلوقتي 😅`);
     if ((mv === 'push' || mv === 'spin') && pc.pose) return toast(`استنى لما ${vf(p.data.g, 'يقوم', 'تقوم')} 😄`);
+    if (live() && !back && ![F.a, F.v, F.runner, F.chaser].includes(uid())) return toast('فيه خناقة هزار شغالة، استنى لما تخلص 😂');
     if (ctx.state().hold) return toast('إيدك مشغولة، خلّص اللي معاك الأول ✋');
     const tok = ++flow;
     hideBar();

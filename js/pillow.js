@@ -208,9 +208,9 @@ export function initPillow(ctx) {
   /* =================== الرمي =================== */
   // بنختار هدف: حبيبك لو قريب، وإلا ضيف قريب، وإلا قدامك
   function pickTarget() {
-    const m = me(), p = ctx.partnerHere();
+    const m = me();
     const cands = [];
-    if (p && p.char.root.visible) cands.push({ kind: 'p', u: p.uid, c: p.char, name: p.data.name, g: p.data.g });
+    ctx.mates().forEach(p => { if (p.char.root.visible) cands.push({ kind: 'p', u: p.uid, c: p.char, name: p.data.name, g: p.data.g }); });
     (ctx.guestChars ? ctx.guestChars() : []).forEach(g => cands.push({ kind: 'g', gi: g.i, c: g.char, name: g.name, g: g.g }));
     let best = null, bd = 11;
     for (const c of cands) { const d = Math.hypot(c.c.pos.x - m.pos.x, c.c.pos.z - m.pos.z); if (d < bd && d > .5) { bd = d; best = c; } }

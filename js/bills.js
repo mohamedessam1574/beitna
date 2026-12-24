@@ -2,7 +2,7 @@
 // مع الإيجار. لو اتأخرت بييجي إنذار على باب البيت، ولو اتسابت بعده النور يقطع لحد ما تتدفع.
 // العدّ على أيام اللعب بس، ومفيش غياب بيعمل دين. الدفع مرة واحدة حتى لو انتو الاتنين دوستوا مع بعض (sim.js للحساب).
 import * as THREE from 'three';
-import { addUse, makeBill, billStage, cairo, clamp, BILL, USEH } from './sim.js?v=178';
+import { addUse, makeBill, billStage, cairo, clamp, BILL, USEH } from './sim.js?v=179';
 
 const MN = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 const monName = id => MN[+String(id).slice(5, 7) - 1] || '';

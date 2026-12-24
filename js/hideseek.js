@@ -115,8 +115,10 @@ export function initHS(ctx) {
   const openProp = (id, ms = 1800) => { const p = Object.values(props).find(q => q.it === id); if (!p) return; p.open = 1; if (ms) setTimeout(() => { if (propsOn) p.open = 0; }, ms); };
 
   /* ---------- مين المستخبي ---------- */
-  const hiderChar = () => hs && (hs.hider === 'bot' ? bot : hs.hider === uid() ? ctx.me() : ctx.partner()?.char);
-  const seekerChar = () => hs && (hs.seeker === uid() ? ctx.me() : ctx.partner()?.char);
+  // اللي بيلعب معايا بالذات (في بيت الصحاب ممكن يكون فيه ناس تانية أقرب)
+  const P = () => { const o = hs && [hs.seeker, hs.hider].find(u => u && u !== uid() && u !== 'bot'); return o && ctx.mateBy ? ctx.mateBy(o) : ctx.partner(); };
+  const hiderChar = () => hs && (hs.hider === 'bot' ? bot : hs.hider === uid() ? ctx.me() : P()?.char);
+  const seekerChar = () => hs && (hs.seeker === uid() ? ctx.me() : P()?.char);
   // المستخبي عند اللي بيدوّر بيبان بس لو شخصية اللي بيدوّر شايفاه فعلًا (مفيش حيطة ولا عفش في النص)
   let occ = [];
   function buildOcc() {
@@ -230,7 +232,7 @@ export function initHS(ctx) {
     if (dist(me.pos, [b.x, b.z]) < .4 || !ctx.walkTo(b.x, b.z, atBase)) atBase();
   }
   function hideMenu() {
-    ctx.openPanel('hs', '🫣 استخبى فين؟', `<p style="color:var(--muted);margin:0 2px 8px">اختار مكان وشخصيتك هتجري تستخبى فيه. ${esc(ctx.partner()?.data?.name || '')} وشه في الحيطة دلوقتي 😉. خلي بالك: ورا العفش ممكن راسك تبان من بعيد، وجوه الدولاب محدش يشوفك غير لما يفتحه</p><div class="hsgrid">${availSpots().map(([id, n]) => `<button data-sp="${id}">${n}</button>`).join('')}</div>`);
+    ctx.openPanel('hs', '🫣 استخبى فين؟', `<p style="color:var(--muted);margin:0 2px 8px">اختار مكان وشخصيتك هتجري تستخبى فيه. ${esc(P()?.data?.name || '')} وشه في الحيطة دلوقتي 😉. خلي بالك: ورا العفش ممكن راسك تبان من بعيد، وجوه الدولاب محدش يشوفك غير لما يفتحه</p><div class="hsgrid">${availSpots().map(([id, n]) => `<button data-sp="${id}">${n}</button>`).join('')}</div>`);
     $('panelBody').querySelectorAll('[data-sp]').forEach(b => b.onclick = () => {
       const id = b.dataset.sp, hp = hidePos(id); $('panel').classList.add('hide');
       const tg = walkTarget(id); ctx.walkTo(tg[0], tg[1], () => settle(id, hp)) || settle(id, hp);
@@ -257,7 +259,7 @@ export function initHS(ctx) {
     $('hsAgain').onclick = () => {
       $('modal').classList.add('hide');
       if (bot) { onHs(null); startBot(); return; }
-      if (!ctx.partner()) return;
+      if (!P()) return;
       net.set('hs', { id: Date.now(), seeker: hs.hider, hider: hs.seeker, phase: 'hide', t0: now(), spot: null, base: hs.base });
     };
     const id = hs.id;
@@ -269,7 +271,7 @@ export function initHS(ctx) {
     if (iSeek && ctx.me().mode === 'count') { ctx.me().act('idle'); ctx.publish({ act: null, face: null }); }
   }
   function reveal() {
-    const p = ctx.partner(); if (p && p.char) { p.char.root.visible = true; p.char.root.userData.hideTag = false; }
+    const p = P(); if (p && p.char) { p.char.root.visible = true; p.char.root.userData.hideTag = false; }
     const me = ctx.me(); if (me) { me.root.visible = true; me.root.userData.hideTag = false; }
     if (bot) bot.root.visible = true;
   }
@@ -320,7 +322,7 @@ export function initHS(ctx) {
     if (!hs || hs.phase !== 'seek') return;
     const c = hiderChar(); if (c) c.root.visible = true;
     const d = spotDef(hs.spot); if (d && d[2] === 'in' && !hs.out) openProp(hs.spot, 0);
-    sfx('scream', { g: hs.hider === 'bot' ? bot?.g : ctx.partner()?.data?.g });
+    sfx('scream', { g: hs.hider === 'bot' ? bot?.g : P()?.data?.g });
     updHs({ phase: 'end', found: true, winner: uid() });
   }
 
@@ -337,7 +339,7 @@ export function initHS(ctx) {
   function hsTick(dt) {
     animProps(dt);
     botTick(dt);
-    [ctx.me(), ctx.partner()?.char].forEach(c => c && c.mode === 'count' && coverEyes(c));
+    [ctx.me(), P()?.char].forEach(c => c && c.mode === 'count' && coverEyes(c));
     if (!hs) return;
     const iSeek = hs.seeker === uid(), me = ctx.me();
     if (hs.phase === 'hide') {
@@ -347,7 +349,7 @@ export function initHS(ctx) {
       blind.classList.toggle('hide', !iSeek);
       if (iSeek) {
         const n = Math.min(T, Math.floor(T - l) + 1);
-        blind.innerHTML = `<div><div style="font-size:70px">🙈</div><b>${n}</b><span>وشك في الحيطة وبتعدّ… ${esc(hs.hider === 'bot' ? 'الكمبيوتر' : ctx.partner()?.data?.name || '')} بيستخبى</span></div>`;
+        blind.innerHTML = `<div><div style="font-size:70px">🙈</div><b>${n}</b><span>وشك في الحيطة وبتعدّ… ${esc(hs.hider === 'bot' ? 'الكمبيوتر' : P()?.data?.name || '')} بيستخبى</span></div>`;
         if (n !== lastL) { lastL = n; sfx('tick', { vol: .5 }); }
       }
       if (hs.hider === 'bot' && iSeek) { if (bot) bot.root.visible = false; }
@@ -371,7 +373,7 @@ export function initHS(ctx) {
     while (noiseI < noiseT.length && el >= noiseT[noiseI][0]) {
       const kind = noiseT[noiseI++][1];
       if (el - noiseT[noiseI - 1][0] > 2 || !hc) continue;
-      const at = { x: hc.pos.x, z: hc.pos.z }, g = hs.hider === 'bot' ? hc.g : hs.hider === uid() ? me.g : ctx.partner()?.data?.g;
+      const at = { x: hc.pos.x, z: hc.pos.z }, g = hs.hider === 'bot' ? hc.g : hs.hider === uid() ? me.g : P()?.data?.g;
       if (iSeek) {
         if (kind === 'giggle') sfx('laugh', { at, g, vol: .32, rate: 1.12, near: 1, far: 13 });
         else if (kind === 'creak') sfx(Math.random() < .5 ? 'creak' : 'squeak', { at, vol: .9, near: 1, far: 12 });

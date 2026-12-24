@@ -9,7 +9,7 @@
 // - أكل السمك وانت واقف بترش بصوابعك، وغسيل الوش بمية نازلة من الحنفية
 // - النوم على الكنبة: مخدة تحت راسك، ركبة متنية ودراعات مرتاحة، والكوتشي مقلوع جنب الكنبة
 import * as THREE from 'three';
-import { eachBody } from './bodies.js?v=178';
+import { eachBody } from './bodies.js?v=179';
 
 export function initReal(ctx) {
   const { world, scene, sfx } = ctx;
@@ -273,7 +273,7 @@ export function initReal(ctx) {
   const chairs = [];
   function tableChairs(dt, cs) {
     const T = I('table'); if (!T || !T.obj) return;
-    if (!chairs.length) T.obj.children.forEach(o => { if (o.isGroup && Math.abs(Math.abs(o.position.z) - .72) < .01) chairs.push({ o, z: o.position.z, k: 0, sat: false }); });
+    if (!chairs.length) T.obj.children.forEach(o => { if (o.isGroup && Math.abs(Math.abs(o.position.z) - .72) < .01) chairs.push({ o, a: 'z', z: o.position.z, k: 0, sat: false }); else if (o.userData.end) chairs.push({ o, a: 'x', z: o.position.x, k: 0, sat: false }); });
     if (ctx.hsOn && ctx.hsOn()) return;
     T.obj.updateMatrixWorld();
     for (const ch of chairs) {
@@ -288,7 +288,7 @@ export function initReal(ctx) {
       const was = ch.k;
       ch.k += Math.max(-dt * 2.2, Math.min(dt * 2.6, (out ? 1 : 0) - ch.k));
       if (was < .05 && ch.k >= .05) sfx('drawer', { at: { x: w.x, z: w.z }, vol: .25 });
-      if (was !== ch.k || Math.abs(ch.o.position.z - ch.z) > .001 && ch.k === 0) ch.o.position.z = ch.z + Math.sign(ch.z) * sm(ch.k) * .32;
+      if (was !== ch.k || Math.abs(ch.o.position[ch.a] - ch.z) > .001 && ch.k === 0) ch.o.position[ch.a] = ch.z + Math.sign(ch.z) * sm(ch.k) * .32;
     }
   }
 

@@ -3,9 +3,9 @@
 // بتتمطع وتلحس نفسها، بتخربش الكنبة وتوقّع الريموت من على الترابيزة، بتمشي وراك وتتمسح في رجلك وتقعد في حضنك،
 // وبتتخض وتستخبى لما الحرامي يدخل. جهاز واحد (الأصغر في الـ uid) هو اللي بيقرر، والتاني بيشوف نفس الخطة بالظبط.
 import * as THREE from 'three';
-import { addBody } from './bodies.js?v=178';
-import { buildCat } from './catmodel.js?v=178';
-import { petHand } from './body.js?v=178';
+import { addBody } from './bodies.js?v=179';
+import { buildCat } from './catmodel.js?v=179';
+import { petHand } from './body.js?v=179';
 
 export const CAT_DOOR = [-4.72, 6.88];
 const BOWL = { x: 6.0, z: 5.64 }, WATER = { x: 6.32, z: 5.64 };

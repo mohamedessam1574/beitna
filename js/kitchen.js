@@ -1,6 +1,6 @@
 // 🍳 المطبخ بجد: تطبخ بخطوات (التلاجة ← الرخامة ← البوتاجاز)، الأكل يستوي بوقت وممكن يتحرق،
 // تغرفه في طبق وتشيله في إيدك، وتأكّل حبيبك بالمعلقة. وكمان شاي وقهوة، غطا لو نام، وببرونة للنونة.
-import { K } from './kind.js?v=178';
+import { K } from './kind.js?v=179';
 import * as THREE from 'three';
 
 export const DISHES = {
@@ -275,7 +275,7 @@ export function initKitchen(ctx) {
       me().face(tb.x, tb.z); me().act('give'); ctx.publish({ act: 'give', obj: null, face: [tb.x, tb.z] });
       sfx('cutlery', { at: { x: tb.x, z: tb.z } });
       await wait(1200); if (!alive(tok, 'give')) return;
-      const r = await net.tx('kitchen/table', cur => cur ? undefined : { dish: h.d, by: uid(), name: myName(), g: myG(), q: h.q, n: 2, t: now() });
+      const r = await net.tx('kitchen/table', cur => cur ? undefined : { dish: h.d, by: uid(), name: myName(), g: myG(), q: h.q, n: K.fr ? 6 : 2, t: now() });
       ctx.goIdle();
       if (!r.committed) return toast('السفرة عليها أكل 🍽️');
       setHold(null);
@@ -288,7 +288,7 @@ export function initKitchen(ctx) {
     setTimeout(async () => {
       if (!alive(tok, 'dine') || !table) return;
       let got = null;
-      const r = await net.tx('kitchen/table', cur => { if (!cur || !(cur.n > 0)) return undefined; got = cur; return cur.n > 1 ? { ...cur, n: cur.n - 1 } : null; });
+      const r = await net.tx('kitchen/table', cur => { if (!cur || !(cur.n > 0)) return undefined; got = cur; return cur.n > 1 ? { ...cur, n: cur.n - 1, ...(K.fr ? { e: { ...(cur.e || {}), ['s' + (st().sp || 0)]: 1 } } : {}) } : null; });
       if (!r.committed || !got) return;
       const d = DISHES[got.dish];
       addFood(uid(), d.h + (got.q || 0) * 3);
@@ -809,8 +809,8 @@ export function initKitchen(ctx) {
   function drawTable() {
     tablePlates.forEach(p => p.parent && p.parent.remove(p)); tablePlates = [];
     const tb = world.items.table; if (!tb || !table) return;
-    const n = Math.max(0, Math.min(2, table.n || 0));
-    [[-.4, -.3], [.4, .3]].slice(0, n).forEach(([x, z]) => { const p = makeProp({ t: 'plate', d: table.dish, b: 0 }); p.position.set(x, .795, z); tb.obj.add(p); tablePlates.push(p); });
+    const n = Math.max(0, Math.min(2, table.n || 0)), E = table.e || {};
+    (K.fr ? [[-.4, -.3], [.4, .3], [.4, -.3], [-.4, .3], [.68, 0], [-.68, -.14]].filter((_, i) => !E['s' + i]) : [[-.4, -.3], [.4, .3]].slice(0, n)).forEach(([x, z]) => { const p = makeProp({ t: 'plate', d: table.dish, b: 0 }); p.position.set(x, .795, z); tb.obj.add(p); tablePlates.push(p); });
   }
 
   /* =================== الألبوم =================== */

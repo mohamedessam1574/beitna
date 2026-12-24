@@ -70,6 +70,7 @@ export function initPrank(ctx) {
       return;
     }
     net.event(p.uid, { type: 'prank', kind, id, name: ctx.myName() });
+    ctx.mates().forEach(m => m.uid !== p.uid && net.event(m.uid, { type: 'prank', see: p.uid, kind, id }));   // باقي الشلة بيتفرجوا (نسخة 179)
     spawn(kind, id, p.char, false);
     sfx('pop'); ctx.bubble(me, ['هههههه 😂', 'خدي دي 😈', 'مقلب يا حلوة 😂'][(Math.random() * 3) | 0]);
     ctx.reward({ xp: 5, love: 1 });
@@ -100,6 +101,7 @@ export function initPrank(ctx) {
 
   /* ---------- لما المقلب ييجي عليا ---------- */
   function onPrank(ev) {
+    if (ev.see) { const v = ctx.mateBy(ev.see); if (v && v.char.root.visible) spawn(ev.kind, ev.id, v.char, false); return; }
     const me = ctx.me();
     if (ev.type === 'prankEnd') { ents.filter(e => e.id === ev.id).forEach(remove); if (ev.msg) toast(ev.msg, 2500); return; }
     const kind = ev.kind;
@@ -108,7 +110,7 @@ export function initPrank(ctx) {
       if (navigator.vibrate) try { navigator.vibrate([100, 50, 200]); } catch { }
       showRevenge(ev.name); return;
     }
-    spawn(kind, ev.id, me, true);
+    spawn(kind, ev.id, me, true); ents.forEach(x => { if (x.id === ev.id) x.from = ev.from; });
     if (kind === 'roach') {
       sfx('scream', { g: ctx.me()?.g }); react('scared', 1.5); ctx.bubble(me, 'صرصاااااار 😱😱');
       toast('دوس على الصرصار عشان تموّته 👟', 3000);
@@ -133,7 +135,7 @@ export function initPrank(ctx) {
   function squash() {
     const e = ents.find(x => x.kind === 'roach' && x.mine); if (!e) return;
     sfx('squash'); ctx.flyEmoji(ctx.me(), '👟'); ctx.bubble(ctx.me(), 'خلصت عليه 😤👟');
-    const from = ctx.partner(); from && net.event(from.uid, { type: 'prankEnd', id: e.id, msg: `${ctx.myName()} داس على الصرصار 👟😂` });
+    const from = e.from; from && net.event(from, { type: 'prankEnd', id: e.id, msg: `${ctx.myName()} داس على الصرصار 👟😂` });
     remove(e); ctx.reward({ xp: 5 });
   }
   function remove(e) {
@@ -170,7 +172,7 @@ export function initPrank(ctx) {
         if (e.mine && !e.slipped && Math.hypot(me.pos.x - e.x, me.pos.z - e.z) < .55) {
           e.slipped = true; sfx('slip'); react('slip', 2.2); ctx.bubble(me, 'آآآآآآه 🍌😵');
           if (navigator.vibrate) try { navigator.vibrate(250); } catch { }
-          const from = ctx.partner(); from && net.event(from.uid, { type: 'prankEnd', id: e.id, msg: `${ctx.myName()} اتزحلق 😂🍌` });
+          const from = e.from; from && net.event(from, { type: 'prankEnd', id: e.id, msg: `${ctx.myName()} اتزحلق 😂🍌` });
           setTimeout(() => remove(e), 1500);
         }
         if (e.t > e.life) remove(e);

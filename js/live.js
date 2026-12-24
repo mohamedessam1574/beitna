@@ -5,7 +5,7 @@
 // لو الشبكتين مش راضيين يوصلوا لبعض (بيحصل على نت الموبايل): الصوت بيعدي متشفّر من بيت اللعبة نفسه، في 4 خانات بتتكتب فوق بعضها
 //   micair/{uid}/{0..3} وبتتمسح أول ما الكلام يسكت. مفيش أي تسجيل، والسيرفر مش معاه المفتاح.
 // المايك عمره ما بيفتح لوحده: بيفتح بالزرار بس، وبيتقفل بجد (مش كتم) لما تدوس تاني.
-import { audioCtx, liveMode, duck, sfx } from './audio.js?v=178';
+import { audioCtx, liveMode, duck, sfx } from './audio.js?v=179';
 
 const STUN = ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'];
 // Open Relay (metered.ca): وسيط مجاني عام للشبكات الصعبة، وكلمة السر دي منشورة عندهم للكل. الصوت بيعدي منه متشفّر
@@ -248,7 +248,7 @@ export function initLive(x) {
   /* ---------- الزرار ---------- */
   const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
   const btn = document.createElement('button'); btn.id = 'liveBtn'; btn.className = 'round lv-off'; btn.type = 'button';
-  btn.innerHTML = '<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11.5" rx="3" fill="currentColor" stroke="none"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.8 21h6.4"/><path class="sl" d="M4 3.5l16 17"/></svg><i class="lv-dot"></i><span class="lv-say"></span>';
+  btn.innerHTML = BTN;
   const chip = btn.querySelector('.lv-say'), side = document.querySelector('.side'); side.prepend(btn);
   btn.onclick = e => { e.stopPropagation(); if (e.target === chip) return void info(); mine.on ? closeMic() : openMic(); };
   const home = document.getElementById('btnHome') || btn, hud = document.getElementById('hud'); let big = [], bigN = 0, col = false, sayT = 0, sayS = '', cls = '', chS = '', titS = '';
@@ -339,6 +339,7 @@ export function initLive(x) {
   };
 }
 
+const BTN = '<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11.5" rx="3" fill="currentColor" stroke="none"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.8 21h6.4"/><path class="sl" d="M4 3.5l16 17"/></svg><i class="lv-dot"></i><span class="lv-say"></span>';
 const CSS = `
 #liveBtn{display:grid;place-items:center;transition:background .2s;--l:0;direction:rtl}
 #liveBtn .sl{stroke-width:2.6}#liveBtn.lv-on .sl{display:none}
@@ -362,3 +363,5 @@ body.building #liveBtn{display:none}
 @keyframes lvb{from{transform:scaleY(.45)}to{transform:scaleY(1.05)}}
 @media (orientation:landscape) and (max-height:520px){.side.lv-c~.more{bottom:calc(env(safe-area-inset-bottom) + 110px)}.side:not(.lv-c)>#liveBtn{right:calc(100% + 6px);bottom:0}}
 `;
+// المايك الجماعي في بيت الصحاب (glive.js) بيستعمل نفس الأدوات من هنا
+export const liveKit = { iceServers, tune, worklet, filt, adEnc, adDec, can, b64, un64, rms, rnd, now, OPUS_E, OPUS_D, MIC, RATE, FR, GROUP, TEST, BTN, CSS, audioCtx, liveMode, duck, sfx };

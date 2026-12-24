@@ -1,6 +1,7 @@
 // 👭 بيت الصحاب (نسخة 178): بينزل لوحده لبيوت الصحاب بس، فبيت الحبايب مبيحمّلش منه حاجة.
 // ممنوع يستورد من باقي ملفات اللعبة (غير three): اللي محتاجه بييجي في ctx، عشان ميبقاش فيه نسختين من نفس الملف (tools/release.mjs بيتأكد).
 import * as THREE from 'three';
+import { initGLive } from './glive.js?v=179';
 
 /* ======================= الكلام ======================= */
 // بيت الصحاب مفيهوش كلام حب ولا قلوب ولا نونة. أي جملة في اللعبة بتعدّي من هنا، وكلام الشات اللي بتكتبوه وأساميكم محدش بيلمسهم.
@@ -77,11 +78,38 @@ function layout({ world }) {
   // سجادة مدوّرة في نص كل أوضة
   const rug = (x, z, r, c1, c2) => { const g = new THREE.Group(); [[r, c1, .0], [r * .78, c2, .002], [r * .5, c1, .004], [r * .22, c2, .006]].forEach(([q, c, y]) => { const m = new THREE.Mesh(new THREE.CircleGeometry(q, 40), M(c, { roughness: 1 })); m.rotation.x = -Math.PI / 2; m.position.y = .066 + y; m.receiveShadow = true; g.add(m); }); world.add(g, x, z); };
   rug(-4.5, -2.15, 1.05, '#e6d3b8', '#b9805a'); rug(5.5, -2.2, .95, '#cfe0e8', '#7f9fb8');
+  sixSeats(world);
   // الكود القديم بيدوّر على «bed» و«wardrobe»: بيلاقي أول سرير وأول دولاب (نفسهم عند الكل)
   Object.defineProperty(I, 'bed', { get: () => beds[0], configurable: true, enumerable: false });
   Object.defineProperty(I, 'wardrobe', { get: () => wards[0], configurable: true, enumerable: false });
   world.beds = beds; world.wards = wards;
   return { beds, wards, plates };
+}
+
+// مكان لـ 6 (نسخة 179): السفرة بست كراسي، وكرسيين بين باج قدام التلفزيون
+const ENDS = [[1.1, 0, -Math.PI / 2], [-1.1, 0, Math.PI / 2]];
+function sixSeats(world) {
+  const { F, M, grid } = world, e = Object.values(world.movables).find(e => e.it && e.it.id === 'table');
+  if (e) {
+    ENDS.forEach(([x, z, r]) => { const c = F.chair(); c.userData.mv = 1; c.userData.end = 1; c.position.set(x, 0, z); c.rotation.y = r; c.traverse(o => { if (o.isMesh) { o.userData.item = 'table'; o.userData.mov = e.key; world.pickables.push(o); } }); e.obj.add(c); });
+    e.def.spots = [...e.def.spots, { ax: 1.15, az: -.85, px: .4, pz: -.72, py: .48, ry: 0 }, { ax: -1.15, az: .85, px: -.4, pz: .72, py: .48, ry: Math.PI }, { ax: 1.3, az: .75, px: 1.1, pz: 0, py: .48, ry: -Math.PI / 2 }, { ax: -1.3, az: -.75, px: -1.1, pz: 0, py: .48, ry: Math.PI / 2 }];
+    const side = on => ENDS.forEach(([x]) => { const c = Math.cos(e.ry), s = Math.sin(e.ry); grid[on ? 'blockRect' : 'unblockRect'](e.x + x * c, e.z - x * s, .5, .5, e.ry, .16); }), mv = world.moveItem, cp = world.canPlace;
+    world.moveItem = (k, ...a) => { if (k === e.key) side(0); mv(k, ...a); if (k === e.key) side(1); };
+    world.canPlace = (q, ...a) => { if (q === e) side(0); const r = cp(q, ...a); if (q === e) side(1); return r; };
+    side(1); world.moveItem(e.key, e.x, e.z, e.ry);
+  }
+  // الكنبة لتلاتة
+  const sf = Object.values(world.movables).find(e => e.it && e.it.id === 'sofa');
+  if (sf) {
+    const S = sf.def.spots.map(s => ({ ...s })), at = x => ({ ax: x, az: .95, px: x, pz: .05, py: .42 }); S[5] = at(-.80); sf.def.spots = S;
+    world.moveItem(sf.key, sf.x, sf.z, sf.ry);
+  }
+  const bean = c => {
+    const g = new THREE.Group(), m = M(c, { roughness: .95 }), P = [[0, 0], [.36, 0], [.45, .06], [.48, .17], [.45, .29], [.36, .37], [.2, .385], [0, .37]].map(p => new THREE.Vector2(...p));
+    const b = new THREE.Mesh(new THREE.LatheGeometry(new THREE.SplineCurve(P).getPoints(28), 30), m); b.scale.z = 1.04; b.castShadow = b.receiveShadow = true; g.add(b);
+    const k = new THREE.Mesh(new THREE.SphereGeometry(.34, 26, 18), m); k.scale.set(1.12, 1.15, .52); k.position.set(0, .46, -.33); k.rotation.x = -.22; k.castShadow = k.receiveShadow = true; g.add(k); return g;
+  };
+  [[-5.35, 1.45, -Math.PI / 2 - .5, '#d2703a'], [-4.75, 5.1, -Math.PI / 2 + .5, '#3a9696']].forEach(([x, z, r, c], i) => world.add(bean(c), x, z, r, [.95, 1.0, .12], { id: 'bean' + i, name: 'البين باج', actions: [{ id: 'sit', label: 'اقعد' }, { id: 'watch', label: 'اتفرج على التلفزيون' }], spots: [{ az: .95, pz: .06, py: .36 }] }));
 }
 
 /* ======================= البيت ======================= */
@@ -143,7 +171,7 @@ export async function open({ net, world, kind, profile, $ }) {
     act(id, item) { },
     /* ---------- النوم: كل واحد في سريره ---------- */
     sleep: { goSleep: item => at(item.slot).goSleep(item), mateActions: () => [], act() { }, update(dt, t) { sleepTick(dt, t); }, dbg: () => sleeps.map(s => s && s.dbg()) },
-    emote, onEvent, post,
+    emote, onEvent, post, glive: initGLive,
   };
   function at(i) {
     if (sleeps[i]) return sleeps[i];

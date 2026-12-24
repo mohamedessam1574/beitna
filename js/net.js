@@ -1,5 +1,5 @@
 // الأونلاين: Firebase Realtime Database + وضع تجربة من غير نت
-import { firebaseConfig } from './config.js?v=177';
+import { firebaseConfig } from './config.js?v=178';
 
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const online = !!firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith('PASTE');
@@ -30,7 +30,7 @@ export class LocalNet {
     this.uid = 'me'; this.offline = true; this.subs = [];
     try { this.db = JSON.parse(localStorage.getItem('beitna_local') || '{}'); } catch { this.db = {}; }
   }
-  async create() { this.code = 'TAJRBA'; return this.code; }
+  async create(profile, kind) { this.code = 'TAJRBA'; if (kind || this._get('meta')) this._put('meta', kind ? { kind } : null); return this.code; }
   async join(code) { this.code = code; return true; }
   start() { }
   now() { return Date.now(); }
@@ -63,7 +63,7 @@ export class LocalNet {
 /* ---------- Firebase ---------- */
 class FireNet {
   async init() {
-    const { app: { initializeApp }, auth, db } = await import('./fb.js?v=177');
+    const { app: { initializeApp }, auth, db } = await import('./fb.js?v=178');
     this.D = db;
     const app = initializeApp(firebaseConfig);
     // ?fresh = هوية جديدة مؤقتة (للتجربة من نفس الجهاز كلاعب تاني)
@@ -80,13 +80,13 @@ class FireNet {
   now() { return Date.now() + this.offset; }
   r(p) { return this.D.ref(this.db, `houses/${this.code}/${p}`); }
 
-  async create(profile) {
+  async create(profile, kind) {   // kind: نوع البيت (kind.js)، وبيت الحبايب مبيكتبش حاجة
     const D = this.D;
     for (let tries = 0; tries < 5; tries++) {
       const code = newCode();
       try {
         await D.update(D.ref(this.db, `houses/${code}`), {
-          meta: { created: D.serverTimestamp(), by: this.uid },
+          meta: { created: D.serverTimestamp(), by: this.uid, ...(kind ? { kind } : {}) },
           [`members/${this.uid}`]: { name: profile.name, g: profile.g, at: D.serverTimestamp() },
         });
         this.code = code; return code;

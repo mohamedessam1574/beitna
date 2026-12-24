@@ -262,6 +262,8 @@ function puff(dur, vol, f0, f1, delay, at, q = 1.4) {
   src.onended = () => { try { out.disconnect(); out._pan && out._pan.disconnect(); } catch { } };
 }
 const SYN = {
+  // كف في كف (نسخة 178)
+  clap1: (o = {}) => { const at = o.at || null, v = o.vol ?? 1; puff(.035, .6 * v, 1900, 1200, 0, at, 1.1); puff(.09, .22 * v, 1100, 700, .012, at, 1.6); },
   // التواليت (نسخة 149): الشطاف، ورق التواليت، التانك وهو بيتملي، بخاخة المعطر، الغطا
   shattaf: (o = {}) => { const at = o.at || null, v = o.vol ?? 1; for (let i = 0; i < 4; i++) puff(.62, .2 * v, 2600 - i * 120, 2100, i * .5, at, .9); },
   tpaper: (o = {}) => { const at = o.at || null, v = o.vol ?? 1; for (let i = 0; i < 5; i++) puff(.07, .16 * v, 1700, 1200, i * .1, at, 1.1); puff(.16, .22 * v, 3200, 1800, .55, at, 1.4); },

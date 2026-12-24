@@ -1,10 +1,13 @@
 // 🏡 الحياة اليومية (نسخة 156): الملف ده بيربط أنظمة الحياة (الطاقة والمرض، وبعدهم المصاريف والبيت والمشاعر) بباقي اللعبة،
 // عشان main.js يفضل خفيف. كل نظام في ملفه، وكلهم بيستخدموا شريط واحد رفيع فوق (notes.js).
-import { initNotes } from './notes.js?v=177';
-import { initBills } from './bills.js?v=177';
-import { initHouse } from './house.js?v=177';
-import { initMood } from './mood.js?v=177';
-import { initHealth } from './health.js?v=177';
+import { initNotes } from './notes.js?v=178';
+import { initBills } from './bills.js?v=178';
+import { initHouse } from './house.js?v=178';
+import { initMood } from './mood.js?v=178';
+import { K } from './kind.js?v=178';
+// بيت الصحاب مفيهوش زعل ومصالحة زي الحبايب (نسخة 178)
+const NOMOOD = { act() { }, update() { }, cold: () => false, face: () => ({}), chore() { }, good() { } };
+import { initHealth } from './health.js?v=178';
 
 export function initDaily(ctx) {
   const X = { ...ctx };
@@ -14,7 +17,7 @@ export function initDaily(ctx) {
   let mv = {}; X.mateActive = () => { const p = ctx.partnerHere(); if (!p) return false; const q = p.char.pos, t = performance.now(); if (!mv.p || mv.u !== p.uid || Math.hypot(q.x - mv.p[0], q.z - mv.p[1]) > .4 || mv.m !== p.char.mode) mv = { u: p.uid, p: [q.x, q.z], m: p.char.mode, t }; return t - mv.t < 180e3 && !['sleep', 'nap'].includes(p.char.mode); };
   X.camDist = c => { const p = ctx.camera.position, dx = p.x - c.pos.x, dy = p.y - 1.4, dz = p.z - c.pos.z; return dx * dx + dy * dy + dz * dz; };
   X.notes = initNotes(X);
-  const health = initHealth(X), house = initHouse(X); X.leak = () => house.leak(); const bills = initBills(X), mood = (X.tidy = () => house.tidy(), X.illOf = u => health.illOf(u), X.tiredOf = u => health.tired(u), X.cutOff = () => bills.cut(), initMood(X)), L = [mood, health, bills, house];
+  const health = initHealth(X), house = initHouse(X); X.leak = () => house.leak(); const bills = initBills(X), mood = (X.tidy = () => house.tidy(), X.illOf = u => health.illOf(u), X.tiredOf = u => health.tired(u), X.cutOff = () => bills.cut(), K.fr ? NOMOOD : initMood(X)), L = [mood, health, bills, house];
   X.moodFace = (c, u) => mood.face(c, u); X.did2 = () => mood.chore();
   const safe = (n, f) => { try { return f(); } catch (e) { const k = 'w' + n; if ((safe[k] = (safe[k] || 0) + 1) < 4) console.warn('daily ' + n, e); } };
   return {

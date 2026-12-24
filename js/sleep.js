@@ -10,7 +10,8 @@ const HUG_GAP = .32;      // المسافة بين وسطكم في الحضن (�
 
 export function initSleep(ctx) {
   const { scene, world, net } = ctx;
-  const bed = world.items.bed; if (!bed) return null;
+  // ctx.bed: سرير فردي في بيت الصحاب (نسخة 178)، كل سرير بيشيل واحد بس ومن غير حضن
+  const ONE = !!ctx.bed, bed = ctx.bed || world.items.bed; if (!bed) return null;
   const B0 = bed.obj, me = () => ctx.me(), now = () => net.now();
   const V = () => new THREE.Vector3();
   const _a = V(), _b = V(), _c = V(), _l = V(), UP = new THREE.Vector3(0, 1, 0), DOWN = new THREE.Vector3(0, -1, 0);
@@ -18,11 +19,11 @@ export function initSleep(ctx) {
   const wp = (c, n, out) => { const b = bone(c, n); return b ? b.getWorldPosition(out) : null; };
   const pron = g => g === 'f' ? 'ها' : 'ه';
   const st = new Map();     // c -> {phi, side}
-  let pending = 0, flow = 0;
+  let pending = 0, flow = 0; const LX = ONE ? .33 : .76;
   /* =================== 🤗 الحضن في السرير (نسخة 103) =================== */
   // زرار «حضن» لما تكونوا انتو الاتنين على السرير ← طلب يوصل لحبيبك ← لو وافق تناموا في حضن بعض لحد ما حد يقوم
   let hug = null, hugNow = null, hugLostT = 0, askShown = '';
-  net.on('bedhug', v => {
+  if (!ONE) net.on('bedhug', v => {
     const was = hug; hug = v || null;
     if (was && was.st === 'ask' && was.by === net.uid && !hug) ctx.toast('مش دلوقتي 😴', 2000);
     if (hug && hug.st === 'on' && (!was || was.st !== 'on')) ctx.sfx('blanket', { at: { x: bed.x, z: bed.z } });
@@ -30,7 +31,7 @@ export function initSleep(ctx) {
   const hugBtn = document.createElement('button'); hugBtn.className = 'standbtn hugbtn hide'; hugBtn.textContent = '🤗 حضن';
   const hugAsk = document.createElement('div'); hugAsk.className = 'hugask hide';
   hugAsk.innerHTML = '<b></b><div><button class="btn primary" data-a="yes">🤗 تعالى</button><button class="btn" data-a="no">مش دلوقتي</button></div>';
-  document.body.appendChild(hugBtn); document.body.appendChild(hugAsk);
+  if (!ONE) { document.body.appendChild(hugBtn); document.body.appendChild(hugAsk); }
   const partnerOnBed = list => { const p = ctx.partnerHere(); if (!p || !p.data?.on) return null; const e = list.find(x => x.c === p.char && x.sleep); return e ? p : null; };
   hugBtn.onclick = () => {
     const p = ctx.partnerHere(); if (!p) return;
@@ -70,10 +71,11 @@ export function initSleep(ctx) {
   function sleepers() {
     const r = [];
     for (const c of ctx.allChars()) {
-      if (!c.root.visible || !c.rb || !c.model || !['sleep', 'lie'].includes(c.mode)) { if (c._bedPose) { c._bedPose = false; c._duvet = false; } continue; }
+      if (!c.root.visible || !c.rb || !c.model || !['sleep', 'lie'].includes(c.mode)) { if (c._bedPose && (!ONE || c._bedOn === B0)) { c._bedPose = false; c._duvet = false; } continue; }
       local(c.root.position, _l);
-      if (Math.abs(_l.x) > 1 || Math.abs(_l.z) > 1.2 || _l.y < .3) { if (c._bedPose) { c._bedPose = false; c._duvet = false; } continue; }
-      r.push({ c, side: _l.x < 0 ? -1 : 1, sleep: c.mode === 'sleep' });
+      if (Math.abs(_l.x) > (ONE ? .6 : 1) || Math.abs(_l.z) > 1.2 || _l.y < .3) { if (c._bedPose && (!ONE || c._bedOn === B0)) { c._bedPose = false; c._duvet = false; } continue; }
+      if (ONE) c._bedOn = B0;
+      r.push({ c, side: ONE || _l.x >= 0 ? 1 : -1, sleep: c.mode === 'sleep' });
     }
     // لو حد نايم تحت اللحاف، اللي مريّح جنبه بيدخل تحت اللحاف معاه برضه (مش فوقه بالكوتشي) — نسخة 102
     if (r.some(e => e.sleep)) r.forEach(e => (e.sleep = true));
@@ -107,7 +109,7 @@ export function initSleep(ctx) {
       // انتو الاتنين نايمين: كل واحد على ناحيته من السرير ووشكم لبعض، من غير ما الأجسام تدخل في بعض (نسخة 101)
       face = -e.side;
     } else if (e.sleep) {
-      const k = Math.floor((now() / 1000 + (e.side > 0 ? 23 : 0)) / TURN) % 3;
+      const k = Math.floor((now() / 1000 + (ONE ? ctx.slot * 13 : e.side > 0 ? 23 : 0)) / TURN) % 3;
       face = k === 1 ? e.side : -e.side;
       if (k === 2) face = 0;   // شوية على ضهره
     } else face = 0;
@@ -120,7 +122,7 @@ export function initSleep(ctx) {
     Bd.rotation.set(-Math.PI / 2 + s.tilt, s.phi, 0);
     // كل واحد على ناحيته (وفي الحضن بيتحرك بالراحة لمكانه المحسوب)
     // نايم لوحده ووشه لبرّه: جسمه يدخل ناحية النص شوية عشان رجله متطلعش من السرير (نسخة 167)
-    const out = e.sleep && !cuddle && !mate && face === e.side ? -e.side * .3 : 0; s.sx = (s.sx || 0) + (out - (s.sx || 0)) * Math.min(1, dt * 2);
+    const out = !ONE && e.sleep && !cuddle && !mate && face === e.side ? -e.side * .3 : 0; s.sx = (s.sx || 0) + (out - (s.sx || 0)) * Math.min(1, dt * 2);
     Bd.position.set(shiftX * s.cud + s.sx, 0, .3);
     c.root.updateMatrixWorld(true);
     // الجسم على المرتبة بالظبط
@@ -141,7 +143,7 @@ export function initSleep(ctx) {
         const a = sideK > .5 ? (pair ? (isTop ? .74 : .78) : isTop ? .5 : .6) : .8, b = sideK > .5 ? (pair ? (isTop ? .05 : 0) : isTop ? .44 : .24) : .08;
         const T = H.clone().addScaledVector(F.down, a).addScaledVector(F.fwd, b * sideK + (pair ? .02 : .06));
         if (isTop) T.addScaledVector(DOWN, .1);
-        if (e.sleep) { const q = local(T, V()), x = Math.max(-.76, Math.min(.76, q.x)), z = Math.min(.74, q.z); if (x !== q.x || z !== q.z) B0.localToWorld(T.set(x, q.y, z)); }   // الرجل جوه السرير
+        if (e.sleep) { const q = local(T, V()), x = Math.max(-LX, Math.min(LX, q.x)), z = Math.min(.74, q.z); if (x !== q.x || z !== q.z) B0.localToWorld(T.set(x, q.y, z)); }   // الرجل جوه السرير
         c.legIK(sd, T, F.fwd);
       }
     }
@@ -174,13 +176,13 @@ export function initSleep(ctx) {
   /* =================== اللحاف =================== */
   const quilt = (() => {
     const cv = document.createElement('canvas'); cv.width = 256; cv.height = 256; const x = cv.getContext('2d');
-    x.fillStyle = '#c95b6b'; x.fillRect(0, 0, 256, 256);
+    x.fillStyle = ctx.color || '#c95b6b'; x.fillRect(0, 0, 256, 256);
     for (let i = 0; i < 3000; i++) { x.fillStyle = Math.random() < .5 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.05)'; x.fillRect(Math.random() * 256, Math.random() * 256, 2, 2); }
     x.strokeStyle = 'rgba(90,20,35,.35)'; x.lineWidth = 2;
     for (let i = -256; i < 512; i += 32) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 256, 256); x.stroke(); x.beginPath(); x.moveTo(i + 256, 0); x.lineTo(i, 256); x.stroke(); }
-    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 3); return t;
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(ONE ? 1.6 : 3, 3); return t;
   })();
-  const NX = 32, NZ = 44, W = 1.94;
+  const NX = ONE ? 20 : 32, NZ = 44, W = ONE ? 1.0 : 1.94, EDGE = ONE ? .44 : .9;
   const dGeo = new THREE.PlaneGeometry(1, 1, NX, NZ); dGeo.rotateX(-Math.PI / 2);
   const duvet = new THREE.Mesh(dGeo, new THREE.MeshStandardMaterial({ map: quilt, roughness: .92, side: THREE.DoubleSide }));
   duvet.castShadow = true; duvet.receiveShadow = true; duvet.visible = false; B0.add(duvet);
@@ -242,7 +244,7 @@ export function initSleep(ctx) {
     const z0 = zTop, z1 = 1.05, Lz = z1 - z0;
     const hAt = lastH = (x, z) => {
       let y = Math.max(MAT + .05, capsuleTop(x, z, segs));
-      const ex = Math.abs(x) - .9; if (ex > 0) y -= ex / .07 * .1;   // الحرف بينزل على جنب السرير
+      const ex = Math.abs(x) - EDGE; if (ex > 0) y -= ex / .07 * .1;   // الحرف بينزل على جنب السرير
       if (z > 1.0) y -= (z - 1.0) / .05 * .12;                    // وعند الرجلين
       if (z > .97) y += (MAT - .08 - y) * Math.min(1, (z - .97) / .08);   // الطرف محطوط تحت المرتبة، مش مرفوع على صوابع الرجل
       return y;
@@ -275,8 +277,8 @@ export function initSleep(ctx) {
     });
     g.traverse(o => { if (o.isMesh) o.castShadow = true; }); g.visible = false; B0.add(g); return g;
   }
-  const shoes = { '-1': makeShoes(), '1': makeShoes() };
-  shoes['-1'].position.set(-1.12, -B0.position.y, .5); shoes['1'].position.set(1.12, -B0.position.y, .5);
+  const shoes = { '-1': ONE ? new THREE.Object3D() : makeShoes(), '1': makeShoes() };
+  shoes['-1'].position.set(-1.12, -B0.position.y, .5); shoes['1'].position.set(ONE ? (ctx.shoeX || .72) : 1.12, -B0.position.y, .5);
 
   // الدباديب: لما حد ينام في ناحيتها بتنزل تقعد على الأرض جنب السرير، بدل ما تبقى جوه راسه (نسخة 167)
   const BFLOOR = [[-1.5, -.34, .35], [1.78, -.3, -.5], [1.46, -.34, -.2]];
@@ -294,7 +296,7 @@ export function initSleep(ctx) {
     const tok = ++flow;
     const p = ctx.partnerHere();
     let sp = 0;
-    if (p && p.data.obj === 'bed') sp = (p.data.sp || 0) === 0 ? 1 : 0;
+    if (ONE) sp = 0; else if (p && p.data.obj === 'bed') sp = (p.data.sp || 0) === 0 ? 1 : 0;
     else { const d = item.spots.map(s => Math.hypot(s.ax - me().pos.x, s.az - me().pos.z)); sp = d[1] < d[0] ? 1 : 0; }
     const spot = item.spots[sp];
     ctx.walkTo(spot.ax, spot.az, () => {
@@ -305,7 +307,7 @@ export function initSleep(ctx) {
         if (tok !== flow) return;
         pending = 0;
         me().setPose('sleep', spot); me().tag.emo.textContent = ctx.emo('sleep');
-        ctx.publish({ act: 'sleep', obj: 'bed', sp });
+        ctx.publish({ act: 'sleep', obj: ONE ? bed.id : 'bed', sp });
         ctx.sfx('blanket', { at: { x: item.x, z: item.z } });
         ctx.completeByAct('sleep', 'bed');
       };
@@ -328,16 +330,17 @@ export function initSleep(ctx) {
     if ((look.outfit || 'home') === 'pj') ctx.setOutfit(prev); else ctx.saveLook();
   }
   function mateActions(p) {
-    if (p.data.obj === 'bed' && p.data.act === 'sleep' && me().mode !== 'sleep') return [{ id: 'cuddleSleep', z: 1, label: `نام جنب${pron(p.data.g)} 💞` }];
+    if (!ONE && p.data.obj === 'bed' && p.data.act === 'sleep' && me().mode !== 'sleep') return [{ id: 'cuddleSleep', z: 1, label: `نام جنب${pron(p.data.g)} 💞` }];
     return [];
   }
 
   function update(dt, t) {
     const list = ctx.place() === 'home' ? sleepers() : [];
-    try { hugUpdate(list, dt); } catch (err) { console.warn('hug', err); }
+    if (!ONE) try { hugUpdate(list, dt); } catch (err) { console.warn('hug', err); }
     for (const e of list) { try { pose(e, list, t, dt); } catch (err) { console.warn('sleep', err); } }
     try { bearTick(list, dt); } catch (err) { console.warn('bear', err); }
     try { updateDuvet(list, dt); } catch (err) { console.warn('duvet', err); }
+    if (ONE) { shoes['1'].visible = list.length > 0; return list; }   // الهدوم والجزم بتتحسب مرة واحدة لكل السراير (group.js)
     // اللي نايم على السرير بالبيجامة ومن غير الكوتشي، حتى لو حبيبك مش أونلاين أو لسه مغيّرش
     const onB = new Set(list.map(e => e.c));   // أي حد متمدد: من غير جزمة
     const sl = new Set(list.filter(e => e.sleep).map(e => e.c));
@@ -346,5 +349,5 @@ export function initSleep(ctx) {
     shoes['1'].visible = list.some(e => e.side > 0);
     wakeCheck();
   }
-  return { update, goSleep, mateActions, act: id => { if (id === 'cuddleSleep') goSleep(bed); }, hugDbg: () => ({ hug, hugNow, btn: !hugBtn.classList.contains('hide'), ask: !hugAsk.classList.contains('hide') }), hugBtn, hugAsk, dbg: () => ({ duvet: duvet.visible, zTop, shoes: [shoes['-1'].visible, shoes['1'].visible], st, blanketHidden: blanketParts.length && !blanketParts[0].visible }) };
+  return { update, goSleep, wakeCheck, mateActions, act: id => { if (id === 'cuddleSleep') goSleep(bed); }, hugDbg: () => ({ hug, hugNow, btn: !hugBtn.classList.contains('hide'), ask: !hugAsk.classList.contains('hide') }), hugBtn, hugAsk, dbg: () => ({ duvet: duvet.visible, zTop, shoes: [shoes['-1'].visible, shoes['1'].visible], st, blanketHidden: blanketParts.length && !blanketParts[0].visible }) };
 }

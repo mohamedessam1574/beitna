@@ -1,9 +1,10 @@
 // 🎡 الملاهي (نسخة 159، طلب محمد): قطر الموت بلوب، وعجلة، ومراجيح سلاسل، وعربيات تصادم بتتساق، بتذاكر وطابور وناس.
 // كل لعبة ماشية على ساعة الشبكة، فالقطر والناس في نفس المكان عند الاتنين من غير ما نبعت حاجة. عربيات التصادم بس هي اللي بتتبعت.
 import * as THREE from 'three';
-import { V, clamp, lerp, sm, rng, cv, tex, Kit, SOLID, floorQ, sign, panel, loopWalk, walkTick, makeVenue, bpos, dirs } from './venue.js?v=177';
-import { plantTrees, floraTick } from './flora.js?v=177';
-import { makeSim, bot, put, VMAX } from './bumper.js?v=177';
+import { V, clamp, lerp, sm, rng, cv, tex, Kit, SOLID, floorQ, sign, panel, loopWalk, walkTick, makeVenue, bpos, dirs } from './venue.js?v=178';
+import { K as HK } from './kind.js?v=178';   // بيت الصحاب: نجمة بدل القلب
+import { plantTrees, floraTick } from './flora.js?v=178';
+import { makeSim, bot, put, VMAX } from './bumper.js?v=178';
 
 const TICKET = 10, UP = V(0, 1, 0), SH = .47;   // SH: ارتفاع القعدة عن أرضية اللعبة
 const COL = { red: '#c8322b', cream: '#f4ead6', gold: '#e3b04b', teal: '#1f8a8c', blue: '#2f62b5', dark: '#2b2d33', steel: '#aab0b6', green: '#3a8f52', purple: '#6b4aa0' };
@@ -100,7 +101,7 @@ export function build(ctx) {
     const s = new Kit(); s.box(3.0, .05, .3, 0, 1.55, -1.1, '#8a5a3a').box(3.0, .05, .3, 0, 2.05, -1.1, '#8a5a3a'); for (let i = 0; i < 7; i++) { const x = -1.26 + i * .42; if (i % 2) s.cyl(.075, .075, .2, x, 1.6, -1.1, i % 4 === 1 ? '#c8322b' : '#d8dade', 12); else { s.sph(.10, x, 1.70, -1.1, '#f2c14e', 1.2, .9, .6).sph(.06, x + .10, 1.80, -1.1, '#f2c14e').g(new THREE.ConeGeometry(.02, .06, 6).rotateZ(-1.57).translate(x + .18, 1.8, -1.1), '#e2574c'); } const c = ['#a8744a', '#e8c9a0', '#d86a92'][i % 3]; s.sph(.12, x, 2.20, -1.1, c, 1, 1.1, .9).sph(.09, x, 2.38, -1.09, c).sph(.035, x + .07, 2.45, -1.1, c).sph(.035, x - .07, 2.45, -1.1, c).sph(.035, x, 2.36, -1.0, '#fff3e0'); } s.box(.9, .06, .10, .2, 1.10, .15, '#5a3a22').cyl(.02, .02, .7, .5, 1.17, .15, '#2b2d33', 8, 0, Math.PI / 2); oS.add(s.mesh());
     const t = new Kit(); t.rb(.3, .22, .05, .015, -.4, 1.08, .1, '#16181c', 3.0); for (let i = 0; i < 4; i++) t.cyl(.09, .09, .05, .3 + i * .2, 1.06, .2, ['#c8322b', '#f2c14e', '#2f7de0', '#3fa35a'][i], 14); oT.add(t.mesh()); oT.add(panel(cv(256, 160, g => { g.fillStyle = '#fbf3df'; g.fillRect(0, 0, 256, 160); g.fillStyle = '#1b2f5c'; g.textAlign = 'center'; g.font = '800 34px Cairo'; g.fillText('أي لعبة', 128, 56); g.font = '900 56px Cairo'; g.fillText(TICKET + ' ج', 128, 122); }), .56, .35, -.75, .62, .47)); }
   // ركن الصور: قلب منوّر قدام العجلة والقطر
-  { const x = 0, z = -4.6, k = new Kit(); const H = []; for (let i = 0; i <= 40; i++) { const a = i / 40 * 6.2832; H.push([x + .105 * 16 * Math.sin(a) ** 3, 1.95 + .105 * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)), z]); if (i % 1 === 0) bulb(H[i][0], H[i][1], z + .08, .05); } k.tube(H, .05, COL.red, 6).box(2.2, .10, .7, x, 0, z, '#8d6a48'); G.add(k.mesh()); grid.blockRect(x, z, 2.2, .7, 0, .05); d.item({ id: 'photo', name: 'ركن الصور', actions: [{ id: 'photo', label: 'اتصوروا سوا' }], x, z: z + 2, spots: [{ ax: x, az: z + .85, ry: 0 }] }, d.hit(3.4, 3.8, .5, x, 0, z)); }
+  { const x = 0, z = -4.6, k = new Kit(); const H = []; for (let i = 0; i <= 40; i++) { const a = i / 40 * 6.2832; if (HK.fr) { const q = i % 8 / 8, r = lerp(1.75, .82, 1 - Math.abs(1 - q * 2)); H.push([x + r * Math.sin(a), 2.0 + r * Math.cos(a), z]); } else H.push([x + .105 * 16 * Math.sin(a) ** 3, 1.95 + .105 * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)), z]); if (i % 1 === 0) bulb(H[i][0], H[i][1], z + .08, .05); } k.tube(H, .05, COL.red, 6).box(2.2, .10, .7, x, 0, z, '#8d6a48'); G.add(k.mesh()); grid.blockRect(x, z, 2.2, .7, 0, .05); d.item({ id: 'photo', name: 'ركن الصور', actions: [{ id: 'photo', label: 'اتصوروا سوا' }], x, z: z + 2, spots: [{ ax: x, az: z + .85, ry: 0 }] }, d.hit(3.4, 3.8, .5, x, 0, z)); }
   // عواميد نور وحبال لمبات
   const LP = [[-3.6, 8], [3.6, 9.2], [-3.6, 0], [3.9, -1.2]]; for (const [x, z] of LP) { K.cyl(.07, .05, 3.9, x, 0, z, COL.dark, 10).cyl(.15, .13, .2, x, 0, z, COL.dark, 10); grid.blockRect(x, z, .22, .22, 0, .04); S.sph(.2, x, 3.98, z, '#fff0c8'); } festoon([-3.6, 3.8, 8], [3.6, 3.8, 9.2], 15); festoon([-3.6, 3.8, 0], [3.9, 3.8, -1.2], 15); festoon([-3.6, 3.8, 8], [-3.6, 3.8, 0], 15); festoon([3.6, 3.8, 9.2], [3.9, 3.8, -1.2], 18); festoon([-3.6, 3.8, 8], [-4.4, 4.6, 17], 14); festoon([3.6, 3.8, 9.2], [4.4, 4.6, 17], 13);
   // بالونات عند البياع

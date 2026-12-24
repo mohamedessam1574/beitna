@@ -13,7 +13,7 @@ export async function run(ctx) {
   me().pos.set(3, 0, 3);
   fire.act('goext');
   let got = await until(() => d().holding >= 0, 15000); L('holding', got, d(), toast());
-  if (!(ctx.world.wallFollow || []).length) { const W = await import('./world.js?v=177'); W.placeShopItem(ctx.world, 'lights'); await wait(1500); }
+  if (!(ctx.world.wallFollow || []).length) { const W = await import('./world.js?v=178'); W.placeShopItem(ctx.world, 'lights'); await wait(1500); }
   const wf = ctx.world.wallFollow || []; L('fairy follow', wf.length, 'vis', wf.filter(f => f.o.visible && f.o.parent).length, 'y', wf.slice(0, 3).concat(wf.slice(-2)).map(f => [+f.y0.toFixed(2), +f.o.position.y.toFixed(2), +f.w.s.toFixed(2)]));
   ctx.$('extPutBtn').click();
   const put = await until(() => d().holding < 0, 15000); L('put back by button', put, d(), toast());

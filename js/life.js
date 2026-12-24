@@ -1,10 +1,10 @@
 // 🏠 حاجات الحياة اللي اتضافت في نسخة 142: الشغل والمرتب، الخدامة، وخناقة الهزار.
 // الملف ده بيربطهم بباقي اللعبة (القوايم، الأحداث، الفريم) عشان main.js يفضل خفيف.
 import * as THREE from 'three';
-import { initWork } from './work.js?v=177';
-import { initMaid } from './maid.js?v=177';
-import { initFight } from './fight.js?v=177';
-import { DISHES } from './kitchen.js?v=177';
+import { initWork } from './work.js?v=178';
+import { initMaid } from './maid.js?v=178';
+import { initFight } from './fight.js?v=178';
+import { DISHES } from './kitchen.js?v=178';
 
 export function initLife(ctx) {
   const { net } = ctx;
@@ -35,7 +35,7 @@ export function initLife(ctx) {
   const hookShop = () => { const S = ctx.shop(); if (S && S.ext && !S.ext.svc) S.ext.svc = { items: () => maid.shopItems(), buy: id => maid.buy(id) }; };
 
   function menu(item) {
-    if (item.id === 'frontdoor' || item.id === 'front' || item.id === 'wardrobe') {
+    if (item.id === 'frontdoor' || item.id === 'front' || item.id === 'wardrobe' || item.ward) {
       if (work.atWork()) return [];
       return [{ id: 'w:go', label: ctx.myG() === 'f' ? 'روحي الشغل 💼' : 'روح الشغل 💼', lf: 'work' }];
     }

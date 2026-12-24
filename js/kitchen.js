@@ -1,5 +1,6 @@
 // 🍳 المطبخ بجد: تطبخ بخطوات (التلاجة ← الرخامة ← البوتاجاز)، الأكل يستوي بوقت وممكن يتحرق،
 // تغرفه في طبق وتشيله في إيدك، وتأكّل حبيبك بالمعلقة. وكمان شاي وقهوة، غطا لو نام، وببرونة للنونة.
+import { K } from './kind.js?v=178';
 import * as THREE from 'three';
 
 export const DISHES = {
@@ -96,7 +97,7 @@ export function initKitchen(ctx) {
     const p = mate();
     if (p) {
       const a = [], g = p.data.g, nm = p.data.name || 'حبيبك';
-      if (h && h.t === 'plate') a.push(A('feed', `أكّل${pron(g)} ${DISHES[h.d]?.ic || '🥄'} بالمعلقة`));
+      if (h && h.t === 'plate' && !K.fr) a.push(A('feed', `أكّل${pron(g)} ${DISHES[h.d]?.ic || '🥄'} بالمعلقة`));
       if (h && h.t === 'cup') a.push(A('give', `اد${g === 'f' ? 'يها' : 'يله'} ال${DRINKS[h.d]?.n} ${DRINKS[h.d]?.ic}`));
       if (LYING.includes(p.char.mode) && !p.data.cov && !p.char._duvet) a.push(A('cover', `غطّي${pron(g)} 🛏️`));
       a.push(...(ctx.mateExtra ? ctx.mateExtra(p) : []));
@@ -213,7 +214,7 @@ export function initKitchen(ctx) {
       sfx('success');
       ctx.reward({ coins: 25 + (got.q || 0) * 5, xp: 25 }, `${d.ic} ال${d.n} في الطبق! +${25 + (got.q || 0) * 5} ج`);
       ctx.completeTask('cook');
-      setTimeout(() => toast(mate() ? `روح لحبيبك ودوس عليه عشان تأكّله 🥄❤️ أو حطه على السفرة` : 'كُله انت، أو حطه على السفرة 🍽️', 3500), 1800);
+      setTimeout(() => toast(K.fr ? 'حطه على السفرة عشان تاكلوا، أو كُله انت 🍽️' : mate() ? `روح لحبيبك ودوس عليه عشان تأكّله 🥄❤️ أو حطه على السفرة` : 'كُله انت، أو حطه على السفرة 🍽️', 3500), 1800);
     });
   }
   function trash(tok) {
@@ -857,5 +858,5 @@ export function initKitchen(ctx) {
   });
   net.on('album', v => { album = v || {}; if (ctx.panelKind() === 'album') albumPanel(); });
 
-  return { potOn: () => potState() === 'cooking' || potState() === 'ready', act, onEvent, onDine, update, marks, albumPanel, hasBottle, useBottle, ateSnack, cancel: () => { flow++; }, hunger: () => hungerOf(uid()), hungerOf, holdProp: placeProp, cupOf: c => { const e = props.get(c); return e && e.key.startsWith('cup') ? e.obj : null; } };
+  return { refresh: () => refresh(), potOn: () => potState() === 'cooking' || potState() === 'ready', act, onEvent, onDine, update, marks, albumPanel, hasBottle, useBottle, ateSnack, cancel: () => { flow++; }, hunger: () => hungerOf(uid()), hungerOf, holdProp: placeProp, cupOf: c => { const e = props.get(c); return e && e.key.startsWith('cup') ? e.obj : null; } };
 }

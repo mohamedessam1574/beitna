@@ -9,7 +9,7 @@
 // - أكل السمك وانت واقف بترش بصوابعك، وغسيل الوش بمية نازلة من الحنفية
 // - النوم على الكنبة: مخدة تحت راسك، ركبة متنية ودراعات مرتاحة، والكوتشي مقلوع جنب الكنبة
 import * as THREE from 'three';
-import { eachBody } from './bodies.js?v=177';
+import { eachBody } from './bodies.js?v=178';
 
 export function initReal(ctx) {
   const { world, scene, sfx } = ctx;
@@ -40,11 +40,12 @@ export function initReal(ctx) {
     { id: 'fridge', d: 1.6, modes: ['eat', 'drink', 'take'], snd: 'drawer' },
     { id: 'micro', d: 1.1, modes: ['take'], snd: 'drawer' },
     { id: 'washer', d: 1.4, modes: ['laundry'], snd: 'drawer' },
-    { id: 'wardrobe', d: 1.5, modes: [], snd: 'doorOpen' },
+    ...(world.wards || [{ id: 'wardrobe' }]).map(w => ({ id: w.id, ward: 1, d: 1.5, modes: [], snd: 'doorOpen' })),
   ].map(a => ({ ...a, k: 0, until: 0 }));
-  const pulse = (id, s = 4) => { const a = APP.find(q => q.id === id); if (a) a.until = performance.now() + s * 1000; };
+  const pulse = (id, s = 4) => { if (id === 'wardrobe' && world.myWard) id = world.myWard().id; const a = APP.find(q => q.id === id); if (a) a.until = performance.now() + s * 1000; };
   // ضلف التلاجة والدولاب والغسالة حاجة صلبة زي الأبواب: مبتعدّيش من جوه حد، ومحدش بيقف جواها (نسخة 176)
   const LEN = { fridge: [.8], wardrobe: [.745, -.745], washer: [.4] }, OUT = [], _p = new THREE.Vector3(), _e = new THREE.Vector3();
+  for (const w of world.wards || []) LEN[w.id] = LEN.wardrobe;
   const segOf = (a, i, rot) => { const d = a.doors[i], r0 = d.p.rotation.y; if (rot !== undefined) { d.p.rotation.y = rot; d.p.updateMatrixWorld(true); } d.p.localToWorld(_p.set(0, 0, 0)); d.p.localToWorld(_e.set(LEN[a.id][i], 0, 0)); if (rot !== undefined) { d.p.rotation.y = r0; d.p.updateMatrixWorld(true); } const L = Math.hypot(_e.x - _p.x, _e.z - _p.z) || 1; return { x: _p.x, z: _p.z, c: (_e.x - _p.x) / L, n: (_e.z - _p.z) / L, L }; };
   function touching(a, s) {
     for (let i = 0; i < LEN[a.id].length; i++) {
@@ -63,7 +64,7 @@ export function initReal(ctx) {
     for (const c of cs) { if ((c.mode === 'eat' || c.mode === 'drink')) c._frT = (c._frT || 0) + dt; else c._frT = 0; }
     for (const a of APP) {
       const it = I(a.id), doors = it && it.obj && it.obj.userData.doors; if (!doors) continue;
-      if (a.id === 'wardrobe' && ctx.hsOn && ctx.hsOn()) continue; // الاستغماية بتفتح الدولاب بنفسها
+      if (a.ward && a === APP.find(q => q.ward) && ctx.hsOn && ctx.hsOn()) continue; // الاستغماية بتفتح الدولاب بنفسها
       const want = now < a.until || cs.some(c => a.modes.includes(c.mode) && near(c, it, a.d) && !(a.id === 'fridge' && c.mode !== 'take' && c._frT > 1.1));
       const was = a.k; a.doors = doors;
       if (a.k !== (want ? 1 : 0) && LEN[a.id] && touching(a, want ? 1 : -1)) { if ((a.held = (a.held || 0) + dt) < 3) continue; } else a.held = 0;   // حد في سكة الضلفة: بتستناه (نسخة 176)

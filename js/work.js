@@ -2,6 +2,7 @@
 // وانت برّه شخصيتك مش في البيت، وهي بتشوف «جوزك في الشغل» والساعة اللي راجع فيها.
 // بعد الوردية بترجع من الباب تعبان (ماشي أبطأ وضهرك محني شوية) ومعاك المرتب. المرتب بيزيد بالترقيات،
 // وكل يوم شغل (من الأحد للخميس) تغيبه بيتخصم من المرتب اللي بعده. الوقت حقيقي: الوردية بتكمل حتى لو قفلت اللعبة.
+import { K } from './kind.js?v=178';
 import * as THREE from 'three';
 
 const RANKS = ['موظف جديد', 'موظف', 'موظف أول', 'مشرف', 'مدير قسم', 'مدير'];
@@ -81,7 +82,7 @@ export function initWork(ctx) {
     ctx.modal(`<div style="text-align:center"><div style="font-size:52px">💼</div><h3 style="margin:2px 0">روح الشغل</h3>
       <p style="margin:4px 0;color:var(--muted)">${title(u, g)} · ${rate(u)} ج في الساعة${j.shifts ? ` · اشتغلت ${j.shifts} وردية` : ''}</p>
       ${miss ? `<p style="margin:4px 0;color:#e07a5f">غبت ${miss} ${miss === 1 ? 'يوم' : 'أيام'} شغل، هيتخصم ${miss * 10}% من المرتب الجاي</p>` : ''}
-      <p style="margin:4px 0 8px;font-size:13px;color:var(--muted)">هتلبس بدلة الشغل من الدولاب، وتسلّم على ${vf(g, 'مراتك', 'جوزك')} وتخرج. الوقت حقيقي، وبترجع لوحدك بعد الوردية حتى لو قفلت اللعبة.</p>
+      <p style="margin:4px 0 8px;font-size:13px;color:var(--muted)">هتلبس بدلة الشغل من الدولاب، ${K.fr ? 'وتسلّم وتخرج' : `وتسلّم على ${vf(g, 'مراتك', 'جوزك')} وتخرج`}. الوقت حقيقي، وبترجع لوحدك بعد الوردية حتى لو قفلت اللعبة.</p>
       <div class="shifts" style="display:grid;gap:6px">${rows}</div></div>`);
     document.querySelector('#modal .shifts').onclick = e => { const b = e.target.closest('[data-h]'); if (!b) return; document.getElementById('modal').classList.add('hide'); go(+b.dataset.h); };
   }
@@ -94,7 +95,7 @@ export function initWork(ctx) {
     leaving = true;
     const ok = (fn) => new Promise(res => { if (!ctx.walkTo(fn[0], fn[1], () => res(true))) res(false); });
     // 1) الدولاب: يلبس بدلة الشغل ورا البرافان
-    const wd = ctx.world.items.wardrobe;
+    const wd = ctx.world.myWard ? ctx.world.myWard() : ctx.world.items.wardrobe;
     if (wd && (ctx.look().outfit || 'home') !== outfitFor(g)) {
       const sp = wd.spots[0];
       if (!await ok([sp.ax, sp.az]) || tok !== flow) return (leaving = false);
@@ -105,7 +106,8 @@ export function initWork(ctx) {
     m._lfBag = true; ctx.setLife({ bag: 1 }); sfx('cloth', { vol: .5 });
     // 3) بوسة قبل ما يخرج (لو هي في البيت وصاحية)
     const p = ctx.partnerHere();
-    if (p && p.char.root.visible && !['sleep', 'nap'].includes(p.char.mode)) {
+    if (K.fr) { ctx.bubble(m, vf(g, 'سلام يا جماعة، رايح الشغل 👋', 'سلام يا بنات، رايحة الشغل 👋')); await wait(900); if (tok !== flow) return (leaving = false); }
+    else if (p && p.char.root.visible && !['sleep', 'nap'].includes(p.char.mode)) {
       const pc = p.char, pp = pc.pose ? { x: pc.pose.backX, z: pc.pose.backZ } : { x: pc.pos.x, z: pc.pos.z };
       const dx = m.pos.x - pp.x, dz = m.pos.z - pp.z, L = Math.hypot(dx, dz) || 1;
       let tx = pp.x + dx / L * .48, tz = pp.z + dz / L * .48;
@@ -216,7 +218,7 @@ export function initWork(ctx) {
     if (!pill) { pill = document.createElement('div'); pill.id = 'workPill'; document.getElementById('hud')?.appendChild(pill); }
     const on = !!(pw && pw.until > now() && !atWork);
     pill.classList.toggle('hide', !on);
-    if (on) pill.textContent = `💼 ${vf(pw.g, 'جوزك', 'مراتك')} في الشغل · ${vf(pw.g, 'راجع', 'راجعة')} الساعة ${clock(pw.until)}`;
+    if (on) pill.textContent = `💼 ${K.fr ? pw.name || 'حد' : vf(pw.g, 'جوزك', 'مراتك')} في الشغل · ${vf(pw.g, 'راجع', 'راجعة')} الساعة ${clock(pw.until)}`;
   }
   function onEvent(ev) {
     if (ev.type !== 'lf') return false;
@@ -228,7 +230,7 @@ export function initWork(ctx) {
       return true;
     }
     if (ev.k === 'left') { toast(`${ev.name} ${vf(ev.g, 'راح', 'راحت')} الشغل 💼 ${vf(ev.g, 'راجع', 'راجعة')} الساعة ${clock(ev.until)}`, 3500); return true; }
-    if (ev.k === 'back') { sfx('door'); toast(`${ev.name} ${vf(ev.g, 'رجع', 'رجعت')} من الشغل ${vf(ev.g, 'تعبان', 'تعبانة')} 😮‍💨 ومعا${vf(ev.g, 'ه', 'ها')} المرتب ${ev.pay} ج. ${vf(ev.g, 'استقبليه', 'استقبلها')} بحضن 🤗`, 5000); return true; }
+    if (ev.k === 'back') { sfx('door'); toast(`${ev.name} ${vf(ev.g, 'رجع', 'رجعت')} من الشغل ${vf(ev.g, 'تعبان', 'تعبانة')} 😮‍💨 ومعا${vf(ev.g, 'ه', 'ها')} المرتب ${ev.pay} ج. ${K.fr ? '👏' : `${vf(ev.g, 'استقبليه', 'استقبلها')} بحضن 🤗`}`, 5000); return true; }
     return false;
   }
 

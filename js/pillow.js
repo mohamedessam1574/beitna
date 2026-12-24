@@ -16,6 +16,9 @@ export function initPillow(ctx) {
   const wait = ms => new Promise(r => setTimeout(r, ms));
   let P = {}, fx = null, sc = {}, lastFx = 0, flow = 0, refreshT = 0, barSig = '', scoreSig = '', throwing = null;
 
+  // بيت الصحاب (نسخة 178): مخدة لكل سرير فردي بدل اتنين على سرير واحد
+  const BEDS = ctx.beds || null, IX = BEDS ? BEDS.map((_, i) => i) : [0, 1], bedOf = i => BEDS ? BEDS[i] : world.items.bed;
+
   /* =================== شكل المخدة =================== */
   // مكعب متقسم، وبننفخه من النص عشان يبقى مخدة طرية حوافها رفيعة
   const pillowGeo = (() => {
@@ -39,14 +42,14 @@ export function initPillow(ctx) {
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
   })();
   const pillowMat = [new THREE.MeshStandardMaterial({ color: '#ffffff', map: pillowTex, roughness: .95 }), new THREE.MeshStandardMaterial({ color: '#fbe9ee', map: pillowTex, roughness: .95 })];
-  const pillows = [0, 1].map(i => {
-    const m = new THREE.Mesh(pillowGeo, pillowMat[i]); m.castShadow = true; m.receiveShadow = true;
+  const pillows = IX.map(i => {
+    const m = new THREE.Mesh(pillowGeo, pillowMat[i % 2]); m.castShadow = true; m.receiveShadow = true;
     m.userData.item = 'pillow' + i; scene.add(m);
     return { m, i, pos: new THREE.Vector3(), q: new THREE.Quaternion(), squash: 0 };
   });
   // المخدات الأصلية بتاعة السرير بنخفيها، ونحط مكانها المخدات اللي بتتشال
-  const bedPillowLocal = [new THREE.Vector3(-.45, .61, -.78), new THREE.Vector3(.45, .61, -.78)];
-  function hideBedPillows() { const b = world.items.bed; if (b) b.obj.traverse(o => { if (o.isMesh && o.userData.pillow) o.visible = false; }); }
+  const bedPillowLocal = BEDS ? BEDS.map(() => new THREE.Vector3(0, .61, -.78)) : [new THREE.Vector3(-.45, .61, -.78), new THREE.Vector3(.45, .61, -.78)];
+  function hideBedPillows() { for (const b of BEDS || [world.items.bed]) if (b) b.obj.traverse(o => { if (o.isMesh && o.userData.pillow) o.visible = false; }); }
   hideBedPillows();
 
   /* =================== الريش =================== */
@@ -80,8 +83,7 @@ export function initPillow(ctx) {
   }
   // الريش بيقع على السرير لو فوقه، وإلا على الأرض
   function floorAt(x, z) {
-    const b = world.items.bed;
-    if (b) { const c = Math.cos(-b.ry), s = Math.sin(-b.ry), dx = x - b.x, dz = z - b.z, lx = dx * c + dz * s, lz = -dx * s + dz * c; if (Math.abs(lx) < .93 && Math.abs(lz) < 1.05) return .61; }
+    for (const b of BEDS || [world.items.bed]) if (b) { const c = Math.cos(-b.ry), s = Math.sin(-b.ry), dx = x - b.x, dz = z - b.z, lx = dx * c + dz * s, lz = -dx * s + dz * c; if (Math.abs(lx) < (BEDS ? .46 : .93) && Math.abs(lz) < 1.05) return .61; }
     return .012;
   }
   function updateFeathers(dt) {
@@ -114,7 +116,7 @@ export function initPillow(ctx) {
   const online = u => u === uid() || !!ctx.others().get(u)?.data?.on;
   // مخدة مع حد خرج من اللعبة بتتحسب إنها على السرير
   const pst = i => { const s = (P && P[i]) || { s: 'bed' }; return s.s === 'hand' && !online(s.u) ? { s: 'bed', stale: s.u } : s; };
-  const holding = () => { const v = st().pil; return v === 0 || v === 1 ? v : null; };
+  const holding = () => { const v = st().pil; return IX.includes(v) ? v : null; };
   const charOf = u => u === uid() ? me() : ctx.others().get(u)?.char;
   const holderOf = i => { const s = pst(i); if (s.s !== 'hand') return null; const c = charOf(s.u); return c && c.root.visible ? c : null; };
   const nameOf = u => u === uid() ? ctx.myName() : (ctx.others().get(u)?.data?.name || 'حبيبك');
@@ -122,29 +124,29 @@ export function initPillow(ctx) {
 
   /* =================== الأفعال =================== */
   const A = (id, label, x = {}) => ({ id, label, pf: 1, ...x });
-  const baseBed = (world.items.bed?.actions || []).slice();
+  const baseBed = (bedOf(0)?.actions || []).slice();
   function refresh() {
     const I = world.items, h = holding();
-    const onBed = [0, 1].filter(i => pst(i).s === 'bed'), off = [0, 1].filter(i => pst(i).s === 'floor');
-    if (I.bed) {
+    const onBed = IX.filter(i => pst(i).s === 'bed'), off = IX.filter(i => pst(i).s === 'floor');
+    for (const [n, bd] of (BEDS || [I.bed]).entries()) if (bd) {
       const a = [];
-      if (h === null && onBed.length) a.push(A('grab', 'امسك مخدة وابدأ حرب مخدات 🪶'));
+      if (h === null && (BEDS ? onBed.includes(n) : onBed.length)) a.push(A('grab', 'امسك مخدة وابدأ حرب مخدات 🪶'));
       if (h !== null) a.push(A('putback', 'رجّع المخدة مكانها 🛏️'));
       if (off.length && h === null) a.push(A('collect', 'لمّ المخدات ورجّعها السرير 🛏️'));
-      I.bed.actions = [...a, ...baseBed];
+      bd.actions = [...a, ...baseBed];
     }
-    for (const i of [0, 1]) {
+    for (const i of IX) {
       const s = pst(i), id = 'pillow' + i;
       if (s.s === 'floor') I[id] = { id, dyn: true, name: 'مخدة 🪶', actions: h === null ? [A('grab' + i, 'امسك المخدة 🪶')] : [A('none', 'إيدك فيها مخدة أصلاً', { disabled: true })], spots: [], x: s.x, z: s.z, ry: 0 };
       else delete I[id];
     }
     world.pickables = world.pickables.filter(o => !o.userData.item || !o.userData.item.startsWith('pillow'));
-    for (const i of [0, 1]) if (pst(i).s === 'floor') world.pickables.push(pillows[i].m);
+    for (const i of IX) if (pst(i).s === 'floor') world.pickables.push(pillows[i].m);
   }
-  function act(id) {
+  function act(id, item) {
     const tok = ++flow;
-    if (id === 'grab') { const i = [0, 1].find(j => pst(j).s === 'bed'); if (i !== undefined) grab(i, tok); return; }
-    if (id === 'grab0' || id === 'grab1') return grab(+id.slice(4), tok);
+    if (id === 'grab') { const i = BEDS ? BEDS.indexOf(item) : [0, 1].find(j => pst(j).s === 'bed'); if (i !== undefined && i >= 0) grab(i, tok); return; }
+    if (/^grab\d$/.test(id)) return grab(+id.slice(4), tok);
     if (id === 'putback') return putBack(tok);
     if (id === 'collect') return collect(tok);
   }
@@ -153,7 +155,7 @@ export function initPillow(ctx) {
     if (st().hold) return toast('إيدك مشغولة، خلّص اللي معاك الأول ✋');
     const s = pst(i);
     let tx, tz;
-    if (s.s === 'bed') { const b = world.items.bed, sp = b.spots[i] || b.spots[0]; tx = sp.ax; tz = sp.az; }
+    if (s.s === 'bed') { const b = bedOf(i), sp = b.spots[i] || b.spots[0]; tx = sp.ax; tz = sp.az; }
     else if (s.s === 'floor') { const f = ctx.grid().freeAt(s.x, s.z) ? [s.x, s.z] : ctx.grid().nearestFree(s.x, s.z, 2); if (!f) return; [tx, tz] = f; }
     else return toast('المخدة دي مع حد 😄');
     ctx.walkTo(tx, tz, async () => {
@@ -176,7 +178,7 @@ export function initPillow(ctx) {
   }
   function putBack(tok) {
     const i = holding(); if (i === null) return;
-    const b = world.items.bed, sp = b.spots[i] || b.spots[0];
+    const b = bedOf(i), sp = b.spots[i] || b.spots[0];
     ctx.walkTo(sp.ax, sp.az, async () => {
       me().face(b.x, b.z); me().act('give'); ctx.publish({ act: 'give', obj: null, face: [b.x, b.z] });
       await wait(700); if (tok !== flow) return;
@@ -187,7 +189,7 @@ export function initPillow(ctx) {
     });
   }
   async function collect(tok) {
-    const off = [0, 1].filter(i => pst(i).s === 'floor'); if (!off.length) return;
+    const off = IX.filter(i => pst(i).s === 'floor'); if (!off.length) return;
     for (const i of off) {
       const s = pst(i), f = ctx.grid().freeAt(s.x, s.z) ? [s.x, s.z] : ctx.grid().nearestFree(s.x, s.z, 2); if (!f) continue;
       const ok = await new Promise(res => { if (!ctx.walkTo(f[0], f[1], () => res(true))) res(false); });
@@ -422,11 +424,11 @@ export function initPillow(ctx) {
     // لو خرجت من البيت المخدة بترجع السرير
     if (!home && holding() !== null) { net.set('pf/p/' + holding(), { s: 'bed' }); ctx.publish({ pil: null }); }
     // لو الحالة بتقول إن المخدة معايا بس أنا مش ماسكها (رجعت من غير ما أرجّعها) نرجّعها
-    for (const i of [0, 1]) { const s = pst(i); if (s.s === 'hand' && s.u === uid() && holding() !== i && wasHolding !== i && !throwing && performance.now() - released > 3000) net.tx('pf/p/' + i, cur => cur && cur.s === 'hand' && cur.u === uid() ? { s: 'bed' } : undefined); }
+    for (const i of IX) { const s = pst(i); if (s.s === 'hand' && s.u === uid() && holding() !== i && wasHolding !== i && !throwing && performance.now() - released > 3000) net.tx('pf/p/' + i, cur => cur && cur.s === 'hand' && cur.u === uid() ? { s: 'bed' } : undefined); }
     wasHolding = holding();
     const fly = updateFlying();
-    const b = world.items.bed;
     for (const pm of pillows) {
+      const b = bedOf(pm.i);
       const s = pst(pm.i);
       pm.m.visible = home;
       if (!home) continue;
@@ -452,7 +454,7 @@ export function initPillow(ctx) {
     ctx.allChars().forEach(c => hitReact(c));
     updateFeathers(dt);
     // المخدات اللي فضلت على الأرض كتير بترجع السرير لوحدها (بعد ربع ساعة من آخر رمية)
-    if (P && P.t && now() - P.t > 15 * 60000 && [0, 1].some(i => pst(i).s === 'floor') && (refreshT > .35)) net.update('pf', { p: null, t: null });
+    if (P && P.t && now() - P.t > 15 * 60000 && IX.some(i => pst(i).s === 'floor') && (refreshT > .35)) net.update('pf', { p: null, t: null });
   }
   function onEvent(ev) { return false; }
 
@@ -465,7 +467,7 @@ export function initPillow(ctx) {
 
   return {
     act, update, onEvent, throwIt,
-    holding, mess: () => ({ feathers: floorFeathers(), pillows: [0, 1].filter(i => pst(i).s === 'floor').length }),
+    holding, mess: () => ({ feathers: floorFeathers(), pillows: IX.filter(i => pst(i).s === 'floor').length }),
     tidy: async () => { await net.update('pf', { p: null }); sweepFeathers(); net.set('pf/sweep', now()); },
     burst,
   };

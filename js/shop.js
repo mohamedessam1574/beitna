@@ -2,10 +2,11 @@
 // الطيار بيرن الجرس وبيسلّمك الكرتونة وتفتحها بإيدك. مكونات الطبخ بتتشترى وبتخلص من التلاجة،
 // تكييف بيبرّد أو يدفّي الأوضة، ميكروويف، بلايستيشن بماتش كورة حقيقي، شاشة أكبر، وهدايا تديها لحبيبك بإيدك.
 import * as THREE from 'three';
-import { SHOP } from './world.js?v=177';
-import { OUTFITS } from './avatar.js?v=177';
-import { DISHES } from './kitchen.js?v=177';
-import { dock } from './doorstack.js?v=177';
+import { SHOP } from './world.js?v=178';
+import { OUTFITS } from './avatar.js?v=178';
+import { DISHES } from './kitchen.js?v=178';
+import { dock } from './doorstack.js?v=178';
+import { K } from './kind.js?v=178';
 
 /* ======================= الكتالوج ======================= */
 export const CATS = [
@@ -103,8 +104,8 @@ export function initShop(ctx) {
   const allItems = () => [
     ...DEV.map(s => ({ ...s, cat: 'dev' })),
     ...SHOP.map(s => ({ ...s, cat: 'fur' })),
-    ...Object.entries(MKT).map(([id, s]) => ({ id, ...s, lvl: 1, cat: 'mkt' })),
-    ...Object.entries(GIFTS).map(([id, s]) => ({ id, ...s, lvl: s.lvl || 1, cat: 'gift' })),
+    ...Object.entries(MKT).filter(([id]) => !K.fr || id !== 'milk').map(([id, s]) => ({ id, ...s, lvl: 1, cat: 'mkt' })),
+    ...Object.entries(GIFTS).filter(([id]) => !K.fr || id !== 'ring').map(([id, s]) => ({ id, ...s, lvl: s.lvl || 1, cat: 'gift' })),
     ...Object.entries(WEAR).map(([id, s]) => ({ id, name: s.n, icon: s.ic, price: s.price, lvl: 1, cat: 'wear' })),
     ...(ext.pic ? ext.pic.items() : []),   // البراويز (pics.js)
   ];
@@ -395,6 +396,8 @@ export function initShop(ctx) {
     } else if (!rose && vase) { vase.parent && vase.parent.remove(vase); vase = null; }
     // الدباديب على السرير
     const n = Math.min(3, gifts.teddy || 0), bed = world.items.bed;
+    // بيت الصحاب: الدباديب فوق الدواليب (السرير الفردي مفيهوش مكان)
+    while (bears.length < n && world.wards) { const t = teddy(1); t.position.set(0, 2.21, .06); t.scale.x /= .7; world.wards[bears.length].obj.add(t); bears.push(t); }
     while (bears.length < n && bed) { const t = teddy(1); const i = bears.length; t.position.set(-.55 + i * .5, .62, -.75); t.rotation.y = 0; t.userData.bear = i; t.userData.home = t.position.clone(); bed.obj.add(t); bears.push(t); }
   }
   // الخاتم في الإيد الشمال

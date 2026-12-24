@@ -1,0 +1,18 @@
+name: net
+on: { push: { branches: [wip-net] } }
+permissions: { contents: write }
+jobs:
+  net:
+    strategy: { fail-fast: false, matrix: { include: [ { eng: chromium, os: ubuntu-24.04 }, { eng: webkit, os: ubuntu-24.04 }, { eng: webkit, os: macos-15 } ] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: main, path: old }
+      - run: npm i --no-save playwright@1.57 && npx playwright install --with-deps ${{ matrix.eng }}
+      - run: mkdir -p out; node ci/net.mjs ${{ matrix.eng }} 2>&1 | tee out/${{ matrix.eng }}.log
+      - if: always()
+        run: |
+          N=wip-net-out-${{ matrix.eng }}-${{ matrix.os }}; cd out; git init -q -b $N; git config user.name build; git config user.email build@localhost
+          git add -A; git commit -qm "نتيجة"; git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" $N

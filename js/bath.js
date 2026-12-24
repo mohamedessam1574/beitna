@@ -3,8 +3,8 @@
 // بانيو برغوة وبطة صفرا، سشوار وفوطة وبُرنس، وتغسلوا سنانكم مع بعض قدام المراية.
 // كل ده متزامن أونلاين، والشكل محترم دايماً: إزاز مغبّش، فوط، ورغوة.
 import * as THREE from 'three';
-import { wear, wearDbg } from './wear.js?v=176';
-import { makeMirror } from './mirror.js?v=176';
+import { wear, wearDbg } from './wear.js?v=177';
+import { makeMirror } from './mirror.js?v=177';
 
 const SHOWER = ['shower', 'shampoo', 'rinse', 'selfscrub', 'scrub', 'hairwash'];
 const WETFEET = 40000, WETHAIR = 5 * 60000, TOWEL_MS = 4 * 60000, ROBE_MS = 12 * 60000;

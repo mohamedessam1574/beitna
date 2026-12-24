@@ -735,4 +735,38 @@ body.picking .toast{pointer-events:none;top:calc(env(safe-area-inset-top) + 12px
 .bp-p.on{animation:bpP 1.7s both}.bp-p.me{background:#b3202c}.bp-p.ab{background:#7a5a14}.bp-p.it{background:#2b5da8}
 @keyframes bpP{0%{opacity:0;transform:scale(.8)}10%,75%{opacity:1;transform:none}100%{opacity:0}}
 .bp-r .bp-s.big{background:none;color:inherit;justify-content:center;font-size:17px;margin:6px 0}.bp-r .bp-s.big i{font-size:40px;min-width:56px;opacity:.55}.bp-r .bp-s.big i.on{color:#b3202c;opacity:1}
+
+/* بيوتنا (نسخة 177) */
+.homes{margin:0 0 6px}
+.hm{display:flex;align-items:stretch;margin-top:8px;border:2px solid var(--line);border-radius:16px;background:#fff;overflow:hidden}
+.homes .hm:first-of-type,.homes .lbl+.hm{border-color:var(--pri);background:#fdf1ee}
+.hm.here{border-color:#39b36f;background:#eefaf3}
+.hm.off{opacity:.65}
+.hmgo{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:10px 12px;border:0;background:none;color:var(--ink);text-align:start;min-height:64px}
+.hmgo:active{background:rgba(226,87,76,.12)}
+.hmgo>i{font-style:normal;font-size:30px;line-height:1;flex:none}
+.hmgo>span{min-width:0;display:grid;gap:1px}
+.hmt{display:flex;align-items:center;gap:7px;min-width:0}
+.hmt b{min-width:0;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hmgo small{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hmon{color:#1f8a52;font-weight:700}.hmon .dot{margin-inline-end:5px}
+.hmset{flex:none;width:52px;border:0;border-inline-start:1px solid var(--line);background:none;font-size:22px;font-weight:800;color:var(--muted)}
+.hmlink,.hmsafe{display:block;width:100%;min-height:44px;margin-top:6px;padding:8px 12px;border:0;border-radius:12px;background:none;color:#7a4a18;font-weight:700;font-size:14px}
+.hmlink{text-decoration:underline;text-underline-offset:4px}
+.hmsafe{background:#fff3d6;color:#7a4a00}
+.hmsafe.ok{background:#e9f7ef;color:#1f7a49}
+.whobox{margin-top:8px}
+.whobox summary{font-weight:700;font-size:14px;padding:10px 2px;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;list-style:none}
+.whobox summary::-webkit-details-marker{display:none}
+.whobox summary::after{content:'▾';margin-inline-start:auto;color:var(--muted)}
+.whobox[open] summary::after{content:'▴'}
+.homes.hide+.whobox summary{display:none}
+.hmx h3{margin:0 0 6px}.hmx p{margin:6px 0;color:var(--muted);font-size:15px;line-height:1.6}
+.hmx .msg{color:var(--pri2);margin:8px 0 0}.hmx .hmtip{font-size:13px;margin-top:12px}
+.hmic{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.hmic button{font-size:26px;min-height:52px;border:2px solid var(--line);border-radius:14px;background:#fff;padding:0}
+.hmic button.on{border-color:var(--pri);background:#fdeceb}
+#hmBox{max-height:52vh;overflow:auto;-webkit-overflow-scrolling:touch}
+.hmgo em{font-style:normal;font-size:12px;font-weight:700;color:#3b5bb5;background:#e8edfc;border-radius:999px;padding:2px 9px;flex:none}
+.hmlbl{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.hmlbl small{font-weight:600;font-size:12px;color:var(--muted)}
 .tag .nm{transition:opacity .15s}.tag.under .nm{opacity:0}

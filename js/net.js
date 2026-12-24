@@ -1,5 +1,5 @@
 // الأونلاين: Firebase Realtime Database + وضع تجربة من غير نت
-import { firebaseConfig } from './config.js?v=176';
+import { firebaseConfig } from './config.js?v=177';
 
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const online = !!firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith('PASTE');
@@ -63,7 +63,7 @@ export class LocalNet {
 /* ---------- Firebase ---------- */
 class FireNet {
   async init() {
-    const { app: { initializeApp }, auth, db } = await import('./fb.js?v=176');
+    const { app: { initializeApp }, auth, db } = await import('./fb.js?v=177');
     this.D = db;
     const app = initializeApp(firebaseConfig);
     // ?fresh = هوية جديدة مؤقتة (للتجربة من نفس الجهاز كلاعب تاني)
@@ -110,6 +110,16 @@ class FireNet {
     try { localStorage.setItem('beitna_as', JSON.stringify(m)); } catch { }
   }
   once(path) { return new Promise((res, rej) => { let un, done; un = this.D.onValue(this.r(path), s => { if (done) return; done = 1; setTimeout(() => un && un()); res(s.val()); }, rej); }); }
+  // (نسخة 177) بيوتنا: نظرة على بيت من غير ما تدخله (للي دخلوه قبل كده بس)، والنسخة المتشفرة من القايمة: homes.js
+  hr(p) { return this.D.ref(this.db, 'houses/' + p); }
+  read(p) { return new Promise((res, rej) => { let un, done; un = this.D.onValue(this.hr(p), s => { if (done) return; done = 1; setTimeout(() => un && un()); res(s.val()); }, rej); }); }
+  peek(code, p) { return this.read(code + '/' + p); }
+  leave() { return this.D.set(this.r(`players/${this.uid}/on`), false); }
+  vaultOpen(id) { return this.D.set(this.hr(`${id}/members/${this.aid ||= this.uid}`), { v: 1 }).then(() => true, () => false); }
+  vaultMake(id) { return this.D.update(this.hr(id), { meta: { v: 1 }, [`members/${this.aid ||= this.uid}`]: { v: 1 } }).then(() => true, () => false); }
+  vaultGet(id) { return this.read(id + '/box'); }
+  vaultPut(id, rev, d) { return this.D.runTransaction(this.hr(id + '/box'), cur => cur && (cur.r || 0) !== rev ? undefined : { r: rev + 1, d }).then(r => r.committed); }
+  vaultDrop(id) { return this.D.set(this.hr(id), null); }
   start() {
     const D = this.D;
     D.onValue(D.ref(this.db, '.info/connected'), s => {

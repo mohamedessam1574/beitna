@@ -1,7 +1,7 @@
 // 💡 نور البيت كله بمفاتيح زي الحقيقة (كل أوضة لوحدها، أباجورات، نور برا والزينة) + 👕 تغيير اللبس ورا برافان. متزامن أونلاين.
 import * as THREE from 'three';
-import { VLight } from './lights.js?v=172';
-import { Avatar, OUTFITS } from './avatar.js?v=172';
+import { VLight } from './lights.js?v=173';
+import { Avatar, OUTFITS } from './avatar.js?v=173';
 
 export function initRooms(ctx) {
   const { scene, net, world, toast, sfx } = ctx;

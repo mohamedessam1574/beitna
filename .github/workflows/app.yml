@@ -1,9 +1,9 @@
 name: app
 on: { push: { branches: [app-build] } }
 permissions: { contents: write }
-concurrency: { group: app, cancel-in-progress: true }
 jobs:
   rules:
+    if: contains(github.event.head_commit.message, '[rules]')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -11,6 +11,7 @@ jobs:
         with: { ref: wip-app173, path: game }
       - run: node ci/rules.mjs game
   ios:
+    if: "!contains(github.event.head_commit.message, '[android]')"
     runs-on: macos-26
     timeout-minutes: 40
     steps:
@@ -27,6 +28,7 @@ jobs:
         run: bash ci/publish.sh ios
         env: { GH_TOKEN: "${{ github.token }}" }
   android:
+    if: "!contains(github.event.head_commit.message, '[ios]')"
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:

@@ -1,11 +1,15 @@
 set -uo pipefail
 APK=$1; O=$(realpath $2); C=$(dirname $(realpath $0)); ID=com.mohamedessam.beitna; export PATH=$PATH:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin
-set -x; adb start-server >/dev/null 2>&1
+adb start-server >/dev/null 2>&1
 echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules >/dev/null; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm; sleep 1
 I="system-images;android-34;google_apis;x86_64"; sdkmanager --install emulator "$I" </dev/null 2>&1 | grep -v '%' | tail -5
-echo no | avdmanager create avd -n t -k "$I" -d pixel_6 -f >/dev/null 2>&1; echo hw.audioInput=no >> ~/.android/avd/t.avd/config.ini; sed -i 's/hw.ramSize.*/hw.ramSize=4096/' ~/.android/avd/t.avd/config.ini
+export ANDROID_AVD_HOME=/tmp/avd; mkdir -p $ANDROID_AVD_HOME; echo no | avdmanager create avd -n t -k "$I" -d pixel_6 -f 2>&1 | tail -3
+printf 'hw.audioInput=yes
+hw.ramSize=4096
+disk.dataPartition.size=6G
+' >> $ANDROID_AVD_HOME/t.avd/config.ini
 (emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 3 >/tmp/emu.log 2>&1 &)
-timeout 300 adb wait-for-device; for i in $(seq 100); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done; sleep 8
+timeout 120 adb wait-for-device; for i in $(seq 100); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done; sleep 8; tail -3 /tmp/emu.log; adb devices
 # شهادة تجربة مؤقتة على المحاكي بس
 keytool -genkeypair -keystore /tmp/d.jks -storepass android -alias d -dname CN=d -keyalg RSA -validity 30 2>/dev/null
 BT=$(ls -d $ANDROID_HOME/build-tools/[0-9]* | grep -v rc | sort -V | tail -1); $BT/zipalign -f -p 4 $APK /tmp/d.apk; $BT/apksigner sign --ks /tmp/d.jks --ks-pass pass:android /tmp/d.apk

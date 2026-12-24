@@ -1,0 +1,224 @@
+up 9102 /Users/runner/work/beitna/beitna/games/new
+up 9101 /Users/runner/work/beitna/beitna/games/old
+old webkit Apple GPU | true | 3 | 428x926 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15
+old webkit game shown at 9414
+old webkit covered    {"n":56,"fps":8.2,"p50":17,"p95":955,"p99":1796,"max":1796,"over50":7,"over100":7,"frozen":5997,"js":39.5,"covered":6772}
+      gap 1796 js 484 links 15 tex 16.8 buf 5.9 rt 0
+      gap 1778 js 1241 links 0 tex 13.6 buf 0.1 rt 0
+      gap 955 js 324 links 0 tex 17.1 buf 0.1 rt 0
+      gap 897 js 4 links 4 tex 0.3 buf 0.0 rt 0
+      gap 240 js 0 links 11 tex 2.6 buf 0.0 rt 0
+      gap 202 js 7 links 0 tex 0.0 buf 0.0 rt 0
+      gap 129 js 112 links 0 tex 0.2 buf 0.0 rt 0
+old webkit lobby      {"n":200,"fps":50,"p50":17,"p95":22,"p99":153,"max":206,"over50":5,"over100":4,"frozen":622,"js":5.2,"covered":0}
+      gap 206 js 70 links 2 tex 0.0 buf 5.4 rt 0
+      gap 153 js 3 links 0 tex 0.0 buf 0.0 rt 0
+      gap 134 js 2 links 0 tex 0.0 buf 0.0 rt 0
+      gap 129 js 128 links 0 tex 0.0 buf 0.9 rt 0
+      gap 94 js 93 links 0 tex 0.0 buf 0.9 rt 0
+old webkit toLobby 2701 toHouse 456
+old webkit open8s     {"n":163,"fps":53.7,"p50":17,"p95":22,"p99":45,"max":272,"over50":1,"over100":1,"frozen":272,"js":7,"covered":5735}
+      gap 272 js 3 links 0 tex 0.0 buf 0.0 rt 0
+old webkit idle       {"n":280,"fps":55.7,"p50":16,"p95":27,"p99":57,"max":133,"over50":3,"over100":1,"frozen":133,"js":7.1,"covered":0}
+      gap 133 js 7 links 0 tex 0.0 buf 0.0 rt 0
+      gap 77 js 6 links 0 tex 0.0 buf 0.0 rt 0
+      gap 57 js 5 links 0 tex 0.0 buf 0.0 rt 0
+old webkit kitchen    {"n":284,"fps":56.7,"p50":17,"p95":28,"p99":38,"max":43,"over50":0,"over100":0,"frozen":0,"js":7.7,"covered":0}
+old webkit bedroom    {"n":347,"fps":57.5,"p50":17,"p95":27,"p99":33,"max":45,"over50":0,"over100":0,"frozen":0,"js":7.5,"covered":0}
+old webkit bath       {"n":266,"fps":52.8,"p50":17,"p95":32,"p99":45,"max":82,"over50":2,"over100":0,"frozen":0,"js":8.3,"covered":0}
+      gap 82 js 9 links 0 tex 0.0 buf 0.0 rt 0
+      gap 64 js 8 links 0 tex 0.0 buf 0.0 rt 0
+old webkit kid        {"n":379,"fps":53.6,"p50":17,"p95":30,"p99":37,"max":54,"over50":0,"over100":0,"frozen":0,"js":9.4,"covered":0}
+old webkit hold       {"n":273,"fps":54,"p50":17,"p95":31,"p99":54,"max":67,"over50":1,"over100":0,"frozen":0,"js":8.2,"covered":0}
+      gap 67 js 12 links 0 tex 0.0 buf 0.0 rt 0
+old webkit unhold     {"n":174,"fps":57.7,"p50":17,"p95":25,"p99":30,"max":32,"over50":0,"over100":0,"frozen":0,"js":7,"covered":0}
+old webkit nursery    {"n":289,"fps":57.6,"p50":17,"p95":25,"p99":37,"max":39,"over50":0,"over100":0,"frozen":0,"js":5.9,"covered":0}
+old webkit partner    {"n":317,"fps":52.8,"p50":17,"p95":33,"p99":57,"max":117,"over50":4,"over100":1,"frozen":117,"js":7.2,"covered":0}
+      gap 117 js 13 links 0 tex 0.0 buf 0.0 rt 0
+      gap 58 js 14 links 0 tex 0.0 buf 0.0 rt 0
+      gap 58 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 57 js 8 links 0 tex 0.0 buf 0.0 rt 0
+old webkit maid       {"n":338,"fps":55.7,"p50":17,"p95":28,"p99":43,"max":49,"over50":0,"over100":0,"frozen":0,"js":7.3,"covered":0}
+old webkit guest      {"n":321,"fps":53.2,"p50":17,"p95":31,"p99":49,"max":86,"over50":1,"over100":0,"frozen":0,"js":8.5,"covered":0}
+      gap 86 js 15 links 0 tex 0.0 buf 0.0 rt 0
+old webkit sleep      {"n":320,"fps":53.3,"p50":17,"p95":31,"p99":41,"max":58,"over50":1,"over100":0,"frozen":0,"js":8.2,"covered":0}
+      gap 58 js 14 links 0 tex 0.1 buf 0.0 rt 0
+old webkit up         {"n":159,"fps":51.3,"p50":17,"p95":32,"p99":49,"max":52,"over50":0,"over100":0,"frozen":0,"js":8.6,"covered":0}
+old webkit garden     {"n":363,"fps":51.6,"p50":17,"p95":36,"p99":49,"max":99,"over50":2,"over100":0,"frozen":0,"js":8.5,"covered":0}
+      gap 99 js 10 links 0 tex 0.1 buf 0.0 rt 0
+      gap 65 js 4 links 0 tex 0.1 buf 0.0 rt 0
+old webkit spin       {"n":255,"fps":50.9,"p50":17,"p95":41,"p99":48,"max":59,"over50":1,"over100":0,"frozen":0,"js":7.9,"covered":0}
+      gap 59 js 7 links 0 tex 0.1 buf 0.0 rt 0
+old webkit long       {"n":595,"fps":49.5,"p50":17,"p95":37,"p99":57,"max":105,"over50":6,"over100":1,"frozen":105,"js":9,"covered":0}
+      gap 105 js 4 links 0 tex 0.1 buf 0.0 rt 0
+      gap 66 js 13 links 0 tex 0.1 buf 0.0 rt 0
+      gap 59 js 5 links 0 tex 0.1 buf 0.0 rt 0
+      gap 59 js 15 links 0 tex 0.1 buf 0.0 rt 0
+      gap 59 js 11 links 0 tex 0.1 buf 0.0 rt 0
+      gap 57 js 10 links 0 tex 0.1 buf 0.0 rt 0
+old webkit TOTAL play over50 21 over100 3 frozen ms 355 worst 133 lobby frozen 622 lobby worst 206 shown 9414 open frozen 272 open worst 272 toLobby 2701 toHouse 456
+new webkit Apple GPU | true | 3 | 428x926 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15
+new webkit game shown at 3990
+new webkit covered    {"n":15,"fps":5.8,"p50":97,"p95":680,"p99":680,"max":680,"over50":8,"over100":7,"frozen":2317,"js":116.3,"covered":2523}
+      gap 680 js 605 links 0 tex 11.5 buf 0.0 rt 0
+      gap 508 js 477 links 0 tex 2.1 buf 0.0 rt 0
+      gap 342 js 276 links 8 tex 16.8 buf 5.7 rt 0
+      gap 300 js 263 links 2 tex 0.1 buf 0.2 rt 0
+      gap 252 js 10 links 0 tex 0.0 buf 0.0 rt 0
+      gap 125 js 7 links 0 tex 0.0 buf 0.0 rt 0
+      gap 110 js 96 links 0 tex 11.8 buf 0.0 rt 0
+new webkit lobby      {"n":212,"fps":53,"p50":17,"p95":31,"p99":76,"max":154,"over50":4,"over100":2,"frozen":271,"js":3.7,"covered":0}
+      gap 154 js 4 links 0 tex 0.0 buf 0.8 rt 0
+      gap 117 js 39 links 2 tex 0.0 buf 5.4 rt 0
+      gap 76 js 6 links 0 tex 0.0 buf 0.0 rt 0
+      gap 72 js 1 links 0 tex 0.0 buf 0.0 rt 0
+new webkit toLobby 834 toHouse 292
+new webkit open8s     {"n":215,"fps":51.7,"p50":17,"p95":31,"p99":78,"max":185,"over50":3,"over100":1,"frozen":185,"js":7.7,"covered":4347}
+      gap 185 js 2 links 0 tex 0.0 buf 0.0 rt 0
+      gap 81 js 40 links 0 tex 0.0 buf 0.7 rt 0
+      gap 78 js 10 links 0 tex 0.0 buf 0.0 rt 0
+new webkit idle       {"n":290,"fps":57.7,"p50":16,"p95":26,"p99":48,"max":51,"over50":0,"over100":0,"frozen":0,"js":6.3,"covered":0}
+new webkit kitchen    {"n":301,"fps":59.6,"p50":17,"p95":24,"p99":26,"max":32,"over50":0,"over100":0,"frozen":0,"js":5.9,"covered":0}
+new webkit bedroom    {"n":357,"fps":59.3,"p50":17,"p95":24,"p99":34,"max":43,"over50":0,"over100":0,"frozen":0,"js":5.8,"covered":0}
+new webkit bath       {"n":298,"fps":59.2,"p50":17,"p95":25,"p99":28,"max":39,"over50":0,"over100":0,"frozen":0,"js":6.4,"covered":0}
+new webkit kid        {"n":421,"fps":59.6,"p50":17,"p95":24,"p99":30,"max":65,"over50":1,"over100":0,"frozen":0,"js":5.9,"covered":0}
+      gap 65 js 7 links 0 tex 0.0 buf 0.0 rt 0
+new webkit hold       {"n":300,"fps":59.6,"p50":16,"p95":23,"p99":29,"max":36,"over50":0,"over100":0,"frozen":0,"js":6.1,"covered":0}
+new webkit unhold     {"n":175,"fps":58,"p50":17,"p95":27,"p99":38,"max":41,"over50":0,"over100":0,"frozen":0,"js":6.7,"covered":0}
+new webkit nursery    {"n":291,"fps":58,"p50":17,"p95":24,"p99":34,"max":41,"over50":0,"over100":0,"frozen":0,"js":5.8,"covered":0}
+new webkit partner    {"n":326,"fps":53.8,"p50":17,"p95":32,"p99":48,"max":90,"over50":2,"over100":0,"frozen":0,"js":7.5,"covered":0}
+      gap 90 js 18 links 0 tex 0.0 buf 0.0 rt 0
+      gap 60 js 7 links 0 tex 0.0 buf 0.0 rt 0
+new webkit maid       {"n":351,"fps":57.9,"p50":17,"p95":26,"p99":38,"max":42,"over50":0,"over100":0,"frozen":0,"js":6.1,"covered":0}
+new webkit guest      {"n":325,"fps":54,"p50":17,"p95":30,"p99":48,"max":95,"over50":2,"over100":0,"frozen":0,"js":7.6,"covered":0}
+      gap 95 js 10 links 0 tex 0.0 buf 0.0 rt 0
+      gap 56 js 36 links 0 tex 4.2 buf 0.0 rt 0
+new webkit sleep      {"n":335,"fps":55.7,"p50":17,"p95":28,"p99":35,"max":37,"over50":0,"over100":0,"frozen":0,"js":7.6,"covered":0}
+new webkit up         {"n":158,"fps":52.2,"p50":17,"p95":37,"p99":54,"max":57,"over50":1,"over100":0,"frozen":0,"js":8.1,"covered":0}
+      gap 57 js 13 links 0 tex 0.1 buf 0.0 rt 0
+new webkit garden     {"n":383,"fps":54.8,"p50":17,"p95":30,"p99":44,"max":47,"over50":0,"over100":0,"frozen":0,"js":7.8,"covered":0}
+new webkit spin       {"n":254,"fps":50.1,"p50":17,"p95":38,"p99":55,"max":77,"over50":2,"over100":0,"frozen":0,"js":8.5,"covered":0}
+      gap 77 js 8 links 0 tex 0.1 buf 0.0 rt 0
+      gap 71 js 15 links 0 tex 0.1 buf 0.0 rt 0
+new webkit long       {"n":596,"fps":49.4,"p50":17,"p95":37,"p99":56,"max":124,"over50":6,"over100":2,"frozen":227,"js":8.9,"covered":0}
+      gap 124 js 19 links 0 tex 0.1 buf 0.0 rt 0
+      gap 103 js 9 links 0 tex 0.1 buf 0.0 rt 0
+      gap 78 js 20 links 0 tex 0.1 buf 0.0 rt 0
+      gap 63 js 19 links 0 tex 0.1 buf 0.0 rt 0
+      gap 58 js 16 links 0 tex 0.1 buf 0.0 rt 0
+      gap 56 js 16 links 0 tex 0.1 buf 0.0 rt 0
+new webkit TOTAL play over50 14 over100 2 frozen ms 227 worst 124 lobby frozen 271 lobby worst 154 shown 3990 open frozen 185 open worst 185 toLobby 834 toHouse 292
+old2 webkit Apple GPU | true | 3 | 428x926 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15
+old2 webkit game shown at 4416
+old2 webkit covered    {"n":12,"fps":4.4,"p50":97,"p95":823,"p99":823,"max":823,"over50":7,"over100":5,"frozen":2434,"js":126.6,"covered":2673}
+      gap 823 js 716 links 7 tex 17.0 buf 5.7 rt 0
+      gap 718 js 685 links 0 tex 18.1 buf 0.1 rt 0
+      gap 533 js 13 links 0 tex 0.1 buf 0.0 rt 0
+      gap 189 js 24 links 0 tex 0.1 buf 0.0 rt 0
+      gap 171 js 133 links 5 tex 8.4 buf 0.4 rt 0
+      gap 97 js 7 links 16 tex 6.0 buf 0.0 rt 0
+      gap 61 js 2 links 0 tex 2.4 buf 0.0 rt 0
+old2 webkit lobby      {"n":222,"fps":55.5,"p50":17,"p95":21,"p99":79,"max":140,"over50":4,"over100":2,"frozen":271,"js":4,"covered":0}
+      gap 140 js 7 links 0 tex 0.0 buf 0.8 rt 0
+      gap 131 js 36 links 2 tex 0.0 buf 5.4 rt 0
+      gap 79 js 9 links 0 tex 0.0 buf 0.9 rt 0
+      gap 76 js 3 links 0 tex 0.0 buf 0.0 rt 0
+old2 webkit toLobby 918 toHouse 225
+old2 webkit open8s     {"n":356,"fps":53.9,"p50":17,"p95":26,"p99":59,"max":217,"over50":4,"over100":2,"frozen":320,"js":7.4,"covered":2090}
+      gap 217 js 4 links 0 tex 0.0 buf 0.0 rt 0
+      gap 103 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 68 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 59 js 22 links 0 tex 0.0 buf 0.0 rt 0
+old2 webkit idle       {"n":270,"fps":51.3,"p50":17,"p95":32,"p99":49,"max":75,"over50":2,"over100":0,"frozen":0,"js":8.4,"covered":0}
+      gap 75 js 17 links 0 tex 0.0 buf 0.0 rt 0
+      gap 68 js 16 links 0 tex 0.0 buf 0.0 rt 0
+old2 webkit kitchen    {"n":258,"fps":51.1,"p50":17,"p95":34,"p99":55,"max":77,"over50":2,"over100":0,"frozen":0,"js":8.2,"covered":0}
+      gap 77 js 14 links 0 tex 0.0 buf 0.0 rt 0
+      gap 59 js 16 links 0 tex 0.0 buf 0.0 rt 0
+old2 webkit bedroom    {"n":333,"fps":54.8,"p50":17,"p95":30,"p99":39,"max":50,"over50":0,"over100":0,"frozen":0,"js":7.8,"covered":0}
+old2 webkit bath       {"n":274,"fps":54.4,"p50":17,"p95":30,"p99":48,"max":70,"over50":1,"over100":0,"frozen":0,"js":7.5,"covered":0}
+      gap 70 js 9 links 0 tex 0.0 buf 0.0 rt 0
+old2 webkit kid        {"n":399,"fps":56.7,"p50":17,"p95":28,"p99":34,"max":36,"over50":0,"over100":0,"frozen":0,"js":7.2,"covered":0}
+old2 webkit hold       {"n":289,"fps":57.6,"p50":17,"p95":25,"p99":30,"max":34,"over50":0,"over100":0,"frozen":0,"js":7.1,"covered":0}
+old2 webkit unhold     {"n":177,"fps":58.4,"p50":17,"p95":25,"p99":28,"max":32,"over50":0,"over100":0,"frozen":0,"js":7.3,"covered":0}
+old2 webkit nursery    {"n":270,"fps":53.6,"p50":17,"p95":31,"p99":53,"max":98,"over50":1,"over100":0,"frozen":0,"js":6.1,"covered":0}
+      gap 98 js 9 links 0 tex 0.0 buf 0.0 rt 0
+old2 webkit partner    {"n":320,"fps":53.1,"p50":17,"p95":35,"p99":50,"max":72,"over50":2,"over100":0,"frozen":0,"js":7.5,"covered":0}
+      gap 72 js 22 links 0 tex 0.0 buf 0.0 rt 0
+      gap 61 js 53 links 0 tex 4.2 buf 0.0 rt 0
+old2 webkit maid       {"n":343,"fps":56.9,"p50":17,"p95":26,"p99":36,"max":41,"over50":0,"over100":0,"frozen":0,"js":6.2,"covered":0}
+old2 webkit guest      {"n":345,"fps":57.2,"p50":17,"p95":24,"p99":41,"max":93,"over50":1,"over100":0,"frozen":0,"js":5.2,"covered":0}
+      gap 93 js 12 links 0 tex 0.0 buf 0.0 rt 0
+old2 webkit sleep      {"n":289,"fps":47.5,"p50":17,"p95":39,"p99":68,"max":152,"over50":3,"over100":2,"frozen":288,"js":8.4,"covered":0}
+      gap 152 js 6 links 0 tex 0.1 buf 0.0 rt 0
+      gap 136 js 12 links 0 tex 0.1 buf 0.0 rt 0
+      gap 68 js 9 links 0 tex 0.1 buf 0.0 rt 0
+old2 webkit up         {"n":164,"fps":50.7,"p50":17,"p95":33,"p99":55,"max":180,"over50":1,"over100":1,"frozen":180,"js":7.4,"covered":0}
+      gap 180 js 11 links 0 tex 0.1 buf 0.0 rt 0
+old2 webkit garden     {"n":382,"fps":54.1,"p50":17,"p95":31,"p99":47,"max":62,"over50":2,"over100":0,"frozen":0,"js":6.9,"covered":0}
+      gap 62 js 16 links 0 tex 0.1 buf 0.0 rt 0
+      gap 59 js 8 links 0 tex 0.1 buf 0.0 rt 0
+old2 webkit spin       {"n":276,"fps":54.8,"p50":17,"p95":29,"p99":38,"max":44,"over50":0,"over100":0,"frozen":0,"js":7.3,"covered":0}
+old2 webkit long       {"n":623,"fps":51.8,"p50":17,"p95":34,"p99":48,"max":79,"over50":3,"over100":0,"frozen":0,"js":7.6,"covered":0}
+      gap 79 js 10 links 0 tex 0.1 buf 0.0 rt 0
+      gap 64 js 16 links 0 tex 0.1 buf 0.0 rt 0
+      gap 64 js 20 links 0 tex 0.1 buf 0.0 rt 0
+old2 webkit TOTAL play over50 18 over100 3 frozen ms 468 worst 180 lobby frozen 271 lobby worst 140 shown 4416 open frozen 320 open worst 217 toLobby 918 toHouse 225
+new2 webkit Apple GPU | true | 3 | 428x926 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15
+new2 webkit game shown at 3738
+new2 webkit covered    {"n":13,"fps":6.1,"p50":77,"p95":633,"p99":633,"max":633,"over50":8,"over100":6,"frozen":1849,"js":120.3,"covered":2080}
+      gap 633 js 621 links 8 tex 19.5 buf 5.7 rt 0
+      gap 417 js 394 links 3 tex 2.1 buf 0.2 rt 0
+      gap 321 js 313 links 0 tex 5.3 buf 0.1 rt 0
+      gap 227 js 223 links 2 tex 11.9 buf 0.3 rt 0
+      gap 133 js 6 links 0 tex 0.0 buf 0.0 rt 0
+      gap 118 js 79 links 0 tex 9.4 buf 0.1 rt 0
+      gap 77 js 5 links 15 tex 2.9 buf 0.0 rt 0
+new2 webkit lobby      {"n":215,"fps":53.6,"p50":17,"p95":21,"p99":85,"max":153,"over50":5,"over100":2,"frozen":286,"js":3.9,"covered":0}
+      gap 153 js 8 links 0 tex 0.0 buf 0.8 rt 0
+      gap 133 js 27 links 2 tex 0.0 buf 5.4 rt 0
+      gap 85 js 14 links 0 tex 0.0 buf 0.9 rt 0
+      gap 68 js 4 links 0 tex 0.0 buf 0.0 rt 0
+      gap 65 js 5 links 0 tex 0.0 buf 0.0 rt 0
+new2 webkit toLobby 956 toHouse 300
+new2 webkit open8s     {"n":339,"fps":53.3,"p50":17,"p95":26,"p99":43,"max":319,"over50":3,"over100":1,"frozen":319,"js":7.4,"covered":2469}
+      gap 319 js 3 links 0 tex 0.0 buf 0.0 rt 0
+      gap 80 js 13 links 0 tex 0.0 buf 0.0 rt 0
+      gap 67 js 54 links 1 tex 0.0 buf 5.5 rt 0
+new2 webkit idle       {"n":302,"fps":59.8,"p50":17,"p95":20,"p99":26,"max":27,"over50":0,"over100":0,"frozen":0,"js":5.4,"covered":0}
+new2 webkit kitchen    {"n":289,"fps":57.2,"p50":17,"p95":26,"p99":38,"max":43,"over50":0,"over100":0,"frozen":0,"js":7.1,"covered":0}
+new2 webkit bedroom    {"n":358,"fps":59.5,"p50":17,"p95":23,"p99":28,"max":35,"over50":0,"over100":0,"frozen":0,"js":6,"covered":0}
+new2 webkit bath       {"n":279,"fps":55.8,"p50":17,"p95":23,"p99":49,"max":174,"over50":2,"over100":1,"frozen":174,"js":5.3,"covered":0}
+      gap 174 js 15 links 0 tex 0.0 buf 0.0 rt 0
+      gap 87 js 5 links 0 tex 0.0 buf 0.0 rt 0
+new2 webkit kid        {"n":409,"fps":58.2,"p50":17,"p95":25,"p99":31,"max":46,"over50":0,"over100":0,"frozen":0,"js":7.2,"covered":0}
+new2 webkit hold       {"n":300,"fps":59.8,"p50":17,"p95":21,"p99":25,"max":26,"over50":0,"over100":0,"frozen":0,"js":5.3,"covered":0}
+new2 webkit unhold     {"n":180,"fps":60,"p50":17,"p95":18,"p99":19,"max":23,"over50":0,"over100":0,"frozen":0,"js":4.3,"covered":0}
+new2 webkit nursery    {"n":299,"fps":59.8,"p50":17,"p95":19,"p99":24,"max":27,"over50":0,"over100":0,"frozen":0,"js":4.9,"covered":0}
+new2 webkit partner    {"n":336,"fps":55.8,"p50":17,"p95":28,"p99":42,"max":108,"over50":1,"over100":1,"frozen":108,"js":6.2,"covered":0}
+      gap 108 js 28 links 0 tex 0.0 buf 0.0 rt 0
+new2 webkit maid       {"n":360,"fps":59.6,"p50":17,"p95":23,"p99":25,"max":30,"over50":0,"over100":0,"frozen":0,"js":6,"covered":0}
+new2 webkit guest      {"n":308,"fps":50.9,"p50":17,"p95":37,"p99":55,"max":107,"over50":3,"over100":1,"frozen":107,"js":9.2,"covered":0}
+      gap 107 js 27 links 0 tex 0.0 buf 0.0 rt 0
+      gap 57 js 45 links 0 tex 4.2 buf 0.0 rt 0
+      gap 57 js 10 links 0 tex 0.1 buf 0.0 rt 0
+new2 webkit sleep      {"n":250,"fps":41.4,"p50":21,"p95":46,"p99":62,"max":93,"over50":3,"over100":0,"frozen":0,"js":11.1,"covered":0}
+      gap 93 js 17 links 0 tex 0.1 buf 0.0 rt 0
+      gap 68 js 11 links 0 tex 0.1 buf 0.0 rt 0
+      gap 62 js 10 links 0 tex 0.1 buf 0.0 rt 0
+new2 webkit up         {"n":131,"fps":43,"p50":18,"p95":53,"p99":62,"max":110,"over50":4,"over100":1,"frozen":110,"js":9.6,"covered":0}
+      gap 110 js 10 links 0 tex 0.1 buf 0.0 rt 0
+      gap 62 js 13 links 0 tex 0.1 buf 0.0 rt 0
+      gap 61 js 5 links 0 tex 0.1 buf 0.0 rt 0
+      gap 56 js 18 links 0 tex 0.1 buf 0.0 rt 0
+new2 webkit garden     {"n":350,"fps":49.7,"p50":17,"p95":36,"p99":47,"max":58,"over50":1,"over100":0,"frozen":0,"js":9.4,"covered":0}
+      gap 58 js 13 links 0 tex 0.1 buf 0.0 rt 0
+new2 webkit spin       {"n":247,"fps":49.1,"p50":17,"p95":40,"p99":55,"max":69,"over50":2,"over100":0,"frozen":0,"js":8.7,"covered":0}
+      gap 69 js 15 links 0 tex 0.1 buf 0.0 rt 0
+      gap 56 js 14 links 0 tex 0.1 buf 0.0 rt 0
+new2 webkit long       {"n":608,"fps":50.4,"p50":17,"p95":35,"p99":48,"max":79,"over50":4,"over100":0,"frozen":0,"js":8.3,"covered":0}
+      gap 79 js 53 links 0 tex 0.1 buf 0.0 rt 0
+      gap 62 js 6 links 0 tex 0.1 buf 0.0 rt 0
+      gap 57 js 16 links 0 tex 0.1 buf 0.0 rt 0
+      gap 56 js 6 links 0 tex 0.1 buf 0.0 rt 0
+new2 webkit TOTAL play over50 20 over100 4 frozen ms 499 worst 174 lobby frozen 286 lobby worst 153 shown 3738 open frozen 319 open worst 319 toLobby 956 toHouse 300

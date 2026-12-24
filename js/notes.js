@@ -1,6 +1,6 @@
 // 📌 شريط واحد رفيع فوق لكل أخبار الحياة اليومية (مرض، فواتير، أعطال، زعل) — نسخة 156.
 // بيعرض أهم حاجة بس، ولو في غيرها بيكتب «+2»، ودوسة عليه بتفتح السطور كلها بسببها وحلّها، وبيقفل لوحده.
-import { dock } from './doorstack.js?v=185';
+import { dock } from './doorstack.js?v=186';
 export function initNotes(ctx) {
   const el = document.createElement('div'); el.className = 'evbar hide'; el.id = 'dlnote'; el.dataset.pri = 45; document.body.appendChild(el);
   const M = new Map(); let sig = '', openT = 0, docked = false;

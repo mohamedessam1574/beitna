@@ -110,6 +110,8 @@ const S = {
   bubble: { f: ['bubble'], v: .5, r: .1 }, drip: { f: ['drip'], v: .5 },
   meow: { f: ['meow1', 'meow2', 'meow3'], v: .6, r: .05 },
   giggle: { f: ['baby_coo'], v: .6, r: .12, then: [['baby_coo', .45]] }, babyCoo: { f: ['baby_coo'], v: .6, r: .12 }, kids: { f: ['giggles'], v: .5 },
+  // نونة حقيقية: عياط، زنّة، مناغاة، وضحكة طفلة (تسجيلات CC0)
+  cry: { f: ['baby_cry1', 'baby_cry2'], v: .5, r: .04, long: 1 }, fuss: { f: ['baby_fuss'], v: .42, r: .06, long: 1 }, babble: { f: ['baby_bab1', 'baby_bab2'], v: .45, r: .07, long: 1 }, kidLaugh: { f: ['kid_laugh1', 'kid_laugh2'], v: .5, r: .07, long: 1 },
   lullaby: { f: ['lullaby'], v: .5, long: 1 }, guitar: { f: ['guitar'], v: .75, long: 1 }, zaffa: { f: ['zaffa'], v: .8, long: 1 },
   laughM: { f: ['laugh_m'], v: .6 }, laughF: { f: ['laugh_f'], v: .6 },
   screamM: { f: ['scream_m'], v: .55 }, screamF: { f: ['scream_f'], v: .55 },

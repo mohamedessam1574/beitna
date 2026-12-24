@@ -31,6 +31,11 @@ Used in: `door_open`, `door_close`, `st_wood1-4`, `st_grass1-4`, `st_hard1-4`, `
 | `horn` | Car Sound Effects Pack (OpenGameArt) | GGBotNet | CC0 1.0 |
 | `baby_coo` | Baby Sound Effect (OpenGameArt) | TokyoGeisha | CC0 1.0 |
 | `giggles` | Group giggling (OpenGameArt) | Nocturnal_Vanguard | CC0 1.0 |
+| `baby_cry1` | 01 baby crying hard (freesound 151085) | PickleJones | CC0 1.0 |
+| `baby_cry2` | babys crying (freesound 152007) | winsx87 | CC0 1.0 |
+| `baby_fuss` | JM_HUMAN_Baby 01c - Crying (freesound 167077) | Julien Matthey | CC0 1.0 |
+| `baby_bab1-2` | More baby noises (freesound 187207) | k3pp | CC0 1.0 |
+| `kid_laugh1-2` | Young girl laughing uncontrollably (freesound 164243) | caculo | CC0 1.0 |
 | `blanket`, `yawn`, `drink`, `gulp`, `whistle`, `shower`, `amb_night`, drums in `zaffa` | Sound Effects Pack (OpenGameArt) | OwlishMedia | CC0 1.0 |
 | `spray` | Public domain SFX (OpenGameArt) | Jan Schupke | CC0 1.0 |
 | `hairdryer` (Small Fan sped up, mixed with an air rush), `tubfill` (Sink and Faucet) | Fans and Drones (Jul 2021), lavender-cc0-sounds | Ben Burnes | CC0 1.0 |
@@ -38,11 +43,11 @@ Used in: `door_open`, `door_close`, `st_wood1-4`, `st_grass1-4`, `st_hard1-4`, `
 | `brush` (short scratches played fast, like a toothbrush) | Interface Sounds | Kenney (kenney.nl) | CC0 1.0 |
 | `lswitch_on`, `lswitch_off` | SoundKit (Soundza) | Soundza contributors | CC0 1.0 |
 
-The CC0 and public-domain files were collected through the Robj1925/free-sfx-library, JanTheLynx/free-game-sfx and zuujis-cc0 OpenGameArt mirror repositories, which keep each pack's original license text.
+The CC0 and public-domain files were collected through the Robj1925/free-sfx-library, JanTheLynx/free-game-sfx and zuujis-cc0 OpenGameArt mirror repositories, which keep each pack's original license text. The child sounds came through the ESC-50 dataset repository (karolpiczak/ESC-50), whose LICENSE file lists each of these clips as CC0.
 
 ## Still made in code
 
-Two sounds have no free recording yet and are still generated in code: the zaghrouta and the baby crying.
+One sound has no free recording yet and is still generated in code: the zaghrouta.
 
 ## معمول للعبة نفسها (نسخة 154)
 

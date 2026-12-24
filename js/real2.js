@@ -158,7 +158,7 @@ export function initReal2(ctx) {
           const score = (talking ? 3 : 1) / (d + .5);
           if (score > bs) { bs = score; best = rel; }
         }
-        if (best !== null) want = Math.max(-1, Math.min(1, best));
+        if (best !== null) want = c._dlAway ? (best > 0 ? -.75 : .75) : Math.max(-1, Math.min(1, best));   // _dlAway: زعلان وبيبص الناحية التانية (mood.js)
       }
       c._hl = (c._hl || 0) + (want - (c._hl || 0)) * Math.min(1, dt * 4);
       if (Math.abs(c._hl) < .005) { c._hlQ = null; c._hlR = null; continue; }
@@ -214,20 +214,22 @@ export function initReal2(ctx) {
     g.traverse(o => { if (o.isMesh) o.castShadow = true; });
     return g;
   };
-  const UMB_OK = new Set(['idle', 'walk', 'wave', 'laugh', 'slow']);
+  const UMB_OK = new Set(['idle', 'walk', 'wave', 'laugh', 'slow', 'dlsorry', 'dlrose']);
   let umbN = 0;
   function umbrellas(cs) {
     const live = new Set();
     const rain = ctx.raining && ctx.raining();
     for (const c of cs) {
+      c._umb = false;
       if (!rain || !UMB_OK.has(c.mode) || c.carry || (ctx.inside && ctx.inside(c.pos.x, c.pos.z)) || c.baby || !canIK(c) || !frame(c)) continue;
-      live.add(c);
+      live.add(c); c._umb = true;
+      const S = c._umbL ? 'L' : 'R', sg = c._umbL ? 1 : -1;   // معاه وردة أو بيعتذر؟ الشمسية في الشمال
       let u = umbs.get(c); if (!u) { u = umbObj(umbN++); scene.add(u); umbs.set(c, u); }
       // الإيد اليمين قدام الصدر ماسكة العصاية، والشمسية فوق الراس بالظبط
-      front(_a, .2, -.08, .3);
-      c.armIK('R', _a, pole('R', -.7));
-      if (c.handTo) { c.handTo('R', _b.copy(_f).addScaledVector(_l, .5), _t.copy(_l).addScaledVector(_f, -.5)); c.grip('R', 1); }
-      if (!(c.palm && c.palm('R', _b))) wpos(c, 'Bip01_R_Hand', _b);
+      front(_a, .2, sg * (sg > 0 ? .15 : .08), .3);
+      c.armIK(S, _a, pole(S, -.7));
+      if (c.handTo) { c.handTo(S, _b.copy(_f).addScaledVector(_l, -sg * .5), _t.copy(_l).multiplyScalar(-sg).addScaledVector(_f, -.5)); c.grip(S, 1); }
+      if (!(c.palm && c.palm(S, _b))) wpos(c, 'Bip01_' + S + '_Hand', _b);
       u.position.copy(_b); u.position.y -= .06;
       // ميلة خفيفة لقدام ناحية الراس
       u.quaternion.setFromEuler(new THREE.Euler(-.12, c.yaw, .08, 'YXZ'));

@@ -3,9 +3,9 @@
 // العلاج في البيت: ترمومتر ودوا من درج الصيدلية، شوربة، نوم وغطا، والتاني يقدر يعمل كل ده. لو زاد الدكتور بييجي.
 // كل المرض خفيف وبيخف دايمًا، والشخصية بترتاح وانتو برّه اللعبة. الحسابات في sim.js.
 import * as THREE from 'three';
-import { face } from './face.js?v=161';
-import { initVisitor, inHand } from './visitor.js?v=161';
-import { stepHealth, careFor, newHealth, tiredOf, tempOf, hash, cairo, clamp, ILL, CARE, MED_GAP, NEIGHBOR } from './sim.js?v=161';
+import { face } from './face.js?v=162';
+import { initVisitor, inHand } from './visitor.js?v=162';
+import { stepHealth, careFor, newHealth, tiredOf, tempOf, hash, cairo, clamp, ILL, CARE, MED_GAP, NEIGHBOR } from './sim.js?v=162';
 
 const FEE = 60, DOC = 'د. سامح';
 const MINE = new Set(['thermo', 'med']);

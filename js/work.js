@@ -12,8 +12,8 @@ const PER_RANK = 5;         // كل 5 ورديات ترقية
 const PORCH = [-3.95, 7.7], STREET = [-2.2, 17.2], INSIDE = [-4, 5.1];
 const TIRED = 4 * 60e3;     // التعب بيفضل 4 دقايق بعد ما ترجع
 
-const cairo = ms => new Date(ms).toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
-const wday = ms => new Date(ms).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'Africa/Cairo' });
+const fD = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }), cairo = ms => fD.format(new Date(ms));
+const fW = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'Africa/Cairo' }), wday = ms => fW.format(new Date(ms));
 const workday = ms => !['Fri', 'Sat'].includes(wday(ms));
 const clock = ms => new Date(ms).toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit', timeZone: 'Africa/Cairo' });
 

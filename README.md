@@ -26,7 +26,8 @@ node tools/release.mjs --check # لازم يقول ✓
 - Realistic clothed avatars and motion-capture animations: Microsoft Rocketbox Avatar Library (MIT License, © Microsoft)
 - Glam Velvet Sofa, Sheen Chair, Diffuse Transmission Plant, Specular Silk Pouf, Glass Vase Flowers: Khronos glTF Sample Assets (CC-BY 4.0, see each model's original LICENSE)
 - Wood floor textures: three.js examples (MIT); grass texture: OpenGameArt "dark grass" (CC-BY 3.0)
-- RoomEnvironment: three.js (MIT)
+- RoomEnvironment: three.js (MIT), baked into `js/envdata.js`
+- `vendor/three.module.js` (three.js r170, MIT) carries a small local change (v175): programs that are still compiling are skipped instead of blocking the frame (`renderer.asyncPrograms`). Re-apply it if the library is updated.
 - Street people (`models/crowd_*`): lighter versions made from the same Microsoft Rocketbox avatars and animations (MIT License, © Microsoft)
 - Car, traffic vehicles, city, trees, shop signs and car radio music (v154): original, made in code for this game; shop names are invented
 - Fairground rides, coaster track, booths and fair music (v159): original, made in code for this game

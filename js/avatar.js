@@ -3,9 +3,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character, gateStep } from './character.js?v=174';
-import { dressGar } from './garments.js?v=174';
-import { clearArm, clearIdleArms, seatFeet, sitDown, standUp, risePose, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface, stride } from './body.js?v=174';
+import { Character, gateStep } from './character.js?v=175';
+import { dressGar } from './garments.js?v=175';
+import { clearArm, clearIdleArms, seatFeet, sitDown, standUp, risePose, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface, stride } from './body.js?v=175';
 
 // شخصيات واقعية (Quaternius Universal Base Characters - CC0) + الكرتونية القديمة
 export const MODELS = {
@@ -129,7 +129,8 @@ function dressRb(ch, m, name) {
 
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
 const cache = {};
-export const loadGLB = name => cache[name] || (cache[name] = new Promise((res, rej) => loader.load(`models/${name}.glb?v=7`, g => { noLights(g.scene); res(g); }, undefined, rej)));
+export const onGLB = { f: null, show: null };   // اللي بيجهّز الموديل قبل ما يبان (warm.js)
+export const loadGLB = name => cache[name] || (cache[name] = new Promise((res, rej) => loader.load(`models/${name}.glb?v=7`, g => { noLights(g.scene); if (onGLB.f) try { onGLB.f(g); } catch { } res(g); }, undefined, rej)));
 // موديلات جاهزة جواها لمبات من بتوع اللي عملها (يراعات جوه الزرعة، وكشاف جوه الكنبة): بنشيلها عشان كانت بتتحسب على كل نقطة في الشاشة (نسخة 164)
 function noLights(sc) { const L = []; sc.traverse(o => { if (o.isLight) L.push(o); }); L.forEach(o => o.parent && o.parent.remove(o)); }
 
@@ -325,6 +326,7 @@ export class Avatar extends Character {
     this.head = null; m.traverse(o => { if (o.isBone && (o.name === 'head' || o.name === 'Head' || o.name === 'Bip01 Head')) this.head = o; });
     if (this.faceURL) this.setFace(this.faceURL, true);
     this._outfitOn = null; this._bathDr = null; this.applyOutfit(true);
+    if (onGLB.show) try { onGLB.show(m); } catch { m.visible = true; }
     this.onModel && this.onModel(m);
   }
   // لما الشخصية تمشي من المشهد (ضيف، حرامي، موديل قديم) بنفضّي اللي كانت ماسكاه من ذاكرة كارت الشاشة

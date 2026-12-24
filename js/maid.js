@@ -12,8 +12,9 @@ const START_H = 9, END_H = 20;
 const STREET = [-2.2, 17.2], PORCH = [-3.95, 7.7], INSIDE = [-4, 5.1];
 const SWEEP = [[-5.6, 1.6], [-3.4, 3.6], [-1.6, 1.4], [-5.2, 4.6], [-2.6, 5]];
 const MOP = [[5.2, 1.6], [4.2, 3.6], [5.6, 4.8], [3.2, 2.2]];
-const cairoH = ms => { const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(new Date(ms)); return +p.find(x => x.type === 'hour').value + +p.find(x => x.type === 'minute').value / 60; };
-const cairoD = ms => new Date(ms).toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
+const fmtH = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }), fmtD = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' });
+const cairoH = ms => { const p = fmtH.formatToParts(new Date(ms)); return +p.find(x => x.type === 'hour').value + +p.find(x => x.type === 'minute').value / 60; };
+const cairoD = ms => fmtD.format(new Date(ms));
 const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return ((h >>> 0) % 10000) / 10000; };
 const clock = h => { const hh = Math.floor(h), mm = Math.round((h - hh) * 60); return `${hh > 12 ? hh - 12 : hh}:${String(mm).padStart(2, '0')} ${hh >= 12 ? 'م' : 'ص'}`; };
 
@@ -34,7 +35,10 @@ export function initMaid(ctx) {
   const lateOf = d => { const r = hash(d + (M?.id || '')); return r < .27 ? .25 + r / .27 * 1.25 : (r - .5) * .25; };
   const arriveH = d => START_H + lateOf(d);
   const hired = () => !!(M && M.until > now());
-  function due() {
+  // الساعة بتاعة القاهرة حسابها تقيل: مرة كل ثانية كفاية بدل كام مرة كل لقطة (نسخة 175)
+  let dueT = 0, dueM = null, dueV = false;
+  function due() { const n = now(); if (n - dueT < 0 || n - dueT > 1000 || dueM !== M) { dueT = n; dueM = M; dueV = due0(); } return dueV; }
+  function due0() {
     if (!hired()) return false;
     const h = cairoH(now()), d = cairoD(now());
     if (M.off === d) return false;

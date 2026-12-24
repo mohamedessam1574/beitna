@@ -13,7 +13,7 @@ const HID = 2;   // الطبقة اللي الكاميرا مش بتشوفها: 
 const noComp = THREE.Material.prototype.onBeforeCompile, noRender = THREE.Object3D.prototype.onBeforeRender;
 const MAPS = ['map', 'bumpMap', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'alphaMap', 'aoMap', 'lightMap', 'displacementMap', 'envMap'];
 
-export function initBatch({ scene, shown }) {
+export function initBatch({ scene, shown, ready = () => true }) {
   const group = new THREE.Group(); group.matrixAutoUpdate = false; group.userData.batch = 1; scene.add(group);
   const items = new Map();      // mesh -> {سجل الحتة}
   const active = [];            // الحتت المتجمعة دلوقتي
@@ -99,18 +99,22 @@ export function initBatch({ scene, shown }) {
     if (why === 'move') { r.moves++; r.wait = Math.min(120, 1.5 * 2 ** Math.max(0, r.moves - 6)); }
     r.still = 0;
   }
+  // (نسخة 175) القطعة الجديدة مبتاخدش مكان الحتت الأصلية غير لما لونها يجهز على كارت الشاشة، والكتابة مقسومة على كذا مرة بدل ما تتعمل كلها في لقطة
+  let more = false;
   function join(list) {
-    const need = new Map();
+    const need = new Map(); let left = 14000; more = false;
     for (const r of list) {
-      if (r.b && r.b.key === r.key && r.vs >= 0 && r.g === r.o.geometry) { r.on = true; r.b.live++; write(r.b, r); active.push(r); r.o.layers.mask = HID; keep(r); continue; }   // رجعت مكانها
+      if (left <= 0) { more = true; continue; }
+      if (r.b && r.b.key === r.key && r.vs >= 0 && r.g === r.o.geometry) { r.on = true; r.b.live++; write(r.b, r); left -= r.nv; active.push(r); r.o.layers.mask = HID; keep(r); continue; }   // رجعت مكانها
       if (r.b) { r.b.dead = (r.b.dead || 0) + r.nv; r.b = null; }
       let l = need.get(r.key); if (!l) need.set(r.key, l = []); l.push(r);
     }
     need.forEach((l, key) => {
       let nv = 0, ni = 0; l.forEach(r => { nv += r.nv; ni += r.ni; });
       let b = (batches.get(key) || []).find(b => b.nv - b.v >= nv && b.ni - b.i >= ni);
-      if (!b) b = newBatch(key, l[0].mi, l[0], Math.ceil(nv * 1.15) + 200, Math.ceil(ni * 1.15) + 600);
-      for (const r of l) { r.b = b; r.vs = b.v; r.is = b.i; b.v += r.nv; b.i += r.ni; b.live++; r.on = true; write(b, r); active.push(r); r.o.layers.mask = HID; keep(r); }
+      if (!b) { const L = batches.get(key) || [], z = L.findIndex(b => !b.ok && !b.v); if (z >= 0) { group.remove(L[z].mesh); L[z].g.dispose(); L.splice(z, 1); } b = newBatch(key, l[0].mi, l[0], Math.ceil(nv * 1.15) + 200, Math.ceil(ni * 1.15) + 600); }
+      if (!b.ok && !(b.ok = ready(b.mesh))) return;
+      for (const r of l) { if (left <= 0) { more = true; break; } left -= r.nv; r.b = b; r.vs = b.v; r.is = b.i; b.v += r.nv; b.i += r.ni; b.live++; r.on = true; write(b, r); active.push(r); r.o.layers.mask = HID; keep(r); }
       b.g.setDrawRange(0, b.i);
     });
   }
@@ -126,7 +130,7 @@ export function initBatch({ scene, shown }) {
     return matInfo(o.material).ok;
   }
   function scan(dt) {
-    const ready = [];
+    const still = [];
     const walk = o => {
       if (!o.visible || o.userData.batch || o.userData.noBatch) return;
       if (o.isMesh && eligible(o)) {
@@ -135,13 +139,13 @@ export function initBatch({ scene, shown }) {
         if (r.still >= r.wait) {
           const g = o.geometry, mi = matInfo(o.material), key = mi.key + '|' + (o.castShadow ? 1 : 0) + (o.receiveShadow ? 1 : 0);
           if (!r.b || r.g !== g || r.key !== key) { if (r.b) { r.b.dead = (r.b.dead || 0) + r.nv; r.b = null; } r.g = g; r.key = key; r.nv = g.attributes.position.count; r.ni = g.index ? g.index.count : r.nv; r.ni -= r.ni % 3; }
-          r.mi = mi; r.cast = o.castShadow; r.recv = o.receiveShadow; ready.push(r);
+          r.mi = mi; r.cast = o.castShadow; r.recv = o.receiveShadow; still.push(r);
         }
       }
       for (const c of o.children) walk(c);
     };
     walk(scene);
-    if (ready.length) join(ready);
+    more = false; if (still.length) join(still);
     // نضافة: حتت اتشالت من اللعبة، وقطع فضيت
     if (items.size) for (const [o, r] of items) if (!r.on && !o.parent) { if (r.b) r.b.dead = (r.b.dead || 0) + r.nv; items.delete(o); }
     batches.forEach((l, k) => { for (let i = l.length - 1; i >= 0; i--) { const b = l[i]; if (!b.live && (b.dead || 0) > b.v * .5) { group.remove(b.mesh); b.g.dispose(); l.splice(i, 1); items.forEach(r => { if (r.b === b) { r.b = null; r.vs = -1; } }); } } if (!l.length) batches.delete(k); });
@@ -167,7 +171,7 @@ export function initBatch({ scene, shown }) {
         else if (o.material !== r.m || o.geometry !== r.g || o.castShadow !== r.cast || o.receiveShadow !== r.recv) leave(r, 'mat');
         else if (!seen(o)) leave(r, 'hide');
       }
-      if ((scanT += dt) > .5) { scan(scanT); scanT = 0; }
+      if ((scanT += dt) > (more ? .08 : .5)) { scan(scanT); scanT = 0; }
     },
     off() { on = false; group.visible = false; while (active.length) leave(active[0], 'off'); },
     on() { on = true; },

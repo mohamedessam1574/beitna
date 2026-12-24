@@ -1,7 +1,7 @@
 // 👣 حياة الطفل في البيت (نسخة 186): موبايل واحد بيقرر هيعمل إيه، والاتنين بيشوفوا نفس الحاجة في نفس اللحظة.
 // خطوات المشي الحقيقية: تقليب، قعدة، حبو، سند على الكنبة، وقعة وقومة، مشي ماسك إيدكم، وبعدين لوحده.
 import * as THREE from 'three';
-import { toyFor } from './kidplay.js?v=185';
+import { toyFor } from './kidplay.js?v=186';
 
 const rnd = (a, b) => a + Math.random() * (b - a), pickW = L => { let s = L.reduce((a, b) => a + b[1], 0), k = Math.random() * s; for (const [v, w] of L) if ((k -= w) <= 0) return v; return L[0][0]; };
 const interp = (x, xs, ys) => { if (x <= xs[0]) return ys[0]; for (let i = 1; i < xs.length; i++) if (x <= xs[i]) return ys[i - 1] + (ys[i] - ys[i - 1]) * (x - xs[i - 1]) / (xs[i] - xs[i - 1]); return ys[ys.length - 1]; };
@@ -19,9 +19,9 @@ export function initKidLife(ctx, B) {
 
   net.on('kidai', v => { aiSeen = v || null; if (v && v.id !== lastId && v.by !== net.uid) take(v); });
   net.on('kidhand', v => { const b = v && v.by && now() - (v.t || 0) < 10 * 60e3 ? v.by : null; if (b !== handBy) { handBy = b; handT = 0; if (b && B.char()) { L.plan = null; } } });
-  function take(v) { lastId = v.id; if (now() - (v.t || 0) > 45e3 || !B.char()) { pend = v; return; } run(v.s, v.p); }
+  function take(v) { lastId = v.id; if (now() - (v.t || 0) > 45e3 || !B.char()) { pend = v; return; } run(v.s, v.p, (now() - (v.t || 0)) / 1000); }
   // فرق بسيط بين الموبايلين بيتقفل بالراحة
-  function run(steps, p) { if (p) { const ex = L.x + L.ex - p.x, ez = L.z + L.ez - p.z, far = Math.hypot(ex, ez) > 1.2; L.ex = far ? 0 : ex; L.ez = far ? 0 : ez; L.x = p.x; L.z = p.z; if (far) L.yaw = p.yaw; } L.plan = { s: steps, i: 0, t: 0, st: {} }; }
+  function run(steps, p, late = 0) { L.late = late > 1 ? Math.min(late, 12) : 0; if (p) { const ex = L.x + L.ex - p.x, ez = L.z + L.ez - p.z, far = Math.hypot(ex, ez) > 1.2; L.ex = far ? 0 : ex; L.ez = far ? 0 : ez; L.x = p.x; L.z = p.z; if (far) L.yaw = p.yaw; } L.plan = { s: steps, i: 0, t: 0, st: {} }; }
   function publish(steps) { const id = Math.random().toString(36).slice(2, 8), p = { x: +L.x.toFixed(2), z: +L.z.toFixed(2), yaw: +L.yaw.toFixed(2) }; lastId = id; run(steps); net.set('kidai', { id, s: steps, p, t: now(), by: net.uid }); }
 
   /* ---------------- يقرر (الموبايل المسؤول بس) ---------------- */
@@ -102,6 +102,8 @@ export function initKidLife(ctx, B) {
     if (lead && !B.inBed()) { L.plan = null; const far = Math.hypot(w.pos.x - L.x, w.pos.z - L.z); if (far > 2.5 && handBy === net.uid) dropHand(); else { handWalk(c, w, dt); c.feel = 'smile'; look(c, dt); return; } }
     if (pend) { const v = pend; pend = null; const g = [...v.s].reverse().find(s => s.a === 'go'); if (now() - v.t > 45e3) { if (!B.inBed()) { L.x = g ? g.x : v.p.x; L.z = g ? g.z : v.p.z; L.yaw = v.p.yaw; } } else run(v.s, v.p); }
     if (B.crying() && !B.inBed() && !L.plan?.cry) { L.plan = { s: [{ a: B.stage() === 'crawl' ? 'sit' : 'do', m: 'cry', arms: 'eyes', d: 6, f: 'cry' }], i: 0, t: 0, st: {}, cry: 1 }; }
+    // وصلته الخطة متأخرة (النت كان قاطع): بيلحق بسرعة أعلى شوية لحد ما الموبايلين يتطابقوا
+    if (L.late > 0 && L.plan) { const e = Math.min(L.late, dt * .7); L.late -= e; dt += e; }
     let P = L.plan;
     if (!P) { if (c.post === 'lie' && !B.inBed()) c.post = 'sit'; L.wait -= dt; idle(c); if (L.wait <= 0) { L.wait = 1 + Math.random() * 1.5; if (host()) { const s = think(); if (s) publish(s); } } }
     else { const s = P.s[P.i]; P.st.t = P.st.t || 0; if (!s || step(c, s, P.st, dt)) { P.i++; P.st = {}; if (P.i >= P.s.length) { L.plan = null; L.wait = rnd(.4, 1.6); } } }

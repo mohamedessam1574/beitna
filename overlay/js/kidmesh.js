@@ -127,6 +127,8 @@ export class KidMesh {
       Object.assign(s.uniforms, { uSkin: U.uSkin, uHair: U.uHair, uFuzz: U.uFuzz, uBrow: U.uBrow, uFlush: U.uFlush, uHide: U.uHide });
       s.vertexShader = SKIN_VS + s.vertexShader.replace('#include <begin_vertex>', PASS);
       s.fragmentShader = 'varying vec4 vL; uniform vec3 uSkin, uHair; uniform float uFuzz, uBrow, uFlush; uniform vec4 uHide; float hairA;\n' + s.fragmentShader
+        // ضل الخدود على وشها خفيف: ضل الشمس دقته قليلة على وش صغير وبيبان زي شنب
+        .replace('#include <shadowmap_pars_fragment>', THREE.ShaderChunk.shadowmap_pars_fragment.replaceAll('return mix( 1.0, shadow, shadowIntensity )', 'return mix( 1.0, shadow, shadowIntensity * .45 )'))
         .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
           if (vL.x > .0005 ? vL.x < uHide.x : vL.y > .02 ? (vL.y > uHide.y && vL.y < uHide.z) : (vL.z > uHide.w && vL.y < .02)) discard;`)
         .replace('#include <map_fragment>', `vec4 tx = texture2D(map, vMapUv); vec3 tc = tx.rgb / .848; hairA = (1. - tx.a) * (vL.w > .02 ? uFuzz : uBrow);
@@ -144,7 +146,11 @@ export class KidMesh {
         s.fragmentShader = 'varying vec4 vL; uniform vec3 uC, uT; uniform vec4 uH; uniform float uCol;\n' + s.fragmentShader
           .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
             float cut = vL.x > .0005 ? uH.x - vL.x : min(vL.y > .25 ? uH.y - vL.y : 9., (uH.z - vL.z) * .6); cut = min(cut, min(uH.w > 1. ? vL.z - (uH.w - 1.) : 9., vL.w - uCol)); if (cut < 0.) discard;`)
-          .replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb *= mix(uC, uT, step(cut, .03)); if (!gl_FrontFacing) diffuseColor.rgb *= .55;');
+          .replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb *= mix(uC, uT, step(cut, .03)); bool fold = !gl_FrontFacing && cut > .10 && (vL.x > .0005 || vL.y > .25); if (!gl_FrontFacing && !fold) diffuseColor.rgb *= .72;')
+          // ثنية الكوع والركبة: القماش بيتقلب جوّه بعضه، فبيتلوّن زي اللي حواليه مش شق غامق
+          .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n if (!gl_FrontFacing) normal = normalize(vNormal);')
+          // بطانة الياقة والكم في الضل: مش سودا
+          .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n if (!gl_FrontFacing) totalEmissiveRadiance += diffuseColor.rgb * .20;');
       };
       m.customProgramCacheKey = () => 'kidcloth'; m.userData.u = u; m.userData.k = key; return m;
     };

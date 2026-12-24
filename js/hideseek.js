@@ -339,7 +339,7 @@ export function initHS(ctx) {
   function hsTick(dt) {
     animProps(dt);
     botTick(dt);
-    [ctx.me(), P()?.char].forEach(c => c && c.mode === 'count' && coverEyes(c));
+    [ctx.me(), P()?.char, ...(ctx.mates ? ctx.mates().map(m => m.char) : [])].forEach((c, i, a) => c && c.mode === 'count' && a.indexOf(c) === i && coverEyes(c));
     if (!hs) return;
     const iSeek = hs.seeker === uid(), me = ctx.me();
     if (hs.phase === 'hide') {
@@ -404,5 +404,5 @@ export function initHS(ctx) {
     }
   }
   const dbg = () => ({ hs, vis, bot, botAI, props, propsOn, checking, noiseT, occ: occ.length, hidePos, basePos, sees, botHide, checkSpot, walkTarget, availSpots: () => availSpots().map(s => s[0]), forceRun: () => { if (botAI) { botAI.ran = false; botAI.force = 1; } } });
-  return { hsMenu, onHs, hsTap, hsTick, startBot, dbg, listen: () => net.on('hs', v => { if (!hsBot) onHs(v); }), get busy() { return !!hs; }, get active() { return hs; } };
+  return { sees, basePos, prep: buildOcc, hsMenu, onHs, hsTap, hsTick, startBot, dbg, listen: () => net.on('hs', v => { if (!hsBot) onHs(v); }), get busy() { return !!hs; }, get active() { return hs; } };
 }

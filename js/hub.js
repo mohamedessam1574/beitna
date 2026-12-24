@@ -1,0 +1,176 @@
+// 🏆 لعب الشلة (نسخة 180): الدعوة، والأدوار، والنقط، وكاس الأسبوع. اللعب نفسها في حزم لوحدها بتنزل وقت ما تتلعب بس.
+//   play = { id, type, by, byName, bg, st: 'lobby'|'on'|'end', t, p: { uid: { n, g, i } }, no: { uid: 1 }, s: { …حالة اللعبة }, res: { uid: نقط } }
+//   cup/{الأسبوع}/{uid} = { n, p: نقط, w: مرات الفوز, g }
+import * as THREE from 'three';
+
+const CSS = `
+.gp-bar{position:fixed;top:calc(env(safe-area-inset-top) + 12px);left:12px;right:96px;margin:0 auto;width:fit-content;z-index:41;display:flex;align-items:center;gap:10px;min-height:44px;box-sizing:border-box;padding:9px 16px;border-radius:16px;background:rgba(20,26,36,.88);color:#fff;font-weight:800;font-size:15px;pointer-events:none;text-align:center;font-variant-numeric:tabular-nums}
+.gp-bar b{color:#ffd36b;font-size:20px;min-width:1.4em}
+.gp-act{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 26px);z-index:42;display:flex;flex-direction:column;gap:10px;align-items:center;pointer-events:none}
+.gp-act button{pointer-events:auto;border:0;border-radius:22px;padding:15px 30px;font:800 20px Cairo,system-ui,sans-serif;color:#fff;background:#d5432f;box-shadow:0 8px 24px rgba(0,0,0,.35);min-width:150px;min-height:58px;touch-action:manipulation;white-space:nowrap}
+.gp-act button:active{transform:scale(.95)}.gp-act button.off{background:#5b6470}.gp-act button.g{background:#2e8b57}.gp-act button.b{background:#2f6fbf}
+.gp-x{position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:12px;min-width:72px;min-height:44px;z-index:43;border:0;border-radius:12px;padding:9px 12px;background:rgba(20,26,36,.8);color:#fff;font:700 13px Cairo,system-ui,sans-serif}
+.gp-big{position:fixed;inset:0;z-index:44;display:grid;place-items:center;pointer-events:none;font:900 72px Cairo,system-ui,sans-serif;color:#fff;text-shadow:0 6px 24px rgba(0,0,0,.6);text-align:center;padding:20px}.gp-big small{display:block;font-size:22px;font-weight:800}
+.gp-big.pop>div{animation:gpPop .9s ease-out both}@keyframes gpPop{0%{transform:scale(.4);opacity:0}25%{transform:scale(1.12);opacity:1}80%{opacity:1}100%{transform:scale(1);opacity:0}}
+.gp-blind{position:fixed;inset:0;z-index:40;background:#0c1016;color:#fff;display:grid;place-items:center;text-align:center;font:800 18px Cairo,system-ui,sans-serif}.gp-blind b{display:block;font-size:80px;line-height:1.1}
+.gp-t{width:100%;border-collapse:collapse;margin:8px 0;font-weight:700}.gp-t td{padding:6px 6px;border-bottom:1px solid var(--line)}.gp-t td:first-child{width:34px;font-size:20px}.gp-t td:last-child{text-align:left;color:#b3541e;font-variant-numeric:tabular-nums}.gp-t tr.me{background:rgba(255,205,110,.22)}
+.gp-g{display:grid;gap:10px;margin:8px 0}.gp-g button{display:flex;align-items:center;gap:12px;border:0;background:#f5ede4;border-radius:16px;padding:13px 14px;font:800 17px Cairo,system-ui,sans-serif;color:var(--ink);text-align:start;min-height:56px}.gp-g button span{font-size:28px}.gp-g button small{display:block;font-size:12.5px;font-weight:600;color:var(--muted)}.gp-g button:disabled{opacity:.5}
+body.gplay .side,body.gplay #banner,body.gplay #emotes,body.gplay #hud .top,body.gplay #hud .stats{visibility:hidden}body.gplay:not(.gfix) #btnChat{visibility:visible}body.gplay:not(.gfix) .gp-act{left:auto;right:14px;transform:none;align-items:flex-end;bottom:calc(env(safe-area-inset-bottom) + 96px)}body.gplay:not(.gfix) .gp-act button{font-size:17px;padding:12px 18px;min-height:52px;min-width:120px}body.gplay.gfix #joy{visibility:hidden}
+`;
+const el = (c, h = '') => { const d = document.createElement('div'); d.className = c; d.innerHTML = h; return d; };
+const pt = n => n === 1 ? 'نقطة' : n === 2 ? 'نقطتين' : n > 2 && n < 11 ? `${n} نقط` : `${n} نقطة`;
+const esc = s => String(s ?? '').replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+
+export function initHub(ctx, GAMES) {
+  const { net, toast, sfx, $ } = ctx, uid = () => net.uid || 'me', now = () => net.now();
+  const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+  let P = null, run = null, runId = null, cup = {}, ui = {}, box = null, hostT = 0, loading = false, seenRes = null, cupObj = null, un = [];
+  const mates = () => ctx.mates(), nameOf = u => (P && P.p && P.p[u] && P.p[u].n) || (u === uid() ? ctx.myName() : ctx.mateBy(u)?.data.name) || '…', gOf = u => (P && P.p && P.p[u] && P.p[u].g) || (u === uid() ? ctx.myG() : ctx.mateBy(u)?.data.g) || 'm';
+  const inIt = () => !!(P && P.p && P.p[uid()]), online = u => u === uid() || !!ctx.mateBy(u);
+  // صاحب الدعوة هو اللي بيمشّي اللعبة، ولو قفل أول واحد بعده بيكمّل
+  const hostOf = () => { if (!P) return null; if (online(P.by) && P.p && P.p[P.by]) return P.by; return Object.keys(P.p || {}).filter(online).sort()[0] || null; }, isHost = () => hostOf() === uid();
+
+  /* ---------- الأسبوع والكاس ---------- */
+  // الأسبوع بيبدأ السبت بتوقيت القاهرة
+  const week = (t = now()) => { const d = new Date(new Date(t).toLocaleString('en-US', { timeZone: 'Africa/Cairo' })); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 1) % 7); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const rank = w => Object.entries(cup[w] || {}).filter(([, v]) => v && v.p > 0).sort((a, b) => b[1].p - a[1].p || (b[1].w || 0) - (a[1].w || 0));
+  const lastW = () => week(now() - 7 * 864e5);
+  const medal = i => ['🥇', '🥈', '🥉'][i] || i + 1;
+  const table = L => `<table class="gp-t">${L.map(([u, v], i) => `<tr class="${u === uid() ? 'me' : ''}"><td>${medal(i)}</td><td>${esc(v.n)}</td><td>${pt(v.p)}</td></tr>`).join('')}</table>`;
+  function cupPanel() {
+    const L = rank(week()), Z = rank(lastW()), left = Math.max(1, 7 - Math.floor((now() - new Date(week() + 'T00:00:00+02:00').getTime()) / 864e5));
+    ctx.openPanel('cup', '🏆 كاس الأسبوع', `${L.length ? table(L) : '<p style="color:var(--muted);font-weight:700">لسه محدش كسب نقط الأسبوع ده. العبوا أول لعبة.</p>'}<p style="color:var(--muted);font-weight:700;margin:6px 2px">الكاس بيتسلّم ${left > 2 ? `بعد ${left} أيام` : left === 2 ? 'بعد يومين' : 'بكرة'}.</p>${Z.length ? `<p style="font-weight:800;margin:10px 2px">بطل الأسبوع اللي فات: ${esc(Z[0][1].n)} 🏆</p>` : ''}`);
+  }
+  // الكاس الحقيقي في الصالة وعليه اسم آخر بطل
+  function drawCup() {
+    const Z = rank(lastW())[0], nm = Z ? Z[1].n : ''; if (cupObj && cupObj.nm === nm) return;
+    if (cupObj) { cupObj.g.parent && cupObj.g.parent.remove(cupObj.g); cupObj = null; } if (!nm) return;
+    const tv = ctx.world.items.tv; if (!tv || !tv.obj) return;
+    const g = new THREE.Group(), gold = new THREE.MeshStandardMaterial({ color: '#e8b93c', metalness: .85, roughness: .26 }), wood = new THREE.MeshStandardMaterial({ color: '#3a2417', roughness: .5 }), add = (geo, m, y = 0, x = 0) => { const q = new THREE.Mesh(geo, m); q.position.set(x, y, 0); q.castShadow = true; g.add(q); return q; };
+    add(new THREE.BoxGeometry(.15, .07, .11), wood, .035); add(new THREE.CylinderGeometry(.018, .04, .06, 18), gold, .10);
+    add(new THREE.LatheGeometry([[0, 0], [.02, 0], [.05, .035], [.066, .09], [.07, .13], [.064, .13], [.045, .045], [0, .02]].map(p => new THREE.Vector2(...p)), 28), gold, .125);
+    for (const s of [1, -1]) { const h = add(new THREE.TorusGeometry(.032, .006, 8, 20), gold, .205, s * .078); h.scale.x = .8; }
+    const c = document.createElement('canvas'); c.width = 256; c.height = 96; const x = c.getContext('2d'); x.fillStyle = '#e9cf7a'; x.fillRect(0, 0, 256, 96); x.fillStyle = '#3a2417'; x.textAlign = 'center'; x.textBaseline = 'middle'; let f = 54; do { x.font = `800 ${f}px Cairo, system-ui, sans-serif`; f -= 3; } while (x.measureText(nm).width > 236 && f > 14); x.fillText(nm, 128, 52);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const pl = new THREE.Mesh(new THREE.PlaneGeometry(.135, .05), new THREE.MeshStandardMaterial({ map: t, roughness: .4, metalness: .3 })); pl.position.set(0, .036, .0565); g.add(pl);
+    g.position.copy(ctx.cupSpot()); g.userData.dyn = 1; tv.obj.add(g); cupObj = { g, nm };
+  }
+  async function givePts(pts, win) {
+    const w = week(), u = uid(); if (!(pts > 0)) return;
+    await net.tx(`cup/${w}/${u}`, c => ({ n: ctx.myName(), g: ctx.myG(), p: ((c && c.p) || 0) + pts, w: ((c && c.w) || 0) + (win ? 1 : 0) }));
+  }
+
+  /* ---------- القايمة ---------- */
+  function menu() {
+    if (inIt() && P.st === 'on') return toast('إنتوا جوه لعبة دلوقتي', 2000);
+    const n = mates().length + 1, home = ctx.place() === 'home';
+    ctx.openPanel('party', '🎉 لعب الشلة', `<div class="gp-g">${Object.entries(GAMES).map(([k, G]) => `<button data-g="${k}" ${home || G.any ? '' : 'disabled'}><span>${G.ic}</span><div>${G.n}<small>${G.d}</small></div></button>`).join('')}<button data-cup><span>🏆</span><div>كاس الأسبوع<small>${(z => z ? `الأول: ${esc(z[1].n)}، ${pt(z[1].p)}` : 'لسه من غير بطل')(rank(week())[0])}</small></div></button><button data-old><span>🎮</span><div>ألعاب لاتنين<small>إكس أو، وحجرة ورقة مقص، وغيرهم</small></div></button></div>${home ? '' : '<p style="color:var(--muted);font-weight:700">ارجعوا البيت عشان تلعبوا</p>'}`);
+    const b = document.getElementById('panelBody'), hide = () => document.getElementById('panel').classList.add('hide');
+    b.querySelector('[data-old]').onclick = () => { hide(); ctx.oldGames(); }; b.querySelector('[data-cup]').onclick = () => { sfx('click'); cupPanel(); };
+    b.querySelectorAll('[data-g]').forEach(q => q.onclick = () => { sfx('pop'); const G = GAMES[q.dataset.g]; if (n < G.min) return toast(`${G.n} محتاجة ${G.min} على الأقل، إنتوا ${n} دلوقتي`, 3000); hide(); invite(q.dataset.g); });
+  }
+  async function invite(type) {
+    if (net.offline) return toast('اللعبة دي محتاجة صحابك يكونوا أونلاين معاك', 2800);
+    const me = { n: ctx.myName(), g: ctx.myG(), i: 0 };
+    const r = await net.tx('play', c => { if (c && c.st !== 'end' && c.id && now() - (c.t || 0) < 15 * 60e3 && Object.keys(c.p || {}).some(u => u !== uid() && online(u))) return undefined; return { id: Math.random().toString(36).slice(2), type, by: uid(), byName: ctx.myName(), bg: ctx.myG(), st: 'lobby', t: now(), p: { [uid()]: me } }; });
+    if (!r.committed) toast('فيه لعبة شغالة دلوقتي، ادخلوها أو استنوا تخلص', 2600);
+  }
+  const join = () => net.tx('play', c => { if (!c || c.st !== 'lobby') return undefined; const p = { ...(c.p || {}) }; if (!p[uid()]) p[uid()] = { n: ctx.myName(), g: ctx.myG(), i: Object.keys(p).length }; const no = { ...(c.no || {}) }; delete no[uid()]; return { ...c, p, no }; });
+  function leave() {
+    const mine = P && P.p && P.p[uid()]; stopRun(); lobby(null);
+    if (mine) net.tx('play', c => { if (!c || !c.p || !c.p[uid()]) return undefined; const p = { ...c.p }; delete p[uid()]; if (!Object.keys(p).length) return null; return { ...c, p }; });
+  }
+  const start = () => net.tx('play', c => { if (!c || c.st !== 'lobby') return undefined; const L = Object.keys(c.p || {}).filter(online); if (L.length < GAMES[c.type].min) return undefined; const p = {}; L.sort((a, b) => c.p[a].i - c.p[b].i).forEach((u, i) => (p[u] = { ...c.p[u], i })); return { ...c, p, st: 'on', t: now(), s: null, res: null }; });
+
+  /* ---------- أوضة الانتظار ---------- */
+  function lobby(v) {
+    if (!v) { box && box.remove(); box = null; return; }
+    const G = GAMES[v.type]; if (!G) return; const mine = !!(v.p && v.p[uid()]), on = mates(), n = Object.keys(v.p || {}).filter(online).length, host = hostOf() === uid();
+    const all = [{ uid: uid(), name: ctx.myName() }, ...on.map(m => ({ uid: m.uid, name: m.data.name }))];
+    const h = `<h3>${G.ic}</h3><p class="vs-sub"><b>${G.n}</b><br>${G.d}</p><div class="tr-who">${all.map(m => { const y = v.p && v.p[m.uid], x = v.no && v.no[m.uid]; return `<div class="${y ? 'y' : x ? 'n' : ''}"><b>${esc(m.name)}</b><span>${y ? 'جاهز' : x ? 'مش دلوقتي' : 'مستنيين الرد…'}</span></div>`; }).join('')}</div>` +
+      (!mine ? `<button class="btn primary" data-j>هلعب 🔥</button><button class="btn" data-n>مش دلوقتي</button>` : host ? `<button class="btn primary" data-s ${n < G.min ? 'disabled' : ''}>${n < G.min ? `محتاجين ${G.min} على الأقل` : 'ابدأوا اللعبة'}</button><button class="btn" data-l>إلغاء</button>` : `<p class="vs-sub">مستنيين ${esc(nameOf(hostOf()))} يبدأ…</p><button class="btn" data-l>اخرج</button>`);
+    if (!box) { box = el('vs'); document.body.appendChild(box); }
+    if (box.k === h) return; box.k = h; box.innerHTML = `<div class="vs-card">${h}</div>`; const q = s => box.querySelector(s);
+    q('[data-j]') && (q('[data-j]').onclick = () => { sfx('pop'); join(); }); q('[data-n]') && (q('[data-n]').onclick = () => { sfx('click'); hidden = v.id; lobby(null); net.tx('play', c => c && c.st === 'lobby' ? { ...c, no: { ...(c.no || {}), [uid()]: 1 } } : undefined); });
+    q('[data-s]') && (q('[data-s]').onclick = () => { sfx('pop'); start(); }); q('[data-l]') && (q('[data-l]').onclick = () => { sfx('click'); if (host && P && P.st === 'lobby') { lobby(null); net.set('play', null); } else leave(); });
+  }
+  let hidden = null;
+
+  /* ---------- أدوات اللعبة ---------- */
+  const H = {
+    ctx, THREE, esc, el, sfx, toast, now, uid, nameOf, gOf, isHost, online, here: u => online(u) && !!(P && P.p && P.p[u]),
+    get P() { return P; }, get s() { return (P && P.s) || {}; }, t: () => (now() - P.t) / 1000,
+    players: () => Object.entries((P && P.p) || {}).sort((a, b) => a[1].i - b[1].i).map(([u, d]) => ({ u, n: d.n, g: d.g, i: d.i, c: H.charOf(u), on: online(u) })),
+    charOf: u => u === uid() ? ctx.me() : ctx.mateBy(u)?.char || null,
+    set: (p, v) => net.set('play/s' + (p ? '/' + p : ''), v), tx: (p, f) => net.tx('play/s' + (p ? '/' + p : ''), f),
+    bar(h) { if (!h) { ui.bar && ui.bar.remove(); ui.bar = null; return; } if (!ui.bar) document.body.appendChild(ui.bar = el('gp-bar')); if (ui.bar.k !== h) { ui.bar.k = h; ui.bar.innerHTML = h; } },
+    act(L) { // [[id, كلام, لون, دالة]]
+      if (!L || !L.length) { ui.act && ui.act.remove(); ui.act = null; return; } if (!ui.act) { document.body.appendChild(ui.act = el('gp-act')); }
+      const k = L.map(a => a[0] + a[1] + (a[2] || '')).join('|'); if (ui.act.k === k) return; ui.act.k = k; ui.act.innerHTML = ''; for (const [, tx, c, f] of L) { const b = document.createElement('button'); b.type = 'button'; b.className = c || ''; b.textContent = tx; b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); try { navigator.vibrate && navigator.vibrate(12); } catch { } f(b); }); ui.act.appendChild(b); }
+    },
+    big(h, ms = 1000, stay) { ui.big && ui.big.remove(); ui.big = el('gp-big' + (stay ? '' : ' pop'), `<div>${h}</div>`); document.body.appendChild(ui.big); const b = ui.big; if (!stay) setTimeout(() => b.remove(), ms); },
+    blind(h) { if (!h) { ui.blind && ui.blind.remove(); ui.blind = null; return; } if (!ui.blind) document.body.appendChild(ui.blind = el('gp-blind')); if (ui.blind.k !== h) { ui.blind.k = h; ui.blind.innerHTML = `<div>${h}</div>`; } },
+    card(h, on) { if (!h) { ui.card && ui.card.remove(); ui.card = null; return null; } if (!ui.card) document.body.appendChild(ui.card = el('vs')); if (ui.card.k !== h) { ui.card.k = h; ui.card.innerHTML = `<div class="vs-card">${h}</div>`; on && on(ui.card); } return ui.card; },
+    fix(v) { document.body.classList.toggle('gfix', !!v); ctx.setBusy(!!v); },
+    // النتيجة: { uid: نقط } بيكتبها صاحب اللعبة مرة واحدة
+    finish(res, note = '') { if (isHost()) net.tx('play', c => c && c.st === 'on' ? { ...c, st: 'end', res, note, te: now() } : undefined); },
+  };
+  function clear() { H.bar(); H.act(); H.blind(); H.card(); ui.big && ui.big.remove(); ui.x && ui.x.remove(); ui = {}; document.body.classList.remove('gplay', 'gfix'); ctx.setBusy(false); }
+  let view = null;
+  const loose = m => { m.char._gk = null; m.char.noApart = false; ctx.resync(m.uid); };
+  function stopRun() {
+    if (run) {
+      try { run.end && run.end(); } catch (e) { console.warn('play end', e); }
+      if (run.cam && view) { const m = ctx.me().pos, T = ctx.controls.target; T.x = m.x; T.z = m.z; ctx.camera.position.copy(T).add(view); } view = null;
+      const was = run; run = null; if (was.cam) mates().forEach(loose);
+    }
+    run = null; runId = null; clear();
+  }
+  async function startRun() {
+    if (run || loading || runId === P.id + P.t) return; runId = P.id + P.t; loading = true; lobby(null); const id = P.id;
+    try {
+      const m = await ctx.lazy(GAMES[P.type].pack); if (!P || P.id !== id || P.st !== 'on' || !inIt()) { loading = false; runId = null; return; }
+      document.getElementById('panel').classList.add('hide'); document.getElementById('modal').classList.add('hide'); ctx.cancelTimed(); ctx.me().path = []; ctx.me().onArrive = null; ctx.goIdle(); ctx.hs().prep(); view = ctx.camera.position.clone().sub(ctx.controls.target); document.body.classList.add('gplay');
+      ui.x = document.createElement('button'); ui.x.className = 'gp-x'; ui.x.textContent = 'اخرج'; ui.x.onclick = () => { sfx('click'); if (ui.x.dataset.s) leave(); else { ui.x.dataset.s = 1; ui.x.textContent = 'متأكد؟'; setTimeout(() => ui.x && (delete ui.x.dataset.s, ui.x.textContent = 'اخرج'), 2500); } }; document.body.appendChild(ui.x);
+      run = m.make(P.type, H);
+    } catch (e) { console.warn('play', e); toast('اللعبة منزلتش من ضعف النت، جرّبوا تاني', 3000); leave(); }
+    loading = false;
+  }
+  function result() {
+    if (seenRes === P.id + P.t) return; seenRes = P.id + P.t; const R = P.res || {}, L = Object.keys(P.p || {}).map(u => [u, { n: nameOf(u), p: R[u] || 0 }]).sort((a, b) => b[1].p - a[1].p), top = L[0] && L[0][1].p, mine = R[uid()] || 0, win = mine > 0 && mine === top, id = P.id, type = P.type;
+    stopRun(); if (!L.some(a => a[0] === uid())) return;
+    if (win) { sfx('win'); sfx('applause'); } else sfx('success'); givePts(mine, win); ctx.reward({ coins: win ? 30 : 10, xp: win ? 30 : 15 });
+    setTimeout(() => {
+      ctx.modal(`<h3 style="margin:0">${GAMES[type].ic} ${win ? 'كسبت!' : L[0] && top > 0 ? `${esc(L[0][1].n)} ${gOf(L[0][0]) === 'f' ? 'كسبت' : 'كسب'}` : 'خلصت اللعبة'}</h3>${P && P.note ? `<p style="margin:0;font-weight:700">${esc(P.note)}</p>` : ''}${table(L)}<p style="margin:0;color:var(--muted);font-weight:700">النقط اتضافت لكاس الأسبوع 🏆</p><button class="btn primary" data-again>العبوا تاني</button><button class="btn" data-c>كاس الأسبوع</button>`);
+      const b = document.getElementById('modalBody'), off = () => document.getElementById('modal').classList.add('hide'); b.querySelector('[data-again]').onclick = () => { off(); sfx('pop'); if (P && P.st === 'lobby') join(); else invite(type); }; b.querySelector('[data-c]').onclick = () => { off(); cupPanel(); };
+    }, 700);
+  }
+  function onPlay(v) {
+    const was = P; P = v || null;
+    if (!P) { stopRun(); lobby(null); return; }
+    if (P.st === 'lobby') {
+      if (run) stopRun(); if (ctx.place() !== 'home' && !inIt()) return; if (now() - P.t > 10 * 60e3 && !online(P.by)) return;
+      if (hidden === P.id && !inIt()) return; if ((!was || was.id !== P.id) && P.by !== uid()) { sfx('ding'); seenRes = null; document.getElementById('modal').classList.add('hide'); } lobby(P); return;
+    }
+    lobby(null);
+    if (P.st === 'on') { if (inIt() && now() - P.t < 30 * 60e3) { startRun(); run && run.on && run.on(); } else if (run) stopRun(); }
+    else if (P.st === 'end') { if (run || runId) result(); }
+  }
+  un.push(net.on('play', v => { try { onPlay(v); } catch (e) { console.warn('play on', e); } }), net.on('cup', v => { cup = v || {}; try { drawCup(); } catch (e) { console.warn('cup', e); } }));
+  // أول دخول في أسبوع جديد: مين خد الكاس
+  setTimeout(() => { const Z = rank(lastW())[0], k = 'cup_' + lastW(); if (Z && !ctx.store.get(k, 0)) { ctx.store.set(k, 1); toast(`🏆 كاس الأسبوع اللي فات راح لـ ${Z[1].n}`, 4500); } }, 9000);
+  return {
+    menu, cupPanel, get on() { return !!run; }, get P() { return P; }, H, week, rank,
+    tick(dt, t) {
+      if (!P) return;
+      if (P.st === 'lobby' && box && (hostT -= dt) <= 0) { hostT = 1; lobby(P); }
+      if (P.st === 'on' && inIt() && !run && !loading && now() - P.t < 30 * 60e3) startRun();
+      if (!run || P.st !== 'on') return;
+      if (run.cam) for (const m of mates()) if (m.char._gk && !P.p[m.uid]) loose(m);   // خرج من اللعبة في نصها
+      try { run.tick(dt, t); if ((hostT -= dt) <= 0) { hostT = .2; if (isHost()) { const L = Object.keys(P.p || {}).filter(online); if (L.length < (GAMES[P.type].keep || 2)) H.finish(run.score ? run.score() : {}, 'الباقي خرج من اللعبة'); else run.host && run.host(); } } } catch (e) { if (!tick1) { tick1 = 1; console.warn('play tick', e); } }
+    },
+    cam(dt) { if (run && run.cam) run.cam(dt); },
+    // شخصية مكانها بييجي من اللعبة نفسها (كراسي موسيقية وطبخ)، مش من بيانات اللاعب
+    puppet: o => !!(run && run.cam && P && P.p && H.players().some(p => p.c === o.char && p.u !== uid())),
+  };
+}
+let tick1 = 0;

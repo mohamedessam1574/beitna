@@ -1,10 +1,10 @@
 // 🎡 الملاهي (نسخة 159، طلب محمد): قطر الموت بلوب، وعجلة، ومراجيح سلاسل، وعربيات تصادم بتتساق، بتذاكر وطابور وناس.
 // كل لعبة ماشية على ساعة الشبكة، فالقطر والناس في نفس المكان عند الاتنين من غير ما نبعت حاجة. عربيات التصادم بس هي اللي بتتبعت.
 import * as THREE from 'three';
-import { V, clamp, lerp, sm, rng, cv, tex, Kit, SOLID, floorQ, sign, panel, loopWalk, walkTick, makeVenue, bpos, dirs } from './venue.js?v=179';
-import { K as HK } from './kind.js?v=179';   // بيت الصحاب: نجمة بدل القلب
-import { plantTrees, floraTick } from './flora.js?v=179';
-import { makeSim, bot, put, VMAX } from './bumper.js?v=179';
+import { V, clamp, lerp, sm, rng, cv, tex, Kit, SOLID, floorQ, sign, panel, loopWalk, walkTick, makeVenue, bpos, dirs } from './venue.js?v=180';
+import { K as HK } from './kind.js?v=180';   // بيت الصحاب: نجمة بدل القلب
+import { plantTrees, floraTick } from './flora.js?v=180';
+import { makeSim, bot, put, VMAX } from './bumper.js?v=180';
 
 const TICKET = 10, UP = V(0, 1, 0), SH = .47;   // SH: ارتفاع القعدة عن أرضية اللعبة
 const COL = { red: '#c8322b', cream: '#f4ead6', gold: '#e3b04b', teal: '#1f8a8c', blue: '#2f62b5', dark: '#2b2d33', steel: '#aab0b6', green: '#3a8f52', purple: '#6b4aa0' };

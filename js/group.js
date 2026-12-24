@@ -1,7 +1,8 @@
 // 👭 بيت الصحاب (نسخة 178): بينزل لوحده لبيوت الصحاب بس، فبيت الحبايب مبيحمّلش منه حاجة.
 // ممنوع يستورد من باقي ملفات اللعبة (غير three): اللي محتاجه بييجي في ctx، عشان ميبقاش فيه نسختين من نفس الملف (tools/release.mjs بيتأكد).
 import * as THREE from 'three';
-import { initGLive } from './glive.js?v=179';
+import { initGLive } from './glive.js?v=180';
+import { initHub } from './hub.js?v=180';
 
 /* ======================= الكلام ======================= */
 // بيت الصحاب مفيهوش كلام حب ولا قلوب ولا نونة. أي جملة في اللعبة بتعدّي من هنا، وكلام الشات اللي بتكتبوه وأساميكم محدش بيلمسهم.
@@ -112,6 +113,14 @@ function sixSeats(world) {
   [[-5.35, 1.45, -Math.PI / 2 - .5, '#d2703a'], [-4.75, 5.1, -Math.PI / 2 + .5, '#3a9696']].forEach(([x, z, r, c], i) => world.add(bean(c), x, z, r, [.95, 1.0, .12], { id: 'bean' + i, name: 'البين باج', actions: [{ id: 'sit', label: 'اقعد' }, { id: 'watch', label: 'اتفرج على التلفزيون' }], spots: [{ az: .95, pz: .06, py: .36 }] }));
 }
 
+/* ======================= لعب الشلة ======================= */
+const GAMES = {
+  thief: { n: 'مين الحرامي', ic: '🕵️', d: 'النور يقطع وواحد يسرق، واعرفوه بالتصويت', min: 3, keep: 3, pack: 'games' },
+  hide: { n: 'استغماية', ic: '🙈', d: 'واحد يعدّ والباقي يستخبى، واللي يتمسك يدوّر معاه', min: 2, pack: 'games' },
+  chairs: { n: 'كراسي موسيقية', ic: '🪑', d: 'المزيكا تقف، والأسرع يقعد', min: 2, pack: 'games' },
+  cook: { n: 'تحدي طبخ', ic: '👨‍🍳', d: 'كلكم نفس الطبق، والأشطر يكسب', min: 2, pack: 'games' },
+};
+
 /* ======================= البيت ======================= */
 export async function open({ net, world, kind, profile, $ }) {
   const text = dict(kind), uid = net.uid || 'me';
@@ -159,6 +168,7 @@ export async function open({ net, world, kind, profile, $ }) {
     start(c) {
       ctx = c;
       net.on('beds', v => { claims = v || {}; labels(); });
+      api.hub = initHub({ ...c, net, world, $, cupSpot: () => new THREE.Vector3(.82, .5, .13), old: 1 }, GAMES);
       return api;
     },
     players(all) { for (const [u, d] of Object.entries(all || {})) if (d && d.name) names[u] = d; names[uid] = { name: profile.name, g: profile.g }; labels(); },

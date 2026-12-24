@@ -9,7 +9,7 @@ const S=http.createServer((q,r)=>{const u=new URL(q.url,'http://x');let p=decode
  if(p==='/__reset'){db={};stats={};return r.end('ok');}
  fs.readFile(f,(e,b)=>{if(e){r.statusCode=404;return r.end();}
   if(p==='/js/net.js'&&!process.env.RAW){b=b.toString().replace('export class LocalNet {','class LocalNetOrig {')+`
-export class LocalNet extends FireNet { constructor(){ super(); this.D=__F.db; this.db=__F.db.getDatabase(); this.offset=0; this.uid=__F.uid; } }
+export class LocalNet extends FireNet { constructor(){ super(); this.D=typeof timed==="function"?timed(__F.db):__F.db; this.db=__F.db.getDatabase(); this.offset=0; this.uid=__F.uid; if(this.watch){try{this.watch();}catch(e){}} } }
 import * as __F from '/__fakefb.js';`;}
   if(process.env.PATCH&&p==='/js/main.js')b=b.toString();
   r.setHeader('content-type',T[f.split('.').pop()]||'application/octet-stream');r.setHeader('cache-control','max-age=600');r.end(b);});});

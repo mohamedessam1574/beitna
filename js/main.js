@@ -2884,10 +2884,13 @@ const worstAt = () => { try { return `${me ? me.mode + ' ' + me.pos.x.toFixed(1)
 const speed = initSpeed({ store, ver: window.__VER || '175', info: full => ({ pl: drive.active ? 'trip' : place, cov: !!settling || holdDraw > 0, gl: { prog: renderer.info.programs?.length || 0, fd: renderer.firstDraws || 0, tex: renderer.info.memory.textures, geo: renderer.info.memory.geometries }, at: worstAt(), gpu: gpuName, d: full && `${innerWidth}x${innerHeight}@${devicePixelRatio} dpr${dpr} ${gfx.q} prog${renderer.info.programs?.length || 0}${renderer.extensions && renderer.extensions.has('KHR_parallel_shader_compile') ? ' par' : ''} calls${renderer.info.render.calls}` }) });
 const cap30 = false;
 let quietT = Infinity;
+let hitchN = 0, goodN = 0;
 function adaptQuality(rawDt) {
+  if (rawDt > .25 && hitchN < 2) { hitchN++; return; }   // وقفة لوحدها مش معناها إن الموبايل ضعيف: كانت بتخلّي الصورة مغبّشة طول اللعب (نسخة 183)
   fpsN++; fpsT += rawDt;
   if (fpsT < 2) return;
-  const fps = fpsN / fpsT; fpsN = 0; fpsT = 0;
+  const fps = fpsN / fpsT; fpsN = 0; fpsT = 0; hitchN = 0;
+  if (fps > 56) { if (++goodN >= 15) { goodN = 0; lowN = Math.max(0, lowN - 1); } } else goodN = 0;   // نص دقيقة سريعة: نجرّب نرجّع الدقة
   if (document.hidden || rawDt > .5 || settling || performance.now() < quietT) return;   // وقت التجهيز مش مقياس (نسخة 175)
   if (lite || params.has('fixdpr')) return;
   let nd = dpr;

@@ -1,0 +1,50 @@
+  open 178 10553 ms
+  open 179 3888 ms
+  open 178 4350 ms
+  open 179 4305 ms
+  33 ok   lobby 
+  34 ok   house made 
+  43 ok   she is in 
+  46 ok   they see each other 
+  51 ok   strip on cut 
+  52 ok   buy refused 
+  52 ok   pill says my net 
+  57 ok   comes back 
+  back in 2908 ms
+  ERR r XMLHttpRequest cannot load https: /s-gke-euw1-nssi3-6.europe-west1.firebasedatabase.app/.lp?disconn=t&id=2301044&pw=CFf3jMXT6v.
+  ERR a XMLHttpRequest cannot load https: /s-gke-euw1-nssi3-6.europe-west1.firebasedatabase.app/.lp?disconn=t&id=2301048&pw=3fUrbZgQlv.
+  60 ok   money right 
+  60 ok   online 
+  ERR r XMLHttpRequest cannot load https: /s-gke-euw1-nssi3-6.europe-west1.firebasedatabase.app/.lp?disconn=t&id=2301061&pw=gYFTCTanuV.
+  ERR a XMLHttpRequest cannot load https: /s-gke-euw1-nssi3-6.europe-west1.firebasedatabase.app/.lp?disconn=t&id=2301074&pw=NRLDCusgJm.
+  ERR r XMLHttpRequest cannot load https: /s-gke-euw1-nssi3-6.europe-west1.firebasedatabase.app/.lp?disconn=t&id=2301129&pw=Ztrgy3J3ml.
+  ERR r XMLHttpRequest cannot load https: /s-gke-euw1-nssi3-6.europe-west1.firebasedatabase.app/.lp?disconn=t&id=2301153&pw=4JFJAOSVeQ.
+  ERR r XMLHttpRequest cannot load https: /s-gke-euw1-nssi3-6.europe-west1.firebasedatabase.app/.lp?disconn=t&id=2301193&pw=lwCrhf5vAB.
+  ERR r XMLHttpRequest cannot load https: /s-gke-euw1-nssi3-6.europe-west1.firebasedatabase.app/.lp?disconn=t&id=2301217&pw=oFYiwpgFRN.
+  ERR a XMLHttpRequest cannot load https: /s-gke-euw1-nssi3-6.europe-west1.firebasedatabase.app/.lp?disconn=t&id=2301218&pw=WuI3CAg9n5.
+  ERR a XMLHttpRequest cannot load https: /s-gke-euw1-nssi3-6.europe-west1.firebasedatabase.app/.lp?disconn=t&id=2301229&pw=rtzZxnJ4sP.
+  ERR a XMLHttpRequest cannot load https: /s-gke-euw1-nssi3-6.europe-west1.firebasedatabase.app/.lp?disconn=t&id=2301240&pw=wrGggkp3bb.
+  ERR r XMLHttpRequest cannot load https: /s-gke-euw1-nssi3-6.europe-west1.firebasedatabase.app/.lp?disconn=t&id=2301246&pw=QQRrjUIaYs.
+ 124 ok   paid exactly what was bought (9 of 9 bought) 
+ 139 ok   silent stall noticed 
+  noticed in 14525
+ 147 ok   recovers 
+  recovered in 469
+ 165 ok   tab2 lobby 
+ 165 ok   tab2 not solo 
+ 171 ok   tab2 waits 
+ 173 ok   tab2 enters the real house 
+  entered in 1735
+  ERR tab2 XMLHttpRequest cannot load https: /s-gke-euw1-nssi3-6.europe-west1.firebasedatabase.app/.lp?disconn=t&id=2301397&pw=i42UuvG8Rw.
+ 176 ok   same house, same coins 
+ 176 ok   first tab stops 
+ 178 ok   she still sees him 
+ 180 ok   closing the old tab keeps him online 
+STOP page.goto: Timeout 30000ms exceeded.
+Call log:
+  - navigating to "http://127.0.0.1:8080/index.html?debug", waiting until "load"
+
+    at p.go (/Users/runner/work/beitna/beitna/ci/net.mjs:18:123)
+    at /Users/runner/work/beitna/beitna/ci/net.mjs:42:113
+  clean Error: page.evaluate: ReferenceError: Can't find variable: __g
+webkit FAILED 1

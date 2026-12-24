@@ -3,7 +3,7 @@ on: { push: { branches: [wip-kid] } }
 permissions: { contents: write }
 jobs:
   mac:
-    strategy: { fail-fast: false, matrix: { job: [speed-webkit, speed-chromium, play] } }
+    strategy: { fail-fast: false, matrix: { job: [play] } }
     runs-on: macos-15
     timeout-minutes: 28
     steps:

@@ -3,4 +3,4 @@
 - Cat, Shiba, Pug, trees, bushes, flowers: Quaternius (https://quaternius.com)
 Optimized copies taken from the @netforge/asset-library-files npm package.
 
-kid.bin (v184) and ../textures/kid_skin.webp: the child at every age. Built from the MakeHuman base mesh, clothing helpers and morph targets (CC0 1.0, makehumancommunity.org, github.com/makehumancommunity/makehuman); simplified, clothed and rigged for this game. Skin texture made in code.
+kid.bin (v186) and ../textures/kid_skin.webp: the child at every age. Built from the MakeHuman base mesh, clothing helpers and morph targets (CC0 1.0, makehumancommunity.org, github.com/makehumancommunity/makehuman); simplified, clothed and rigged for this game. Skin texture made in code.

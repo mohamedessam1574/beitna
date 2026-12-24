@@ -29,7 +29,7 @@ node tools/release.mjs --check # لازم يقول ✓
 - RoomEnvironment: three.js (MIT), baked into `js/envdata.js`
 - `vendor/three.module.js` (three.js r170, MIT) carries a small local change (v175): programs that are still compiling are skipped instead of blocking the frame (`renderer.asyncPrograms`). Re-apply it if the library is updated.
 - Street people (`models/crowd_*`): lighter versions made from the same Microsoft Rocketbox avatars and animations (MIT License, © Microsoft)
-- The child, all ages (`models/kid.bin`, `textures/kid_skin.webp`, v184): built from the MakeHuman base mesh, clothing helpers and morph targets (CC0, makehumancommunity.org), reworked into one light clothed child; skin and cloth textures, hair, skeleton and movement made in code for this game
+- The child, all ages (`models/kid.bin`, `textures/kid_skin.webp`, v186): built from the MakeHuman base mesh, clothing helpers and morph targets (CC0, makehumancommunity.org), reworked into one light clothed child; skin and cloth textures, hair, skeleton and movement made in code for this game
 - Car, traffic vehicles, city, trees, shop signs and car radio music (v154): original, made in code for this game; shop names are invented
 - Fairground rides, coaster track, booths and fair music (v159): original, made in code for this game
 - Cinema films (v157), streamed from their official YouTube channels: Spring, Big Buck Bunny, Sintel, Charge, Wing It!, Sprite Fright © Blender Foundation / Blender Studio (CC BY, studio.blender.org). The posters in the game are our own drawings

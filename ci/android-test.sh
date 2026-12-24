@@ -1,5 +1,6 @@
 set -uo pipefail
 APK=$1; O=$(realpath $2); C=$(dirname $(realpath $0)); ID=com.mohamedessam.beitna; export PATH=$PATH:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin
+set -x; adb start-server >/dev/null 2>&1
 echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules >/dev/null; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm; sleep 1
 I="system-images;android-34;google_apis;x86_64"; sdkmanager --install emulator "$I" </dev/null 2>&1 | grep -v '%' | tail -5
 echo no | avdmanager create avd -n t -k "$I" -d pixel_6 -f >/dev/null 2>&1; echo hw.audioInput=no >> ~/.android/avd/t.avd/config.ini; sed -i 's/hw.ramSize.*/hw.ramSize=4096/' ~/.android/avd/t.avd/config.ini

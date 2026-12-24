@@ -8,7 +8,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
-        with: { ref: main, path: game }
+        with: { ref: wip-app173, path: game }
       - run: node ci/rules.mjs game
   ios:
     runs-on: macos-26
@@ -16,13 +16,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
-        with: { ref: main, path: game }
+        with: { ref: wip-app173, path: game }
       - run: |
           mkdir -p out; node pack.mjs game /tmp/seed
           bash ci/ios-build.sh iphoneos /tmp/dev/Beitna.app
           mkdir -p /tmp/p/Payload; cp -R /tmp/dev/Beitna.app /tmp/p/Payload/; (cd /tmp/p && zip -qry $GITHUB_WORKSPACE/out/shell.ipa Payload)
           bash ci/ios-build.sh iphonesimulator /tmp/sim/Beitna.app /tmp/seed
-      - run: bash ci/ios-test.sh /tmp/sim/Beitna.app out 2>&1 | tee out/ios-test.log
+      - run: timeout 1500 bash ci/ios-test.sh /tmp/sim/Beitna.app out > out/ios-test.log 2>&1 </dev/null; cat out/ios-test.log
       - if: always()
         run: bash ci/publish.sh ios
         env: { GH_TOKEN: "${{ github.token }}" }
@@ -32,12 +32,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
-        with: { ref: main, path: game }
+        with: { ref: wip-app173, path: game }
       - run: |
           mkdir -p out; node pack.mjs game /tmp/seed
           bash ci/android-build.sh out/shell.apk
           bash ci/android-build.sh /tmp/debug.apk /tmp/seed debug
-      - run: bash ci/android-test.sh /tmp/debug.apk out 2>&1 | tee out/android-test.log
+      - run: timeout 1500 bash ci/android-test.sh /tmp/debug.apk out > out/android-test.log 2>&1 </dev/null; cat out/android-test.log
       - if: always()
         run: bash ci/publish.sh android
         env: { GH_TOKEN: "${{ github.token }}" }

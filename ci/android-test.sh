@@ -1,0 +1,18 @@
+set -uo pipefail
+APK=$1; O=$(realpath $2); C=$(dirname $(realpath $0)); ID=com.mohamedessam.beitna; export PATH=$PATH:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin
+echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules >/dev/null; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm; sleep 1
+I="system-images;android-34;google_apis;x86_64"; sdkmanager --install emulator "$I" </dev/null 2>&1 | grep -v '%' | tail -5
+echo no | avdmanager create avd -n t -k "$I" -d pixel_6 -f >/dev/null 2>&1; echo hw.audioInput=no >> ~/.android/avd/t.avd/config.ini; sed -i 's/hw.ramSize.*/hw.ramSize=4096/' ~/.android/avd/t.avd/config.ini
+(emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 3 >/tmp/emu.log 2>&1 &)
+timeout 300 adb wait-for-device; for i in $(seq 100); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done; sleep 8
+# شهادة تجربة مؤقتة على المحاكي بس
+keytool -genkeypair -keystore /tmp/d.jks -storepass android -alias d -dname CN=d -keyalg RSA -validity 30 2>/dev/null
+BT=$(ls -d $ANDROID_HOME/build-tools/[0-9]* | grep -v rc | sort -V | tail -1); $BT/zipalign -f -p 4 $APK /tmp/d.apk; $BT/apksigner sign --ks /tmp/d.jks --ks-pass pass:android /tmp/d.apk
+adb install -r /tmp/d.apk; adb shell dumpsys package com.google.android.webview | grep -m1 versionName
+shot(){ adb exec-out screencap -p > /tmp/s.png; convert /tmp/s.png -resize 50% -quality 80 $O/and-$1.jpg 2>/dev/null || cp /tmp/s.png $O/and-$1.png; }
+log(){ adb logcat -d -s BEITNA:I AndroidRuntime:E | tail -30; adb logcat -c; }
+awk "/^cat > \/tmp\/t1.js/{f=1;next}/^J\$/{f=0}f" $C/ios-test.sh > /tmp/t1.js
+echo "== first open"; adb shell am start -W -n $ID/.MainActivity | grep -i time; sleep 3; shot first-3; sleep 12; shot first-15; node $C/cdp.mjs /tmp/t1.js; shot first; log
+echo "== second open"; adb shell am force-stop $ID; adb shell am start -n $ID/.MainActivity >/dev/null; sleep 8; node $C/cdp.mjs /tmp/t1.js; shot second; log
+[ -f $C/android-more.sh ] && . $C/android-more.sh
+exit 0

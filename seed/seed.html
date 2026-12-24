@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><title>بيتنا</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#1d2b3a;font-family:Cairo,system-ui,sans-serif}
+#l{position:fixed;inset:0;display:grid;place-items:center;align-content:center;gap:10px;color:#fff;text-align:center;background:radial-gradient(120% 90% at 50% 0,#33506a,#1d2b3a 55%,#141c26)}
+.s{width:46px;height:46px;box-sizing:border-box;border-radius:50%;border:5px solid rgba(255,255,255,.25);border-top-color:#fff;animation:r 1s linear infinite}@keyframes r{to{transform:rotate(360deg)}}
+p{margin:12px 0 0;font-size:17px}#b{width:220px;height:8px;border-radius:8px;background:rgba(255,255,255,.18);overflow:hidden;direction:ltr}#b i{display:block;height:100%;width:0;background:#ffb84d;transition:width .2s}</style></head>
+<body><div id="l"><div class="s"></div><p>بنفرش البيت لأول مرة…</p><div id="b"><i></i></div></div>
+<script>
+// أول فتحة للتطبيق بس: بننقل ملفات اللعبة اللي جوه التطبيق لنفس مكان الحفظ اللي اللعبة بتستعمله على الموبايل، وبعدها نفتح اللعبة الأصلية
+(async function () {
+  var HOME = '/beitna/', ios = window.webkit && webkit.messageHandlers && webkit.messageHandlers.beitna, t0 = Date.now();
+  var tell = function (m) { try { return ios ? ios.postMessage(m) : BeitnaNative.msg(m); } catch (e) { } };
+  var read = async function (f) {
+    if (!ios) { var r = await fetch(HOME + '__app/' + f); if (!r.ok) throw new Error(f); return r.arrayBuffer(); }
+    return (await fetch('data:application/octet-stream;base64,' + await ios.postMessage('get:' + f))).arrayBuffer();
+  };
+  var ok = false;
+  try {
+    var m = JSON.parse(new TextDecoder().decode(await read('seed.json'))), boxes = {}, n = 0, i = 0;
+    for (var it of m.items) boxes[it.c] = boxes[it.c] || await caches.open(it.c);
+    var work = async function () {
+      while (i < m.items.length) {
+        var x = m.items[i++], b = await read(x.f); if (b.byteLength !== x.n) throw new Error('size ' + x.f);
+        await boxes[x.c].put(new URL(HOME + x.u, location.origin).href, new Response(b, { headers: { 'Content-Type': x.t } }));
+        n += x.n; document.querySelector('#b i').style.width = Math.round(n / m.total * 100) + '%';
+      }
+    };
+    await Promise.all([work(), work(), work(), work()]);
+    await boxes['beitna-app-1'].put(new URL(HOME + '__good', location.origin).href, new Response(m.v));
+    localStorage.setItem('beitna_assets', JSON.stringify(m.assets));
+    ok = true;
+    await Promise.race([navigator.serviceWorker.register(HOME + 'sw.js', { scope: HOME }).then(function () { return navigator.serviceWorker.ready; }), new Promise(function (r) { setTimeout(r, 7000); })]);
+  } catch (e) { tell('log:seed ' + (e && e.message || e)); }
+  tell((ok ? 'done:' : 'fail:') + (Date.now() - t0) + 'ms sw=' + !!(navigator.serviceWorker && (await navigator.serviceWorker.getRegistration(HOME).catch(function () { }))));
+  setTimeout(function () { location.replace(HOME); }, 50);
+})();
+</script></body></html>

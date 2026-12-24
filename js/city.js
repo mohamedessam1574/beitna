@@ -1,8 +1,8 @@
 // 🏙️ مدينة صغيرة بشوارع مصرية (نسخة 154، طلب محمد): 3 شوارع بالطول و4 بالعرض وكورنيش، بإشارات ومطبات وعبور مشاة وعمارات ومحلات.
 // كل حتة مدموجة في قطع قليلة عشان الموبايل، واللي بعيد في الضباب مبيترسمش.
 import * as THREE from 'three';
-import { facadeAtlas, shopAtlas, roadTex, paveTex, signTex } from './citytex.js?v=163';
-import { plantTrees } from './flora.js?v=163';
+import { facadeAtlas, shopAtlas, roadTex, paveTex, signTex } from './citytex.js?v=164';
+import { plantTrees } from './flora.js?v=164';
 
 export const VX = [-130, 0, 130], HZ = [0, -130, -260, -390];
 export const isMain = (ax, i) => ax === 'v' ? i === 1 : i === 3;

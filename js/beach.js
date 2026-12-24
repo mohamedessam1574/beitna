@@ -1,8 +1,8 @@
 // 🏖️ الشاطئ (نسخة 161، طلب محمد): رمل نازل للبحر، وموج بييجي لحد الرمل ويرجع ويسيبه مبلول، وعوم بلبس بحر محتشم، والهدوم بتتبل وتنشف،
 // وشيزلونج وغروب سوا، وبياعين درة وفريسكا وآيس كريم. الموج ماشي على ساعة الشبكة فهو نفسه عند الاتنين.
 import * as THREE from 'three';
-import { V, clamp, lerp, sm, rng, cv, tex, Kit, SOLID, sign, panel, loopWalk, walkTick, makeVenue, bpos, dirs } from './venue.js?v=163';
-import { plantTrees, floraTick } from './flora.js?v=163';
+import { V, clamp, lerp, sm, rng, cv, tex, Kit, SOLID, sign, panel, loopWalk, walkTick, makeVenue, bpos, dirs } from './venue.js?v=164';
+import { plantTrees, floraTick } from './flora.js?v=164';
 
 const L0 = -.28, UP = V(0, 1, 0);
 export const bed = z => { const d = Math.max(0, 1 - z); return -.062 * d - .0035 * d * d; };
@@ -88,9 +88,9 @@ export function build(ctx) {
   d.item({ id: 'b_sea', name: 'البحر', actions: [{ id: 'vn', do: 'swim', label: 'انزلوا البحر' }], x: 0, z: -9, spots: [{ ax: 0, az: -12, ry: Math.PI }] }, d.hit(60, .1, 26, 0, -.3, -18));
 
   /* ============ العوم والبلل واللبس ============ */
-  let dress = {}, suns = null, un = [], on = false, hud = null, hk = '', cam = 0, ck = 0, used = 0, warnT = 0, rew = 0, inv = 0; const st = new Map(), stOf = c => { let s = st.get(c); if (!s || s.model !== c.model) { s = { model: c.model, wet: 0, sw: 0, pr: 0, ph: 0, stp: 0, mats: null, spl: -9, ow: null, wk: 1 }; st.set(c, s); } return s; };
+  let dress = {}, suns = null, un = [], on = false, hud = null, hk = '', cam = 0, ck = 0, used = 0, warnT = 0, rew = 0, inv = 0; const st = new Map(), stOf = c => { let s = st.get(c); if (!s || s.model !== c.model) { s = { model: c.model, wet: 0, sw: 0, pr: 0, ph: 0, stp: 0, mats: null, spl: -9, wk: 1 }; st.set(c, s); } return s; };
   const uid = c => c === ctx.me() ? net.uid : ctx.uidOf(c), suited = c => c.look && c.look.outfit === 'swim';
-  function wear(c) { const w = !!dress[uid(c)], s = stOf(c); if (w && !suited(c)) { s.ow = c.look.outfit || 'home'; c.look.outfit = 'swim'; c.applyOutfit && c.applyOutfit(true); s.mats = null; } else if (!w && suited(c)) { c.look.outfit = s.ow || 'home'; c.applyOutfit && c.applyOutfit(true); s.mats = null; } }
+  function wear(c) { const w = !!dress[uid(c)], s = stOf(c); if (w && !suited(c)) { c._ow = c.look.outfit || 'home'; c.look.outfit = 'swim'; c.applyOutfit && c.applyOutfit(true); s.mats = null; } else if (!w && suited(c)) { c.look.outfit = c._ow || 'home'; c.applyOutfit && c.applyOutfit(true); s.mats = null; } }
   function wetMat(c, s) { if (!s.mats || s.mn !== c.model.children.length) { s.mats = []; c.model.traverse(o => { if (!o.isMesh || !o.material || Array.isArray(o.material)) return; if (o.userData.wear && !o.material.userData.own) { o.material = o.material.clone(); o.material.userData.own = 1; } const m = o.material; if (m.color && !s.mats.some(q => q.m === m)) { m.userData.wb = m.userData.wb || { c: m.color.clone(), r: m.roughness }; s.mats.push({ m, face: /head/.test(m.name || '') }); } }); s.mn = c.model.children.length; s.wl = -1; } const w = Math.round(s.wet * 24) / 24; if (w === s.wl) return; s.wl = w; for (const q of s.mats) { const b = q.m.userData.wb; q.m.color.copy(b.c).multiplyScalar(1 - (q.face ? .10 : .34) * w); if (b.r !== undefined) q.m.roughness = lerp(b.r, q.face ? .38 : .30, w * .85); } }
   const depth = (x, z, t) => lvl(t) - bed(z); d.inWater = (x, z) => depth(x, z, nowS()) > .06; d.slow = c => { const k = depth(c.pos.x, c.pos.z, nowS()), s = stOf(c); return s.sw > .5 ? .46 : 1 - .52 * ss(.12, 1.0, k); }; d.camZ = -22;
   d.height = (x, z) => bed(z);
@@ -113,8 +113,8 @@ export function build(ctx) {
   d.onEvent = ev => { if (ev.type !== 'bspl') return false; const o = ctx.chars().find(c => c !== ctx.me()), me = ctx.me(); if (o) { const s = stOf(o); s.spl = nowS(); s.spd = 0; o.face(me.pos.x, me.pos.z); } stOf(me).wet = 1; setTimeout(() => { ctx.sfx(me.g === 'f' ? 'laugh_f' : 'laugh_m', { vol: .5 }); }, 450); return true; };
 
   const canSwim = () => !!dress[net.uid]; const change = then => { const s = d.items.b_cab.spots[0]; ctx.walkTo(s.ax, s.az, async () => { ctx.me().face(CB[0], 6.5); ctx.publish({}); ctx.sfx('door_open', { vol: .5 }); await ctx.black(true); net.set('beachw/' + net.uid, dress[net.uid] ? null : 1); ctx.sfx('cloth'); await new Promise(r => setTimeout(r, 500)); ctx.black(false); then && then(); }); };
-  const spotFree = id => { const p = ctx.partnerHere(); return p && p.data.obj === id ? ((p.data.sp || 0) === 0 ? 1 : 0) : ctx.me().g === 'f' ? 1 : 0; };
-  const lounge2 = then => { const sp = spotFree('b_lounge'), s = LS[sp]; ctx.walkTo(s.ax, s.az, () => { ctx.me().setPose('sit', s); ctx.publish({ act: 'sit', obj: 'b_lounge', sp }); ctx.sfx('sitSoft'); then && then(); }); };
+  const spotFree = id => ctx.freeSpot(id);
+  const lounge2 = then => { const sp = spotFree('b_lounge'), s = LS[sp]; ctx.walkTo(s.ax, s.az, () => { ctx.me().setPose('sit', s); ctx.publish({ act: 'sit', obj: 'b_lounge', sp }); ctx.sfx('sitSoft'); then && then(); }, { act: 'sit', obj: 'b_lounge', sp }); };
   d.act = a => { if (a.do === 'food') ctx.treat(d.items[a.k], 10, 2, 'درة سخنة'); else if (a.do === 'fres') { const f = d.fr; if (!f) return; const s = FR.spots[0], q = Math.atan2(ctx.me().pos.x - f.x, ctx.me().pos.z - f.z); Object.assign(s, { ax: f.x + Math.sin(q) * .95, az: f.z + Math.cos(q) * .95 }); s.px = s.ax; s.pz = s.az; s.ry = q + Math.PI; ctx.treat(FR, 10, 2, 'فريسكا بالسمسم'); } else if (a.do === 'lounge') lounge2(); else if (a.do === 'sunset') lounge2(() => { if (!suns || net.now() - suns.t > DUR * 1000) net.set('beachs', { t: net.now() + 1200, by: net.uid }); }); else if (a.do === 'dress') change(); else if (a.do === 'swim') { const go = () => { const p = ctx.partnerHere(), x = p && p.char.pos.z < -8 ? clamp(p.char.pos.x + 1.4, -12, 12) : clamp(ctx.me().pos.x * .5, -8, 8); ctx.walkTo(x, -15.8, () => { ctx.publish({}); }); }; if (canSwim()) go(); else change(go); } };
 
   /* ============ الغروب ============ */

@@ -1,11 +1,11 @@
 // 🚗 المشوار بالعربية (نسخة 154، طلب محمد): بتركبوا وتربطوا الحزام، وبتسوقوا في شوارع حقيقية بإشارات وزحمة وناس، وبتركنوا وتنزلوا.
 // اللي سايق موبايله بيبعت مكان العربية والزحمة، واللي جنبه بيشوف نفس المشوار من مكانه.
 import * as THREE from 'three';
-import { buildCar, CAR_K, carMats, trafficMats, cabinGlow } from './car.js?v=163';
-import { buildCity, VX, HZ, isMain, HW, LOTS, HOME, BUMPS, pushOut, inLot, signalAt, hasSignal, CURB } from './city.js?v=163';
-import { createTraffic, nextNode } from './traffic.js?v=163';
-import { restHands } from './body.js?v=163';
-import { floraTick } from './flora.js?v=163';
+import { buildCar, CAR_K, carMats, trafficMats, cabinGlow } from './car.js?v=164';
+import { buildCity, VX, HZ, isMain, HW, LOTS, HOME, BUMPS, pushOut, inLot, signalAt, hasSignal, CURB } from './city.js?v=164';
+import { createTraffic, nextNode } from './traffic.js?v=164';
+import { restHands } from './body.js?v=164';
+import { floraTick } from './flora.js?v=164';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t, sm = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
@@ -194,7 +194,7 @@ export function initTrip(ctx) {
     Object.values(car.doors).forEach(d => { d.k = d.to = 0; d.g.rotation.y = 0; }); dropBelts(); setEnv(ctx.isNight()); city.night(ctx.isNight()); traffic.setNight(ctx.isNight());
     ctx.seatChars().forEach(c => { if (c) c._st = c._fit = 0; }); traffic.begin({ seed, host: driver, x: st.x, z: st.z }); controls.enabled = false; showHud(); if (hud) hud.classList.add('wait'); pose();
     ctx.hemi.groundColor0 ||= ctx.hemi.groundColor.clone(); st.sun0 = { l: ctx.sun.shadow.camera.right, far: ctx.sun.shadow.camera.far }; Object.assign(ctx.sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, far: 130 }); ctx.sun.shadow.camera.updateProjectionMatrix();
-    if (!driver) un.push(net.on('ride', v => { if (!v || !st || v.t0 !== t0) return; st.snaps.push({ t: (net.now() - t0) / 1000, ...v }); if (st.snaps.length > 6) st.snaps.shift(); if (v.tr && v.tr !== st.lastTr) { st.lastTr = v.tr; traffic.recv(v.tr, (net.now() - t0) / 1000); } if (v.arrived && st.phase !== 'out') finish(true); }));
+    if (!driver) un.push(net.on('ride', v => { if (!v || !st || v.t0 !== t0) return; if (Number.isFinite(v.x) && Number.isFinite(v.z) && Number.isFinite(v.yaw)) st.snaps.push({ t: (net.now() - t0) / 1000, ...v }); if (st.snaps.length > 6) st.snaps.shift(); if (v.tr && v.tr !== st.lastTr) { st.lastTr = v.tr; traffic.recv(v.tr, (net.now() - t0) / 1000); } if (v.arrived && st.phase !== 'out') finish(true); }));
     un.push(net.on('ride/honk', v => { if (v && st && !st.driver) ctx.sfx('horn', { vol: .8 }); }), net.on('ride/radio', v => { if (v != null && st && v !== st.radio) setRadio(v); }));
     camera.position.copy(car.root.position).add(V(-3.5, 2.2, 6.4)); look.copy(car.root.position).add(V(0, 1, 0)); ctx.sfx('carDoor', { vol: 0 });
   }

@@ -96,13 +96,13 @@ export function initBuild(ctx) {
   }
 
   const toGround = (x, y) => {
-    ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
+    ndc.set(x / innerWidth * 2 - 1, -(y / (window.__vh || innerHeight)) * 2 + 1); ray.setFromCamera(ndc, camera);
     return ray.ray.intersectPlane(plane, hit) ? hit.clone() : null;
   };
   // بنستقبل لمسات الشاشة
   function tap(x, y) {
     if (sel) return true;
-    ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
+    ndc.set(x / innerWidth * 2 - 1, -(y / (window.__vh || innerHeight)) * 2 + 1); ray.setFromCamera(ndc, camera);
     const objs = []; Object.values(world.movables).forEach(e => e.obj.traverse(o => { if (o.isMesh && o.visible) objs.push(o); }));
     const hits = ray.intersectObjects([...objs, ...world.floors], false);
     for (const h of hits) {

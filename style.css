@@ -4,6 +4,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);font-family:Cairo,system-ui,sans-serif;color:var(--ink);overscroll-behavior:none}
+html.sa,html.sa body{height:100vh}
 button,input{font:inherit}
 button{cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -55,7 +56,7 @@ input:focus{border-color:var(--pri)}
 .dot.on{background:#39d98a;box-shadow:0 0 8px #39d98a}
 .side{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 14px);right:calc(env(safe-area-inset-right) + 16px);display:flex;flex-direction:column;gap:9px;align-items:center;pointer-events:none}
 .side>*{pointer-events:auto}
-.stats{position:absolute;top:calc(env(safe-area-inset-top) + 56px);left:calc(env(safe-area-inset-left) + 12px);right:calc(env(safe-area-inset-right) + 12px);display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+.stats{position:absolute;top:calc(env(safe-area-inset-top) + 18px + var(--topH, 38px));left:calc(env(safe-area-inset-left) + 12px);right:calc(env(safe-area-inset-right) + 12px);display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
 .st{min-height:32px;padding:4px 9px;font-size:13px;flex:none}
 .stats{flex-wrap:nowrap!important}
 .st b{font-weight:800}
@@ -246,7 +247,7 @@ input:focus{border-color:var(--pri)}
   .round{width:44px;height:44px;font-size:20px}
   .round.big{width:44px;height:44px;font-size:22px}
   .joy{width:120px;height:120px;bottom:calc(env(safe-area-inset-bottom) + 30px);left:150px}
-  .stats{top:calc(env(safe-area-inset-top) + 50px)}
+  .stats{top:calc(env(safe-area-inset-top) + 12px + var(--topH, 38px))}
   .panel,.chat{max-height:86vh;height:auto;bottom:6px;max-width:420px}
   .chat{height:80vh}
   .screen{align-items:start}
@@ -580,6 +581,8 @@ body.ds-on .funbar{top:max(calc(env(safe-area-inset-top) + 172px), calc(var(--ds
 /* الجرس فوق باب البيت بيتهز */
 .mark.ringmk{font-size:26px;animation:bob 1.2s ease-in-out infinite, mkRing 1.6s ease-in-out infinite}
 @keyframes mkRing{0%,60%,100%{rotate:0deg}65%{rotate:-18deg}72%{rotate:16deg}79%{rotate:-10deg}86%{rotate:6deg}}
+.toast{top:max(calc(env(safe-area-inset-top) + 150px), calc(var(--statsBottom, 0px) + 8px))}
+.cn-hud.high{margin-top:max(0px, calc(var(--statsBottom, 0px) - 142px - env(safe-area-inset-top)))}
 .banner{top:max(calc(env(safe-area-inset-top) + 100px), calc(var(--statsBottom, 0px) + 6px))}
 /* نسخة 146 (طلب محمد): كارت الحدث بقى شريط رفيع غامق فوق زي شريط الباب */
 #doorstack>.evbar{pointer-events:auto;cursor:pointer;background:rgba(20,26,36,.86);color:#fff;border-radius:18px;padding:6px 10px;padding-inline-start:9px;font:700 13px Cairo,sans-serif;max-width:100%;box-shadow:0 6px 18px rgba(0,0,0,.3);border:1.5px solid rgba(255,196,90,.5);animation:dsIn .25s ease-out;-webkit-tap-highlight-color:transparent}

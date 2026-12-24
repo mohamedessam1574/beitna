@@ -1,7 +1,7 @@
 // 🎬 السينما (نسخة 157، طلب محمد): شباك تذاكر وبوفيه، وصالة مدرّجة بتضلم، وفيلم حقيقي كامل على الشاشة عند الاتنين في نفس اللحظة.
 // الأفلام: أفلام Blender القصيرة، برخصة حرة (CC BY)، من قنوات أصحابها الرسمية على يوتيوب. الفيديو ورا الـ canvas والشاشة مخرومة زي التلفزيون.
 import * as THREE from 'three';
-import { V, clamp, lerp, sm, rng, cv, tex, Kit, SOLID, wall, floorQ, sign, panel, loopWalk, walkTick, makeVenue, seatSpot, bpos, dirs, mouthOf } from './venue.js?v=163';
+import { V, clamp, lerp, sm, rng, cv, tex, Kit, SOLID, wall, floorQ, sign, panel, loopWalk, walkTick, makeVenue, seatSpot, bpos, dirs, mouthOf } from './venue.js?v=164';
 
 export const FILMS = [
   { v: 'WhWc3b3KhnY', d: 465, n: 'الربيع', en: 'Spring', k: 'خيال وطبيعة', y: 2019, a: ['#0d3b52', '#f0a35a'], art: 'mount' },
@@ -179,7 +179,7 @@ export function build(ctx) {
   }
   const thumbs = FILMS.map((F, i) => { const c = cv(150, 220, g => g.drawImage(posters[i].image, 0, 0, 150, 220)); return c.toDataURL('image/jpeg', .8); });
   function popcorn() { ctx.walkTo(5.55, 8.4, async () => { ctx.me().face(7.4, 8.4); ctx.publish({}); if (pops[net.uid] && level(pops[net.uid]) > .15) { ctx.toast('معاك فشار لسه', 1500); return; } if (!await ctx.pay(POP)) return; ctx.sfx('cash', { vol: .6 }); d.clerk2 && d.crowd.set(d.clerk2, 'emote-yes'); setTimeout(() => { ctx.sfx('crunch', { vol: .5 }); net.set('cinepop/' + net.uid, { t: net.now() }); d.clerk2 && d.crowd && d.crowd.set(d.clerk2, 'idle'); ctx.fed && ctx.fed('popcorn'); ctx.reward({ xp: 10, love: 2 }); }, 900); }); }
-  function sit() { if (!S0 || T() > LEAD + F().d + 60) { ctx.toast('احجزوا الأول من شباك التذاكر', 2200); return; } const p = ctx.partnerHere(), sp = p && p.data.obj === 'c_seats' ? ((p.data.sp || 0) === 0 ? 1 : 0) : ctx.me().g === 'f' ? 1 : 0, s = SI.spots[sp]; ctx.walkTo(s.ax, s.az, () => { ctx.me().setPose('watch', s); ctx.publish({ act: 'watch', obj: 'c_seats', sp }); ctx.sfx('sitSoft'); cam = 0; }); }
+  function sit() { if (!S0 || T() > LEAD + F().d + 60) { ctx.toast('احجزوا الأول من شباك التذاكر', 2200); return; } const sp = ctx.freeSpot('c_seats'), s = SI.spots[sp]; ctx.walkTo(s.ax, s.az, () => { ctx.me().setPose('watch', s); ctx.publish({ act: 'watch', obj: 'c_seats', sp }); ctx.sfx('sitSoft'); cam = 0; }, { act: 'watch', obj: 'c_seats', sp }); }
   const go = () => { if (S0 && !S0.go) net.update('cine', { go: net.now() + 300 }); };
   d.act = (a) => { if (a.do === 'tick') tickets(); else if (a.do === 'pop') popcorn(); else if (a.do === 'seat') sit(); };
 

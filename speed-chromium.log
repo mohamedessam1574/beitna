@@ -1,0 +1,626 @@
+up 9101 /Users/runner/work/beitna/beitna/games/old
+up 9102 /Users/runner/work/beitna/beitna/games/new
+old chromium ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version) | true | 3 | 428x926 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.8219.4 Safari/537.36
+old chromium game shown at 11082
+old chromium covered    {"n":40,"fps":5.8,"p50":53.5,"p95":1188.4,"p99":1534.7,"max":1535,"over50":19,"over100":10,"frozen":5784,"js":68.7,"covered":6943}
+      gap 1535 js 1534 links 0 tex 5.2 buf 0.0 rt 0
+      gap 1188 js 0 links 5 tex 0.0 buf 0.0 rt 0
+      gap 609 js 8 links 0 tex 0.0 buf 0.0 rt 0
+      gap 492 js 136 links 0 tex 4.2 buf 0.0 rt 0
+      gap 438 js 195 links 15 tex 16.8 buf 5.9 rt 0
+      gap 424 js 393 links 6 tex 0.3 buf 0.0 rt 0
+      gap 414 js 8 links 0 tex 0.0 buf 0.0 rt 0
+old chromium lobby      {"n":113,"fps":28.7,"p50":29.4,"p95":77.9,"p99":82.3,"max":211,"over50":23,"over100":1,"frozen":211,"js":4.2,"covered":0}
+      gap 211 js 1 links 0 tex 0.0 buf 0.0 rt 0
+      gap 82 js 4 links 0 tex 0.0 buf 0.0 rt 0
+      gap 79 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 79 js 4 links 0 tex 0.0 buf 0.0 rt 0
+      gap 78 js 7 links 0 tex 0.0 buf 0.0 rt 0
+      gap 78 js 3 links 0 tex 0.0 buf 0.0 rt 0
+      gap 78 js 5 links 0 tex 0.0 buf 0.0 rt 0
+old chromium toLobby 4190 toHouse 437
+old chromium open8s     {"n":32,"fps":9.9,"p50":41.5,"p95":165.1,"p99":1417.7,"max":1418,"over50":15,"over100":7,"frozen":2200,"js":15.8,"covered":5040}
+      gap 1418 js 127 links 2 tex 0.0 buf 0.4 rt 0
+      gap 165 js 20 links 0 tex 0.0 buf 0.0 rt 0
+      gap 146 js 35 links 0 tex 0.0 buf 3.7 rt 0
+      gap 139 js 26 links 0 tex 0.0 buf 0.0 rt 0
+      gap 112 js 9 links 0 tex 0.0 buf 0.0 rt 0
+      gap 111 js 8 links 0 tex 0.0 buf 0.0 rt 0
+      gap 110 js 14 links 0 tex 0.0 buf 0.0 rt 0
+old chromium idle       {"n":155,"fps":31.6,"p50":20.2,"p95":71.9,"p99":80.2,"max":93,"over50":31,"over100":0,"frozen":0,"js":9.7,"covered":0}
+      gap 93 js 29 links 0 tex 0.0 buf 0.0 rt 0
+      gap 80 js 13 links 0 tex 0.0 buf 1.0 rt 0
+      gap 80 js 8 links 0 tex 0.0 buf 0.0 rt 0
+      gap 78 js 11 links 0 tex 0.0 buf 0.0 rt 0
+      gap 76 js 8 links 0 tex 0.0 buf 0.0 rt 0
+      gap 74 js 10 links 0 tex 0.0 buf 0.0 rt 0
+      gap 73 js 72 links 0 tex 0.0 buf 0.0 rt 0
+old chromium kitchen    {"n":147,"fps":29.5,"p50":25.2,"p95":71.9,"p99":77.9,"max":187,"over50":28,"over100":1,"frozen":187,"js":9.2,"covered":0}
+      gap 187 js 7 links 0 tex 0.0 buf 0.0 rt 0
+      gap 78 js 12 links 0 tex 0.0 buf 0.0 rt 0
+      gap 77 js 9 links 0 tex 0.0 buf 0.0 rt 0
+      gap 77 js 9 links 0 tex 0.0 buf 0.0 rt 0
+      gap 76 js 10 links 0 tex 0.0 buf 0.0 rt 0
+      gap 74 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 73 js 9 links 0 tex 0.0 buf 0.8 rt 0
+old chromium bedroom    {"n":187,"fps":31.3,"p50":26.5,"p95":71.2,"p99":77.7,"max":81,"over50":31,"over100":0,"frozen":0,"js":8.5,"covered":0}
+      gap 81 js 6 links 0 tex 0.0 buf 0.0 rt 0
+      gap 78 js 8 links 0 tex 0.0 buf 0.0 rt 0
+      gap 78 js 8 links 0 tex 0.0 buf 0.0 rt 0
+      gap 76 js 11 links 0 tex 0.0 buf 0.0 rt 0
+      gap 73 js 14 links 0 tex 0.0 buf 0.0 rt 0
+      gap 72 js 8 links 0 tex 0.0 buf 0.0 rt 0
+      gap 72 js 11 links 0 tex 0.0 buf 0.0 rt 0
+old chromium bath       {"n":145,"fps":29.1,"p50":28.5,"p95":72.3,"p99":79.1,"max":87,"over50":24,"over100":0,"frozen":0,"js":8.4,"covered":0}
+      gap 87 js 13 links 0 tex 0.0 buf 0.0 rt 0
+      gap 79 js 8 links 0 tex 0.0 buf 0.0 rt 0
+      gap 79 js 7 links 0 tex 0.0 buf 0.0 rt 0
+      gap 78 js 6 links 0 tex 0.0 buf 0.0 rt 0
+      gap 78 js 8 links 0 tex 0.0 buf 0.0 rt 0
+      gap 77 js 6 links 0 tex 0.0 buf 0.0 rt 0
+      gap 74 js 5 links 0 tex 0.0 buf 0.0 rt 0
+old chromium kid        {"n":288,"fps":40.9,"p50":17.9,"p95":64.4,"p99":75.3,"max":78,"over50":23,"over100":0,"frozen":0,"js":8.9,"covered":0}
+      gap 78 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 76 js 8 links 0 tex 0.0 buf 0.0 rt 0
+      gap 75 js 8 links 0 tex 0.0 buf 0.0 rt 0
+      gap 73 js 8 links 0 tex 0.0 buf 0.0 rt 0
+      gap 72 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 72 js 10 links 0 tex 0.0 buf 0.0 rt 0
+      gap 72 js 8 links 0 tex 0.0 buf 0.0 rt 0
+old chromium hold       {"n":136,"fps":27.1,"p50":33.4,"p95":75.8,"p99":82.2,"max":84,"over50":34,"over100":0,"frozen":0,"js":6.5,"covered":0}
+      gap 84 js 7 links 0 tex 0.0 buf 0.0 rt 0
+      gap 82 js 6 links 0 tex 0.0 buf 0.0 rt 0
+      gap 82 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 78 js 6 links 0 tex 0.0 buf 0.0 rt 0
+      gap 78 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 76 js 6 links 0 tex 0.0 buf 0.0 rt 0
+      gap 76 js 5 links 0 tex 0.0 buf 0.0 rt 0
+old chromium unhold     {"n":83,"fps":28.5,"p50":33.8,"p95":71.3,"p99":84.6,"max":85,"over50":19,"over100":0,"frozen":0,"js":6.4,"covered":0}
+      gap 85 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 73 js 6 links 0 tex 0.0 buf 0.0 rt 0
+      gap 72 js 8 links 0 tex 0.0 buf 0.1 rt 0
+      gap 72 js 6 links 0 tex 0.0 buf 0.0 rt 0
+      gap 71 js 7 links 0 tex 0.0 buf 0.0 rt 0
+      gap 71 js 7 links 0 tex 0.0 buf 0.0 rt 0
+      gap 70 js 6 links 0 tex 0.0 buf 0.0 rt 0
+old chromium nursery    {"n":162,"fps":32.6,"p50":22.6,"p95":68.2,"p99":76.4,"max":79,"over50":28,"over100":0,"frozen":0,"js":6.2,"covered":0}
+      gap 79 js 9 links 0 tex 0.0 buf 0.0 rt 0
+      gap 76 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 74 js 6 links 0 tex 0.0 buf 0.0 rt 0
+      gap 72 js 6 links 0 tex 0.0 buf 0.0 rt 0
+      gap 71 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 71 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 70 js 7 links 0 tex 0.0 buf 0.0 rt 0
+old chromium partner    {"n":162,"fps":27.1,"p50":31.9,"p95":78.3,"p99":87.2,"max":156,"over50":38,"over100":1,"frozen":156,"js":5.9,"covered":0}
+      gap 156 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 87 js 4 links 0 tex 0.0 buf 0.0 rt 0
+      gap 82 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 82 js 10 links 0 tex 0.0 buf 0.0 rt 0
+      gap 81 js 4 links 0 tex 0.0 buf 0.0 rt 0
+      gap 80 js 7 links 0 tex 0.0 buf 0.0 rt 0
+      gap 80 js 5 links 0 tex 0.0 buf 0.0 rt 0
+old chromium maid       {"n":163,"fps":27.3,"p50":34.4,"p95":73.1,"p99":76.1,"max":79,"over50":37,"over100":0,"frozen":0,"js":5.3,"covered":0}
+      gap 79 js 6 links 0 tex 0.0 buf 0.0 rt 0
+      gap 76 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 75 js 6 links 0 tex 0.0 buf 0.0 rt 0
+      gap 75 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 75 js 4 links 0 tex 0.0 buf 0.0 rt 0
+      gap 74 js 6 links 0 tex 0.0 buf 0.0 rt 0
+      gap 74 js 5 links 0 tex 0.0 buf 0.0 rt 0
+old chromium guest      {"n":169,"fps":28.4,"p50":33.2,"p95":72.4,"p99":82.4,"max":85,"over50":38,"over100":0,"frozen":0,"js":7.8,"covered":0}
+      gap 85 js 9 links 0 tex 0.1 buf 0.0 rt 0
+      gap 82 js 9 links 0 tex 0.1 buf 0.0 rt 0
+      gap 79 js 8 links 0 tex 0.1 buf 0.0 rt 0
+      gap 78 js 8 links 0 tex 0.1 buf 0.0 rt 0
+      gap 76 js 7 links 0 tex 0.1 buf 0.0 rt 0
+      gap 75 js 8 links 0 tex 0.1 buf 0.0 rt 0
+      gap 74 js 9 links 0 tex 0.1 buf 0.0 rt 0
+old chromium sleep      {"n":225,"fps":37.5,"p50":18,"p95":67,"p99":74.2,"max":81,"over50":25,"over100":0,"frozen":0,"js":8.8,"covered":0}
+      gap 81 js 12 links 0 tex 0.1 buf 0.0 rt 0
+      gap 75 js 8 links 0 tex 0.1 buf 0.0 rt 0
+      gap 74 js 9 links 0 tex 0.1 buf 0.0 rt 0
+      gap 74 js 10 links 0 tex 0.1 buf 0.0 rt 0
+      gap 73 js 10 links 0 tex 0.1 buf 0.0 rt 0
+      gap 72 js 10 links 0 tex 0.1 buf 0.0 rt 0
+      gap 72 js 5 links 0 tex 0.1 buf 0.0 rt 0
+old chromium up         {"n":71,"fps":23.7,"p50":37.4,"p95":75.3,"p99":277.7,"max":278,"over50":19,"over100":1,"frozen":278,"js":12.2,"covered":0}
+      gap 278 js 28 links 0 tex 0.1 buf 0.0 rt 0
+      gap 79 js 11 links 0 tex 0.1 buf 0.0 rt 0
+      gap 78 js 10 links 0 tex 0.1 buf 0.0 rt 0
+      gap 75 js 69 links 0 tex 0.1 buf 0.0 rt 0
+      gap 74 js 8 links 0 tex 0.1 buf 0.0 rt 0
+      gap 73 js 18 links 0 tex 0.1 buf 0.0 rt 0
+      gap 72 js 14 links 0 tex 0.1 buf 0.0 rt 0
+old chromium garden     {"n":193,"fps":27.7,"p50":27.7,"p95":76.3,"p99":136.8,"max":257,"over50":37,"over100":4,"frozen":627,"js":14.2,"covered":0}
+      gap 257 js 10 links 0 tex 0.1 buf 0.0 rt 0
+      gap 137 js 99 links 0 tex 0.1 buf 0.0 rt 0
+      gap 128 js 7 links 0 tex 0.1 buf 0.0 rt 0
+      gap 105 js 37 links 0 tex 0.1 buf 0.0 rt 0
+      gap 92 js 53 links 0 tex 0.1 buf 0.0 rt 0
+      gap 80 js 9 links 0 tex 0.1 buf 0.0 rt 0
+      gap 79 js 13 links 0 tex 0.1 buf 0.0 rt 0
+old chromium spin       {"n":172,"fps":34.2,"p50":21.7,"p95":71.3,"p99":100.5,"max":129,"over50":23,"over100":2,"frozen":230,"js":13.1,"covered":0}
+      gap 129 js 97 links 0 tex 0.1 buf 0.0 rt 0
+      gap 101 js 64 links 0 tex 0.1 buf 0.0 rt 0
+      gap 97 js 6 links 0 tex 0.1 buf 0.0 rt 0
+      gap 82 js 12 links 0 tex 0.1 buf 0.0 rt 0
+      gap 79 js 16 links 0 tex 0.1 buf 0.0 rt 0
+      gap 76 js 52 links 0 tex 0.1 buf 0.0 rt 0
+      gap 76 js 19 links 0 tex 0.1 buf 0.0 rt 0
+old chromium long       {"n":330,"fps":27.3,"p50":30.4,"p95":77.2,"p99":103.3,"max":126,"over50":70,"over100":5,"frozen":556,"js":11.9,"covered":0}
+      gap 126 js 18 links 0 tex 0.1 buf 0.0 rt 0
+      gap 114 js 15 links 0 tex 0.1 buf 0.0 rt 0
+      gap 110 js 13 links 0 tex 0.1 buf 0.0 rt 0
+      gap 103 js 25 links 0 tex 0.1 buf 0.0 rt 0
+      gap 103 js 10 links 0 tex 0.1 buf 0.1 rt 0
+      gap 94 js 54 links 0 tex 0.1 buf 0.0 rt 0
+      gap 94 js 44 links 0 tex 0.1 buf 0.0 rt 0
+old chromium TOTAL play over50 505 over100 14 frozen ms 2034 worst 278 lobby frozen 211 lobby worst 211 shown 11082 open frozen 2200 open worst 1418 toLobby 4190 toHouse 437
+new chromium ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version) | true | 3 | 428x926 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.8219.4 Safari/537.36
+new chromium game shown at 3097
+new chromium covered    {"n":19,"fps":9.9,"p50":35.2,"p95":389.2,"p99":389.2,"max":389,"over50":8,"over100":6,"frozen":1545,"js":14.3,"covered":1918}
+      gap 389 js 75 links 0 tex 8.4 buf 0.0 rt 0
+      gap 374 js 10 links 0 tex 0.0 buf 0.0 rt 0
+      gap 284 js 7 links 4 tex 0.3 buf 0.0 rt 0
+      gap 212 js 2 links 0 tex 0.0 buf 0.0 rt 0
+      gap 175 js 0 links 6 tex 0.0 buf 0.0 rt 0
+      gap 109 js 3 links 0 tex 0.0 buf 0.0 rt 0
+      gap 79 js 78 links 0 tex 18.1 buf 0.1 rt 0
+new chromium lobby      {"n":151,"fps":38.6,"p50":22.7,"p95":60.5,"p99":78.7,"max":85,"over50":14,"over100":0,"frozen":0,"js":2.8,"covered":0}
+      gap 85 js 2 links 0 tex 0.0 buf 0.0 rt 0
+      gap 79 js 2 links 0 tex 0.0 buf 0.0 rt 0
+      gap 78 js 2 links 0 tex 0.0 buf 0.0 rt 0
+      gap 74 js 2 links 0 tex 0.0 buf 0.0 rt 0
+      gap 70 js 2 links 0 tex 0.0 buf 0.0 rt 0
+      gap 68 js 1 links 0 tex 0.0 buf 0.0 rt 0
+      gap 61 js 2 links 0 tex 0.0 buf 0.0 rt 0
+new chromium toLobby 1223 toHouse 215
+new chromium open8s     {"n":173,"fps":34.7,"p50":27.2,"p95":60.8,"p99":72.3,"max":96,"over50":15,"over100":0,"frozen":0,"js":5.1,"covered":3399}
+      gap 96 js 1 links 0 tex 0.0 buf 0.0 rt 0
+      gap 72 js 8 links 0 tex 0.0 buf 0.0 rt 0
+      gap 71 js 3 links 0 tex 0.0 buf 0.0 rt 0
+      gap 67 js 9 links 0 tex 0.0 buf 0.0 rt 0
+      gap 66 js 7 links 2 tex 0.0 buf 0.0 rt 0
+      gap 66 js 4 links 0 tex 0.0 buf 0.0 rt 0
+      gap 65 js 7 links 0 tex 0.0 buf 0.0 rt 0
+new chromium idle       {"n":201,"fps":40.1,"p50":25.6,"p95":52.9,"p99":66.9,"max":80,"over50":9,"over100":0,"frozen":0,"js":4.3,"covered":0}
+      gap 80 js 6 links 0 tex 0.0 buf 0.0 rt 0
+      gap 78 js 4 links 0 tex 0.0 buf 0.0 rt 0
+      gap 67 js 3 links 0 tex 0.0 buf 0.0 rt 0
+      gap 66 js 3 links 0 tex 0.0 buf 0.0 rt 0
+      gap 62 js 3 links 0 tex 0.0 buf 0.0 rt 0
+      gap 57 js 3 links 0 tex 0.0 buf 0.0 rt 0
+      gap 57 js 3 links 0 tex 0.0 buf 0.0 rt 0
+new chromium kitchen    {"n":182,"fps":36.7,"p50":24,"p95":60.9,"p99":76.5,"max":77,"over50":19,"over100":0,"frozen":0,"js":5.3,"covered":0}
+      gap 77 js 4 links 0 tex 0.0 buf 0.0 rt 0
+      gap 77 js 4 links 0 tex 0.0 buf 0.0 rt 0
+      gap 73 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 69 js 4 links 0 tex 0.0 buf 0.0 rt 0
+      gap 67 js 3 links 0 tex 0.0 buf 0.0 rt 0
+      gap 65 js 8 links 0 tex 0.0 buf 0.0 rt 0
+      gap 65 js 5 links 0 tex 0.0 buf 0.0 rt 0
+new chromium bedroom    {"n":204,"fps":34.2,"p50":26.5,"p95":71.1,"p99":78.3,"max":78,"over50":21,"over100":0,"frozen":0,"js":4.5,"covered":0}
+      gap 78 js 4 links 0 tex 0.0 buf 0.0 rt 0
+      gap 78 js 4 links 0 tex 0.0 buf 0.0 rt 0
+      gap 78 js 3 links 0 tex 0.0 buf 0.0 rt 0
+      gap 78 js 6 links 0 tex 0.0 buf 0.0 rt 0
+      gap 78 js 3 links 0 tex 0.0 buf 0.0 rt 0
+      gap 76 js 7 links 0 tex 0.0 buf 0.0 rt 0
+      gap 75 js 6 links 0 tex 0.0 buf 0.0 rt 0
+new chromium bath       {"n":179,"fps":36.2,"p50":26.6,"p95":66.8,"p99":80,"max":82,"over50":16,"over100":0,"frozen":0,"js":4.1,"covered":0}
+      gap 82 js 4 links 0 tex 0.0 buf 0.0 rt 0
+      gap 80 js 4 links 0 tex 0.0 buf 0.0 rt 0
+      gap 78 js 4 links 0 tex 0.0 buf 0.0 rt 0
+      gap 75 js 3 links 0 tex 0.0 buf 0.0 rt 0
+      gap 75 js 4 links 0 tex 0.0 buf 0.0 rt 0
+      gap 74 js 7 links 0 tex 0.0 buf 0.0 rt 0
+      gap 70 js 3 links 0 tex 0.0 buf 0.0 rt 0
+new chromium kid        {"n":268,"fps":38.2,"p50":25.8,"p95":60.1,"p99":78.8,"max":83,"over50":22,"over100":0,"frozen":0,"js":6,"covered":0}
+      gap 83 js 3 links 0 tex 0.0 buf 0.0 rt 0
+      gap 80 js 4 links 0 tex 0.0 buf 0.0 rt 0
+      gap 79 js 7 links 0 tex 0.0 buf 0.0 rt 0
+      gap 75 js 4 links 0 tex 0.0 buf 0.0 rt 0
+      gap 75 js 4 links 0 tex 0.0 buf 0.0 rt 0
+      gap 73 js 9 links 0 tex 0.0 buf 0.0 rt 0
+      gap 67 js 4 links 0 tex 0.0 buf 0.0 rt 0
+new chromium hold       {"n":175,"fps":35.1,"p50":25.8,"p95":64.8,"p99":80.4,"max":83,"over50":18,"over100":0,"frozen":0,"js":6.9,"covered":0}
+      gap 83 js 7 links 0 tex 0.0 buf 0.0 rt 0
+      gap 80 js 7 links 0 tex 0.0 buf 0.0 rt 0
+      gap 77 js 7 links 0 tex 0.0 buf 0.0 rt 0
+      gap 77 js 6 links 0 tex 0.0 buf 0.0 rt 0
+      gap 70 js 7 links 0 tex 0.0 buf 0.0 rt 0
+      gap 68 js 7 links 0 tex 0.0 buf 0.0 rt 0
+      gap 66 js 14 links 0 tex 0.0 buf 0.0 rt 0
+new chromium unhold     {"n":114,"fps":38,"p50":25.4,"p95":59.9,"p99":69,"max":78,"over50":13,"over100":0,"frozen":0,"js":6.9,"covered":0}
+      gap 78 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 69 js 6 links 0 tex 0.0 buf 0.0 rt 0
+      gap 64 js 9 links 0 tex 0.0 buf 0.0 rt 0
+      gap 63 js 10 links 0 tex 0.0 buf 0.0 rt 0
+      gap 60 js 7 links 0 tex 0.0 buf 0.0 rt 0
+      gap 60 js 8 links 0 tex 0.0 buf 0.0 rt 0
+      gap 60 js 7 links 0 tex 0.0 buf 0.0 rt 0
+new chromium nursery    {"n":192,"fps":38.4,"p50":23.2,"p95":63.3,"p99":73.9,"max":79,"over50":17,"over100":0,"frozen":0,"js":6.6,"covered":0}
+      gap 79 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 74 js 7 links 0 tex 0.0 buf 0.0 rt 0
+      gap 73 js 6 links 0 tex 0.0 buf 0.0 rt 0
+      gap 72 js 6 links 0 tex 0.0 buf 0.0 rt 0
+      gap 72 js 7 links 0 tex 0.0 buf 0.0 rt 0
+      gap 70 js 6 links 0 tex 0.0 buf 0.0 rt 0
+      gap 68 js 6 links 0 tex 0.0 buf 0.0 rt 0
+new chromium partner    {"n":206,"fps":34.2,"p50":26.1,"p95":67.9,"p99":77.3,"max":98,"over50":25,"over100":0,"frozen":0,"js":7.2,"covered":0}
+      gap 98 js 11 links 0 tex 0.0 buf 0.0 rt 0
+      gap 80 js 9 links 0 tex 0.0 buf 0.0 rt 0
+      gap 77 js 6 links 0 tex 0.0 buf 0.0 rt 0
+      gap 76 js 6 links 0 tex 0.0 buf 0.0 rt 0
+      gap 75 js 4 links 0 tex 0.0 buf 0.0 rt 0
+      gap 75 js 6 links 0 tex 0.0 buf 0.0 rt 0
+      gap 72 js 7 links 0 tex 0.0 buf 0.0 rt 0
+new chromium maid       {"n":192,"fps":31.8,"p50":28.5,"p95":69.3,"p99":83.2,"max":84,"over50":33,"over100":0,"frozen":0,"js":6.1,"covered":0}
+      gap 84 js 17 links 0 tex 0.0 buf 0.0 rt 0
+      gap 83 js 4 links 0 tex 0.0 buf 0.0 rt 0
+      gap 82 js 3 links 0 tex 0.0 buf 0.0 rt 0
+      gap 79 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 77 js 9 links 0 tex 0.0 buf 0.0 rt 0
+      gap 77 js 8 links 0 tex 0.0 buf 0.0 rt 0
+      gap 74 js 3 links 0 tex 0.0 buf 0.0 rt 0
+new chromium guest      {"n":180,"fps":29.9,"p50":27.2,"p95":76.5,"p99":116.5,"max":125,"over50":33,"over100":3,"frozen":345,"js":8.1,"covered":0}
+      gap 125 js 7 links 0 tex 1.1 buf 0.0 rt 0
+      gap 117 js 6 links 0 tex 0.0 buf 0.0 rt 0
+      gap 103 js 15 links 0 tex 0.3 buf 0.2 rt 0
+      gap 82 js 5 links 0 tex 0.1 buf 0.0 rt 0
+      gap 79 js 5 links 0 tex 0.1 buf 0.0 rt 0
+      gap 79 js 5 links 0 tex 0.1 buf 0.0 rt 0
+      gap 78 js 6 links 0 tex 0.1 buf 0.0 rt 0
+new chromium sleep      {"n":194,"fps":32.2,"p50":26.3,"p95":71,"p99":81.2,"max":84,"over50":36,"over100":0,"frozen":0,"js":9,"covered":0}
+      gap 84 js 10 links 0 tex 0.1 buf 0.0 rt 0
+      gap 81 js 9 links 0 tex 0.1 buf 0.0 rt 0
+      gap 78 js 8 links 0 tex 0.1 buf 0.0 rt 0
+      gap 78 js 5 links 0 tex 0.1 buf 0.0 rt 0
+      gap 78 js 6 links 0 tex 0.1 buf 0.0 rt 0
+      gap 76 js 8 links 0 tex 0.1 buf 0.0 rt 0
+      gap 73 js 6 links 0 tex 0.1 buf 0.0 rt 0
+new chromium up         {"n":101,"fps":32.9,"p50":26.7,"p95":65.6,"p99":84.1,"max":124,"over50":12,"over100":1,"frozen":124,"js":7.9,"covered":0}
+      gap 124 js 64 links 0 tex 0.1 buf 0.0 rt 0
+      gap 84 js 8 links 0 tex 0.1 buf 0.0 rt 0
+      gap 76 js 8 links 0 tex 0.1 buf 0.0 rt 0
+      gap 72 js 8 links 0 tex 0.1 buf 0.0 rt 0
+      gap 66 js 7 links 0 tex 0.1 buf 0.0 rt 0
+      gap 66 js 11 links 0 tex 0.1 buf 0.0 rt 0
+      gap 64 js 7 links 0 tex 0.1 buf 0.0 rt 0
+new chromium garden     {"n":252,"fps":35.9,"p50":22.4,"p95":70.6,"p99":79.9,"max":84,"over50":33,"over100":0,"frozen":0,"js":6.9,"covered":0}
+      gap 84 js 3 links 0 tex 0.1 buf 0.0 rt 0
+      gap 82 js 6 links 0 tex 0.1 buf 0.0 rt 0
+      gap 80 js 6 links 0 tex 0.1 buf 0.0 rt 0
+      gap 79 js 7 links 0 tex 0.1 buf 0.0 rt 0
+      gap 76 js 8 links 0 tex 0.1 buf 0.0 rt 0
+      gap 76 js 3 links 0 tex 0.1 buf 0.0 rt 0
+      gap 76 js 10 links 0 tex 0.1 buf 0.0 rt 0
+new chromium spin       {"n":201,"fps":40.1,"p50":20.3,"p95":58.8,"p99":70.5,"max":79,"over50":14,"over100":0,"frozen":0,"js":7.8,"covered":0}
+      gap 79 js 6 links 0 tex 0.1 buf 0.0 rt 0
+      gap 77 js 10 links 0 tex 0.1 buf 0.0 rt 0
+      gap 71 js 7 links 0 tex 0.1 buf 0.0 rt 0
+      gap 70 js 7 links 0 tex 0.1 buf 0.0 rt 0
+      gap 69 js 4 links 0 tex 0.1 buf 0.0 rt 0
+      gap 67 js 8 links 0 tex 0.1 buf 0.0 rt 0
+      gap 63 js 5 links 0 tex 0.1 buf 0.0 rt 0
+new chromium long       {"n":314,"fps":26.2,"p50":26.8,"p95":103.9,"p99":124,"max":141,"over50":77,"over100":20,"frozen":2257,"js":10,"covered":0}
+      gap 141 js 53 links 0 tex 0.1 buf 0.0 rt 0
+      gap 130 js 7 links 0 tex 0.1 buf 0.0 rt 0
+      gap 125 js 14 links 0 tex 0.1 buf 0.0 rt 0
+      gap 124 js 4 links 0 tex 0.1 buf 0.0 rt 0
+      gap 119 js 15 links 0 tex 0.1 buf 0.0 rt 0
+      gap 118 js 4 links 0 tex 0.1 buf 0.0 rt 0
+      gap 117 js 8 links 0 tex 0.1 buf 0.0 rt 0
+new chromium TOTAL play over50 398 over100 24 frozen ms 2726 worst 141 lobby frozen 0 lobby worst 85 shown 3097 open frozen 0 open worst 96 toLobby 1223 toHouse 215
+old2 chromium ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version) | true | 3 | 428x926 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.8219.4 Safari/537.36
+old2 chromium game shown at 4191
+old2 chromium covered    {"n":20,"fps":6.9,"p50":52.7,"p95":561.2,"p99":561.2,"max":561,"over50":9,"over100":8,"frozen":2569,"js":39.8,"covered":2878}
+      gap 561 js 25 links 1 tex 0.0 buf 0.1 rt 0
+      gap 523 js 468 links 5 tex 0.1 buf 0.4 rt 0
+      gap 457 js 13 links 0 tex 0.0 buf 0.0 rt 0
+      gap 397 js 11 links 4 tex 0.3 buf 0.0 rt 0
+      gap 213 js 1 links 2 tex 0.0 buf 0.0 rt 0
+      gap 179 js 14 links 0 tex 0.0 buf 0.0 rt 0
+      gap 135 js 133 links 5 tex 14.1 buf 5.5 rt 0
+old2 chromium lobby      {"n":121,"fps":30.4,"p50":18,"p95":102,"p99":142.6,"max":215,"over50":22,"over100":9,"frozen":1105,"js":5.1,"covered":0}
+      gap 215 js 116 links 2 tex 0.0 buf 5.4 rt 0
+      gap 143 js 11 links 0 tex 4.2 buf 0.0 rt 0
+      gap 120 js 3 links 0 tex 0.0 buf 0.0 rt 0
+      gap 113 js 2 links 0 tex 0.0 buf 0.0 rt 0
+      gap 107 js 2 links 0 tex 0.0 buf 0.0 rt 0
+      gap 103 js 2 links 0 tex 0.0 buf 0.0 rt 0
+      gap 102 js 7 links 0 tex 0.0 buf 0.0 rt 0
+old2 chromium toLobby 1344 toHouse 471
+old2 chromium open8s     {"n":125,"fps":24.2,"p50":25.6,"p95":113.3,"p99":137.6,"max":141,"over50":33,"over100":16,"frozen":1816,"js":8.1,"covered":3089}
+      gap 141 js 4 links 0 tex 0.0 buf 0.0 rt 0
+      gap 138 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 134 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 124 js 6 links 0 tex 0.0 buf 0.0 rt 0
+      gap 116 js 8 links 0 tex 0.0 buf 0.0 rt 0
+      gap 115 js 7 links 0 tex 0.0 buf 0.0 rt 0
+      gap 113 js 6 links 0 tex 0.0 buf 0.0 rt 0
+old2 chromium idle       {"n":135,"fps":26.6,"p50":23.9,"p95":103.5,"p99":136.9,"max":142,"over50":29,"over100":9,"frozen":1079,"js":8,"covered":0}
+      gap 142 js 8 links 0 tex 0.0 buf 0.0 rt 0
+      gap 137 js 3 links 0 tex 0.0 buf 0.0 rt 0
+      gap 136 js 6 links 0 tex 0.0 buf 0.0 rt 0
+      gap 135 js 7 links 0 tex 0.0 buf 0.0 rt 0
+      gap 114 js 7 links 0 tex 0.0 buf 0.0 rt 0
+      gap 109 js 12 links 0 tex 0.0 buf 0.0 rt 0
+      gap 104 js 4 links 0 tex 0.0 buf 0.0 rt 0
+old2 chromium kitchen    {"n":134,"fps":26.8,"p50":24,"p95":97.5,"p99":124.4,"max":138,"over50":28,"over100":6,"frozen":717,"js":9.2,"covered":0}
+      gap 138 js 9 links 0 tex 0.0 buf 0.0 rt 0
+      gap 124 js 7 links 0 tex 0.0 buf 0.0 rt 0
+      gap 124 js 10 links 0 tex 0.0 buf 0.0 rt 0
+      gap 115 js 9 links 0 tex 0.0 buf 0.0 rt 0
+      gap 109 js 7 links 0 tex 0.0 buf 0.0 rt 0
+      gap 106 js 13 links 0 tex 0.0 buf 0.0 rt 0
+      gap 98 js 38 links 0 tex 0.0 buf 0.0 rt 0
+old2 chromium bedroom    {"n":166,"fps":27.6,"p50":26.4,"p95":101.4,"p99":119.4,"max":131,"over50":33,"over100":10,"frozen":1079,"js":6.6,"covered":0}
+      gap 131 js 9 links 0 tex 0.0 buf 0.0 rt 0
+      gap 119 js 4 links 0 tex 0.0 buf 0.0 rt 0
+      gap 111 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 107 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 103 js 10 links 0 tex 0.0 buf 0.0 rt 0
+      gap 102 js 10 links 0 tex 0.0 buf 0.0 rt 0
+      gap 102 js 7 links 0 tex 0.0 buf 0.0 rt 0
+old2 chromium bath       {"n":132,"fps":26.4,"p50":23.3,"p95":119.8,"p99":171.8,"max":237,"over50":23,"over100":13,"frozen":1698,"js":6.8,"covered":0}
+      gap 237 js 12 links 0 tex 0.0 buf 0.0 rt 0
+      gap 172 js 8 links 0 tex 0.0 buf 0.0 rt 0
+      gap 137 js 4 links 0 tex 0.0 buf 0.0 rt 0
+      gap 134 js 7 links 0 tex 0.0 buf 0.0 rt 0
+      gap 128 js 4 links 0 tex 0.0 buf 0.0 rt 0
+      gap 122 js 6 links 0 tex 0.0 buf 0.0 rt 0
+      gap 120 js 5 links 0 tex 0.0 buf 0.0 rt 0
+old2 chromium kid        {"n":159,"fps":23,"p50":27,"p95":122.9,"p99":141.7,"max":143,"over50":49,"over100":19,"frozen":2248,"js":7,"covered":0}
+      gap 143 js 8 links 0 tex 0.0 buf 0.0 rt 0
+      gap 142 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 141 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 138 js 10 links 0 tex 0.0 buf 0.0 rt 0
+      gap 133 js 9 links 0 tex 0.0 buf 0.0 rt 0
+      gap 129 js 4 links 0 tex 0.0 buf 0.0 rt 0
+      gap 124 js 6 links 0 tex 0.0 buf 0.0 rt 0
+old2 chromium hold       {"n":102,"fps":20.4,"p50":32.5,"p95":112.2,"p99":118.8,"max":137,"over50":40,"over100":20,"frozen":2177,"js":8.9,"covered":0}
+      gap 137 js 4 links 0 tex 0.0 buf 0.0 rt 0
+      gap 119 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 119 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 117 js 11 links 0 tex 0.0 buf 0.0 rt 0
+      gap 112 js 10 links 0 tex 0.0 buf 0.0 rt 0
+      gap 112 js 17 links 0 tex 0.0 buf 0.0 rt 0
+      gap 110 js 6 links 0 tex 0.0 buf 0.0 rt 0
+old2 chromium unhold     {"n":79,"fps":26.1,"p50":26.6,"p95":103.5,"p99":136.2,"max":136,"over50":18,"over100":7,"frozen":797,"js":8.2,"covered":0}
+      gap 136 js 17 links 0 tex 0.0 buf 0.0 rt 0
+      gap 135 js 8 links 0 tex 0.0 buf 0.0 rt 0
+      gap 119 js 19 links 0 tex 0.0 buf 0.0 rt 0
+      gap 104 js 6 links 0 tex 0.0 buf 0.0 rt 0
+      gap 102 js 6 links 0 tex 0.0 buf 0.0 rt 0
+      gap 101 js 4 links 0 tex 0.0 buf 0.0 rt 0
+      gap 101 js 6 links 0 tex 0.0 buf 0.0 rt 0
+old2 chromium nursery    {"n":155,"fps":31,"p50":22.4,"p95":104.8,"p99":119.4,"max":122,"over50":24,"over100":15,"frozen":1616,"js":8.4,"covered":0}
+      gap 122 js 11 links 0 tex 0.0 buf 0.0 rt 0
+      gap 119 js 7 links 0 tex 0.0 buf 0.0 rt 0
+      gap 118 js 9 links 0 tex 0.0 buf 0.0 rt 0
+      gap 114 js 6 links 0 tex 0.0 buf 0.0 rt 0
+      gap 111 js 12 links 0 tex 0.0 buf 0.0 rt 0
+      gap 107 js 10 links 0 tex 0.0 buf 0.0 rt 0
+      gap 105 js 5 links 0 tex 0.0 buf 0.0 rt 0
+old2 chromium partner    {"n":133,"fps":22,"p50":31.6,"p95":103.5,"p99":111.8,"max":138,"over50":47,"over100":14,"frozen":1498,"js":7.2,"covered":0}
+      gap 138 js 6 links 0 tex 0.0 buf 0.0 rt 0
+      gap 112 js 10 links 0 tex 0.0 buf 0.0 rt 0
+      gap 111 js 9 links 0 tex 0.0 buf 0.0 rt 0
+      gap 110 js 8 links 0 tex 0.0 buf 0.0 rt 0
+      gap 109 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 105 js 11 links 0 tex 0.0 buf 0.0 rt 0
+      gap 104 js 5 links 0 tex 0.0 buf 0.0 rt 0
+old2 chromium maid       {"n":105,"fps":17.5,"p50":51.3,"p95":110.1,"p99":122.3,"max":134,"over50":52,"over100":22,"frozen":2365,"js":6.9,"covered":0}
+      gap 134 js 14 links 0 tex 0.0 buf 0.0 rt 0
+      gap 122 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 117 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 114 js 7 links 0 tex 0.0 buf 0.0 rt 0
+      gap 114 js 3 links 0 tex 0.0 buf 0.0 rt 0
+      gap 110 js 11 links 0 tex 0.0 buf 0.0 rt 0
+      gap 110 js 18 links 0 tex 0.0 buf 0.0 rt 0
+old2 chromium guest      {"n":111,"fps":18.6,"p50":45.7,"p95":116,"p99":129.8,"max":136,"over50":50,"over100":20,"frozen":2188,"js":8,"covered":0}
+      gap 136 js 8 links 0 tex 1.1 buf 0.0 rt 0
+      gap 130 js 3 links 0 tex 0.1 buf 0.0 rt 0
+      gap 127 js 8 links 0 tex 0.1 buf 0.0 rt 0
+      gap 117 js 14 links 0 tex 0.0 buf 0.0 rt 0
+      gap 116 js 26 links 0 tex 4.2 buf 0.0 rt 0
+      gap 116 js 8 links 0 tex 0.0 buf 0.0 rt 0
+      gap 109 js 9 links 0 tex 0.1 buf 0.0 rt 0
+old2 chromium sleep      {"n":125,"fps":21.1,"p50":37.5,"p95":107.7,"p99":127,"max":129,"over50":43,"over100":17,"frozen":1836,"js":8.3,"covered":0}
+      gap 129 js 7 links 0 tex 0.1 buf 0.0 rt 0
+      gap 127 js 6 links 0 tex 0.1 buf 0.0 rt 0
+      gap 112 js 8 links 0 tex 0.1 buf 0.0 rt 0
+      gap 111 js 7 links 0 tex 0.1 buf 0.0 rt 0
+      gap 109 js 12 links 0 tex 0.1 buf 0.0 rt 0
+      gap 108 js 9 links 0 tex 0.1 buf 0.0 rt 0
+      gap 108 js 16 links 0 tex 0.1 buf 0.0 rt 0
+old2 chromium up         {"n":72,"fps":25,"p50":24.3,"p95":105.7,"p99":134.2,"max":134,"over50":19,"over100":7,"frozen":765,"js":10.4,"covered":0}
+      gap 134 js 16 links 0 tex 0.1 buf 0.0 rt 0
+      gap 110 js 23 links 0 tex 0.1 buf 0.0 rt 0
+      gap 107 js 12 links 0 tex 0.1 buf 0.0 rt 0
+      gap 106 js 11 links 0 tex 0.1 buf 0.0 rt 0
+      gap 104 js 15 links 0 tex 0.1 buf 0.0 rt 0
+      gap 103 js 7 links 0 tex 0.1 buf 0.0 rt 0
+      gap 102 js 9 links 0 tex 0.1 buf 0.0 rt 0
+old2 chromium garden     {"n":158,"fps":22.6,"p50":20.2,"p95":111.2,"p99":117.2,"max":123,"over50":50,"over100":27,"frozen":2914,"js":9.6,"covered":0}
+      gap 123 js 8 links 0 tex 0.1 buf 0.0 rt 0
+      gap 117 js 9 links 0 tex 0.1 buf 0.0 rt 0
+      gap 117 js 8 links 0 tex 0.1 buf 0.0 rt 0
+      gap 113 js 8 links 0 tex 0.1 buf 0.0 rt 0
+      gap 113 js 13 links 0 tex 0.1 buf 0.0 rt 0
+      gap 112 js 17 links 0 tex 0.1 buf 0.0 rt 0
+      gap 112 js 7 links 0 tex 0.1 buf 0.0 rt 0
+old2 chromium spin       {"n":146,"fps":29,"p50":20.1,"p95":103.1,"p99":115.7,"max":124,"over50":30,"over100":15,"frozen":1610,"js":8.5,"covered":0}
+      gap 124 js 11 links 0 tex 0.1 buf 0.0 rt 0
+      gap 116 js 6 links 0 tex 0.1 buf 0.0 rt 0
+      gap 114 js 17 links 0 tex 0.1 buf 0.0 rt 0
+      gap 113 js 3 links 0 tex 0.1 buf 0.0 rt 0
+      gap 112 js 11 links 0 tex 0.1 buf 0.0 rt 0
+      gap 111 js 11 links 0 tex 0.1 buf 0.0 rt 0
+      gap 104 js 18 links 0 tex 0.1 buf 0.0 rt 0
+old2 chromium long       {"n":261,"fps":21.7,"p50":23.9,"p95":109.6,"p99":130.5,"max":142,"over50":95,"over100":42,"frozen":4616,"js":9.6,"covered":0}
+      gap 142 js 8 links 0 tex 0.1 buf 0.0 rt 0
+      gap 134 js 12 links 0 tex 0.1 buf 0.0 rt 0
+      gap 131 js 17 links 0 tex 0.1 buf 0.0 rt 0
+      gap 128 js 15 links 0 tex 0.1 buf 0.0 rt 0
+      gap 127 js 5 links 0 tex 0.1 buf 0.0 rt 0
+      gap 125 js 9 links 0 tex 0.1 buf 0.0 rt 0
+      gap 115 js 10 links 0 tex 0.1 buf 0.0 rt 0
+old2 chromium TOTAL play over50 630 over100 263 frozen ms 29203 worst 237 lobby frozen 1105 lobby worst 215 shown 4191 open frozen 1816 open worst 141 toLobby 1344 toHouse 471
+new2 chromium ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version) | true | 3 | 428x926 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.8219.4 Safari/537.36
+new2 chromium game shown at 3158
+new2 chromium covered    {"n":17,"fps":8.5,"p50":44.3,"p95":612.6,"p99":612.6,"max":613,"over50":8,"over100":6,"frozen":1646,"js":55,"covered":1984}
+      gap 613 js 609 links 5 tex 8.5 buf 0.4 rt 0
+      gap 334 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 248 js 12 links 4 tex 0.3 buf 0.0 rt 0
+      gap 195 js 186 links 0 tex 17.1 buf 0.1 rt 0
+      gap 137 js 12 links 1 tex 0.0 buf 0.1 rt 0
+      gap 120 js 1 links 6 tex 0.0 buf 0.0 rt 0
+      gap 90 js 83 links 10 tex 17.8 buf 5.5 rt 0
+new2 chromium lobby      {"n":123,"fps":31.7,"p50":26.2,"p95":81.9,"p99":110.3,"max":129,"over50":15,"over100":5,"frozen":554,"js":3.8,"covered":0}
+      gap 129 js 2 links 0 tex 0.0 buf 0.0 rt 0
+      gap 110 js 6 links 0 tex 0.0 buf 0.0 rt 0
+      gap 110 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 104 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 102 js 8 links 0 tex 0.0 buf 0.0 rt 0
+      gap 84 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 82 js 4 links 0 tex 0.0 buf 0.0 rt 0
+new2 chromium toLobby 1216 toHouse 528
+new2 chromium open8s     {"n":105,"fps":18.1,"p50":37.2,"p95":134.3,"p99":158.1,"max":261,"over50":43,"over100":19,"frozen":2461,"js":10.3,"covered":3179}
+      gap 261 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 158 js 11 links 0 tex 0.0 buf 0.0 rt 0
+      gap 151 js 8 links 0 tex 0.0 buf 0.0 rt 0
+      gap 142 js 9 links 0 tex 0.0 buf 0.0 rt 0
+      gap 140 js 6 links 0 tex 0.0 buf 0.0 rt 0
+      gap 134 js 8 links 0 tex 0.0 buf 0.0 rt 0
+      gap 122 js 4 links 0 tex 0.0 buf 0.1 rt 0
+new2 chromium idle       {"n":107,"fps":21.3,"p50":27.9,"p95":123,"p99":136,"max":150,"over50":37,"over100":15,"frozen":1782,"js":7.2,"covered":0}
+      gap 150 js 8 links 0 tex 0.0 buf 0.0 rt 0
+      gap 136 js 9 links 0 tex 0.0 buf 0.0 rt 0
+      gap 134 js 4 links 0 tex 0.0 buf 0.0 rt 0
+      gap 130 js 8 links 0 tex 0.0 buf 0.0 rt 0
+      gap 128 js 6 links 0 tex 0.0 buf 0.0 rt 0
+      gap 123 js 10 links 0 tex 0.0 buf 0.0 rt 0
+      gap 120 js 3 links 0 tex 0.0 buf 0.0 rt 0
+new2 chromium kitchen    {"n":151,"fps":30.2,"p50":17.6,"p95":103.9,"p99":116.1,"max":142,"over50":28,"over100":13,"frozen":1419,"js":6,"covered":0}
+      gap 142 js 4 links 0 tex 0.0 buf 0.0 rt 0
+      gap 116 js 8 links 0 tex 0.0 buf 0.0 rt 0
+      gap 115 js 10 links 0 tex 0.0 buf 0.0 rt 0
+      gap 114 js 7 links 0 tex 0.0 buf 0.0 rt 0
+      gap 107 js 6 links 0 tex 0.0 buf 0.0 rt 0
+      gap 105 js 6 links 0 tex 0.0 buf 0.0 rt 0
+      gap 104 js 12 links 0 tex 0.0 buf 0.0 rt 0
+new2 chromium bedroom    {"n":142,"fps":23.7,"p50":27.3,"p95":104.6,"p99":121.6,"max":135,"over50":44,"over100":17,"frozen":1833,"js":6.6,"covered":0}
+      gap 135 js 9 links 0 tex 0.0 buf 0.0 rt 0
+      gap 122 js 9 links 0 tex 0.0 buf 0.0 rt 0
+      gap 117 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 111 js 4 links 0 tex 0.0 buf 0.0 rt 0
+      gap 110 js 11 links 0 tex 0.0 buf 0.0 rt 0
+      gap 107 js 9 links 0 tex 0.0 buf 0.0 rt 0
+      gap 105 js 9 links 0 tex 0.0 buf 0.0 rt 0
+new2 chromium bath       {"n":92,"fps":18.5,"p50":46,"p95":109.4,"p99":139.7,"max":140,"over50":42,"over100":14,"frozen":1547,"js":8.5,"covered":0}
+      gap 140 js 8 links 0 tex 0.0 buf 0.0 rt 0
+      gap 120 js 7 links 0 tex 0.0 buf 0.0 rt 0
+      gap 120 js 10 links 0 tex 0.0 buf 0.0 rt 0
+      gap 118 js 12 links 0 tex 0.0 buf 0.0 rt 0
+      gap 109 js 11 links 0 tex 0.0 buf 0.0 rt 0
+      gap 107 js 7 links 0 tex 0.0 buf 0.0 rt 0
+      gap 106 js 9 links 0 tex 0.0 buf 0.0 rt 0
+new2 chromium kid        {"n":184,"fps":26.1,"p50":24.9,"p95":114.6,"p99":139.9,"max":146,"over50":41,"over100":19,"frozen":2249,"js":7.8,"covered":0}
+      gap 146 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 140 js 6 links 0 tex 0.0 buf 0.0 rt 0
+      gap 136 js 7 links 0 tex 0.0 buf 0.0 rt 0
+      gap 133 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 126 js 6 links 0 tex 0.0 buf 0.0 rt 0
+      gap 122 js 8 links 0 tex 0.0 buf 0.0 rt 0
+      gap 121 js 7 links 0 tex 0.0 buf 0.0 rt 0
+new2 chromium hold       {"n":102,"fps":20.2,"p50":37.4,"p95":112.3,"p99":118.1,"max":128,"over50":41,"over100":15,"frozen":1664,"js":9.1,"covered":0}
+      gap 128 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 118 js 6 links 0 tex 0.0 buf 0.0 rt 0
+      gap 118 js 9 links 0 tex 0.0 buf 0.0 rt 0
+      gap 117 js 9 links 0 tex 0.0 buf 0.0 rt 0
+      gap 116 js 12 links 0 tex 0.0 buf 0.0 rt 0
+      gap 112 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 112 js 11 links 0 tex 0.0 buf 0.0 rt 0
+new2 chromium unhold     {"n":54,"fps":18.5,"p50":46.2,"p95":117.5,"p99":131,"max":131,"over50":24,"over100":10,"frozen":1110,"js":8,"covered":0}
+      gap 131 js 8 links 0 tex 0.0 buf 0.0 rt 0
+      gap 124 js 9 links 0 tex 0.0 buf 0.0 rt 0
+      gap 118 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 112 js 11 links 0 tex 0.0 buf 0.0 rt 0
+      gap 107 js 9 links 0 tex 0.0 buf 0.0 rt 0
+      gap 107 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 104 js 29 links 0 tex 0.0 buf 0.0 rt 0
+new2 chromium nursery    {"n":118,"fps":24,"p50":21.4,"p95":112.3,"p99":121.5,"max":132,"over50":34,"over100":14,"frozen":1572,"js":7.3,"covered":0}
+      gap 132 js 4 links 0 tex 0.0 buf 0.0 rt 0
+      gap 122 js 10 links 0 tex 0.0 buf 0.0 rt 0
+      gap 119 js 4 links 0 tex 0.0 buf 0.0 rt 0
+      gap 117 js 10 links 0 tex 0.0 buf 0.0 rt 0
+      gap 115 js 6 links 0 tex 0.0 buf 0.0 rt 0
+      gap 112 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 112 js 4 links 0 tex 0.0 buf 0.0 rt 0
+new2 chromium partner    {"n":121,"fps":20.3,"p50":34.2,"p95":108.9,"p99":125.9,"max":132,"over50":50,"over100":16,"frozen":1746,"js":8.3,"covered":0}
+      gap 132 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 126 js 9 links 0 tex 0.0 buf 0.0 rt 0
+      gap 114 js 4 links 0 tex 0.0 buf 0.0 rt 0
+      gap 112 js 5 links 0 tex 0.0 buf 0.0 rt 0
+      gap 112 js 8 links 0 tex 0.0 buf 0.0 rt 0
+      gap 111 js 4 links 0 tex 0.0 buf 0.0 rt 0
+      gap 109 js 15 links 0 tex 0.0 buf 0.0 rt 0
+new2 chromium maid       {"n":111,"fps":18.6,"p50":44.3,"p95":111,"p99":123.7,"max":133,"over50":50,"over100":23,"frozen":2495,"js":9.1,"covered":0}
+      gap 133 js 12 links 0 tex 0.0 buf 0.0 rt 0
+      gap 124 js 10 links 0 tex 0.0 buf 0.0 rt 0
+      gap 117 js 8 links 0 tex 0.0 buf 0.0 rt 0
+      gap 113 js 9 links 0 tex 0.0 buf 0.0 rt 0
+      gap 112 js 9 links 0 tex 0.0 buf 0.0 rt 0
+      gap 111 js 8 links 0 tex 0.0 buf 0.0 rt 0
+      gap 111 js 9 links 0 tex 0.0 buf 0.0 rt 0
+new2 chromium guest      {"n":119,"fps":19.9,"p50":34.7,"p95":110.9,"p99":131.2,"max":153,"over50":48,"over100":24,"frozen":2628,"js":7.7,"covered":0}
+      gap 153 js 11 links 0 tex 0.1 buf 0.0 rt 0
+      gap 131 js 7 links 0 tex 0.1 buf 0.0 rt 0
+      gap 128 js 6 links 0 tex 0.1 buf 0.0 rt 0
+      gap 124 js 8 links 0 tex 0.1 buf 0.0 rt 0
+      gap 115 js 8 links 0 tex 0.1 buf 0.0 rt 0
+      gap 111 js 5 links 0 tex 0.1 buf 0.0 rt 0
+      gap 110 js 8 links 0 tex 0.1 buf 0.0 rt 0
+new2 chromium sleep      {"n":112,"fps":19,"p50":46.2,"p95":112.1,"p99":128.7,"max":131,"over50":49,"over100":21,"frozen":2314,"js":10.7,"covered":0}
+      gap 131 js 16 links 0 tex 0.1 buf 0.0 rt 0
+      gap 129 js 9 links 0 tex 0.1 buf 0.0 rt 0
+      gap 124 js 10 links 0 tex 0.1 buf 0.0 rt 0
+      gap 121 js 16 links 0 tex 0.1 buf 0.0 rt 0
+      gap 113 js 9 links 0 tex 0.1 buf 0.0 rt 0
+      gap 112 js 11 links 0 tex 0.1 buf 0.0 rt 0
+      gap 111 js 11 links 0 tex 0.1 buf 0.0 rt 0
+new2 chromium up         {"n":59,"fps":19.8,"p50":38.6,"p95":112.9,"p99":128.6,"max":129,"over50":24,"over100":11,"frozen":1212,"js":8.4,"covered":0}
+      gap 129 js 11 links 0 tex 0.1 buf 0.0 rt 0
+      gap 123 js 4 links 0 tex 0.1 buf 0.0 rt 0
+      gap 113 js 12 links 0 tex 0.1 buf 0.0 rt 0
+      gap 111 js 7 links 0 tex 0.1 buf 0.0 rt 0
+      gap 110 js 7 links 0 tex 0.1 buf 0.0 rt 0
+      gap 108 js 8 links 0 tex 0.1 buf 0.0 rt 0
+      gap 107 js 6 links 0 tex 0.1 buf 0.0 rt 0
+new2 chromium garden     {"n":166,"fps":24,"p50":20.5,"p95":110.8,"p99":116.4,"max":128,"over50":53,"over100":21,"frozen":2284,"js":9,"covered":0}
+      gap 128 js 8 links 0 tex 0.1 buf 0.0 rt 0
+      gap 116 js 9 links 0 tex 0.1 buf 0.0 rt 0
+      gap 112 js 11 links 0 tex 0.1 buf 0.0 rt 0
+      gap 112 js 12 links 0 tex 0.1 buf 0.0 rt 0
+      gap 112 js 12 links 0 tex 0.1 buf 0.0 rt 0
+      gap 112 js 15 links 0 tex 0.1 buf 0.0 rt 0
+      gap 112 js 16 links 0 tex 0.1 buf 0.0 rt 0
+new2 chromium spin       {"n":109,"fps":22.2,"p50":22.4,"p95":104,"p99":117.3,"max":141,"over50":38,"over100":19,"frozen":2017,"js":8.9,"covered":0}
+      gap 141 js 5 links 0 tex 0.1 buf 0.0 rt 0
+      gap 117 js 6 links 0 tex 0.1 buf 0.0 rt 0
+      gap 109 js 4 links 0 tex 0.1 buf 0.0 rt 0
+      gap 109 js 21 links 0 tex 0.1 buf 0.0 rt 0
+      gap 104 js 12 links 0 tex 0.1 buf 0.0 rt 0
+      gap 104 js 11 links 0 tex 0.1 buf 0.0 rt 0
+      gap 104 js 18 links 0 tex 0.1 buf 0.0 rt 0
+new2 chromium long       {"n":249,"fps":20.9,"p50":30.1,"p95":111.5,"p99":123.4,"max":129,"over50":96,"over100":38,"frozen":4131,"js":9.4,"covered":0}
+      gap 129 js 5 links 0 tex 0.1 buf 0.0 rt 0
+      gap 128 js 8 links 0 tex 0.1 buf 0.0 rt 0
+      gap 123 js 6 links 0 tex 0.1 buf 0.0 rt 0
+      gap 120 js 7 links 0 tex 0.1 buf 0.0 rt 0
+      gap 116 js 13 links 0 tex 0.1 buf 0.0 rt 0
+      gap 114 js 12 links 0 tex 0.1 buf 0.0 rt 0
+      gap 114 js 10 links 0 tex 0.1 buf 0.0 rt 0
+new2 chromium TOTAL play over50 699 over100 290 frozen ms 32003 worst 153 lobby frozen 554 lobby worst 129 shown 3158 open frozen 2461 open worst 261 toLobby 1216 toHouse 528

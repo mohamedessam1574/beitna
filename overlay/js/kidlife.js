@@ -19,9 +19,9 @@ export function initKidLife(ctx, B) {
 
   net.on('kidai', v => { aiSeen = v || null; if (v && v.id !== lastId && v.by !== net.uid) take(v); });
   net.on('kidhand', v => { const b = v && v.by && now() - (v.t || 0) < 10 * 60e3 ? v.by : null; if (b !== handBy) { handBy = b; handT = 0; if (b && B.char()) { L.plan = null; } } });
-  function take(v) { lastId = v.id; if (now() - (v.t || 0) > 45e3 || !B.char()) { pend = v; return; } run(v.s, v.p, (now() - (v.t || 0)) / 1000); }
+  function take(v) { lastId = v.id; if (now() - (v.t || 0) > 45e3 || !B.char()) { pend = v; return; } run(v.s, v.p, v.t); }
   // فرق بسيط بين الموبايلين بيتقفل بالراحة
-  function run(steps, p, late = 0) { L.late = late > 1 ? Math.min(late, 12) : 0; if (p) { const ex = L.x + L.ex - p.x, ez = L.z + L.ez - p.z, far = Math.hypot(ex, ez) > 1.2; L.ex = far ? 0 : ex; L.ez = far ? 0 : ez; L.x = p.x; L.z = p.z; if (far) L.yaw = p.yaw; } L.plan = { s: steps, i: 0, t: 0, st: {} }; }
+  function run(steps, p, t0) { L.t0 = t0 || now(); L.used = 0; if (p) { const ex = L.x + L.ex - p.x, ez = L.z + L.ez - p.z, far = Math.hypot(ex, ez) > 1.2; L.ex = far ? 0 : ex; L.ez = far ? 0 : ez; L.x = p.x; L.z = p.z; if (far) L.yaw = p.yaw; } L.plan = { s: steps, i: 0, t: 0, st: {} }; }
   function publish(steps) { const id = Math.random().toString(36).slice(2, 8), p = { x: +L.x.toFixed(2), z: +L.z.toFixed(2), yaw: +L.yaw.toFixed(2) }; lastId = id; run(steps); net.set('kidai', { id, s: steps, p, t: now(), by: net.uid }); }
 
   /* ---------------- يقرر (الموبايل المسؤول بس) ---------------- */
@@ -100,10 +100,10 @@ export function initKidLife(ctx, B) {
     if (hold) { L.plan = null; c.post = null; c.seq = null; return; }
     if (B.asleep()) { L.plan = null; if (!B.inBed() && post(c) !== 'lie') { if (!toSit(c)) return; c.post = 'lie'; } c.mode = 'sleep'; return; }
     if (lead && !B.inBed()) { L.plan = null; const far = Math.hypot(w.pos.x - L.x, w.pos.z - L.z); if (far > 2.5 && handBy === net.uid) dropHand(); else { handWalk(c, w, dt); c.feel = 'smile'; look(c, dt); return; } }
-    if (pend) { const v = pend; pend = null; const g = [...v.s].reverse().find(s => s.a === 'go'); if (now() - v.t > 45e3) { if (!B.inBed()) { L.x = g ? g.x : v.p.x; L.z = g ? g.z : v.p.z; L.yaw = v.p.yaw; } } else run(v.s, v.p); }
+    if (pend) { const v = pend; pend = null; const g = [...v.s].reverse().find(s => s.a === 'go'); if (now() - v.t > 45e3) { if (!B.inBed()) { L.x = g ? g.x : v.p.x; L.z = g ? g.z : v.p.z; L.yaw = v.p.yaw; } } else run(v.s, v.p, v.t); }
     if (B.crying() && !B.inBed() && !L.plan?.cry) { L.plan = { s: [{ a: B.stage() === 'crawl' ? 'sit' : 'do', m: 'cry', arms: 'eyes', d: 6, f: 'cry' }], i: 0, t: 0, st: {}, cry: 1 }; }
-    // وصلته الخطة متأخرة (النت كان قاطع): بيلحق بسرعة أعلى شوية لحد ما الموبايلين يتطابقوا
-    if (L.late > 0 && L.plan) { const e = Math.min(L.late, dt * .7); L.late -= e; dt += e; }
+    // الخطة ماشية على الساعة المشتركة: لو الموبايل بطيء أو النت كان قاطع بيلحق بسرعة أعلى شوية لحد ما الاتنين يتطابقوا
+    if (L.plan && !L.plan.cry) { const late = (now() - L.t0) / 1000 - L.used; if (late > .3 && late < 60) dt += Math.min(late, dt * .7); L.used += dt; }
     let P = L.plan;
     if (!P) { if (c.post === 'lie' && !B.inBed()) c.post = 'sit'; L.wait -= dt; idle(c); if (L.wait <= 0) { L.wait = 1 + Math.random() * 1.5; if (host()) { const s = think(); if (s) publish(s); } } }
     else { const s = P.s[P.i]; P.st.t = P.st.t || 0; if (!s || step(c, s, P.st, dt)) { P.i++; P.st = {}; if (P.i >= P.s.length) { L.plan = null; L.wait = rnd(.4, 1.6); } } }

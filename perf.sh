@@ -1,0 +1,1 @@
+P=9100; for d in games/*; do t=$(basename $d); P=$((P+1)); LAT=60 node srv.mjs $P $PWD/$d & sleep 1; for e in ${ENGS:-webkit chromium}; do node run.mjs $e $P $t || echo "FAILED $t $e"; done; done; kill $(jobs -p)

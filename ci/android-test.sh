@@ -16,7 +16,7 @@ BT=$(ls -d $ANDROID_HOME/build-tools/[0-9]* | grep -v rc | sort -V | tail -1); $
 adb shell settings put secure immersive_mode_confirmations confirmed; adb shell wm size 540x1200; adb shell wm density 210
 adb install -r /tmp/d.apk; adb shell dumpsys package com.google.android.webview | grep -m1 versionName
 shot(){ adb exec-out screencap -p > /tmp/s.png; convert /tmp/s.png -resize 50% -quality 80 $O/and-$1.jpg 2>/dev/null || cp /tmp/s.png $O/and-$1.png; }
-log(){ adb logcat -d -s BEITNA:I AndroidRuntime:E | tail -30; adb logcat -c; }
+log(){ adb logcat -d -s BEITNA:I AndroidRuntime:E | tail -30; adb logcat -b all -d | grep -iE 'am_kill|am_proc_died|am_anr|am_crash|lowmemorykiller|Fatal signal|has died|am_low_memory' | grep -iE 'beitna|webview|chrom|lowmem|sandboxed' | tail -12 | cut -c1-260; adb logcat -b all -c; }
 awk "/^cat > \/tmp\/t1.js/{f=1;next}/^J\$/{f=0}f" $C/ios-test.sh > /tmp/t1.js
 echo "== first open"; adb shell am start -W -n $ID/.MainActivity | grep -i time; sleep 3; shot first-3; sleep 12; shot first-15; node $C/cdp.mjs /tmp/t1.js; shot first; log
 echo "== second open"; adb shell am force-stop $ID; adb shell am start -n $ID/.MainActivity >/dev/null; sleep 8; NOGL=1 node $C/cdp.mjs /tmp/t1.js; shot second; log

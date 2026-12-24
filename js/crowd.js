@@ -24,49 +24,52 @@ async function bake(loadGLB, name, clips) {
     const san = s => THREE.PropertyBinding.sanitizeNodeName(s), by = {}; g.scene.traverse(o => { by[o.name] = o; });
     const nodes = J.bones.map(b => by[san(b)] || null), rest = nodes.map(b => b && b.quaternion.clone()), restP = nodes.map(b => b && b.position.clone());
     const C = {}; let H = 0; for (const c of clips) { const a = J.clips[c]; C[c] = { row: H, n: a.n, d: a.d }; H += a.n; }
-    const P = new Uint16Array(N * H * 4), R = new Uint8Array(N * H * 4), half = THREE.DataUtils.toHalfFloat, m = new THREE.Matrix4(), v = V(), w = V(), o = V(), q = V();
+    const m = new THREE.Matrix4(), v = V(), w = V(), o = V();
     // المقاس: نفس طول شخصيات اللعبة
     const k = name[0] === 'f' ? 1.9 : 2.0; let sc = 0;
-    const BM = sk.bones.map(() => new THREE.Matrix4());
-    const base = new Float32Array(N * 3), bn = new Float32Array(N * 3), SI = new Uint8Array(N * 4), SW = new Float32Array(N * 4);
-    for (let i = 0; i < N; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(mesh.bindMatrix); base.set([v.x, v.y, v.z], i * 3); v.fromBufferAttribute(nor, i).transformDirection(mesh.bindMatrix); bn.set([v.x, v.y, v.z], i * 3); for (let j = 0; j < 4; j++) { SI[i * 4 + j] = si.getComponent(i, j); SW[i * 4 + j] = sw.getComponent(i, j); } }
+    const BM = sk.bones.map(() => new THREE.Matrix4()), nb = sk.bones.length;
+    const base = new Float32Array(N * 3), bn = new Float32Array(N * 3), SI = new Float32Array(N * 4), SW = new Float32Array(N * 4);
+    for (let i = 0; i < N; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(mesh.bindMatrix); base.set([v.x, v.y, v.z], i * 3); v.fromBufferAttribute(nor, i).transformDirection(mesh.bindMatrix); bn.set([v.x, v.y, v.z], i * 3); let t = 0; for (let j = 0; j < 4; j++) { SI[i * 4 + j] = si.getComponent(i, j); t += SW[i * 4 + j] = sw.getComponent(i, j); } }
     if (!sc) { let y0 = 1e9, y1 = -1e9; sk.bones.forEach((b, i) => BM[i].multiplyMatrices(b.matrixWorld, sk.boneInverses[i])); for (let i = 0; i < N; i++) { v.set(0, 0, 0); for (let j = 0; j < 4; j++) { const W = SW[i * 4 + j]; if (W) v.addScaledVector(w.set(base[i * 3], base[i * 3 + 1], base[i * 3 + 2]).applyMatrix4(BM[SI[i * 4 + j]]), W); } y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); } sc = k / (y1 - y0); }
-    let row = 0;
+    // مصفوفات العضم بس هي اللي بتتخزن (نسخة 164)، والنقط بتتحرك على كارت الشاشة. قبل كده كانت كل نقطة بتتحسب وتتخزن لكل لقطة:
+    // ثواني تعليق أول ما تدخلوا المكان، وعشرات الميجا في الذاكرة لكل خروجة
+    const W = nb * 3, D = new Float32Array(W * H * 4); let row = 0;
     for (const c of clips) {
       const a = J.clips[c];
       for (let f = 0; f < a.n; f++, row++) {
         nodes.forEach((b, bi) => { if (!b) return; if (a.skip.includes(bi)) b.quaternion.copy(rest[bi]); else { const z = a.off + (bi * a.n + f) * 4; b.quaternion.set(J.q[z], J.q[z + 1], J.q[z + 2], J.q[z + 3]).normalize(); } const t = a.tr && a.tr[J.bones[bi]]; if (t) b.position.set(t[f * 3], t[f * 3 + 1], t[f * 3 + 2]); else b.position.copy(restP[bi]); });
-        g.scene.updateMatrixWorld(true); sk.bones.forEach((b, i) => BM[i].multiplyMatrices(b.matrixWorld, sk.boneInverses[i]));
-        for (let i = 0; i < N; i++) {
-          v.set(0, 0, 0); o.set(0, 0, 0); const x = base[i * 3], y = base[i * 3 + 1], z = base[i * 3 + 2], nx = bn[i * 3], ny = bn[i * 3 + 1], nz = bn[i * 3 + 2];
-          for (let j = 0; j < 4; j++) { const W = SW[i * 4 + j]; if (!W) continue; const e = BM[SI[i * 4 + j]].elements; v.x += W * (e[0] * x + e[4] * y + e[8] * z + e[12]); v.y += W * (e[1] * x + e[5] * y + e[9] * z + e[13]); v.z += W * (e[2] * x + e[6] * y + e[10] * z + e[14]); o.x += W * (e[0] * nx + e[4] * ny + e[8] * nz); o.y += W * (e[1] * nx + e[5] * ny + e[9] * nz); o.z += W * (e[2] * nx + e[6] * ny + e[10] * nz); }
-          o.normalize(); const u = (row * N + i) * 4; P[u] = half(v.x * sc); P[u + 1] = half(v.y * sc); P[u + 2] = half(v.z * sc); P[u + 3] = half(1); R[u] = (o.x * .5 + .5) * 255; R[u + 1] = (o.y * .5 + .5) * 255; R[u + 2] = (o.z * .5 + .5) * 255; R[u + 3] = 255;
-        }
+        g.scene.updateMatrixWorld(true);
+        for (let i = 0; i < nb; i++) { const e = BM[i].multiplyMatrices(sk.bones[i].matrixWorld, sk.boneInverses[i]).elements; let u = (row * W + i * 3) * 4; for (let r = 0; r < 3; r++) { D[u++] = e[r] * sc; D[u++] = e[4 + r] * sc; D[u++] = e[8 + r] * sc; D[u++] = e[12 + r] * sc; } }
       }
     }
     nodes.forEach((b, i) => { if (b) { b.quaternion.copy(rest[i]); b.position.copy(restP[i]); } }); g.scene.updateMatrixWorld(true);
-    const tp = new THREE.DataTexture(P, N, H, THREE.RGBAFormat, THREE.HalfFloatType), tn = new THREE.DataTexture(R, N, H, THREE.RGBAFormat, THREE.UnsignedByteType); tp.needsUpdate = tn.needsUpdate = true;
-    const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3)); G.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(N * 3).fill(1), 3)); G.setAttribute('uv', geo.attributes.uv); G.setAttribute('aC', geo.attributes.color); G.setIndex(geo.index);
-    return { G, tp, tn, C, map: mesh.material.map };
+    const tp = new THREE.DataTexture(D, W, H, THREE.RGBAFormat, THREE.FloatType); tp.needsUpdate = true;
+    const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.BufferAttribute(base, 3)); G.setAttribute('normal', new THREE.BufferAttribute(bn, 3)); G.setAttribute('uv', geo.attributes.uv); G.setAttribute('aC', geo.attributes.color); G.setAttribute('aSI', new THREE.BufferAttribute(SI, 4)); G.setAttribute('aSW', new THREE.BufferAttribute(SW, 4)); G.setIndex(geo.index);
+    return { G, tp, C, map: mesh.material.map };
   })());
 }
-const VS = `uniform sampler2D uP, uN; attribute vec4 iF; attribute vec4 iT; attribute vec4 iB; attribute vec4 aC; varying vec3 vCm; varying vec4 vT, vB;
-vec3 cP(float r){ return texelFetch(uP, ivec2(gl_VertexID, int(r)), 0).xyz; } vec3 cN(float r){ return texelFetch(uN, ivec2(gl_VertexID, int(r)), 0).xyz * 2. - 1.; }\n`;
+const VS = `uniform sampler2D uP; attribute vec4 iF; attribute vec4 iT; attribute vec4 iB; attribute vec4 aC; attribute vec4 aSI; attribute vec4 aSW; varying vec3 vCm; varying vec4 vT, vB;
+void cSkin(out vec4 a, out vec4 b, out vec4 c){ a = b = c = vec4(0.); ivec2 r = ivec2(int(iF.x), int(iF.y));
+  for (int j = 0; j < 4; j++) { float w = aSW[j]; if (w <= 0.) continue; int k = int(aSI[j] + .5) * 3;
+    a += w * mix(texelFetch(uP, ivec2(k, r.x), 0), texelFetch(uP, ivec2(k, r.y), 0), iF.z);
+    b += w * mix(texelFetch(uP, ivec2(k + 1, r.x), 0), texelFetch(uP, ivec2(k + 1, r.y), 0), iF.z);
+    c += w * mix(texelFetch(uP, ivec2(k + 2, r.x), 0), texelFetch(uP, ivec2(k + 2, r.y), 0), iF.z); } }\n`;
+const SKN = 'vec4 sA, sB, sC; cSkin(sA, sB, sC); ', SKP = 'vec4 p4 = vec4(position, 1.); vec3 transformed = vec3(dot(sA, p4), dot(sB, p4), dot(sC, p4));';
 function mats(b) {
-  const U = { uP: { value: b.tp }, uN: { value: b.tn } };
+  const U = { uP: { value: b.tp } };
   const m = new THREE.MeshStandardMaterial({ map: b.map, roughness: .85, metalness: 0 });
   // iF: لقطتين ونسبة الخلط بينهم، iT/iB: لون الفوقاني والبنطلون (والرابع قوة اللون)
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
-    sh.vertexShader = VS + sh.vertexShader.replace('#include <beginnormal_vertex>', 'vec3 objectNormal = normalize(mix(cN(iF.x), cN(iF.y), iF.z));').replace('#include <begin_vertex>', 'vec3 transformed = mix(cP(iF.x), cP(iF.y), iF.z); vCm = aC.rgb; vT = iT; vB = iB;');
+    sh.vertexShader = VS + sh.vertexShader.replace('#include <beginnormal_vertex>', SKN + 'vec3 objectNormal = normalize(vec3(dot(sA.xyz, normal), dot(sB.xyz, normal), dot(sC.xyz, normal)));').replace('#include <begin_vertex>', SKP + ' vCm = aC.rgb; vT = iT; vB = iB;');
     sh.fragmentShader = 'varying vec3 vCm; varying vec4 vT, vB;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
       { float lum = dot(diffuseColor.rgb, vec3(.299,.587,.114)); float s = clamp(lum / .32, .45, 1.4);
         diffuseColor.rgb = mix(diffuseColor.rgb, vT.rgb * s, vCm.r * vT.a); diffuseColor.rgb = mix(diffuseColor.rgb, vB.rgb * s, vCm.g * vB.a); }`);
   };
-  m.customProgramCacheKey = () => 'crowd153';
+  m.customProgramCacheKey = () => 'crowd164';
   const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
-  d.onBeforeCompile = sh => { Object.assign(sh.uniforms, U); sh.vertexShader = VS.replace('varying vec3 vCm; varying vec4 vT, vB;', '') + sh.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = mix(cP(iF.x), cP(iF.y), iF.z);'); };
-  d.customProgramCacheKey = () => 'crowdD153';
+  d.onBeforeCompile = sh => { Object.assign(sh.uniforms, U); sh.vertexShader = VS.replace('varying vec3 vCm; varying vec4 vT, vB;', '') + sh.vertexShader.replace('#include <begin_vertex>', SKN + SKP); };
+  d.customProgramCacheKey = () => 'crowdD164';
   return { m, d };
 }
 /* ---------- مجموعة ناس ---------- */

@@ -1,6 +1,7 @@
 // 🙈 استغماية في البيت + 👻 ليلة رعب
 import * as THREE from 'three';
-import { initHS } from './hideseek.js?v=164';
+import { VLight } from './lights.js?v=165';
+import { initHS } from './hideseek.js?v=165';
 
 const HORROR_T = 100, GHOSTS = 16;
 const rnd = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -23,7 +24,7 @@ export function initFun(ctx) {
   const hsApi = initHS(ctx);
 
   /* =================== 👻 ليلة الرعب =================== */
-  const flash = new THREE.SpotLight('#fff4d6', 0, 16, .55, .45, 1.2); scene.add(flash, flash.target);
+  const flash = ctx.spot(new VLight('#fff4d6', 0, 16, .55, .45, 1.2)); scene.add(flash, flash.target);
   const gGeo = (() => {
     const g = new THREE.Group();
     const mat = new THREE.MeshStandardMaterial({ color: '#f4f6ff', emissive: '#9fb4ff', emissiveIntensity: .55, transparent: true, opacity: .88, roughness: .6 });

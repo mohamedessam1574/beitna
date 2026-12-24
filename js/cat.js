@@ -3,8 +3,8 @@
 // بتتمطع وتلحس نفسها، بتخربش الكنبة وتوقّع الريموت من على الترابيزة، بتمشي وراك وتتمسح في رجلك وتقعد في حضنك،
 // وبتتخض وتستخبى لما الحرامي يدخل. جهاز واحد (الأصغر في الـ uid) هو اللي بيقرر، والتاني بيشوف نفس الخطة بالظبط.
 import * as THREE from 'three';
-import { buildCat } from './catmodel.js?v=164';
-import { petHand } from './body.js?v=164';
+import { buildCat } from './catmodel.js?v=165';
+import { petHand } from './body.js?v=165';
 
 export const CAT_DOOR = [-4.72, 6.88];
 const BOWL = { x: 6.0, z: 5.64 }, WATER = { x: 6.32, z: 5.64 };
@@ -46,7 +46,7 @@ export function initCat(ctx) {
   const foodBowl = bowl('#d9534f'), waterBowl = bowl('#4a90c8');
   foodBowl.position.set(BOWL.x, FY, BOWL.z); waterBowl.position.set(WATER.x, FY, WATER.z);
   foodBowl.userData.fill.material = M('#8a5230', { roughness: .95 });
-  waterBowl.userData.fill.material = new THREE.MeshPhysicalMaterial({ color: '#9fc8e8', roughness: .05, transmission: .4, transparent: true, opacity: .75 });
+  waterBowl.userData.fill.material = new THREE.MeshPhysicalMaterial({ color: '#9fc8e8', roughness: .05, transparent: true, opacity: .75 });
   // حبايات أكل صغيرة فوق الطبق
   const kib = new THREE.InstancedMesh(new THREE.SphereGeometry(.009, 5, 4), M('#7a4524', { roughness: .9 }), 26);
   { const m = new THREE.Matrix4(); for (let i = 0; i < 26; i++) { const a = i * 2.4, r = Math.sqrt(i / 26) * .06; m.makeTranslation(Math.cos(a) * r, 0, Math.sin(a) * r); kib.setMatrixAt(i, m); } }

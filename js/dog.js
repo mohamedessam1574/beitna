@@ -4,8 +4,8 @@
 // بيجوع ولو جعان أوي بيحرس أضعف. فسحة بالسلسلة، يجيب الكورة، يتعلم «اقعد» و«هات إيدك» بالتدريج،
 // بيجري عليكم لما تيجوا، بينبح على الضيوف والديليفري لحد ما تقوله «خلاص»، وبيجري ورا القطة لحد ما يتعودوا على بعض.
 import * as THREE from 'three';
-import { buildDog } from './dogmodel.js?v=164';
-import { petHand } from './body.js?v=164';
+import { buildDog } from './dogmodel.js?v=165';
+import { petHand } from './body.js?v=165';
 
 const HOUSE = { x: 10.3, z: 2.0, yaw: -Math.PI / 2 };       // بيت الكلب وبابه ناحية البيت
 const DOORPT = [9.25, 2.0];                                   // قدام باب بيته

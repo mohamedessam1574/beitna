@@ -1,11 +1,12 @@
 // 🚗 المشوار بالعربية (نسخة 154، طلب محمد): بتركبوا وتربطوا الحزام، وبتسوقوا في شوارع حقيقية بإشارات وزحمة وناس، وبتركنوا وتنزلوا.
 // اللي سايق موبايله بيبعت مكان العربية والزحمة، واللي جنبه بيشوف نفس المشوار من مكانه.
 import * as THREE from 'three';
-import { buildCar, CAR_K, carMats, trafficMats, cabinGlow } from './car.js?v=164';
-import { buildCity, VX, HZ, isMain, HW, LOTS, HOME, BUMPS, pushOut, inLot, signalAt, hasSignal, CURB } from './city.js?v=164';
-import { createTraffic, nextNode } from './traffic.js?v=164';
-import { restHands } from './body.js?v=164';
-import { floraTick } from './flora.js?v=164';
+import { VLight } from './lights.js?v=165';
+import { buildCar, CAR_K, carMats, trafficMats, trafficGeo, cabinGlow } from './car.js?v=165';
+import { buildCity, VX, HZ, isMain, HW, LOTS, HOME, BUMPS, pushOut, inLot, signalAt, hasSignal, CURB } from './city.js?v=165';
+import { createTraffic, nextNode, KN } from './traffic.js?v=165';
+import { restHands } from './body.js?v=165';
+import { floraTick } from './flora.js?v=165';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t, sm = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
@@ -40,17 +41,18 @@ export function route(st, L) { // Dijkstra على التقاطعات
 
 export function initTrip(ctx) {
   const { scene, camera, controls, net, renderer } = ctx;
-  let city = null, car = null, traffic = null, st = null, hud = null, envT = null, spot = null, mirrorRT = null, mcam = null, belts = [];
+  const envC = {}; let city = null, car = null, traffic = null, st = null, hud = null, envT = null, spot = null, mirrorRT = null, mcam = null, belts = [];
   const keys = {}; addEventListener('keydown', e => { if (e.target.tagName !== 'INPUT') keys[e.code] = true; }); addEventListener('keyup', e => { keys[e.code] = false; });
   const _a = V(), _b = V(), _c = V(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), look = V(), lookT = V(), out = { x: 0, z: 0 };
 
   /* انعكاس الشارع على الدهان والإزاز */
   function env(night) {
+    if (envC[+!!night]) return envC[+!!night];   // مرة للنهار ومرة لليل، مش كل مشوار من الأول
     const s = new THREE.Scene(), c = document.createElement('canvas'); c.width = 32; c.height = 256; const g = c.getContext('2d'), q = g.createLinearGradient(0, 0, 0, 256);
     (night ? [[0, '#0a0c12'], [.40, '#1a1a1e'], [.5, '#5a4630'], [.505, '#4a3f33'], [1, '#2b2824']] : [[0, '#3f7fc9'], [.40, '#cfe3f3'], [.5, '#eef3f5'], [.505, '#a39e94'], [1, '#6f6b63']]).forEach(([a, b]) => q.addColorStop(a, b)); g.fillStyle = q; g.fillRect(0, 0, 32, 256);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; s.add(new THREE.Mesh(new THREE.SphereGeometry(50, 24, 16), new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide })));
     for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283, h = 8 + ((i * 7) % 5) * 4; const m = new THREE.Mesh(new THREE.BoxGeometry(9, h, 5), new THREE.MeshBasicMaterial({ color: night ? ['#1c1712', '#4a3820', '#14110e', '#6b4d26'][i % 4] : ['#b79f80', '#cbb899', '#a18a6d', '#d6cab2'][i % 4] })); m.position.set(Math.sin(a) * 34, h / 2 - 1, Math.cos(a) * 34); m.lookAt(0, h / 2, 0); s.add(m); }
-    const pm = new THREE.PMREMGenerator(renderer), r = pm.fromScene(s, .01).texture; pm.dispose(); return r;
+    const pm = new THREE.PMREMGenerator(renderer), rt = pm.fromScene(s, .01); pm.dispose(); t.dispose(); s.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); return (envC[+!!night] = rt.texture);
   }
   function setEnv(night) {
     try { envT = env(night); } catch { return; } const k = night ? .95 : 1; cabinGlow(night ? .13 : .2);
@@ -60,7 +62,7 @@ export function initTrip(ctx) {
   function build() {
     city = buildCity(scene, ctx); traffic = createTraffic({ scene, loadGLB: ctx.loadGLB, light: ctx.isMobile });
     car = buildCar({ color: ctx.color || '#8f1d22' }); car.root.visible = false; scene.add(car.root);
-    spot = new THREE.SpotLight('#fff0d0', 0, 46, .62, .55, 1.3); spot.position.set(0, .8, 2.9); spot.target.position.set(0, 0, 17); car.root.add(spot, spot.target);
+    spot = ctx.spot(new VLight('#fff0d0', 0, 46, .62, .55, 1.3)); spot.position.set(0, .8, 2.9); spot.target.position.set(0, 0, 17); car.root.add(spot, spot.target);
     // العلامة الأرضية: الركنة الفاضية
     const m = new THREE.MeshBasicMaterial({ color: '#3fd07f', transparent: true, opacity: .32, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 }); car.bay = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 5.4).rotateX(-Math.PI / 2), m); car.bay.visible = false; scene.add(car.bay);
     mirrorRT = new THREE.WebGLRenderTarget(320, 76, { samples: 0 }); mcam = new THREE.PerspectiveCamera(17, 320 / 76, .4, 120); mirrorRT.texture.colorSpace = THREE.SRGBColorSpace;
@@ -320,5 +322,7 @@ export function initTrip(ctx) {
   function seatIn(C, S, list, dt) { const a = car, b = st; car = C; st = S; try { C.root.updateMatrixWorld(true); list.forEach((c, i) => { if (c) { seated(c, i ? 'p' : 'd', dt, S.t); fit(c); } }); } finally { car = a; st = b; } }
   function raceCar(color, dark) { const C = buildCar({ color }); if (dark) C.root.traverse(o => { if (o.isMesh && o.material === carMats().glass) { o.material = o.material.clone(); o.material.opacity = .82; } }); return C; }
   function envFor(C, night) { const a = car; car = C; try { setEnv(night); } finally { car = a; } }
-  return { seatIn, raceCar, envFor, start, update, quit, setNight() { }, get active() { return !!st; }, get driver() { return st?.driver; }, get st() { return st; }, get car() { return car; }, get traffic() { return traffic; }, get city() { return city; }, build: () => { if (!city) build(); }, finish, leave };
+  return { seatIn, raceCar, envFor, start, update, quit, setNight() { }, get active() { return !!st; }, get driver() { return st?.driver; }, get st() { return st; }, get car() { return car; }, get traffic() { return traffic; }, get city() { return city; }, build: () => { if (!city) build(); }, finish, leave,
+    groups: () => [city && city.g, car && car.root].filter(Boolean),
+    async warm() { for (const lod of [1, 2]) for (const k of KN) { if (city) return; await new Promise(r => setTimeout(r, 60)); trafficGeo(k, lod); } } };
 }

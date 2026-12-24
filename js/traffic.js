@@ -1,11 +1,11 @@
 // 🚦 زحمة حقيقية (نسخة 154): كل عربية ماشية في حارتها، بتقف في الإشارة وورا اللي قدامها وللناس اللي بتعدّي، وبتلف في التقاطعات بإشارة.
 // اللي سايق موبايله هو اللي بيحسب الزحمة ويبعتها، فالتاني بيشوف نفس العربيات في نفس الأماكن.
 import * as THREE from 'three';
-import { VX, HZ, isMain, HW, laneOff, CURB, WALK, signalAt, hasSignal, JAY, LOTS, HOME, BUMPS } from './city.js?v=164';
-import { carPool, KIND_LEN, KIND_W, CAR_K } from './car.js?v=164';
-import { createCrowd } from './crowd.js?v=164';
+import { VX, HZ, isMain, HW, laneOff, CURB, WALK, signalAt, hasSignal, JAY, LOTS, HOME, BUMPS } from './city.js?v=165';
+import { carPool, KIND_LEN, KIND_W, CAR_K } from './car.js?v=165';
+import { createCrowd } from './crowd.js?v=165';
 
-const KN = ['sedan', 'hatch', 'suv', 'taxi', 'micro', 'pickup', 'tuktuk', 'bus'], WT = [6, 5, 3, 5, 4, 2, 3, 1];
+export const KN = ['sedan', 'hatch', 'suv', 'taxi', 'micro', 'pickup', 'tuktuk', 'bus'], WT = [6, 5, 3, 5, 4, 2, 3, 1];
 const COLS = ['#e9e9e4', '#b9bdc0', '#6f767c', '#2a2d31', '#7c1f22', '#1f3a5c', '#c9b896', '#3f5a48', '#a8a39a', '#8f2f24'];
 const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const wV = i => HW(isMain('v', i)), wH = i => HW(isMain('h', i));

@@ -1,6 +1,7 @@
 // 💡 نور البيت كله بمفاتيح زي الحقيقة (كل أوضة لوحدها، أباجورات، نور برا والزينة) + 👕 تغيير اللبس ورا برافان. متزامن أونلاين.
 import * as THREE from 'three';
-import { Avatar, OUTFITS } from './avatar.js?v=164';
+import { VLight } from './lights.js?v=165';
+import { Avatar, OUTFITS } from './avatar.js?v=165';
 
 export function initRooms(ctx) {
   const { scene, net, world, toast, sfx } = ctx;
@@ -147,7 +148,7 @@ export function initRooms(ctx) {
     m.position.set((x0 + x1) / 2, 1.29, (z0 + z1) / 2); m.renderOrder = 5; m.visible = false; scene.add(m);
     shades[k] = { m, v: 0 };
   });
-  const moon = new THREE.SpotLight('#a9c1ff', 0, 7, .6, .7, 1.4);
+  const moon = ctx.spot(new VLight('#a9c1ff', 0, 7, .6, .7, 1.4));
   moon.position.set(-8.6, 2.4, -4.4); moon.target.position.set(-5.4, 0, -3.6); scene.add(moon, moon.target);
   let moonK = 0;
   const beamTex = (() => { const cv = document.createElement('canvas'); cv.width = 64; cv.height = 128; const x = cv.getContext('2d'); const g = x.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, 'rgba(190,210,255,.0)'); g.addColorStop(.3, 'rgba(190,210,255,.5)'); g.addColorStop(1, 'rgba(190,210,255,.0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 128); return new THREE.CanvasTexture(cv); })();

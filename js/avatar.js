@@ -3,9 +3,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character, gateStep } from './character.js?v=164';
-import { dressGar } from './garments.js?v=164';
-import { clearArm, clearIdleArms, seatFeet, sitDown, standUp, risePose, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface, stride } from './body.js?v=164';
+import { Character, gateStep } from './character.js?v=165';
+import { dressGar } from './garments.js?v=165';
+import { clearArm, clearIdleArms, seatFeet, sitDown, standUp, risePose, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface, stride } from './body.js?v=165';
 
 // شخصيات واقعية (Quaternius Universal Base Characters - CC0) + الكرتونية القديمة
 export const MODELS = {
@@ -128,7 +128,9 @@ function dressRb(ch, m, name) {
 
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
 const cache = {};
-export const loadGLB = name => cache[name] || (cache[name] = new Promise((res, rej) => loader.load(`models/${name}.glb?v=7`, res, undefined, rej)));
+export const loadGLB = name => cache[name] || (cache[name] = new Promise((res, rej) => loader.load(`models/${name}.glb?v=7`, g => { noLights(g.scene); res(g); }, undefined, rej)));
+// موديلات جاهزة جواها لمبات من بتوع اللي عملها (يراعات جوه الزرعة، وكشاف جوه الكنبة): بنشيلها عشان كانت بتتحسب على كل نقطة في الشاشة (نسخة 164)
+function noLights(sc) { const L = []; sc.traverse(o => { if (o.isLight) L.push(o); }); L.forEach(o => o.parent && o.parent.remove(o)); }
 
 const SCALE = 2.55;
 const CLIP = {

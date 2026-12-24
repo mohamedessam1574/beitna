@@ -101,6 +101,7 @@ export function initGfx({ renderer, scene, camera, world, isMobile, store, lite,
     });
   }
   function setShine(k) {
+    scene.userData.shineK = k * (isHigh() ? 1 : .7);
     shiny.forEach(m => {
       if (m.userData.ownEnv || (!isHigh() && !m.userData.shine)) return;
       if (m.envMap !== envTex) { m.envMap = envTex; m.needsUpdate = true; }
@@ -148,7 +149,8 @@ export function initGfx({ renderer, scene, camera, world, isMobile, store, lite,
     const size = hi ? 2048 : (isMobile ? 1024 : 2048);
     if (sun.shadow.mapSize.x !== size) { sun.shadow.mapSize.set(size, size); sun.shadow.map?.dispose(); sun.shadow.map = null; }
     const type = hi ? THREE.PCFSoftShadowMap : (isMobile ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap);
-    if (renderer.shadowMap.type !== type) { renderer.shadowMap.type = type; scene.traverse(o => { if (o.material && !Array.isArray(o.material)) o.material.needsUpdate = true; }); }
+    if (renderer.shadowMap.type !== type && !ctx.soft) {   // soft: نزول لوحده وسط اللعب، من غير ما نجهّز كل الألوان من الأول (كانت اللعبة بتقف ثواني)
+      renderer.shadowMap.type = type; scene.traverse(o => { if (o.material && !Array.isArray(o.material)) o.material.needsUpdate = true; }); }
     sun.shadow.radius = hi ? 3 : 1;
     // العفش الحقيقي بياخد ضل من نفسه ومن اللي جنبه في العالية بس
     scene.traverse(o => { if (o.isMesh && o.userData.up) o.receiveShadow = hi || !isMobile; });

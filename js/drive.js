@@ -1,7 +1,7 @@
 // سواقة حقيقية: شارع واسع بأربع حارات وفيه لفّات، دركسيون حقيقي، وعربيات رايحة وجاية
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { asphalt } from './textures.js?v=164';
+import { asphalt } from './textures.js?v=165';
 
 const ROAD_LEN = 1100;           // طول المشوار بالمتر
 const LANE = 3.5, HALF = LANE * 2 + .3; // 4 حارات + جزيرة في النص

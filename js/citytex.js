@@ -89,6 +89,8 @@ export function paveTex() {
 export function signTex(lines, { bg = '#1c5a8c', fg = '#fff', w = 512, h = 128, font = 800, border = true } = {}) {
   const [c, g] = cv(w, h); g.fillStyle = bg; g.fillRect(0, 0, w, h); if (border) { g.strokeStyle = fg; g.lineWidth = 6; g.strokeRect(9, 9, w - 18, h - 18); }
   g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; const L = [].concat(lines), lh = (h - 24) / L.length;
-  L.forEach((t, i) => { let fs = lh * .72; do { g.font = `${font} ${fs}px Cairo,"Noto Sans Arabic",Arial,sans-serif`; fs -= 2; } while (g.measureText(t).width > w - 44 && fs > 10); g.fillText(t, w / 2, 12 + lh * (i + .54)); });
+  const F = fs => { g.font = `${font} ${fs}px Cairo,"Noto Sans Arabic",Arial,sans-serif`; };
+  L.forEach((t, i) => { const fs = lh * .72; F(fs); const tw = g.measureText(t).width; if (tw > w - 44) F(Math.max(10, fs * (w - 46) / tw));   // قياس واحد بدل عشرات (نسخة 164)
+    g.fillText(t, w / 2, 12 + lh * (i + .54)); });
   return ctex(c);
 }

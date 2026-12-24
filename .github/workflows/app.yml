@@ -12,7 +12,8 @@ jobs:
       - run: node ci/rules.mjs game
   ios:
     if: "!contains(github.event.head_commit.message, '[android]')"
-    runs-on: macos-15
+    strategy: { fail-fast: false, matrix: { os: [macos-15, macos-26] } }
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -25,7 +26,7 @@ jobs:
           bash ci/ios-build.sh iphonesimulator /tmp/sim/Beitna.app /tmp/seed
       - run: bash ci/ios-test.sh /tmp/sim/Beitna.app out > out/ios-test.log 2>&1 </dev/null; cat out/ios-test.log
       - if: always()
-        run: bash ci/publish.sh ios
+        run: bash ci/publish.sh ios-${{ matrix.os }}
         env: { GH_TOKEN: "${{ github.token }}" }
   android:
     if: "!contains(github.event.head_commit.message, '[ios]')"

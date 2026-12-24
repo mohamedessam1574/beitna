@@ -1,0 +1,14 @@
+import * as pw from 'playwright';const [,,eng,port]=process.argv;const sl=ms=>new Promise(r=>setTimeout(r,ms));
+const b=await pw[eng].launch({headless:true,args:eng==='chromium'?['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']:[]});
+const cx=await b.newContext({viewport:{width:428,height:926},deviceScaleFactor:1,isMobile:true,hasTouch:true});const p=await cx.newPage();p.on('pageerror',e=>console.log(eng,'ERR',String(e).slice(0,200)));
+await p.addInitScript(()=>{if(!localStorage._i){localStorage._i=1;localStorage.beitna_profile=JSON.stringify({name:'A',g:'m',look:{model:'rb_m_1',outfit:'home'}});localStorage.beitna_gfx='"normal"';localStorage.beitna_installed='true';}});
+await p.goto(`http://127.0.0.1:${port}/index.html?local&uid=a&debug&rig&hour=20&noerr&fixdpr`,{waitUntil:'domcontentloaded'});await p.waitForFunction('window.__started',null,{timeout:120000});
+await p.evaluate(()=>document.querySelector('#btnCreate').click());await p.waitForFunction(()=>window.__g&&__g.world&&(typeof __g.me==='function'?__g.me():__g.me)?.model,null,{timeout:120000});await sl(12000);
+const steal=()=>p.evaluate(()=>{__g.net.set('eco',{coins:1000,xp:7000,love:80});__g.net.set('stolen/tv',Date.now()-6e5);}),st=async l=>console.log(eng,l,await p.evaluate(async()=>{const e=await __g.net.once('eco'),i=__g.world.items.tv;return i.name+' | '+i.obj.children[3].visible+' | '+e.coins;}));
+await steal();await sl(3000);await st('stolen');
+await p.evaluate(()=>{const m=typeof __g.me==='function'?__g.me():__g.me;m.place(-5,3.4,0);__g.camera.position.set(-1.5,7,9);__g.controls.target.set(-6,.5,3);});await sl(8000);
+const at=await p.evaluate(()=>{document.querySelector('#modal').classList.add('hide');const i=__g.world.items.tv,v=new __g.THREE.Vector3(i.x,1.1,i.z).project(__g.camera);return [(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight];});
+await p.touchscreen.tap(...at);await sl(2500);console.log(eng,'menu:',await p.evaluate(()=>document.querySelector('#menu').classList.contains('hide')?'none':document.querySelector('#menu').innerText.replace(/\n/g,' ')));
+const bt=await p.$('#menu button');if(bt){const q=await bt.boundingBox();await p.touchscreen.tap(q.x+q.width/2,q.y+q.height/2);}await sl(3000);await st('bought from its place');
+await steal();await sl(2500);await p.evaluate(()=>document.querySelector('#btnShop').click());await sl(1500);const s=await p.$('[data-buy="tv:new"]');const q=s&&await s.boundingBox();if(q)await p.touchscreen.tap(q.x+q.width/2,q.y+q.height/2);await sl(3000);await st('bought from shop '+!!q);
+console.log(eng,'errs',await p.evaluate(()=>localStorage.beitna_errs||'none'));await b.close();

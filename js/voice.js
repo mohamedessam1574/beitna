@@ -1,7 +1,7 @@
 // الرسايل الصوتية في الشات: تسجيل، إرسال، وتشغيل
 // كل تسجيل (آيفون أو أندرويد) بيتحوّل لنفس الـ WAV الصغير قبل ما يتبعت، فمفيش موبايل محتاج صيغة معينة.
 // التشغيل: الآيفون بعنصر <audio> من الدوسة نفسها. الأندرويد بنفس محرّك أصوات اللعبة، ولو سكت بنجرّب الطريقة التانية وبنقول السبب.
-import { audioCtx, voiceMode, recMode, sfx } from './audio.js?v=169';
+import { audioCtx, voiceMode, recMode, sfx } from './audio.js?v=170';
 
 const SR = 12000, MAX_SEC = 30, MAX_BYTES = 900000;
 // الآيفون بيكتب نوع التسجيل بمسافة وعلامات تنصيص، فبننضّف النوع ونسيب الصوت زي ما هو (نسخة 138)
@@ -82,7 +82,7 @@ async function blobToWav(blob) {
 }
 const toURL = blob => new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(cleanVoice(f.result)); f.onerror = () => rej(new Error('read')); f.readAsDataURL(blob); });
 
-/* x: { $, net(), me(), charOf(uid), name(), toast, store, sent() } */
+/* x: { $, net(), me(), charOf(uid), name(), toast, store, sent(), live() } — live(): المايك اللايف (js/live.js) */
 export function initVoice(x) {
   const { $, toast, store } = x;
   const cache = {}, wait = {};
@@ -244,13 +244,14 @@ export function initVoice(x) {
     if (rec || asking) return;
     if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { toast('المتصفح ده مش بيدعم تسجيل الصوت 😕 افتح اللعبة من كروم', 4000); return; }
     stopCur(); asking = true; recMode(true);
-    let stream;
-    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+    // المايك اللايف مفتوح؟ نسجّل من نفس المايك (الآيفون بيقطع الأول لو فتحناه مرتين)، واللايف بيسكت لحد ما الرسالة تخلص
+    const lt = x.live && x.live()?.track(); let stream;
+    try { stream = lt ? new MediaStream([lt.clone()]) : await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
     catch (e) {
       asking = false; recMode(false);
       toast(e?.name === 'NotReadableError' ? 'المايك مشغول في تطبيق تاني 🎤 اقفله وجرّب' : e?.name === 'NotFoundError' ? 'مش لاقي مايك في الموبايل ده 😕' : 'لازم تسمح للعبة تستخدم المايك 🎤 من إعدادات المتصفح', 4000); return;
     }
-    asking = false;
+    asking = false; if (lt) x.live().hold(true);
     const type = pickType(), chunks = []; let mr;
     try {
       mr = new MediaRecorder(stream, type ? { mimeType: type, audioBitsPerSecond: 32000 } : {});
@@ -258,7 +259,7 @@ export function initVoice(x) {
       mr.onstop = () => finish(); mr.onerror = () => stopRec(false);
       rec = { mr, stream, chunks, t0: performance.now(), send: false, raw: store.get('vraw', false) ? rawTap(stream) : null };
       mr.start();
-    } catch (e) { rec = null; stream.getTracks().forEach(t => t.stop()); recMode(false); toast('المايك مرضيش يبدأ 😕 جرّب تاني (' + (e?.name || '?') + ')', 4000); return; }
+    } catch (e) { rec = null; stream.getTracks().forEach(t => t.stop()); recMode(false); x.live && x.live()?.hold(false); toast('المايك مرضيش يبدأ 😕 جرّب تاني (' + (e?.name || '?') + ')', 4000); return; }
     $('recBar').classList.remove('hide'); $('recTime').textContent = '0:00'; sfx('pop');
     rec.timer = setInterval(() => {
       if (!rec) return;
@@ -271,7 +272,7 @@ export function initVoice(x) {
   async function finish() {
     const r = rec; if (!r) return; rec = null; clearInterval(r.timer);
     const raw = r.raw && r.raw();
-    r.stream.getTracks().forEach(t => t.stop()); recMode(false);
+    r.stream.getTracks().forEach(t => t.stop()); recMode(false); x.live && x.live()?.hold(false);
     $('recBar').classList.add('hide');
     const dur = (performance.now() - r.t0) / 1000;
     if (!r.send) { toast('اتلغت 🗑️', 1200); return; }
@@ -295,5 +296,5 @@ export function initVoice(x) {
     } catch (e) { console.warn('voice send', e); toast('الرسالة الصوتية متبعتتش 😕 شوف النت وسجّلها تاني', 4500); }
     finally { clearTimeout(slow); }
   }
-  return { voiceEl, startRec, stopRec };
+  return { voiceEl, startRec, stopRec, busy: () => !!rec || asking };
 }

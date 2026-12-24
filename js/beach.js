@@ -1,8 +1,8 @@
 // 🏖️ الشاطئ (نسخة 161، طلب محمد): رمل نازل للبحر، وموج بييجي لحد الرمل ويرجع ويسيبه مبلول، وعوم بلبس بحر محتشم، والهدوم بتتبل وتنشف،
 // وشيزلونج وغروب سوا، وبياعين درة وفريسكا وآيس كريم. الموج ماشي على ساعة الشبكة فهو نفسه عند الاتنين.
 import * as THREE from 'three';
-import { V, clamp, lerp, sm, rng, cv, tex, Kit, SOLID, sign, panel, loopWalk, walkTick, makeVenue, bpos, dirs } from './venue.js?v=169';
-import { plantTrees, floraTick } from './flora.js?v=169';
+import { V, clamp, lerp, sm, rng, cv, tex, Kit, SOLID, sign, panel, loopWalk, walkTick, makeVenue, bpos, dirs } from './venue.js?v=170';
+import { plantTrees, floraTick } from './flora.js?v=170';
 
 const L0 = -.28, UP = V(0, 1, 0);
 export const bed = z => { const d = Math.max(0, 1 - z); return -.062 * d - .0035 * d * d; };

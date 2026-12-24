@@ -33,3 +33,4 @@ node tools/release.mjs --check # لازم يقول ✓
 - Cinema films (v157), streamed from their official YouTube channels: Spring, Big Buck Bunny, Sintel, Charge, Wing It!, Sprite Fright © Blender Foundation / Blender Studio (CC BY, studio.blender.org). The posters in the game are our own drawings
 - Firebase JS SDK 10.12.2 in `vendor/firebase` (Apache License 2.0, © Google LLC)
 - Sounds: real recordings (CC0 / public domain, plus Oculus Audio Pack 01 by Oculus VR, LLC under CC BY 4.0). Full list in `sounds/CREDITS.md`
+- Live microphone (v170): peer-to-peer WebRTC; Google and Cloudflare public STUN; free public TURN relay by the Open Relay Project (metered.ca). Nothing is recorded

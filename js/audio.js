@@ -7,14 +7,24 @@ const put = (k, v) => { try { localStorage.setItem('beitna_' + k, JSON.stringify
 let sfxOn = get('sfx', true);
 
 // الآيفون: يحترم زرار الصامت، ويسيب المزيكا اللي شغالة عندك من غير ما يقطعها
-function session(type) { try { if (navigator.audioSession && navigator.audioSession.type !== type) navigator.audioSession.type = type; } catch { } }
+// المايك اللايف (js/live.js): 1 = بسمع حبيبي (يتسمع حتى لو الموبايل صامت)، 2 = المايك مفتوح (لازم play-and-record طول ما هو مفتوح، وإلا الآيفون بيقفله)
+let want = 'ambient', live = 0;
+function session(type) {
+  want = type; if (live === 2) type = 'play-and-record'; else if (live && type === 'ambient') type = 'playback';
+  try { if (navigator.audioSession && navigator.audioSession.type !== type) navigator.audioSession.type = type; } catch { }
+}
 session('ambient');
+export function liveMode(n) { if (live !== n) { live = n; session(want); } }
+// صوت اللعبة بيوطى لما حد يتكلم في المايك وبيرجع بالراحة. duckNow() للتلفزيون والسينما لأن صوتهم من يوتيوب مش من هنا
+let duckK = 1;
+export function duck(k) { if (k === duckK) return; const dn = k < duckK; duckK = k; if (master) master.gain.setTargetAtTime(k, ctx.currentTime, dn ? .06 : .35); }
+export const duckNow = () => duckK;
 
 function init() {
   if (ctx) return;
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
   try { ctx = new AC({ latencyHint: 'interactive' }); } catch { ctx = new AC(); }
-  master = ctx.createGain(); master.gain.value = 1;
+  master = ctx.createGain(); master.gain.value = duckK;
   // ليميتر خفيف عشان لو أصوات كتير اشتغلت مع بعض متشوّشش
   const comp = ctx.createDynamicsCompressor();
   comp.threshold.value = -10; comp.knee.value = 8; comp.ratio.value = 6; comp.attack.value = .003; comp.release.value = .2;

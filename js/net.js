@@ -1,5 +1,5 @@
 // الأونلاين: Firebase Realtime Database + وضع تجربة من غير نت
-import { firebaseConfig } from './config.js?v=169';
+import { firebaseConfig } from './config.js?v=170';
 
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const online = !!firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith('PASTE');
@@ -54,6 +54,8 @@ export class LocalNet {
   onChat(f) { (this.chatSubs ||= []).push(f); }
   event(to, ev) { }
   onEvent(f) { }
+  onLink(f) { }
+  bye(path) { }
   setShared(k, v) { this.set('shared/' + k, v); }
   onShared(f) { this.on('shared', sharedChanges(f)); }
 }
@@ -61,7 +63,7 @@ export class LocalNet {
 /* ---------- Firebase ---------- */
 class FireNet {
   async init() {
-    const { app: { initializeApp }, auth, db } = await import('./fb.js?v=169');
+    const { app: { initializeApp }, auth, db } = await import('./fb.js?v=170');
     this.D = db;
     const app = initializeApp(firebaseConfig);
     // ?fresh = هوية جديدة مؤقتة (للتجربة من نفس الجهاز كلاعب تاني)
@@ -126,6 +128,9 @@ class FireNet {
     let first = true;
     this.D.onValue(this.r(`ev/${this.uid}`), s => { if (first) { first = false; return; } const v = s.val(); v && f(v); });
   }
+  // المايك اللايف: f(true/false) لما النت يوصل أو يقطع، و bye(path) بتخلي السيرفر يمسح المكان ده لو الموبايل اختفى
+  onLink(f) { return this.D.onValue(this.D.ref(this.db, '.info/connected'), s => f(s.val() === true)); }
+  bye(path) { this.D.onDisconnect(this.r(path)).remove(); }
   setShared(k, v) { this.D.set(this.r(`shared/${k}`), v); }
   onShared(f) { const g = sharedChanges(f); this.D.onValue(this.r('shared'), s => g(s.val())); }
 }

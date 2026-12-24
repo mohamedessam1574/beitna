@@ -2,6 +2,7 @@
 // الفيديو نفسه iframe يوتيوب رسمي ورا الـ canvas، والشاشة في اللعبة بتتخرم (شفافة) فالفيديو يبان مكانها بالظبط
 // وأي حاجة قدام التلفزيون (شخصية، حيطة) بتغطيه طبيعي.
 import * as THREE from 'three';
+import { duckNow } from './audio.js?v=170';
 
 // القنوات: بس البث الرسمي اللي القنوات نفسها منزلاه لايف على يوتيوب
 // c = رقم القناة على يوتيوب (بيجيب اللايف الحالي حتى لو البث اتعاد)، v = رقم الفيديو اللايف (احتياطي)
@@ -212,7 +213,7 @@ export function initTV(ctx) {
     if (!player || !player.setVolume) return;
     const v = targetVol();
     const mute = v < (ios ? .06 : .02) || farMute || needTap;
-    const vol = Math.round(v * 20) * 5;
+    const vol = Math.round(v * duckNow() * 20) * 5;   // بيوطى لما حد يتكلم في المايك (js/live.js)
     try {
       if (force || mute !== lastMut) {
         if (mute) player.mute(); else { player.unMute(); unmuteChk = 1.6; unmuteAt = performance.now(); }

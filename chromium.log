@@ -1,0 +1,12 @@
+  open 178 90055 ms
+  open 179 90044 ms
+  open 178 90035 ms
+  open 179 90022 ms
+ 451 BAD  lobby ""
+STOP page.evaluate: TypeError: Cannot read properties of null (reading 'click')
+    at eval (eval at evaluate (:290:30), <anonymous>:1:31)
+    at UtilityScript.evaluate (<anonymous>:292:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at p.clk (/Users/runner/work/beitna/beitna/ci/net.mjs:19:20)
+    at /Users/runner/work/beitna/beitna/ci/net.mjs:26:123
+chromium FAILED 2

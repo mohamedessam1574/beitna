@@ -696,6 +696,26 @@ body.intrip #toast{display:none!important}
 .rs-bill{max-width:320px;margin:0 auto}.rs-bill p{margin:4px 0 8px;text-align:center;color:#7a6a5c;font-size:13px}
 .rs-bill>div:not(.rs-tip){display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px dashed #cdbb9c}.rs-bill>.t{border:0;border-top:2px solid #33261d;margin-top:6px;font-size:18px}
 .rs-menu .btn,.rs-bill .btn{width:100%}
+
+/* 🖼️ لوحات الحيطان (pics.js) */
+.picbar{gap:6px}
+.picbar .bld-row{flex-wrap:wrap;justify-content:center}
+.picols{display:inline-flex;gap:6px;align-items:center;background:rgba(255,255,255,.94);border-radius:14px;padding:4px 8px}
+.bld-row .picols button{width:32px;height:32px;padding:0;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #b9b2a8}
+.bld-row .picols button.on{box-shadow:0 0 0 3px #2f9e6a}
+body.picking .tag,body.picking .mark,body.picking #banner,body.picking #hud .top,body.picking #hud .stats,body.picking #doorstack{display:none!important}
+.piccrop canvas{border-radius:4px;touch-action:none}
+.shop .ic svg{display:block;margin:0 auto}
+.picit .ic img{width:64px;height:64px;object-fit:contain;border-radius:8px;background:#efe7da;display:block;margin:0 auto}
+.picit small{display:block;color:var(--muted);font-weight:700;font-size:12px}
+.shop .picit button+button{margin-top:5px}
+.shop .picit button.lt{background:#f1e6da;color:#5a4a3c}
+.picbig{text-align:center}
+.picbig img{max-width:min(78vw,560px);max-height:66vh;border:8px solid #fff;border-radius:6px;box-shadow:0 8px 26px rgba(0,0,0,.35)}
+.picbig small{display:block;margin-top:8px;color:var(--muted);font-weight:700}
+@media (orientation:landscape) and (max-height:480px){.picbar .bld-top{padding:3px 12px}.picbar .bld-row button{padding:7px 11px;font-size:13px}.picbar .bld-row .picols button{width:28px;height:28px;padding:0}}
+.picrow{display:flex;gap:8px}.picrow .btn{flex:1}
+body.picking .toast{pointer-events:none;top:calc(env(safe-area-inset-top) + 12px);bottom:auto}
 /* عربيات التصادم: العدّاد والوقت (نسخة 167) */
 .cn-hud.bp{justify-content:flex-start;right:84px;left:150px}
 .cn-hud.bp button{font-size:13px;padding:8px 12px}

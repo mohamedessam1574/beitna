@@ -2,15 +2,16 @@
 // الطيار بيرن الجرس وبيسلّمك الكرتونة وتفتحها بإيدك. مكونات الطبخ بتتشترى وبتخلص من التلاجة،
 // تكييف بيبرّد أو يدفّي الأوضة، ميكروويف، بلايستيشن بماتش كورة حقيقي، شاشة أكبر، وهدايا تديها لحبيبك بإيدك.
 import * as THREE from 'three';
-import { SHOP } from './world.js?v=168';
-import { OUTFITS } from './avatar.js?v=168';
-import { DISHES } from './kitchen.js?v=168';
-import { dock } from './doorstack.js?v=168';
+import { SHOP } from './world.js?v=169';
+import { OUTFITS } from './avatar.js?v=169';
+import { DISHES } from './kitchen.js?v=169';
+import { dock } from './doorstack.js?v=169';
 
 /* ======================= الكتالوج ======================= */
 export const CATS = [
   { id: 'dev', n: 'أجهزة', ic: '🔌' },
   { id: 'fur', n: 'أثاث وزينة', ic: '🛋️' },
+  { id: 'pic', n: 'لوحات', ic: '🖼️' },
   { id: 'mkt', n: 'سوبرماركت', ic: '🛒' },
   { id: 'gift', n: 'هدايا', ic: '🎁' },
   { id: 'wear', n: 'لبس', ic: '👕' },
@@ -105,11 +106,12 @@ export function initShop(ctx) {
     ...Object.entries(MKT).map(([id, s]) => ({ id, ...s, lvl: 1, cat: 'mkt' })),
     ...Object.entries(GIFTS).map(([id, s]) => ({ id, ...s, lvl: s.lvl || 1, cat: 'gift' })),
     ...Object.entries(WEAR).map(([id, s]) => ({ id, name: s.n, icon: s.ic, price: s.price, lvl: 1, cat: 'wear' })),
+    ...(ext.pic ? ext.pic.items() : []),   // البراويز (pics.js)
   ];
   const hashStr = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
   function deal() {
     const day = Math.floor((now() + 2 * 3600e3) / 864e5), w = Math.floor(day / 3);
-    const list = allItems().filter(s => s.price >= 30);
+    const list = allItems().filter(s => s.price >= 30 && s.cat !== 'pic');
     const h = hashStr(w + ':' + (ctx.house() || ''));
     const s = list[h % list.length], off = [20, 25, 30, 40][(h >>> 8) % 4];
     const ends = (w + 1) * 3 * 864e5 - 2 * 3600e3;
@@ -142,6 +144,7 @@ export function initShop(ctx) {
     const s = findItem(cat, id); if (!s) return;
     if (cat === 'dev' || cat === 'fur') { if (owns(id)) return toast('عندكم واحد خلاص ✅'); if (pendingOf(cat, id)) return toast('ده جاي في الطريق 🛵'); }
     if (cat === 'wear' && (hasOutfit(id) || pendingOf(cat, id))) return toast('اللبس ده عندك أو جاي في الطريق 👕');
+    if (cat === 'pic' && !ext.pic.can()) return;
     if (lvl() < (s.lvl || 1)) return toast(`محتاجين لفل ${s.lvl} 🔒`);
     const price = priceOf(s);
     const res = await net.tx('eco', cur => { cur = cur || { coins: 0, xp: 0, love: 0 }; if ((cur.coins || 0) < price) return undefined; return { ...cur, coins: cur.coins - price }; });
@@ -149,17 +152,18 @@ export function initShop(ctx) {
     sfx('cash'); ctx.payAnim(price);
     // لو في طلب لسه في الطريق نضيفه عليه (الطيار بيجيب كله مرة واحدة)
     const t = now(), add = { c: cat, k: id, by: uid() };
-    let merged = false;
+    let merged = false, oid = null;
     const way = Object.values(orders).find(o => o && o.st === 'way' && o.eta - t > (FAST ? 3000 : 12000));
     if (way) {
       const r = await net.tx('shop/orders/' + way.id, cur => cur && cur.st === 'way' ? { ...cur, items: [...(cur.items || []), add], eta: Math.min(cur.eta + (FAST ? 800 : 8000), cur.t + (FAST ? 18000 : 120000)) } : undefined);
-      merged = r.committed;
+      merged = r.committed; oid = way.id;
     }
     if (!merged) {
-      const id2 = 'o' + t;
+      const id2 = oid = 'o' + t;
       const eta = t + (FAST ? 12000 : (cat === 'mkt' ? 40000 : 55000) + Math.random() * 20000);
       await net.set('shop/orders/' + id2, { id: id2, by: uid(), name: ctx.myName(), items: [add], t, eta, st: 'way' });
     }
+    if (cat === 'pic') ext.pic.bought(id, oid);
     toast(merged ? `${s.icon} ${s.name} اتضاف للطلب اللي جاي 🛵` : `اتطلب ${s.icon} ${s.name} 🛵 الطيار جاي في السكة`, 3000);
     open();
   }
@@ -262,12 +266,14 @@ export function initShop(ctx) {
       else if (x.c === 'mkt') { const s = MKT[x.k]; if (s) { mk[x.k] = (mk[x.k] || 0) + s.u; got.push(s.icon); } }
       else if (x.c === 'gift') { gf[x.k] = (gf[x.k] || 0) + 1; got.push(GIFTS[x.k]?.icon || '🎁'); }
       else if (x.c === 'wear') { await net.set(`shop/wear/${x.by || uid()}/${x.k}`, true); got.push(WEAR[x.k]?.ic || '👕'); }
+      else if (x.c === 'pic') got.push('🖼️');   // البرواز متسجّل من ساعة الشرا، وبيبقى جاهز لما كرتونته تتفتح
     }
     if (Object.keys(mk).length) await net.tx('shop/pantry', cur => { const o2 = { ...(cur || {}) }; for (const [k, n] of Object.entries(mk)) o2[k] = (o2[k] || 0) + n; return o2; });
     if (Object.keys(gf).length) await net.tx('shop/inv/' + uid(), cur => { const o2 = { ...(cur || {}) }; for (const [k, n] of Object.entries(gf)) o2[k] = (o2[k] || 0) + n; return o2; });
     sfx('success');
     const hasM = Object.keys(mk).length, hasG = Object.keys(gf).length, hasW = its.some(x => x.c === 'wear');
     toast(`فتحت الكرتونة: ${got.join(' ')} 🎉${hasM ? ' الحاجة اتحطت في التلاجة 🧊' : ''}${hasG ? ` الهدية معاك، روح لحبيبك ودوس عليه 🎁` : ''}${hasW ? ' اللبس في الدولاب 👕' : ''}`, 4500);
+    if (its.some(x => x.c === 'pic') && ext.pic) ext.pic.opened();
     const dv = its.find(x => x.c === 'dev' || x.c === 'fur');
     if (dv) ctx.focus(dv.k);
   }
@@ -768,11 +774,11 @@ export function initShop(ctx) {
   /* ======================= لوحة المحل ======================= */
   function card(s, cat) {
     const L = lvl(), d = deal(), isDeal = d.id === s.id && d.cat === cat, price = priceOf(s);
-    const own = (cat === 'dev' || cat === 'fur') && owns(s.id), wearOwn = cat === 'wear' && hasOutfit(s.id), pend = pendingOf(cat, s.id) && cat !== 'mkt' && cat !== 'gift';
+    const own = (cat === 'dev' || cat === 'fur') && owns(s.id), wearOwn = cat === 'wear' && hasOutfit(s.id), pend = pendingOf(cat, s.id) && cat !== 'mkt' && cat !== 'gift' && cat !== 'pic';
     const locked = L < (s.lvl || 1), poor = ctx.eco().coins < price;
     let lbl = own || wearOwn ? 'عندكم ✅' : pend ? 'في الطريق 🛵' : locked ? `🔒 لفل ${s.lvl}` : `${money(price)}`;
     const extra = cat === 'mkt' ? `<small>${s.u} ${s.un} · عندكم ${P()[s.id] || 0}</small>` : cat === 'gift' ? `<small>${myInv()[s.id] ? `معاك ${myInv()[s.id]}` : `+${s.love} ❤️`}</small>` : s.d ? `<small>${s.d}</small>` : '';
-    return `<div class="item ${own || wearOwn ? 'own' : ''} ${isDeal ? 'deal' : ''}">${isDeal ? `<i class="dealtag">-${d.off}%</i>` : ''}<span class="ic">${s.icon}</span><b>${esc(s.name)}</b>${extra}
+    return `<div class="item ${own || wearOwn ? 'own' : ''} ${isDeal ? 'deal' : ''}">${isDeal ? `<i class="dealtag">-${d.off}%</i>` : ''}<span class="ic">${s.art || s.icon}</span><b>${esc(s.name)}</b>${extra}
       <button data-buy="${cat}:${s.id}" ${own || wearOwn || pend || locked || poor ? 'disabled' : ''}>${isDeal && !own && !wearOwn && !pend && !locked ? `<s>${s.price}</s> ` : ''}${lbl}</button></div>`;
   }
   function open(fridge) {
@@ -788,17 +794,19 @@ export function initShop(ctx) {
     let items = [];
     if (tab === 'dev') items = DEV.map(s => card(s, 'dev'));
     if (tab === 'fur') items = SHOP.map(s => card(s, 'fur'));
+    if (tab === 'pic') items = ext.pic ? ext.pic.items().map(s => card(s, 'pic')) : [];
     if (tab === 'mkt') items = Object.entries(MKT).map(([id, s]) => card({ id, ...s, lvl: 1 }, 'mkt'));
     if (tab === 'gift') items = Object.entries(GIFTS).map(([id, s]) => card({ id, ...s }, 'gift'));
     if (tab === 'wear') items = Object.entries(WEAR).map(([id, s]) => card({ id, name: s.n, icon: s.ic, price: s.price, lvl: 1 }, 'wear'));
     if (tab === 'svc') items = ext.svc ? ext.svc.items() : [];   // خدمات (الخدامة، نسخة 142)
-    const note = tab === 'mkt' ? '<p class="shnote">كل أكلة بتاخد مكوناتها من التلاجة، ولما تخلص لازم تطلبوا تاني 🧊</p>' : tab === 'gift' ? '<p class="shnote">الهدية بتيجي ديليفري، وبعدين تدوس على حبيبك وتديهاله بإيدك ❤️</p>' : tab === 'wear' ? '<p class="shnote">اللبس بيوصل لدولابك، وتلبسه من الدولاب في أوضة النوم 👕</p>' : '';
+    const note = tab === 'mkt' ? '<p class="shnote">كل أكلة بتاخد مكوناتها من التلاجة، ولما تخلص لازم تطلبوا تاني 🧊</p>' : tab === 'gift' ? '<p class="shnote">الهدية بتيجي ديليفري، وبعدين تدوس على حبيبك وتديهاله بإيدك ❤️</p>' : tab === 'wear' ? '<p class="shnote">اللبس بيوصل لدولابك، وتلبسه من الدولاب في أوضة النوم 👕</p>' : tab === 'pic' && ext.pic ? ext.pic.note() : '';
     const html = `<p style="margin:0 2px 6px;color:var(--muted);font-weight:700">معاكم ${money(ctx.eco().coins)} · لفل ${lvl()} · التوصيل ببلاش 🛵</p>` + dealHTML + ordHTML + tabs + note + `<div class="shop">${items.join('')}</div>`;
     ctx.openPanel('shop', fridge ? '🧊 التلاجة والسوبرماركت' : '🛍️ المحل', html);
     const body = ctx.$('panelBody');
     body.onclick = e => {
       const t = e.target.closest('[data-tab]'); if (t) { sfx('click'); tab = t.dataset.tab; return open(); }
       const sv = e.target.closest('[data-svc]'); if (sv && !sv.disabled && ext.svc) { sfx('click'); return ext.svc.buy(sv.dataset.svc); }
+      if (e.target.closest('[data-pics]') && ext.pic) { sfx('click'); return ext.pic.panel(); }
       const b = e.target.closest('[data-buy]'); if (b && !b.disabled) { const [c, id] = b.dataset.buy.split(':'); buy(c, id); }
     };
   }
@@ -855,7 +863,7 @@ export function initShop(ctx) {
   }
 
   /* ======================= السيرفر ======================= */
-  net.on('shop/orders', v => { orders = v || {}; });
+  net.on('shop/orders', v => { orders = v || {}; ext.pic && ext.pic.relist && ext.pic.relist(); });
   net.on('shop/pantry', v => {
     pantry = v || null;
     // أول مرة: التلاجة فيها شوية حاجات تبدأوا بيها
@@ -870,6 +878,7 @@ export function initShop(ctx) {
 
   return {
     acOn, open: () => open(), ext, openTab: t => { tab = t; open(); }, act, psOn: () => !!(ps && ps.on), update, marks, onEvent, mateActions, extraProp, drawTV, hasOutfit,
+    orderSt: id => orders[id] ? orders[id].st : null,
     ringing: () => !!(ringing() && guy && guy.phase === 'door'),
     guyChar: () => guy && guy.c && guy.c.root.visible ? guy.c : null,
     missing, missTxt, use, pantry: P, mkt: MKT,

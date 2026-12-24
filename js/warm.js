@@ -7,7 +7,7 @@ export function initWarm({ renderer, scene, camera }) {
   const props = renderer.properties, now = () => performance.now();
   const nap = ms => new Promise(r => setTimeout(r, ms));
   let hard = 0;                       // ورا شاشة مغطية: من غير حد في اللقطة الواحدة
-  const Q = [], seenQ = new WeakSet();
+  const far = [], Q = [], seenQ = new WeakSet();
   const has = o => (o.isMesh || o.isPoints || o.isLine || o.isSprite) && o.material;
   const mats = o => Array.isArray(o.material) ? o.material : [o.material];
   const TEX = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap', 'alphaMap', 'clearcoatNormalMap', 'bumpMap'];
@@ -31,7 +31,7 @@ export function initWarm({ renderer, scene, camera }) {
     const nT = T.size || 1, nP = P.size || 1; let dT = 0;
     for (const x of T) { try { renderer.initTexture(x); } catch { } onP && onP(.4 + .2 * ++dT / nT); await breathe(); if (late()) return false; }
     while (P.size) {
-      for (const p of [...P]) { let ok = true; try { ok = p.isReady(); } catch { } if (!ok) continue; P.delete(p); try { renderer.newPrograms = 1; renderer.useNow(p); } catch { } await breathe(); if (late()) return false; }
+      for (const p of [...P]) { let ok = true; try { ok = p.isReady(); } catch { } if (!ok) continue; P.delete(p); try { renderer.prime(p); } catch { } await breathe(); if (late()) return false; }
       onP && onP(.6 + .4 * (1 - P.size / nP));
       if (P.size) { await nap(20); t = now(); } if (late()) return false;
     }
@@ -53,12 +53,14 @@ export function initWarm({ renderer, scene, camera }) {
   let odd = 0;
   return {
     ready, later, reveal, get left() { return Q.length; },
+    // ورا شاشة التحميل بنرسم كل اللي في البيت مرة، حتى اللي مش قدام الكاميرا، عشان أول لفّة بالكاميرا متوقّفش (نسخة 183)
+    wide(on) { if (on) { if (!far.length) for (const o of list(scene, false)) if (o.frustumCulled) { o.frustumCulled = false; far.push(o); } } else { far.forEach(o => { o.frustumCulled = true; }); far.length = 0; } },
     cover(on) { hard = Math.max(0, hard + (on ? 1 : -1)); },
     // قبل كل رسمة: قد إيه مسموح يتجهّز في اللقطة دي
     tick(busyMs) {
       const r = renderer; r.skipped = 0;
-      if (hard) { r.newPrograms = r.newCompiles = r.newTextures = 1e3; return; }
-      r.newPrograms = 2; r.newCompiles = 2; r.newTextures = 1;
+      if (hard) { r.newCompiles = r.newTextures = 1e3; r.newPrograms = 6; return; }
+      r.newPrograms = busyMs > 60 ? 1 : 2; r.newCompiles = 2; r.newTextures = 1;   // اللقطة اللي فاتت كانت تقيلة: نسيب الموبايل ياخد نفسه
       if (Q.length && !(busyMs > 40 && (odd ^= 1))) {
         const t = now();
         while (Q.length && now() - t < 3) {

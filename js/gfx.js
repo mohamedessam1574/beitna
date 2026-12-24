@@ -148,9 +148,7 @@ export function initGfx({ renderer, scene, camera, world, isMobile, store, lite,
     const sun = ctx.sun;
     const size = hi ? 2048 : (isMobile ? 1024 : 2048);
     if (sun.shadow.mapSize.x !== size) { sun.shadow.mapSize.set(size, size); sun.shadow.map?.dispose(); sun.shadow.map = null; }
-    const type = hi ? THREE.PCFSoftShadowMap : (isMobile ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap);
-    if (renderer.shadowMap.type !== type && !ctx.soft) {   // soft: نزول لوحده وسط اللعب، من غير ما نجهّز كل الألوان من الأول (كانت اللعبة بتقف ثواني)
-      renderer.shadowMap.type = type; scene.traverse(o => { if (o.material && !Array.isArray(o.material)) o.material.needsUpdate = true; }); }
+    // نوع الضل واحد في العالية والعادية (نسخة 183): لو اتغيّر، كارت الشاشة بيجهّز كل ألوان البيت من الأول واللعبة بتقف ثواني. الفرق بينهم في الدقة وحجم الضل
     sun.shadow.radius = hi ? 3 : 1;
     // العفش الحقيقي بياخد ضل من نفسه ومن اللي جنبه في العالية بس
     scene.traverse(o => { if (o.isMesh && o.userData.up) o.receiveShadow = hi || !isMobile; });

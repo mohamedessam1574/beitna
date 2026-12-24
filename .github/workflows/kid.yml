@@ -5,7 +5,7 @@ jobs:
   mac:
     strategy: { fail-fast: false, matrix: { job: [speed-webkit, speed-chromium, play] } }
     runs-on: macos-15
-    timeout-minutes: 25
+    timeout-minutes: 28
     steps:
       - uses: actions/checkout@v4
       - run: |

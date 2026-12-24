@@ -1,7 +1,7 @@
 // 🚼 حركة الطفل زي الحقيقة (نسخة 183): كل وضعية متحسوبة بمقاس جسمه في السن ده، والإيدين والرجلين بيلزقوا في الأرض أو الكنبة فعلًا.
 // التقليب، القعدة، الحبو، الوقوف سنّد، المشي المتطوّح، الوقعة والقومة. ومن سن سنتين ونص بيمشي زي الكبار (نفس حركاتهم على مقاسه).
 import * as THREE from 'three';
-import { KidMesh, loadKid, monthsOf, heightOf } from './kidmesh.js?v=183';
+import { KidMesh, loadKid, monthsOf, heightOf } from './kidmesh.js?v=184';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion(), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, ss = t => { t = clamp(t); return t * t * (3 - 2 * t); }, TAU = Math.PI * 2;
 const angLerp = (a, b, k) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return a + d * k; };
@@ -88,9 +88,9 @@ export class KidBody {
   floor(P) { const h = this.h; for (const l of P.l) l.t.y = Math.max(l.t.y, h * .032); for (const a of P.a) a.t.y = Math.max(a.t.y, h * .022); }
 
   sitting(P, { arms = 'lap', lean = 0, legs = 'v' } = {}) {   // بالفستان رجليها جنب بعض
-    if (this.inSkirt) legs = 'close';
+    if (this.inSkirt && legs !== 'hang') legs = 'close';
     const h = this.h, t = this.t, M = this.L, u = M.lu + M.ll, wob = Math.sin(t * 1.1) * .02 * (this.months < 9 ? 2 : 1); P.pp.set(0, this.bum, -.06 * h); P.pq.copy(E(-.10, 0, wob * .5)); const cq = P.cq.copy(E(.10 + lean + (this.months < 9 ? .12 : 0), Math.sin(t * .37) * .08, wob)); P.hq.copy(E(.02 + lean * .3, 0, -wob));
-    for (let i = 0; i < 2; i++) { const s = i ? -1 : 1, l = P.l[i], wig = Math.sin(t * 2.3 + i * 2) * .012; if (legs === 'v') { l.t.set(s * u * .46, h * .04, -.06 * h + u * .80); l.p.set(s * .55, 1, .1); } else if (legs === 'close') { l.t.set(s * u * .11, h * .04, -.06 * h + u * .955); l.p.set(s * .06, 1, .05); } else { l.t.set(s * u * .10, h * .036, -.06 * h + u * .50); l.p.set(s, .35, .3); } l.t.x += wig * h; l.f.set(s * .35, .9, .35); l.n.set(s * .2, .4, -1); l.o = legs === 'v' ? .7 : legs === 'close' ? .1 : .3; if (legs === 'close') { l.f.set(s * .12, .95, .3); l.n.set(0, .3, -1); } }
+    for (let i = 0; i < 2; i++) { const s = i ? -1 : 1, l = P.l[i], wig = Math.sin(t * 2.3 + i * 2) * .012; if (legs === 'v') { l.t.set(s * u * .46, h * .04, -.06 * h + u * .80); l.p.set(s * .55, 1, .1); } else if (legs === 'close') { l.t.set(s * u * .11, h * .04, -.06 * h + u * .955); l.p.set(s * .06, 1, .05); } else if (legs === 'hang') { l.t.set(s * (.055 * h + wig * h), this.bum - M.ll * .92 + Math.sin(t * 1.7 + i * 2.4) * .012 * h, M.lu * .80 + Math.sin(t * 1.3 + i * 2.6) * .03 * h); l.p.set(s * .12, .5, 1); } else { l.t.set(s * u * .10, h * .036, -.06 * h + u * .50); l.p.set(s, .35, .3); } l.t.x += wig * h; l.f.set(s * .35, .9, .35); l.n.set(s * .2, .4, -1); l.o = legs === 'v' ? .7 : legs === 'close' ? .1 : .3; if (legs === 'close') { l.f.set(s * .12, .95, .3); l.n.set(0, .3, -1); } if (legs === 'hang') { l.o = .8; l.f.set(s * .15, -.25, 1); l.n.set(0, 1, .2); } }
     this.armsUp(P, arms); return P;
   }
   // الدراعات من الصدر: lap حضن، clap، wave، up، reach، play، guard (مشي أول مرة)، side
@@ -184,7 +184,8 @@ export class KidBody {
     if (md === 'sleep' || md === 'nap') { if ((S.t -= dt) <= 0) { S.t = 24 + Math.random() * 30; S.roll = Math.abs(S.roll) > .5 ? 0 : (Math.random() < .5 ? 1 : -1) * 1.45; S.head = (Math.random() - .5) * 1.1; } this.roll += (S.roll - this.roll) * (1 - Math.exp(-dt * 1.3)); this.lying(P, this.roll, { arms: Math.abs(S.roll) < .5 ? 'up' : 'none', head: S.head || .4, flip: this.flip || 0 }); this.twitch(P, dt); return 2.4; }
     if (md === 'lie') { const p = clamp((Math.abs(this.roll) - 2.4) / .7) * clamp((m - 2.5) / 2.5); this.lying(P, this.roll, { kick: 1 - clamp(Math.abs(this.roll) / 1.2) * .7, arms: this.toy ? 'play' : Math.sin(this.t * .13) > .2 ? 'play' : 'up', prop: p, head: Math.sin(this.t * .5) * .4 * (1 - clamp(Math.abs(this.roll))), flip: this.flip || 0 }); return this.rl ? 9 : 5; }
     if (md === 'crawl') { if (mv || this.still < .5) { this.crawling(P); return 12; } this.sitting(P, { arms: this.arms || 'lap' }); return 5; }
-    if (md === 'sit' || md === 'sitread') { this.sitting(P, { arms: this.arms || 'lap', legs: this.inSkirt ? 'close' : m > 30 ? 'ring' : 'v' }); return 5; }
+    if (md === 'seat') { this.sitting(P, { arms: this.arms || 'lap', legs: 'hang', lean: this.recline ? -this.recline : 0 }); return 6; }   // كرسي الأكل أو عربية الأطفال
+    if (md === 'sit' || md === 'sitread') { this.sitting(P, { arms: this.arms || 'lap', lean: this.legs ? .38 : 0, legs: this.inSkirt ? 'close' : this.legs || (m > 30 ? 'ring' : 'v') }); return 5; }
     if (md === 'cry' && m < 60) { this.sitting(P, { arms: 'eyes', lean: .08 }); return 5; }
     if (mv) { this.walking(P); return 16; }
     const A = { wave: 'wave', laugh: 'clap', clap: 'clap', dance: 'up', clean: 'play', cry: 'eyes', up: 'up' }[md];
@@ -273,8 +274,8 @@ export class KidBody {
 
   /* ---------------- الوش ---------------- */
   doFace(dt, feel) {
-    const slp = this.mode === 'sleep' || this.mode === 'nap', F = this.face, f = feel || (slp ? 'sleep' : this.feel), t = this.t; let T = { smile: 0, open: 0, cry: 0, sad: 0, wow: 0, flush: 0, blink: 0 };
-    if (f === 'smile' || f === 'happy') { T.smile = .8; T.open = .10; } else if (f === 'laugh') { T.smile = 1; T.open = .45 + Math.sin(t * 9) * .15; } else if (f === 'cry') { T.cry = .85 + Math.sin(t * 3.2) * .15; T.flush = 1; T.open = Math.max(0, Math.sin(t * 1.6)) * .2; } else if (f === 'sad') { T.sad = .8; T.flush = .2; } else if (f === 'wow') { T.wow = 1; T.open = .25; } else if (f === 'eat') { T.open = Math.max(0, Math.sin(t * 7)) * .35; } else if (f === 'talk') { T.open = Math.max(0, Math.sin(t * 13)) * .45 * (Math.sin(t * 3.1) > -.4 ? 1 : 0); T.smile = .3; } else if (!slp) T.smile = .22 + Math.sin(t * .31) * .12;
+    const slp = this.mode === 'sleep' || this.mode === 'nap' || !!this.napping, F = this.face, f = feel || (slp ? 'sleep' : this.feel), t = this.t; let T = { smile: 0, open: 0, cry: 0, sad: 0, wow: 0, flush: 0, blink: 0 };
+    if (f === 'smile' || f === 'happy') { T.smile = .8; T.open = .10; } else if (f === 'laugh') { T.smile = 1; T.open = .45 + Math.sin(t * 9) * .15; } else if (f === 'cry') { T.cry = .85 + Math.sin(t * 3.2) * .15; T.flush = 1; T.open = Math.max(0, Math.sin(t * 1.6)) * .2; } else if (f === 'sad') { T.sad = .8; T.flush = .2; } else if (f === 'wow') { T.wow = 1; T.open = .25; } else if (f === 'open') { T.open = .62; } else if (f === 'eat') { T.open = Math.max(0, Math.sin(t * 7)) * .35; } else if (f === 'talk') { T.open = Math.max(0, Math.sin(t * 13)) * .45 * (Math.sin(t * 3.1) > -.4 ? 1 : 0); T.smile = .3; } else if (!slp) T.smile = .22 + Math.sin(t * .31) * .12;
     if (slp) { T.blink = 1; T.open = Math.sin(t * .23) > .5 ? .14 : 0; } else { this.blinkT -= dt; if (this.blinkT < .13) T.blink = 1; if (this.blinkT < 0) this.blinkT = 2 + Math.random() * 4; if (f === 'cry') T.blink = Math.max(T.blink, .35); if (this.sleepy) T.blink = Math.max(T.blink, .45 + Math.sin(t * .8) * .2); }
     for (const k in T) F[k] = (F[k] || 0) + (T[k] - (F[k] || 0)) * (1 - Math.exp(-dt * (k === 'blink' ? 32 : k === 'open' ? 18 : 7))); this.k.setFace(F);
   }

@@ -1,0 +1,38 @@
+# بيتنا 🏠
+
+## ⚠️ قبل أي نشر (من نسخة 153)
+
+اللعبة بتفتح من ملفات متجمّعة في `dist/`، مش من `js/` على طول. فبعد ما تخلّص تعديلك وتدمج آخر main:
+
+```
+node tools/release.mjs 160     # بدل 160 حط رقم النسخة الجديد
+node tools/release.mjs --check # لازم يقول ✓
+```
+
+الأمر بيغيّر رقم النسخة في كل الملفات، ويجمّع اللعبة، ويكتب قايمة الملفات جوه `index.html`. ارفع `dist/` و `index.html` و `js/` مع بعض في نفس الـ commit.
+
+- لو حصل تعارض (conflict) في `dist/` أو قايمة `rel` في `index.html`: خد أي نسخة منهم وشغّل الأمر تاني.
+- لو نسيته: اللعبة هتفتح من `js/` بالطريقة القديمة، أبطأ ومن غير إعادة محاولة.
+- التجربة على الجهاز: `?local` بيشغّل ملفات `js/` مباشرة من غير تجميع، و `?local&bundle` بيشغّل المتجمّع، و `&sw` بيشغّل الحفظ على الموبايل.
+- أي ملف كود جديد لازم يتستورد بـ `import` من `js/` عشان يدخل في التجميع. لو غيّرت موديل أو صورة بنفس الاسم، الأمر بيعرف لوحده.
+
+لعبة حياة أونلاين لاتنين: بيت 3D، شات، مهمات، ونونة.
+
+- العب من هنا: https://mohamedessam1574.github.io/beitna/
+- الأونلاين شغال بـ Firebase Realtime Database، والـ Rules موجودة في `database.rules.json`.
+
+## Credits
+- Realistic characters: Universal Base Characters & Universal Animation Library by Quaternius (CC0)
+- Realistic clothed avatars and motion-capture animations: Microsoft Rocketbox Avatar Library (MIT License, © Microsoft)
+- Glam Velvet Sofa, Sheen Chair, Diffuse Transmission Plant, Specular Silk Pouf, Glass Vase Flowers: Khronos glTF Sample Assets (CC-BY 4.0, see each model's original LICENSE)
+- Wood floor textures: three.js examples (MIT); grass texture: OpenGameArt "dark grass" (CC-BY 3.0)
+- RoomEnvironment: three.js (MIT), baked into `js/envdata.js`
+- `vendor/three.module.js` (three.js r170, MIT) carries a small local change (v175): programs that are still compiling are skipped instead of blocking the frame (`renderer.asyncPrograms`). Re-apply it if the library is updated.
+- Street people (`models/crowd_*`): lighter versions made from the same Microsoft Rocketbox avatars and animations (MIT License, © Microsoft)
+- The child, all ages (`models/kid.bin`, `textures/kid_skin.webp`, v184): built from the MakeHuman base mesh, clothing helpers and morph targets (CC0, makehumancommunity.org), reworked into one light clothed child; skin and cloth textures, hair, skeleton and movement made in code for this game
+- Car, traffic vehicles, city, trees, shop signs and car radio music (v154): original, made in code for this game; shop names are invented
+- Fairground rides, coaster track, booths and fair music (v159): original, made in code for this game
+- Cinema films (v157), streamed from their official YouTube channels: Spring, Big Buck Bunny, Sintel, Charge, Wing It!, Sprite Fright © Blender Foundation / Blender Studio (CC BY, studio.blender.org). The posters in the game are our own drawings
+- Firebase JS SDK 10.12.2 in `vendor/firebase` (Apache License 2.0, © Google LLC)
+- Sounds: real recordings (CC0 / public domain, plus Oculus Audio Pack 01 by Oculus VR, LLC under CC BY 4.0). Full list in `sounds/CREDITS.md`
+- Live microphone (v170): peer-to-peer WebRTC; Google and Cloudflare public STUN; free public TURN relay by the Open Relay Project (metered.ca). Nothing is recorded

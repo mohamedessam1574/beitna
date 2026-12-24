@@ -1,6 +1,7 @@
 // 👣 حياة الطفل في البيت (نسخة 183): موبايل واحد بيقرر هيعمل إيه، والاتنين بيشوفوا نفس الحاجة في نفس اللحظة.
 // خطوات المشي الحقيقية: تقليب، قعدة، حبو، سند على الكنبة، وقعة وقومة، مشي ماسك إيدكم، وبعدين لوحده.
 import * as THREE from 'three';
+import { toyFor } from './kidplay.js?v=184';
 
 const rnd = (a, b) => a + Math.random() * (b - a), pickW = L => { let s = L.reduce((a, b) => a + b[1], 0), k = Math.random() * s; for (const [v, w] of L) if ((k -= w) <= 0) return v; return L[0][0]; };
 const interp = (x, xs, ys) => { if (x <= xs[0]) return ys[0]; for (let i = 1; i < xs.length; i++) if (x <= xs[i]) return ys[i - 1] + (ys[i] - ys[i - 1]) * (x - xs[i - 1]) / (xs[i] - xs[i - 1]); return ys[ys.length - 1]; };
@@ -42,19 +43,21 @@ export function initKidLife(ctx, B) {
   // الوقعات: كتير أول المشي، وبتقل مع السن ومع التدريب وانتوا ماسكين إيده
   const fallP = () => interp(months(), [12, 13.5, 16, 20, 26], [.5, .38, .2, .08, .02]) * Math.max(.35, 1 - .08 * (B.practice() || 0));
   function walkSteps(g) { const o = []; if (months() >= 12 && Math.random() < fallP()) { const p = route(g.x, g.z); if (p) { let d = rnd(.7, 1.6), px = L.x, pz = L.z; for (const [x, z] of p) { const s = Math.hypot(x - px, z - pz); if (s >= d) { o.push({ a: 'go', x: +(px + (x - px) * d / s).toFixed(2), z: +(pz + (z - pz) * d / s).toFixed(2) }); o.push({ a: 'fall', cry: Math.random() < .25 ? 1 : 0 }, { a: 'up' }); break; } d -= s; px = x; pz = z; } } } o.push(g); return o; }
+  // تروح لصندوق اللعب الأول وتجيب لعبة، أو تلعب في مكانها
+  const play = (d, f) => { const t = world.items.crib && Math.random() < .3 ? grid.nearestFree(4.35, -3.0, .8) : null, o = [{ a: 'sit', d, arms: 'play', f, toy: toyFor(months()) }]; if (t && Math.hypot(t[0] - L.x, t[1] - L.z) > .5 && route(t[0], t[1])) o.unshift({ a: 'go', x: +t[0].toFixed(2), z: +t[1].toFixed(2) }); return o; };
   function think() {
     const m = months(), c = B.char(), h = c.h, st = B.stage(), n = nearest();
     if (B.inBed()) { if (m < 3) return [{ a: 'lie', r: 0, d: rnd(12, 20) }]; const r = +(Math.random() < .5 ? 3.14 : -3.14).toFixed(2); return pickW([[[{ a: 'lie', r: 0, d: rnd(9, 16) }], 1], [[{ a: 'lie', r, d: rnd(7, 13) }, { a: 'lie', r: 0, d: rnd(6, 10) }], 1.3], [m > 6 ? [{ a: 'sit', d: rnd(6, 12), arms: 'play' }, { a: 'lie', r: 0, d: 6 }] : [{ a: 'lie', r: 0, d: 8 }], m > 6 ? 1.5 : 0]]); }
     if (st === 'crawl') {
       const e = m > 8.3 && Math.random() < .6 ? edge(h) : null, g = n && n.d > 1.1 && Math.random() < .55 ? beside(n.c) : spot(4.5);
-      return pickW([[[{ a: 'sit', d: rnd(5, 10), arms: 'play', f: 'smile' }], 1.2], [[{ a: 'sit', d: rnd(3, 6), arms: 'clap', f: 'laugh' }], .5], [g ? [g, { a: 'sit', d: rnd(3, 7), arms: n && n.d < 2 ? 'up' : 'lap' }] : [{ a: 'sit', d: 5 }], 2.2], [e ? [{ a: 'go', x: e.x, z: e.z }, { a: 'pull', ...e, d: +rnd(5, 9).toFixed(1) }, { a: 'sit', d: 3 }] : [{ a: 'sit', d: 4 }], e ? 2.2 : .1], [[{ a: 'floor', d: rnd(6, 10) }], .5]]);
+      return pickW([[play(rnd(9, 17), 'smile'), 1.6], [[{ a: 'sit', d: rnd(3, 6), arms: 'clap', f: 'laugh' }], .5], [g ? [g, { a: 'sit', d: rnd(3, 7), arms: n && n.d < 2 ? 'up' : 'lap' }] : [{ a: 'sit', d: 5 }], 2.2], [e ? [{ a: 'go', x: e.x, z: e.z }, { a: 'pull', ...e, d: +rnd(5, 9).toFixed(1) }, { a: 'sit', d: 3 }] : [{ a: 'sit', d: 4 }], e ? 2.2 : .1], [[{ a: 'floor', d: rnd(6, 10) }], .5]]);
     }
     if (st === 'walk') {
       const g = n && n.d > 1 && Math.random() < .5 ? beside(n.c) : spot(5), e = Math.random() < .25 ? edge(h) : null, w = n && n.d < 2.2;
-      return pickW([[g ? [...walkSteps(g), w ? { a: 'do', m: 'up', d: 2.5, f: 'smile' } : { a: 'idle', d: rnd(1.5, 4) }] : [{ a: 'idle', d: 3 }], 3], [[{ a: 'sit', d: rnd(6, 12), arms: 'play', f: 'smile' }, { a: 'up' }], 1.3], [e ? [{ a: 'go', x: e.x, z: e.z }, { a: 'pull', ...e, up: 1, d: +rnd(4, 7).toFixed(1) }] : [{ a: 'idle', d: 2 }], e ? 1 : .2], [[{ a: 'idle', d: rnd(2, 5) }], .6], [[{ a: 'do', m: 'clap', d: 2.5, f: 'laugh' }], .4]]);
+      return pickW([[g ? [...walkSteps(g), w ? { a: 'do', m: 'up', d: 2.5, f: 'smile' } : { a: 'idle', d: rnd(1.5, 4) }] : [{ a: 'idle', d: 3 }], 3], [[...play(rnd(11, 20), 'smile'), { a: 'up' }], 1.5], [e ? [{ a: 'go', x: e.x, z: e.z }, { a: 'pull', ...e, up: 1, d: +rnd(4, 7).toFixed(1) }] : [{ a: 'idle', d: 2 }], e ? 1 : .2], [[{ a: 'idle', d: rnd(2, 5) }], .6], [[{ a: 'do', m: 'clap', d: 2.5, f: 'laugh' }], .4]]);
     }
     const g = n && n.d > 1.4 && Math.random() < .4 ? beside(n.c) : spot(m > 40 ? 12 : 7); if (g && Math.random() < .35) g.run = 1;
-    return pickW([[g ? [g, { a: 'idle', d: rnd(2, 6) }] : [{ a: 'idle', d: 3 }], 3], [[{ a: 'sit', d: rnd(8, 16), arms: 'play' }, { a: 'up' }], m < 100 ? 1.2 : .4], [[{ a: 'do', m: 'dance', d: rnd(4, 7), f: 'smile' }], .5], [[{ a: 'idle', d: rnd(3, 7) }], 1]]);
+    return pickW([[g ? [g, { a: 'idle', d: rnd(2, 6) }] : [{ a: 'idle', d: 3 }], 3], [m < 100 ? [...play(rnd(12, 22)), { a: 'up' }] : [{ a: 'sit', d: rnd(8, 14), arms: 'lap' }, { a: 'up' }], m < 100 ? 1.3 : .4], [[{ a: 'do', m: 'dance', d: rnd(4, 7), f: 'smile' }], .5], [[{ a: 'idle', d: rnd(3, 7) }], 1]]);
   }
 
   /* ---------------- ينفّذ ---------------- */
@@ -68,7 +71,7 @@ export function initKidLife(ctx, B) {
       case 'sit': if (!toSit(c)) return false; c.mode = 'sit'; c.arms = s.arms || 'lap'; if (s.f) c.feel = s.f; return (st.t += dt) > (s.d || 4);
       case 'idle': if (B.stage() === 'crawl') return step(c, { a: 'sit', d: s.d }, st, dt); if (!toGo(c)) return false; c.mode = 'idle'; return (st.t += dt) > (s.d || 3);
       case 'do': if (B.stage() === 'crawl') return step(c, { a: 'sit', d: s.d, arms: s.m === 'dance' ? 'up' : s.m === 'laugh' ? 'clap' : s.m, f: s.f }, st, dt); if (!toGo(c)) return false; c.mode = s.m; if (s.f) c.feel = s.f; return (st.t += dt) > (s.d || 3);
-      case 'fall': if (!st.on) { st.on = 1; c.mode = 'idle'; c.play('fall', { cry: s.cry, wait: s.cry ? 4 : 1.8, done: () => { c.post = 'sit'; st.ok = 1; } }); ctx.fell && ctx.fell(!!s.cry); } return !!st.ok;
+      case 'fall': if (!st.on) { st.on = 1; c.mode = 'idle'; c.play('fall', { cry: s.cry, wait: s.cry ? 4 : 1.8, done: () => { c.post = 'sit'; st.ok = 1; } }); B.fell && B.fell(!!s.cry); } return !!st.ok;
       case 'up': return toGo(c);
       case 'pull': { const e = { y: s.y - floor(L.x, L.z), z: s.ez }; if (!st.on) { const d = Math.hypot(s.x - L.x, s.z - L.z); if (d > .7) return true; if (d > .015) { if (!toGo(c)) return false; c.mode = B.stage() === 'crawl' ? 'crawl' : 'walk'; const k = Math.min(1, speed() * .7 * dt / d); L.x += (s.x - L.x) * k; L.z += (s.z - L.z) * k; return false; } } L.yaw = c.targetYaw = s.yaw; if (!st.on) { if (Math.abs(Math.atan2(Math.sin(c.yaw - s.yaw), Math.cos(c.yaw - s.yaw))) > .25 || c.busy) { c.mode = B.stage() === 'crawl' ? 'crawl' : 'idle'; return false; } st.on = 1; c.play('pull', { edge: e, stay: s.d, done: () => { c.post = 'sit'; st.ok = 1; } }); } return !!st.ok; }
       case 'lie': { c.mode = 'lie'; c.post = 'lie'; if (!st.on) { st.on = 1; c.flip = 0; if (Math.abs((c.roll || 0) - s.r) > .3) c.rollTo(s.r); } return (st.t += dt) > (s.d || 8); }
@@ -90,7 +93,7 @@ export function initKidLife(ctx, B) {
   }
   let mySlow = false;
   function update(dt, c, hold) {
-    const me = ctx.me(); c.hold[0] = c.hold[1] = null; { const k = Math.exp(-dt * 3); L.ex *= k; L.ez *= k; } c.feel = B.feel(); c.arms = null;
+    const me = ctx.me(); c.hold[0] = c.hold[1] = null; { const k = Math.exp(-dt * 3); L.ex *= k; L.ez *= k; } c.feel = B.feel(); c.arms = null; c.legs = null;
     const w = handBy && (handBy === net.uid || ctx.onlineUids().includes(handBy)) ? ctx.charOf(handBy) : null, lead = !!(w && w.root.visible && !w.pose && (w.mode === 'idle' || w.mode === 'walk'));
     const slow = lead && handBy === net.uid && !hold; if (slow !== mySlow) { mySlow = slow; if (!slow) me._spk = 1; } if (slow) me._spk = Math.min(1, speed(true) * 1.1 / (me.speed || 2.1));
     if (hold || B.stage() === 'infant' || B.inBed()) { if (handBy === net.uid) dropHand(); }
@@ -107,7 +110,12 @@ export function initKidLife(ctx, B) {
   function idle(c) { if (c.busy) return; const p = post(c); c.mode = B.inBed() ? 'lie' : p === 'crawl' ? 'crawl' : p === 'sit' ? 'sit' : p === 'lie' ? 'lie' : 'idle'; if (p === 'crawl') { c.play('toSit', { done: () => (c.post = 'sit') }); } }
   let lookT = 0, lookC = null;
   function look(c, dt) { if ((lookT -= dt) <= 0) { const n = nearest(); lookC = n && n.d < 4.5 && Math.random() < .78 ? n.c : null; lookT = rnd(1.5, 5); } if (lookC && lookC.root.visible) { c.look = c._lk || (c._lk = V()); c.look.copy(lookC.pos); c.look.y += lookC.pose ? 1.05 : 1.62; } else c.look = null; }
+  // تروح لحد بعينه: تجري لو بتمشي، تحبي لو لسه، وترفع إيديها
+  function toPerson(p, o = {}) {
+    if (B.inBed() || B.asleep() || handBy) return; const cr = B.stage() === 'crawl', g = beside(p), s = []; if (g) { if (o.run && !cr && months() > 16) g.run = 1; s.push(g); }
+    s.push(cr ? { a: 'sit', d: 4, arms: 'up', f: o.f || 'laugh' } : { a: 'do', m: 'up', d: 3.4, f: o.f || 'laugh' }); if (!cr && o.f !== 'sad') s.push({ a: 'idle', d: 2 }); publish(s);
+  }
   function takeHand() { net.set('kidhand', { by: net.uid, t: now() }); handBy = net.uid; walked = 0; L.plan = null; }
   function dropHand() { if (handBy !== net.uid) return; handBy = null; net.set('kidhand', null); const m = ctx.me(); m._spk = 1; mySlow = false; if (walked > 6) B.practised(walked); walked = 0; }
-  return { L, floor, update, takeHand, dropHand, publish, get hand() { return handBy; }, stop() { L.plan = null; }, put(x, z, yaw = 0) { L.x = x; L.z = z; L.ex = L.ez = 0; L.yaw = yaw; L.plan = null; }, edge, think, dbg: () => ({ ...L, plan: L.plan && { i: L.plan.i, s: L.plan.s }, host: host(), handBy }) };
+  return { L, floor, toPerson, handWalk, update, takeHand, dropHand, publish, get hand() { return handBy; }, stop() { L.plan = null; }, put(x, z, yaw = 0) { L.x = x; L.z = z; L.ex = L.ez = 0; L.yaw = yaw; L.plan = null; }, edge, think, dbg: () => ({ ...L, plan: L.plan && { i: L.plan.i, s: L.plan.s }, host: host(), handBy }) };
 }

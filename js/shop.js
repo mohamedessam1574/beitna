@@ -2,10 +2,10 @@
 // الطيار بيرن الجرس وبيسلّمك الكرتونة وتفتحها بإيدك. مكونات الطبخ بتتشترى وبتخلص من التلاجة،
 // تكييف بيبرّد أو يدفّي الأوضة، ميكروويف، بلايستيشن بماتش كورة حقيقي، شاشة أكبر، وهدايا تديها لحبيبك بإيدك.
 import * as THREE from 'three';
-import { SHOP } from './world.js?v=171';
-import { OUTFITS } from './avatar.js?v=171';
-import { DISHES } from './kitchen.js?v=171';
-import { dock } from './doorstack.js?v=171';
+import { SHOP } from './world.js?v=172';
+import { OUTFITS } from './avatar.js?v=172';
+import { DISHES } from './kitchen.js?v=172';
+import { dock } from './doorstack.js?v=172';
 
 /* ======================= الكتالوج ======================= */
 export const CATS = [
@@ -748,7 +748,7 @@ export function initShop(ctx) {
   }
 
   /* ======================= شريط الكرتونة والجرس ======================= */
-  const bar = document.createElement('div'); bar.id = 'shopbar'; bar.className = 'holdbar coupbar hide'; document.body.appendChild(bar);
+  const bar = document.createElement('div'); bar.id = 'shopbar'; bar.dataset.pri = 70; bar.className = 'holdbar coupbar hide'; document.body.appendChild(bar);
   bar.addEventListener('click', e => {
     const b = e.target.closest('button[data-s]'); if (!b) return; sfx('click');
     const k = b.dataset.s;
@@ -767,6 +767,7 @@ export function initShop(ctx) {
     if (sig === barSig) return; barSig = sig;
     if (!sig) { bar.classList.add('hide'); bar.classList.remove('ring'); dock(bar, false); return; }
     // الطيار على الباب أو كرتونة متسابة برّه: شريط رفيع فوق. كرتونة في إيدك: تحت زي ما هي
+    bar.dataset.pri = sig[0] === 'l' ? 30 : 70;
     dock(bar, sig[0] === 'r' || sig[0] === 'l');
     bar.innerHTML = html; bar.classList.toggle('ring', sig[0] === 'r'); bar.classList.remove('hide');
   }

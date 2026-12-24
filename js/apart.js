@@ -1,11 +1,13 @@
 // 🧍‍♂️🧍‍♀️ محدش يدخل في حد (نسخة 167، طلب محمد): قاعدة واحدة لكل الشخصيات في البيت والخروجات، وأي شخصية جديدة بتمشي عليها لوحدها.
 // كل واحد بيفضل ماشي في طريقه وواقف في شغله زي ما هو، وجسمه بس هو اللي بيتزحزح على جنب لما يقرّب من حد، وبيرجع لما يعدّي.
 // عشان كده محدش بيتزنق في باب أو مكان ضيق: الطريق نفسه مبيتغيّرش. اللمس المقصود (حضن، إيد في إيد، شيل النونة) برّه القاعدة.
-import { eachBody, CROWDS } from './bodies.js?v=171';
+import { eachBody, CROWDS } from './bodies.js?v=172';
 
 const OFF = new Set(['sleep', 'lie', 'nap', 'ride', 'drive', 'swing', 'soak', 'slip', 'hide', 'climb']);
 const SIT = new Set(['sit', 'watch', 'dine', 'toilet', 'guitar']);
 const RC = .235;
+// واقفين جنب بعض من غير ما يعملوا حاجة: مسافة طبيعية لو في مكان (نسخة 172)، وإنتوا الاتنين أقرب لبعض من الغريب
+const GAP = .74, GAP2 = .56, IDLE = new Set(['idle', undefined]);
 
 export function initApart(ctx) {
   const L = [], side = new Map(); let ids = 0, T = 0, still = 0;
@@ -43,6 +45,7 @@ export function initApart(ctx) {
     if (a.crowd !== b.crowd) return a.crowd ? [1, 0] : [0, 1];
     if (a.walk !== b.walk) return a.walk ? [1, 0] : [0, 1];
     if (a.walk) return [.5, .5];
+    if (!a.pet && !a.crowd && !a.fix && !b.fix) { const ia = IDLE.has(a.o.mode) && !a.o.pose, ib = IDLE.has(b.o.mode) && !b.o.pose; if (ia !== ib) return ia ? [1, 0] : [0, 1]; }   // اللي بيشتغل يفضل عند شغله
     const ra = ctx.rank(a.o), rb = ctx.rank(b.o); if (ra !== rb) return ra < rb ? [1, 0] : [0, 1];
     return a.id > b.id ? [1, 0] : [0, 1];
   }
@@ -70,9 +73,12 @@ export function initApart(ctx) {
         if (push > R * 1.05 && Math.abs(lat) > .3) { s.s = -s.s; continue; }   // الناحية التانية أقرب بكتير
         ux = nx * sg; uz = nz * sg;
       } else {
-        const d = Math.hypot(qx, qz); if (d >= R) continue;
+        let R1 = R; if (!a.walk && !b.walk && !a.pet && !b.pet && !(a.crowd && b.crowd) && !a.fix && !b.fix && a.r > .2 && b.r > .2) {
+          const [sa] = shares(a, b), mv = sa ? a : b; if (mv.crowd || (IDLE.has(mv.o.mode) && !mv.o.pose)) R1 = !a.crowd && !b.crowd && ctx.rank(a.o) >= 2 && ctx.rank(b.o) >= 2 ? GAP2 : GAP;
+        }
+        const d = Math.hypot(qx, qz); if (d >= R1) continue;
         if (pd > .16) { ux = px / pd; uz = pz / pd; } else if (d > .05) { ux = qx / d; uz = qz / d; } else { const y = a.o.yaw || 0; ux = Math.cos(y) * sg0; uz = -Math.sin(y) * sg0; }
-        const m = qx * ux + qz * uz; push = -m + Math.sqrt(Math.max(0, m * m - d * d + R * R));
+        const m = qx * ux + qz * uz; push = -m + Math.sqrt(Math.max(0, m * m - d * d + R1 * R1));
       }
       if (pd < R * .75) a.deep = b.deep = true;   // قرّبوا أوي: بيوسّعوا أسرع
       if (push <= .004) continue; const [sa, sb] = shares(a, b);

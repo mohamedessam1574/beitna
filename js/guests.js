@@ -2,7 +2,7 @@
 // الضيوف بيتكلموا بالعامية المصرية، بيقعدوا في الصالة، تعملهم شاي أو تقدّملهم أكل من اللي طبختوه،
 // وبيعلّقوا على نضافة البيت والأكل، وكل ضيف بيمشي بانطباع حلو أو وحش. كله متزامن أونلاين.
 import * as THREE from 'three';
-import { dock } from './doorstack.js?v=171';
+import { dock } from './doorstack.js?v=172';
 
 const PORCH = [[-4.35, 7.65], [-3.6, 7.85]];
 const STREET = [-4, 17.2];
@@ -226,6 +226,7 @@ export function initGuests(ctx) {
   function makeVisit(force) {
     const pp = people();
     let combos = COMBOS.filter(c => c.every(k => (k !== 'momM' && k !== 'friendM' || pp.M) && (k !== 'momF' && k !== 'friendF' || pp.F)));
+    if (ctx.evType && ctx.evType() === 'mom') combos = combos.filter(c => !c.includes('momM') && !c.includes('momF'));   // الحماة لسه جاية في الطريق
     if (!combos.length) combos = [['neighbor'], ['uncle']];
     let ks = typeof force === 'string' && force.split(',').every(k => TYPES[k]) ? force.split(',') : pick(combos);
     const used = new Set(pp.list.map(p => p.model).filter(Boolean));
@@ -619,7 +620,7 @@ export function initGuests(ctx) {
   }
 
   /* ======================= زرار الباب ======================= */
-  const bar = document.createElement('div'); bar.id = 'doorbar'; bar.className = 'holdbar coupbar hide'; document.body.appendChild(bar);
+  const bar = document.createElement('div'); bar.id = 'doorbar'; bar.dataset.pri = 80; bar.className = 'holdbar coupbar hide'; document.body.appendChild(bar);
   bar.addEventListener('click', e => {
     const b = e.target.closest('button[data-d]'); if (!b) return;
     sfx('click');
@@ -711,5 +712,6 @@ export function initGuests(ctx) {
     chars: () => G.filter(g => g && g.phase === 'seated' && g.char.root.visible).map(g => ({ i: g.i, char: g.char, name: g.def.n, g: g.def.g })),
     guestHitFx, onGuestHit,
     info: () => V,
+    momIn: () => !!(V && ['ring', 'in', 'leave'].includes(V.st) && (V.g || []).some(d => d.k === 'momM' || d.k === 'momF')),
   };
 }

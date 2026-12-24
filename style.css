@@ -572,6 +572,11 @@ body.building .pfscore{display:none!important}
 #doorstack>.holdbar.slim div{flex:none;flex-wrap:nowrap}
 #doorstack>.holdbar.slim button{min-height:30px;padding:2px 13px;font-size:13px;border-radius:999px}
 #doorstack>.holdbar.slim.ring{animation:dsIn .25s ease-out, dsGlow 1.4s ease-in-out infinite}
+#doorstack:not(.all){flex-direction:row;align-items:flex-start}
+#doorstack>.fold{display:none!important}
+#doorstack>.dsmore{order:99;flex:none;pointer-events:auto;min-width:38px;height:38px;padding:0 9px;border:1.5px solid rgba(255,196,90,.5);border-radius:999px;background:rgba(20,26,36,.86);color:#fff;font:800 13px Cairo,sans-serif;direction:ltr;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+#doorstack>.dsmore.hide{display:none}
+#doorstack:not(.all)>.holdbar.slim,#doorstack:not(.all)>.evbar{min-width:0}
 @keyframes dsIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 @keyframes dsGlow{0%,100%{box-shadow:0 6px 18px rgba(0,0,0,.3),0 0 0 0 rgba(255,190,70,0)}50%{box-shadow:0 6px 18px rgba(0,0,0,.3),0 0 0 4px rgba(255,190,70,.35)}}
 body.building #doorstack{display:none}

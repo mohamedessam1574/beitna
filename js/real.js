@@ -333,7 +333,7 @@ export function initReal(ctx) {
       if (!n) {
         const pillow = new THREE.Mesh(new THREE.SphereGeometry(.2, 16, 10), pillowM); pillow.scale.set(.95, .32, .62); pillow.castShadow = true; pillow.receiveShadow = true; scene.add(pillow);
         const shoe = U && U.uShoe ? U.uShoe.value.clone() : new THREE.Color('#2e2f33');
-        const shoes = makeShoes('#' + shoe.getHexString()); scene.add(shoes);
+        const hx = shoe.getHexString(), shoes = makeShoes(hx === 'ffffff' ? '#3d4148' : '#' + hx); scene.add(shoes);
         n = { pillow, shoes, shoe }; naps.set(c, n);
       }
       // شراب بدل الكوتشي، والكوتشي على الأرض جنب الكنبة
@@ -360,8 +360,8 @@ export function initReal(ctx) {
           else c.armIK(s, belly.clone().addScaledVector(side, sg * .1).add(new THREE.Vector3(0, .04, 0)), pole);
         }
         if (c.legIK) {
-          const fr = wpos(c, 'Bip01_R_Foot', new THREE.Vector3());
-          if (fr) c.legIK('R', fr.lerp(pl, .28).add(new THREE.Vector3(0, .02, 0)), new THREE.Vector3(0, 1, 0));
+          // مكان القدم محسوب من الحوض مش من مكانها اللي فات، عشان متزحفش كل لقطة لحد ما تلزق في الحوض (نسخة 172)
+          c.legIK('R', pl.clone().addScaledVector(upB, -.6).addScaledVector(side, -.1).add(new THREE.Vector3(0, -.03, 0)), new THREE.Vector3(0, 1, 0).addScaledVector(side, -.12).normalize());
         }
       }
     }

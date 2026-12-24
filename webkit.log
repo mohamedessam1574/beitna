@@ -1,0 +1,47 @@
+  open 178 7681 ms
+  open 179 3053 ms
+  open 178 2684 ms
+  open 179 2635 ms
+  23 ok   lobby 
+  25 ok   house made 
+  code M2V2V7
+  32 ok   she is in 
+  35 ok   they see each other 
+  40 ok   strip on cut 
+  41 ok   buy refused 
+  41 ok   pill says my net 
+  44 ok   comes back 
+  back in 552 ms
+  47 ok   money right 
+  47 ok   online 
+ 131 ok   paid exactly what was bought (9 of 9 bought) 
+ 147 ok   silent stall noticed 
+  noticed in 15593
+ 155 ok   recovers 
+  recovered in 179
+ 173 ok   tab2 lobby 
+ 173 ok   tab2 not solo 
+ 179 ok   tab2 waits 
+  ERR a TypeError: null is not an object (evaluating 'A.dirt')
+  ERR r TypeError: null is not an object (evaluating 'A.dirt')
+ 190 ok   tab2 enters the real house 
+  entered in 3116
+ 194 ok   same house, same coins 
+ 194 ok   first tab stops 
+ 195 ok   she still sees him 
+ 198 ok   closing the old tab keeps him online 
+ 238 ok   slow net still gets in 
+  slow entry 20160
+ 250 ok   not called cut while slow 
+ 262 ok   trial strip 
+ 267 ok   back to the real house 
+ 270 ok   trial money not there 
+ 308 ok   three friends together 
+ 312 ok   told his net is cut 
+ 312 ok   told his net is cut 
+ 312 ok   told his net is cut 
+ 317 ok   three friends again 
+  clean M2V2V7 deleted
+  clean BRNJ4A deleted
+  clean old already gone
+webkit ALL OK

@@ -1,0 +1,83 @@
+up 9101 /Users/runner/work/beitna/beitna/games/new
+start        d=6.10 A {"m":"idle","post":"sit","held":false,"crib":false,"x":0,"y":0,"z":0,"hand":null,"plan":null,"gk":"rb_m_1rb_f_19064","tight":0} 
+   B {"m":"sit","post":"sit","held":false,"hip":false,"cr":false,"crib":false,"x":5.38,"y":0.06,"z":-2.88,"hand":null,"plan":null,"gk":"rb_m_1rb_f_19064","tight":0}
+roam         d=0.97 A {"m":"crawl","post":"crawl","held":false,"hip":false,"cr":false,"crib":false,"x":5.38,"y":0.06,"z":-1.91,"hand":null,"plan":"0:go,sit","gk":"rb_m_1rb_f_19064","tight":0} 
+   B {"m":"sit","post":"sit","held":false,"hip":false,"cr":false,"crib":false,"x":5.38,"y":0.06,"z":-2.88,"hand":null,"plan":"0:go,sit","gk":"rb_m_1rb_f_19064","tight":0}
+roam         d=1.73 A {"m":"crawl","post":"crawl","held":false,"hip":false,"cr":false,"crib":false,"x":5.38,"y":0.06,"z":-1.15,"hand":null,"plan":"0:go,sit","gk":"rb_m_1rb_f_19064","tight":0} 
+   B {"m":"sit","post":"sit","held":false,"hip":false,"cr":false,"crib":false,"x":5.38,"y":0.06,"z":-2.88,"hand":null,"plan":"0:go,sit","gk":"rb_m_1rb_f_19064","tight":0}
+roam         d=2.70 A {"m":"crawl","post":"crawl","held":false,"hip":false,"cr":false,"crib":false,"x":5.38,"y":0.06,"z":-0.18,"hand":null,"plan":"0:go,sit","gk":"rb_m_1rb_f_19064","tight":0} 
+   B {"m":"sit","post":"sit","held":false,"hip":false,"cr":false,"crib":false,"x":5.38,"y":0.06,"z":-2.88,"hand":null,"plan":"0:go,sit","gk":"rb_m_1rb_f_19064","tight":0}
+roam         d=2.93 A {"m":"crawl","post":"crawl","held":false,"hip":false,"cr":false,"crib":false,"x":5.29,"y":0.06,"z":0.42,"hand":null,"plan":"0:go,sit","gk":"rb_m_1rb_f_19064","tight":0} 
+   B {"m":"crawl","post":"crawl","held":false,"hip":false,"cr":false,"crib":false,"x":5.38,"y":0.06,"z":-2.51,"hand":null,"plan":"0:go,sit","gk":"rb_m_1rb_f_19064","tight":0}
+roam         d=2.43 A {"m":"crawl","post":"crawl","held":false,"hip":false,"cr":false,"crib":false,"x":4.66,"y":0.06,"z":0.78,"hand":null,"plan":"0:go,sit","gk":"rb_m_1rb_f_19064","tight":0} 
+   B {"m":"crawl","post":"crawl","held":false,"hip":false,"cr":false,"crib":false,"x":5.38,"y":0.06,"z":-1.54,"hand":null,"plan":"0:go,sit","gk":"rb_m_1rb_f_19064","tight":0}
+roam         d=2.00 A {"m":"crawl","post":"crawl","held":false,"hip":false,"cr":false,"crib":false,"x":4.05,"y":0.06,"z":1.13,"hand":null,"plan":"0:go,sit","gk":"rb_m_1rb_f_19064","tight":0} 
+   B {"m":"crawl","post":"crawl","held":false,"hip":false,"cr":false,"crib":false,"x":5.38,"y":0.06,"z":-0.36,"hand":null,"plan":"0:go,sit","gk":"rb_m_1rb_f_19064","tight":0}
+A holds      d=0.07 A {"m":"lie","post":null,"held":true,"hip":true,"cr":false,"crib":false,"x":3.67,"y":1.21,"z":1.21,"hand":null,"plan":null,"gk":"rb_m_1rb_f_19064","tight":0} 
+   B {"m":"lie","post":null,"held":true,"hip":true,"cr":false,"crib":false,"x":3.74,"y":1.21,"z":1.23,"hand":null,"plan":null,"gk":"rb_m_1rb_f_19064","tight":0}
+put down     d=0.00 A {"m":"sit","post":"sit","held":false,"hip":false,"cr":false,"crib":false,"x":1.13,"y":0.06,"z":3.63,"hand":null,"plan":"0:idle","gk":"rb_m_1rb_f_19064","tight":0} 
+   B {"m":"sit","post":"sit","held":false,"hip":false,"cr":false,"crib":false,"x":1.13,"y":0.06,"z":3.63,"hand":null,"plan":"0:idle","gk":"rb_m_1rb_f_19064","tight":0}
+B hand       d=0.00 A {"m":"sit","post":"sit","held":false,"hip":false,"cr":false,"crib":false,"x":1.13,"y":0.06,"z":3.63,"hand":"b","plan":null,"gk":"rb_m_1rb_f_19064","tight":0} 
+   B {"m":"sit","post":"sit","held":false,"hip":false,"cr":false,"crib":false,"x":1.13,"y":0.06,"z":3.63,"hand":"b","plan":null,"gk":"rb_m_1rb_f_19064","tight":0}
+B walks      d=0.14 A {"m":"walk","post":"stand","held":false,"hip":false,"cr":false,"crib":false,"x":0.83,"y":0.06,"z":3.71,"hand":"b","plan":null,"gk":"rb_m_1rb_f_19064","tight":0} 
+   B {"m":"walk","post":"stand","held":false,"hip":false,"cr":false,"crib":false,"x":0.89,"y":0.06,"z":3.84,"hand":"b","plan":null,"gk":"rb_m_1rb_f_19064","tight":0}
+B walks      d=0.32 A {"m":"walk","post":"stand","held":false,"hip":false,"cr":false,"crib":false,"x":0.44,"y":0.06,"z":3.72,"hand":"b","plan":null,"gk":"rb_m_1rb_f_19064","tight":0} 
+   B {"m":"walk","post":"stand","held":false,"hip":false,"cr":false,"crib":false,"x":0.54,"y":0.06,"z":4.02,"hand":"b","plan":null,"gk":"rb_m_1rb_f_19064","tight":0}
+B walks      d=0.36 A {"m":"walk","post":"stand","held":false,"hip":false,"cr":false,"crib":false,"x":-0.54,"y":0.06,"z":3.74,"hand":"b","plan":null,"gk":"rb_m_1rb_f_19064","tight":0} 
+   B {"m":"walk","post":"stand","held":false,"hip":false,"cr":false,"crib":false,"x":-0.44,"y":0.06,"z":4.09,"hand":"b","plan":null,"gk":"rb_m_1rb_f_19064","tight":0}
+B walks      d=0.31 A {"m":"walk","post":"stand","held":false,"hip":false,"cr":false,"crib":false,"x":-0.93,"y":0.06,"z":3.75,"hand":"b","plan":null,"gk":"rb_m_1rb_f_19064","tight":0} 
+   B {"m":"walk","post":"stand","held":false,"hip":false,"cr":false,"crib":false,"x":-0.83,"y":0.06,"z":4.04,"hand":"b","plan":null,"gk":"rb_m_1rb_f_19064","tight":0}
+let go       d=0.16 A {"m":"idle","post":"stand","held":false,"hip":false,"cr":false,"crib":false,"x":-2.01,"y":0.06,"z":3.79,"hand":null,"plan":null,"gk":"rb_m_1rb_f_19064","tight":0} 
+   B {"m":"idle","post":"stand","held":false,"hip":false,"cr":false,"crib":false,"x":-1.86,"y":0.06,"z":3.84,"hand":null,"plan":null,"gk":"rb_m_1rb_f_19064","tight":0}
+feeding      d=0.00 A {"m":"seat","post":null,"held":false,"hip":false,"cr":false,"crib":false,"x":2.22,"y":0.61,"z":3.3,"hand":null,"plan":null,"gk":"rb_m_1rb_f_19064","tight":0} 
+   B {"m":"seat","post":null,"held":false,"hip":false,"cr":false,"crib":false,"x":2.22,"y":0.61,"z":3.3,"hand":null,"plan":null,"gk":"rb_m_1rb_f_19064","tight":0}
+B takes      d=0.45 A {"m":"lie","post":null,"held":true,"hip":true,"cr":false,"crib":false,"x":2.56,"y":1.23,"z":2.68,"hand":null,"plan":null,"gk":"rb_m_1rb_f_19064","tight":0} 
+   B {"m":"lie","post":null,"held":true,"hip":true,"cr":false,"crib":false,"x":2.48,"y":1.23,"z":3.12,"hand":null,"plan":null,"gk":"rb_m_1rb_f_19064","tight":0}
+down         d=0.01 A {"m":"sit","post":"sit","held":false,"hip":false,"cr":false,"crib":false,"x":2,"y":0.06,"z":2.88,"hand":null,"plan":"0:idle","gk":"rb_m_1rb_f_19064","tight":0} 
+   B {"m":"sit","post":"sit","held":false,"hip":false,"cr":false,"crib":false,"x":1.99,"y":0.06,"z":2.87,"hand":null,"plan":"0:idle","gk":"rb_m_1rb_f_19064","tight":0}
+cry          d=0.01 A {"m":"sit","post":"sit","held":false,"hip":false,"cr":false,"crib":false,"x":1.99,"y":0.06,"z":2.88,"hand":null,"plan":"0:sit","gk":"rb_m_1rb_f_19064","tight":0} 
+   B {"m":"sit","post":"sit","held":false,"hip":false,"cr":false,"crib":false,"x":1.99,"y":0.06,"z":2.87,"hand":null,"plan":"0:sit","gk":"rb_m_1rb_f_19064","tight":0}
+A offline    d=0.12 A {"m":"crawl","post":"crawl","held":false,"hip":false,"cr":false,"crib":false,"x":1.99,"y":0.06,"z":2.76,"hand":null,"plan":"0:go,sit","gk":"rb_m_1rb_f_19064","tight":0} 
+   B {"m":"sit","post":"sit","held":false,"hip":false,"cr":false,"crib":false,"x":1.99,"y":0.06,"z":2.88,"hand":null,"plan":null,"gk":"rb_m_1rb_f_19064","tight":0}
+A offline    d=0.76 A {"m":"crawl","post":"crawl","held":false,"hip":false,"cr":false,"crib":false,"x":1.73,"y":0.06,"z":2.17,"hand":null,"plan":"0:go,sit","gk":"rb_m_1rb_f_19064","tight":0} 
+   B {"m":"sit","post":"sit","held":false,"hip":false,"cr":false,"crib":false,"x":1.99,"y":0.06,"z":2.88,"hand":null,"plan":null,"gk":"rb_m_1rb_f_19064","tight":0}
+A offline    d=1.45 A {"m":"crawl","post":"crawl","held":false,"hip":false,"cr":false,"crib":false,"x":1.39,"y":0.06,"z":1.56,"hand":null,"plan":"0:go,sit","gk":"rb_m_1rb_f_19064","tight":0} 
+   B {"m":"sit","post":"sit","held":false,"hip":false,"cr":false,"crib":false,"x":1.99,"y":0.06,"z":2.88,"hand":null,"plan":null,"gk":"rb_m_1rb_f_19064","tight":0}
+A back       d=1.96 A {"m":"crawl","post":"crawl","held":false,"hip":false,"cr":false,"crib":false,"x":0.88,"y":0.06,"z":0.63,"hand":null,"plan":"1:go,sit","gk":"rb_m_1rb_f_19064","tight":0} 
+   B {"m":"crawl","post":"crawl","held":false,"hip":false,"cr":false,"crib":false,"x":1.83,"y":0.06,"z":2.34,"hand":null,"plan":"0:go,sit","gk":"rb_m_1rb_f_19064","tight":0}
+A back+6     d=0.00 A {"m":"sit","post":"sit","held":false,"hip":false,"cr":false,"crib":false,"x":0.88,"y":0.06,"z":0.63,"hand":null,"plan":"0:sit","gk":"rb_m_1rb_f_19064","tight":0} 
+   B {"m":"sit","post":"sit","held":false,"hip":false,"cr":false,"crib":false,"x":0.88,"y":0.06,"z":0.63,"hand":null,"plan":"0:sit","gk":"rb_m_1rb_f_19064","tight":0}
+B offline    d=0.00 A {"m":"sit","post":"sit","held":false,"hip":false,"cr":false,"crib":false,"x":0.88,"y":0.06,"z":0.63,"hand":null,"plan":"0:sit","gk":"rb_m_1rb_f_19064","tight":0} 
+   B {"m":"sit","post":"sit","held":false,"hip":false,"cr":false,"crib":false,"x":0.88,"y":0.06,"z":0.63,"hand":null,"plan":"0:sit","gk":"rb_m_1rb_f_19064","tight":0}
+B back+8     d=0.03 A {"m":"crawl","post":"crawl","held":false,"hip":false,"cr":false,"crib":false,"x":1.61,"y":0.06,"z":1.72,"hand":null,"plan":"0:go,sit","gk":"rb_m_1rb_f_19064","tight":0} 
+   B {"m":"crawl","post":"crawl","held":false,"hip":false,"cr":false,"crib":false,"x":1.59,"y":0.06,"z":1.7,"hand":null,"plan":"0:go,sit","gk":"rb_m_1rb_f_19064","tight":0}
+nap          d=0.01 A {"m":"sleep","post":"lie","held":false,"hip":false,"cr":false,"crib":false,"x":1.61,"y":0.06,"z":1.72,"hand":null,"plan":null,"gk":"rb_m_1rb_f_19064","tight":0} 
+   B {"m":"sleep","post":"lie","held":false,"hip":false,"cr":false,"crib":false,"x":1.6,"y":0.06,"z":1.71,"hand":null,"plan":null,"gk":"rb_m_1rb_f_19064","tight":0}
+wake         d=0.01 A {"m":"crawl","post":"crawl","held":false,"hip":false,"cr":false,"crib":false,"x":1.78,"y":0.06,"z":1.74,"hand":null,"plan":"0:go,sit","gk":"rb_m_1rb_f_19064","tight":0} 
+   B {"m":"crawl","post":"crawl","held":false,"hip":false,"cr":false,"crib":false,"x":1.77,"y":0.06,"z":1.74,"hand":null,"plan":"0:go,sit","gk":"rb_m_1rb_f_19064","tight":0}
+d0           d=0.00 A {"m":"idle","post":"stand","held":false,"hip":false,"cr":false,"crib":true,"x":5.56,"y":0.47,"z":-5.1,"hand":null,"plan":"0:idle","gk":"rb_m_1rb_f_19064","tight":0} 
+   B {"m":"idle","post":"stand","held":false,"hip":false,"cr":false,"crib":true,"x":5.56,"y":0.47,"z":-5.1,"hand":null,"plan":"0:idle","gk":"rb_m_1rb_f_19064","tight":0}
+d3           d=0.00 A {"m":"sit","post":"sit","held":false,"hip":false,"cr":false,"crib":false,"x":-1,"y":0.06,"z":3.4,"hand":null,"plan":"0:idle","gk":"rb_m_1rb_f_19064","tight":0} 
+   B {"m":"sit","post":"sit","held":false,"hip":false,"cr":false,"crib":false,"x":-1,"y":0.06,"z":3.4,"hand":null,"plan":"0:idle","gk":"rb_m_1rb_f_19064","tight":0}
+d5           d=0.00 A {"m":"idle","post":"stand","held":false,"hip":false,"cr":false,"crib":false,"x":-1,"y":0.06,"z":3.4,"hand":null,"plan":"0:idle","gk":"rb_m_1rb_f_19064","tight":0.006393119672611421} 
+   B {"m":"idle","post":"stand","held":false,"hip":false,"cr":false,"crib":false,"x":-1,"y":0.06,"z":3.4,"hand":null,"plan":"0:idle","gk":"rb_m_1rb_f_19064","tight":0.006393604776996554}
+d8           d=0.00 A {"m":"idle","post":"stand","held":false,"hip":false,"cr":false,"crib":false,"x":-1,"y":0.06,"z":3.4,"hand":null,"plan":"0:idle","gk":"rb_m_1rb_f_19064","tight":0.0038792527777437137} 
+   B {"m":"idle","post":"stand","held":false,"hip":false,"cr":false,"crib":false,"x":-1,"y":0.06,"z":3.4,"hand":null,"plan":"0:idle","gk":"rb_m_1rb_f_19064","tight":0.0038794789606819676}
+d16          d=0.00 A {"m":"idle","post":"stand","held":false,"hip":false,"cr":false,"crib":false,"x":-1,"y":0.06,"z":3.4,"hand":null,"plan":"0:idle","gk":"rb_m_1rb_f_19064","tight":0.0038792527777437137} 
+   B {"m":"idle","post":"stand","held":false,"hip":false,"cr":false,"crib":false,"x":-1,"y":0.06,"z":3.4,"hand":null,"plan":"0:idle","gk":"rb_m_1rb_f_19064","tight":0.0038794789606819676}
+d31          d=0.00 A {"m":"idle","post":"stand","held":false,"hip":false,"cr":false,"crib":false,"x":-1,"y":0.06,"z":3.4,"hand":null,"plan":"0:idle","gk":"rb_m_1rb_f_19064","tight":0.0038792527777437137} 
+   B {"m":"idle","post":"stand","held":false,"hip":false,"cr":false,"crib":false,"x":-1,"y":0.06,"z":3.4,"hand":null,"plan":"0:idle","gk":"rb_m_1rb_f_19064","tight":0.0038794789606819676}
+stroller     d=0.00 A {"m":"seat","post":"stand","held":false,"hip":false,"cr":false,"crib":false,"x":-0.6,"y":0.48,"z":8.62,"hand":null,"plan":null,"gk":"rb_m_1rb_f_19064","tight":0} 
+   B {"m":"seat","post":"stand","held":false,"hip":false,"cr":false,"crib":false,"x":-0.6,"y":0.48,"z":8.62,"hand":null,"plan":null,"gk":"rb_m_1rb_f_19064","tight":0}
+stroller walk d=0.05 A {"m":"seat","post":"stand","held":false,"hip":false,"cr":false,"crib":false,"x":2.39,"y":0.48,"z":7.01,"hand":null,"plan":null,"gk":"rb_m_1rb_f_19064","tight":0} 
+   B {"m":"seat","post":"stand","held":false,"hip":false,"cr":false,"crib":false,"x":2.35,"y":0.48,"z":7.04,"hand":null,"plan":null,"gk":"rb_m_1rb_f_19064","tight":0}
+stroller {"v":{"by":"a","t":1798156655981},"S":{"p":"beach","x":2.524695047466794,"z":6.900243961858724,"yaw":2.245537269321837,"v":0,"a":2.24553726909597},"car":false}
+walkout      d=0.00 A {"m":"idle","post":"stand","held":false,"hip":false,"cr":false,"crib":false,"x":-0.99,"y":0,"z":14.08,"hand":null,"plan":null,"gk":"rb_m_1rb_f_19064","tight":0} 
+   B {"m":"idle","post":"stand","held":false,"hip":false,"cr":false,"crib":false,"x":-0.99,"y":0,"z":14.08,"hand":null,"plan":null,"gk":"rb_m_1rb_f_19064","tight":0}
+walkout walk d=0.07 A {"m":"walk","post":"stand","held":false,"hip":false,"cr":false,"crib":false,"x":1.14,"y":0,"z":12.29,"hand":null,"plan":null,"gk":"rb_m_1rb_f_19064","tight":0} 
+   B {"m":"walk","post":"stand","held":false,"hip":false,"cr":false,"crib":false,"x":1.09,"y":0,"z":12.34,"hand":null,"plan":null,"gk":"rb_m_1rb_f_19064","tight":0}
+walkout {"v":{"by":"a","t":1798156668577},"S":{"p":"fair","x":1.71292780062198,"z":11.837415553756813,"yaw":3.141592653589793,"v":0},"car":false}
+home again   d=0.12 A {"m":"idle","post":"stand","held":false,"hip":false,"cr":false,"crib":false,"x":-4.38,"y":0,"z":10.38,"hand":null,"plan":"1:go,idle","gk":"rb_m_1rb_f_19064","tight":0} 
+   B {"m":"walk","post":"stand","held":false,"hip":false,"cr":false,"crib":false,"x":-4.36,"y":0,"z":10.5,"hand":null,"plan":"0:go,idle","gk":"rb_m_1rb_f_19064","tight":0}
+kidout {"v":null,"S":null,"car":false}
+errors 0 []

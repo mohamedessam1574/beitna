@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { addBody } from './bodies.js?v=175';
+import { addBody } from './bodies.js?v=176';
 
 export const SKIN = ['#f6d7bf', '#e9bf98', '#d4a07a', '#b07a52', '#7d5236'];
 export const HAIR = ['#1f1a17', '#4a2f1e', '#8a5a33', '#c99a5b', '#a3341f', '#e8e0d0'];
@@ -24,7 +24,7 @@ let gate = null;
 export const setGate = fn => { gate = fn; };
 // خطوة على الطريق بتحترم الأبواب المقفولة (بيستخدمها Character و Avatar)
 export function gateStep(c, p, nx, nz, dt) {
-  if (gate && c.root.visible && gate(nx, nz) && !gate(p.x, p.z)) {
+  if (gate && c.root.visible && gate(nx, nz, p) && !gate(p.x, p.z)) {
     if ((c.gateT = (c.gateT || 0) + dt) > 4) { c.gateT = 0; c.path = []; c.mode = 'idle'; c.onArrive = null; }
     return;
   }

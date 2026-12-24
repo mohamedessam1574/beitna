@@ -735,3 +735,4 @@ body.picking .toast{pointer-events:none;top:calc(env(safe-area-inset-top) + 12px
 .bp-p.on{animation:bpP 1.7s both}.bp-p.me{background:#b3202c}.bp-p.ab{background:#7a5a14}.bp-p.it{background:#2b5da8}
 @keyframes bpP{0%{opacity:0;transform:scale(.8)}10%,75%{opacity:1;transform:none}100%{opacity:0}}
 .bp-r .bp-s.big{background:none;color:inherit;justify-content:center;font-size:17px;margin:6px 0}.bp-r .bp-s.big i{font-size:40px;min-width:56px;opacity:.55}.bp-r .bp-s.big i.on{color:#b3202c;opacity:1}
+.tag .nm{transition:opacity .15s}.tag.under .nm{opacity:0}

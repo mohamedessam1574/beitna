@@ -1,7 +1,7 @@
 // 🧍‍♂️🧍‍♀️ محدش يدخل في حد (نسخة 167، طلب محمد): قاعدة واحدة لكل الشخصيات في البيت والخروجات، وأي شخصية جديدة بتمشي عليها لوحدها.
 // كل واحد بيفضل ماشي في طريقه وواقف في شغله زي ما هو، وجسمه بس هو اللي بيتزحزح على جنب لما يقرّب من حد، وبيرجع لما يعدّي.
 // عشان كده محدش بيتزنق في باب أو مكان ضيق: الطريق نفسه مبيتغيّرش. اللمس المقصود (حضن، إيد في إيد، شيل النونة) برّه القاعدة.
-import { eachBody, CROWDS } from './bodies.js?v=175';
+import { eachBody, CROWDS } from './bodies.js?v=176';
 
 const OFF = new Set(['sleep', 'lie', 'nap', 'ride', 'drive', 'swing', 'soak', 'slip', 'hide', 'climb']);
 const SIT = new Set(['sit', 'watch', 'dine', 'toilet', 'guitar']);
@@ -16,7 +16,8 @@ export function initApart(ctx) {
   const blank = o => { const n = o.nud; if (n && (n.x || n.z)) { n.x = n.z = n.v = 0; } };
 
   function add(o, x, z, y, yaw, r, fix, pet, crowd, dt) {
-    let s = o._ap; if (!s) s = o._ap = { x, z, vx: 0, vz: 0 }; if (!o.nud) o.nud = { x: 0, z: 0, v: 0 };
+    if (!isFinite(x) || !isFinite(z)) return;   // لسه ملوش مكان (أول لقطة في الخروجات): كان بيعطّل القاعدة على كل اللي حواليه (نسخة 176)
+    let s = o._ap; if (!s) s = o._ap = { x, z, vx: 0, vz: 0 }; if (!o.nud || !isFinite(o.nud.x + o.nud.z)) o.nud = { x: 0, z: 0, v: 0 };
     const dx = x - s.x, dz = z - s.z, d = Math.hypot(dx, dz);
     if (d > .8 || dt <= 0) { s.vx = s.vz = 0; if (d > .8) blank(o); } else { const k = Math.min(1, dt * 12); s.vx += (dx / dt - s.vx) * k; s.vz += (dz / dt - s.vz) * k; }
     s.x = x; s.z = z;
@@ -50,7 +51,7 @@ export function initApart(ctx) {
     return a.id > b.id ? [1, 0] : [0, 1];
   }
   function clampFree(b) {
-    if (!b.tx && !b.tz) return; const m = Math.hypot(b.tx, b.tz); if (m > .7) { b.tx *= .7 / m; b.tz *= .7 / m; }
+    if (!b.tx && !b.tz) return; const m = Math.hypot(b.tx, b.tz), M = b.ev ? 1.3 : .7; if (m > M) { b.tx *= M / m; b.tz *= M / m; }
     if (b.crowd) return;
     const g = ctx.grid();
     for (const k of [1, .75, .5, .25]) if (g.freeAt(b.x + b.tx * k, b.z + b.tz * k)) { if (k < 1) { b.tx *= k; b.tz *= k; b.stuck = true; } return; }
@@ -84,10 +85,22 @@ export function initApart(ctx) {
       if (push <= .004) continue; const [sa, sb] = shares(a, b);
       a.tx += ux * push * sa; a.tz += uz * push * sa; b.tx -= ux * push * sb; b.tz -= uz * push * sb;
     }
+    // ضلفة الباب زي أي جسم تاني: محدش يبقى جواها (نسخة 176)
+    if (LV) for (const b of L) { if (b.fix || b.crowd) continue; const e = b.o.evt; if (e && e.x !== undefined && e.t > performance.now()) { b.tx = e.x; b.tz = e.z; b.ev = true; b.deep = true; } leafOut(b, b.x + b.tx, b.z + b.tz, (x, z) => { b.tx += x; b.tz += z; }); }
     for (const b of L) clampFree(b);
   }
+  let LV = null;
+  function leafOut(b, x, z, add) {
+    for (const q of LV) {
+      const X = x - q.x, Z = z - q.z; if (Z > 1.7 || Z < -1.7 || X > 1.7 || X < -1.7 || Math.abs(b.y) > .5) continue;
+      const t = Math.max(0, Math.min(q.L, X * q.c + Z * q.n)), dx = X - q.c * t, dz = Z - q.n * t, d = Math.hypot(dx, dz), R = b.r + (b.pet ? .04 : .095); if (d >= R) continue;
+      // الناحية اللي باين واقف فيها دلوقتي، عشان ميعدّيش من الناحية التانية
+      const sx = b.x + b.o.nud.x - q.x, sz = b.z + b.o.nud.z - q.z, s = Math.sign(-q.n * sx + q.c * sz) || 1, nx = -q.n * s, nz = q.c * s, k = X * nx + Z * nz;
+      if (t > 0 && t < q.L) add(nx * (R - k), nz * (R - k)); else if (d > .01) add(dx / d * (R - d), dz / d * (R - d));
+    }
+  }
   function update(dt) {
-    T += dt; collect(dt); if (!ctx.on()) { for (const b of L) blank(b.o); return; }
+    T += dt; collect(dt); LV = ctx.leaves ? ctx.leaves() : null; if (!ctx.on()) { for (const b of L) blank(b.o); return; }
     if (side.size > 400) for (const [k, s] of side) if (s.t < T - 2) side.delete(k);
     for (let i = 0; i < 6; i++) pass();
     for (const b of L) {
@@ -98,13 +111,14 @@ export function initApart(ctx) {
     // آخر حد: لو لسه قريبين أوي في نفس اللقطة، اللي بيوسّع بيقف مكانه لحد ما ياخد جنب، بدل ما يعدّي من جوه التاني
     const g = ctx.grid();
     for (let it = 0; it < 3; it++) for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
-      const a = L[i], b = L[j], X = a.x - b.x, Z = a.z - b.z; if (X > 1.4 || X < -1.4 || Z > 1.4 || Z < -1.4 || (a.fix && b.fix) || Math.abs(a.y - b.y) > .7 || (a.crowd && b.crowd)) continue;
+      const a = L[i], b = L[j], X = a.x - b.x, Z = a.z - b.z; if (X > 1.4 || X < -1.4 || Z > 1.4 || Z < -1.4 || (a.fix && b.fix) || Math.abs(a.y - b.y) > .7) continue;
       const na = a.o.nud, nb = b.o.nud, m = (a.r + b.r) * .7; let x = X + na.x - nb.x, z = Z + na.z - nb.z, d = Math.hypot(x, z); if (d >= m || (!a.crowd && !b.crowd && ctx.touch(a.o, b.o))) continue;
       if (d < .02) { const y = a.o.yaw || 0; x = Math.cos(y); z = -Math.sin(y); d = 1; if (Math.hypot(x, z) < .5) x = 1; }
       a.stuck = b.stuck = false; let [sa, sb] = shares(a, b); const w = m - (d === 1 ? 0 : d);
       const put = (b, n, k) => { if (!k) return true; const nx = n.x + x / d * w * k, nz = n.z + z / d * w * k; if (Math.hypot(nx, nz) > .8 || (!b.crowd && !g.freeAt(b.x + nx, b.z + nz))) return false; n.x = nx; n.z = nz; return true; };
       if (!put(a, na, sa) && !b.fix) sb = 1; if (!put(b, nb, -sb) && !a.fix && sa < 1) put(a, na, 1);
     }
+    if (LV) for (const b of L) { if (b.fix || b.crowd) continue; const n = b.o.nud; leafOut(b, b.x + n.x, b.z + n.z, (x, z) => { if (b.pet || g.freeAt(b.x + n.x + x, b.z + n.z + z)) { n.x += x; n.z += z; } }); }
     // أنا واقف مكاني وزحزحوني: ده بقى مكاني فعلًا (والتاني بيشوفني فيه)
     const me = ctx.me(), n = me && me.nud;
     if (n && Math.hypot(n.x, n.z) > .08 && ctx.free(me)) { if ((still += dt) > .4) { still = 0; me.root.position.x += n.x; me.root.position.z += n.z; me._ap = null; n.x = n.z = n.v = 0; ctx.commit(); } } else still = 0;

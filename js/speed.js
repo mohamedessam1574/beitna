@@ -1,5 +1,5 @@
 // 📋 تقرير السرعة (نسخة 175): اللعبة بتعدّ سرعتها ووقفاتها على موبايلك إنت، وتقدر تفتحه وتصوّره. كله على الموبايل ومفيش حاجة بتتبعت.
-import { pulseLog } from './pulse.js?v=175';
+import { pulseLog } from './pulse.js?v=176';
 export function initSpeed({ info, store, ver }) {
   const start = performance.now(), F = [], worst = []; let last = 0, n = 0, t = 0, open = 0, hid = 0;
   document.addEventListener('visibilitychange', () => { hid = 1; });

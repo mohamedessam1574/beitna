@@ -9,6 +9,7 @@
 // - أكل السمك وانت واقف بترش بصوابعك، وغسيل الوش بمية نازلة من الحنفية
 // - النوم على الكنبة: مخدة تحت راسك، ركبة متنية ودراعات مرتاحة، والكوتشي مقلوع جنب الكنبة
 import * as THREE from 'three';
+import { eachBody } from './bodies.js?v=176';
 
 export function initReal(ctx) {
   const { world, scene, sfx } = ctx;
@@ -42,6 +43,21 @@ export function initReal(ctx) {
     { id: 'wardrobe', d: 1.5, modes: [], snd: 'doorOpen' },
   ].map(a => ({ ...a, k: 0, until: 0 }));
   const pulse = (id, s = 4) => { const a = APP.find(q => q.id === id); if (a) a.until = performance.now() + s * 1000; };
+  // ضلف التلاجة والدولاب والغسالة حاجة صلبة زي الأبواب: مبتعدّيش من جوه حد، ومحدش بيقف جواها (نسخة 176)
+  const LEN = { fridge: [.8], wardrobe: [.745, -.745], washer: [.4] }, OUT = [], _p = new THREE.Vector3(), _e = new THREE.Vector3();
+  const segOf = (a, i, rot) => { const d = a.doors[i], r0 = d.p.rotation.y; if (rot !== undefined) { d.p.rotation.y = rot; d.p.updateMatrixWorld(true); } d.p.localToWorld(_p.set(0, 0, 0)); d.p.localToWorld(_e.set(LEN[a.id][i], 0, 0)); if (rot !== undefined) { d.p.rotation.y = r0; d.p.updateMatrixWorld(true); } const L = Math.hypot(_e.x - _p.x, _e.z - _p.z) || 1; return { x: _p.x, z: _p.z, c: (_e.x - _p.x) / L, n: (_e.z - _p.z) / L, L }; };
+  function touching(a, s) {
+    for (let i = 0; i < LEN[a.id].length; i++) {
+      const q = segOf(a, i, a.doors[i].open * sm(Math.max(0, Math.min(1, a.k + s * .12)))), w = segOf(a, i); let hit = false;
+      const D = (q, X, Z) => { const t = Math.max(0, Math.min(q.L, (X - q.x) * q.c + (Z - q.z) * q.n)); return Math.hypot(X - q.x - q.c * t, Z - q.z - q.n * t); };
+      eachBody(o => { const p = o.root && o.root.visible && !o.apart && o.root.position; if (hit || !p || p.y > .4 || Math.abs(p.x - q.x) > 1.6 || Math.abs(p.z - q.z) > 1.6) return; const X = p.x + (o.nud ? o.nud.x : 0), Z = p.z + (o.nud ? o.nud.z : 0), d = D(q, X, Z); if (d > .27 || d >= D(w, X, Z)) return; hit = true;
+        // خطوة لورا لحد ما الضلفة تعدّي، وبعدها بيرجع مكانه قدامها
+        const hx = X - q.x, hz = Z - q.z, h = Math.hypot(hx, hz) || 1, k = (q.L + .32) / h; o.evt = { t: performance.now() + 450, x: q.x + hx * k - p.x, z: q.z + hz * k - p.z }; });
+      if (hit) return true;
+    }
+    return false;
+  }
+  function leaves() { OUT.length = 0; for (const a of APP) if (a.k > .06 && a.doors && LEN[a.id]) for (let i = 0; i < LEN[a.id].length; i++) OUT.push(segOf(a, i)); return OUT; }
   function appliances(dt, cs) {
     const now = performance.now();
     for (const c of cs) { if ((c.mode === 'eat' || c.mode === 'drink')) c._frT = (c._frT || 0) + dt; else c._frT = 0; }
@@ -49,7 +65,8 @@ export function initReal(ctx) {
       const it = I(a.id), doors = it && it.obj && it.obj.userData.doors; if (!doors) continue;
       if (a.id === 'wardrobe' && ctx.hsOn && ctx.hsOn()) continue; // الاستغماية بتفتح الدولاب بنفسها
       const want = now < a.until || cs.some(c => a.modes.includes(c.mode) && near(c, it, a.d) && !(a.id === 'fridge' && c.mode !== 'take' && c._frT > 1.1));
-      const was = a.k;
+      const was = a.k; a.doors = doors;
+      if (a.k !== (want ? 1 : 0) && LEN[a.id] && touching(a, want ? 1 : -1)) { if ((a.held = (a.held || 0) + dt) < 3) continue; } else a.held = 0;   // حد في سكة الضلفة: بتستناه (نسخة 176)
       a.k += Math.max(-dt * 2.6, Math.min(dt * 3.2, (want ? 1 : 0) - a.k));
       if (was === a.k) continue;
       if (was < .02 && a.k >= .02) sfx(a.snd, { at: { x: it.x, z: it.z }, vol: .45 });
@@ -378,5 +395,5 @@ export function initReal(ctx) {
     animDrops(dt);
   }
   const dbg = () => ({ app: Object.fromEntries(APP.map(a => [a.id, +a.k.toFixed(2)])), held: [...held].map(([c, h]) => h.kind), held2: [...held2].map(([c, h]) => h.kind), chairs: chairs.map(c => +c.k.toFixed(2)), gift: gift && +gift.k.toFixed(2), stream: !!(stream && stream.visible), naps: naps.size, drops: drops.filter(d => d.on).length });
-  return { update, pulse, dbg, resetGift: reset };
+  return { update, pulse, dbg, leaves, resetGift: reset };
 }

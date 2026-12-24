@@ -5,6 +5,7 @@
 // وباب البيت نفسه (نسخة 119، طلب محمد): باب حقيقي بحلق وأكرة وعين سحرية، وجنبه جرس ودواسة ونمرة البيت.
 // مقفول على طول ويتفتح لحد داخل أو خارج ويتقفل وراه، بيتقفل بالمفتاح من جوه، وتبص من العين السحرية قبل ما تفتح.
 import * as THREE from 'three';
+import { eachBody } from './bodies.js?v=176';
 
 const DOORS = [
   { id: 'bed', name: 'باب أوضة النوم 🚪', x0: -5.6, x1: -4.4, z: 0, shut: false },
@@ -100,7 +101,7 @@ export function initDoors(ctx) {
     const it = { id, name: d.name, actions: [], spots: [{ ax: cx, az: d.z + .75, px: cx, pz: d.z + .75, py: 0, ry: Math.PI }, { ax: cx, az: d.z - .75, px: cx, pz: d.z - .75, py: 0, ry: 0 }], x: cx, z: d.z, ry: 0, obj: g, dyn: true };
     world.items[id] = it;
     g.traverse(o => { if (o.isMesh) { o.userData.item = id; world.pickables.push(o); } });
-    D[d.id] = { ...d, w, cx, g, pivot, bolt, proxy, seg, it, header, a: d.shut ? 0 : 1, blocked: false, was: d.shut ? 0 : 1 };
+    D[d.id] = { ...d, w, cx, g, pivot, bolt, proxy, seg, it, header, a: d.shut ? 0 : 1, th: d.shut ? 0 : OPEN, w1: 0, dir: 1, blocked: false, was: d.shut ? 0 : 1 };
   }
   const FD = D.front;
 
@@ -198,13 +199,87 @@ export function initDoors(ctx) {
     return false;
   };
 
+  /* ---------- الضلفة حاجة صلبة (نسخة 176، طلب محمد) ---------- */
+  // الباب مبيعدّيش من جوه حد: بيقف عند الجسم، وبيتفتح بعيد عن اللي بيفتحه، ومبيقفلش وحد واقف في سكته.
+  // ولو حد واقف في سكة الفتح من الناحيتين بياخد خطوة على جنب. وكل ده بيتحسب من مكان الجسم اللي باين فعلًا
+  const PAD = .085, bods = [];
+  function bodies() {
+    bods.length = 0;
+    eachBody(o => {
+      let x, z, r;
+      if (o.apart) { const i = o.apart(); if (!i || (i.y || 0) > .5) return; x = i.x; z = i.z; r = i.r; }
+      else {
+        const p = o.root && o.root.position; if (!p || !o.root.visible || !o.root.parent || p.y > .5 || o.noApart || ['sleep', 'lie', 'nap', 'ride', 'drive', 'swing', 'soak', 'hide'].includes(o.mode)) return;
+        x = p.x; z = p.z; r = .235;
+      }
+      if (o.nud) { x += o.nud.x; z += o.nud.z; }
+      if (x < -9 || x > 9 || z < -3 || z > 9) return;
+      bods.push({ o, x, z, R: r + (o.apart ? .035 : PAD) });
+    });
+    return bods;
+  }
+  // الزوايا اللي الضلفة لو وقفت فيها تبقى جوه الجسم ده [من، إلى]، أو null لو بعيد عنها
+  const _iv = [0, 0];
+  function span(d, b) {
+    const X = b.x - d.x0 - .03, Z = b.z - d.z, q = Math.hypot(X, Z), L = d.w - .06, R = b.R; if (q > L + R || q < .02) return null;
+    let al = q > R ? Math.asin(R / q) : Math.PI / 2; if (q * Math.cos(al) > L) al = Math.acos(Math.max(-1, Math.min(1, (q * q + L * L - R * R) / (2 * q * L))));
+    const ph = Math.atan2(-Z, X); _iv[0] = ph - al; _iv[1] = ph + al; return _iv;
+  }
+  // حد واقف في سكة الضلفة من ناحية s (1 = جوه الأوضة، -1 = الناحية التانية)
+  const inSweep = (d, b, s) => { const v = span(d, b); if (!v) return false; const lo = s > 0 ? v[0] : -v[1], hi = s > 0 ? v[1] : -v[0]; return hi > .12 && lo < OPEN - .02; };
+  const dist = (d, x, z) => { const c = Math.cos(d.th), n = -Math.sin(d.th), X = x - d.x0 - .03, Z = z - d.z, t = Math.max(0, Math.min(d.w - .06, X * c + Z * n)); return Math.hypot(X - c * t, Z - n * t); };
+  // خطوة بالجويستيك أو في الطريق هتدخّل الجسم في الضلفة؟ (الخروج منها مسموح دايمًا فمحدش بيتزنق)
+  function hits(x, z, p, rest) {
+    if (!p) return false;
+    for (const d of Object.values(D)) { if (Math.abs(z - d.z) > 1.6 || (rest && Math.abs(d.th) > 1.25) || d.a < .02) continue; const n = dist(d, x, z); if (n < .235 + PAD && n < dist(d, p.x, p.z) - 1e-4) return true; }
+    return false;
+  }
+  // للقاعدة بتاعة الأجسام (apart.js): الضلف مكانها دلوقتي
+  const segs = Object.values(D).map(d => ({ x: d.x0 + .03, z: d.z, c: 1, n: 0, L: d.w - .06, d }));
+  const leaves = () => { for (const q of segs) { q.c = Math.cos(q.d.th); q.n = -Math.sin(q.d.th); } return segs; };
+  // حد لازم يوسّع: أقرب مكان فاضي برّه سكة الضلفة
+  function aside(d, b, s) {
+    const t = performance.now(); if (b.o.evt && b.o.evt.t > t) return; const L = d.w - .06 + b.R + .06, hx = d.x0 + .03; let best = null, bd = 9;
+    const on = b.z - d.z, sd = Math.abs(on) > .2 ? Math.sign(on) : -s;
+    const tryAt = (x, z) => { const k = Math.hypot(x - b.x, z - b.z); if (k < bd && world.grid.freeAt(x, z) && (Math.sign(z - d.z) === sd) && Math.abs(z - d.z) > .4) { bd = k; best = [x, z]; } };
+    for (let a = .1; a < 2.6; a += .16) tryAt(hx + Math.cos(a) * L, d.z + sd * Math.sin(a) * L);
+    for (let q = .45; q < 1.5; q += .2) tryAt(hx - b.R - .08, d.z + sd * q);
+    if (!best) return;
+    if (b.o === ctx.me()) { if (ctx.stepAside && ctx.stepAside(best[0], best[1])) b.o.evt = { t: t + 900 }; }
+    else b.o.evt = { t: t + 700, x: best[0] - b.x + (b.o.nud ? b.o.nud.x : 0), z: best[1] - b.z + (b.o.nud ? b.o.nud.z : 0) };
+  }
+  // حركة الضلفة في اللقطة دي
+  function swing(d, dt, want, t, locked, opener) {
+    const near = bods.filter(b => Math.abs(b.z - d.z) < 1.6 && b.x > d.x0 - .6 && b.x < d.x1 + .7);
+    if (Math.abs(d.th) < .03 && want) {
+      const away = opener || 1, oA = near.some(b => inSweep(d, b, away)), oB = oA && near.some(b => inSweep(d, b, -away));
+      d.dir = oA && !oB ? -away : away; d.occ = oA && oB;
+    }
+    if (!want && !locked && near.some(b => { const v = span(d, b); if (!v) return false; const s = Math.sign(d.th) || 1, lo = s > 0 ? v[0] : -v[1], hi = s > 0 ? v[1] : -v[0]; return Math.abs(d.th) > .04 && hi > -.1 && lo < Math.abs(d.th) + .05; })) want = 1;   // مبيقفلش على حد
+    const goal = want ? d.dir * OPEN : 0, wmax = 3.1;
+    d.w1 += (Math.max(-wmax, Math.min(wmax, (goal - d.th) * 7)) - d.w1) * Math.min(1, dt * 14);
+    let th = d.th + d.w1 * dt; if ((goal - d.th) * (goal - th) < 0 || Math.abs(goal - th) < .002) { th = goal; d.w1 = 0; }
+    let stop = null;
+    if (Math.abs(d.th) > .001 || Math.abs(th) > .001) for (const b of near) {
+      const v = span(d, b); if (!v) continue; const [lo, hi] = v;
+      if (d.th > lo + .004 && d.th < hi - .004) {
+        // الجسم داس على الضلفة وهو ماشي: بيزقها قدامه لأقرب ناحية
+        if (locked && Math.abs(d.th) < .05) continue; const up = hi - d.th < d.th - lo, to = up ? hi : lo; if (Math.abs(to) > OPEN + .12) continue; const m = 7 * dt; th = d.th + Math.max(-m, Math.min(m, to - d.th)); d.w1 = 0;
+      } else if (th > d.th && lo >= d.th - .004 && lo < th) { th = Math.max(d.th, lo); stop = b; d.w1 = 0; }
+      else if (th < d.th && hi <= d.th + .004 && hi > th) { th = Math.min(d.th, hi); stop = b; d.w1 = 0; }
+    }
+    d.th = Math.max(-OPEN - .12, Math.min(OPEN + .12, th)); d.a = Math.min(1, Math.abs(d.th) / OPEN);
+    // الباب عايز يتفتح (أو اتقفل بالترباس) وحد واقف في السكة: ياخد خطوة على جنب
+    if (stop && ((want && d.a < .9) || locked)) aside(d, stop, d.dir);
+  }
+
   /* ---------- كل فريم ---------- */
   const _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _y = new THREE.Vector3(0, 1, 0), _s = new THREE.Vector3(1, 1, 1);
   let refT = 0;
   function update(dt) {
     if ((refT -= dt) <= 0) { refT = .3; refreshActions(); }
     syncGrid();
-    const cs = chars(), me = ctx.me(), t = performance.now();
+    const cs = chars(), me = ctx.me(), t = performance.now(); bodies();
     glow(dt, t);
     // اللي داخل من باب مقفول بيبطّأ خطوته لحد ما إيده تمسك الأُكرة والباب يتفتح (نسخة 152)
     for (const c of cs) {
@@ -230,12 +305,12 @@ export function initDoors(ctx) {
         want = locked ? 0 : !s.shut ? 1 : near || t - (d.req || 0) < 600 ? 1 : 0;
       }
       const prev = d.a;
-      d.a += Math.max(-dt * 2.2, Math.min(dt * 2.2, want - d.a));
+      let op = 0, od = 2.4; for (const c of cs) { const r = Math.hypot(c.pos.x - d.cx, c.pos.z - d.z); if (r < od && (c.mode === 'walk' || c === me)) { od = r; op = c.pos.z > d.z ? 1 : -1; } }
+      if (t - (d.req || 0) < 900 && d.reqS) op = d.reqS;
+      swing(d, dt, want, t, locked, op);
       if (want === 1 && prev < .05 && d.a >= .05) sfx('doorOpen', { at: { x: d.cx, z: d.z }, vol: d.front ? .6 : .45 });
       if (want === 0 && prev > .12 && d.a <= .12) sfx('doorClose', { at: { x: d.cx, z: d.z }, vol: d.front ? .75 : .55 });
-      // بيفتح لجوه (ناحية z الأقل: جوه الأوضة، أو جوه البيت لباب البيت) بحركة ناعمة
-      const k = d.a * d.a * (3 - 2 * d.a);
-      d.pivot.rotation.y = k * OPEN;
+      d.pivot.rotation.y = d.th;
       // حد بيحاول يفتح باب مقفول بالترباس: الأُكرة بتتهز شوية والباب مبيتحركش
       if (locked && t - (d.rattle || 0) < 350) d.pivot.rotation.y = Math.sin(t / 18) * .008;
       if (d.bolt && !d.front) d.bolt.position.x = d.w - .06 - .1 - (locked ? .05 : 0);
@@ -244,7 +319,7 @@ export function initDoors(ctx) {
       // والحتة اللي فوقه بس هي اللي بتختفي مع الحيطة
       const sc = d.seg ? d.seg.s : 1; d.header.visible = sc > .7;
       _v.set(d.x0 + .03, DH / 2 + .01, d.z);
-      _q.setFromAxisAngle(_y, k * OPEN);
+      _q.setFromAxisAngle(_y, d.th);
       const off = new THREE.Vector3((d.w - .06) / 2, 0, 0).applyQuaternion(_q);
       d.proxy.matrix.compose(_v.add(off), _q, _s); d.proxy.matrixWorld.copy(d.proxy.matrix);
       if (block && me && Math.hypot(me.pos.x - d.cx, me.pos.z - d.z) < 1.4 && !(ctx.wcBusy && ctx.wcBusy()) && (warnT -= dt) <= 0) {
@@ -291,9 +366,10 @@ export function initDoors(ctx) {
   // الباب المقفول أو اللي لسه بيتفتح صلب: مينفعش تعدّي منه لحد ما يتفتح
   // وأي حد بيخبط فيه (حتى لو مش في القايمة) الباب بيتفتحله لو مش مقفول بالترباس أو بالمفتاح
   const blocks = (x, z) => {
-    for (const d of Object.values(D)) if (Math.abs(z - d.z) < .32 && x > d.x0 - .05 && x < d.x1 + .05 && d.a < .75) {
+    for (const d of Object.values(D)) if (Math.abs(z - d.z) < .32 && x > d.x0 - .05 && x < d.x1 + .05 && d.a < .55) {
       const t = performance.now();
       const locked = d.front ? fLocked() : d.bolt && S(d.id).lock;
+      d.reqS = z > d.z ? 1 : -1;
       if (locked && !d.front && autoB && freeMe()) d.req = t;   // التواليت قفله لوحده وهو خارج بالجويستيك
       else if (locked) { if (t - (d.rattle || 0) > 1500) { d.rattle = t; sfx('latch', { at: { x: d.cx, z: d.z }, vol: .35 }); } }
       else d.req = t;
@@ -314,5 +390,5 @@ export function initDoors(ctx) {
     sfx('latch', { at: { x: d.cx, z: d.z }, vol: .8 }); return true;
   };
   const door = id => D[id] || null, lockOf = id => S(id).lock || null;
-  return { update, act, hold, listen: () => net.on('doors', onNet), muffle, shutRoom, occ, blocks, dbg, roomOf, frontOpen, frontLocked, door, lockOf, freeMe, autoBolt };
+  return { update, hits, leaves, act, hold, listen: () => net.on('doors', onNet), muffle, shutRoom, occ, blocks, dbg, roomOf, frontOpen, frontLocked, door, lockOf, freeMe, autoBolt };
 }

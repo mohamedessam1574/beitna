@@ -211,7 +211,7 @@ export function initMaid(ctx) {
     done.mop = 1; ctx.did && ctx.did('m:mop');
   }
   async function dishes() {
-    if (!await goItem('ksink')) return;
+    if (!await goItem('ksink')) { done.dishes = 1; return; }
     await doFor('dishes', 7);
     // ساعات بيقع منها طبق (مرة في اليوم بالكتير، ثابتة عند الاتنين)
     const d = cairoD(now());
@@ -229,7 +229,7 @@ export function initMaid(ctx) {
     done.dishes = 1; ctx.did && ctx.did('m:dishes');
   }
   async function laundry() {
-    if (!await goItem('washer')) return;
+    if (!await goItem('washer')) { done.laundry = 1; return; }
     await doFor('laundry', 6);
     await step({ act: null, tool: 'basket', x: c().pos.x, z: c().pos.z, ry: c().yaw, vis: 1 });
     const cl = I('clothes');
@@ -241,7 +241,7 @@ export function initMaid(ctx) {
     const dish = ctx.pickDish ? ctx.pickDish() : null;
     if (!dish) { await sayIt('التلاجة فاضية يا ست هانم، محتاجين نطلب من السوبرماركت 🛒'); done.cook = 1; return; }
     if (ctx.tableBusy && ctx.tableBusy()) { done.cook = 1; return; }
-    if (!await goItem('stove')) return;
+    if (!await goItem('stove')) { done.cook = 1; return; }
     await doFor('stir', 12, { tool: 'pot' });
     await sayIt('ريحة حلوة صح؟ 😋');
     await doFor('stir', 10, { tool: 'pot' });
@@ -283,6 +283,8 @@ export function initMaid(ctx) {
       if (lastDay !== d) { lastDay = d; for (const k in done) delete done[k]; }
       if (!AI || AI.vis !== 1 || AI.id !== M?.id || cairoD(AI.t || 0) !== d) await arrive();
       while (tk === flow && due() && isHost()) {
+        await wait(250);   // مهم جدًا: لو شغلانة رجعت في ساعتها (الطريق لها مقفول) اللفة دي كانت بتلف من غير ما تسيب المتصفح يعمل حاجة، فاللعبة كلها بتقف (نسخة 174)
+        if (tk !== flow) break;
         const r = reqs.shift();
         if (r === 'bye') { await net.update('maid', { off: d }); await leave(true); break; }
         if (r === 'cook') { await cook(); continue; }

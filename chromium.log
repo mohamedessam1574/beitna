@@ -1,0 +1,46 @@
+  open 178 5505 ms
+  open 179 5801 ms
+  open 178 4956 ms
+  open 179 5064 ms
+  44 ok   lobby 
+  45 ok   house made 
+  code AR56YZ
+  66 ok   she is in 
+  71 ok   they see each other 
+  75 ok   strip on cut 
+  79 ok   buy refused 
+  79 ok   pill says my net 
+  82 ok   comes back 
+  back in 408 ms
+  91 ok   money right 
+  91 ok   online 
+ 172 ok   paid exactly what was bought (9 of 9 bought) 
+ 187 ok   silent stall noticed 
+  noticed in 15143
+ 195 ok   recovers 
+  recovered in 203
+ 237 ok   tab2 lobby 
+ 237 ok   tab2 not solo 
+ 243 ok   tab2 waits 
+ 250 ok   tab2 enters the real house 
+  entered in 903
+ 257 ok   same house, same coins 
+ 257 ok   first tab stops 
+ 259 ok   she still sees him 
+ 261 ok   closing the old tab keeps him online 
+ 301 ok   slow net still gets in 
+  slow entry 11465
+ 313 ok   not called cut while slow 
+ 349 ok   trial strip 
+ 374 ok   back to the real house 
+ 384 ok   trial money not there 
+  ERR r TypeError: Cannot read properties of null (reading 'dirt')
+ 527 ok   three friends together 
+ 531 ok   told his net is cut 
+ 531 ok   told his net is cut 
+ 531 ok   told his net is cut 
+ 536 ok   three friends again 
+  clean AR56YZ deleted
+  clean VDAKEQ deleted
+  clean old already gone
+chromium ALL OK

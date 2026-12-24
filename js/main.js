@@ -1,51 +1,51 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { Grid } from './path.js?v=172';
-import { buildWorld, updateWalls, SHOP, placeShopItem } from './world.js?v=172';
-import { initCat } from './cat.js?v=172';
-import { initDog } from './dog.js?v=172';
-import { SKIN, HAIR, SHIRT, PANTS, setGate } from './character.js?v=172';
-import { Avatar as Character, MODELS, thumbOf, loadProp, loadGLB, SLEEP, FACE } from './avatar.js?v=172';
-import { createNet, online, LocalNet } from './net.js?v=172';
-import { initDoors } from './doors.js?v=172';
-import { initReal } from './real.js?v=172';
-import { initReal2 } from './real2.js?v=172';
-import { initOuting } from './outing.js?v=172';
-import { initWeather } from './weather.js?v=172';
-import { sfx, isMusic, setMusic, isSfx, setSfx, setOcclusion, setListener, loopOn, loopOff, loopSet, tickAudio } from './audio.js?v=172';
-import { initVoice } from './voice.js?v=172';
-import { initLive } from './live.js?v=172';
-import { playMini } from './minigames.js?v=172';
-import { initHunger } from './hunger.js?v=172';
-import { initDaily } from './daily.js?v=172';
-import { initVersus } from './versus.js?v=172';
-import { initBaby } from './baby.js?v=172';
-import { buildDests, PLACES } from './dest.js?v=172';
-import { initDrive } from './drive.js?v=172';
-import { initPrank } from './prank.js?v=172';
-import { initBuild } from './build.js?v=172';
-import { initFun } from './fun.js?v=172';
-import { initStory } from './story.js?v=172';
-import { initKitchen } from './kitchen.js?v=172';
-import { initCouple } from './couple.js?v=172';
-import { initPillow } from './pillow.js?v=172';
-import { initGuests } from './guests.js?v=172';
-import { dockTop } from './doorstack.js?v=172';
-import { initTV } from './tv.js?v=172';
-import { initBath } from './bath.js?v=172';
-import { initRooms } from './rooms.js?v=172';
-import { initThief } from './thief.js?v=172';
-import { initFire } from './fire.js?v=172';
-import { initApart } from './apart.js?v=172';
-import { initSleep } from './sleep.js?v=172';
-import { initShop } from './shop.js?v=172';
-import { initPics } from './pics.js?v=172';
-import { initLife as initLife142 } from './life.js?v=172';
-import { initGfx } from './gfx.js?v=172';
-import { initToilet } from './toilet.js?v=172';
-import { VLight, initLights } from './lights.js?v=172';
-import { initBatch } from './batch.js?v=172';
+import { Grid } from './path.js?v=173';
+import { buildWorld, updateWalls, SHOP, placeShopItem } from './world.js?v=173';
+import { initCat } from './cat.js?v=173';
+import { initDog } from './dog.js?v=173';
+import { SKIN, HAIR, SHIRT, PANTS, setGate } from './character.js?v=173';
+import { Avatar as Character, MODELS, thumbOf, loadProp, loadGLB, SLEEP, FACE } from './avatar.js?v=173';
+import { createNet, online, LocalNet } from './net.js?v=173';
+import { initDoors } from './doors.js?v=173';
+import { initReal } from './real.js?v=173';
+import { initReal2 } from './real2.js?v=173';
+import { initOuting } from './outing.js?v=173';
+import { initWeather } from './weather.js?v=173';
+import { sfx, isMusic, setMusic, isSfx, setSfx, setOcclusion, setListener, loopOn, loopOff, loopSet, tickAudio } from './audio.js?v=173';
+import { initVoice } from './voice.js?v=173';
+import { initLive } from './live.js?v=173';
+import { playMini } from './minigames.js?v=173';
+import { initHunger } from './hunger.js?v=173';
+import { initDaily } from './daily.js?v=173';
+import { initVersus } from './versus.js?v=173';
+import { initBaby } from './baby.js?v=173';
+import { buildDests, PLACES } from './dest.js?v=173';
+import { initDrive } from './drive.js?v=173';
+import { initPrank } from './prank.js?v=173';
+import { initBuild } from './build.js?v=173';
+import { initFun } from './fun.js?v=173';
+import { initStory } from './story.js?v=173';
+import { initKitchen } from './kitchen.js?v=173';
+import { initCouple } from './couple.js?v=173';
+import { initPillow } from './pillow.js?v=173';
+import { initGuests } from './guests.js?v=173';
+import { dockTop } from './doorstack.js?v=173';
+import { initTV } from './tv.js?v=173';
+import { initBath } from './bath.js?v=173';
+import { initRooms } from './rooms.js?v=173';
+import { initThief } from './thief.js?v=173';
+import { initFire } from './fire.js?v=173';
+import { initApart } from './apart.js?v=173';
+import { initSleep } from './sleep.js?v=173';
+import { initShop } from './shop.js?v=173';
+import { initPics } from './pics.js?v=173';
+import { initLife as initLife142 } from './life.js?v=173';
+import { initGfx } from './gfx.js?v=173';
+import { initToilet } from './toilet.js?v=173';
+import { VLight, initLights } from './lights.js?v=173';
+import { initBatch } from './batch.js?v=173';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -63,6 +63,7 @@ const canvas = $('view');
 // مقاس الشاشة محفوظ: سؤال المتصفح عنه كل فريم كان بيخليه يعيد ترتيب الصفحة كلها (نسخة 164)
 let VW = innerWidth, rawH = innerHeight;
 const isMobile = matchMedia('(pointer:coarse)').matches;
+const inApp = /BeitnaApp/.test(navigator.userAgent);   // جوه تطبيق بيتنا (IPA / APK)
 let renderer;
 // alpha: الشاشة بتتخرم والفيديو الحقيقي (يوتيوب) بيبان من وراها
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: params.has('shot') }); }
@@ -397,6 +398,37 @@ function previewLook() {
   preview.setLook(profile.look); preview.mode = 'wave';
   const fu = store.get('face', null); if (fu) preview.setFace(fu);
 }
+// داخل بيت من جهاز أو تطبيق جديد: لو البيت فيه شخصيات قبل كده نسأله هو مين فيهم، فيكمّل بنفس الشخصية بدل ما يبقى حد تالت
+async function whoAmI(typed) {
+  if (!net.playAs || net.offline) return;
+  const wait = (p, ms) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error('timeout')), ms))]);
+  const all = await wait(net.once('players'), 8000) || {};
+  const redo = typed && (net.uid !== net.aid || store.get('whoNew', null) === net.code);   // كتب الكود تاني بإيده بعد ما اختار: يقدر يغيّر اختياره
+  if (!redo && (all[net.aid] || all[net.uid])) return;   // الجهاز ده له شخصية هنا خلاص
+  const by = {};   // نفس الاسم من كذا جهاز: آخر واحد فيهم
+  for (const [u, d] of Object.entries(all)) { if (!d || !d.name) continue; const k = d.g + '|' + d.name; if (!by[k] || (d.t || 0) > (by[k].d.t || 0)) by[k] = { u, d }; }
+  const list = Object.values(by).sort((a, b) => (b.d.t || 0) - (a.d.t || 0)).slice(0, 4);
+  // واحد بس في البيت واسمه غير اسمك: يبقى إنت حبيبه وداخل لأول مرة
+  if (!list.length || (list.length === 1 && list[0].d.name !== profile.name)) return net.playAs(null);
+  await new Promise(done => {
+    modal(`<h3 style="margin:0">إنت مين في البيت ده؟ 🏠</h3><p style="margin:0;color:var(--muted)">اختار شخصيتك عشان تكمّل بيها من هنا</p>
+      ${list.map((x, i) => `<button class="btn primary who" data-i="${i}">${x.d.g === 'f' ? '👧' : '👦'} أنا ${esc(x.d.name)}</button>`).join('')}
+      <button class="btn who" data-i="-1">حد جديد</button><p id="whoMsg" class="msg"></p>`);
+    $('modalClose').classList.add('hide');
+    const end = () => { $('modal').classList.add('hide'); $('modalClose').classList.remove('hide'); done(); };
+    $('modalBody').querySelectorAll('.who').forEach(b => b.onclick = async () => {
+      sfx('click'); const x = list[+b.dataset.i];
+      if (!x) { net.playAs(null); store.set('whoNew', net.code); return end(); }
+      let d = x.d; try { d = await wait(net.once('players/' + x.u), 6000) || d; } catch { }
+      if (d.on) { $('whoMsg').textContent = `${d.name} جوه البيت دلوقتي. لو ده إنت، اقفل اللعبة من المكان التاني واستنى ثواني ودوس تاني.`; return; }
+      net.playAs(x.u); store.set('whoNew', null);
+      profile.name = d.name; profile.g = d.g || profile.g; if (d.look && d.look.model) profile.look = d.look;
+      store.set('profile', profile);
+      if (!store.get('face', null)) try { const f = await wait(net.once('faces/' + x.u), 6000); if (f) store.set('face', f); } catch { }
+      end();
+    });
+  });
+}
 function initLobby() {
   $('pName').value = profile.name || '';
   const gb = $('pGender').querySelectorAll('button');
@@ -429,16 +461,17 @@ function initLobby() {
     catch (e) { console.error(e); $('lobbyMsg').textContent = 'حصلت مشكلة في الاتصال، جرّب تاني'; }
     lock(false);
   };
-  const doJoin = async code => {
+  const doJoin = async (code, typed) => {
     if (!ready()) return;
     code = (code || '').trim().toUpperCase();
     if (code.length !== 6) { $('lobbyMsg').textContent = 'الكود 6 حروف'; return; }
     lock(true); $('lobbyMsg').textContent = 'بندخل البيت…';
     const ok = await net.join(code, profile);
+    if (ok) try { await whoAmI(typed); } catch (e) { console.warn('who', e); }
     lock(false);
     if (ok) enter(code); else $('lobbyMsg').textContent = 'الكود ده غلط أو البيت مش موجود 🤔';
   };
-  $('btnJoin').onclick = () => doJoin($('joinCode').value);
+  $('btnJoin').onclick = () => doJoin($('joinCode').value, true);
   $('btnRejoin').onclick = () => doJoin(store.get('house'));
 }
 
@@ -462,7 +495,7 @@ canvas.addEventListener('webglcontextrestored', () => { clearTimeout(glLostT); r
 
 /* ============ دخول البيت ============ */
 async function goLandscape() {
-  if (!isMobile) return;
+  if (!isMobile || inApp) return;
   try { if (!document.fullscreenElement && document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch { }
   try { await screen.orientation.lock('portrait'); } catch { }
 }
@@ -523,11 +556,11 @@ function enter(code, isNew) {
     joying: () => joyWas, isNight: () => isNight, isBusy: () => busy, sitAt, tvOn: () => { if (!shared.tv) { net.setShared('tv', true); if (net.offline) setTV(true); } },
     hugStarted: () => { startTimed('hug'); completeTask('hug'); story && story.count('hug'); },
   });
-  if (params.has('sleeptest') && params.has('local')) setTimeout(() => import('./sleeptest.js?v=172').then(m => m.run({ sleep: sleepApi, setOutfit: o => { profile.look.outfit = o; delete profile.look.prev; me.setLook(profile.look); }, world, me: () => me, state: () => state, useItem, others, Character, makeTag, scene, goIdle })), 2500);
-  if (params.has('weartest') && params.has('local')) setTimeout(() => import('./weartest.js?v=172').then(m => m.run({ THREE, world, me: () => me, state: () => state, useItem, others, Character, makeTag, scene, walkTo, now: () => net.now(), bathDbg: () => bath.dbg() })), 2500);
-  if (params.has('fixtest') && params.has('local')) setTimeout(() => import('./fixtest.js?v=172').then(m => m.run({ THREE, world, bath, me: () => me, state: () => state, useItem, others, scene, walkTo, now: () => net.now(), bathDbg: () => bath.dbg() })), 2500);
-  if (params.has('bathtest') && params.has('local')) setTimeout(() => import('./bathtest.js?v=172').then(m => m.run({ bath, rooms, world, me: () => me, state: () => state, useItem, others, Character, makeTag, scene, params, walkTo, now: () => net.now(), bathDbg: () => bath.dbg() })), 2500);
-  if (selfTest) setTimeout(() => import('./selftest.js?v=172').then(m => m.run({ kitchen, couple, world, me: () => me, state: () => state, useItem, $, others, Character, makeTag, scene, emote, partner })), 1500);
+  if (params.has('sleeptest') && params.has('local')) setTimeout(() => import('./sleeptest.js?v=173').then(m => m.run({ sleep: sleepApi, setOutfit: o => { profile.look.outfit = o; delete profile.look.prev; me.setLook(profile.look); }, world, me: () => me, state: () => state, useItem, others, Character, makeTag, scene, goIdle })), 2500);
+  if (params.has('weartest') && params.has('local')) setTimeout(() => import('./weartest.js?v=173').then(m => m.run({ THREE, world, me: () => me, state: () => state, useItem, others, Character, makeTag, scene, walkTo, now: () => net.now(), bathDbg: () => bath.dbg() })), 2500);
+  if (params.has('fixtest') && params.has('local')) setTimeout(() => import('./fixtest.js?v=173').then(m => m.run({ THREE, world, bath, me: () => me, state: () => state, useItem, others, scene, walkTo, now: () => net.now(), bathDbg: () => bath.dbg() })), 2500);
+  if (params.has('bathtest') && params.has('local')) setTimeout(() => import('./bathtest.js?v=173').then(m => m.run({ bath, rooms, world, me: () => me, state: () => state, useItem, others, Character, makeTag, scene, params, walkTo, now: () => net.now(), bathDbg: () => bath.dbg() })), 2500);
+  if (selfTest) setTimeout(() => import('./selftest.js?v=173').then(m => m.run({ kitchen, couple, world, me: () => me, state: () => state, useItem, $, others, Character, makeTag, scene, emote, partner })), 1500);
   kitchen = initKitchen({
     scene, net, world, $, toast, sfx, loopOn, loopOff, esc, reward, completeTask, completeByAct, walkTo, publish, goIdle, cancelTimed, flyEmoji, bubble, openPanel, today,
     playMini: selfTest ? async () => ({ stars: 2 }) : playMini, fast: selfTest,
@@ -542,7 +575,7 @@ function enter(code, isNew) {
     sfx, publish, goIdle, toast, inGame: () => inGame, busy: () => busy,
     loveDrop: n => net.tx('eco', cur => cur ? { ...cur, love: Math.max(0, (cur.love || 0) - n) } : undefined),
   });
-  if (params.has('hungertest') && params.has('local')) setTimeout(() => import('./hungertest.js?v=172').then(m => m.run({ hunger: hungerApi, kitchen, net, me: () => me, emote, useItem, world, $ })), 2500);
+  if (params.has('hungertest') && params.has('local')) setTimeout(() => import('./hungertest.js?v=173').then(m => m.run({ hunger: hungerApi, kitchen, net, me: () => me, emote, useItem, world, $ })), 2500);
   bath = initBath({
     scene, net, world, $, toast, sfx, loopOn, loopOff, esc, reward, completeByAct, walkTo, publish, goIdle, flyEmoji, bubble, today,
     me: () => me, state: () => state, partnerHere, others: () => others, allChars: () => [me, ...[...others.values()].map(o => o.char)].filter(Boolean),
@@ -556,9 +589,9 @@ function enter(code, isNew) {
     uiBusy: () => !$('chat').classList.contains('hide') || !$('panel').classList.contains('hide') || !$('modal').classList.contains('hide'),
     setOn: on => { net.setShared('tv', on); if (net.offline) setTV(on); },
   });
-  if (params.has('seatprobe') && params.has('local')) import('./seatprobe.js?v=172').then(m => m.run({ world, me: () => me, useItem, goIdle }));
+  if (params.has('seatprobe') && params.has('local')) import('./seatprobe.js?v=173').then(m => m.run({ world, me: () => me, useItem, goIdle }));
   if (params.has('perftest') && params.has('local')) setTimeout(() => import('./perftest.js?v=' + Date.now()).then(m => m.run({ me: () => me, net, tv: () => tvApi, ver: VER })), 500);
-  if (params.has('tvtest') && params.has('local')) setTimeout(() => import('./tvtest.js?v=172').then(m => m.run({ tv: tvApi, world, me: () => me, useItem, goIdle, shared, evNow: () => evNow, evData: () => evData, $ })), 2500);
+  if (params.has('tvtest') && params.has('local')) setTimeout(() => import('./tvtest.js?v=173').then(m => m.run({ tv: tvApi, world, me: () => me, useItem, goIdle, shared, evNow: () => evNow, evData: () => evData, $ })), 2500);
   rooms = initRooms({ spot: lights.spot,
     scene, net, world, toast, sfx, walkTo, publish, goIdle, me: () => me, place: () => place, isNight: () => isNight, inGame: () => inGame,
     onLight: () => { poolT = 0; updateSky(); }, hasOutfit: k => !!(shop && shop.hasOutfit(k)), power: () => powerOut || forceDark ? 0 : 1,
@@ -649,10 +682,10 @@ function enter(code, isNew) {
   });
   // للتجربة بس: ?local&evt=fire&fz=bed بتولّع حريقة في المكان ده على طول
   if (params.get('evt') === 'fire' && params.has('local')) setTimeout(() => fireApi._test.ignite(params.get('fz') || 'kitchen', 'test', null, params.has('oil')), 2500);
-  if (params.has('firetest') && params.has('local')) setTimeout(() => import('./firetest.js?v=172').then(m => m.run({ fire: fireApi, me: () => me, net, evData: () => evData, evNow: () => evNow, world, $ })), 2500);
-  if (params.has('firetest2') && params.has('local')) setTimeout(() => import('./firetest2.js?v=172').then(m => m.run({ fire: fireApi, me: () => me, net, evData: () => evData, evNow: () => evNow, world, $ })), 2500);
-  if (params.has('firetest3') && params.has('local')) setTimeout(() => import('./firetest3.js?v=172').then(m => m.run({ fire: fireApi, me: () => me, net, world, $ })), 2500);
-  if (params.has('thieftest') && params.has('local')) setTimeout(() => import('./thieftest.js?v=172').then(m => m.run({ thief, me: () => me, net, evData: () => evData, evNow: () => evNow, world, $, params, banner: () => $('banner').textContent })), 2500);
+  if (params.has('firetest') && params.has('local')) setTimeout(() => import('./firetest.js?v=173').then(m => m.run({ fire: fireApi, me: () => me, net, evData: () => evData, evNow: () => evNow, world, $ })), 2500);
+  if (params.has('firetest2') && params.has('local')) setTimeout(() => import('./firetest2.js?v=173').then(m => m.run({ fire: fireApi, me: () => me, net, evData: () => evData, evNow: () => evNow, world, $ })), 2500);
+  if (params.has('firetest3') && params.has('local')) setTimeout(() => import('./firetest3.js?v=173').then(m => m.run({ fire: fireApi, me: () => me, net, world, $ })), 2500);
+  if (params.has('thieftest') && params.has('local')) setTimeout(() => import('./thieftest.js?v=173').then(m => m.run({ thief, me: () => me, net, evData: () => evData, evNow: () => evNow, world, $, params, banner: () => $('banner').textContent })), 2500);
   if (build && build.active) build.exit();
   build = initBuild({ scene, camera, controls, world, net, $, toast, sfx, canvas, onPlaced: () => story && story.flag('decor') });
   build.listen();
@@ -1750,7 +1783,7 @@ function settle(max = 7000) {
 let warmed = false;
 function warmTrip() { if (warmed) return; warmed = true; tripMod().then(() => trip.warm && trip.warm()).catch(() => { warmed = false; }); }
 function tripMod() {
-  return tripP ||= import('./trip.js?v=172').then(m => {
+  return tripP ||= import('./trip.js?v=173').then(m => {
     trip = m.initTrip({ spot: lights.spot,
       scene, camera, controls, net, renderer, sfx, loopOn, loopOff, toast, engine: carEngine, loadGLB, sun, hemi, moon, resize, isMobile,
       isNight: () => isNight, sunDir: () => sunDir, me: () => me, seatChars: rideChars, gfxHigh: () => gfx.isHigh(), pay: buyTreat,
@@ -1860,7 +1893,7 @@ async function waitRide(dest) {
   });
 }
 // 🎟️ أماكن الخروجات الجديدة (نسخة 156): كل مكان بيتحمّل لوحده وانتو في الطريق
-const VENUES = { cinema: () => import('./cinema.js?v=172'), fair: () => import('./fair.js?v=172'), beach: () => import('./beach.js?v=172'), food: () => import('./rest.js?v=172') }, venueP = {};
+const VENUES = { cinema: () => import('./cinema.js?v=173'), fair: () => import('./fair.js?v=173'), beach: () => import('./beach.js?v=173'), food: () => import('./rest.js?v=173') }, venueP = {};
 function ensureVenue(p) {
   if (!VENUES[p] || dests[p]) return Promise.resolve();
   return venueP[p] ||= VENUES[p]().then(m => { dests[p] = m.build(venueCtx); }).catch(e => { console.warn('venue', e); venueP[p] = null; throw e; });
@@ -2942,7 +2975,7 @@ function frame0(ts) {
 }
 
 /* ============ تثبيت على الشاشة الرئيسية ============ */
-const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const standalone = inApp || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const ua = navigator.userAgent, isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 let installEvt = null;
 // sw.js بيتسجّل من index.html بعد ما اللعبة تفتح (نسخة 153)

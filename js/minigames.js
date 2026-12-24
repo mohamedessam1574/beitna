@@ -1,5 +1,5 @@
 // ميني جيمز: طبخ، مواعين، ورد، غسيل
-import { sfx } from './audio.js?v=172';
+import { sfx } from './audio.js?v=173';
 
 const GAMES = {
   chop: { title: 'قطّع الخضار 🔪', hint: 'اسحب صباعك على الخضار عشان تقطّعه، وابعد عن الشبشب 🩴', time: 25, stars: [8, 16, 24] },

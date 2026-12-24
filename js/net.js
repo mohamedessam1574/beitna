@@ -1,5 +1,5 @@
 // الأونلاين: Firebase Realtime Database + وضع تجربة من غير نت
-import { firebaseConfig } from './config.js?v=172';
+import { firebaseConfig } from './config.js?v=173';
 
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const online = !!firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith('PASTE');
@@ -63,7 +63,7 @@ export class LocalNet {
 /* ---------- Firebase ---------- */
 class FireNet {
   async init() {
-    const { app: { initializeApp }, auth, db } = await import('./fb.js?v=172');
+    const { app: { initializeApp }, auth, db } = await import('./fb.js?v=173');
     this.D = db;
     const app = initializeApp(firebaseConfig);
     // ?fresh = هوية جديدة مؤقتة (للتجربة من نفس الجهاز كلاعب تاني)
@@ -97,9 +97,19 @@ class FireNet {
     const D = this.D;
     try {
       await D.set(D.ref(this.db, `houses/${code}/members/${this.uid}`), { name: profile.name, g: profile.g, at: D.serverTimestamp() });
-      this.code = code; return true;
+      this.code = code; this.aid ||= this.uid; this.uid = this.saved()[code] || this.aid; return true;
     } catch (e) { return false; }
   }
+  // (التطبيق، نسخة 173) كل متصفح أو تطبيق له هوية لوحده في Firebase. فلما تدخل بيتك من جهاز جديد بتختار شخصيتك القديمة وتكمّل بيها،
+  // بدل ما تبقى شخص تالت. aid = هوية الجهاز (اللي ليها إذن الدخول)، و uid = الشخصية اللي بتلعب بيها
+  saved() { try { return JSON.parse(localStorage.getItem('beitna_as') || '{}') || {}; } catch { return {}; } }
+  playAs(uid) {
+    this.uid = uid || this.aid;
+    if (location.search.includes('fresh')) return;
+    const m = this.saved(); if (uid && uid !== this.aid) m[this.code] = uid; else delete m[this.code];
+    try { localStorage.setItem('beitna_as', JSON.stringify(m)); } catch { }
+  }
+  once(path) { return new Promise((res, rej) => { let un, done; un = this.D.onValue(this.r(path), s => { if (done) return; done = 1; setTimeout(() => un && un()); res(s.val()); }, rej); }); }
   start() {
     const D = this.D;
     D.onValue(D.ref(this.db, '.info/connected'), s => {

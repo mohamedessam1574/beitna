@@ -91,24 +91,26 @@ export function initOuting(ctx) {
     g => { const r = add(g, new THREE.CylinderGeometry(.03, .03, .2, 14), M('#e0bd86'), 0, .03); r.rotation.z = Math.PI / 2; add(g, new THREE.CylinderGeometry(.024, .024, .204, 12), M('#7a3f22'), 0, .032).rotation.z = Math.PI / 2; },
   ];
   const meals = new Map();   // الشخصية -> { i, t0, g, food, fork }
-  function order(c, i) { clearMeal(c); meals.set(c, { i, t0: performance.now() }); }
-  function clearMeal(c) { const m = meals.get(c); if (!m) return; m.g && m.g.parent && m.g.parent.remove(m.g); m.fork && m.fork.parent && m.fork.parent.remove(m.fork); meals.delete(c); }
+  function order(c, i, o) { clearMeal(c); meals.set(c, { i, o, t0: performance.now() }); }   // o: طبق المطعم الجديد (js/rest.js)
+  function clearMeal(c) { const m = meals.get(c); if (!m) return; if (m.o) { m.o.food.position.copy(m.o.hy); m.o.food.rotation.y = 0; m.o.off && m.o.off(); } else m.g && m.g.parent && m.g.parent.remove(m.g); m.fork && m.fork.parent && m.fork.parent.remove(m.fork); meals.delete(c); }
   function meal(c, m, T) {
     const el = performance.now() - m.t0;
     if (c.mode !== 'dine' || !c.pose) { if (el > 9000 || m.g) clearMeal(c); return; }
-    if (c._ease || el < 2200) return;
+    if (c._ease || (el < 2200 && !m.o)) return;
     const { f, l } = frame(c);
     if (!m.g) {
+      if (m.o) { m.g = m.o.g; m.food = m.o.food; } else {
       m.g = new THREE.Group(); add(m.g, new THREE.CylinderGeometry(.145, .1, .016, 28), M('#fbfbf8', { roughness: .25 }), 0, .008); m.food = new THREE.Group(); m.food.position.y = .016; m.g.add(m.food); (FOODS[m.i] || FOODS[0])(m.food);
-      m.g.position.copy(c.pos).lerp(V().set(T.x, c.pos.y, T.z), .5); m.g.position.y = .79; m.g.rotation.y = c.yaw; scene.add(m.g); m.t1 = performance.now();
+      m.g.position.copy(c.pos).lerp(V().set(T.x, c.pos.y, T.z), .5); m.g.position.y = .79; m.g.rotation.y = c.yaw; scene.add(m.g); m.t1 = performance.now(); }
       const st = M('#cfd4d8', { metalness: .8, roughness: .3 }); m.fork = new THREE.Group(); add(m.fork, new THREE.BoxGeometry(.008, .005, .13), st, 0, 0, .05); add(m.fork, new THREE.BoxGeometry(.02, .004, .02), st, 0, 0, .12); [-.007, 0, .007].forEach(x => add(m.fork, new THREE.BoxGeometry(.003, .003, .035), st, x, 0, .145)); scene.add(m.fork);
     }
-    const t = (performance.now() - m.t1) / 1000, left = 1 - clamp((t - 1) / (EAT_T / 1000)); m.food.scale.setScalar(Math.max(.001, .25 + .75 * left)); m.food.visible = left > .02;
+    const O = m.o, t = O ? O.time() : (performance.now() - m.t1) / 1000, left = O ? O.left() : 1 - clamp((t - 1) / (EAT_T / 1000)), HO = O ? O.hold() : 0; if (!O) { m.food.scale.setScalar(Math.max(.001, .25 + .75 * left)); m.food.visible = left > .02; }
     if (left <= .02) { if (!m.fork.visible) return; m.fork.position.copy(m.g.position).addScaledVector(l, -.17); m.fork.position.y = .797; m.fork.rotation.set(0, c.yaw, 0); return; }
-    const cyc = (t % 2.6) / 2.6, k = sm(clamp(cyc < .5 ? (cyc - .15) / .25 : (.92 - cyc) / .25)), mo = mouth(c, f);
-    if (m.i === 2 || m.i === 4) {   // البرجر والشاورما بيتاكلوا بالإيدين الاتنين
-      m.fork.visible = false; const on = sm(clamp(t / .6)), P = m.g.position.clone().add(V().set(0, .1, 0)).addScaledVector(f, -.03).lerp(mo.add(V().set(0, -.065, 0)).addScaledVector(f, m.i === 4 ? .12 : .06), k), w = (m.i === 2 ? .062 : .036) * m.food.scale.x + .006;
-      for (const s of ['L', 'R']) { const sg = s === 'L' ? 1 : -1; c.grab(s, bp(c, `${s}_Hand`).lerp(P.clone().addScaledVector(l, sg * w), on), f.clone().multiplyScalar(.8).addScaledVector(l, -sg * .35).add(V().set(0, .3 * k, 0)), l.clone().multiplyScalar(-sg), l.clone().multiplyScalar(sg * .7).add(DN), .45); }
+    const cyc = (t % 2.6) / 2.6, k = sm(clamp(cyc < .5 ? (cyc - .15) / .25 : (.92 - cyc) / .25)) * (1 - HO), mo = mouth(c, f);
+    if (O ? O.two : m.i === 2 || m.i === 4) {   // البرجر والشاورما بيتاكلوا بالإيدين الاتنين
+      m.fork.visible = false; const on = sm(clamp(t / .6)), P = m.g.position.clone().add(V().set(0, .1, 0)).addScaledVector(f, -.03).lerp(mo.add(V().set(0, -.065, 0)).addScaledVector(f, m.i === 4 ? .12 : .06), k), w = O ? O.w * (.3 + .7 * left) + .004 : (m.i === 2 ? .062 : .036) * m.food.scale.x + .006;
+      for (const s of ['L', 'R']) { if (HO > .01 && s === 'L' || O && on < .04) continue; const sg = s === 'L' ? 1 : -1; c.grab(s, bp(c, `${s}_Hand`).lerp(P.clone().addScaledVector(l, sg * w), on), f.clone().multiplyScalar(.8).addScaledVector(l, -sg * .35).add(V().set(0, .3 * k, 0)), l.clone().multiplyScalar(-sg), l.clone().multiplyScalar(sg * .7).add(DN), .45); }
+      if (O) { const b = O.hy, q = m.g.worldToLocal(P.clone()); if (!O.wrap) q.y -= .035; m.food.position.copy(b).lerp(q, on); m.food.rotation.y = O.wrap ? .3 * on : 0; return; }
       const lift = on >= 1 ? 1 : 0; m.food.position.copy(m.g.worldToLocal(lift ? P : m.g.position.clone().add(V().set(0, .016, 0)))); if (lift) m.food.position.y -= .03; m.food.rotation.y = lift && m.i === 4 ? Math.PI / 2 : 0; return;
     }
     // طرف الشوكة هو اللي بيوصل للطبق وبعدين للبُق

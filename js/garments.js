@@ -2,7 +2,7 @@
 // فستان خروج، عباية. كل قطعة متفصّلة على جسم الشخصية نفسها (نفس العضم) فبتتحرك معاها في المشي والقعدة،
 // والجيبة الطويلة نازلة لحد الرجلين وبتمشي مع متوسط الرجلين عشان متتقطعش زي البنطلون.
 import * as THREE from 'three';
-import { bodyOf, infoOf, rigid } from './wear.js?v=162';
+import { bodyOf, infoOf, rigid } from './wear.js?v=163';
 
 const _v = new THREE.Vector3(), _c = new THREE.Color(), _o = new THREE.Vector3();
 const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -286,6 +286,24 @@ const SPECS = {
       return { pf: .04 + (strap ? .012 : 0) + (t > .93 ? .008 : 0), col: strap ? K : near(t, .12, .05) ? K : near(t, .45, .055) ? Y : N };
     }), mat: MAT.wool() }];
     return { parts, under: [N, N, '#101012'] };
+  },
+  // 🍽️ لبس الجرسون: قميص أبيض بكُم طويل وببيونة، ومريلة سودا
+  waiter: (I, body, bix) => {
+    const B = '#1d1c20', W = '#efeae0';
+    const front = t => (I.slice(t) || { front: .2 }).front;
+    const parts = [{ geo: shell(body, I, i => {
+      const c = I.CAT[i], t = I.T[i];
+      if (c === 1) return I.U[i] < 1.0 ? { pf: .02 + (I.U[i] > .92 ? .006 : 0), col: W } : null;
+      if (!torso(c) || t < -.03 || t > .985) return null;
+      return { pf: .022, col: W };
+    }), mat: MAT.cloth() }];
+    const bits = [], y = .885;
+    for (const s of [1, -1]) bits.push({ geo: new THREE.ConeGeometry(.024, .05, 4).rotateZ(s * Math.PI / 2), t: y, lat: s * .02, fw: front(y) + .034, col: '#5a1a1c' });
+    bits.push({ geo: new THREE.BoxGeometry(.016, .02, .02), t: y, lat: 0, fw: front(y) + .038, col: '#48130f' });
+    for (let k = 0; k < 4; k++) bits.push({ geo: new THREE.CylinderGeometry(.006, .006, .004, 8), t: .76 - k * .13, lat: 0, fw: front(.76 - k * .13) + .027, rx: Math.PI / 2, col: '#d8d2c4' });
+    parts.push({ geo: rigid(I, bits, bix.S2 >= 0 ? bix.S2 : bix.S), mat: MAT.plain() });
+    parts.push({ geo: skirt(I, bix, { t0: I.tWaist + .02, t1: I.tKnee - .10, flare: .04, pf: .036, split: .6, legW: .95, folds: .012, col: h => h < .07 ? '#34313a' : B }), mat: MAT.cloth() });
+    return { parts, under: [W, '#17171b', '#141416'] };
   },
   // 🏖️ لبس البحر (نسخة 160): هو تيشيرت بحر بكُم لحد الكوع وشورت لحد الركبة، وهي بوركيني بكُم طويل وتونيك
   swimm: (I, body) => {

@@ -847,7 +847,7 @@ export function initKitchen(ctx) {
   }
   const at = id => { const it = I[id]; return it ? { x: it.x, z: it.z } : null; };
   // لما تاكل حاجة من التلاجة
-  const ateSnack = () => addFood(uid(), 12);
+  const ateSnack = (n = 12) => addFood(uid(), n);
 
   let needInit = false;
   net.on('kitchen', v => { pot = (v && v.pot) || null; table = (v && v.table) || null; refresh(); drawTable(); });

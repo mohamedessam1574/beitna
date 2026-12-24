@@ -1,7 +1,8 @@
 // سواقة حقيقية: شارع واسع بأربع حارات وفيه لفّات، دركسيون حقيقي، وعربيات رايحة وجاية
 import * as THREE from 'three';
+import { steerHTML, initSteer, steerStep, maxSteer } from './steer.js?v=167';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { asphalt } from './textures.js?v=166';
+import { asphalt } from './textures.js?v=167';
 
 const ROAD_LEN = 1100;           // طول المشوار بالمتر
 const LANE = 3.5, HALF = LANE * 2 + .3; // 4 حارات + جزيرة في النص
@@ -179,9 +180,9 @@ export function initDrive(ctx) {
   let hud = null;
   function showHud(driver) {
     hud = document.createElement('div'); hud.className = 'drv';
-    hud.innerHTML = `<button class="drv-x" data-quit>✕</button><button class="drv-cam" data-cam>🎥</button>
+    hud.innerHTML = `${driver ? steerHTML() : ''}<button class="drv-x" data-quit>✕</button><button class="drv-cam" data-cam>🎥</button>${driver ? '<button class="drv-cam drv-sm" data-steer>↔</button>' : ''}
       <div class="drv-top"><div class="drv-spd"><b>0</b><small>كم/س</small></div><div class="drv-prog"><i></i><span class="drv-dest"></span></div></div>
-      ${driver ? `<div class="drv-steer"><button data-k="left">◀</button><button data-k="right">▶</button></div>
+      ${driver ? `
       <button data-k="horn" class="drv-horn">📯</button><div class="drv-ped"><button data-k="brake" class="brake">فرامل</button><button data-k="gas" class="gas">بنزين</button></div>` : `<div class="drv-pass">${ctx.icon} قاعد جنب السواق 😎</div>`}`;
     document.body.appendChild(hud);
     hud.querySelector('[data-quit]').onclick = () => { if (st && st.driver) net.update('ride', { arrived: true }); quit(); };
@@ -192,21 +193,8 @@ export function initDrive(ctx) {
       const off = () => { st && (st.in[k] = false); b.classList.remove('on'); };
       b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('pointerleave', off);
     });
-    // الدركسيون: لفّه بصباعك
-    const wh = hud.querySelector('.drv-wheel');
-    if (wh) {
-      let drag = null;
-      const ang = e => { const r = wh.getBoundingClientRect(); return Math.atan2(e.clientX - (r.left + r.width / 2), -(e.clientY - (r.top + r.height / 2))); };
-      wh.addEventListener('pointerdown', e => { e.preventDefault(); wh.setPointerCapture(e.pointerId); drag = { a0: ang(e), w0: st ? st.wheel : 0 }; });
-      wh.addEventListener('pointermove', e => {
-        if (!drag || !st) return;
-        let d = ang(e) - drag.a0; d = Math.atan2(Math.sin(d), Math.cos(d));
-        st.wheel = Math.max(-1, Math.min(1, drag.w0 + d / 2.2)); st.wheelHeld = true;
-      });
-      const up = () => { drag = null; if (st) st.wheelHeld = false; };
-      wh.addEventListener('pointerup', up); wh.addEventListener('pointercancel', up);
-      hud.wheelEl = wh.querySelector('svg');
-    }
+    // نفس دركسيون المشاوير (js/steer.js)
+    if (driver) { hud.sw = initSteer(hud, () => st); hud.querySelector('[data-steer]').onclick = () => ctx.toast(hud.sw.toggle() ? 'بقى زراير يمين وشمال' : 'بقى دركسيون بالصباع', 1300); }
   }
   function hideHud() { hud && hud.remove(); hud = null; }
 
@@ -269,8 +257,7 @@ export function initDrive(ctx) {
       const I = holding ? {} : st.in;
       const gas = !holding && (I.gas || keys.ArrowUp || keys.KeyW), brake = holding || I.brake || keys.ArrowDown || keys.KeyS;
       const kL = keys.ArrowLeft || keys.KeyA || I.left, kR = keys.ArrowRight || keys.KeyD || I.right;
-      if (kL || kR) { st.wheel += ((kL ? 1 : 0) - (kR ? 1 : 0) - st.wheel) * Math.min(1, dt * 4); }
-      else if (!st.wheelHeld) st.wheel -= st.wheel * Math.min(1, dt * 2.5); // الدركسيون بيرجع لوحده
+      steerStep(st, (kL ? 1 : 0) - (kR ? 1 : 0), dt);
       // موتور وفرامل
       const sp = Math.abs(st.v);
       if (gas) st.v += (st.v < -.5 ? 14 : 6.5 * Math.max(.15, 1 - st.v / MAXV)) * dt;
@@ -279,8 +266,8 @@ export function initDrive(ctx) {
       st.v = Math.max(-6, Math.min(MAXV, st.v));
       if (holding) st.v = 0;
       // لفّ حقيقي: كل ما تسرع الدركسيون يبقى أتقل
-      const maxSteer = .55 / (1 + sp * .06);
-      st.steer += (st.wheel * maxSteer - st.steer) * Math.min(1, dt * 8);
+      const maxS = maxSteer(sp, 2.7, 11, .5);
+      st.steer += (st.wheel * maxS - st.steer) * Math.min(1, dt * 8);
       st.yaw += st.v * Math.tan(st.steer) / 2.7 * dt;
       st.x += Math.sin(st.yaw) * st.v * dt; st.z += Math.cos(st.yaw) * st.v * dt;
       // الرصيف والعمارات
@@ -301,7 +288,7 @@ export function initDrive(ctx) {
       if (st.race) { if ((st.pubT -= dt) <= 0) { st.pubT = .1; net.set('race/p/' + (net.uid || 'me'), { x: +st.x.toFixed(2), z: +st.z.toFixed(2), yaw: +st.yaw.toFixed(3) }); } }
       else if ((st.pubT -= dt) <= 0) { st.pubT = .1; net.update('ride', { x: +st.x.toFixed(2), z: +st.z.toFixed(2), yaw: +st.yaw.toFixed(3), v: +st.v.toFixed(1) }); }
       if (st.z < -ROAD_LEN) { if (st.race) raceDone(net.uid || 'me'); else finish(); }
-      if (hud && hud.wheelEl) hud.wheelEl.style.transform = `rotate(${-st.wheel * 150}deg)`;
+      if (hud && hud.sw) hud.sw.turn(st.wheel);
     } else if (st.remote) {
       const R = st.remote;
       st.x += (R.x - st.x) * Math.min(1, dt * 8); st.z += (R.z - st.z) * Math.min(1, dt * 8);

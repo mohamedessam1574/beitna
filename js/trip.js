@@ -1,12 +1,13 @@
 // 🚗 المشوار بالعربية (نسخة 154، طلب محمد): بتركبوا وتربطوا الحزام، وبتسوقوا في شوارع حقيقية بإشارات وزحمة وناس، وبتركنوا وتنزلوا.
 // اللي سايق موبايله بيبعت مكان العربية والزحمة، واللي جنبه بيشوف نفس المشوار من مكانه.
 import * as THREE from 'three';
-import { VLight } from './lights.js?v=166';
-import { buildCar, CAR_K, carMats, trafficMats, trafficGeo, cabinGlow } from './car.js?v=166';
-import { buildCity, VX, HZ, isMain, HW, LOTS, HOME, BUMPS, pushOut, inLot, signalAt, hasSignal, CURB } from './city.js?v=166';
-import { createTraffic, nextNode, KN } from './traffic.js?v=166';
-import { restHands } from './body.js?v=166';
-import { floraTick } from './flora.js?v=166';
+import { VLight } from './lights.js?v=167';
+import { buildCar, CAR_K, carMats, trafficMats, trafficGeo, cabinGlow } from './car.js?v=167';
+import { buildCity, VX, HZ, isMain, HW, LOTS, HOME, BUMPS, laneOff, pushOut, inLot, signalAt, hasSignal, CURB } from './city.js?v=167';
+import { createTraffic, nextNode, KN } from './traffic.js?v=167';
+import { restHands } from './body.js?v=167';
+import { floraTick } from './flora.js?v=167';
+import { steerHTML, initSteer, steerStep, maxSteer } from './steer.js?v=167';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t, sm = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
@@ -15,6 +16,7 @@ const BOARD = 6.4;                  // ركوب وحزام وتشغيل
 const WB = 2.67 * CAR_K;
 const I = { // أيقونات خطوط (من غير إيموجي)
   left: '<path d="M14 5l-8 7 8 7v-4h6v-6h-6z"/>', right: '<path d="M10 5l8 7-8 7v-4H4v-6h6z"/>', cam: '<path d="M3 7h4l2-2h6l2 2h4v12H3z"/><circle cx="12" cy="13" r="3.6"/>', light: '<path d="M10 6a6 6 0 100 12h2V6zM15 8h6M15 12h6M15 16h6"/>', radio: '<path d="M4 9h16v11H4zM6 9l10-5"/><circle cx="9" cy="14.5" r="2.6"/><path d="M14 13h4M14 16h4"/>', menu: '<path d="M5 7h14M5 12h14M5 17h14"/>',
+  wheel: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.2"/><path d="M3.6 11h6.3M14.1 11h6.3M12 14.2v6.2"/>', lr: '<path d="M8 6l-5 6 5 6M16 6l5 6-5 6"/>',
   up: '<path d="M12 20V6M6 11l6-6 6 6"/>', tl: '<path d="M18 20v-7a3 3 0 00-3-3H6M10 5L5 10l5 5"/>', tr: '<path d="M6 20v-7a3 3 0 013-3h9M14 5l5 5-5 5"/>', park: '<path d="M8 20V5h5a4.5 4.5 0 010 9H8"/>', uturn: '<path d="M18 20V10a5 5 0 00-10 0v6M4 12l4 4 4-4"/>', fuel: '<path d="M5 20V5h8v15M4 20h10M7 8h4M13 11h2v6a2 2 0 004 0V9l-3-3"/>',
 };
 const ic = (n, s = 24) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
@@ -155,12 +157,11 @@ export function initTrip(ctx) {
   /* ---------- أزرار السواقة ---------- */
   function showHud() {
     hud = document.createElement('div'); hud.className = 'tr' + (st.driver ? '' : ' pas');
-    hud.innerHTML = `<div class="tr-nav"><span class="tr-ni">${ic('up', 30)}</span><div><b class="tr-nt">…</b><small class="tr-ns"></small></div></div>
+    hud.innerHTML = `${st.driver ? steerHTML() : ''}<div class="tr-nav"><span class="tr-ni">${ic('up', 30)}</span><div><b class="tr-nt">…</b><small class="tr-ns"></small></div></div>
       <button class="tr-b tr-menu" data-menu aria-label="القايمة">${ic('menu')}</button>
-      <div class="tr-side"><button class="tr-b" data-cam aria-label="الكاميرا">${ic('cam')}</button><button class="tr-b" data-radio aria-label="الراديو">${ic('radio')}</button>${st.driver ? `<button class="tr-b" data-light aria-label="النور">${ic('light')}</button>` : ''}</div>
+      <div class="tr-side"><button class="tr-b" data-cam aria-label="الكاميرا">${ic('cam')}</button><button class="tr-b" data-radio aria-label="الراديو">${ic('radio')}</button>${st.driver ? `<button class="tr-b" data-light aria-label="النور">${ic('light')}</button><button class="tr-b tr-sm" data-steer aria-label="طريقة الدركسيون"></button>` : ''}</div>
       <div class="tr-spd"><b>0</b><small>كم/س</small><i class="tr-fuel"><i></i></i></div>
-      ${st.driver ? `<div class="tr-wheel"><svg viewBox="0 0 160 160"><circle cx="80" cy="80" r="68" fill="none" stroke="#17191d" stroke-width="17"/><circle cx="80" cy="80" r="68" fill="none" stroke="#3a3e45" stroke-width="3"/><path d="M20 74h40l8 14v0h24l8-14h40v14l-36 8-10 14v34H66v-34L56 96 20 88z" fill="#24272c"/><circle cx="80" cy="86" r="19" fill="#17191d"/><path d="M72 84c0-3 5-5 9-6l5-4v24l-5-4c-4-1-9-3-9-6z" fill="#8a919b"/></svg></div>
-      <div class="tr-ind"><button class="tr-b" data-ind="1" aria-label="إشارة شمال">${ic('left')}</button><button class="tr-b" data-ind="2" aria-label="إشارة يمين">${ic('right')}</button></div>
+      ${st.driver ? `<div class="tr-ind"><button class="tr-b" data-ind="1" aria-label="إشارة شمال">${ic('left')}</button><button class="tr-b" data-ind="2" aria-label="إشارة يمين">${ic('right')}</button></div>
       <button class="tr-gear" data-gear><i data-g="P">P</i><i data-g="R">R</i><i data-g="D">D</i></button>
       <div class="tr-ped"><button data-p="brk" aria-label="فرامل"><i></i><span>فرامل</span></button><button data-p="gas" aria-label="بنزين"><i></i><span>بنزين</span></button></div>` : `<div class="tr-pas">قاعد جنب السواق</div>`}
       <div class="tr-msg hide"></div><button class="tr-act hide"></button>`;
@@ -172,11 +173,7 @@ export function initTrip(ctx) {
     hud.querySelectorAll('[data-ind]').forEach(b => { b.onclick = () => { const k = +b.dataset.ind; st.ind = st.ind === k ? 0 : k; st.indT = 0; ctx.sfx('switch', { vol: .6 }); }; });
     $('[data-gear]').onclick = () => { if (Math.abs(st.v) > 1.2) { msg('اقف الأول', 900); return; } st.gear = st.gear === 'D' ? 'R' : 'D'; ctx.sfx('switch'); };
     hud.querySelectorAll('[data-p]').forEach(b => { const k = b.dataset.p, on = e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch { } st && (st.in[k] = 1); b.classList.add('on'); }, off = () => { st && (st.in[k] = 0); b.classList.remove('on'); }; b.addEventListener('pointerdown', on); for (const e of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(e, off); });
-    // الدركسيون: بتلفه بصباعك، والدوسة في النص كلاكس
-    const w = $('.tr-wheel'); let dr = null; const ang = e => { const r = w.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2; return { a: Math.atan2(x, -y), d: Math.hypot(x, y) / (r.width / 2) }; };
-    w.addEventListener('pointerdown', e => { e.preventDefault(); const p = ang(e); if (p.d < .30) { horn(); return; } try { w.setPointerCapture(e.pointerId); } catch { } dr = { a: p.a, x: e.clientX }; st.hold = 1; });
-    w.addEventListener('pointermove', e => { if (!dr || !st) return; const p = ang(e); let d = p.d > .22 ? wrap(p.a - dr.a) : 0; dr.a = p.a; st.wheel = clamp(st.wheel - d / 2.3, -1, 1); });
-    const up = () => { dr = null; if (st) st.hold = 0; }; for (const e of ['pointerup', 'pointercancel', 'lostpointercapture']) w.addEventListener(e, up); hud.w = w.querySelector('svg');
+    hud.sw = initSteer(hud, () => st, { horn }); const sb = $('[data-steer]'), si = () => { sb.innerHTML = ic(hud.sw.mode ? 'wheel' : 'lr'); }; si(); sb.onclick = () => { const m = hud.sw.toggle(); si(); ctx.sfx('switch'); msg(m ? 'بقى زراير يمين وشمال' : 'بقى دركسيون بالصباع', 1500); };
   }
   let msgT = 0; function msg(t, ms = 2200, kind = '') { if (!hud) return; const m = hud.querySelector('.tr-msg'); m.textContent = t; m.className = 'tr-msg ' + kind; clearTimeout(msgT); msgT = setTimeout(() => m.classList.add('hide'), ms); }
   function act(label, fn) { if (!hud) return; const b = hud.querySelector('.tr-act'); if (!label) { b.classList.add('hide'); b.onclick = null; b._l = null; return; } if (b._l === label) return; b._l = label; b.textContent = label; b.classList.remove('hide'); b.onclick = () => { act(null); fn(); }; }
@@ -209,12 +206,13 @@ export function initTrip(ctx) {
   /* ---------- السواقة نفسها ---------- */
   function drive(dt) {
     const I2 = st.in, gas = st.gas = !!(I2.gas || keys.ArrowUp || keys.KeyW), brk = st.brk = !!(I2.brk || keys.ArrowDown || keys.KeyS || keys.Space), kl = keys.ArrowLeft || keys.KeyA, kr = keys.ArrowRight || keys.KeyD; let v = st.v;
-    if (kl || kr) st.wheel += ((kl ? 1 : 0) - (kr ? 1 : 0) - st.wheel) * Math.min(1, dt * 2.6); else if (!st.hold) st.wheel -= st.wheel * Math.min(1, dt * (1.1 + Math.min(3, Math.abs(v) * .35)));   // الدركسيون بيرجع لوحده وانت ماشي
+    const ask = steerStep(st, (kl ? 1 : 0) - (kr ? 1 : 0), dt);
     const g = st.gear === 'R' ? -1 : st.gear === 'D' ? 1 : 0, sp = Math.abs(v), can = st.fuel > 0; let a = 0;
     if (gas && g && can) a += g * (g < 0 ? 2.6 : 4.4 * Math.max(.06, 1 - (sp / 30) ** 1.4)); else if (g && can && sp < 1.4 && !brk) a += g * .7;   // الأوتوماتيك بيزحف لوحده
-    if (brk) a -= Math.sign(v) * Math.min(sp / dt, 8.4); a -= Math.sign(v) * Math.min(sp / dt, .22 + sp * .035 + (gas ? 0 : .35)); if (!g && !brk) a -= Math.sign(v) * Math.min(sp / dt, 3);
+    if (brk) a -= Math.sign(v) * Math.min(sp / dt, 8.4); if (gas && ask > .55 && sp > 6.5 && g > 0) a = Math.min(a, -(sp - 6.5) * 1.6 * Math.min(1, (ask - .55) * 4));   // لفة جامدة وانت داسس: بتهدّي لوحدها عشان تلحق اللفة
+    a -= Math.sign(v) * Math.min(sp / dt, .22 + sp * .035 + (gas ? 0 : .35)); if (!g && !brk) a -= Math.sign(v) * Math.min(sp / dt, 3);
     v += a * dt; if (g > 0) v = Math.max(brk && v < .05 ? 0 : -.4, v); if (g < 0) v = Math.min(brk && v > -.05 ? 0 : .4, Math.max(-5, v)); if (brk && Math.abs(v) < .08) v = 0; st.acc = lerp(st.acc, clamp((v - st.v) / dt, -9, 6), Math.min(1, dt * 7)); st.v = v;
-    const mx = .60 / (1 + sp * .085); st.steer += (st.wheel * mx - st.steer) * Math.min(1, dt * 9); st.wheelA = st.wheel * 5.2;
+    const mx = maxSteer(sp, WB), help = laneHelp(ask, dt); st.steer += (clamp(st.wheel * mx + help, -.6, .6) - st.steer) * Math.min(1, dt * 10); st.wheelA = (st.wheel + st.help * 1.2) * 4.2;
     const be = Math.atan(.5 * Math.tan(st.steer)), dx = Math.sin(st.yaw + be) * v * dt, dz = Math.cos(st.yaw + be) * v * dt; st.x += dx; st.z += dz; const dy = v * Math.sin(be) / (WB / 2) * dt; st.yaw = wrap(st.yaw + dy); st.lat = v * dy / dt;
     if (can && !st.rental) st.fuel = Math.max(0, st.fuel - Math.abs(v) * dt * .024 - dt * .01);
     // فرملة جامدة أو لفّة عنيفة: صوت كاوتش
@@ -288,12 +286,20 @@ export function initTrip(ctx) {
   }
   let mN = 0; function mirror() { if (st.cam !== 1 || st.phase !== 'drive' || !mirrorRT || !renderer.setRenderTarget) return; if (car.mirror.material.map !== mirrorRT.texture) { car.mirror.material.map = mirrorRT.texture; car.mirror.material.color.set('#ffffff'); car.mirror.material.needsUpdate = true; } if (++mN % (ctx.gfxHigh() ? 2 : 4)) return; car.body.localToWorld(mcam.position.set(0, TR() - .1, -1.9)); car.body.localToWorld(_c.set(0, TR() - .35, -9)); mcam.lookAt(_c); const sh = renderer.shadowMap.autoUpdate, nu = renderer.shadowMap.needsUpdate; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = false; renderer.setRenderTarget(mirrorRT); renderer.render(scene, mcam); renderer.setRenderTarget(null); renderer.shadowMap.autoUpdate = sh; renderer.shadowMap.needsUpdate = nu; }
 
+  // مساعدة خفيفة: لما تسيب الدركسيون (أو تلمسه لمسة صغيرة) العربية بتعدل نفسها مع الشارع وفي حارتها. أول ما تلف انت، بتسيبك خالص
+  function laneHelp(ask, dt) {
+    let t = 0; const S = st.S, sp = Math.abs(st.v); if (S && st.v > 1.2 && st.gear === 'D' && !inLot(st.dest, st.x, st.z, -3) && !inLot('gas', st.x, st.z, -1)) {
+      const M = isMain(S.ax, S.i), dir = S.ax === 'v' ? (S.d > 0 ? 0 : Math.PI) : S.d * Math.PI / 2, e = wrap(dir - st.yaw), off = S.ax === 'v' ? (st.x - VX[S.i]) * -S.d : (st.z - HZ[S.i]) * S.d;
+      if (Math.abs(e) < .62) { let l = 0; if (off > .2) { let want = laneOff(M, 0); if (M && Math.abs(off - laneOff(M, 1)) < Math.abs(off - want)) want = laneOff(M, 1); const nn = nextNode(S.ax, S.a, S.d); if (!(nn.k >= 0 && nn.dist < 9)) l = -Math.atan(.55 * clamp(want - off, -2.2, 2.2) / (sp + 2.5)); } t = clamp((e * .9 + l), -.30, .30) * clamp(1 - ask / .22, 0, 1) * Math.min(1, 7 / Math.max(3, sp)); const cap = maxSteer(sp, WB, 3.4); t = clamp(t, -cap, cap); }
+    } st.help = lerp(st.help || 0, t, Math.min(1, dt * (Math.abs(t) < Math.abs(st.help || 0) ? 9 : 4))); return st.help;
+  }
+
   /* ---------- كل فريم ---------- */
   function update(dt, t0) {
     if (!st) return; const T = st.t = (net.now() - st.t0) / 1000, ch = ctx.seatChars(), night = ctx.isNight();
     if (night !== st.night) { if (st.night !== undefined) { setEnv(night); city.night(night); traffic.setNight(night); if (night) st.lights = 1; } st.night = night; }
     city.signals(T); floraTick(T);
-    if (st.phase === 'board' && T >= BOARD) { st.phase = 'drive'; Object.keys(car.doors).forEach(k => car.door(k, 0)); st.gear = 'D'; st.belt = 1; st.camJ = 1; hud && hud.classList.remove('wait'); if (st.driver) { net.update('ride', { ph: 'drive' }); msg(st.fuel < 15 && !st.rental ? 'البنزين قليل، فيه بنزينة في شارع التحرير' : 'يلا بينا', 1800); } ctx.loopOn('car_street', 'amb_crowd', { vol: .16 }); }
+    if (st.phase === 'board' && T >= BOARD) { st.phase = 'drive'; Object.keys(car.doors).forEach(k => car.door(k, 0)); st.gear = 'D'; st.belt = 1; st.camJ = 1; hud && hud.classList.remove('wait'); if (st.driver) { net.update('ride', { ph: 'drive' }); msg(st.fuel < 15 && !st.rental ? 'البنزين قليل، فيه بنزينة في شارع التحرير' : 'يلا بينا', 1800); if (!hud.sw?.mode) { let k = 0; try { k = +localStorage.getItem('beitna_steer_tip') || 0; localStorage.setItem('beitna_steer_tip', k + 1); } catch { } if (k < 2) setTimeout(() => st && msg('زقّ صباعك يمين وشمال، ولما تسيبه بيعدل لوحده', 4200), 2100); } } ctx.loopOn('car_street', 'amb_crowd', { vol: .16 }); }
     if (st.driver) {
       if (st.phase === 'drive') { if (st.valet) valet(dt); else { if (st.filling > 0) { st.filling -= dt; st.v = 0; st.fuel = Math.min(100, st.fuel + dt * 30); if (st.filling <= 0) { st.fuel = 100; msg('اتفوّلت', 1200); } } else drive(dt); parking(dt); gas(); } if (st.fuel <= 0 && !st.empty) { st.empty = 1; msg('البنزين خلص! استنوا، حد جاي بجركن', 4000, 'bad'); setTimeout(() => { if (st) { st.fuel = 22; st.empty = 0; msg('حطّلكم جركن بنزين', 2000); } }, 6500); } }
       if ((st.navT = (st.navT || 0) - dt) <= 0) { st.navT = .3; if (st.phase === 'drive') navigate(); }
@@ -315,7 +321,7 @@ export function initTrip(ctx) {
     // الشمس بتمشي مع العربية
     const s = ctx.sun, D = ctx.sunDir(); s.target.position.set(st.x, 0, st.z); s.target.updateMatrixWorld(); s.position.set(st.x + D.x * 55, D.y * 55, st.z + D.z * 55);
     if (st.cam === 1 || st.cam === 2) { gauges(T); map(T); mirror(); }
-    if (hud) { const k = Math.round(Math.abs(st.v) * 3.6); if (hud.k !== k) { hud.k = k; hud.querySelector('.tr-spd b').textContent = k; } const fu = st.rental ? 100 : Math.round(st.fuel); if (hud.fu !== fu) { hud.fu = fu; const i = hud.querySelector('.tr-fuel i'); i.style.width = fu + '%'; i.classList.toggle('low', fu < 15); } if (hud.w) hud.w.style.transform = `rotate(${(-st.wheel * 132).toFixed(1)}deg)`; const gk = st.gear + st.ind * bl + st.lights + (st.turnHint || ''); if (hud.gk !== gk) { hud.gk = gk; hud.querySelectorAll('[data-g]').forEach(e => e.classList.toggle('on', e.dataset.g === st.gear)); hud.querySelectorAll('[data-ind]').forEach(e => { e.classList.toggle('on', st.ind === +e.dataset.ind && !!bl); }); const L = hud.querySelector('[data-light]'); L && L.classList.toggle('on', !!st.lights); } }
+    if (hud) { const k = Math.round(Math.abs(st.v) * 3.6); if (hud.k !== k) { hud.k = k; hud.querySelector('.tr-spd b').textContent = k; } const fu = st.rental ? 100 : Math.round(st.fuel); if (hud.fu !== fu) { hud.fu = fu; const i = hud.querySelector('.tr-fuel i'); i.style.width = fu + '%'; i.classList.toggle('low', fu < 15); } if (hud.sw) hud.sw.turn(st.wheel); const gk = st.gear + st.ind * bl + st.lights + (st.turnHint || ''); if (hud.gk !== gk) { hud.gk = gk; hud.querySelectorAll('[data-g]').forEach(e => e.classList.toggle('on', e.dataset.g === st.gear)); hud.querySelectorAll('[data-ind]').forEach(e => { e.classList.toggle('on', st.ind === +e.dataset.ind && !!bl); }); const L = hud.querySelector('[data-light]'); L && L.classList.toggle('on', !!st.lights); } }
     ctx.engine && (on && !pk ? ctx.engine(clamp(Math.abs(st.v) / 26 + (st.gas ? .08 : 0), 0, 1)) : 0); if (pk || !on) { ctx.loopOff('eng_lo', .3); ctx.loopOff('eng_hi', .3); }
   }
   // السباق (js/drive.js) بيستخدم نفس العربية ونفس القعدة

@@ -624,8 +624,14 @@ body.ds-on .funbar{top:max(calc(env(safe-area-inset-top) + 172px), calc(var(--ds
 .tr-spd{position:absolute;top:calc(env(safe-area-inset-top) + 76px);right:12px;background:rgba(14,18,24,.62);border-radius:14px;padding:6px 10px 9px;text-align:center;min-width:58px;backdrop-filter:blur(6px)}
 .tr-spd b{display:block;font-size:26px;line-height:1.05;font-variant-numeric:tabular-nums}.tr-spd small{font-size:11px;opacity:.8}
 .tr-fuel{display:block;height:5px;border-radius:9px;background:rgba(255,255,255,.18);margin-top:5px;overflow:hidden}.tr-fuel i{display:block;height:100%;background:#54c98a}.tr-fuel i.low{background:#ff5a44}
-.tr-wheel{position:absolute;left:calc(env(safe-area-inset-left) + 10px);bottom:calc(env(safe-area-inset-bottom) + 20px);width:168px;height:168px;border-radius:50%;pointer-events:auto;touch-action:none;filter:drop-shadow(0 5px 12px rgba(0,0,0,.45));opacity:.95}
-.tr-wheel svg{width:100%;height:100%;display:block}
+.sw-pad{position:absolute;left:0;bottom:0;width:58%;height:46%;pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none}
+.sw-wheel{position:absolute;left:calc(env(safe-area-inset-left) + 12px);bottom:calc(env(safe-area-inset-bottom) + 20px);width:168px;height:168px;border-radius:50%;pointer-events:none;filter:drop-shadow(0 5px 12px rgba(0,0,0,.45));opacity:.92}
+.sw-wheel.on{opacity:1}.sw-wheel svg{width:100%;height:100%;display:block}
+.sw-lr{display:none;direction:ltr;position:absolute;left:calc(env(safe-area-inset-left) + 12px);bottom:calc(env(safe-area-inset-bottom) + 24px);gap:12px}
+.sw-lr button{width:min(88px,21vw);height:112px;border-radius:20px;background:rgba(14,18,24,.62);display:grid;place-items:center;backdrop-filter:blur(6px);color:#fff;border:0;pointer-events:auto;touch-action:none}
+.sw-lr button.on{background:#2f6fd0}
+.drv .drv-sm{top:calc(env(safe-area-inset-top) + 106px)}
+.lr .sw-lr{display:flex}.lr .sw-wheel,.lr .sw-pad{display:none}
 .tr-ind{position:absolute;left:calc(env(safe-area-inset-left) + 44px);bottom:calc(env(safe-area-inset-bottom) + 198px);display:flex;gap:12px;direction:ltr}
 .tr-ped{direction:ltr;position:absolute;right:calc(env(safe-area-inset-right) + 14px);bottom:calc(env(safe-area-inset-bottom) + 22px);display:flex;gap:12px;align-items:flex-end}
 .tr-ped button{width:68px;height:96px;border-radius:14px;background:linear-gradient(#5a6068,#2b2f35);box-shadow:0 6px 14px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.25);position:relative;font-weight:800;font-size:13px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px}
@@ -638,16 +644,16 @@ body.ds-on .funbar{top:max(calc(env(safe-area-inset-top) + 172px), calc(var(--ds
 .tr-msg.bad{background:rgba(158,36,28,.88)}
 .tr-act{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 232px);background:#2f9e6a;border-radius:16px;padding:12px 20px;font-weight:800;font-size:16px;box-shadow:0 6px 18px rgba(0,0,0,.35);white-space:nowrap}
 .tr-pas{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 22px);left:50%;transform:translateX(-50%);background:rgba(14,18,24,.6);border-radius:999px;padding:7px 18px;font-weight:700;font-size:14px}
-.tr.wait .tr-wheel,.tr.wait .tr-ped,.tr.wait .tr-gear,.tr.wait .tr-ind,.tr.wait .tr-side,.tr.wait .tr-spd,.tr.wait .tr-nav,.tr.wait .tr-pas{opacity:0;pointer-events:none}
+.tr.wait .sw-pad,.tr.wait .sw-wheel,.tr.wait .sw-lr,.tr.wait .tr-ped,.tr.wait .tr-gear,.tr.wait .tr-ind,.tr.wait .tr-side,.tr.wait .tr-spd,.tr.wait .tr-nav,.tr.wait .tr-pas{opacity:0;pointer-events:none}
 .tr.wait button:not(.tr-menu){pointer-events:none}
-.tr-wheel,.tr-ped,.tr-gear,.tr-ind,.tr-side,.tr-spd,.tr-nav{transition:opacity .4s}
+.sw-wheel,.sw-lr,.tr-ped,.tr-gear,.tr-ind,.tr-side,.tr-spd,.tr-nav{transition:opacity .4s}
 .trfade{position:fixed;inset:0;background:#000;z-index:60;opacity:0;transition:opacity .45s;pointer-events:none;display:grid;place-content:center;justify-items:center;gap:12px;color:#fff}
 .trfade>*{opacity:0;transition:opacity .3s}.trfade.slow>*{opacity:.9}.trspin{width:34px;height:34px;box-sizing:border-box;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:#fff}.trfade.slow .trspin{animation:trsp 1s linear infinite}@keyframes trsp{to{transform:rotate(360deg)}}
 .ticket{direction:rtl;background:#fffdf5;color:#222;border-radius:6px;padding:14px 16px;font-weight:700;font-size:15px;box-shadow:0 2px 0 #d8d0b8;text-align:right}
 .ticket div{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed #cfc7b0}
 
 body.intrip #tags,body.intrip .tag{display:none!important}
-@media (orientation:landscape) and (max-height:520px){.tr-ind{left:calc(env(safe-area-inset-left) + 188px);bottom:calc(env(safe-area-inset-bottom) + 20px)}.tr-gear{bottom:calc(env(safe-area-inset-bottom) + 160px)}.tr-ped button{height:78px}.tr-ped button[data-p=gas]{height:112px}.tr-gear{bottom:calc(env(safe-area-inset-bottom) + 144px)}.tr-wheel{width:150px;height:150px}.tr-act{bottom:calc(env(safe-area-inset-bottom) + 24px)}.tr-msg{top:calc(env(safe-area-inset-top) + 78px)}}
+@media (orientation:landscape) and (max-height:520px){.tr-ind{left:calc(env(safe-area-inset-left) + 188px);bottom:calc(env(safe-area-inset-bottom) + 20px)}.tr-gear{bottom:calc(env(safe-area-inset-bottom) + 160px)}.tr-ped button{height:78px}.tr-ped button[data-p=gas]{height:112px}.tr-gear{bottom:calc(env(safe-area-inset-bottom) + 144px)}.sw-wheel{width:150px;height:150px}.sw-lr button{height:84px}.tr-act{bottom:calc(env(safe-area-inset-bottom) + 24px)}.tr-msg{top:calc(env(safe-area-inset-top) + 78px)}}
 body.intrip #toast{display:none!important}
 
 /* 🎬 السينما (نسخة 157) */

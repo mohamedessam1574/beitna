@@ -14,7 +14,5 @@ const gl=document.createElement('canvas').getContext('webgl2');
 return JSON.stringify({started:window.__started,failed:window.__failed,t:Math.round(performance.now()),ver:window.__VER,ua:navigator.userAgent,secure:isSecureContext,sw:!!navigator.serviceWorker?.controller,app:await c('beitna-app-1'),assets:await c('beitna-assets-1'),snd:await c('beitna-snd-v84'),w:innerWidth,h:innerHeight,sh:screen.height,safeT:getComputedStyle(document.documentElement).getPropertyValue('--sat'),inst:document.querySelector('#btnInstall')?.className,mic:!!navigator.mediaDevices?.getUserMedia,rec:typeof MediaRecorder,rtc:typeof RTCPeerConnection,share:typeof navigator.share,as:navigator.audioSession?.type,gl:!!gl,msg:document.querySelector('#loading')?.innerText,E:E.slice(0,1500)});
 J
 run(){ xcrun simctl launch --terminate-running-process $D $ID "$@"; }
-echo "== first open"; run -js /tmp/t1.js; for i in 2 6 14 30; do sleep $((i<14?4:12)); shot first-$i; done; sleep 5; cat $X/Documents/log.txt
-echo "== second open"; : > $X/Documents/log.txt; run -js /tmp/t1.js; sleep 25; shot second; cat $X/Documents/log.txt
 [ -f "$(dirname $0)/ios-more.sh" ] && . "$(dirname $0)/ios-more.sh"
 exit 0

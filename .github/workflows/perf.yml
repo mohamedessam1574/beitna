@@ -3,7 +3,8 @@ on: { push: { branches: [wip-perf] } }
 permissions: { contents: write }
 jobs:
   mac:
-    runs-on: macos-15
+    strategy: { fail-fast: false, matrix: { include: [ { os: macos-15, out: perf }, { os: macos-14, out: perf14 }, { os: macos-26, out: perf26 } ] } }
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -14,5 +15,5 @@ jobs:
           sysctl -n machdep.cpu.brand_string hw.ncpu
           bash perf.sh 2>&1 | tee out/perf.log
       - if: always()
-        run: bash publish.sh perf
+        run: bash publish.sh ${{ matrix.out }}
         env: { GH_TOKEN: "${{ github.token }}" }

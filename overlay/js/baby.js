@@ -411,11 +411,11 @@ export function initBaby(ctx) {
   }
   const bump = (patch) => net.tx('baby/needs', cur => { cur = cur || { h: 50, s: 50, c: 50, f: 50, t: now() }; const o = { ...cur }; for (const k in patch) o[k] = Math.max(0, Math.min(100, (o[k] || 0) + patch[k])); return o; });
   function busyAct(kind, secs, done) {
-    const m = ctx.me();
-    if (kind === 'teach') { const st = stageOf(); kind = !big(st) ? 'rock' : st === 'big' ? 'hand' : 'kneel'; m.act(kind); m.tag.emo.textContent = '📚'; ctx.publish({ act: kind, obj: null }); setTimeout(() => { m.mode = 'idle'; m.tag.emo.textContent = ''; ctx.publish({ act: null }); done && done(); }, secs * 1000); return; }
+    const m = ctx.me(), cp = ent && ent.char && b.holder !== net.uid ? ent.char.root.position : null, face = cp && Math.hypot(cp.x - m.pos.x, cp.z - m.pos.z) < 2.2 ? [+cp.x.toFixed(2), +cp.z.toFixed(2)] : null;   // عشان الموبايل التاني يشوفك باصصلها
+    if (kind === 'teach') { const st = stageOf(); kind = !big(st) ? 'rock' : st === 'big' ? 'hand' : 'kneel'; m.act(kind); m.tag.emo.textContent = '📚'; ctx.publish({ act: kind, obj: null, face }); setTimeout(() => { m.mode = 'idle'; m.tag.emo.textContent = ''; ctx.publish({ act: null, face: null }); done && done(); }, secs * 1000); return; }
     m.act(kind); m.tag.emo.textContent = { feedb: '🍼', rock: '💤', bathe: '🛁', change: '🧷', sing: '🎵', teach: '📚' }[kind] || '';
-    ctx.publish({ act: kind, obj: null });
-    setTimeout(() => { m.mode = 'idle'; m.tag.emo.textContent = ''; ctx.publish({ act: null }); done && done(); }, secs * 1000);
+    ctx.publish({ act: kind, obj: null, face });
+    setTimeout(() => { m.mode = 'idle'; m.tag.emo.textContent = ''; ctx.publish({ act: null, face: null }); done && done(); }, secs * 1000);
   }
   async function act(id) {
     if (!ent && !['wish', 'prep', 'pamper'].includes(id)) return;

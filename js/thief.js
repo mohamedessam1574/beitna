@@ -198,10 +198,20 @@ export function initThief(ctx) {
     if (gone && ctx.tvOn()) ctx.setTV(false);
   }
   setInterval(() => { if (stolen.tv && !tvGone()) { stolen = {}; net.set('stolen/tv', null); applyStolen(); toast('البوليس لقى التلفزيون ورجّعه 📺👮'); } }, 30000);
-  async function buyTV() {
+  let buying = false;
+  // back = التلفزيون رجع من غير دفع (وصلت شاشة جديدة من المحل)
+  async function buyTV(back) {
+    if (!tvGone() || buying) { if (!back && !buying) toast('التلفزيون في مكانه خلاص 📺'); return; }
+    if (back) { await net.set('stolen/tv', null); stolen = {}; applyStolen(); return; }
+    buying = true; try { await payTV(); } finally { buying = false; }
+  }
+  async function payTV() {
     const res = await net.tx('eco', cur => { cur = cur || { coins: 0, xp: 0, love: 0 }; if ((cur.coins || 0) < 80) return undefined; return { ...cur, coins: cur.coins - 80 }; });
     if (!res.committed) { toast('الفلوس مش مكفية 😅 التلفزيون هيرجع لوحده لما البوليس يلاقيه'); sfx('fail'); return; }
-    await net.set('stolen/tv', null); stolen = {}; applyStolen();
+    // انتوا الاتنين دوستوا في نفس اللحظة: واحد بس بيدفع والتاني فلوسه ترجع (نسخة 185)
+    const r = await net.tx('stolen/tv', cur => cur ? null : undefined);
+    if (!r.committed) { net.tx('eco', cur => cur ? { ...cur, coins: (cur.coins || 0) + 80 } : undefined); return; }
+    stolen = {}; applyStolen();
     sfx('cash'); toast('اشتريتوا تلفزيون جديد 📺🎉');
   }
 
@@ -833,5 +843,5 @@ export function initThief(ctx) {
     pubNow();
   }
   const dbg = () => T && { ph: T.ph, solo: T.solo && T.solo.name, back: T.back, grabBtn: grabBtn.style.display, myLoud, myV: +myV.toFixed(2), kf: T.kf ? T.kf.i : -1, win: (() => { const g = world.windows[WINS[T.wi].gi]; return g ? +g.scale.x.toFixed(2) : null; })(), en: T.en, wo: T.wo, ld: T.ld, inside: T.inside, x: +T.c.pos.x.toFixed(2), z: +T.c.pos.z.toFixed(2), y: +T.c.root.position.y.toFixed(2), mode: T.c.mode, seen: T.seen, dressed: T.dressed, model: !!T.c.model, res: T.res, pol: T.pol, gone: T.gone, host: T.host, vis: T.c.root.visible, wi: T.wi, loot: T.loot, door: doorLocked, flash: T.c.flash && T.c.flash.visible, tv: T.c.tvProp && T.c.tvProp.visible, acts: world.items.thief && world.items.thief.actions.map(a => a.id).join(',') };
-  return { char: () => T && T.c, bump, grab, dbg, dog, start, stop, update, act, marks, banner, tvGone, applyStolen, active: () => !!T, busy: () => !!(T && ['caught', 'police', 'end'].includes(T.ph)) };
+  return { buyTV, char: () => T && T.c, bump, grab, dbg, dog, start, stop, update, act, marks, banner, tvGone, applyStolen, active: () => !!T, busy: () => !!(T && ['caught', 'police', 'end'].includes(T.ph)) };
 }

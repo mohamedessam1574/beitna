@@ -2,11 +2,11 @@
 // الطيار بيرن الجرس وبيسلّمك الكرتونة وتفتحها بإيدك. مكونات الطبخ بتتشترى وبتخلص من التلاجة،
 // تكييف بيبرّد أو يدفّي الأوضة، ميكروويف، بلايستيشن بماتش كورة حقيقي، شاشة أكبر، وهدايا تديها لحبيبك بإيدك.
 import * as THREE from 'three';
-import { SHOP } from './world.js?v=184';
-import { OUTFITS } from './avatar.js?v=184';
-import { DISHES } from './kitchen.js?v=184';
-import { dock } from './doorstack.js?v=184';
-import { K } from './kind.js?v=184';
+import { SHOP } from './world.js?v=185';
+import { OUTFITS } from './avatar.js?v=185';
+import { DISHES } from './kitchen.js?v=185';
+import { dock } from './doorstack.js?v=185';
+import { K } from './kind.js?v=185';
 
 /* ======================= الكتالوج ======================= */
 export const CATS = [
@@ -263,7 +263,7 @@ export function initShop(ctx) {
     if (!its.length) return;
     const mk = {}, gf = {};
     for (const x of its) {
-      if (x.c === 'dev' || x.c === 'fur') { await net.set('owned/' + x.k, true); const s = findItem(x.c, x.k); got.push(s ? s.icon + ' ' + s.name : x.k); }
+      if (x.c === 'dev' || x.c === 'fur') { await net.set('owned/' + x.k, true); if (x.k === 'tv55' && ctx.tvGone && ctx.tvGone()) ctx.buyTV(true); const s = findItem(x.c, x.k); got.push(s ? s.icon + ' ' + s.name : x.k); }
       else if (x.c === 'mkt') { const s = MKT[x.k]; if (s) { mk[x.k] = (mk[x.k] || 0) + s.u; got.push(s.icon); } }
       else if (x.c === 'gift') { gf[x.k] = (gf[x.k] || 0) + 1; got.push(GIFTS[x.k]?.icon || '🎁'); }
       else if (x.c === 'wear') { await net.set(`shop/wear/${x.by || uid()}/${x.k}`, true); got.push(WEAR[x.k]?.ic || '👕'); }
@@ -796,7 +796,7 @@ export function initShop(ctx) {
     const tabs = `<div class="shtabs">${CATS.map(c => `<button data-tab="${c.id}" class="${tab === c.id ? 'on' : ''}">${c.ic} ${c.n}</button>`).join('')}</div>`;
     const dealHTML = `<div class="dealbar">🔥 عرض: ${d.icon} ${esc(d.name)} بخصم ${d.off}% · فاضل ${hrs > 24 ? Math.ceil(hrs / 24) + ' يوم' : hrs + ' ساعة'}</div>`;
     let items = [];
-    if (tab === 'dev') items = DEV.filter(s => !K.fr || s.id !== 'ps').map(s => card(s, 'dev'));
+    if (tab === 'dev') items = [...(ctx.tvGone && ctx.tvGone() ? [`<div class="item deal"><span class="ic">📺</span><b>تلفزيون بدل اللي اتسرق</b><small>بيتركّب في مكانه على طول</small><button data-buy="tv:new" ${ctx.eco().coins < 80 ? 'disabled' : ''}>${money(80)}</button></div>`] : []), ...DEV.filter(s => !K.fr || s.id !== 'ps').map(s => card(s, 'dev'))];
     if (tab === 'fur') items = SHOP.map(s => card(s, 'fur'));
     if (tab === 'pic') items = ext.pic ? ext.pic.items().map(s => card(s, 'pic')) : [];
     if (tab === 'mkt') items = Object.entries(MKT).map(([id, s]) => card({ id, ...s, lvl: 1 }, 'mkt'));
@@ -811,7 +811,7 @@ export function initShop(ctx) {
       const t = e.target.closest('[data-tab]'); if (t) { sfx('click'); tab = t.dataset.tab; return open(); }
       const sv = e.target.closest('[data-svc]'); if (sv && !sv.disabled && ext.svc) { sfx('click'); return ext.svc.buy(sv.dataset.svc); }
       if (e.target.closest('[data-pics]') && ext.pic) { sfx('click'); return ext.pic.panel(); }
-      const b = e.target.closest('[data-buy]'); if (b && !b.disabled) { const [c, id] = b.dataset.buy.split(':'); buy(c, id); }
+      const b = e.target.closest('[data-buy]'); if (b && !b.disabled) { const [c, id] = b.dataset.buy.split(':'); if (c === 'tv') return Promise.resolve(ctx.buyTV()).then(() => ctx.panelKind() === 'shop' && open()); buy(c, id); }
     };
   }
 

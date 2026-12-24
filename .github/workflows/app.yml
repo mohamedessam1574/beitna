@@ -1,6 +1,6 @@
 name: app
-on: { push: { branches: [app-build] } }
-permissions: { contents: write }
+on: { push: { branches: [wip-homes] } }
+permissions: { contents: read }
 jobs:
   rules:
     if: contains(github.event.head_commit.message, '[rules]')
@@ -25,7 +25,7 @@ jobs:
           mkdir -p /tmp/p/Payload; cp -R /tmp/dev/Beitna.app /tmp/p/Payload/; (cd /tmp/p && zip -qry $GITHUB_WORKSPACE/out/shell.ipa Payload)
           bash ci/ios-build.sh iphonesimulator /tmp/sim/Beitna.app /tmp/seed
       - run: bash ci/ios-test.sh /tmp/sim/Beitna.app out > out/ios-test.log 2>&1 </dev/null; cat out/ios-test.log
-      - if: always()
+      - if: false
         run: bash ci/publish.sh ios-${{ matrix.os }}
         env: { GH_TOKEN: "${{ github.token }}" }
   android:
@@ -41,6 +41,6 @@ jobs:
           bash ci/android-build.sh out/shell.apk
           bash ci/android-build.sh /tmp/debug.apk /tmp/seed debug
       - run: timeout 1500 bash ci/android-test.sh /tmp/debug.apk out > out/android-test.log 2>&1 </dev/null; cat out/android-test.log
-      - if: always()
+      - if: false
         run: bash ci/publish.sh android
         env: { GH_TOKEN: "${{ github.token }}" }

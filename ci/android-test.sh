@@ -19,6 +19,6 @@ shot(){ adb exec-out screencap -p > /tmp/s.png; convert /tmp/s.png -resize 50% -
 log(){ adb logcat -d -s BEITNA:I AndroidRuntime:E | tail -30; adb logcat -c; }
 awk "/^cat > \/tmp\/t1.js/{f=1;next}/^J\$/{f=0}f" $C/ios-test.sh > /tmp/t1.js
 echo "== first open"; adb shell am start -W -n $ID/.MainActivity | grep -i time; sleep 3; shot first-3; sleep 12; shot first-15; node $C/cdp.mjs /tmp/t1.js; shot first; log
-echo "== second open"; adb shell am force-stop $ID; adb shell am start -n $ID/.MainActivity >/dev/null; sleep 8; node $C/cdp.mjs /tmp/t1.js; shot second; log
+echo "== second open"; adb shell am force-stop $ID; adb shell am start -n $ID/.MainActivity >/dev/null; sleep 8; NOGL=1 node $C/cdp.mjs /tmp/t1.js; shot second; log
 [ -f $C/android-more.sh ] && . $C/android-more.sh
 exit 0

@@ -18,7 +18,7 @@ function place() {
   // بانر الحدث بينزل تحت صف الأرقام بدل ما يركب على «مش أونلاين»
   const st = document.querySelector('#hud .stats');
   if (st && st.offsetParent) { const r = st.getBoundingClientRect(); if (r.height) document.documentElement.style.setProperty('--statsBottom', Math.round(r.bottom) + 'px'); }
-  for (const el of [document.querySelector('#hud .stats'), document.getElementById('workPill')]) {
+  for (const el of [document.querySelector('#hud .stats'), document.getElementById('workPill'), document.querySelector('.netbar')]) {
     if (!el || !el.offsetParent) continue;
     const r = el.getBoundingClientRect(); if (r.height) y = Math.max(y, r.bottom);
   }

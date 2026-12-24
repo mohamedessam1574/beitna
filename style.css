@@ -587,6 +587,38 @@ body.ds-on .funbar{top:max(calc(env(safe-area-inset-top) + 172px), calc(var(--ds
 .mark.ringmk{font-size:26px;animation:bob 1.2s ease-in-out infinite, mkRing 1.6s ease-in-out infinite}
 @keyframes mkRing{0%,60%,100%{rotate:0deg}65%{rotate:-18deg}72%{rotate:16deg}79%{rotate:-10deg}86%{rotate:6deg}}
 .toast{top:max(calc(env(safe-area-inset-top) + 150px), calc(var(--statsBottom, 0px) + 8px))}
+/* نسخة 179: شاشة «بنوصّل بيتكم» وشريط النت وشريط التجربة (link.js) */
+.linkwait{position:fixed;inset:0;z-index:72;display:grid;place-items:center;padding:calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 20px);box-sizing:border-box;text-align:center;color:#fff;background:radial-gradient(120% 90% at 50% 0,#33506a,#1d2b3a 55%,#141c26)}
+.linkwait.hide{display:none}
+.lw{width:min(100%,340px);display:grid;gap:10px;justify-items:center}
+.lw h2{margin:6px 0 0;font-size:22px;font-weight:800;text-wrap:balance}
+.lw p{margin:0 0 10px;font-size:15.5px;line-height:1.7;color:rgba(255,255,255,.82);text-wrap:pretty;min-height:3.4em}
+.lw .btn{width:100%;margin:0}.lw .btn:not(.primary){background:rgba(255,255,255,.14);color:#fff;box-shadow:none}
+.lw .hide{display:none}
+.lwhouse{position:relative;font-size:58px;line-height:1.1;width:120px;height:104px;display:grid;place-items:end center}
+.lwhouse i{position:absolute;left:50%;top:22px;width:22px;height:22px;margin-left:-11px;border-radius:50%;border:4px solid transparent;border-top-color:#ffb84d;box-sizing:border-box;opacity:.15;animation:lwWave 1.5s infinite}
+.lwhouse i:nth-child(2){width:46px;height:46px;margin-left:-23px;top:11px;animation-delay:.22s}
+.lwhouse i:nth-child(3){width:70px;height:70px;margin-left:-35px;top:0;animation-delay:.44s}
+.linkwait.calm .lwhouse i{display:none}
+@keyframes lwWave{0%,70%,100%{opacity:.15}30%{opacity:1}}
+.lwtry{display:block;width:100%;min-height:44px;margin-top:4px;padding:8px 12px;border:0;background:none;color:#7a4a18;font:700 14px Cairo,sans-serif;text-decoration:underline;text-underline-offset:4px}
+.lwtry.hide{display:none}.lw .lwtry{color:rgba(255,255,255,.75)}
+.netbar{position:fixed;z-index:62;left:calc(env(safe-area-inset-left) + 12px);right:calc(env(safe-area-inset-right) + 12px);margin:0 auto;max-width:440px;display:flex;align-items:center;gap:9px;padding:6px 12px;min-height:46px;box-sizing:border-box;border-radius:16px;color:#fff;background:#a8322b;box-shadow:0 6px 18px rgba(0,0,0,.35);animation:dsIn .25s ease-out;pointer-events:none}
+.netbar.hide{display:none}
+.netbar>i{flex:none;width:10px;height:10px;border-radius:50%;background:#fff;animation:blink 1s infinite}
+.netbar span{flex:1;min-width:0;display:grid}
+.netbar b{font-size:14px;font-weight:800;line-height:1.35}
+.netbar small{font-size:12.5px;font-weight:600;line-height:1.35;opacity:.92}
+.netbar button{flex:none;pointer-events:auto;border:0;border-radius:999px;min-height:36px;padding:0 14px;font:800 13px Cairo,sans-serif;background:#fff;color:#8d231d}
+.netbar button.hide{display:none}
+.netbar.back{background:#1f7a4a}.netbar.back>i{animation:none}
+.netbar.try{background:#6b3fa0}.netbar.try>i{animation:none;background:#ffd45e}.netbar.try button{color:#53297f}
+.netbar.go button{box-shadow:0 0 0 4px rgba(255,255,255,.35)}
+.dot.cut{background:#ff8b5e}
+body.intrip .netbar{left:78px;right:78px;padding:5px 10px}body.intrip .netbar small{display:none}
+body.net-on .toast{top:max(calc(env(safe-area-inset-top) + 150px), calc(var(--netBottom, 0px) + 8px))}
+body.net-on.ds-on .toast{top:calc(var(--dsBottom, 0px) + 8px)}
+@media (prefers-reduced-motion:reduce){.lwhouse i,.netbar,.netbar>i{animation:none;opacity:1}}
 .cn-hud.high{margin-top:max(0px, calc(var(--statsBottom, 0px) - 142px - env(safe-area-inset-top)))}
 .banner{top:max(calc(env(safe-area-inset-top) + 100px), calc(var(--statsBottom, 0px) + 6px))}
 /* نسخة 146 (طلب محمد): كارت الحدث بقى شريط رفيع غامق فوق زي شريط الباب */

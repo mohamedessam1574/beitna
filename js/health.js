@@ -3,9 +3,9 @@
 // العلاج في البيت: ترمومتر ودوا من درج الصيدلية، شوربة، نوم وغطا، والتاني يقدر يعمل كل ده. لو زاد الدكتور بييجي.
 // كل المرض خفيف وبيخف دايمًا، والشخصية بترتاح وانتو برّه اللعبة. الحسابات في sim.js.
 import * as THREE from 'three';
-import { face } from './face.js?v=180';
-import { initVisitor, inHand } from './visitor.js?v=180';
-import { stepHealth, careFor, newHealth, tiredOf, tempOf, hash, cairo, clamp, ILL, CARE, MED_GAP, NEIGHBOR } from './sim.js?v=180';
+import { face } from './face.js?v=181';
+import { initVisitor, inHand } from './visitor.js?v=181';
+import { stepHealth, careFor, newHealth, tiredOf, tempOf, hash, cairo, clamp, ILL, CARE, MED_GAP, NEIGHBOR } from './sim.js?v=181';
 
 const FEE = 60, DOC = 'د. سامح';
 const MINE = new Set(['thermo', 'med']);
@@ -358,7 +358,7 @@ export function initHealth(ctx) {
   const worst = () => { const L = [uid(), ...(mate() ? [mate().uid] : [])].map(u => [u, illOf(u)]).filter(x => x[1]).sort((a, b) => b[1].sv - a[1].sv); return L[0] ? { u: L[0][0], i: L[0][1] } : null; };
   const docLabel = () => `كلّم الدكتور ييجي 📞 (${ctx.eco().coins < FEE ? 'جاركم، ببلاش' : FEE + ' ج'})`;
   async function callDoc(free) {
-    const w = worst(); if (!w) return toast('محدش تعبان الحمد لله 😊'); if (docOn()) return toast(`${DOC} في السكة 🚶`);
+    const w = worst(); if (!w) return toast('محدش تعبان الحمد لله 😊'); if (docOn()) return toast(`${DOC} في السكة 🚶`); if (!free && net.no && net.no()) return;
     const id = Math.random().toString(36).slice(2, 8), poor = free || (ctx.eco().coins || 0) < FEE;
     const r = await net.tx('daily/doc', cur => cur && cur.st !== 'done' ? undefined : { id, for: w.u, k: w.i.k, t: now(), st: 'way', fee: poor ? 0 : FEE, by: ctx.myName() });
     if (!r.committed) return;

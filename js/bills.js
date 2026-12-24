@@ -2,7 +2,7 @@
 // مع الإيجار. لو اتأخرت بييجي إنذار على باب البيت، ولو اتسابت بعده النور يقطع لحد ما تتدفع.
 // العدّ على أيام اللعب بس، ومفيش غياب بيعمل دين. الدفع مرة واحدة حتى لو انتو الاتنين دوستوا مع بعض (sim.js للحساب).
 import * as THREE from 'three';
-import { addUse, makeBill, billStage, cairo, clamp, BILL, USEH } from './sim.js?v=180';
+import { addUse, makeBill, billStage, cairo, clamp, BILL, USEH } from './sim.js?v=181';
 
 const MN = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 const monName = id => MN[+String(id).slice(5, 7) - 1] || '';
@@ -56,7 +56,7 @@ export function initBills(ctx) {
   const canPay = b => (ctx.eco().coins || 0) >= b.sum;
   const half = b => Math.min(Math.ceil(b.sum / 2), ctx.eco().coins || 0);
   async function pay(id, part) {
-    const b = B && B.due && B.due[id]; if (!b || b.pay) return;
+    const b = B && B.due && B.due[id]; if (!b || b.pay || (net.no && net.no())) return;
     const amt = part ? half(b) : b.sum; if (part ? amt < 10 : !canPay(b)) return toast(`محتاجين ${b.sum} ج، ومعاكم ${ctx.eco().coins || 0} ج. ممكن تدفعوا نصها دلوقتي`, 4000);
     const m = me(); if (FRONT.has(m.mode)) { m.typing = 1; setTimeout(() => (m.typing = 0), 2400); }
     // بنحجز الفاتورة الأول (واحد بس بينجح)، وبعدين الفلوس، ولو الفلوس مكفتش بنرجّعها زي ما كانت

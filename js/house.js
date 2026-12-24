@@ -2,8 +2,8 @@
 // وكل كام يوم حنفية بتنقّط أو التلاجة بتقف. المقشة والمساحة والشنطة في ركن المطبخ، والزبالة بتطلع بإيدك لصندوق الشارع،
 // والحنفية بتتصلّح بالمفتاح، أو الأسطى حسن ييجي يشتغل قدامك. الحساب في sim.js والحالة في daily/house.
 import * as THREE from 'three';
-import { HOUSE, newHouse, stepHouse, didHouse, tidyOf, cairo, clamp, hash } from './sim.js?v=180';
-import { initVisitor, inHand } from './visitor.js?v=180';
+import { HOUSE, newHouse, stepHouse, didHouse, tidyOf, cairo, clamp, hash } from './sim.js?v=181';
+import { initVisitor, inHand } from './visitor.js?v=181';
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const FIXER = 'الأسطى حسن', CORNER = [3.36, .34], BIN = [4.12, .36], STREET = [-.75, 15.75];
@@ -150,7 +150,7 @@ export function initHouse(ctx) {
   });
   const wanted = () => H && H.fx && H.fx.st === 'way';
   async function callFixer() {
-    const h = cur(); if (!h.lk && !h.fr) return toast('كل حاجة شغالة الحمد لله 👌'); if (wanted()) return toast(`${FIXER} في السكة 🚶`);
+    const h = cur(); if (!h.lk && !h.fr) return toast('كل حاجة شغالة الحمد لله 👌'); if (wanted()) return toast(`${FIXER} في السكة 🚶`); if (net.no && net.no()) return;
     const id = Math.random().toString(36).slice(2, 8), f = fee(), w = h.fr ? 'fridge' : h.lk.at;
     const r = await net.tx('daily/house', c => !c || (c.fx && c.fx.st === 'way') || !(c.lk || c.fr) ? undefined : { ...c, fx: { id, w, t: now(), st: 'way', fee: f, by: ctx.myName() } }); if (!r.committed) return;
     if (f) { const e = await net.tx('eco', c => c && (c.coins || 0) >= f ? { ...c, coins: c.coins - f } : undefined); if (e.committed) { ctx.payAnim(f); sfx('cash'); } else net.tx('daily/house/fx/fee', () => 0); }

@@ -12,7 +12,7 @@ export function saveKind(code, t) { try { const m = get(); m[code] = t || ''; lo
 // داخلين بيت: نوعه إيه؟ محفوظ على الموبايل بعد أول مرة
 export async function readKind(net, code) {
   const s = kindOf(code); if (s !== undefined && !net.offline) return s;
-  const m = net.offline ? net._get('meta') : await Promise.race([net.once('meta'), new Promise((_, r) => setTimeout(() => r(new Error('timeout')), 9000))]);
+  const m = net.offline ? net._get('meta') : await net.once('meta');
   const t = m && ['g', 'b', 'x'].includes(m.kind) ? m.kind : ''; saveKind(code, t); return t;
 }
 export const fits = (t, g) => !t || t === 'x' || (t === 'g') === (g === 'f');

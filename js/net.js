@@ -1,5 +1,5 @@
 // الأونلاين: Firebase Realtime Database + وضع تجربة من غير نت
-import { firebaseConfig } from './config.js?v=181';
+import { firebaseConfig } from './config.js?v=182';
 
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const online = !!firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith('PASTE');
@@ -89,7 +89,7 @@ const KEEP_EV = /^(propose|gift|dl$|lf$)/;   // حاجات لازم توصل ح�
 class FireNet {
   async init(note) {
     shortAuth();
-    const { app: { initializeApp }, auth, db } = await import('./fb.js?v=181');
+    const { app: { initializeApp }, auth, db } = await import('./fb.js?v=182');
     this.D = db;
     const app = initializeApp(firebaseConfig);
     // ?fresh = هوية جديدة مؤقتة (للتجربة من نفس الجهاز كلاعب تاني)

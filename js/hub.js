@@ -15,7 +15,7 @@ const CSS = `
 .gp-blind{position:fixed;inset:0;z-index:40;background:#0c1016;color:#fff;display:grid;place-items:center;text-align:center;font:800 18px Cairo,system-ui,sans-serif}.gp-blind b{display:block;font-size:80px;line-height:1.1}
 .gp-t{width:100%;border-collapse:collapse;margin:8px 0;font-weight:700}.gp-t td{padding:6px 6px;border-bottom:1px solid var(--line)}.gp-t td:first-child{width:34px;font-size:20px}.gp-t td:last-child{text-align:left;color:#b3541e;font-variant-numeric:tabular-nums}.gp-t tr.me{background:rgba(255,205,110,.22)}
 .gp-g{display:grid;gap:10px;margin:8px 0}.gp-g button{display:flex;align-items:center;gap:12px;border:0;background:#f5ede4;border-radius:16px;padding:13px 14px;font:800 17px Cairo,system-ui,sans-serif;color:var(--ink);text-align:start;min-height:56px}.gp-g button span{font-size:28px}.gp-g button small{display:block;font-size:12.5px;font-weight:600;color:var(--muted)}.gp-g button:disabled{opacity:.5}
-body.gplay .side,body.gplay #banner,body.gplay #emotes,body.gplay #hud .top,body.gplay #hud .stats{visibility:hidden}body.gplay:not(.gfix) #btnChat{visibility:visible}body.gplay:not(.gfix) .gp-act{left:auto;right:14px;transform:none;align-items:flex-end;bottom:calc(env(safe-area-inset-bottom) + 96px)}body.gplay:not(.gfix) .gp-act button{font-size:17px;padding:12px 18px;min-height:52px;min-width:120px}body.gplay.gfix #joy{visibility:hidden}
+body.gplay .side,body.gplay #banner,body.gplay #emotes,body.gplay #labels,body.gfull #toast,body.gplay #tvRemote,body.gplay #hud .top,body.gplay #hud .stats{visibility:hidden}body.gplay:not(.gfix) #btnChat{visibility:visible}body.gplay:not(.gfix) .gp-act{left:auto;right:14px;transform:none;align-items:flex-end;bottom:calc(env(safe-area-inset-bottom) + 96px)}body.gplay:not(.gfix) .gp-act button{font-size:17px;padding:12px 18px;min-height:52px;min-width:120px}body.gplay.gfix #joy{visibility:hidden}
 `;
 const el = (c, h = '') => { const d = document.createElement('div'); d.className = c; d.innerHTML = h; return d; };
 const pt = n => n === 1 ? 'نقطة' : n === 2 ? 'نقطتين' : n > 2 && n < 11 ? `${n} نقط` : `${n} نقطة`;
@@ -60,16 +60,16 @@ export function initHub(ctx, GAMES) {
   }
 
   /* ---------- القايمة ---------- */
-  function menu() {
+  function menu(tv) {
     if (inIt() && P.st === 'on') return toast('إنتوا جوه لعبة دلوقتي', 2000);
     const n = mates().length + 1, home = ctx.place() === 'home';
-    ctx.openPanel('party', '🎉 لعب الشلة', `<div class="gp-g">${Object.entries(GAMES).map(([k, G]) => `<button data-g="${k}" ${home || G.any ? '' : 'disabled'}><span>${G.ic}</span><div>${G.n}<small>${G.d}</small></div></button>`).join('')}<button data-cup><span>🏆</span><div>كاس الأسبوع<small>${(z => z ? `الأول: ${esc(z[1].n)}، ${pt(z[1].p)}` : 'لسه من غير بطل')(rank(week())[0])}</small></div></button><button data-old><span>🎮</span><div>ألعاب لاتنين<small>إكس أو، وحجرة ورقة مقص، وغيرهم</small></div></button></div>${home ? '' : '<p style="color:var(--muted);font-weight:700">ارجعوا البيت عشان تلعبوا</p>'}`);
+    ctx.openPanel('party', tv ? '🎮 جهاز الألعاب' : '🎉 لعب الشلة', `<div class="gp-g">${Object.entries(GAMES).filter(([, G]) => !tv || G.tv).map(([k, G]) => `<button data-g="${k}" ${home || G.any ? '' : 'disabled'}><span>${G.ic}</span><div>${G.n}<small>${G.d}</small></div></button>`).join('')}<button data-cup><span>🏆</span><div>كاس الأسبوع<small>${(z => z ? `الأول: ${esc(z[1].n)}، ${pt(z[1].p)}` : 'لسه من غير بطل')(rank(week())[0])}</small></div></button><button data-old><span>🎮</span><div>ألعاب لاتنين<small>إكس أو، وحجرة ورقة مقص، وغيرهم</small></div></button></div>${home ? '' : '<p style="color:var(--muted);font-weight:700">ارجعوا البيت عشان تلعبوا</p>'}`);
     const b = document.getElementById('panelBody'), hide = () => document.getElementById('panel').classList.add('hide');
     b.querySelector('[data-old]').onclick = () => { hide(); ctx.oldGames(); }; b.querySelector('[data-cup]').onclick = () => { sfx('click'); cupPanel(); };
     b.querySelectorAll('[data-g]').forEach(q => q.onclick = () => { sfx('pop'); const G = GAMES[q.dataset.g]; if (n < G.min) return toast(`${G.n} محتاجة ${G.min} على الأقل، إنتوا ${n} دلوقتي`, 3000); hide(); invite(q.dataset.g); });
   }
   async function invite(type) {
-    if (net.offline) return toast('اللعبة دي محتاجة صحابك يكونوا أونلاين معاك', 2800);
+    if (net.offline && GAMES[type].min > 1) return toast('اللعبة دي محتاجة صحابك يكونوا أونلاين معاك', 2800);
     const me = { n: ctx.myName(), g: ctx.myG(), i: 0 };
     const r = await net.tx('play', c => { if (c && c.st !== 'end' && c.id && now() - (c.t || 0) < 15 * 60e3 && Object.keys(c.p || {}).some(u => u !== uid() && online(u))) return undefined; return { id: Math.random().toString(36).slice(2), type, by: uid(), byName: ctx.myName(), bg: ctx.myG(), st: 'lobby', t: now(), p: { [uid()]: me } }; });
     if (!r.committed) toast('فيه لعبة شغالة دلوقتي، ادخلوها أو استنوا تخلص', 2600);
@@ -79,7 +79,7 @@ export function initHub(ctx, GAMES) {
     const mine = P && P.p && P.p[uid()]; stopRun(); lobby(null);
     if (mine) net.tx('play', c => { if (!c || !c.p || !c.p[uid()]) return undefined; const p = { ...c.p }; delete p[uid()]; if (!Object.keys(p).length) return null; return { ...c, p }; });
   }
-  const start = () => net.tx('play', c => { if (!c || c.st !== 'lobby') return undefined; const L = Object.keys(c.p || {}).filter(online); if (L.length < GAMES[c.type].min) return undefined; const p = {}; L.sort((a, b) => c.p[a].i - c.p[b].i).forEach((u, i) => (p[u] = { ...c.p[u], i })); return { ...c, p, st: 'on', t: now(), s: null, res: null }; });
+  const start = () => net.set('con', null) && net.tx('play', c => { if (!c || c.st !== 'lobby') return undefined; const L = Object.keys(c.p || {}).filter(online); if (L.length < GAMES[c.type].min) return undefined; const p = {}; L.sort((a, b) => c.p[a].i - c.p[b].i).forEach((u, i) => (p[u] = { ...c.p[u], i })); return { ...c, p, st: 'on', t: now(), s: null, res: null }; });
 
   /* ---------- أوضة الانتظار ---------- */
   function lobby(v) {
@@ -110,18 +110,37 @@ export function initHub(ctx, GAMES) {
     big(h, ms = 1000, stay) { ui.big && ui.big.remove(); ui.big = el('gp-big' + (stay ? '' : ' pop'), `<div>${h}</div>`); document.body.appendChild(ui.big); const b = ui.big; if (!stay) setTimeout(() => b.remove(), ms); },
     blind(h) { if (!h) { ui.blind && ui.blind.remove(); ui.blind = null; return; } if (!ui.blind) document.body.appendChild(ui.blind = el('gp-blind')); if (ui.blind.k !== h) { ui.blind.k = h; ui.blind.innerHTML = `<div>${h}</div>`; } },
     card(h, on) { if (!h) { ui.card && ui.card.remove(); ui.card = null; return null; } if (!ui.card) document.body.appendChild(ui.card = el('vs')); if (ui.card.k !== h) { ui.card.k = h; ui.card.innerHTML = `<div class="vs-card">${h}</div>`; on && on(ui.card); } return ui.card; },
+    pad(v) { document.body.classList.toggle('gpad', !!v); document.body.classList.toggle('gfull', !!v); full = !!v; ctx.setBusy(!!v); },
     fix(v) { document.body.classList.toggle('gfix', !!v); ctx.setBusy(!!v); },
     // النتيجة: { uid: نقط } بيكتبها صاحب اللعبة مرة واحدة
     finish(res, note = '') { if (isHost()) net.tx('play', c => c && c.st === 'on' ? { ...c, st: 'end', res, note, te: now() } : undefined); },
   };
-  function clear() { H.bar(); H.act(); H.blind(); H.card(); ui.big && ui.big.remove(); ui.x && ui.x.remove(); ui = {}; document.body.classList.remove('gplay', 'gfix'); ctx.setBusy(false); }
-  let view = null;
+  function clear() { H.bar(); H.act(); H.blind(); H.card(); ui.big && ui.big.remove(); ui.x && ui.x.remove(); ui.v && ui.v.remove(); ui = {}; document.body.classList.remove('gplay', 'gfix', 'gpad', 'gfull'); full = false; ctx.setBusy(false); }
+  let view = null, full = false, tvRun = null, tvId = null, rt = null, tvMat = null, tvN = 0;
+  // المقاعد اللي قدام التلفزيون بالترتيب
+  const SEATS = [['sofa', 0], ['sofa', 1], ['bean0', 0], ['bean1', 0], ['sofa', 5], ['armchair', 0]];
+  // اللي في الصالة ومش بيلعب بيتفرج على الشاشة
+  async function watchTV() {
+    const id = P.id + P.t; if (tvId === id) return; dropTV(); tvId = id;
+    try { const m = await ctx.lazy(GAMES[P.type].pack); if (P && P.id + P.t === id && P.st === 'on' && !run && !inIt()) tvRun = m.make(P.type, H, true); } catch (e) { console.warn('tv', e); }
+  }
+  function dropTV() { if (tvRun) { try { tvRun.end(); } catch (e) { console.warn('tv end', e); } } tvRun = null; tvId = null; const s = ctx.world.items.tv?.obj?.userData.screen; if (s && tvMat && s.material === tvMat) s.material = ctx.world.tv.mat; }
+  // بيرجّع المشهد اللي يترسم بدل البيت، أو بيرسم اللعبة على شاشة التلفزيون
+  function screen(cam) {
+    const r = run && run.scene ? run : tvRun; if (!r || ctx.place() !== 'home') return null;
+    if (r === run && full) { const c = r.cam, a = innerWidth / Math.max(1, innerHeight); if (c.aspect !== a) c.aspect = a; c.updateProjectionMatrix(); return r; }
+    const s = ctx.world.items.tv?.obj?.userData.screen; if (!s) return null;
+    if (!rt) { rt = new THREE.WebGLRenderTarget(512, 288, { type: THREE.HalfFloatType, samples: 0 }); tvMat = new THREE.MeshBasicMaterial({ map: rt.texture, toneMapped: false, fog: false }); }
+    if (s.material !== tvMat) s.material = tvMat;
+    if (tvN++ % 2 === 0) { const R = ctx.renderer, o = R.getRenderTarget(); r.tvCam.updateProjectionMatrix(); R.setRenderTarget(rt); R.render(r.scene, r.tvCam); R.setRenderTarget(o); }
+    return null;
+  }
   const loose = m => { m.char._gk = null; m.char.noApart = false; ctx.resync(m.uid); };
   function stopRun() {
     if (run) {
       try { run.end && run.end(); } catch (e) { console.warn('play end', e); }
-      if (run.cam && view) { const m = ctx.me().pos, T = ctx.controls.target; T.x = m.x; T.z = m.z; ctx.camera.position.copy(T).add(view); } view = null;
-      const was = run; run = null; if (was.cam) mates().forEach(loose);
+      if ((run.cam || run.scene) && view) { const m = ctx.me().pos, T = ctx.controls.target; T.x = m.x; T.z = m.z; ctx.camera.position.copy(T).add(view); } view = null;
+      const was = run; run = null; if (was.scene) ctx.publish({ hold: null }); else if (was.cam) mates().forEach(loose);
     }
     run = null; runId = null; clear();
   }
@@ -131,16 +150,21 @@ export function initHub(ctx, GAMES) {
       const m = await ctx.lazy(GAMES[P.type].pack); if (!P || P.id !== id || P.st !== 'on' || !inIt()) { loading = false; runId = null; return; }
       document.getElementById('panel').classList.add('hide'); document.getElementById('modal').classList.add('hide'); ctx.cancelTimed(); ctx.me().path = []; ctx.me().onArrive = null; ctx.goIdle(); ctx.hs().prep(); view = ctx.camera.position.clone().sub(ctx.controls.target); document.body.classList.add('gplay');
       ui.x = document.createElement('button'); ui.x.className = 'gp-x'; ui.x.textContent = 'اخرج'; ui.x.onclick = () => { sfx('click'); if (ui.x.dataset.s) leave(); else { ui.x.dataset.s = 1; ui.x.textContent = 'متأكد؟'; setTimeout(() => ui.x && (delete ui.x.dataset.s, ui.x.textContent = 'اخرج'), 2500); } }; document.body.appendChild(ui.x);
+      dropTV();
+      if (GAMES[P.type].tv) {
+        const i = Math.max(0, H.players().findIndex(p => p.u === uid())); for (let k = 0; k < 6; k++) { const [it, sp] = SEATS[(i + k) % 6]; if (ctx.sit(it, sp)) break; }
+        const b = document.createElement('button'); b.className = 'cs-v'; b.textContent = 'الصالة'; b.onclick = () => { full = !full; document.body.classList.toggle('gfull', full); b.textContent = full ? 'الصالة' : 'كمّل لعب'; sfx('click'); if (!full) { const t = ctx.world.items.tv, m = ctx.me().pos; ctx.controls.target.set((t.x + m.x) / 2, .9, (t.z + m.z) / 2); ctx.camera.position.set(m.x + 4.2, 3.4, m.z + 3.2); } }; document.body.appendChild(b); ui.v = b;
+      }
       run = m.make(P.type, H);
     } catch (e) { console.warn('play', e); toast('اللعبة منزلتش من ضعف النت، جرّبوا تاني', 3000); leave(); }
     loading = false;
   }
   function result() {
-    if (seenRes === P.id + P.t) return; seenRes = P.id + P.t; const R = P.res || {}, L = Object.keys(P.p || {}).map(u => [u, { n: nameOf(u), p: R[u] || 0 }]).sort((a, b) => b[1].p - a[1].p), top = L[0] && L[0][1].p, mine = R[uid()] || 0, win = mine > 0 && mine === top, id = P.id, type = P.type;
+    if (seenRes === P.id + P.t) return; seenRes = P.id + P.t; const R = P.res || {}, L = Object.keys(P.p || {}).map(u => [u, { n: nameOf(u), p: R[u] || 0 }]).sort((a, b) => b[1].p - a[1].p), top = L[0] && L[0][1].p, mine = R[uid()] || 0, win = mine > 0 && mine === top && (L.length > 1 || mine >= 3), id = P.id, type = P.type;
     stopRun(); if (!L.some(a => a[0] === uid())) return;
     if (win) { sfx('win'); sfx('applause'); } else sfx('success'); givePts(mine, win); ctx.reward({ coins: win ? 30 : 10, xp: win ? 30 : 15 });
     setTimeout(() => {
-      ctx.modal(`<h3 style="margin:0">${GAMES[type].ic} ${win ? 'كسبت!' : L[0] && top > 0 ? `${esc(L[0][1].n)} ${gOf(L[0][0]) === 'f' ? 'كسبت' : 'كسب'}` : 'خلصت اللعبة'}</h3>${P && P.note ? `<p style="margin:0;font-weight:700">${esc(P.note)}</p>` : ''}${table(L)}<p style="margin:0;color:var(--muted);font-weight:700">النقط اتضافت لكاس الأسبوع 🏆</p><button class="btn primary" data-again>العبوا تاني</button><button class="btn" data-c>كاس الأسبوع</button>`);
+      ctx.modal(`<h3 style="margin:0">${GAMES[type].ic} ${win ? 'كسبت!' : L.length < 2 ? 'المرة الجاية تكسب' : top > 0 ? `${esc(L[0][1].n)} ${gOf(L[0][0]) === 'f' ? 'كسبت' : 'كسب'}` : 'خلصت اللعبة'}</h3>${P && P.note ? `<p style="margin:0;font-weight:700">${esc(P.note)}</p>` : ''}${table(L)}<p style="margin:0;color:var(--muted);font-weight:700">النقط اتضافت لكاس الأسبوع 🏆</p><button class="btn primary" data-again>العبوا تاني</button><button class="btn" data-c>كاس الأسبوع</button>`);
       const b = document.getElementById('modalBody'), off = () => document.getElementById('modal').classList.add('hide'); b.querySelector('[data-again]').onclick = () => { off(); sfx('pop'); if (P && P.st === 'lobby') join(); else invite(type); }; b.querySelector('[data-c]').onclick = () => { off(); cupPanel(); };
     }, 700);
   }
@@ -155,22 +179,25 @@ export function initHub(ctx, GAMES) {
     if (P.st === 'on') { if (inIt() && now() - P.t < 30 * 60e3) { startRun(); run && run.on && run.on(); } else if (run) stopRun(); }
     else if (P.st === 'end') { if (run || runId) result(); }
   }
+  ctx.putConsole();
   un.push(net.on('play', v => { try { onPlay(v); } catch (e) { console.warn('play on', e); } }), net.on('cup', v => { cup = v || {}; try { drawCup(); } catch (e) { console.warn('cup', e); } }));
   // أول دخول في أسبوع جديد: مين خد الكاس
   setTimeout(() => { const Z = rank(lastW())[0], k = 'cup_' + lastW(); if (Z && !ctx.store.get(k, 0)) { ctx.store.set(k, 1); toast(`🏆 كاس الأسبوع اللي فات راح لـ ${Z[1].n}`, 4500); } }, 9000);
   return {
-    menu, cupPanel, get on() { return !!run; }, get P() { return P; }, H, week, rank,
+    menu, cupPanel, get run() { return run; }, get on() { return !!run; }, get P() { return P; }, H, week, rank,
     tick(dt, t) {
-      if (!P) return;
+      if (!P) { if (tvId) dropTV(); return; }
       if (P.st === 'lobby' && box && (hostT -= dt) <= 0) { hostT = 1; lobby(P); }
       if (P.st === 'on' && inIt() && !run && !loading && now() - P.t < 30 * 60e3) startRun();
+      if (P.st === 'on' && !run && !inIt() && GAMES[P.type]?.tv && ctx.place() === 'home' && now() - P.t < 30 * 60e3) watchTV(); else if (tvId && (P.st !== 'on' || ctx.place() !== 'home')) dropTV();
+      if (tvRun) try { tvRun.tick(dt, t); } catch (e) { console.warn('tv tick', e); dropTV(); }
       if (!run || P.st !== 'on') return;
-      if (run.cam) for (const m of mates()) if (m.char._gk && !P.p[m.uid]) loose(m);   // خرج من اللعبة في نصها
-      try { run.tick(dt, t); if ((hostT -= dt) <= 0) { hostT = .2; if (isHost()) { const L = Object.keys(P.p || {}).filter(online); if (L.length < (GAMES[P.type].keep || 2)) H.finish(run.score ? run.score() : {}, 'الباقي خرج من اللعبة'); else run.host && run.host(); } } } catch (e) { if (!tick1) { tick1 = 1; console.warn('play tick', e); } }
+      if (run.cam && !run.scene) for (const m of mates()) if (m.char._gk && !P.p[m.uid]) loose(m);   // خرج من اللعبة في نصها
+      try { run.tick(dt, t); if ((hostT -= dt) <= 0) { hostT = .2; if (isHost()) { const L = Object.keys(P.p || {}).filter(online); if (L.length < (GAMES[P.type].keep || 2) && !(GAMES[P.type].min === 1 && L.length)) H.finish(run.score ? run.score() : {}, 'الباقي خرج من اللعبة'); else run.host && run.host(); } } } catch (e) { if (!tick1) { tick1 = 1; console.warn('play tick', e); } }
     },
-    cam(dt) { if (run && run.cam) run.cam(dt); },
+    screen, cam(dt) { if (run && run.cam && !run.scene) run.cam(dt); },
     // شخصية مكانها بييجي من اللعبة نفسها (كراسي موسيقية وطبخ)، مش من بيانات اللاعب
-    puppet: o => !!(run && run.cam && P && P.p && H.players().some(p => p.c === o.char && p.u !== uid())),
+    puppet: o => !!(run && run.cam && !run.scene && P && P.p && H.players().some(p => p.c === o.char && p.u !== uid())),
   };
 }
 let tick1 = 0;

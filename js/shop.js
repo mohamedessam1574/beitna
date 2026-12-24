@@ -2,11 +2,11 @@
 // الطيار بيرن الجرس وبيسلّمك الكرتونة وتفتحها بإيدك. مكونات الطبخ بتتشترى وبتخلص من التلاجة،
 // تكييف بيبرّد أو يدفّي الأوضة، ميكروويف، بلايستيشن بماتش كورة حقيقي، شاشة أكبر، وهدايا تديها لحبيبك بإيدك.
 import * as THREE from 'three';
-import { SHOP } from './world.js?v=181';
-import { OUTFITS } from './avatar.js?v=181';
-import { DISHES } from './kitchen.js?v=181';
-import { dock } from './doorstack.js?v=181';
-import { K } from './kind.js?v=181';
+import { SHOP } from './world.js?v=182';
+import { OUTFITS } from './avatar.js?v=182';
+import { DISHES } from './kitchen.js?v=182';
+import { dock } from './doorstack.js?v=182';
+import { K } from './kind.js?v=182';
 
 /* ======================= الكتالوج ======================= */
 export const CATS = [
@@ -102,7 +102,7 @@ export function initShop(ctx) {
 
   /* ======================= العروض: كل 3 أيام خصم على حاجة ======================= */
   const allItems = () => [
-    ...DEV.map(s => ({ ...s, cat: 'dev' })),
+    ...DEV.filter(s => !K.fr || s.id !== 'ps').map(s => ({ ...s, cat: 'dev' })),
     ...SHOP.map(s => ({ ...s, cat: 'fur' })),
     ...Object.entries(MKT).filter(([id]) => !K.fr || id !== 'milk').map(([id, s]) => ({ id, ...s, lvl: 1, cat: 'mkt' })),
     ...Object.entries(GIFTS).filter(([id]) => !K.fr || id !== 'ring').map(([id, s]) => ({ id, ...s, lvl: s.lvl || 1, cat: 'gift' })),
@@ -726,7 +726,7 @@ export function initShop(ctx) {
       I.micro.actions = a;
       I.micro.name = 'الميكروويف ♨️';
     }
-    if (I.ps) {
+    if (I.ps && !K.fr) {
       const live = ps && ps.on;
       I.ps.actions = [A('ps', live ? (psSide() >= 0 ? 'ارجع للماتش 🎮' : ps.p[1] === 'cpu' || !ps.p[1] ? 'ادخل الماتش 🎮⚽' : 'في ماتش شغال 🎮') : 'العب ماتش كورة 🎮⚽')];
     }
@@ -796,7 +796,7 @@ export function initShop(ctx) {
     const tabs = `<div class="shtabs">${CATS.map(c => `<button data-tab="${c.id}" class="${tab === c.id ? 'on' : ''}">${c.ic} ${c.n}</button>`).join('')}</div>`;
     const dealHTML = `<div class="dealbar">🔥 عرض: ${d.icon} ${esc(d.name)} بخصم ${d.off}% · فاضل ${hrs > 24 ? Math.ceil(hrs / 24) + ' يوم' : hrs + ' ساعة'}</div>`;
     let items = [];
-    if (tab === 'dev') items = DEV.map(s => card(s, 'dev'));
+    if (tab === 'dev') items = DEV.filter(s => !K.fr || s.id !== 'ps').map(s => card(s, 'dev'));
     if (tab === 'fur') items = SHOP.map(s => card(s, 'fur'));
     if (tab === 'pic') items = ext.pic ? ext.pic.items().map(s => card(s, 'pic')) : [];
     if (tab === 'mkt') items = Object.entries(MKT).map(([id, s]) => card({ id, ...s, lvl: 1 }, 'mkt'));

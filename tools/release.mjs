@@ -35,7 +35,7 @@ for (const f of jsFiles) for (const m of read('js/' + f).matchAll(/\.js\?v=(\d+)
 
 const es = await esbuild();
 const base = { bundle: true, format: 'esm', minify: true, target: ['safari15', 'chrome100'], charset: 'utf8', legalComments: 'none', write: false, logLevel: 'error', absWorkingDir: ROOT };
-const LAZY = ['group', 'games'];   // بتنزل لوحدها وقت ما تتطلب (window.__lazy في index.html): بيت الصحاب والألعاب الجماعية
+const LAZY = ['group', 'games', 'console'];   // بتنزل لوحدها وقت ما تتطلب (window.__lazy في index.html): بيت الصحاب والألعاب الجماعية
 const inp = {};
 const out = async (o, k) => { const r = await es.build({ ...base, ...o, metafile: true }); if (k) inp[k] = Object.keys(r.metafile.inputs); return Buffer.from(r.outputFiles[0].contents); };
 // 1) المكتبات (three وإضافاتها): مبتتغيرش بين النسخ فبتفضل محفوظة على الموبايل

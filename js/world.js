@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as T from './textures.js?v=181';
+import * as T from './textures.js?v=182';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -962,7 +962,7 @@ function placeShopItem0(world, id) {
   }
   if (id === 'ps') {
     // البلايستيشن تحت التلفزيون ودراعين
-    const tv = world.items.tv; if (!tv) return;
+    const tv = world.items.tv; if (!tv || world.items.ps) return;
     const g = new THREE.Group(), blk = M('#15161a', { roughness: .35 }), wht = M('#eceef2', { roughness: .3 });
     box(g, .36, .07, .26, wht, 0, 0, 0); box(g, .3, .075, .2, blk, 0, 0, 0);
     box(g, .2, .004, .004, M('#4aa3ff', { emissive: '#2a7aff', emissiveIntensity: 1 }), 0, .072, .131, false);
@@ -996,7 +996,7 @@ function placeShopItem0(world, id) {
   }
   if (id === 'car' && world.loadProp) {
     const g = new THREE.Group();
-import('./car.js?v=181').then(m => { const c = m.buildCar({ color: '#8f1d22' }); g.add(c.root); c.root.traverse(o => { if (o.isMesh) { o.userData.item = 'car'; world.pickables.push(o); } }); });   // عربيتكم الحقيقية (نسخة 154)
+import('./car.js?v=182').then(m => { const c = m.buildCar({ color: '#8f1d22' }); g.add(c.root); c.root.traverse(o => { if (o.isMesh) { o.userData.item = 'car'; world.pickables.push(o); } }); });   // عربيتكم الحقيقية (نسخة 154)
     box(g, 1.7, .02, 3.6, M('#333'), 0, 0, 0, false).visible = false;
     add(g, 12.3, 12.8, Math.PI, [2.1, 4.9], { id: 'car', name: 'العربية 🚗', actions: [{ id: 'drive', label: 'اركب 🚗' }], spots: [{ ax: 1.4, az: 0, px: .4, pz: -.1, py: .3, ry: 0 }] });
     return;

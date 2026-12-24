@@ -11,7 +11,7 @@ const rep=(l,F)=>{const g=F.slice(1).map(x=>x[1]).sort((a,b)=>a-b);const T=g.red
  console.log(tag,eng,l.padEnd(10),JSON.stringify(o));for(const x of big.sort((a,b)=>b[0]-a[0]).slice(0,7))console.log('      gap',x[0],'js',Math.round(x[1]),'links',x[2],'tex',(x[3]/1e6).toFixed(1),'buf',(x[4]/1e6).toFixed(1),'rt',x[5]);};
 const t0=Date.now();await p.goto(`http://127.0.0.1:${port}/index.html?local&uid=a&debug&rig&hour=19.5&noerr&fixdpr`+(process.env.Q||''),{waitUntil:'domcontentloaded'});
 console.log(tag,eng,await p.evaluate(()=>__h.info()));
-await p.waitForFunction('window.__started',null,{timeout:120000,polling:50});res.toLobby=Date.now()-t0;await sl(1500);rep('lobby',await p.evaluate(()=>__h.take()));
+await p.waitForFunction('window.__started',null,{timeout:120000,polling:50});res.toLobby=Date.now()-t0;await p.waitForFunction(()=>document.querySelector('#loading').classList.contains('hide'),null,{timeout:60000,polling:16});res.shown=Date.now()-t0;console.log(tag,eng,'game shown at',res.shown);rep('covered',await p.evaluate(()=>__h.take()));await sl(4000);rep('lobby',await p.evaluate(()=>__h.take()));
 const t1=Date.now();await p.evaluate(()=>document.querySelector('#btnCreate').click());await p.waitForFunction(()=>window.__g&&(typeof __g.me==='function'?__g.me():__g.me)?.model,null,{timeout:120000,polling:50});res.toHouse=Date.now()-t1;console.log(tag,eng,'toLobby',res.toLobby,'toHouse',res.toHouse);
 await p.evaluate(()=>{document.querySelector('#modal').classList.add('hide');const n=__g.net;n.set('owned',{palm_in:true,painting:true,lights:true,guitar:true,cat:true,dog:true,aquarium:true,swing:true,bbq:true,fountain:true,car:true});n.set('eco',{coins:5000,xp:7000,love:80});});
 await sl(8000);rep('open8s',await p.evaluate(()=>__h.take()));
@@ -27,6 +27,6 @@ await step('garden',walk(-4,9),7000);
 await step('spin',()=>{let n=0;const c=__g.camera,t=__g.controls;const f=()=>{if(n++>180)return;const a=.035,x=c.position.x-t.target.x,z=c.position.z-t.target.z;c.position.x=t.target.x+x*Math.cos(a)-z*Math.sin(a);c.position.z=t.target.z+x*Math.sin(a)+z*Math.cos(a);setTimeout(f,16);};f();},5000);
 for(const pl of ['fair','home','cinema','home'])await step(pl+(res[pl]?'2':''),`__g.enterPlace('${pl}')`,7000);
 await step('long',walk(3,2),12000);
-const A=Object.entries(res).filter(([k,v])=>v.n&&!['lobby','open8s'].includes(k)).map(x=>x[1]);
-console.log(tag,eng,'TOTAL play over50',A.reduce((a,x)=>a+x.over50,0),'over100',A.reduce((a,x)=>a+x.over100,0),'frozen ms',A.reduce((a,x)=>a+x.frozen,0),'worst',Math.max(...A.map(x=>x.max)),'open frozen',res.open8s.frozen,'open worst',res.open8s.max,'toLobby',res.toLobby,'toHouse',res.toHouse);
+const A=Object.entries(res).filter(([k,v])=>v.n&&!['lobby','open8s','covered'].includes(k)).map(x=>x[1]);
+console.log(tag,eng,'TOTAL play over50',A.reduce((a,x)=>a+x.over50,0),'over100',A.reduce((a,x)=>a+x.over100,0),'frozen ms',A.reduce((a,x)=>a+x.frozen,0),'worst',Math.max(...A.map(x=>x.max)),'lobby frozen',res.lobby.frozen,'lobby worst',res.lobby.max,'shown',res.shown,'open frozen',res.open8s.frozen,'open worst',res.open8s.max,'toLobby',res.toLobby,'toHouse',res.toHouse);
 await p.screenshot({path:`out/${tag}_${eng}.png`}).catch(()=>{});fs.writeFileSync(`out/${tag}_${eng}.json`,JSON.stringify(res));await b.close();

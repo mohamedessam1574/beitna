@@ -190,7 +190,7 @@ export function loopOn(key, name, o = {}) {
     src.playbackRate.value = h.rate;
     const g = chain(0, null); src.connect(g);
     h.src = src; h.g = g;
-    src.start(0, .1 + Math.random() * body * .9);
+    src.start(0, .1 + (typeof o.from === 'function' ? Math.max(0, o.from()) % body : Math.random() * body * .9));   // from: من نفس النقطة عند الكل
     LOG && LOG.push(['loop', name, key]);
     apply(h, .2);
   });

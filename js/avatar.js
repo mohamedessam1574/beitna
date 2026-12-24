@@ -3,9 +3,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character, gateStep } from './character.js?v=183';
-import { dressGar } from './garments.js?v=183';
-import { clearArm, clearIdleArms, seatFeet, sitDown, standUp, risePose, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface, stride } from './body.js?v=183';
+import { Character, gateStep } from './character.js?v=184';
+import { dressGar } from './garments.js?v=184';
+import { clearArm, clearIdleArms, seatFeet, sitDown, standUp, risePose, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface, stride } from './body.js?v=184';
 
 // شخصيات واقعية (Quaternius Universal Base Characters - CC0) + الكرتونية القديمة
 export const MODELS = {
@@ -242,7 +242,7 @@ export class Avatar extends Character {
   }
   // تغيير اللبس: ورا برافان صغير (Avatar.outfitFx) عشان التغيير يبان حقيقي ومحترم
   applyOutfit(instant) {
-    const want = this.look?.outfit || 'home';
+    const want = this._fit || this.look?.outfit || 'home';   // _fit: لبس مستلف لعرض الأزياء بس
     if (!this.rbU || this._outfitOn === want) return;
     if ((this._sleepDr || this._bathDr) && !instant) { this._outfitOn = want; return; }
     const go = () => {

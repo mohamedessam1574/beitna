@@ -79,12 +79,14 @@ public class MainActivity extends Activity {
     int t = sp.getInt("seedTries", 0);
     if (!sp.getBoolean("seeded", false) && t < 2) {
       sp.edit().putInt("seedTries", t + 1).apply(); seeding = true;
-      web.loadUrl("https://" + HOST + APP + "seed.html");
+      String q = testQ();
+      web.loadUrl("https://" + HOST + APP + "seed.html" + (q == null ? "" : "#" + q));
       root.postDelayed(() -> { if (seeding) { seeding = false; home(); } }, 60000);
     } else home();
   }
+  String testQ() { return (getApplicationInfo().flags & 2) != 0 ? getIntent().getStringExtra("q") : null; }   // للتجربة بس
   void home() {
-    String q = (getApplicationInfo().flags & 2) != 0 ? getIntent().getStringExtra("q") : null;   // للتجربة بس
+    String q = testQ();
     web.loadUrl(HOME + (q == null ? "" : q));
   }
 
@@ -108,6 +110,7 @@ public class MainActivity extends Activity {
       if (m.startsWith("done:")) { sp.edit().putBoolean("seeded", true).apply(); seeding = false; }
       if (m.startsWith("fail:")) seeding = false;
     }
+    @JavascriptInterface public void copy(String t) { runOnUiThread(() -> ((android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(android.content.ClipData.newPlainText("بيتنا", t))); }
     @JavascriptInterface public void share(String t) {
       runOnUiThread(() -> { try { startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t), null)); } catch (Exception e) { Log.w(TAG, e); } });
     }
@@ -130,7 +133,7 @@ public class MainActivity extends Activity {
     }
     @Override public void onPageFinished(WebView v, String u) {
       Log.i(TAG, "finish " + u);
-      if (u.startsWith(HOME)) v.evaluateJavascript("if(!navigator.share)navigator.share=function(d){BeitnaNative.share([d.text,d.url].filter(Boolean).join('\\n'));return Promise.resolve()}", null);
+      if (u.startsWith(HOME)) v.evaluateJavascript("if(!navigator.share)navigator.share=function(d){BeitnaNative.share([d.text,d.url].filter(Boolean).join('\\n'));return Promise.resolve()};if(navigator.clipboard)navigator.clipboard.writeText=function(t){BeitnaNative.copy(String(t));return Promise.resolve()}", null);
     }
     @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
       if (r.isForMainFrame()) { Log.i(TAG, "failp " + e.getErrorCode()); showOffline("مفيش نت، واللعبة محتاجة نت عشان تفتح."); }

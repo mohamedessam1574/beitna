@@ -1,4 +1,5 @@
 const sl=ms=>new Promise(r=>setTimeout(r,ms)),w=async(f,n=160)=>{for(let i=0;i<n;i++){const v=f();if(v)return v;await sl(250);}return null;};
+const F=window.fetch;window.fetch=(u,o)=>String(u)==='/beitna/'?Promise.reject(new Error('test')):F(u,o);
 await w(()=>window.__started||window.__failed,240);const $=s=>document.querySelector(s),o={ver:window.__VER,fail:window.__failed};
 o.instHidden=$('#btnInstall').classList.contains('hide');
 if(!$('#savedHouse').classList.contains('hide')){$('#btnRejoin').click();o.re=1;}

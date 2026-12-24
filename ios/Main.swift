@@ -71,7 +71,11 @@ class GameVC: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScriptMess
     let d = UserDefaults.standard, tries = d.integer(forKey: "seedTries")
     if !d.bool(forKey: "seeded"), tries < 2, let html = try? String(contentsOf: dir.appendingPathComponent("seed.html"), encoding: .utf8) {
       d.set(tries + 1, forKey: "seedTries"); seeding = true
-      web.loadSimulatedRequest(URLRequest(url: SEED), responseHTML: html)
+      var u = SEED
+      #if DEBUG_TEST
+      if let q = d.string(forKey: "q") { u = URL(string: SEED.absoluteString + "#" + q)! }
+      #endif
+      web.loadSimulatedRequest(URLRequest(url: u), responseHTML: html)
       DispatchQueue.main.asyncAfter(deadline: .now() + 60) { [weak self] in if self?.seeding == true { self?.seeding = false; self?.home() } }
     } else { home() }
   }
@@ -120,7 +124,7 @@ class GameVC: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScriptMess
   func webView(_ w: WKWebView, didFinish n: WKNavigation!) {
     log("finish " + (w.url?.absoluteString ?? ""))
     #if DEBUG_TEST
-    if w.url?.path == "/beitna/", let js = UserDefaults.standard.string(forKey: "js"), let src = try? String(contentsOfFile: js, encoding: .utf8) {
+    if ["/beitna", "/beitna/"].contains(w.url?.path ?? ""), let js = UserDefaults.standard.string(forKey: "js"), let src = try? String(contentsOfFile: js, encoding: .utf8) {
       w.callAsyncJavaScript(src, arguments: [:], in: nil, in: .page) { r in switch r { case .success(let v): self.log("js \(v)"); case .failure(let e): self.log("jserr \(e)") } }
     }
     #endif

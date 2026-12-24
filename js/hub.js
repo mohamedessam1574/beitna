@@ -60,11 +60,18 @@ export function initHub(ctx, GAMES) {
   }
 
   /* ---------- القايمة ---------- */
+  /* ---------- الستايل: بينزل لما حد في البيت يكون متزيّن أو يفتح أوضة الستايل ---------- */
+  let style = null, styL = null, styT = 5; const getStyle = () => styL || (styL = ctx.lazy('style').then(m => (style = m.initStyle({ ...ctx, H }), window.__g && (window.__S = style))).catch(e => { styL = null; throw e; }));
+  async function openStyle() { try { (await getStyle()).open(); } catch (e) { console.warn('style', e); toast('مقدرناش نفتح الستايل من ضعف النت، جرّب تاني', 2600); } }
+  const styOf = u => (run && run.sty && run.sty(u)) || (u === uid() ? ctx.look() : ctx.mateBy(u)?.data.look)?.sty;
+  function dressAll() { if (style && style.on) return; const A = [[uid(), ctx.me()], ...mates().map(m => [m.uid, m.char])]; for (const [u, c] of A) { const s = styOf(u); if (!s && !(c && c._st && c._st.sty !== '{}')) continue; if (!style) { getStyle().catch(() => { }); return; } if (c && c.model) style.apply(c, s); } }
   function menu(tv) {
     if (inIt() && P.st === 'on') return toast('إنتوا جوه لعبة دلوقتي', 2000);
     const n = mates().length + 1, home = ctx.place() === 'home';
-    ctx.openPanel('party', tv ? '🎮 جهاز الألعاب' : '🎉 لعب الشلة', `<div class="gp-g">${Object.entries(GAMES).filter(([, G]) => !tv || G.tv).map(([k, G]) => `<button data-g="${k}" ${home || G.any ? '' : 'disabled'}><span>${G.ic}</span><div>${G.n}<small>${G.d}</small></div></button>`).join('')}<button data-cup><span>🏆</span><div>كاس الأسبوع<small>${(z => z ? `الأول: ${esc(z[1].n)}، ${pt(z[1].p)}` : 'لسه من غير بطل')(rank(week())[0])}</small></div></button><button data-old><span>🎮</span><div>ألعاب لاتنين<small>إكس أو، وحجرة ورقة مقص، وغيرهم</small></div></button></div>${home ? '' : '<p style="color:var(--muted);font-weight:700">ارجعوا البيت عشان تلعبوا</p>'}`);
+    ctx.openPanel('party', tv ? '🎮 جهاز الألعاب' : '🎉 لعب الشلة', `<div class="gp-g">${Object.entries(GAMES).filter(([, G]) => !tv || G.tv).map(([k, G]) => `<button data-g="${k}" ${home || G.any ? '' : 'disabled'}><span>${G.ic}</span><div>${G.n}<small>${G.d}</small></div></button>`).join('')}${tv ? '' : '<button data-sty><span>💄</span><div>الستايل<small>مكياج ورسم وش وتسريحات وإكسسوارات</small></div></button>'}${!tv && last ? '<button data-ph><span>🖼️</span><div>آخر صورة جماعية<small>افتحوها واحفظوها</small></div></button>' : ''}<button data-cup><span>🏆</span><div>كاس الأسبوع<small>${(z => z ? `الأول: ${esc(z[1].n)}، ${pt(z[1].p)}` : 'لسه من غير بطل')(rank(week())[0])}</small></div></button><button data-old><span>🎮</span><div>ألعاب لاتنين<small>إكس أو، وحجرة ورقة مقص، وغيرهم</small></div></button></div>${home ? '' : '<p style="color:var(--muted);font-weight:700">ارجعوا البيت عشان تلعبوا</p>'}`);
     const b = document.getElementById('panelBody'), hide = () => document.getElementById('panel').classList.add('hide');
+    const sy = b.querySelector('[data-sty]'); if (sy) sy.onclick = () => { sfx('pop'); hide(); openStyle(); };
+    const ph = b.querySelector('[data-ph]'); if (ph) ph.onclick = () => { sfx('pop'); hide(); album.show(last.d); };
     b.querySelector('[data-old]').onclick = () => { hide(); ctx.oldGames(); }; b.querySelector('[data-cup]').onclick = () => { sfx('click'); cupPanel(); };
     b.querySelectorAll('[data-g]').forEach(q => q.onclick = () => { sfx('pop'); const G = GAMES[q.dataset.g]; if (n < G.min) return toast(`${G.n} محتاجة ${G.min} على الأقل، إنتوا ${n} دلوقتي`, 3000); hide(); invite(q.dataset.g); });
   }
@@ -112,9 +119,22 @@ export function initHub(ctx, GAMES) {
     card(h, on) { if (!h) { ui.card && ui.card.remove(); ui.card = null; return null; } if (!ui.card) document.body.appendChild(ui.card = el('vs')); if (ui.card.k !== h) { ui.card.k = h; ui.card.innerHTML = `<div class="vs-card">${h}</div>`; on && on(ui.card); } return ui.card; },
     pad(v) { document.body.classList.toggle('gpad', !!v); document.body.classList.toggle('gfull', !!v); full = !!v; ctx.setBusy(!!v); },
     fix(v) { document.body.classList.toggle('gfix', !!v); ctx.setBusy(!!v); },
+    get album() { return album; }, getStyle,
     // النتيجة: { uid: نقط } بيكتبها صاحب اللعبة مرة واحدة
     finish(res, note = '') { if (isHost()) net.tx('play', c => c && c.st === 'on' ? { ...c, st: 'end', res, note, te: now() } : undefined); },
   };
+  // آخر صورة جماعية: محفوظة في البيت، ومتعلقة في برواز صغير جنب التلفزيون
+  let last = null, frameObj = null; const album = {
+    show(url) {
+      const b = el('vs', `<div class="vs-card"><img src="${url}" alt="الصورة الجماعية" style="width:100%;border-radius:10px;display:block;box-shadow:0 6px 20px rgba(0,0,0,.25)"><button class="btn primary" data-s>احفظ الصورة أو ابعتها</button><button class="btn" data-x>قفل</button></div>`); document.body.appendChild(b); b.querySelector('[data-x]').onclick = () => { sfx('click'); b.remove(); };
+      b.querySelector('[data-s]').onclick = async () => { const bl = await (await fetch(url)).blob(), f = new File([bl], 'beitna.jpg', { type: 'image/jpeg' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch { } return; } if (/BeitnaApp/.test(navigator.userAgent)) return toast('خد لقطة شاشة للصورة وهي مفتوحة', 3500); const a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = 'beitna.jpg'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast('الصورة نزلت على جهازك', 2200); };
+    },
+    save: d => net.set('gphoto', { d, by: uid(), t: now() }), pay: () => ctx.reward({ coins: 5, xp: 10 }),
+  };
+  function drawPhoto() {
+    const d = last && last.d; if (frameObj && frameObj.d === d) return; if (frameObj) { frameObj.g.removeFromParent(); frameObj.g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.map && o.material.map.dispose(); o.material.dispose(); } }); frameObj = null; }
+    const tv = ctx.world.items.tv; if (typeof d !== 'string' || !/^data:image\/jpeg;base64,/.test(d) || !tv || !tv.obj) return; const g = new THREE.Group(); frameObj = { g, d }; const im = new Image(); im.onload = () => { if (!frameObj || frameObj.d !== d) return; const w = .27, h = w * im.height / im.width, t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; const f = new THREE.Mesh(new THREE.BoxGeometry(w + .03, h + .03, .018), new THREE.MeshStandardMaterial({ color: '#5a3a22', roughness: .5 })); f.castShadow = true; g.add(f); const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, roughness: .5 })); p.position.z = .0095; g.add(p); g.position.copy(ctx.cupSpot()); g.position.x = -g.position.x; g.position.y += (h + .03) / 2; g.rotation.x = -.1; g.userData.dyn = 1; tv.obj.add(g); }; im.src = d;
+  }
   function clear() { H.bar(); H.act(); H.blind(); H.card(); ui.big && ui.big.remove(); ui.x && ui.x.remove(); ui.v && ui.v.remove(); ui = {}; document.body.classList.remove('gplay', 'gfix', 'gpad', 'gfull'); full = false; ctx.setBusy(false); }
   let view = null, full = false, tvRun = null, tvId = null, rt = null, tvMat = null, tvN = 0;
   // المقاعد اللي قدام التلفزيون بالترتيب
@@ -135,7 +155,7 @@ export function initHub(ctx, GAMES) {
     if (tvN++ % 2 === 0) { const R = ctx.renderer, o = R.getRenderTarget(); r.tvCam.updateProjectionMatrix(); R.setRenderTarget(rt); R.render(r.scene, r.tvCam); R.setRenderTarget(o); }
     return null;
   }
-  const loose = m => { m.char._gk = null; m.char.noApart = false; ctx.resync(m.uid); };
+  const loose = m => { m.char._gk = null; m.char.noApart = false; m.char.root.visible = true; if (m.char._fit) { m.char._fit = null; m.char.applyOutfit(true); } ctx.resync(m.uid); };
   function stopRun() {
     if (run) {
       try { run.end && run.end(); } catch (e) { console.warn('play end', e); }
@@ -180,12 +200,14 @@ export function initHub(ctx, GAMES) {
     else if (P.st === 'end') { if (run || runId) result(); }
   }
   ctx.putConsole();
-  un.push(net.on('play', v => { try { onPlay(v); } catch (e) { console.warn('play on', e); } }), net.on('cup', v => { cup = v || {}; try { drawCup(); } catch (e) { console.warn('cup', e); } }));
+  un.push(net.on('play', v => { try { onPlay(v); } catch (e) { console.warn('play on', e); } }), net.on('cup', v => { cup = v || {}; try { drawCup(); } catch (e) { console.warn('cup', e); } }), net.on('gphoto', v => { last = v && typeof v.d === 'string' && v.d.startsWith('data:image/jpeg;base64,') ? v : null; try { drawPhoto(); } catch (e) { console.warn('gphoto', e); } }));
   // أول دخول في أسبوع جديد: مين خد الكاس
   setTimeout(() => { const Z = rank(lastW())[0], k = 'cup_' + lastW(); if (Z && !ctx.store.get(k, 0)) { ctx.store.set(k, 1); toast(`🏆 كاس الأسبوع اللي فات راح لـ ${Z[1].n}`, 4500); } }, 9000);
   return {
-    menu, cupPanel, get run() { return run; }, get on() { return !!run; }, get P() { return P; }, H, week, rank,
+    menu, cupPanel, get run() { return run; }, get on() { return !!run || !!(style && style.on); }, get P() { return P; }, H, week, rank,
+    openStyle, dressAll, getStyle,
     tick(dt, t) {
+      if ((styT -= dt) <= 0) { styT = run && run.sty ? .25 : .8; try { dressAll(); } catch (e) { if (!tick1) { tick1 = 1; console.warn('style', e); } } }
       if (!P) { if (tvId) dropTV(); return; }
       if (P.st === 'lobby' && box && (hostT -= dt) <= 0) { hostT = 1; lobby(P); }
       if (P.st === 'on' && inIt() && !run && !loading && now() - P.t < 30 * 60e3) startRun();
@@ -195,7 +217,8 @@ export function initHub(ctx, GAMES) {
       if (run.cam && !run.scene) for (const m of mates()) if (m.char._gk && !P.p[m.uid]) loose(m);   // خرج من اللعبة في نصها
       try { run.tick(dt, t); if ((hostT -= dt) <= 0) { hostT = .2; if (isHost()) { const L = Object.keys(P.p || {}).filter(online); if (L.length < (GAMES[P.type].keep || 2) && !(GAMES[P.type].min === 1 && L.length)) H.finish(run.score ? run.score() : {}, 'الباقي خرج من اللعبة'); else run.host && run.host(); } } } catch (e) { if (!tick1) { tick1 = 1; console.warn('play tick', e); } }
     },
-    screen, cam(dt) { if (run && run.cam && !run.scene) run.cam(dt); },
+    after() { if (run && run.after) try { run.after(); } catch (e) { console.warn('after', e); } },
+    screen, cam(dt, t) { if (style && style.on) return style.cam(dt, t); if (run && run.cam && !run.scene) run.cam(dt); },
     // شخصية مكانها بييجي من اللعبة نفسها (كراسي موسيقية وطبخ)، مش من بيانات اللاعب
     puppet: o => !!(run && run.cam && !run.scene && P && P.p && H.players().some(p => p.c === o.char && p.u !== uid())),
   };

@@ -704,6 +704,7 @@ export function initThief(ctx) {
 
   /* ---------------- كل فريم ---------------- */
   function update(dt) {
+    if (T && T.c) T.c.touch = !!T.arc || !!T.kf || ['caught', 'police', 'end', 'out', 'vault', 'in0', 'dogheld', 'stun', 'climb'].includes(T.ph);   // ممسوك أو بينط: برّه قاعدة الزحزحة
     animDoor(dt); animThrows(dt);
     const ed = ctx.evData() || {};
     const lk = ed.lk || {};

@@ -1,9 +1,10 @@
 // النونة: الطلب ← الحمل ← الولادة ← الاسم ← الرعاية والكبر
 import * as THREE from 'three';
-import { sfx, musicBoxNote } from './audio.js?v=170';
-import { playMini } from './minigames.js?v=170';
-import { Avatar as Character } from './avatar.js?v=170';
-import { BabyBody } from './babymodel.js?v=170';
+import { sfx, musicBoxNote } from './audio.js?v=171';
+import { playMini } from './minigames.js?v=171';
+import { addBody } from './bodies.js?v=171';
+import { Avatar as Character } from './avatar.js?v=171';
+import { BabyBody } from './babymodel.js?v=171';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NAMES = { f: ['ليلى', 'مريم', 'فريدة', 'حور', 'جنى', 'ملك', 'سلمى', 'كارما'], m: ['ياسين', 'آدم', 'يوسف', 'عمر', 'مالك', 'زين', 'سليم', 'حمزة'] };
@@ -202,6 +203,8 @@ export function initBaby(ctx) {
     char.onModel = reg; reg();
     world.items.baby = { id: 'baby', name: '👶', actions: [], spots: [], x: 0, z: 0, ry: 0 };
     ent = { char, g: b.g, kind, tag: ctx.makeTag(''), x: crib.x, z: crib.z, path: [], wait: 3, t: 0, trick: 0, trickT: 8 };
+    // النونة كمان محدش يدخل فيها (وهي متشالة أو في سريرها برّه الحساب)
+    if (char.baby) { const e = ent; char.apart = () => (e !== ent || !char.root.visible || char.held || char.inCrib ? null : { x: e.x, z: e.z, r: .17 }); addBody(char); } else char.apR = .17;
   }
   // مكان البيبي جوه السرير (بيحترم لو السرير اتحرك أو اتلف)
   const cribAt = (lx, lz) => { const c = world.items.crib, r = c.ry || 0; return [c.x + lx * Math.cos(r) + lz * Math.sin(r), c.z - lx * Math.sin(r) + lz * Math.cos(r)]; };
@@ -354,7 +357,7 @@ export function initBaby(ctx) {
         if (d < step) { ent.x = tx; ent.z = tz; ent.path.shift(); } else { ent.x += dx / d * step; ent.z += dz / d * step; c.targetYaw = Math.atan2(dx, dz); }
         c.mode = st === 'crawl' ? 'crawl' : 'walk';
       } else c.mode = st === 'crawl' ? 'crawl' : (b.napUntil > now() ? 'sit' : 'idle');
-      c.root.position.set(ent.x, 0, ent.z);
+      c.root.position.set(ent.x + (real && c.nud ? c.nud.x : 0), 0, ent.z + (real && c.nud ? c.nud.z : 0));
       if (c.mode === 'sitread') c.mode = 'sit';
       if (c.mode === 'sit' && !real) c.root.position.y = .3;
     }

@@ -1,6 +1,7 @@
 // 🧍 ناس حقيقيين في الشارع والخروجات (نسخة 154): نسخ خفيفة من شخصيات اللعبة، كل شكل بيترسم مرة واحدة لكل الناس اللي منه.
 // حركة العضم بتتحسب مرة واحدة في الأول وتتخزّن في صورة، فالموبايل بيحرّك عشرات الناس من غير تعب.
 import * as THREE from 'three';
+import { CROWDS } from './bodies.js?v=171';
 
 const V = () => new THREE.Vector3();
 const AN = {};
@@ -85,7 +86,7 @@ export async function createCrowd({ loadGLB, scene, names, clips = ['idle', 'wal
   });
   const have = names.filter(n => T[n]), mt = new THREE.Matrix4(), q = new THREE.Quaternion(), p = V(), s = V(), up = new THREE.Vector3(0, 1, 0), c = new THREE.Color(), cf = V();
   const pickG = g => { const l = have.filter(n => n[0] === g); return l.length ? l : have; };
-  return {
+  const api = {
     grp, people, T, have,
     // o: { model | g, x, y, z, yaw, clip, top, bottom, scale, rate }
     add(o = {}) {
@@ -107,11 +108,12 @@ export async function createCrowd({ loadGLB, scene, names, clips = ['idle', 'wal
         if (P.clip === 'walk') P.w = (P.w || 0) + dt * rate; const tt = P.clip === 'walk' ? P.w : P.t, x = P.once ? Math.min(C.n - 1.001, tt / C.d * (C.n - 1)) : (() => { const u = tt / C.d * (C.n - 1); if (P.clip === 'walk') return u % (C.n - 1); const L = C.n - 1, k = u % (2 * L); return k < L ? k : 2 * L - k - .001; })();
         let a = C.row + Math.floor(x), b = Math.min(C.row + C.n - 1, a + 1), m = x - Math.floor(x);
         if (P.mix < 1 && P.prev) { const K = fr(P.prev); a = K.row + (Math.floor((P.prev === 'walk' ? (P.w || 0) : P.pt) / K.d * (K.n - 1)) % (K.n - 1)); b = C.row + Math.round(x) % C.n; m = P.mix; }
-        const i = o.n++; mt.compose(p.set(P.x, P.y, P.z), P.q ? P.q : q.setFromAxisAngle(up, P.yaw), s.setScalar(P.scale)); o.im.setMatrixAt(i, mt); o.F.setXYZW(i, a, b, m, 0);
+        const i = o.n++; mt.compose(p.set(P.x + (P.nud ? P.nud.x : 0), P.y, P.z + (P.nud ? P.nud.z : 0)), P.q ? P.q : q.setFromAxisAngle(up, P.yaw), s.setScalar(P.scale)); o.im.setMatrixAt(i, mt); o.F.setXYZW(i, a, b, m, 0);
         if (P.top) { c.set(P.top); o.A.setXYZW(i, c.r, c.g, c.b, 1); } else o.A.setXYZW(i, 0, 0, 0, 0); if (P.bottom) { c.set(P.bottom); o.B.setXYZW(i, c.r, c.g, c.b, 1); } else o.B.setXYZW(i, 0, 0, 0, 0);
       }
       for (const n of have) { const o = T[n]; o.im.count = o.n; o.im.visible = o.n > 0; if (o.n) o.im.instanceMatrix.needsUpdate = o.F.needsUpdate = o.A.needsUpdate = o.B.needsUpdate = true; }
     },
-    dispose() { scene.remove(grp); for (const n of have) { T[n].im.geometry.dispose(); T[n].im.material.dispose(); T[n].im.dispose(); } },
+    dispose() { CROWDS.delete(api); scene.remove(grp); for (const n of have) { T[n].im.geometry.dispose(); T[n].im.material.dispose(); T[n].im.dispose(); } },
   };
+  CROWDS.add(api); return api;
 }

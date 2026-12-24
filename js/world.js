@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as T from './textures.js?v=170';
+import * as T from './textures.js?v=171';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -439,7 +439,7 @@ const F = {
     box(g, w, .08, .24, f, 0, 0, 0); box(g, w, .08, .24, f, 0, h - .08, 0);
     box(g, .08, h, .24, f, -w / 2 + .04, 0, 0); box(g, .08, h, .24, f, w / 2 - .04, 0, 0);
     box(g, .04, h, .2, f, 0, 0, 0);
-    const glass = box(g, w - .1, h - .12, .02, M('#9ccbe0', { roughness: .05, metalness: .2, emissive: '#000' }), 0, .06, 0, false);
+    const glass = box(g, w - .1, h - .12, .02, M('#cfe8f2', { roughness: .05, metalness: 0, emissive: '#000', transparent: true, opacity: .16, depthWrite: false }), 0, .06, 0, false);
     g.userData.glass = glass;
     return g;
   },
@@ -537,11 +537,14 @@ export function buildWorld(scene, grid) {
   const win = (w, x, z, ry, y = .9, ww = 1.2, hh = 1.1) => {
     const g = F.window(ww, hh); g.position.set(x, y, z); g.rotation.y = ry; root.add(g);
     w.kids.push(g); world.windows.push(g.userData.glass);
+    const p = w.mesh.position; (w.holes ||= []).push([(w.ax === 'x' ? x - p.x : z - p.z) - ww / 2 + .03, (w.ax === 'x' ? x - p.x : z - p.z) + ww / 2 - .03, y + .03, y + hh - .03]);
   };
   win(wb, 1, -6, 0, 1.4, 1.0, .7); win(wb, 6.4, -6, 0); win(wb, -7, -6, 0);
   win(wl, -8, -4.4, Math.PI / 2); win(wl, -8, 1.3, Math.PI / 2);
   win(wr, 8, -3, Math.PI / 2);
   win(wf1, -6.4, 6, 0); win(wf2, 4.2, 6, 0); win(wf2, 1.4, 6, 0);
+  // فتحة حقيقية في الحيطة ورا كل شباك (نسخة 167): كان وراه حيطة فبيبان مسدود، دلوقتي بتشوف الجنينة منه
+  world.walls.forEach(w => { if (w.holes) { w.full = w.mesh.geometry; w.open = holed(w); } });
   // باب البيت الحقيقي بقى في doors.js (نسخة 119). ده مكان فاضي بس عشان الكود القديم (الضيوف والحرامي) ميتكسرش
   const door = new THREE.Object3D();
   door.position.set(-3.45, 1.05, 6.55); door.rotation.y = -Math.PI / 2.3;
@@ -726,7 +729,7 @@ export function buildWorld(scene, grid) {
   cyl(nl, .06, .06, .03, M('#f7f1e6', { roughness: .5 }), 0, H - .03, 0, 14);
   cyl(nl, .006, .006, .5, M('#d9d2c4'), 0, H - .53, 0, 6);
   cyl(nl, .035, .045, .05, M('#f7f1e6', { roughness: .5 }), 0, H - .58, 0, 12);
-  const nb = sph(nl, .1, M('#ffe9b3', { emissive: '#000' }), 0, H - .66, 0); add(nl, 5.5, -2.8);
+  const nb = sph(nl, .1, M('#ffe9b3', { emissive: '#000' }), 0, H - .66, 0); nl.traverse(o => { o.castShadow = false; }); add(nl, 5.5, -2.8);   // من غير ضل: كانت بترمي بقعة على الأرض في نص الأوضة
   world.lamps.push({ shade: nb, pos: [5.5, H - .75, -2.8], small: true });
 
   /* الجنينة */
@@ -993,7 +996,7 @@ function placeShopItem0(world, id) {
   }
   if (id === 'car' && world.loadProp) {
     const g = new THREE.Group();
-import('./car.js?v=170').then(m => { const c = m.buildCar({ color: '#8f1d22' }); g.add(c.root); c.root.traverse(o => { if (o.isMesh) { o.userData.item = 'car'; world.pickables.push(o); } }); });   // عربيتكم الحقيقية (نسخة 154)
+import('./car.js?v=171').then(m => { const c = m.buildCar({ color: '#8f1d22' }); g.add(c.root); c.root.traverse(o => { if (o.isMesh) { o.userData.item = 'car'; world.pickables.push(o); } }); });   // عربيتكم الحقيقية (نسخة 154)
     box(g, 1.7, .02, 3.6, M('#333'), 0, 0, 0, false).visible = false;
     add(g, 12.3, 12.8, Math.PI, [2.1, 4.9], { id: 'car', name: 'العربية 🚗', actions: [{ id: 'drive', label: 'اركب 🚗' }], spots: [{ ax: 1.4, az: 0, px: .4, pz: -.1, py: .3, ry: 0 }] });
     return;
@@ -1027,6 +1030,21 @@ export function makeCat(THREEref = THREE) {
   return { root: g, legs, tail, head };
 }
 
+// الحيطة متقسمة حتت حوالين الشبابيك، بنفس خامة الدهان ومقاسها
+function holed(w) {
+  const G = w.full, P = G.parameters, ax = w.ax, L = ax === 'x' ? P.width : P.depth, T = ax === 'x' ? P.depth : P.width, o = w.mesh.position, parts = [];
+  const add = (a, b, y0, y1) => { if (b - a > .001 && y1 - y0 > .001) parts.push([a, b, y0, y1]); };
+  let u = -L / 2; for (const [a, b, y0, y1] of [...w.holes].sort((p, q) => p[0] - q[0])) { add(u, a, 0, H); add(a, b, 0, y0); add(a, b, y1, H); u = b; } add(u, L / 2, 0, H);
+  const pos = [], nor = [], uv = [], idx = [];
+  for (const [a, b, y0, y1] of parts) {
+    const g = new THREE.BoxGeometry(ax === 'x' ? b - a : T, y1 - y0, ax === 'x' ? T : b - a), m = (a + b) / 2, base = pos.length / 3; g.translate(ax === 'x' ? m : 0, (y0 + y1) / 2, ax === 'x' ? 0 : m);
+    const p = g.attributes.position, n = g.attributes.normal;
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), nx = Math.abs(n.getX(i)), nz = Math.abs(n.getZ(i)), px = x + o.x, pz = z + o.z; pos.push(x, y, z); nor.push(n.getX(i), n.getY(i), n.getZ(i)); uv.push((nx > .5 ? pz : px) / 1.5, (nx > .5 || nz > .5 ? y : pz) / 1.5); }
+    for (const k of g.index.array) idx.push(base + k); g.dispose();
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.parameters = P; return g;
+}
+
 /* قص الحيطان اللي قدام الكاميرا (زي The Sims) */
 export function updateWalls(world, cam, dt) {
   const dx = cam.position.x, dz = cam.position.z;
@@ -1042,6 +1060,7 @@ export function updateWalls(world, cam, dt) {
     w.cap.position.y = H * w.s + .01;
     const vis = w.s > .7;
     w.kids.forEach(k => (k.visible = vis));
+    if (w.open) { const g = w.s === 1 ? w.open : w.full; if (w.mesh.geometry !== g) w.mesh.geometry = g; }
   }
   if (world.wallFollow) for (const f of world.wallFollow) f.o.position.y = f.y0 * f.w.s;
 }

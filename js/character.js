@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { addBody } from './bodies.js?v=171';
 
 export const SKIN = ['#f6d7bf', '#e9bf98', '#d4a07a', '#b07a52', '#7d5236'];
 export const HAIR = ['#1f1a17', '#4a2f1e', '#8a5a33', '#c99a5b', '#a3341f', '#e8e0d0'];
@@ -44,6 +45,13 @@ export class Character {
     this.path = []; this.speed = 2.1;
     this.mode = 'idle'; this.t = Math.random() * 10; this.yaw = 0; this.targetYaw = 0;
     this.pose = null; this.onArrive = null;
+    this.nud = { x: 0, z: 0, v: 0 }; addBody(this);   // زحزحة الجسم على جنب عشان ميدخلش في حد (apart.js)
+  }
+  // الزحزحة بتتطبق على الجسم بس، ومكان الشخصية في الحسابات زي ما هو
+  nudge() {
+    const n = this.nud; if (!n.x && !n.z) { if (this._nb) { this._nb = 0; this.blob.position.x = this.blob.position.z = 0; } return; }
+    const c = Math.cos(this.yaw), s = Math.sin(this.yaw), x = n.x * c - n.z * s, z = n.x * s + n.z * c;
+    this.body.position.x += x; this.body.position.z += z; this.blob.position.x = x; this.blob.position.z = z; this._nb = 1;
   }
 
   build() {

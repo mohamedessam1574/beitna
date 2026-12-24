@@ -114,8 +114,10 @@ export function initBatch({ scene, shown }) {
       b.g.setDrawRange(0, b.i);
     });
   }
+  // شكل الحتة نفسه بيتغير (اللحاف فوق النايم، الستارة): كانت بتفضل مرسومة بشكلها القديم والرجلين بتطلع منها (نسخة 167)
+  const gVer = g => g.attributes.position.version + (g.attributes.normal ? g.attributes.normal.version : 0) + (g.attributes.uv ? g.attributes.uv.version : 0) + (g.attributes.color ? g.attributes.color.version : 0) + (g.index ? g.index.version : 0);
   const mwEq = (a, b) => a[12] === b[12] && a[14] === b[14] && a[13] === b[13] && a[0] === b[0] && a[5] === b[5] && a[10] === b[10] && a[1] === b[1] && a[2] === b[2] && a[4] === b[4] && a[6] === b[6] && a[8] === b[8] && a[9] === b[9];
-  function keep(r) { r.mw.set(r.o.matrixWorld.elements); r.m = r.o.material; }
+  function keep(r) { r.mw.set(r.o.matrixWorld.elements); r.m = r.o.material; r.gv = gVer(r.o.geometry); }
   const seen = o => { for (; o; o = o.parent) { if (!o.visible) return false; if (o === scene) return true; } return false; };
 
   function eligible(o) {
@@ -129,7 +131,7 @@ export function initBatch({ scene, shown }) {
       if (!o.visible || o.userData.batch || o.userData.noBatch) return;
       if (o.isMesh && eligible(o)) {
         let r = items.get(o); if (!r) items.set(o, r = { o, b: null, on: false, mw: new Float64Array(16), still: 0, moves: 0, wait: 1.5, vs: -1, is: -1 });
-        if (mwEq(r.mw, o.matrixWorld.elements) && r.m === o.material) r.still += dt; else { r.still = 0; keep(r); }
+        if (mwEq(r.mw, o.matrixWorld.elements) && r.m === o.material && r.gv === gVer(o.geometry)) r.still += dt; else { r.still = 0; keep(r); }
         if (r.still >= r.wait) {
           const g = o.geometry, mi = matInfo(o.material), key = mi.key + '|' + (o.castShadow ? 1 : 0) + (o.receiveShadow ? 1 : 0);
           if (!r.b || r.g !== g || r.key !== key) { if (r.b) { r.b.dead = (r.b.dead || 0) + r.nv; r.b = null; } r.g = g; r.key = key; r.nv = g.attributes.position.count; r.ni = g.index ? g.index.count : r.nv; r.ni -= r.ni % 3; }
@@ -161,7 +163,7 @@ export function initBatch({ scene, shown }) {
       for (const s of mats.values()) if (matChanged(s)) remake(s);
       for (let i = active.length - 1; i >= 0; i--) {
         const r = active[i], o = r.o;
-        if (!mwEq(r.mw, o.matrixWorld.elements)) leave(r, 'move');
+        if (!mwEq(r.mw, o.matrixWorld.elements) || r.gv !== gVer(o.geometry)) leave(r, 'move');
         else if (o.material !== r.m || o.geometry !== r.g || o.castShadow !== r.cast || o.receiveShadow !== r.recv) leave(r, 'mat');
         else if (!seen(o)) leave(r, 'hide');
       }

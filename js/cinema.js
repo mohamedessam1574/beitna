@@ -1,8 +1,8 @@
 // 🎬 السينما (نسخة 157، طلب محمد): شباك تذاكر وبوفيه، وصالة مدرّجة بتضلم، وفيلم حقيقي كامل على الشاشة عند الاتنين في نفس اللحظة.
 // الأفلام: أفلام Blender القصيرة، برخصة حرة (CC BY)، من قنوات أصحابها الرسمية على يوتيوب. الفيديو ورا الـ canvas والشاشة مخرومة زي التلفزيون.
 import * as THREE from 'three';
-import { duckNow } from './audio.js?v=170';
-import { V, clamp, lerp, sm, rng, cv, tex, Kit, SOLID, wall, floorQ, sign, panel, loopWalk, walkTick, makeVenue, seatSpot, bpos, dirs, mouthOf } from './venue.js?v=170';
+import { duckNow } from './audio.js?v=171';
+import { V, clamp, lerp, sm, rng, cv, tex, Kit, SOLID, wall, floorQ, sign, panel, loopWalk, walkTick, makeVenue, seatSpot, bpos, dirs, mouthOf } from './venue.js?v=171';
 
 export const FILMS = [
   { v: 'WhWc3b3KhnY', d: 465, n: 'الربيع', en: 'Spring', k: 'خيال وطبيعة', y: 2019, a: ['#0d3b52', '#f0a35a'], art: 'mount' },

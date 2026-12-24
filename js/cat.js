@@ -3,8 +3,9 @@
 // بتتمطع وتلحس نفسها، بتخربش الكنبة وتوقّع الريموت من على الترابيزة، بتمشي وراك وتتمسح في رجلك وتقعد في حضنك،
 // وبتتخض وتستخبى لما الحرامي يدخل. جهاز واحد (الأصغر في الـ uid) هو اللي بيقرر، والتاني بيشوف نفس الخطة بالظبط.
 import * as THREE from 'three';
-import { buildCat } from './catmodel.js?v=170';
-import { petHand } from './body.js?v=170';
+import { addBody } from './bodies.js?v=171';
+import { buildCat } from './catmodel.js?v=171';
+import { petHand } from './body.js?v=171';
 
 export const CAT_DOOR = [-4.72, 6.88];
 const BOWL = { x: 6.0, z: 5.64 }, WATER = { x: 6.32, z: 5.64 };
@@ -173,6 +174,8 @@ export function initCat(ctx) {
     m.root.position.set(C.x, 0, C.z); m.root.rotation.y = C.yaw;
     (world.root || scene).add(m.root);
     m.setPose(owned ? 'loaf' : 'sit'); m.snap();
+    // محدش يدخل فيها: بتوسّع للناس، إلا لو بتتمسّح فيك أو على رجلك أو فوق حاجة
+    m.apart = () => { const k = plan && plan.steps[plan.i] && plan.steps[plan.i].k; return !C || C.m !== m || !m.root.visible || C.y > .12 || ['rub', 'lap', 'jump', 'crawl', 'play'].includes(k) || chars().some(([, c]) => c.mode === 'pet' && Math.hypot(c.pos.x - C.x, c.pos.z - C.z) < 1.1) ? null : { x: C.x, z: C.z, r: .13 }; }; addBody(m);
     world.items.cat = { id: 'cat', name: owned && S.name ? S.name + ' 🐱' : 'القطة 🐱', get actions() { return catActs(); }, spots: [], x: C.x, z: C.z, ry: 0, dyn: true, obj: m.root };
     reg(m.meshes[0], 'cat');
     props.visible = true;
@@ -732,7 +735,7 @@ export function initCat(ctx) {
     ms.night = !!ctx.dark();
     C.m.update(dt);
     if (plan && plan.steps[plan.i] && plan.steps[plan.i].k === 'rub') C.m.body.rotation.z = plan.st.lean || 0;
-    C.m.root.position.set(C.x, Math.max(C.y, ctx.inside(C.x, C.z) ? FY : 0), C.z); C.m.root.rotation.y = C.yaw;
+    C.m.root.position.set(C.x + (C.m.nud ? C.m.nud.x : 0), Math.max(C.y, ctx.inside(C.x, C.z) ? FY : 0), C.z + (C.m.nud ? C.m.nud.z : 0)); C.m.root.rotation.y = C.yaw;
     if (here) for (const [, c] of chars()) if (c.mode === 'pet' && Math.hypot(c.pos.x - C.x, c.pos.z - C.z) < 1.1) { C.m.root.updateMatrixWorld(true); petHand(c, C.m.bones, .055); }
     if (world.items.cat) { world.items.cat.x = C.x; world.items.cat.z = C.z; }
     // الخرخرة

@@ -308,5 +308,5 @@ export function initFight(ctx) {
       }
     }
   }
-  return { mateActions, act, update, dbg: () => ({ F, bar: bar && !bar.classList.contains('hide') ? barSig : null }), attack, answer, giveUp };
+  return { live: () => !!live(), mateActions, act, update, dbg: () => ({ F, bar: bar && !bar.classList.contains('hide') ? barSig : null }), attack, answer, giveUp };
 }

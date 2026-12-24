@@ -2,10 +2,10 @@
 // الطيار بيرن الجرس وبيسلّمك الكرتونة وتفتحها بإيدك. مكونات الطبخ بتتشترى وبتخلص من التلاجة،
 // تكييف بيبرّد أو يدفّي الأوضة، ميكروويف، بلايستيشن بماتش كورة حقيقي، شاشة أكبر، وهدايا تديها لحبيبك بإيدك.
 import * as THREE from 'three';
-import { SHOP } from './world.js?v=170';
-import { OUTFITS } from './avatar.js?v=170';
-import { DISHES } from './kitchen.js?v=170';
-import { dock } from './doorstack.js?v=170';
+import { SHOP } from './world.js?v=171';
+import { OUTFITS } from './avatar.js?v=171';
+import { DISHES } from './kitchen.js?v=171';
+import { dock } from './doorstack.js?v=171';
 
 /* ======================= الكتالوج ======================= */
 export const CATS = [
@@ -395,7 +395,7 @@ export function initShop(ctx) {
     } else if (!rose && vase) { vase.parent && vase.parent.remove(vase); vase = null; }
     // الدباديب على السرير
     const n = Math.min(3, gifts.teddy || 0), bed = world.items.bed;
-    while (bears.length < n && bed) { const t = teddy(1); const i = bears.length; t.position.set(-.55 + i * .5, .62, -.75); t.rotation.y = 0; bed.obj.add(t); bears.push(t); }
+    while (bears.length < n && bed) { const t = teddy(1); const i = bears.length; t.position.set(-.55 + i * .5, .62, -.75); t.rotation.y = 0; t.userData.bear = i; t.userData.home = t.position.clone(); bed.obj.add(t); bears.push(t); }
   }
   // الخاتم في الإيد الشمال
   function updateRings() {

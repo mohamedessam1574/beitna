@@ -3,9 +3,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character, gateStep } from './character.js?v=170';
-import { dressGar } from './garments.js?v=170';
-import { clearArm, clearIdleArms, seatFeet, sitDown, standUp, risePose, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface, stride } from './body.js?v=170';
+import { Character, gateStep } from './character.js?v=171';
+import { dressGar } from './garments.js?v=171';
+import { clearArm, clearIdleArms, seatFeet, sitDown, standUp, risePose, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface, stride } from './body.js?v=171';
 
 // شخصيات واقعية (Quaternius Universal Base Characters - CC0) + الكرتونية القديمة
 export const MODELS = {
@@ -95,7 +95,7 @@ const clothMasks = {};
 const clothMaskOf = n => clothMasks[n] || (clothMasks[n] = (() => { const t = texL.load(`models/${n}_cloth.png?v=1`); t.flipY = false; t.colorSpace = THREE.NoColorSpace; return t; })());
 function dressRb(ch, m, name) {
   const ref = CLOTH_REF[name] || [.33, .33, .3];
-  const U = ch.rbU = { uCM: { value: clothMaskOf(name) }, uTop: { value: new THREE.Color() }, uBot: { value: new THREE.Color() }, uShoe: { value: new THREE.Color() }, uK: { value: 0 }, uPat: { value: 0 }, uRef: { value: new THREE.Vector3(...ref) } };
+  const U = ch.rbU = { uCM: { value: clothMaskOf(name) }, uTop: { value: new THREE.Color() }, uBot: { value: new THREE.Color() }, uShoe: { value: new THREE.Color() }, uK: { value: 0 }, uPat: { value: 0 }, uSock: { value: 0 }, uRef: { value: new THREE.Vector3(...ref) } };
   ch.hairMats = [];
   m.traverse(o => {
     if (!o.isMesh || !o.material) return;
@@ -105,7 +105,7 @@ function dressRb(ch, m, name) {
     const mt = o.material.clone();
     mt.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, U);
-      sh.fragmentShader = 'uniform sampler2D uCM; uniform vec3 uTop; uniform vec3 uBot; uniform vec3 uShoe; uniform float uK; uniform float uPat; uniform vec3 uRef;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      sh.fragmentShader = 'uniform sampler2D uCM; uniform vec3 uTop; uniform vec3 uBot; uniform vec3 uShoe; uniform float uK; uniform float uPat; uniform float uSock; uniform vec3 uRef;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
         if (uK > 0.5) {
           vec3 ck = texture2D(uCM, vMapUv).rgb;
           float lum = dot(diffuseColor.rgb, vec3(.299, .587, .114));
@@ -118,7 +118,8 @@ function dressRb(ch, m, name) {
           diffuseColor.rgb = mix(diffuseColor.rgb, tp * clamp(lum / uRef.x, .55, 1.3), ck.r);
           diffuseColor.rgb = mix(diffuseColor.rgb, bt * clamp(lum / uRef.y, .55, 1.3), ck.g);
           diffuseColor.rgb = mix(diffuseColor.rgb, uShoe * clamp(lum / uRef.z, .5, 1.3), ck.b);
-        }`);
+        }
+        if (uSock > 0.5) { float sk = texture2D(uCM, vMapUv).b; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62, .60, .56) * (.94 + .06 * step(.5, fract(vMapUv.y * 90.0))), sk); }`);
     };
     mt.customProgramCacheKey = () => 'rbcloth';
     mt.userData.own = 1;
@@ -265,6 +266,8 @@ export class Avatar extends Character {
     if (on) { const o = OUTFITS.pj, c = o[this.g === 'f' ? 'f' : 'm'], U = this.rbU; U.uK.value = 1; U.uPat.value = 1; U.uTop.value.set(c[0]); U.uBot.value.set(c[1]); U.uShoe.value.set(c[2]); }
     else { this._outfitOn = null; if (!this._bathDr) this.applyOutfit(true); }
   }
+  // متمدد: شراب مكان الجزمة (كان بيبان نايم بالكوتشي)
+  socks(on) { const U = this.rbU; if (U && U.uSock.value !== (on ? 1 : 0)) U.uSock.value = on ? 1 : 0; }
   // البُرنس/الفوطة: اللبس اللي تحت يبقى جلد (أو لون البُرنس) والجزمة شبشب حمام — cols = [فوق, تحت, رجلين] أو null
   bathDress(cols) {
     if (!this.rbU) return;
@@ -586,6 +589,7 @@ export class Avatar extends Character {
     const hb = !!(this.holdBoth && this.rb && this.clips && this.clips['holding-both'] && (mode === 'idle' || mode === 'walk' || mode === 'hand'));
     if (hb && this.clips[clip]) { const b = clip + '#b'; if (!this.clips[b]) this.clips[b] = masked(this.clips[clip], false); clip = b; }
     if (this._ease && this._ease.sit && this._ease.k > .56 && this.clips.idle) clip = 'idle';   // لسه واقف قدام الكرسي
+    if (this.nud.v > .28 && clip === 'idle' && !this._bedPose) clip = 'walk';   // بيوسّع لحد: خطوة على جنب مش زحلقة
     this.play(clip);
     this.armsLayer(hb);
     // المشي على قد السرعة الحقيقية: سرعة الخطوة وطولها محسوبين من المسافة اللي اتمشت فعلًا (نسخة 150)
@@ -649,6 +653,7 @@ export class Avatar extends Character {
         B.rotation.y += e.dyaw * s;
       }
     }
+    this.nudge();
     this.blob.visible = !['sleep', 'lie', 'nap'].includes(mode) && this.root.position.y < .1;
   }
 }

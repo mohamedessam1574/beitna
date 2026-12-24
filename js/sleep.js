@@ -119,7 +119,9 @@ export function initSleep(ctx) {
     Bd.rotation.order = 'XYZ';
     Bd.rotation.set(-Math.PI / 2 + s.tilt, s.phi, 0);
     // كل واحد على ناحيته (وفي الحضن بيتحرك بالراحة لمكانه المحسوب)
-    Bd.position.set(shiftX * s.cud, 0, .3);
+    // نايم لوحده ووشه لبرّه: جسمه يدخل ناحية النص شوية عشان رجله متطلعش من السرير (نسخة 167)
+    const out = e.sleep && !cuddle && !mate && face === e.side ? -e.side * .3 : 0; s.sx = (s.sx || 0) + (out - (s.sx || 0)) * Math.min(1, dt * 2);
+    Bd.position.set(shiftX * s.cud + s.sx, 0, .3);
     c.root.updateMatrixWorld(true);
     // الجسم على المرتبة بالظبط
     const pel = wp(c, 'Bip01_Pelvis', _a) || wp(c, 'Bip01_Spine', _a); if (!pel) return;
@@ -139,6 +141,7 @@ export function initSleep(ctx) {
         const a = sideK > .5 ? (pair ? (isTop ? .74 : .78) : isTop ? .5 : .6) : .8, b = sideK > .5 ? (pair ? (isTop ? .05 : 0) : isTop ? .44 : .24) : .08;
         const T = H.clone().addScaledVector(F.down, a).addScaledVector(F.fwd, b * sideK + (pair ? .02 : .06));
         if (isTop) T.addScaledVector(DOWN, .1);
+        if (e.sleep) { const q = local(T, V()), x = Math.max(-.76, Math.min(.76, q.x)), z = Math.min(.74, q.z); if (x !== q.x || z !== q.z) B0.localToWorld(T.set(x, q.y, z)); }   // الرجل جوه السرير
         c.legIK(sd, T, F.fwd);
       }
     }
@@ -224,8 +227,8 @@ export function initSleep(ctx) {
       // الرجل لحد طرف الصباع (مش لحد الكعب بس) عشان الرجلين متطلعش من اللحاف
       const toe = (k, f, n) => { const t = P(n); return t ? t.addScaledVector(V().subVectors(t, f).normalize(), .05) : f.clone().addScaledVector(V().subVectors(f, k).normalize(), .14); };
       const tl = toe(kl, fl, 'Bip01_L_Toe0'), tr = toe(kr, fr, 'Bip01_R_Toe0');
-      const side = Math.abs(Math.sin(st.get(c)?.phi || 0)) > .5, w = side ? 1 : .8;
-      segs.push([ch, pe, .2 * w, .2 * w], [pe, kl, .15, .11], [pe, kr, .15, .11], [kl, fl, .11, .09], [kr, fr, .11, .09], [fl, tl, .09, .08], [fr, tr, .09, .08]);
+      const side = Math.abs(Math.sin(st.get(c)?.phi || 0)) > .5, w = side ? 1 : .8, ft = side ? .1 : .125;
+      segs.push([ch, pe, .2 * w, .2 * w], [pe, kl, .15, .13], [pe, kr, .15, .13], [kl, fl, .13, .11], [kr, fr, .13, .11], [fl, tl, ft, ft], [fr, tr, ft, ft]);
       if (nk) segs.push([nk, ch, .16 * w, .2 * w]);
       // الكتاف والدراعات والوسط من العضم نفسه، عشان البيجامة والدراع ميطلعوش من اللحاف وهو نايم على جنبه
       const uL = P('Bip01_L_UpperArm'), uR = P('Bip01_R_UpperArm'), tL = P('Bip01_L_Thigh'), tR = P('Bip01_R_Thigh');
@@ -241,6 +244,7 @@ export function initSleep(ctx) {
       let y = Math.max(MAT + .05, capsuleTop(x, z, segs));
       const ex = Math.abs(x) - .9; if (ex > 0) y -= ex / .07 * .1;   // الحرف بينزل على جنب السرير
       if (z > 1.0) y -= (z - 1.0) / .05 * .12;                    // وعند الرجلين
+      if (z > .97) y += (MAT - .08 - y) * Math.min(1, (z - .97) / .08);   // الطرف محطوط تحت المرتبة، مش مرفوع على صوابع الرجل
       return y;
     };
     for (let i = 0; i < pos.count; i++) {
@@ -273,6 +277,17 @@ export function initSleep(ctx) {
   }
   const shoes = { '-1': makeShoes(), '1': makeShoes() };
   shoes['-1'].position.set(-1.12, -B0.position.y, .5); shoes['1'].position.set(1.12, -B0.position.y, .5);
+
+  // الدباديب: لما حد ينام في ناحيتها بتنزل تقعد على الأرض جنب السرير، بدل ما تبقى جوه راسه (نسخة 167)
+  const BFLOOR = [[-1.5, -.34, .35], [1.78, -.3, -.5], [1.46, -.34, -.2]];
+  function bearTick(list, dt) {
+    for (const b of B0.children) {
+      if (b.userData.bear === undefined) continue; const u = b.userData, i = u.bear, h = u.home;
+      const off = list.some(e => i === 0 ? e.side < 0 || hugNow : i === 2 ? e.side > 0 || hugNow : true) ? 1 : 0;
+      u.k = u.k ?? off; if (u.k === off) { if (u.set === off) continue; u.set = off; } else { u.set = -1; u.k += Math.sign(off - u.k) * Math.min(Math.abs(off - u.k), dt * 2.2); }
+      const k = u.k * u.k * (3 - 2 * u.k), F = BFLOOR[i]; b.position.set(h.x + (F[0] - h.x) * k, h.y + (.03 - B0.position.y - h.y) * k + Math.sin(k * Math.PI) * .28, h.z + (F[1] - h.z) * k); b.rotation.y = F[2] * k;
+    }
+  }
 
   /* =================== تروح تنام =================== */
   function goSleep(item, again) {
@@ -321,12 +336,14 @@ export function initSleep(ctx) {
     const list = ctx.place() === 'home' ? sleepers() : [];
     try { hugUpdate(list, dt); } catch (err) { console.warn('hug', err); }
     for (const e of list) { try { pose(e, list, t, dt); } catch (err) { console.warn('sleep', err); } }
+    try { bearTick(list, dt); } catch (err) { console.warn('bear', err); }
     try { updateDuvet(list, dt); } catch (err) { console.warn('duvet', err); }
     // اللي نايم على السرير بالبيجامة ومن غير الكوتشي، حتى لو حبيبك مش أونلاين أو لسه مغيّرش
+    const onB = new Set(list.map(e => e.c));   // أي حد متمدد: من غير جزمة
     const sl = new Set(list.filter(e => e.sleep).map(e => e.c));
-    for (const c of ctx.allChars()) if (c.sleepDress) c.sleepDress(sl.has(c));
-    shoes['-1'].visible = list.some(e => e.sleep && e.side < 0);
-    shoes['1'].visible = list.some(e => e.sleep && e.side > 0);
+    for (const c of ctx.allChars()) { if (c.sleepDress) c.sleepDress(sl.has(c)); if (c.socks) c.socks(sl.has(c) || onB.has(c) || (c.mode === 'nap' && !!c.pose)); }
+    shoes['-1'].visible = list.some(e => e.side < 0);
+    shoes['1'].visible = list.some(e => e.side > 0);
     wakeCheck();
   }
   return { update, goSleep, mateActions, act: id => { if (id === 'cuddleSleep') goSleep(bed); }, hugDbg: () => ({ hug, hugNow, btn: !hugBtn.classList.contains('hide'), ask: !hugAsk.classList.contains('hide') }), hugBtn, hugAsk, dbg: () => ({ duvet: duvet.visible, zTop, shoes: [shoes['-1'].visible, shoes['1'].visible], st, blanketHidden: blanketParts.length && !blanketParts[0].visible }) };

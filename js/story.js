@@ -1,6 +1,6 @@
 // 💕 قصة حبكم: من التعارف لحد الفرح
 import * as THREE from 'three';
-import { initWedding, STEP_H, SEAT_H } from './wedding.js?v=170';
+import { initWedding, STEP_H, SEAT_H } from './wedding.js?v=171';
 
 export const STAGES = [
   { id: 'meet', name: 'التعارف', ic: '👋', goals: [
@@ -360,5 +360,5 @@ const seats = new THREE.Group(); g.add(seats);
   }
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  return { count, flag, check, card, panel, onEvent, update, onPlace: syncWedding, get married() { return married(); } };
+  return { busy: () => !!(wd && wd.on), count, flag, check, card, panel, onEvent, update, onPlace: syncWedding, get married() { return married(); } };
 }

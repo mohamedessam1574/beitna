@@ -12,8 +12,8 @@
 // لو مفيش حاجة متسابة مفيش حريقة. ولكل حريقة مكانها: المطبخ، السفرة، أوضة النوم، الصالة، الحمام.
 // زيت مولّع + مية = النار بتكبر (غطّي الحلة)، وحريقة الكهربا المية مبتطفيهاش غير لما تقفل السكينة.
 import * as THREE from 'three';
-import { roomOf } from './doors.js?v=170';
-import { dockTop } from './doorstack.js?v=170';
+import { roomOf } from './doors.js?v=171';
+import { dockTop } from './doorstack.js?v=171';
 
 // أماكن النار: البوتاجاز، الدولاب اللي فوقه، الرخامة، الحوض، ركنة الميكروويف، التلاجة
 const SPOTS = [
@@ -1116,13 +1116,15 @@ export function initFire(ctx) {
   }
 
   // 🔔 كاشفات الدخان في السقف: لمبة حمرا بترمش وبتصفّر لما فيه دخان
-  const DET = [[5.6, 3.0], [-4, 2.6], [-4.5, -3.3], [1.2, -3.4]];
+  // البيت معمول من غير سقف، فكانت بتبان أقراص بيضا طايرة في الهوا: بقت على الحيطة من فوق (نسخة 167)
+  const DET = [[7.9, 1.2, 'z', 8, -1], [-7.9, 4.3, 'z', -8, 1], [-2.4, -5.9, 'x', -6, 1], [-.45, -5.9, 'x', -6, 1]];
   const ledMat = new THREE.MeshBasicMaterial({ color: '#3a0b0b' });
-  DET.forEach(([x, z]) => {
+  DET.forEach(([x, z, ax, at, dir]) => {
     const g = new THREE.Group();
     const d = new THREE.Mesh(new THREE.CylinderGeometry(.09, .1, .035, 18), M('#f4f4f0', { roughness: .6 })); g.add(d);
     const led = new THREE.Mesh(new THREE.SphereGeometry(.012, 8, 6), ledMat); led.position.set(.05, -.02, 0); g.add(led);
-    g.position.set(x, 2.56, z); (world.root || scene).add(g);
+    g.position.set(x, 2.32, z); if (ax === 'x') g.rotation.x = -dir * Math.PI / 2; else g.rotation.z = dir * Math.PI / 2; (world.root || scene).add(g);
+    const w = world.walls.find(w => w.ax === ax && w.pos === at); if (w) w.kids.push(g);   // بتختفي مع الحيطة لما تتقص
   });
 
   // التحذير: كل الأجهزة بتشوفه (توست + دخان خفيف أو شرار في مكانه + الكاشف بيصفّر)

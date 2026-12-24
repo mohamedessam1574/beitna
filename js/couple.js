@@ -68,7 +68,7 @@ export function initCouple(ctx) {
   function followUpdate(dt) {
     const p = partner(), m = me();
     const holding = p && (st().hand === p.uid || p.data.hand === uid());
-    if (!holding) { if (hand && !(p && hand.uid === p.uid)) letGo(false); if (!st().hand) hand = null; if (trailing) { if (m.mode === 'hand') m.mode = 'idle'; settle(); } return; }
+    if (!holding) { if (hand && !(p && hand.uid === p.uid)) letGo(false); if (!st().hand) hand = null; if (m.mode === 'hand' && !st().hand && !trailing) { m.mode = 'idle'; ctx.publish({}); } if (trailing) { if (m.mode === 'hand') m.mode = 'idle'; settle(); } return; }
     if (!hand) { const pc = p.char, r = _a.set(Math.cos(pc.yaw), 0, -Math.sin(pc.yaw)); hand = { uid: p.uid, side: (m.pos.x - pc.pos.x) * r.x + (m.pos.z - pc.pos.z) * r.z >= 0 ? 1 : -1 }; }
     handT += dt;
     if (handT > 25 && !hand.mem) { hand.mem = 1; mem(`hand_${day()}`, `اتمشّينا إيد في إيد 🤝❤️`); }
@@ -147,7 +147,7 @@ export function initCouple(ctx) {
   };
   function goSlow(s) {
     const P = slowPos(s, uid(), s.t0);
-    ctx.walkTo(P.x, P.z, () => { const m = me(); m.act('slow'); m.tag.emo.textContent = '💃'; ctx.publish({ act: 'slow', obj: null }); slowEnd = 0; songT = 0; }, { act: 'slow' });
+    ctx.walkTo(P.x, P.z, () => { const m = me(); m.act('slow'); m.tag.emo.textContent = ''; ctx.publish({ act: 'slow', obj: null }); slowEnd = 0; songT = 0; }, { act: 'slow' });
   }
   function slowTick(dt) {
     const s = co.slow, m = me(), p = partner();

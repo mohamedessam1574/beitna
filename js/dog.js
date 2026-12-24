@@ -4,8 +4,9 @@
 // بيجوع ولو جعان أوي بيحرس أضعف. فسحة بالسلسلة، يجيب الكورة، يتعلم «اقعد» و«هات إيدك» بالتدريج،
 // بيجري عليكم لما تيجوا، بينبح على الضيوف والديليفري لحد ما تقوله «خلاص»، وبيجري ورا القطة لحد ما يتعودوا على بعض.
 import * as THREE from 'three';
-import { buildDog } from './dogmodel.js?v=170';
-import { petHand } from './body.js?v=170';
+import { addBody } from './bodies.js?v=171';
+import { buildDog } from './dogmodel.js?v=171';
+import { petHand } from './body.js?v=171';
 
 const HOUSE = { x: 10.3, z: 2.0, yaw: -Math.PI / 2 };       // بيت الكلب وبابه ناحية البيت
 const DOORPT = [9.25, 2.0];                                   // قدام باب بيته
@@ -115,6 +116,7 @@ export function initDog(ctx) {
     D = { m, x: DOORPT[0] - .6, z: DOORPT[1], y: 0, yaw: -Math.PI / 2 };
     m.root.position.set(D.x, 0, D.z); (world.root || scene).add(m.root);
     m.setPose('sit'); m.snap();
+    m.apart = () => { const pet = ctx.here() && onlineUids().some(u => { const c = u === uid() ? ctx.me() : ctx.charOf(u); return c && c.mode === 'pet' && Math.hypot(c.pos.x - D.x, c.pos.z - D.z) < 1.3; }), k = plan && plan.steps[plan.i] && plan.steps[plan.i].k; return !D || D.m !== m || !m.root.visible || !ctx.here() || D.y > .12 || pet || ['hold', 'chase', 'thief'].includes(k) ? null : { x: D.x, z: D.z, r: .2 }; }; addBody(m);
     world.items.dog = { id: 'dog', name: (S.name || 'الكلب') + ' 🐕', get actions() { return dogActs(); }, spots: [], x: D.x, z: D.z, ry: 0, dyn: true, obj: m.root };
     reg(m.meshes[0], 'dog');
     props.visible = true;
@@ -506,7 +508,7 @@ export function initDog(ctx) {
     }
     const ms = D.m.state; ms.night = !!ctx.dark();
     D.m.update(dt);
-    D.m.root.position.set(D.x, Math.max(D.y, ctx.inside(D.x, D.z) ? FY : 0), D.z); D.m.root.rotation.y = D.yaw;
+    D.m.root.position.set(D.x + (D.m.nud ? D.m.nud.x : 0), Math.max(D.y, ctx.inside(D.x, D.z) ? FY : 0), D.z + (D.m.nud ? D.m.nud.z : 0)); D.m.root.rotation.y = D.yaw;
     if (ctx.here()) for (const u of onlineUids()) { const c = u === uid() ? ctx.me() : ctx.charOf(u); if (c && c.mode === 'pet' && Math.hypot(c.pos.x - D.x, c.pos.z - D.z) < 1.3) { D.m.root.updateMatrixWorld(true); petHand(c, D.m.bones, .1); } }
     if (world.items.dog) { world.items.dog.x = D.x; world.items.dog.z = D.z; }
   }

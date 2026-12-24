@@ -1,7 +1,7 @@
 // 💡 نور البيت كله بمفاتيح زي الحقيقة (كل أوضة لوحدها، أباجورات، نور برا والزينة) + 👕 تغيير اللبس ورا برافان. متزامن أونلاين.
 import * as THREE from 'three';
-import { VLight } from './lights.js?v=170';
-import { Avatar, OUTFITS } from './avatar.js?v=170';
+import { VLight } from './lights.js?v=171';
+import { Avatar, OUTFITS } from './avatar.js?v=171';
 
 export function initRooms(ctx) {
   const { scene, net, world, toast, sfx } = ctx;
@@ -213,6 +213,8 @@ export function initRooms(ctx) {
   function updateFx(dt) {
     busy.forEach((j, ch) => {
       j.t += dt;
+      // نام على السرير والبرافان لسه مفتوح (موبايل بطيء)؟ ميطلعش فوق السرير
+      if (ch.mode === 'sleep' || ch.mode === 'lie') { if (j.apply) { j.apply(); j.apply = null; } j.t = 1.9; }
       const T = 1.9, open = Math.min(1, j.t / .35), close = Math.max(0, (j.t - (T - .35)) / .35), k = open * (1 - close);
       const y = ch.yaw;
       j.scr.position.set(ch.pos.x, ch.pos.y > .1 ? ch.pos.y : 0, ch.pos.z); j.scr.rotation.y = y;

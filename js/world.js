@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as T from './textures.js?v=182';
+import * as T from './textures.js?v=183';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -996,7 +996,7 @@ function placeShopItem0(world, id) {
   }
   if (id === 'car' && world.loadProp) {
     const g = new THREE.Group();
-import('./car.js?v=182').then(m => { const c = m.buildCar({ color: '#8f1d22' }); g.add(c.root); c.root.traverse(o => { if (o.isMesh) { o.userData.item = 'car'; world.pickables.push(o); } }); });   // عربيتكم الحقيقية (نسخة 154)
+import('./car.js?v=183').then(m => { const c = m.buildCar({ color: '#8f1d22' }); g.add(c.root); c.root.traverse(o => { if (o.isMesh) { o.userData.item = 'car'; world.pickables.push(o); } }); });   // عربيتكم الحقيقية (نسخة 154)
     box(g, 1.7, .02, 3.6, M('#333'), 0, 0, 0, false).visible = false;
     add(g, 12.3, 12.8, Math.PI, [2.1, 4.9], { id: 'car', name: 'العربية 🚗', actions: [{ id: 'drive', label: 'اركب 🚗' }], spots: [{ ax: 1.4, az: 0, px: .4, pz: -.1, py: .3, ry: 0 }] });
     return;

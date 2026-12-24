@@ -1,13 +1,14 @@
 // 🚗 المشوار بالعربية (نسخة 154، طلب محمد): بتركبوا وتربطوا الحزام، وبتسوقوا في شوارع حقيقية بإشارات وزحمة وناس، وبتركنوا وتنزلوا.
 // اللي سايق موبايله بيبعت مكان العربية والزحمة، واللي جنبه بيشوف نفس المشوار من مكانه.
 import * as THREE from 'three';
-import { VLight } from './lights.js?v=182';
-import { buildCar, CAR_K, carMats, trafficMats, trafficGeo, cabinGlow } from './car.js?v=182';
-import { buildCity, VX, HZ, isMain, HW, LOTS, HOME, BUMPS, laneOff, pushOut, inLot, signalAt, hasSignal, CURB } from './city.js?v=182';
-import { createTraffic, nextNode, KN } from './traffic.js?v=182';
-import { restHands } from './body.js?v=182';
-import { floraTick } from './flora.js?v=182';
-import { steerHTML, initSteer, steerStep, maxSteer } from './steer.js?v=182';
+import { VLight } from './lights.js?v=183';
+import { buildCar, CAR_K, carMats, trafficMats, trafficGeo, cabinGlow } from './car.js?v=183';
+import { buildCity, VX, HZ, isMain, HW, LOTS, HOME, BUMPS, laneOff, pushOut, inLot, signalAt, hasSignal, CURB } from './city.js?v=183';
+import { createTraffic, nextNode, KN } from './traffic.js?v=183';
+import { restHands } from './body.js?v=183';
+import { screenTarget, screenMat } from './mirror.js?v=183';
+import { floraTick } from './flora.js?v=183';
+import { steerHTML, initSteer, steerStep, maxSteer } from './steer.js?v=183';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t, sm = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
@@ -67,7 +68,7 @@ export function initTrip(ctx) {
     spot = ctx.spot(new VLight('#fff0d0', 0, 46, .62, .55, 1.3)); spot.position.set(0, .8, 2.9); spot.target.position.set(0, 0, 17); car.root.add(spot, spot.target);
     // العلامة الأرضية: الركنة الفاضية
     const m = new THREE.MeshBasicMaterial({ color: '#3fd07f', transparent: true, opacity: .32, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 }); car.bay = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 5.4).rotateX(-Math.PI / 2), m); car.bay.visible = false; scene.add(car.bay);
-    mirrorRT = new THREE.WebGLRenderTarget(320, 76, { samples: 0 }); mcam = new THREE.PerspectiveCamera(17, 320 / 76, .4, 120); mirrorRT.texture.colorSpace = THREE.SRGBColorSpace;
+    mirrorRT = screenTarget(320, 76, { samples: 0 }); mcam = new THREE.PerspectiveCamera(17, 320 / 76, .4, 120);
     car.mirror.geometry = car.mirror.geometry.clone(); { const u = car.mirror.geometry.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, 1 - u.getX(i)); }
   }
 
@@ -291,7 +292,7 @@ export function initTrip(ctx) {
     if (st.shake > 0) { st.shake = Math.max(0, st.shake - dt * 1.8); camera.position.x += (Math.random() - .5) * st.shake * .12; camera.position.y += (Math.random() - .5) * st.shake * .12; }
     camera.lookAt(look); if (Math.abs(camera.fov - fov) > .05) camera.fov += (fov - camera.fov) * (Math.abs(camera.fov - fov) > 14 ? 1 : Math.min(1, dt * 3)); camera.updateProjectionMatrix();
   }
-  let mN = 0; function mirror() { if (st.cam !== 1 || st.phase !== 'drive' || !mirrorRT || !renderer.setRenderTarget) return; if (car.mirror.material.map !== mirrorRT.texture) { car.mirror.material.map = mirrorRT.texture; car.mirror.material.color.set('#ffffff'); car.mirror.material.needsUpdate = true; } if (++mN % (ctx.gfxHigh() ? 2 : 4)) return; car.body.localToWorld(mcam.position.set(0, TR() - .1, -1.9)); car.body.localToWorld(_c.set(0, TR() - .35, -9)); mcam.lookAt(_c); const sh = renderer.shadowMap.autoUpdate, nu = renderer.shadowMap.needsUpdate; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = false; renderer.setRenderTarget(mirrorRT); renderer.render(scene, mcam); renderer.setRenderTarget(null); renderer.shadowMap.autoUpdate = sh; renderer.shadowMap.needsUpdate = nu; }
+  let mN = 0; function mirror() { if (st.cam !== 1 || st.phase !== 'drive' || !mirrorRT || !renderer.setRenderTarget) return; if (!car.mirror.material.uniforms) { car.mirror.material = screenMat(mirrorRT); car.mirror.material.uniforms.on.value = 1; } if (++mN % (ctx.gfxHigh() ? 2 : 4)) return; car.body.localToWorld(mcam.position.set(0, TR() - .1, -1.9)); car.body.localToWorld(_c.set(0, TR() - .35, -9)); mcam.lookAt(_c); const sh = renderer.shadowMap.autoUpdate, nu = renderer.shadowMap.needsUpdate; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = false; renderer.setRenderTarget(mirrorRT); renderer.render(scene, mcam); renderer.setRenderTarget(null); renderer.shadowMap.autoUpdate = sh; renderer.shadowMap.needsUpdate = nu; }
 
   // مساعدة خفيفة: لما تسيب الدركسيون (أو تلمسه لمسة صغيرة) العربية بتعدل نفسها مع الشارع وفي حارتها. أول ما تلف انت، بتسيبك خالص
   function laneHelp(ask, dt) {

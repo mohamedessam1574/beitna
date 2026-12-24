@@ -1,5 +1,5 @@
 // الأونلاين: Firebase Realtime Database + وضع تجربة من غير نت
-import { firebaseConfig } from './config.js?v=182';
+import { firebaseConfig } from './config.js?v=183';
 
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const online = !!firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith('PASTE');
@@ -86,11 +86,16 @@ const canon = v => {
 const isPay = fn => { try { return fn({ coins: 0, xp: 0, love: 0 }) === undefined && fn({ coins: 1e9, xp: 0, love: 0 }) !== undefined; } catch { return false; } };
 const KEEP_EV = /^(propose|gift|dl$|lf$)/;   // حاجات لازم توصل حتى لو النت اتأخر. الباقي (حضن، سلام…) لحظي ومينفعش يوصل بعد دقايق
 
+// بنقيس كل رسالة من البيت خدت قد إيه على الموبايل (نسخة 183): لو وقّفت اللعبة تبان في شاشة السرعة
+const timed = D => {
+  const w = (r, f) => { if (typeof f !== 'function') return f; const k = String(r && (r.key || r.ref && r.ref.key) || '?').slice(0, 14); return (...a) => { const t = performance.now(); try { return f(...a); } finally { const ms = performance.now() - t; if (ms > 5 && window.__netMs) window.__netMs(k, ms); } }; };
+  return new Proxy(D, { get: (o, n) => n === 'onValue' || n === 'onChildAdded' ? (r, f, ...x) => o[n](r, w(r, f), ...x) : o[n] });
+};
 class FireNet {
   async init(note) {
     shortAuth();
-    const { app: { initializeApp }, auth, db } = await import('./fb.js?v=182');
-    this.D = db;
+    const { app: { initializeApp }, auth, db } = await import('./fb.js?v=183');
+    this.D = timed(db);
     const app = initializeApp(firebaseConfig);
     // ?fresh = هوية جديدة مؤقتة (للتجربة من نفس الجهاز كلاعب تاني)
     this.auth = location.search.includes('fresh') ? auth.initializeAuth(app, { persistence: auth.inMemoryPersistence }) : auth.getAuth(app);

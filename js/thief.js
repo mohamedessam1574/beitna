@@ -710,7 +710,7 @@ export function initThief(ctx) {
     const lk = ed.lk || {};
     if (T && !!lk.door !== doorLocked) { setDoor(!!lk.door); items(); }
     if (!T) return;
-    const host = amHost();
+    const T0 = T, host = amHost();   // الحدث ممكن يخلص في نص اللقطة (البوليس خده، أو الوقت فات)، فبنقف هنا (نسخة 183)
     if (host && !T.host && T.net && T.net.ph) { // بقيت أنا اللي بحرّكه (التاني خرج): نكمّل من آخر حالة
       const d = T.net, c0 = T.c;
       Object.assign(T, { ph: d.ph, en: d.en, wo: d.wo, ld: d.ld, inside: d.in, pol: d.pol || 0, gone: d.gone || 0, seen: d.ph === 'flee' || d.ph === 'trapped' ? 1 : T.seen });
@@ -723,13 +723,14 @@ export function initThief(ctx) {
     }
     T.host = host;
     const c = T.c;
-    if (ed.thr && ed.thr.t > lastThr) { lastThr = ed.thr.t; if (now() - ed.thr.t < 4000) onThrow(ed.thr, host); }
+    if (ed.thr && ed.thr.t > lastThr) { lastThr = ed.thr.t; if (now() - ed.thr.t < 4000) onThrow(ed.thr, host); if (T !== T0) return; }
     if (host) {
       if (ed.pol && !T.pol && T.ph === 'caught') police();
-      if (T.ph === 'caught' && now() - T.pt > 20000) police();
-      if (T.ph !== 'end') hostAI(dt);
+      if (T === T0 && T.ph === 'caught' && now() - T.pt > 20000) police();
+      if (T === T0 && T.ph !== 'end') hostAI(dt);
+      if (T !== T0) return;
       c.update(dt);
-      if ((T.pubT -= dt) <= 0) { T.pubT = .12; pubNow(); }
+      if ((T.pubT -= dt) <= 0) { T.pubT = .12; pubNow(); if (T !== T0) return; }
     } else { follow(dt); c.update(dt); }
     if (T.wo && !lk.win) setWin(WINS[T.wi].gi); else setWin(null);
     if (T.wo && !world.items.thwin) items();

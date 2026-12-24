@@ -1,0 +1,45 @@
+  open 178 9382 ms
+  open 179 3872 ms
+  open 178 4008 ms
+  open 179 4059 ms
+  31 ok   lobby 
+  32 ok   house made 
+  code H2S8PX
+  41 ok   she is in 
+  44 ok   they see each other 
+  48 ok   strip on cut 
+  49 ok   buy refused 
+  49 ok   pill says my net 
+  54 ok   comes back 
+  back in 2534 ms
+  56 ok   money right 
+  56 ok   online 
+ 126 ok   paid exactly what was bought (9 of 9 bought) 
+ 140 ok   silent stall noticed 
+  noticed in 14500
+ 149 ok   recovers 
+  recovered in 467
+ 166 ok   tab2 lobby 
+ 166 ok   tab2 not solo 
+ 172 ok   tab2 waits 
+ 175 ok   tab2 enters the real house 
+  entered in 2323
+ 179 ok   same house, same coins 
+ 179 ok   first tab stops 
+ 180 ok   she still sees him 
+ 183 ok   closing the old tab keeps him online 
+ 309 BAD  slow net still gets in ""
+  slow entry 90011
+ 321 ok   not called cut while slow 
+ 333 ok   trial strip 
+ 338 ok   back to the real house 
+ 341 ok   trial money not there 
+ 378 ok   three friends together 
+ 381 ok   told his net is cut 
+ 382 ok   told his net is cut 
+ 382 ok   told his net is cut 
+ 395 ok   three friends again 
+  clean H2S8PX deleted
+  clean GD57SG deleted
+  clean old deleted
+webkit FAILED 1

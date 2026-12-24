@@ -1,0 +1,18 @@
+name: kid
+on: { push: { branches: [wip-kid] } }
+permissions: { contents: write }
+jobs:
+  mac:
+    strategy: { fail-fast: false, matrix: { job: [speed-webkit, speed-chromium, play] } }
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p out games; git clone -q --depth 20 "https://github.com/$GITHUB_REPOSITORY" repo
+          git -C repo worktree add -f ../games/old $(cat base.txt); git -C repo worktree add -f ../games/new $(cat base.txt); cp -R overlay/ games/new/
+          npm i --silent; npx playwright install webkit chromium > /dev/null 2>&1
+          bash go.sh ${{ matrix.job }} 2>&1 | tee out/${{ matrix.job }}.log
+      - if: always()
+        run: bash publish.sh kid-${{ matrix.job }}
+        env: { GH_TOKEN: "${{ github.token }}" }

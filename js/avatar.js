@@ -3,9 +3,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character, gateStep } from './character.js?v=165';
-import { dressGar } from './garments.js?v=165';
-import { clearArm, clearIdleArms, seatFeet, sitDown, standUp, risePose, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface, stride } from './body.js?v=165';
+import { Character, gateStep } from './character.js?v=166';
+import { dressGar } from './garments.js?v=166';
+import { clearArm, clearIdleArms, seatFeet, sitDown, standUp, risePose, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface, stride } from './body.js?v=166';
 
 // شخصيات واقعية (Quaternius Universal Base Characters - CC0) + الكرتونية القديمة
 export const MODELS = {
@@ -367,8 +367,11 @@ export class Avatar extends Character {
     if (this.look && this.look.shirt) this.belly.material.color.set('#e9b48f');
   }
   setPose(kind, spot) {
-    const p0 = this.root.position.clone(), y0 = this.yaw, had = !!this.pose;
+    const p0 = this.root.position.clone(), y0 = this.yaw, had = !!this.pose, sh = this.shift;
+    // حبيبك واقف في نفس الحتة بالظبط: بنقف جنبه مش جواه (نسخة 166)
+    const mv = sh && spot && !(spot.py > .06) && Math.hypot(spot.px - sh.x, spot.pz - sh.z) < .2; if (mv) spot = { ...spot, px: spot.px + sh.nx - sh.x, pz: spot.pz + sh.nz - sh.z };
     super.setPose(kind, spot);
+    if (mv) this.pose.sh = [sh.nx - sh.x, sh.nz - sh.z];
     this.seat = null;
     if (kind === 'lie' && spot && spot.lz) { this.root.position.x += Math.sin(this.yaw) * spot.lz; this.root.position.z += Math.cos(this.yaw) * spot.lz; }   // الراس تفضل على الفوطة
     if (spot && SEATED.has(kind) && kind !== 'swing') {

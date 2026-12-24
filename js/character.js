@@ -143,8 +143,9 @@ export class Character {
     this.mode = kind;
     this.pose = { kind, backX: back.x, backZ: back.z };
     if (spot) {
-      this.root.position.set(spot.px, spot.py || 0, spot.pz);
-      this.yaw = this.targetYaw = spot.ry; this.root.rotation.y = spot.ry;
+      // حاجات صغيرة (شمعة، طبق) مكانها ax/az بس: من غير دي كانت الشخصية بتختفي واللعبة تعلّق (نسخة 166)
+      this.root.position.set(spot.px ?? spot.ax ?? this.root.position.x, spot.py || 0, spot.pz ?? spot.az ?? this.root.position.z);
+      this.yaw = this.targetYaw = spot.ry ?? this.yaw; this.root.rotation.y = this.yaw;
     }
   }
   act(kind) { // حركة في مكانه

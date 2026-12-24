@@ -160,7 +160,7 @@ export function initDoors(ctx) {
     const at = { x: d.cx, z: d.z };
     if (aid === 'open') now(() => { set(d.id, { shut: false, lock: null }); toast('سبت الباب مفتوح 🚪', 1500); });
     if (aid === 'shut') now(() => { set(d.id, { shut: true }); toast('قفلت الباب 🚪', 1500); });
-    if (aid === 'lock') now(() => { set(d.id, { shut: true, lock: uid() }); sfx('latch', { vol: .8 }); toast('قفلت الحمام بالترباس 🔒 محدش هيدخل', 2200); });
+    if (aid === 'lock') now(() => { autoB = false; set(d.id, { shut: true, lock: uid() }); sfx('latch', { vol: .8 }); toast('قفلت الحمام بالترباس 🔒 محدش هيدخل', 2200); });
     if (aid === 'unlock') now(() => { set(d.id, { lock: null }); sfx('latch', { vol: .8 }); toast('فتحت الترباس 🔓', 1500); });
     // باب البيت بالمفتاح: الكالون بيلف مرتين
     if (aid === 'flock') now(() => { set('front', { shut: true, lock: uid() }); sfx('latch', { at, vol: .9 }); setTimeout(() => sfx('latch', { at, vol: .7 }), 260); toast('قفلت باب البيت بالمفتاح 🔑 محدش هيدخل من برّه', 2200); });
@@ -294,7 +294,8 @@ export function initDoors(ctx) {
     for (const d of Object.values(D)) if (Math.abs(z - d.z) < .32 && x > d.x0 - .05 && x < d.x1 + .05 && d.a < .75) {
       const t = performance.now();
       const locked = d.front ? fLocked() : d.bolt && S(d.id).lock;
-      if (locked) { if (t - (d.rattle || 0) > 1500) { d.rattle = t; sfx('latch', { at: { x: d.cx, z: d.z }, vol: .35 }); } }
+      if (locked && !d.front && autoB && freeMe()) d.req = t;   // التواليت قفله لوحده وهو خارج بالجويستيك
+      else if (locked) { if (t - (d.rattle || 0) > 1500) { d.rattle = t; sfx('latch', { at: { x: d.cx, z: d.z }, vol: .35 }); } }
       else d.req = t;
       return true;
     }
@@ -305,6 +306,13 @@ export function initDoors(ctx) {
   const frontLocked = () => fLocked();
   const dbg = () => ({ st, D, roomOf, muffle, cs: () => chars().map(c => [c.name || '?', c.mode, +c.pos.x.toFixed(2), +c.pos.z.toFixed(2), (c.path || []).length]) });
   // للتواليت (نسخة 149): الباب نفسه ومين قافل الترباس
+  // جوه الحمام والترباس مقفول وعايز تخرج: بيتفتح لوحده (نسخة 166)
+  let autoB = false; const autoBolt = () => { autoB = true; };   // الترباس اللي بيتقفل لوحده مع التواليت
+  const freeMe = () => {
+    const d = D.bath; if (!d || !S('bath').lock || myRoom() !== 'bath') return false;
+    autoB = false; set('bath', { lock: null }); if (d.blocked) { d.blocked = false; world.grid.unblockRect(d.cx, d.z, d.w, .3, 0, .08); }
+    sfx('latch', { at: { x: d.cx, z: d.z }, vol: .8 }); return true;
+  };
   const door = id => D[id] || null, lockOf = id => S(id).lock || null;
-  return { update, act, hold, listen: () => net.on('doors', onNet), muffle, shutRoom, occ, blocks, dbg, roomOf, frontOpen, frontLocked, door, lockOf };
+  return { update, act, hold, listen: () => net.on('doors', onNet), muffle, shutRoom, occ, blocks, dbg, roomOf, frontOpen, frontLocked, door, lockOf, freeMe, autoBolt };
 }

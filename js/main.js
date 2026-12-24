@@ -1,48 +1,48 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { Grid } from './path.js?v=165';
-import { buildWorld, updateWalls, SHOP, placeShopItem } from './world.js?v=165';
-import { initCat } from './cat.js?v=165';
-import { initDog } from './dog.js?v=165';
-import { SKIN, HAIR, SHIRT, PANTS, setGate } from './character.js?v=165';
-import { Avatar as Character, MODELS, thumbOf, loadProp, loadGLB, SLEEP, FACE } from './avatar.js?v=165';
-import { createNet, online, LocalNet } from './net.js?v=165';
-import { initDoors } from './doors.js?v=165';
-import { initReal } from './real.js?v=165';
-import { initReal2 } from './real2.js?v=165';
-import { initOuting } from './outing.js?v=165';
-import { initWeather } from './weather.js?v=165';
-import { sfx, isMusic, setMusic, isSfx, setSfx, setOcclusion, setListener, loopOn, loopOff, loopSet, tickAudio } from './audio.js?v=165';
-import { initVoice } from './voice.js?v=165';
-import { playMini } from './minigames.js?v=165';
-import { initHunger } from './hunger.js?v=165';
-import { initDaily } from './daily.js?v=165';
-import { initVersus } from './versus.js?v=165';
-import { initBaby } from './baby.js?v=165';
-import { buildDests, PLACES } from './dest.js?v=165';
-import { initDrive } from './drive.js?v=165';
-import { initPrank } from './prank.js?v=165';
-import { initBuild } from './build.js?v=165';
-import { initFun } from './fun.js?v=165';
-import { initStory } from './story.js?v=165';
-import { initKitchen } from './kitchen.js?v=165';
-import { initCouple } from './couple.js?v=165';
-import { initPillow } from './pillow.js?v=165';
-import { initGuests } from './guests.js?v=165';
-import { dockTop } from './doorstack.js?v=165';
-import { initTV } from './tv.js?v=165';
-import { initBath } from './bath.js?v=165';
-import { initRooms } from './rooms.js?v=165';
-import { initThief } from './thief.js?v=165';
-import { initFire } from './fire.js?v=165';
-import { initSleep } from './sleep.js?v=165';
-import { initShop } from './shop.js?v=165';
-import { initLife as initLife142 } from './life.js?v=165';
-import { initGfx } from './gfx.js?v=165';
-import { initToilet } from './toilet.js?v=165';
-import { VLight, initLights } from './lights.js?v=165';
-import { initBatch } from './batch.js?v=165';
+import { Grid } from './path.js?v=166';
+import { buildWorld, updateWalls, SHOP, placeShopItem } from './world.js?v=166';
+import { initCat } from './cat.js?v=166';
+import { initDog } from './dog.js?v=166';
+import { SKIN, HAIR, SHIRT, PANTS, setGate } from './character.js?v=166';
+import { Avatar as Character, MODELS, thumbOf, loadProp, loadGLB, SLEEP, FACE } from './avatar.js?v=166';
+import { createNet, online, LocalNet } from './net.js?v=166';
+import { initDoors } from './doors.js?v=166';
+import { initReal } from './real.js?v=166';
+import { initReal2 } from './real2.js?v=166';
+import { initOuting } from './outing.js?v=166';
+import { initWeather } from './weather.js?v=166';
+import { sfx, isMusic, setMusic, isSfx, setSfx, setOcclusion, setListener, loopOn, loopOff, loopSet, tickAudio } from './audio.js?v=166';
+import { initVoice } from './voice.js?v=166';
+import { playMini } from './minigames.js?v=166';
+import { initHunger } from './hunger.js?v=166';
+import { initDaily } from './daily.js?v=166';
+import { initVersus } from './versus.js?v=166';
+import { initBaby } from './baby.js?v=166';
+import { buildDests, PLACES } from './dest.js?v=166';
+import { initDrive } from './drive.js?v=166';
+import { initPrank } from './prank.js?v=166';
+import { initBuild } from './build.js?v=166';
+import { initFun } from './fun.js?v=166';
+import { initStory } from './story.js?v=166';
+import { initKitchen } from './kitchen.js?v=166';
+import { initCouple } from './couple.js?v=166';
+import { initPillow } from './pillow.js?v=166';
+import { initGuests } from './guests.js?v=166';
+import { dockTop } from './doorstack.js?v=166';
+import { initTV } from './tv.js?v=166';
+import { initBath } from './bath.js?v=166';
+import { initRooms } from './rooms.js?v=166';
+import { initThief } from './thief.js?v=166';
+import { initFire } from './fire.js?v=166';
+import { initSleep } from './sleep.js?v=166';
+import { initShop } from './shop.js?v=166';
+import { initLife as initLife142 } from './life.js?v=166';
+import { initGfx } from './gfx.js?v=166';
+import { initToilet } from './toilet.js?v=166';
+import { VLight, initLights } from './lights.js?v=166';
+import { initBatch } from './batch.js?v=166';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -519,11 +519,11 @@ function enter(code, isNew) {
     joying: () => joyWas, isNight: () => isNight, isBusy: () => busy, sitAt, tvOn: () => { if (!shared.tv) { net.setShared('tv', true); if (net.offline) setTV(true); } },
     hugStarted: () => { startTimed('hug'); completeTask('hug'); story && story.count('hug'); },
   });
-  if (params.has('sleeptest') && params.has('local')) setTimeout(() => import('./sleeptest.js?v=165').then(m => m.run({ sleep: sleepApi, setOutfit: o => { profile.look.outfit = o; delete profile.look.prev; me.setLook(profile.look); }, world, me: () => me, state: () => state, useItem, others, Character, makeTag, scene, goIdle })), 2500);
-  if (params.has('weartest') && params.has('local')) setTimeout(() => import('./weartest.js?v=165').then(m => m.run({ THREE, world, me: () => me, state: () => state, useItem, others, Character, makeTag, scene, walkTo, now: () => net.now(), bathDbg: () => bath.dbg() })), 2500);
-  if (params.has('fixtest') && params.has('local')) setTimeout(() => import('./fixtest.js?v=165').then(m => m.run({ THREE, world, bath, me: () => me, state: () => state, useItem, others, scene, walkTo, now: () => net.now(), bathDbg: () => bath.dbg() })), 2500);
-  if (params.has('bathtest') && params.has('local')) setTimeout(() => import('./bathtest.js?v=165').then(m => m.run({ bath, rooms, world, me: () => me, state: () => state, useItem, others, Character, makeTag, scene, params, walkTo, now: () => net.now(), bathDbg: () => bath.dbg() })), 2500);
-  if (selfTest) setTimeout(() => import('./selftest.js?v=165').then(m => m.run({ kitchen, couple, world, me: () => me, state: () => state, useItem, $, others, Character, makeTag, scene, emote, partner })), 1500);
+  if (params.has('sleeptest') && params.has('local')) setTimeout(() => import('./sleeptest.js?v=166').then(m => m.run({ sleep: sleepApi, setOutfit: o => { profile.look.outfit = o; delete profile.look.prev; me.setLook(profile.look); }, world, me: () => me, state: () => state, useItem, others, Character, makeTag, scene, goIdle })), 2500);
+  if (params.has('weartest') && params.has('local')) setTimeout(() => import('./weartest.js?v=166').then(m => m.run({ THREE, world, me: () => me, state: () => state, useItem, others, Character, makeTag, scene, walkTo, now: () => net.now(), bathDbg: () => bath.dbg() })), 2500);
+  if (params.has('fixtest') && params.has('local')) setTimeout(() => import('./fixtest.js?v=166').then(m => m.run({ THREE, world, bath, me: () => me, state: () => state, useItem, others, scene, walkTo, now: () => net.now(), bathDbg: () => bath.dbg() })), 2500);
+  if (params.has('bathtest') && params.has('local')) setTimeout(() => import('./bathtest.js?v=166').then(m => m.run({ bath, rooms, world, me: () => me, state: () => state, useItem, others, Character, makeTag, scene, params, walkTo, now: () => net.now(), bathDbg: () => bath.dbg() })), 2500);
+  if (selfTest) setTimeout(() => import('./selftest.js?v=166').then(m => m.run({ kitchen, couple, world, me: () => me, state: () => state, useItem, $, others, Character, makeTag, scene, emote, partner })), 1500);
   kitchen = initKitchen({
     scene, net, world, $, toast, sfx, loopOn, loopOff, esc, reward, completeTask, completeByAct, walkTo, publish, goIdle, cancelTimed, flyEmoji, bubble, openPanel, today,
     playMini: selfTest ? async () => ({ stars: 2 }) : playMini, fast: selfTest,
@@ -538,7 +538,7 @@ function enter(code, isNew) {
     sfx, publish, goIdle, toast, inGame: () => inGame, busy: () => busy,
     loveDrop: n => net.tx('eco', cur => cur ? { ...cur, love: Math.max(0, (cur.love || 0) - n) } : undefined),
   });
-  if (params.has('hungertest') && params.has('local')) setTimeout(() => import('./hungertest.js?v=165').then(m => m.run({ hunger: hungerApi, kitchen, net, me: () => me, emote, useItem, world, $ })), 2500);
+  if (params.has('hungertest') && params.has('local')) setTimeout(() => import('./hungertest.js?v=166').then(m => m.run({ hunger: hungerApi, kitchen, net, me: () => me, emote, useItem, world, $ })), 2500);
   bath = initBath({
     scene, net, world, $, toast, sfx, loopOn, loopOff, esc, reward, completeByAct, walkTo, publish, goIdle, flyEmoji, bubble, today,
     me: () => me, state: () => state, partnerHere, others: () => others, allChars: () => [me, ...[...others.values()].map(o => o.char)].filter(Boolean),
@@ -552,9 +552,9 @@ function enter(code, isNew) {
     uiBusy: () => !$('chat').classList.contains('hide') || !$('panel').classList.contains('hide') || !$('modal').classList.contains('hide'),
     setOn: on => { net.setShared('tv', on); if (net.offline) setTV(on); },
   });
-  if (params.has('seatprobe') && params.has('local')) import('./seatprobe.js?v=165').then(m => m.run({ world, me: () => me, useItem, goIdle }));
+  if (params.has('seatprobe') && params.has('local')) import('./seatprobe.js?v=166').then(m => m.run({ world, me: () => me, useItem, goIdle }));
   if (params.has('perftest') && params.has('local')) setTimeout(() => import('./perftest.js?v=' + Date.now()).then(m => m.run({ me: () => me, net, tv: () => tvApi, ver: VER })), 500);
-  if (params.has('tvtest') && params.has('local')) setTimeout(() => import('./tvtest.js?v=165').then(m => m.run({ tv: tvApi, world, me: () => me, useItem, goIdle, shared, evNow: () => evNow, evData: () => evData, $ })), 2500);
+  if (params.has('tvtest') && params.has('local')) setTimeout(() => import('./tvtest.js?v=166').then(m => m.run({ tv: tvApi, world, me: () => me, useItem, goIdle, shared, evNow: () => evNow, evData: () => evData, $ })), 2500);
   rooms = initRooms({ spot: lights.spot,
     scene, net, world, toast, sfx, walkTo, publish, goIdle, me: () => me, place: () => place, isNight: () => isNight, inGame: () => inGame,
     onLight: () => { poolT = 0; updateSky(); }, hasOutfit: k => !!(shop && shop.hasOutfit(k)), power: () => powerOut || forceDark ? 0 : 1,
@@ -645,10 +645,10 @@ function enter(code, isNew) {
   });
   // للتجربة بس: ?local&evt=fire&fz=bed بتولّع حريقة في المكان ده على طول
   if (params.get('evt') === 'fire' && params.has('local')) setTimeout(() => fireApi._test.ignite(params.get('fz') || 'kitchen', 'test', null, params.has('oil')), 2500);
-  if (params.has('firetest') && params.has('local')) setTimeout(() => import('./firetest.js?v=165').then(m => m.run({ fire: fireApi, me: () => me, net, evData: () => evData, evNow: () => evNow, world, $ })), 2500);
-  if (params.has('firetest2') && params.has('local')) setTimeout(() => import('./firetest2.js?v=165').then(m => m.run({ fire: fireApi, me: () => me, net, evData: () => evData, evNow: () => evNow, world, $ })), 2500);
-  if (params.has('firetest3') && params.has('local')) setTimeout(() => import('./firetest3.js?v=165').then(m => m.run({ fire: fireApi, me: () => me, net, world, $ })), 2500);
-  if (params.has('thieftest') && params.has('local')) setTimeout(() => import('./thieftest.js?v=165').then(m => m.run({ thief, me: () => me, net, evData: () => evData, evNow: () => evNow, world, $, params, banner: () => $('banner').textContent })), 2500);
+  if (params.has('firetest') && params.has('local')) setTimeout(() => import('./firetest.js?v=166').then(m => m.run({ fire: fireApi, me: () => me, net, evData: () => evData, evNow: () => evNow, world, $ })), 2500);
+  if (params.has('firetest2') && params.has('local')) setTimeout(() => import('./firetest2.js?v=166').then(m => m.run({ fire: fireApi, me: () => me, net, evData: () => evData, evNow: () => evNow, world, $ })), 2500);
+  if (params.has('firetest3') && params.has('local')) setTimeout(() => import('./firetest3.js?v=166').then(m => m.run({ fire: fireApi, me: () => me, net, world, $ })), 2500);
+  if (params.has('thieftest') && params.has('local')) setTimeout(() => import('./thieftest.js?v=166').then(m => m.run({ thief, me: () => me, net, evData: () => evData, evNow: () => evNow, world, $, params, banner: () => $('banner').textContent })), 2500);
   if (build && build.active) build.exit();
   build = initBuild({ scene, camera, controls, world, net, $, toast, sfx, canvas, onPlaced: () => story && story.flag('decor') });
   build.listen();
@@ -736,7 +736,7 @@ function publish(extra) {
     x: +p.x.toFixed(2), z: +p.z.toFixed(2), ry: +me.yaw.toFixed(2),
     act: state.act || null, obj: state.obj || null, sp: state.sp || 0, seq: state.seq,
     path: extra.path ? extra.path.map(q => [+q[0].toFixed(2), +q[1].toFixed(2)]) : null,
-    joy: !!extra.joy, face: state.face || null, fx: state.fx || null, place,
+    joy: !!extra.joy, jv: extra.joy ? jvNow : null, sh: me.pose && me.pose.sh ? me.pose.sh.map(v => +v.toFixed(2)) : null, face: state.face || null, fx: state.fx || null, place,
     hold: state.hold || null, cov: state.cov || null, hand: state.hand || null, bath: state.bath || null,
     life: state.life || null, wc: state.wc || null,
   };
@@ -786,8 +786,10 @@ function onPlayers(all) {
     if (!d.on) continue;
     const here = (d.place || 'home') === place;
     o.char.root.visible = here; o.tag.el.classList.toggle('hide', !here);
+    if (o.plWas !== undefined && o.plWas !== (d.place || 'home')) { o.warp = 1; o.seq = -1; }   // رجع من مشوار: يظهر في مكانه، مش يقوم من على الكنبة اللي كان عليها قبل ما يخرج
+    o.plWas = d.place || 'home';
     if (!here) { if (d.seq !== o.seq) o.seq = -1; continue; }
-    if (d.seq !== o.seq) { o.seq = d.seq; applyRemote(o, d); }
+    if (d.seq !== o.seq) { o.fresh = o.seq === -1; o.seq = d.seq; applyRemote(o, d); o.fresh = false; }
     if (d.fx && d.fx.n !== o.fxn) { if (o.fxn !== null) { flyEmoji(o.char, d.fx.e); sfx(d.fx.e === '😘' ? 'kiss' : 'pop'); } o.fxn = d.fx.n; }
   }
   if (!net.offline) setPartner(anyOn, anyOn ? label : (others.size ? 'مش أونلاين 💤' : 'ابعت الكود 🔑'));
@@ -807,20 +809,45 @@ function sleepAway(o, uid) {
   o.char.path = []; o.char.place(sp.ax, sp.az); o.char.setPose('sleep', sp);
   o.tag.emo.textContent = '💤';
 }
+// حبيبك ماشي بالجويستيك: مكانه بيوصل كام مرة في الثانية بس. قبل كده كان بيمشي لحد آخر مكان ويقف ويستنى اللي بعده، فكان بيبان بيقطّع.
+// دلوقتي بنكمّل بنفس سرعته واتجاهه لحد ما المكان الجديد يوصل، وبيقف لما يقف هو بجد (نسخة 166)
+function joyRemote(o, d) {
+  const c = o.char, now = performance.now(), j = o.jr;
+  if (!j) { c.clearPose(); c.path = []; c.onArrive = null; o.tag.emo.textContent = ''; }
+  if (o.warp || Math.hypot(c.pos.x - d.x, c.pos.z - d.z) > 4) { o.warp = 0; c.place(d.x, d.z, d.ry); }
+  if (d.jv) { o.jr = { x: d.x, z: d.z, vx: +d.jv[0] || 0, vz: +d.jv[1] || 0, t: now }; return; }
+  // نسخة قديمة عند حبيبك مش بتبعت السرعة: بنحسبها
+  const T = j ? Math.max(.12, Math.min(.5, (now - j.t) / 1000)) : .2, px = j ? j.x : c.pos.x, pz = j ? j.z : c.pos.z;
+  let vx = (d.x - px) / T, vz = (d.z - pz) / T; const v = Math.hypot(vx, vz), mx = 2.9; if (v > mx) { vx *= mx / v; vz *= mx / v; }
+  if (j) { vx = j.vx * .35 + vx * .65; vz = j.vz * .35 + vz * .65; }
+  o.jr = { x: d.x, z: d.z, vx, vz, t: now };
+}
+function joyRemoteTick(o, dt) {
+  const j = o.jr, c = o.char; if (!j) return;
+  const a = (performance.now() - j.t) / 1000;
+  if (a > .7) { o.jr = null; if (c.mode === 'walk' && !c.path.length) c.mode = 'idle'; return; }   // النت وقف: يقف مكانه
+  const e = Math.min(a, .32); let x = j.x + j.vx * e, z = j.z + j.vz * e; if (!grid.freeAt(x, z)) { x = j.x; z = j.z; }
+  const k = 1 - Math.exp(-dt * 9), p = c.root.position; p.x += (x - p.x) * k; p.z += (z - p.z) * k;
+  if (Math.hypot(j.vx, j.vz) > .25) { c.mode = 'walk'; c.targetYaw = Math.atan2(j.vx, j.vz); } else if (c.mode === 'walk') c.mode = 'idle';
+}
 function applyRemote(o, d) {
   const c = o.char;
   const finish = () => {
     const its = itemsOf(d.place);
     if (d.act && d.obj && its[d.obj] && d.obj !== 'cat' && !its[d.obj].dyn) {
       const sp = its[d.obj].spots[d.sp || 0] || its[d.obj].spots[0];
+      c.shift = d.sh ? { x: sp.px, z: sp.pz, nx: sp.px + d.sh[0], nz: sp.pz + d.sh[1] } : null;
       c.setPose(d.act, sp);
     } else if (d.act) { c.act(d.act); if (d.face) c.face(d.face[0], d.face[1]); }
     else { c.clearPose(); c.mode = 'idle'; }
     o.tag.emo.textContent = actEmoji(d.act);
   };
-  if (d.joy) { c.clearPose(); c.walk([[c.pos.x, c.pos.z], [d.x, d.z]], finish); o.tag.emo.textContent = ''; return; }
+  if (d.joy) return joyRemote(o, d);
+  const jr = o.jr; o.jr = null;
   c.clearPose();
   if (o.warp) { o.warp = 0; if (d.x != null) { c.path = []; c.place(d.x, d.z, d.ry); } }
+  // أول مرة أشوفه (فتحت اللعبة أو رجعت البيت): مشيته القديمة خلصت من زمان، يبان واقف في آخرها مش بيعيدها من الأول (نسخة 166)
+  if (o.fresh && d.path && d.path.length > 1) { const e = d.path[d.path.length - 1]; c.path = []; c.onArrive = null; c.place(e[0], e[1], Math.atan2(e[0] - d.path[d.path.length - 2][0], e[1] - d.path[d.path.length - 2][1])); finish(); return; }
   if (d.path && d.path.length > 1) {
     const s = d.path[0];
     if (Math.hypot(c.pos.x - s[0], c.pos.z - s[1]) > 1.2) c.place(s[0], s[1]);
@@ -829,7 +856,11 @@ function applyRemote(o, d) {
   } else if (Math.hypot(c.pos.x - d.x, c.pos.z - d.z) > .25) {
     const p = grid.find(c.pos.x, c.pos.z, d.x, d.z);
     if (p && Math.hypot(c.pos.x - d.x, c.pos.z - d.z) < 25) c.walk(p, finish); else { c.place(d.x, d.z, d.ry); finish(); }
-  } else finish();
+  } else {
+    // فرق صغير: كان بيفضل واقف بعيد عن مكانه الحقيقي لحد ربع متر، فالإيدين والحضن بيبانوا مش راكبين
+    if (d.x != null && Math.hypot(c.pos.x - d.x, c.pos.z - d.z) > .02) { const q = c.root.position.clone(); c.root.position.x = d.x; c.root.position.z = d.z; c.easeFrom && c.easeFrom(q, c.yaw, .3); }
+    finish(); if (jr && !d.act && d.ry != null) c.targetYaw = d.ry;
+  }
 }
 
 /* ============ أفعال ============ */
@@ -854,11 +885,57 @@ function sitAt(itemId, sp, pose) {
   const spot = it.spots[sp];
   walkTo(spot.ax, spot.az, () => { me.setPose(pose, spot); me.tag.emo.textContent = actEmoji(pose); publish({ act: pose, obj: itemId, sp }); checkTogether(); }, { act: pose, obj: itemId, sp });
 }
+// مكان فاضي جنب حبيبك لو هو واقف (أو رايح يقف) في نفس النقطة اللي إنت رايحها (نسخة 166)
+function besideMate(x, z, from, it) {
+  const p = partnerHere(), c = p && p.char; if (!c || !c.root.visible) return null;
+  const e = c.path && c.path.length ? c.path[c.path.length - 1] : null, qx = e ? e.x : c.pos.x, qz = e ? e.y : c.pos.z;
+  if (Math.hypot(qx - x, qz - z) > .28) return null;
+  return sideSpot(x, z, from, it);
+}
+function sideSpot(x, z, from, it) {
+  const f = it && it.x !== undefined ? Math.atan2(it.x - x, it.z - z) : null; let best = null, bs = 1e9;
+  for (const r of [.58, .74]) for (let i = 0; i < 16; i++) {
+    const a = i / 16 * Math.PI * 2, nx = x + Math.sin(a) * r, nz = z + Math.cos(a) * r;
+    if (!grid.freeAt(nx, nz) || !grid.freeAt(x + Math.sin(a) * r * .5, z + Math.cos(a) * r * .5)) continue;
+    const s = r + Math.hypot(nx - from[0], nz - from[1]) * .06 + (f === null ? 0 : Math.abs(Math.cos(a - f)) * .9);
+    if (s < bs) { bs = s; best = [nx, nz]; }
+  }
+  return best;
+}
+// واقفين في بعض بعد ما وصلنا في نفس اللحظة: واحد بس فيكم بياخد خطوة على جنب
+let nearT = 0; const STANDACT = new Set(['eat', 'drink', 'take', 'give', 'brew', 'water', 'clean', 'brush', 'wash', 'wave', 'laugh', 'dishes', 'open']);
+function spaceClash(dt) {
+  const st = me && inGame && !joyWas && !followHand && !(me.path && me.path.length) && me.root.visible && (me.pose ? standing(me) : me.mode === 'idle'), p = st ? partnerHere() : null, c = p && p.char;
+  if (!c || !c.root.visible || c.mode === 'walk' || o0(c) > .27 || Math.abs(c.pos.y - me.pos.y) > .25 || !(c.pose ? standing(c) : c.mode === 'idle' || STANDACT.has(c.mode))) { nearT = 0; return; }
+  if ((nearT += dt) < (net.uid > p.uid ? .35 : 2.2)) return;
+  nearT = 0;
+  const x = me.pos.x, z = me.pos.z, it = state.obj && curItems()[state.obj], to = sideSpot(x, z, [x, z], it); if (!to) return;
+  if (me.pose) {
+    const y = me.yaw, q0 = me.root.position.clone(), sp0 = it && it.spots && it.spots[state.sp || 0], base = sp0 && Math.hypot(sp0.px - x, sp0.pz - z) < .3 ? [sp0.px, sp0.pz] : [x, z];
+    me.root.position.x = me.pose.backX = to[0]; me.root.position.z = me.pose.backZ = to[1]; me.pose.sh = [to[0] - base[0], to[1] - base[1]];
+    me.easeFrom && me.easeFrom(q0, y, .45); publish({});
+  } else { const y = me.targetYaw ?? me.yaw; me.walk([[x, z], to], () => { me.targetYaw = y; me.mode = 'idle'; publish({}); }); publish({ path: [[x, z], to] }); }
+}
+// ماشيين في نفس السكة فوق بعض: اللي ماشي بيتزحزح على جنب وهو ماشي، فتبانوا جنب بعض مش داخلين في بعض
+function walkApart(dt) {
+  const p = me && inGame && me.root.visible && !followHand && !me.pose ? partnerHere() : null, c = p && p.char; if (!c || !c.root.visible || c.pose) return;
+  const cw = c.mode === 'walk', mw = me.mode === 'walk'; if (!cw && !mw || (c.mode !== 'walk' && c.mode !== 'idle') || (me.mode !== 'walk' && me.mode !== 'idle')) return;
+  let dx = c.pos.x - me.pos.x, dz = c.pos.z - me.pos.z; const d = Math.hypot(dx, dz); if (d > .44) return;
+  const w = cw ? c : me, s = cw ? 1 : -1, y = w.yaw, rx = Math.cos(y), rz = -Math.sin(y);   // يمين اللي ماشي
+  const e = w.path && w.path.length === 1 ? w.path[0] : null; if (e && Math.hypot(e.x - w.pos.x, e.y - w.pos.z) < .7) return;   // قرّب يوصل: سيبه يقف في مكانه
+  let k = (dx * rx + dz * rz) * s; k = Math.abs(k) < .03 ? 1 : Math.sign(k);
+  for (const q of [k, -k]) { const v = Math.min(1, dt * 7) * (.46 - d) + dt * .25, x = w.root.position.x + rx * q * v, z = w.root.position.z + rz * q * v; if (grid.freeAt(x + rx * q * .1, z + rz * q * .1)) { w.root.position.x = x; w.root.position.z = z; break; } }
+}
+const o0 = c => Math.hypot(c.pos.x - me.pos.x, c.pos.z - me.pos.z);
+const standing = c => c.root.position.y - (c.floorY || 0) < .06 && !LOWPOSE.has(c.pose.kind), LOWPOSE = new Set(['sit', 'lie', 'sleep', 'nap', 'watch', 'dine', 'toilet', 'swing', 'shower', 'bath', 'tub', 'soak', 'hide']);
 function walkTo(x, z, then, extra = {}) {
   cancelTimed();
   const start = me.pose ? [me.pose.backX, me.pose.backZ] : [me.pos.x, me.pos.z];
   me.clearPose();
-  const path = grid.find(start[0], start[1], x, z);
+  me.shift = null;
+  const side = besideMate(x, z, start, extra.obj && curItems()[extra.obj]); if (side) { me.shift = { x, z, nx: side[0], nz: side[1] }; [x, z] = side; }
+  let path = grid.find(start[0], start[1], x, z);
+  if (!path && place === 'home' && doors && doors.freeMe()) path = grid.find(start[0], start[1], x, z);   // قافل على نفسك الحمام: الترباس بيتفتح وإنت خارج (كنت بتتحبس جوه)
   if (!path) { toast(doors && place === 'home' && doors.frontLocked() && insideHouse(start[0], start[1]) !== insideHouse(x, z) ? 'باب البيت مقفول بالمفتاح 🔑 افتحه الأول' : 'مش عارف أوصل هناك 🤷'); return false; }
   me.tag.emo.textContent = '';
   me.walk(path, then);
@@ -874,11 +951,17 @@ function canDo(item, a) {
 
 // لو دستوا انتو الاتنين في نفس اللحظة وطلعتوا في نفس المكان بالظبط: واحد بس فيكم بينقل على المكان اللي جنبه (نسخة 164)
 const SEATED = new Set(['watch', 'dine', 'sit', 'lie', 'sleep']); let clashT = 0;
+// كرسي بيشيل واحد بس وحبيبك عليه، أو حد فيكم متمدد على الكنبة كلها
+function seatTaken(it, sp, p) {
+  const a = p.data.act, s = it.spots[sp], q = p.data.sp || 0; if (!a || !s || !(LOWPOSE.has(a) || (s.py || 0) > .06)) return false;
+  return q === sp || (it.spots[2] && it.id === 'sofa' && (sp === 2 || (q === 2 && a === 'nap')));
+}
 function seatClash(dt) {
-  const p = me && me.pose && state.obj && SEATED.has(state.act) ? partnerHere() : null, sp = state.sp || 0;
-  if (!p || p.data.obj !== state.obj || (p.data.sp || 0) !== sp || !SEATED.has(p.data.act)) { clashT = 0; return; }
+  const ONE = place === 'home' && state.obj && ['sofa', 'armchair', 'rocking', 'swing', 'shower', 'toilet'].includes(state.obj), p = me && me.pose && state.obj && (SEATED.has(state.act) || ONE) ? partnerHere() : null, sp = state.sp || 0;
+  if (!p || !p.char.pose || p.data.obj !== state.obj || (p.data.sp || 0) !== sp || !(SEATED.has(p.data.act) || ONE) || o0(p.char) > .3) { clashT = 0; return; }
   if ((clashT += dt) < (net.uid > p.uid ? .4 : 3)) return;
-  clashT = 0; const it = itemsOf(place)[state.obj], to = sp === 0 ? 1 : 0; if (!it || !it.spots[to]) return;
+  clashT = 0; const it = itemsOf(place)[state.obj], to = sp === 0 ? 1 : 0; if (!it) return;
+  if (!it.spots[to] || sp === 2 || state.obj === 'toilet') { goIdle(); return; }   // مكان واحد بس: واحد فيكم بيقوم (والخطوة على جنب بعدها لوحدها)
   me.setPose(state.act, it.spots[to]); publish({ act: state.act, obj: state.obj, sp: to });
 }
 
@@ -935,6 +1018,7 @@ function useItem(item, action) {
   }
   if (action.id === 'nap' && item.spots[2]) sp = 2; // النوم على الكنبة بالطول في النص
   const spot = item.spots[sp];
+  if (partnerHere() && p.data.obj === item.id && seatTaken(item, sp, p)) { toast(`${p.data.name || 'حبيبك'} ${p.data.g === 'f' ? 'قاعدة' : 'قاعد'} هنا دلوقتي 😅 استنى لما ${p.data.g === 'f' ? 'تقوم' : 'يقوم'}`); return; }
   let kind = action.id;
   const special = { opengift: 'open', feedfish: 'sprinkle', wish: 'wish' }; // أكل السمك واقف بيرش (نسخة 125)
   const pose = special[kind] || kind;
@@ -1637,7 +1721,7 @@ function settle(max = 7000) {
 let warmed = false;
 function warmTrip() { if (warmed) return; warmed = true; tripMod().then(() => trip.warm && trip.warm()).catch(() => { warmed = false; }); }
 function tripMod() {
-  return tripP ||= import('./trip.js?v=165').then(m => {
+  return tripP ||= import('./trip.js?v=166').then(m => {
     trip = m.initTrip({ spot: lights.spot,
       scene, camera, controls, net, renderer, sfx, loopOn, loopOff, toast, engine: carEngine, loadGLB, sun, hemi, moon, resize, isMobile,
       isNight: () => isNight, sunDir: () => sunDir, me: () => me, seatChars: rideChars, gfxHigh: () => gfx.isHigh(), pay: buyTreat,
@@ -1747,7 +1831,7 @@ async function waitRide(dest) {
   });
 }
 // 🎟️ أماكن الخروجات الجديدة (نسخة 156): كل مكان بيتحمّل لوحده وانتو في الطريق
-const VENUES = { cinema: () => import('./cinema.js?v=165'), fair: () => import('./fair.js?v=165'), beach: () => import('./beach.js?v=165'), food: () => import('./rest.js?v=165') }, venueP = {};
+const VENUES = { cinema: () => import('./cinema.js?v=166'), fair: () => import('./fair.js?v=166'), beach: () => import('./beach.js?v=166'), food: () => import('./rest.js?v=166') }, venueP = {};
 function ensureVenue(p) {
   if (!VENUES[p] || dests[p]) return Promise.resolve();
   return venueP[p] ||= VENUES[p]().then(m => { dests[p] = m.build(venueCtx); }).catch(e => { console.warn('venue', e); venueP[p] = null; throw e; });
@@ -2383,7 +2467,7 @@ const joy = { x: 0, y: 0, active: false, id: null };
 const keys = {};
 addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; keys[e.code] = true; });
 addEventListener('keyup', e => { keys[e.code] = false; });
-let joyWas = false, joyPub = 0, stepT = 0;
+let joyWas = false, joyPub = 0, stepT = 0, jvNow = null;   // jvNow: سرعتي واتجاهي بالجويستيك، عشان حبيبك يشوف مشيتي ناعمة
 const fwd = new THREE.Vector3();
 function updateJoy(dt) {
   if (!me || !inGame || busy || (drive.active)) return;
@@ -2404,11 +2488,13 @@ function updateJoy(dt) {
     const okx = free(p.x + dx * sp, p.z), okz = free(p.x, p.z + dz * sp);
     if (okx) p.x += dx * sp;
     if (okz) p.z += dz * sp;
+    const jvo = jvNow; jvNow = [okx ? +(dx * sp / dt).toFixed(2) : 0, okz ? +(dz * sp / dt).toFixed(2) : 0];
+    if (jvo && joyPub > .02 && joyPub < .14 && Math.hypot(jvo[0] - jvNow[0], jvo[1] - jvNow[1]) > .9) joyPub = .02;   // لفّيت أو خبطت في حيطة: ابعت بدري شوية
     if (!okx && !okz && mag > .6 && thief) thief.bump();   // خبطت في حاجة: الحرامي ممكن يسمعك
     me.targetYaw = Math.atan2(dx, dz); me.mode = 'walk';
     if ((joyPub -= dt) <= 0) { joyPub = .2; publish({ joy: true }); }
   } else if (joyWas) {
-    joyWas = false; me.mode = 'idle'; publish({});
+    joyWas = false; jvNow = null; me.mode = 'idle'; publish({});
   }
 }
 
@@ -2700,7 +2786,7 @@ function frame0(ts) {
   if (dests[place]?.pre) dests[place].pre(dt);   // راكب لعبة: الجسم بيتعدل قبل ما يتحرك (الملاهي)
   if (me) me.update(dt);
   if (preview) preview.update(dt);
-  others.forEach(o => o.char.update(dt));
+  others.forEach(o => { if (o.jr) joyRemoteTick(o, dt); o.char.update(dt); });
   // أماكن فيها درجات ومستويات (صالة السينما): الرجل على مستوى الأرض اللي واقف عليها
   const ven = dests[place]?.height ? dests[place] : null; if (ven) venueCtx.chars().forEach(c => { c.floorY = ven.height(c.pose ? c.pose.backX : c.pos.x, c.pose ? c.pose.backZ : c.pos.z); if (!c.pose) c.root.position.y = c.floorY; });
   // الضهر بيسند الأول، وبعدين الإيدين بتتظبط على مكانها الجديد، وبعدين الحاجات اللي بين الاتنين (نسخة 150)
@@ -2779,7 +2865,7 @@ function frame0(ts) {
   if (place === 'home') updateWalls(world, camera, dt);
   updateLightPool(dt);
   if (place !== 'home' && dests[place]) dests[place].anims.forEach(f => f(dt, t));
-  seatClash(dt);
+  seatClash(dt); if (!(couple && couple.holding)) { spaceClash(dt); walkApart(dt); }
   outing && outing.update(dt);
   updateTrip(dt, t);
   prank && prank.update(dt, t);

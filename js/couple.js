@@ -15,7 +15,7 @@ export function initCouple(ctx) {
   const pron = g => g === 'f' ? 'ها' : 'ه';
   const vf = (g, m, f) => g === 'f' ? f : m;
   const mem = (key, text) => net.tx('album/' + key, cur => cur ? undefined : { text, t: now() }).then(r => r && r.committed && toast('📸 اتسجلت في ألبومكم', 2200));
-  let co = {}, hand = null, handT = 0, pubT = 0, hugT = 0, hugHeart = 0, hugDone = false, slowEnd = 0, songT = 0, pushT = 0, starT = 20, starsSeen = 0, barSig = '';
+  let co = {}, hand = null, handT = 0, pubT = 0, hugT = 0, hugEnd = 0, hugHeart = 0, hugDone = false, slowEnd = 0, songT = 0, pushT = 0, starT = 20, starsSeen = 0, barSig = '';
 
   /* ---------- أدوات ---------- */
   const V = () => new THREE.Vector3();
@@ -50,6 +50,7 @@ export function initCouple(ctx) {
     handT = 0;
     ctx.cancelTimed(); m.clearPose(); m.path = []; m.onArrive = null;
     if (mine) { ctx.publish({ hand: p.uid, act: null, obj: null }); net.event(p.uid, { type: 'hand', name: ctx.myName(), g: ctx.myG() }); toast('ماسك إيد ' + p.data.name + ' 🤝 امشوا مع بعض بالجويستيك'); }
+    else { m.mode = 'idle'; m.tag.emo.textContent = ''; ctx.publish({ act: null, obj: null, face: null }); }   // كان بيفضل عند حبيبه بيرقص سلو أو حاضن وهو ماشي (نسخة 166)
     sfx('cloth', { vol: .5 });
   }
   function letGo(say) {
@@ -58,17 +59,24 @@ export function initCouple(ctx) {
     if (st().hand) ctx.publish({ hand: null });
     if (was && say) toast('سبتوا إيد بعض 🤝');
     if (me().mode === 'hand') me().mode = 'idle';
+    settle();
   }
+  // كنت ماشي ورا حبيبي وسبنا إيد بعض: أقف، مش أفضل أمشي في مكاني
+  let trailing = false;
+  function settle() { const m = me(); if (!trailing) return; trailing = false; if (m.mode === 'walk' && !(m.path && m.path.length) && !ctx.joying()) { m.mode = 'idle'; ctx.publish({}); } }
   // اللي ماسك الإيد بيمشي جنب حبيبه بنفس السرعة، واللي بيحرّك الجويستيك هو اللي بيقود
   function followUpdate(dt) {
     const p = partner(), m = me();
     const holding = p && (st().hand === p.uid || p.data.hand === uid());
-    if (!holding) { if (hand && !(p && hand.uid === p.uid)) letGo(false); if (!st().hand) hand = null; return; }
+    if (!holding) { if (hand && !(p && hand.uid === p.uid)) letGo(false); if (!st().hand) hand = null; if (trailing) { if (m.mode === 'hand') m.mode = 'idle'; settle(); } return; }
     if (!hand) { const pc = p.char, r = _a.set(Math.cos(pc.yaw), 0, -Math.sin(pc.yaw)); hand = { uid: p.uid, side: (m.pos.x - pc.pos.x) * r.x + (m.pos.z - pc.pos.z) * r.z >= 0 ? 1 : -1 }; }
     handT += dt;
     if (handT > 25 && !hand.mem) { hand.mem = 1; mem(`hand_${day()}`, `اتمشّينا إيد في إيد 🤝❤️`); }
     const pc = p.char;
-    if (pc.pose || m.pose || ctx.joying()) return;   // لو انت اللي بتمشي، حبيبك هو اللي هيمشي وراك
+    if (pc.pose || m.pose || ctx.joying() || (m.path && m.path.length)) { trailing = false; return; }   // لو انت اللي بتمشي، حبيبك هو اللي هيمشي وراك
+    // اللي مسك الإيد بيقف، والتاني بييجي جنبه. قبل كده الاتنين كانوا بيمشوا ورا بعض في مكانهم (نسخة 166)
+    const mine = st().hand === p.uid && !(p.data.hand === uid() && p.uid < uid()), lead = (p.data.joy && p.data.jv) || (pc.path && pc.path.length);
+    if (mine && !lead) { if (m.mode === 'walk' && trailing) { trailing = false; ctx.publish({}); m.mode = 'hand'; } if (m.mode === 'idle') m.mode = 'hand'; return; }
     if (dist(m, pc) > 5) { letGo(true); return; }
     const r = _a.set(Math.cos(pc.yaw), 0, -Math.sin(pc.yaw));
     let tx = pc.pos.x + r.x * .44 * hand.side, tz = pc.pos.z + r.z * .44 * hand.side;
@@ -78,11 +86,11 @@ export function initCouple(ctx) {
     if (d > .04) {
       const v = Math.min(3.4, d * 5), s = Math.min(d, v * dt);
       m.pos.x += dx / d * s; m.pos.z += dz / d * s;
-      m.mode = v > .45 ? 'walk' : 'hand';
+      m.mode = v > .45 ? 'walk' : 'hand'; trailing = true;
       m.targetYaw = moving || d > .3 ? (moving ? pc.yaw : Math.atan2(dx, dz)) : pc.yaw;
       if ((pubT -= dt) <= 0) { pubT = .2; ctx.publish({ joy: true }); }
     } else if (m.mode === 'walk' || m.mode === 'idle' || m.mode === 'hand') {
-      if (m.mode === 'walk') ctx.publish({});
+      if (m.mode === 'walk' || trailing) { trailing = false; m.mode = 'hand'; ctx.publish({}); }
       m.mode = 'hand'; m.targetYaw = pc.yaw;
     }
   }
@@ -108,6 +116,7 @@ export function initCouple(ctx) {
     const m = me();
     if (m.mode !== 'hug') { hugT = 0; return; }
     hugT += dt;
+    { const q = partner(); if (hugT > 2.5 && (!q || q.data.act !== 'hug')) { if ((hugEnd += dt) > .7) { hugEnd = 0; ctx.cancelTimed(); ctx.goIdle(); return; } } else hugEnd = 0; }   // حبيبك ساب الحضن: مش هتفضل حاضن الهوا
     if ((hugHeart -= dt) <= 0) { hugHeart = Math.max(.3, 1.5 - hugT * .14); ctx.flyEmoji(m, hugT > 6 ? '💞' : '❤️'); }
     const p = partner();
     if (hugT > 8 && !hugDone && p && p.char.mode === 'hug') {

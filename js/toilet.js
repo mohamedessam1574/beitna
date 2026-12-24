@@ -211,7 +211,7 @@ export function initToilet(ctx) {
       const m = me(); m.act('wcbolt'); m.face(d.cx, d.z); expect = 'wcbolt'; m.tag.emo.textContent = '🔒';
       setStep('bolt', { act: 'wcbolt', obj: null, face: [d.cx, d.z] });
       await wait(650); if (!alive(tok)) return stop();
-      if (!lockOf()) ctx.doors().act('lock', dIt);
+      if (!lockOf()) { ctx.doors().act('lock', dIt); setTimeout(() => { const D = ctx.doors(); D && D.autoBolt && D.autoBolt(); }, 0); }
       await wait(350); if (!alive(tok)) return stop();
     }
     // 2. قدام التواليت: لو الورق خلص ومعانا لفة، يغيّرها. وبعدين يرفع الغطا بإيده
@@ -219,6 +219,8 @@ export function initToilet(ctx) {
     if (!(await walk(sStand.ax, sStand.az, tok))) return stop();
     pose('wcstand', 'toilet', 1, 'stand0', '🚽');
     await wait(300); if (!alive(tok)) return stop();
+    // دخلتوا انتو الاتنين في نفس اللحظة: واحد بس بيكمّل (نسخة 166)
+    { const l2 = lockOf(), p2 = ctx.partnerHere && ctx.partnerHere(); if (someoneOnToilet() && (l2 ? l2 !== uid() : p2 && p2.uid < uid())) { stop('حد سبقك على التواليت، استنى شوية 🚽'); ctx.goIdle(); return; } }
     if (left() <= 0 && spare() > 0) await newRoll(tok);
     if (!alive(tok)) return stop();
     sub('up'); await wait(1000); if (!alive(tok)) return stop();

@@ -3,15 +3,17 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character, gateStep } from './character.js?v=186';
-import { dressGar } from './garments.js?v=186';
-import { clearArm, clearIdleArms, seatFeet, sitDown, standUp, risePose, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface, stride } from './body.js?v=186';
+import { Character, gateStep } from './character.js?v=187';
+import { dressGar } from './garments.js?v=187';
+import { clearArm, clearIdleArms, seatFeet, sitDown, standUp, risePose, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface, stride } from './body.js?v=187';
 
 // شخصيات واقعية (Quaternius Universal Base Characters - CC0) + الكرتونية القديمة
 export const MODELS = {
   m: ['rb_m_1', 'rb_m_2', 'rb_m_3', 'rb_m_4'],
   f: ['rb_f_1', 'rb_f_2', 'rb_f_3', 'rb_f_4', 'rb_f_5'],
 };
+// 👵👴 الحموات (نسخة 187): أربع شخصيات كبار في السن، مش بتظهر في اختيار الشخصية. الموديل نفسه من غير حركات، والحركات مستلفة من شخصيات اللعبة (نفس العضم)
+export const ELDERS = { rb_f_mm: .945, rb_f_mf: .925, rb_m_dm: .975, rb_m_df: .955 };
 export const thumbOf = name => 'icons/' + name.replace('mini_male_', 'm_').replace('mini_female_', 'f_') + '.png';
 const isReal = n => n && (n.startsWith('real_') || n.startsWith('rb_'));
 const isRb = n => n && n.startsWith('rb_');
@@ -78,6 +80,7 @@ export const OUTFITS = {
   leather: { n: 'جاكيت جلد', ic: '🧥', g: 'm', gar: 'leather' },
   track: { n: 'ترينج جيم', ic: '🏋️', g: 'm', gar: 'track' },
   galab: { n: 'جلابية', ic: '🕌', g: 'm', gar: 'galab' },
+  galabh: { n: 'جلابية بيت', ic: '🏠', g: 'm', gar: 'galabh', hide: 1 },
   evening: { n: 'فستان سهرة', ic: '👗', g: 'f', gar: 'evening' },
   dress: { n: 'فستان خروج', ic: '🌸', g: 'f', gar: 'dress' },
   abaya: { n: 'عباية', ic: '🧕', g: 'f', gar: 'abaya' },
@@ -90,7 +93,7 @@ export const OUTFITS = {
   swim: { n: 'لبس البحر', ic: '🏖️', gar: { m: 'swimm', f: 'swimf' }, hide: 1 },
   fireman: { n: 'بدلة المطافي', ic: '🚒', g: 'm', gar: 'fireman', hide: 1 },
 };
-const CLOTH_REF = { rb_m_1: [.307, .169, .337], rb_m_2: [.14, .357, .303], rb_m_3: [.329, .345, .327], rb_m_4: [.255, .403, .453], rb_f_1: [.494, .316, .158], rb_f_2: [.486, .279, .141], rb_f_3: [.522, .541, .365], rb_f_4: [.668, .331, .205], rb_f_5: [.368, .321, .214] };
+const CLOTH_REF = { rb_m_1: [.307, .169, .337], rb_m_2: [.14, .357, .303], rb_m_3: [.329, .345, .327], rb_m_4: [.255, .403, .453], rb_f_1: [.494, .316, .158], rb_f_2: [.486, .279, .141], rb_f_3: [.522, .541, .365], rb_f_4: [.668, .331, .205], rb_f_5: [.368, .321, .214], rb_m_dm: [.217, .3, .157], rb_m_df: [.432, .511, .164] };
 const clothMasks = {};
 const clothMaskOf = n => clothMasks[n] || (clothMasks[n] = (() => { const t = texL.load(`models/${n}_cloth.png?v=1`); t.flipY = false; t.colorSpace = THREE.NoColorSpace; return t; })());
 function dressRb(ch, m, name) {
@@ -128,9 +131,11 @@ function dressRb(ch, m, name) {
 }
 
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
-const cache = {};
+const cache = {}, ready = {};
+// حركات الكبار: من أي شخصية متحمّلة فعلًا من نفس النوع، وإلا الأولى
+const clipsFor = async g => { const L = MODELS[g].filter(n => ready[n]); return (await loadGLB(L[0] || MODELS[g][0])).animations; };
 export const onGLB = { f: null, show: null };   // اللي بيجهّز الموديل قبل ما يبان (warm.js)
-export const loadGLB = name => cache[name] || (cache[name] = new Promise((res, rej) => loader.load(`models/${name}.glb?v=7`, g => { noLights(g.scene); if (onGLB.f) try { onGLB.f(g); } catch { } res(g); }, undefined, rej)));
+export const loadGLB = name => cache[name] || (cache[name] = new Promise((res, rej) => loader.load(`models/${name}.glb?v=7`, g => { noLights(g.scene); if (onGLB.f) try { onGLB.f(g); } catch { } ready[name] = 1; res(g); }, undefined, rej)));
 // موديلات جاهزة جواها لمبات من بتوع اللي عملها (يراعات جوه الزرعة، وكشاف جوه الكنبة): بنشيلها عشان كانت بتتحسب على كل نقطة في الشاشة (نسخة 164)
 function noLights(sc) { const L = []; sc.traverse(o => { if (o.isLight) L.push(o); }); L.forEach(o => o.parent && o.parent.remove(o)); }
 
@@ -235,7 +240,7 @@ export class Avatar extends Character {
   setLook(l = {}) {
     super.setLook(l);
     const list = MODELS[this.g] || MODELS.m;
-    this.look.model = list.includes(l.model) ? l.model : list[0];
+    this.look.model = list.includes(l.model) || ELDERS[l.model] ? l.model : list[0];
     this.look.outfit = OUTFITS[l.outfit] ? l.outfit : 'home';
     if (this.look.model !== this.modelName) this.loadModel(this.look.model);
     else { applyRealLook(this); this.applyOutfit(); }
@@ -250,7 +255,7 @@ export class Avatar extends Character {
       // لبس بقطع حقيقية: الجاكيت/الفستان فوق الجسم، واللي تحته (القميص، البنطلون، الجزمة) بيتلوّن
       const gar = o && o.gar ? (typeof o.gar === 'string' ? (!o.g || o.g === g ? o.gar : null) : o.gar[g] || null) : null;
       const under = dressGar(this, gar);
-      this._skirt = under && ['galab', 'evening', 'dress', 'abaya', 'maidu', 'bride', 'swimf'].includes(gar) ? .03 : 0;   // سُمك الجيبة: الإيد فوق القماش مش تحته
+      this._skirt = under && ['galab', 'galabh', 'evening', 'dress', 'abaya', 'maidu', 'bride', 'swimf'].includes(gar) ? .03 : 0;   // سُمك الجيبة: الإيد فوق القماش مش تحته
       const c = under || (o && o[g]);
       U.uK.value = c ? 1 : 0; U.uPat.value = o && o.pat ? 1 : 0;
       if (c) { U.uTop.value.set(c[0]); U.uBot.value.set(c[1]); U.uShoe.value.set(c[2]); }
@@ -295,7 +300,7 @@ export class Avatar extends Character {
       this._ph = ph; this.holder.add(ph);
     }
     let g;
-    try { g = await loadGLB(name); } catch (e) { console.warn('model', e); if (this._ph) { this._ph.removeFromParent(); this._ph = null; } if (!this.fallback) { this.fallback = true; Character.prototype.build.call(this); super.setLook(this.look); } return; }
+    let clips; try { [g, clips] = await Promise.all([loadGLB(name), ELDERS[name] ? clipsFor(this.g === 'f' ? 'f' : 'm') : null]); } catch (e) { console.warn('model', e); if (this._ph) { this._ph.removeFromParent(); this._ph = null; } if (!this.fallback) { this.fallback = true; Character.prototype.build.call(this); super.setLook(this.look); } return; }
     if (this.modelName !== name) return;
     if (this._ph) { this._ph.removeFromParent(); this._ph = null; }
     this.freeModel();
@@ -306,14 +311,14 @@ export class Avatar extends Character {
       m.updateMatrixWorld(true);
       const box = new THREE.Box3().setFromObject(m, true), h = box.getSize(new THREE.Vector3()).y;
       this.rb = isRb(name);
-      const k = (this.rb ? (this.g === 'f' ? 1.9 : 2.0) : (this.g === 'f' ? 1.66 : 1.76)) / h;
-      if (this.rb) { m.scale.setScalar(k); this.realU = null; m.traverse(o => { if (o.isMesh && o.material.map) o.material.map.anisotropy = 4; }); try { dressRb(this, m, name); } catch (e) { console.warn('dress', e); } }
+      const k = (this.rb ? (this.g === 'f' ? 1.9 : 2.0) * (ELDERS[name] || 1) : (this.g === 'f' ? 1.66 : 1.76)) / h;
+      if (this.rb) { m.scale.setScalar(k); this.realU = null; m.traverse(o => { if (o.isMesh && o.material.map) o.material.map.anisotropy = 4; }); this.rbU = null; this.hairMats = []; if (!ELDERS[name] || this.g === 'm') try { dressRb(this, m, name); } catch (e) { console.warn('dress', e); } }
       else { m.scale.set(k * .9, k, k * .9); dressReal(this, m); }
     } else { m.scale.setScalar(SCALE); this.realU = null; }
     m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; if (this.root.userData.pick) o.userData.item = this.root.userData.pick; } });
     this.holder.add(m); this.model = m;
     this.mixer = new THREE.AnimationMixer(m);
-    this.clips = {}; g.animations.forEach(c => (this.clips[c.name] = c));
+    this.clips = {}; (clips || g.animations).forEach(c => (this.clips[c.name] = c));
     this.actions = {}; this.cur = null; this.armA = null; this._armOn = false; this.armBones = null; this._lb = null;
     // العضم المتخزّن من الموديل القديم لازم يتمسح، وإلا الإيدين بتروح لمكان الموديل القديم (ورا الشخصية)
     this.legBones = null; this.legIKB = null; this._kn = undefined; this._cb = null; this._pfChest = undefined; this._kb = null; this._kbM = null; this._hb = null; this._hbM = null; this._tvHand = undefined;

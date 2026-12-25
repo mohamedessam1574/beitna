@@ -2,7 +2,7 @@
 // فستان خروج، عباية. كل قطعة متفصّلة على جسم الشخصية نفسها (نفس العضم) فبتتحرك معاها في المشي والقعدة،
 // والجيبة الطويلة نازلة لحد الرجلين وبتمشي مع متوسط الرجلين عشان متتقطعش زي البنطلون.
 import * as THREE from 'three';
-import { bodyOf, infoOf, rigid } from './wear.js?v=186';
+import { bodyOf, infoOf, rigid } from './wear.js?v=187';
 
 const _v = new THREE.Vector3(), _c = new THREE.Color(), _o = new THREE.Vector3();
 const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -193,6 +193,18 @@ const SPECS = {
     }), mat: MAT.cloth() }];
     parts.push({ geo: skirt(I, bix, { t0: .04, t1: I.tFoot + .1, flare: .16, pf: .05, split: .2, legW: .97, folds: .05, col: () => G }), mat: MAT.cloth() });
     return { parts, under: [G, G, '#6b4a2e'] };
+  },
+  // 🏠 جلابية البيت بتاعة حماك: مقلّمة بالطول، وياقة القميص اللي تحتها باينة
+  galabh: (I, body, bix) => {
+    const G = '#b9c3c9';
+    const parts = [{ geo: shell(body, I, i => {
+      const c = I.CAT[i], t = I.T[i], lat = I.LAT[i], fw = I.FW[i];
+      if (c === 1) return I.U[i] < 1.005 ? { pf: .036 + .026 * sstep(.4, .95, I.U[i]), col: G } : null;
+      if (!torso(c) || t < -.06 || t > 1.0 || (t > .87 && Math.abs(lat) < .135)) return null;
+      return { pf: .042 - .02 * sstep(.09, 0, t), col: G };
+    }), mat: MAT.cloth() }];
+    parts.push({ geo: skirt(I, bix, { t0: .04, t1: I.tFoot + .1, flare: .15, pf: .048, split: .2, legW: .97, folds: .05, col: () => G }), mat: MAT.cloth() });
+    return { parts, under: [G, G, '#5a3f2a'] };
   },
   // 👗 فستان سهرة ستان طويل لحد الأرض بكُم طويل وحزام دهبي
   evening: (I, body, bix) => {

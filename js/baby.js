@@ -1,15 +1,15 @@
 // النونة: الطلب ← الحمل ← الولادة ← الاسم ← الرعاية والكبر
 import * as THREE from 'three';
-import { sfx, musicBoxNote } from './audio.js?v=186';
-import { playMini } from './minigames.js?v=186';
-import { addBody } from './bodies.js?v=186';
-import { loadGLB, onGLB } from './avatar.js?v=186';
-import { KidBody } from './kidmove.js?v=186';
-import { genesOf, monthsOf, heightOf, heightCm, teethOf } from './kidmesh.js?v=186';
-import { initKidHeart } from './kidheart.js?v=186';
-import { initKidPlay } from './kidplay.js?v=186';
-import { initKidOut } from './kidout.js?v=186';
-import { initKidLife } from './kidlife.js?v=186';
+import { sfx, musicBoxNote } from './audio.js?v=187';
+import { playMini } from './minigames.js?v=187';
+import { addBody } from './bodies.js?v=187';
+import { loadGLB, onGLB } from './avatar.js?v=187';
+import { KidBody } from './kidmove.js?v=187';
+import { genesOf, monthsOf, heightOf, heightCm, teethOf } from './kidmesh.js?v=187';
+import { initKidHeart } from './kidheart.js?v=187';
+import { initKidPlay } from './kidplay.js?v=187';
+import { initKidOut } from './kidout.js?v=187';
+import { initKidLife } from './kidlife.js?v=187';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NAMES = { f: ['ليلى', 'مريم', 'فريدة', 'حور', 'جنى', 'ملك', 'سلمى', 'كارما'], m: ['ياسين', 'آدم', 'يوسف', 'عمر', 'مالك', 'زين', 'سليم', 'حمزة'] };
@@ -220,7 +220,7 @@ export function initBaby(ctx) {
   const heart = initKidHeart(ctx, { char: () => ent && ent.char, months: () => monthsOf(ageDays()), g: () => b.g, name: nm, needs: () => b.needs || {}, words: () => b.words || {}, held: () => !!b.holder, inBed: () => stageOf() === 'infant' || !!b.bed || out.on, asleep: () => b.napUntil > now(),
     crying: () => lowNeed() < 22 && !big(stageOf()), shown: () => shown || (out.on && ctx.place() !== 'home'), life: () => life, pet: k => world.items[k], first: (k, x) => { if (k === 'baba' || k === 'mama') first('word', `أول كلمة: "${x.replace('!', '')}" 🥹`); } });
   const play = initKidPlay(ctx, { chairActs: () => { const m = monthsOf(ageDays()); return b.seat ? [{ id: 'unseat', label: 'نزّل' + them() + ' من الكرسي 🤲' }, { id: 'feed', label: 'أكّل' + them() + ' 🥣' }] : [{ id: 'feed', label: 'أكّل' + them() + ' هنا 🥣' }]; } });
-  const out = initKidOut(ctx, { ok: () => b.stage === 'baby' && !!ent, stay: () => !!b.stay, nap: () => b.napUntil > now(), life: () => life, feel: () => lowNeed() < 22 && !big(stageOf()) ? 'cry' : heart.mood() || 'ok' });
+  const out = initKidOut(ctx, { hold: (c, h, mm) => { const y = h.yaw; c.mode = 'lie'; c.root.position.set(h.pos.x + Math.sin(y) * .3, h.pos.y + 1.05, h.pos.z + Math.cos(y) * .3); if (mm < 6.5) c.cradled = placeCradle(c, h); else c.hip = placeHip(c, h); }, full: () => net.set('baby/needs', { h: 96, s: 92, c: 96, f: 96, t: now() }), ok: () => b.stage === 'baby' && !!ent, stay: () => !!b.stay, nap: () => b.napUntil > now(), life: () => life, feel: () => lowNeed() < 22 && !big(stageOf()) ? 'cry' : heart.mood() || 'ok' });
   const chairAge = () => { const m = monthsOf(ageDays()); return m >= 6 && m < 42; };
   const lowNeed = () => { const n = b.needs || {}; return Math.min(n.h ?? 100, n.s ?? 100, n.c ?? 100, n.f ?? 100); };
   // مكان البيبي جوه السرير (بيحترم لو السرير اتحرك أو اتلف)
@@ -717,5 +717,5 @@ export function initBaby(ctx) {
     maidHold: on => net.update('baby', { holder: on ? 'maid' : null, bed: null }),
     maidFeed: () => bump({ h: 65, f: 6 }),
   };
-  return { ...maid, realDbg: () => realDbg, life, get ent() { return ent; }, update: dt => { try { updateMobile(dt); } catch (e) { console.warn('mobile', e); } (shown || (out.on || (ent && ent.wasOut))) && update(dt); }, goOut: alone => { out.leave(alone); if (ent) ent.tag.el.classList.toggle('hide', !shown && !out.on); }, outRow: () => b.stage === 'baby' && ent ? `<label style="display:flex;align-items:center;gap:8px;margin:0 2px 10px;font-weight:800"><input type="checkbox" id="tripKid" ${b.stay ? '' : 'checked'} style="width:20px;height:20px"> ${esc(nm())} ${b.g === 'f' ? 'جاية' : 'جاي'} معاكم ${monthsOf(ageDays()) < 30 ? 'بعربيته' + (b.g === 'f' ? 'ا' : '') : ''} 👶</label>` : '', outSet: v => net.set('baby/stay', v ? null : 1), out, act, crib, panel, setVisible, get stage() { return b.stage; }, get info() { return b.stage === 'baby' && ent ? { name: nm(), g: b.g, st: stageOf() } : null; } };
+  return { ...maid, kidMonths: () => monthsOf(ageDays()), outWith: () => out.on && !out.gm(), atGran: () => (out.gm() ? out.gm().w : null), toGran: w => out.stayAt(w), fromGran: () => out.take(), granBack: () => out.back(), granTill: () => out.gm()?.until, realDbg: () => realDbg, life, get ent() { return ent; }, update: dt => { try { updateMobile(dt); } catch (e) { console.warn('mobile', e); } (shown || (out.on || (ent && ent.wasOut))) && update(dt); }, goOut: alone => { out.leave(alone); if (ent) ent.tag.el.classList.toggle('hide', !shown && !out.on); }, outRow: () => b.stage === 'baby' && ent ? `<label style="display:flex;align-items:center;gap:8px;margin:0 2px 10px;font-weight:800"><input type="checkbox" id="tripKid" ${b.stay ? '' : 'checked'} style="width:20px;height:20px"> ${esc(nm())} ${b.g === 'f' ? 'جاية' : 'جاي'} معاكم ${monthsOf(ageDays()) < 30 ? 'بعربيته' + (b.g === 'f' ? 'ا' : '') : ''} 👶</label>` : '', outSet: v => net.set('baby/stay', v ? null : 1), out, act, crib, panel, setVisible, get stage() { return b.stage; }, get info() { return b.stage === 'baby' && ent ? { name: nm(), g: b.g, st: stageOf() } : null; } };
 }

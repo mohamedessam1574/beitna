@@ -1,8 +1,8 @@
 // 🏙️ مدينة صغيرة بشوارع مصرية (نسخة 154، طلب محمد): 3 شوارع بالطول و4 بالعرض وكورنيش، بإشارات ومطبات وعبور مشاة وعمارات ومحلات.
 // كل حتة مدموجة في قطع قليلة عشان الموبايل، واللي بعيد في الضباب مبيترسمش.
 import * as THREE from 'three';
-import { facadeAtlas, shopAtlas, roadTex, paveTex, signTex } from './citytex.js?v=186';
-import { plantTrees } from './flora.js?v=186';
+import { facadeAtlas, shopAtlas, roadTex, paveTex, signTex } from './citytex.js?v=187';
+import { plantTrees } from './flora.js?v=187';
 
 export const VX = [-130, 0, 130], HZ = [0, -130, -260, -390];
 export const isMain = (ax, i) => ax === 'v' ? i === 1 : i === 3;
@@ -20,6 +20,7 @@ export const LOTS = {
   food: { ax: 'v', i: 2, side: 1, a: -352, b: -318, depth: 25, name: 'المطعم' },
   fair: { ax: 'v', i: 0, side: -1, a: -345, b: -309, depth: 27, name: 'الملاهي' },
   beach: { ax: 'h', i: 3, side: -1, a: -80, b: -44, depth: 21, name: 'البحر' },
+  inm: { ax: 'v', i: 2, side: 1, a: -112, b: -80, depth: 22, name: 'بيت الأهل' },
   gas: { ax: 'v', i: 1, side: 1, a: -86, b: -50, depth: 23, name: 'البنزينة' },
 };
 export const HOME = { x: -95, z: 4.95, yaw: Math.PI / 2 };
@@ -221,6 +222,8 @@ export function buildCity(scene, { loadGLB } = {}) {
     if (id === 'fair') { wall(D, L.a, D, m - 5, 2.6, col('#3f7f9e')); wall(D, m + 5, D, L.b, 2.6, col('#3f7f9e')); for (const k of [-5.6, 5.6]) { const [x, z] = at(D, m + k); C.box(x, 0, z, 1.6, 8, 1.6, 0, col('#e0b13a')); C.cyl(x, 8, z, 1.1, .1, 1.6, 8, col('#c43f3a')); } sign(['مدينة ملاهي الفرحة'], m, D - .9, 6.6, 9.8, 1.9, { bg: '#b8332f', fg: '#fff0b8' }); // عجلة باينة من بعيد
       const wg = new B3(), [wx, wz] = at(D + 16, m + 9); for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283, q0 = V(wx, 12 + Math.sin(a) * 9.5, wz + Math.cos(a) * 9.5); wg.box(q0.x, q0.y - .7, q0.z, 1.3, 1.3, 1.3, 0, col(['#3b7be0', '#d9412e', '#f2c14e', '#2f9e6a'][i % 4])); } add(wg.mesh(mC)); const ring = new THREE.Mesh(new THREE.TorusGeometry(9.5, .13, 6, 40), new THREE.MeshStandardMaterial({ color: '#e9e6dc', roughness: .5 })); ring.rotation.y = Math.PI / 2; ring.position.set(wx, 12, wz); g.add(ring); const sp = new B3(); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI, d = V(0, Math.sin(a), Math.cos(a)).multiplyScalar(9.5), n = V(1, 0, 0), t = V().crossVectors(d, n).normalize().multiplyScalar(.09), c0 = V(wx, 12, wz); sp.quad(c0.clone().sub(d).sub(t), c0.clone().add(d).sub(t), c0.clone().add(d).add(t), c0.clone().sub(d).add(t), n, null, col('#e9e6dc')); sp.quad(c0.clone().sub(d).add(t), c0.clone().add(d).add(t), c0.clone().add(d).sub(t), c0.clone().sub(d).sub(t), n.clone().negate(), null, col('#e9e6dc')); } sp.box(wx, 0, wz - 3.4, .5, 12.6, .5, 0, col('#d8d4c8')); sp.box(wx, 0, wz + 3.4, .5, 12.6, .5, 0, col('#d8d4c8')); add(sp.mesh(mC)); }
     if (id === 'beach') { const [x0, z0] = at(D, m); C.box(x0, 0, z0 - .2, L.b - L.a, .5, .3, 0, col('#efe9da')); for (const k of [-15, -9, 9, 15]) { const [x, z] = at(D + 5 + (k % 2) * 2, m + k); C.cyl(x, -1.5, z, .05, .05, 2.7, 6, col('#eee')); C.cyl(x, 1.0, z, 1.7, .05, .7, 12, col(['#d9412e', '#3b7be0', '#f2c14e', '#2f9e6a'][(k + 15) % 4])); } sign(['شاطئ النورس'], m, D - .4, 4.2, 7.5, 1.5, { bg: '#1c6f96', fg: '#ffffff' }); for (const k of [-3.9, 3.9]) { const [x, z] = at(D - .3, m + k); C.box(x, 0, z, .22, 4.9, .22, 0, col('#f1f0ea')); } }
+    // بيت الأهل (نسخة 187): عمارة سكنية بمدخل ومحل وساحة صغيرة قدامها
+    if (id === 'inm' || id === 'inf') { const [bx, bz] = at(D + .1, m); building(ch, bx, bz, L.b - L.a - 1, 12, ry, id === 'inm' ? 6 : 7, id === 'inm' ? 4117 : 5231); const [ax, az] = at(D - .9, m); C.box(ax, 3.4, az, v ? 1.8 : 4.4, .16, v ? 4.4 : 1.8, 0, col('#e8dcc0'), true); for (const k of [-1.9, 1.9]) { const [x, z] = at(D - .25, m + k); C.box(x, 0, z, .34, 3.5, .34, 0, col('#d8c49a')); } sign([id === 'inm' ? 'عمارة الياسمين' : 'عمارة الفل'], m, D - 1.82, 3.62, 4.2, .72, { bg: '#2f4a3f', fg: '#ffe8bf' }); }
     if (id === 'gas') { // البنزينة: مظلة وطلمبات ومحل
       const [cx, cz] = at(9.5, m); C.box(cx, 5, cz, v ? 11 : 24, .7, v ? 24 : 11, 0, col('#e9ebec'), true); C.box(cx, 5.12, cz, v ? 11.1 : 24.1, .28, v ? 24.1 : 11.1, 0, col('#1f7a4a')); for (const k of [-7.5, 7.5]) { const [x, z] = at(9.5, m + k); C.box(x, 0, z, .45, 5, .45, 0, col('#dfe2e3')); C.box(x, 0, z, 1.2, .18, v ? 4.2 : 1.2, 0, col('#c9c6bc')); for (const s of [-1.1, 1.1]) { const px = v ? x : x + s, pz = v ? z + s : z; C.box(px, .18, pz, .62, 1.75, .82, 0, col('#1f7a4a')); C.box(px, 1.2, pz, .66, .5, .6, 0, col('#dfe6e8')); C.box(px, .5, pz, .7, .2, .2, 0, col('#22262a')); } }
       const [sx, sz] = at(D - 3.2, m); C.box(sx, 0, sz, v ? 6 : 26, 3.8, v ? 26 : 6, 0, col('#e6dfd0')); facadeOn(10, m, 22, .3, 2.7, D - 6.25, 7); sign(['بنزينة الطريق'], m, 3.85, 5.36, 9, .62, { bg: '#1f7a4a', fg: '#ffffff', border: false }); L.pumps = [-7.5, 7.5].map(k => { const [x, z] = at(9.5, m + k); return { x, z }; }); }

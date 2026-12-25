@@ -1,13 +1,15 @@
 // أماكن الخروجات: البحر، السينما، المطعم، الملاهي
 import * as THREE from 'three';
-import { Grid } from './path.js?v=186';
-import * as T from './textures.js?v=186';
+import { Grid } from './path.js?v=187';
+import * as T from './textures.js?v=187';
 
+export const MYG = { g: 'm' };   // بيت ماما بتاعته هو بيت حماتها هي (نسخة 187)
 export const PLACES = {
   beach: { name: 'البحر', icon: '🏖️', cost: 15 },
   cinema: { name: 'السينما', icon: '🎬', cost: 20 },
   food: { name: 'المطعم', icon: '🍔', cost: 20 },
   fair: { name: 'الملاهي', icon: '🎡', cost: 25 },
+  inm: { get name() { return MYG.g === 'f' ? 'بيت حماتك' : 'بيت ماما'; }, icon: '🏠', cost: 15, inl: 'm' },
 };
 
 export function buildDests(scene, world, loadProp) {

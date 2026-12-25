@@ -30,9 +30,9 @@ function belt(h) { const k = '#23252b', L = [], P = [[.062, .425, -.030], [.058,
 export function initKidOut(ctx, B) {
   const { net, scene } = ctx, now = () => net.now(); let v = null, st = null, cs = null, blt = null, S = null, run = 0, home = 0, inCar = null, wK = 0;
   net.on('kidout', x => { v = x || null; });
-  const alive = u => u === net.uid || ctx.onlineUids().includes(u), on = () => !!(v && now() - (v.t || 0) < 5 * 36e5);
+  const alive = u => u === net.uid || ctx.onlineUids().includes(u), on = () => !!(v && (v.by === 'gm' || now() - (v.t || 0) < 5 * 36e5)), gm = () => (v && v.by === 'gm' ? v : null);
   // السواق بيقرر وهو طالع: بتيجي معاكم إلا لو اخترتوا تسيبوها، أو في حد قاعد معاها في البيت
-  function leave(alone) { if (!B.ok()) return; const stay = B.stay() || (alone && ctx.onlineUids().length > 0); if (stay) { if (v) net.set('kidout', null); return; } net.set('kidout', { by: net.uid, t: now() }); v = { by: net.uid, t: now() }; net.update('baby', { holder: null, seat: null, bed: null }); }
+  function leave(alone) { if (!B.ok() || gm()) return; const stay = B.stay() || (alone && ctx.onlineUids().length > 0); if (stay) { if (v) net.set('kidout', null); return; } net.set('kidout', { by: net.uid, t: now() }); v = { by: net.uid, t: now() }; net.update('baby', { holder: null, seat: null, bed: null }); }
   const chars = () => ctx.placeChars(), pusher = () => { const L = chars(); if (!v) return null; const c = v.by === net.uid ? ctx.me() : ctx.charOf(v.by); return c && L.includes(c) ? c : L.includes(ctx.me()) && !alive(v.by) ? ctx.me() : c && alive(v.by) ? null : L[0] || null; };
   const strap = c => { if (!blt || Math.abs(blt.userData.h - c.h) > .01) { if (blt) { blt.parent && blt.parent.remove(blt); blt.geometry.dispose(); } blt = belt(c.h); blt.userData.h = c.h; } if (blt.parent !== c.root) c.root.add(blt); blt.visible = true; blt.rotation.x = -(c.recline || 0) * .9; };
   const off = c => { if (blt) blt.visible = false; if (inCar) { inCar.remove(c.root); scene.add(c.root); c.root.scale.setScalar(1); c.root.rotation.set(0, 0, 0); inCar = null; } if (cs) cs.visible = false; if (st) st.visible = false; S = null; };
@@ -40,14 +40,17 @@ export function initKidOut(ctx, B) {
   function update(dt, c, m) {
     const pl = ctx.place(), g = c.g !== 'm';
     if (!on()) { if (S || inCar) off(c); return false; }
+    // عند تيتة (نسخة 187): مش معاكم ولا في البيت، ولو في بيتها فهي شايلاها
+    let own = null; { const V1 = ctx.venue(), h = V1 && V1.kidHolder ? V1.kidHolder() : null; if (h && h !== 'hide' && m < 40) { if (inCar) off(c); if (st) st.visible = false; if (blt) blt.visible = false; S = null; c.hold[0] = c.hold[1] = null; c.arms = null; c.legs = null; c.inCrib = false; c.seated = false; c.held = true; c.pinned = true; c.feel = 'smile'; c.root.visible = true; B.hold(c, h, m); return true; } if (h && m < 40) { c.root.visible = false; if (st) st.visible = false; S = null; return true; } if (h) own = V1.kidHolder(true); }
+    if (gm() && !own) { if (S || inCar) off(c); c.root.visible = false; if (now() > v.until) { B.full(); net.set('kidout', null); v = null; ctx.toast('إيلين رجعت من عند تيتة، واكلة ونايمة وزي الفل', 4000); } return true; }
     if (pl === 'home') { if (S || inCar) off(c); if (v.by === net.uid) { if ((home += dt) > .6) { home = 0; net.set('kidout', null); v = null; } } else if (!alive(v.by) && now() - v.t > 60000) { net.set('kidout', null); v = null; } c.root.visible = false; return true; }
-    home = 0; const T = ctx.tripCar();
+    home = 0; const T = own ? null : ctx.tripCar();
     c.hold[0] = c.hold[1] = null; c.arms = null; c.legs = null; c.held = false; c.inCrib = false; c.cradled = c.hip = false; c.seated = false; c.feel = B.feel(); c.pinned = true;
     if (T) {   // في العربية: كرسي أطفال على الكنبة اللي ورا
       const body = T.body, up = T.seat; if (inCar !== body) { off(c); inCar = body; if (!cs || cs.userData.g !== g) { cs = carSeat(g); cs.userData.g = g; } body.add(cs, c.root); body.updateWorldMatrix(true, false); const s = 1 / V().setFromMatrixScale(body.matrixWorld).x; cs.scale.setScalar(s); c.root.scale.setScalar(s); c.lastP.set(1e9, 0, 0); c.snap = true; }
       const big = m > 100, z = (T.P.deck === false ? -.98 : -.90) - .02; cs.visible = !big; cs.position.set(0, up.y - .10, z); cs.rotation.set(0, 0, 0); c.root.position.set(0, up.y + (big ? -.01 : .05), z + .02); c.root.rotation.set(0, 0, 0); c.yaw = c.targetYaw = 0; c.root.visible = true; c.mode = 'seat'; c.recline = m < 10 ? .30 : .12; c.arms = 'lap'; if (m < 40 && now() % 90000 > 45000) c.mode = 'seat', c.sleepy = true; else c.sleepy = false; if (big) { if (blt) blt.visible = false; } else strap(c); c.look = null; return true;
     }
-    if (inCar) off(c); c.sleepy = false; const V0 = ctx.venue(), w = pusher(); if (!V0 || !V0.grid || !w) { c.root.visible = false; if (st) st.visible = false; return true; }
+    if (inCar) off(c); c.sleepy = false; const V0 = ctx.venue(), w = own || pusher(); if (!V0 || !V0.grid || !w) { c.root.visible = false; if (st) st.visible = false; return true; }
     const G = V0.grid, fy = (x, z) => (V0.height ? V0.height(x, z) : 0), y = w.yaw, walk = !w.pose && (w.mode === 'idle' || w.mode === 'walk');
     if (!S || S.p !== pl) { S = { p: pl, x: w.pos.x + Math.sin(y) * .8, z: w.pos.z + Math.cos(y) * .8, yaw: y, v: 0 }; c.snap = true; c.lastP.set(1e9, 0, 0); c.post = 'stand'; }
     c.root.visible = true; const far = Math.hypot(w.pos.x - S.x, w.pos.z - S.z);
@@ -73,5 +76,5 @@ export function initKidOut(ctx, B) {
     S.x = L.L.x; S.z = L.L.z; c.root.position.set(S.x, fy(S.x, S.z), S.z); look(c, w); return true;
   }
   let lt = 0, lk = null; function look(c, w) { if ((lt -= .016) < 0) { lt = 2 + Math.random() * 4; const L = chars(); lk = Math.random() < .6 ? L[Math.random() * L.length | 0] : null; } if (lk && lk.root.visible && !c.napping) { c.look = c._lk || (c._lk = V()); c.look.copy(lk.pos); c.look.y += lk.pose ? 1.05 : 1.62; } else c.look = null; }
-  return { update, leave, get on() { return on(); }, get by() { return v && v.by; }, dbg: () => ({ v, S, car: !!inCar }) };
+  return { update, leave, gm, stayAt: w => { v = { by: 'gm', w, t: now(), until: now() + 2 * 36e5 }; net.set('kidout', v); }, take: () => { v = { by: net.uid, t: now() }; net.set('kidout', v); B.full(); }, back: () => { if (gm()) { v.until = 0; net.set('kidout/until', 0); } }, get on() { return on(); }, get by() { return v && v.by; }, dbg: () => ({ v, S, car: !!inCar }) };
 }

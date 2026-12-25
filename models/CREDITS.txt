@@ -4,3 +4,5 @@
 Optimized copies taken from the @netforge/asset-library-files npm package.
 
 kid.bin (v186) and ../textures/kid_skin.webp: the child at every age. Built from the MakeHuman base mesh, clothing helpers and morph targets (CC0 1.0, makehumancommunity.org, github.com/makehumancommunity/makehuman); simplified, clothed and rigged for this game. Skin texture made in code.
+
+rb_f_mm, rb_f_mf, rb_m_dm, rb_m_df (v187): the four grandparents, modified from Microsoft Rocketbox avatars (MIT License, see LICENSE-Rocketbox.md).

@@ -1,0 +1,246 @@
+up 9101 /Users/runner/work/beitna/beitna/games/new
+new webkit 17s both in CT3J7U Apple GPU | true | 3 | 390x780 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15
+new webkit 26s open a {"fps":29.1,"p95":90,"max":1911,"over50":35,"over100":17,"js":12.4}
+new webkit 26s     gap 3298 js 2915 links 0 tex 13.7 buf 0.1 covered
+new webkit 26s     gap 1911 js 1614 links 0 tex 10.5 buf 0.1 covered
+new webkit 26s     gap 1692 js 817 links 20 tex 17.3 buf 6.4 covered
+new webkit 26s     gap 649 js 643 links 0 tex 0.0 buf 0.6 
+new webkit 26s open b {"fps":42,"p95":55,"max":626,"over50":18,"over100":8,"js":6.9}
+new webkit 26s     gap 1188 js 1101 links 0 tex 17.1 buf 0.1 covered
+new webkit 26s     gap 951 js 863 links 5 tex 4.5 buf 0.1 covered
+new webkit 26s     gap 626 js 5 links 0 tex 0.0 buf 0.0 
+new webkit 26s     gap 585 js 536 links 2 tex 4.2 buf 0.2 covered
+new webkit 26s mem home a [637,70,38,102,99991]
+new webkit 26s mem home b [614,70,35,105,91067]
+new webkit 32s home a {"fps":54.3,"p95":28,"max":104,"over50":5,"over100":1,"js":6.7}
+new webkit 32s     gap 104 js 11 links 0 tex 0.0 buf 0.0 
+new webkit 32s home b {"fps":55.9,"p95":26,"max":168,"over50":1,"over100":1,"js":6.3}
+new webkit 32s     gap 168 js 8 links 0 tex 0.0 buf 0.0 
+new webkit 41s cinema a {"fps":58.5,"p95":23,"max":44,"over50":0,"over100":0,"js":3.8}
+new webkit 41s     gap 345 js 121 links 1 tex 0.0 buf 1.7 covered
+new webkit 41s     gap 284 js 10 links 0 tex 0.0 buf 0.0 covered
+new webkit 41s     gap 194 js 1 links 0 tex 0.0 buf 0.0 covered
+new webkit 41s     gap 169 js 1 links 0 tex 0.0 buf 0.0 covered
+new webkit 41s cinema b {"fps":48.6,"p95":30,"max":219,"over50":9,"over100":6,"js":5.7}
+new webkit 41s     gap 219 js 4 links 0 tex 0.0 buf 0.0 
+new webkit 41s     gap 208 js 4 links 0 tex 0.0 buf 0.0 
+new webkit 41s     gap 205 js 6 links 0 tex 0.0 buf 0.0 
+new webkit 41s     gap 180 js 8 links 0 tex 0.0 buf 0.0 
+new webkit 50s back a {"fps":58.1,"p95":22,"max":117,"over50":1,"over100":1,"js":5.5}
+new webkit 50s     gap 117 js 16 links 0 tex 0.0 buf 0.0 
+new webkit 50s back b {"fps":58.3,"p95":22,"max":102,"over50":1,"over100":1,"js":5.2}
+new webkit 50s     gap 102 js 8 links 0 tex 0.0 buf 0.0 
+new webkit 50s mem after cinema a [653,76,47,108,101347]
+new webkit 50s mem after cinema b [621,70,35,108,110630]
+new webkit 50s entered in 683
+new webkit 55s enter a {"fps":59.5,"p95":18,"max":30,"over50":0,"over100":0,"js":4.1}
+new webkit 55s     gap 887 js 742 links 2 tex 17.0 buf 11.5 covered
+new webkit 55s     gap 294 js 3 links 0 tex 0.0 buf 0.0 covered
+new webkit 55s     gap 155 js 5 links 0 tex 0.0 buf 0.0 covered
+new webkit 55s     gap 144 js 6 links 3 tex 5.1 buf 0.0 covered
+new webkit 55s enter b {"fps":55.4,"p95":23,"max":119,"over50":2,"over100":1,"js":4.1}
+new webkit 55s     gap 561 js 322 links 0 tex 11.3 buf 11.4 covered
+new webkit 55s     gap 276 js 266 links 1 tex 10.6 buf 0.0 covered
+new webkit 55s     gap 251 js 6 links 0 tex 0.0 buf 0.0 covered
+new webkit 55s     gap 220 js 4 links 6 tex 1.0 buf 0.0 covered
+new webkit 55s mem flat a [739,114,52,88,121372]
+new webkit 55s mem flat b [710,108,43,90,121386]
+new webkit 74s greet a {"fps":57.3,"p95":22,"max":85,"over50":5,"over100":0,"js":4.6}
+new webkit 74s greet b {"fps":58.1,"p95":22,"max":63,"over50":3,"over100":0,"js":4.6}
+new webkit 95s salon a {"fps":49.4,"p95":41,"max":151,"over50":30,"over100":2,"js":6}
+new webkit 95s     gap 151 js 8 links 0 tex 0.1 buf 0.0 
+new webkit 95s     gap 106 js 7 links 0 tex 0.1 buf 0.0 
+new webkit 95s     gap 95 js 7 links 0 tex 0.1 buf 0.0 
+new webkit 95s     gap 94 js 14 links 0 tex 0.1 buf 0.0 
+new webkit 95s salon b {"fps":50.5,"p95":41,"max":162,"over50":28,"over100":3,"js":6.2}
+new webkit 95s     gap 162 js 7 links 0 tex 0.1 buf 0.0 
+new webkit 95s     gap 137 js 9 links 0 tex 0.1 buf 0.0 
+new webkit 95s     gap 133 js 9 links 0 tex 0.1 buf 0.0 
+new webkit 95s     gap 96 js 11 links 0 tex 0.1 buf 0.0 
+new webkit 132s cook a {"fps":49.2,"p95":41,"max":472,"over50":45,"over100":4,"js":5.4}
+new webkit 132s     gap 472 js 3 links 0 tex 0.1 buf 0.0 
+new webkit 132s     gap 148 js 4 links 0 tex 0.1 buf 0.0 
+new webkit 132s     gap 141 js 10 links 0 tex 0.1 buf 0.0 
+new webkit 132s     gap 106 js 4 links 0 tex 0.1 buf 0.0 
+new webkit 132s cook b {"fps":49.5,"p95":40,"max":478,"over50":47,"over100":5,"js":5.2}
+new webkit 132s     gap 478 js 2 links 0 tex 0.1 buf 0.0 
+new webkit 132s     gap 127 js 13 links 0 tex 0.1 buf 0.0 
+new webkit 132s     gap 116 js 3 links 0 tex 0.1 buf 0.0 
+new webkit 132s     gap 115 js 6 links 0 tex 0.1 buf 0.0 
+new webkit 132s cook ["in",70,{"mom":["stove",1,"cook",-3.35,-3.38],"dad":["tv",1,"sit",2.4,1.25]},"who hi dhi gift step sit jgo juice chat c1 cook ask"]
+new webkit 171s eat a {"fps":52.1,"p95":34,"max":152,"over50":27,"over100":6,"js":5.6}
+new webkit 171s     gap 152 js 8 links 0 tex 0.1 buf 0.0 
+new webkit 171s     gap 142 js 3 links 0 tex 0.1 buf 0.0 
+new webkit 171s     gap 138 js 5 links 0 tex 0.1 buf 0.0 
+new webkit 171s     gap 134 js 4 links 0 tex 0.1 buf 0.0 
+new webkit 172s eat b {"fps":52.4,"p95":36,"max":167,"over50":31,"over100":6,"js":5.7}
+new webkit 172s     gap 167 js 4 links 0 tex 0.1 buf 0.0 
+new webkit 172s     gap 134 js 3 links 0 tex 0.1 buf 0.0 
+new webkit 172s     gap 121 js 91 links 0 tex 0.1 buf 0.0 
+new webkit 172s     gap 117 js 7 links 0 tex 0.1 buf 0.0 
+new webkit 208s tea ["tea",69,{"mom":["clear",0,"walk",-3.73,-0.29],"dad":["tv",0,"walk",1.49,1.91]},"who hi dhi gift step sit jgo juice chat c1 cook ask c2 c3 lay dt mt clear"]
+new webkit 235s tea a {"fps":52,"p95":36,"max":184,"over50":40,"over100":6,"js":5.8}
+new webkit 235s     gap 184 js 5 links 0 tex 0.1 buf 0.0 
+new webkit 235s     gap 181 js 9 links 0 tex 0.1 buf 0.0 
+new webkit 235s     gap 138 js 10 links 0 tex 0.1 buf 0.0 
+new webkit 235s     gap 135 js 7 links 0 tex 0.1 buf 0.0 
+new webkit 236s tea b {"fps":52.5,"p95":37,"max":181,"over50":43,"over100":4,"js":5.7}
+new webkit 236s     gap 181 js 9 links 0 tex 0.1 buf 0.0 
+new webkit 236s     gap 124 js 7 links 0 tex 0.1 buf 0.0 
+new webkit 236s     gap 110 js 5 links 0 tex 0.1 buf 0.0 
+new webkit 236s     gap 105 js 8 links 0 tex 0.1 buf 0.0 
+new webkit 251s left [null,75,{},""]
+new webkit 251s leave a {"fps":28.6,"p95":112,"max":322,"over50":67,"over100":27,"js":7.2}
+new webkit 251s     gap 322 js 49 links 0 tex 0.0 buf 0.0 
+new webkit 251s     gap 293 js 6 links 0 tex 0.1 buf 0.0 
+new webkit 251s     gap 227 js 7 links 0 tex 0.1 buf 0.0 
+new webkit 251s     gap 208 js 7 links 0 tex 0.1 buf 0.0 
+new webkit 251s leave b {"fps":28.7,"p95":100,"max":379,"over50":70,"over100":22,"js":6.8}
+new webkit 251s     gap 379 js 8 links 0 tex 0.1 buf 0.0 
+new webkit 251s     gap 369 js 3 links 0 tex 0.1 buf 0.0 
+new webkit 251s     gap 337 js 28 links 0 tex 0.0 buf 0.0 
+new webkit 251s     gap 309 js 5 links 0 tex 0.1 buf 0.0 
+new webkit 260s mem home again a [685,87,53,105,97211]
+new webkit 260s mem home again b [656,81,45,111,100851]
+new webkit 260s home2 a {"fps":55,"p95":31,"max":50,"over50":0,"over100":0,"js":6.2}
+new webkit 260s home2 b {"fps":55.1,"p95":29,"max":52,"over50":0,"over100":0,"js":6.1}
+new webkit 261s errs a []
+new webkit 261s errs b []
+new webkit 261s END {"opena":{"fps":29.1,"p95":90,"max":1911,"over50":35,"over100":17,"js":12.4},"openb":{"fps":42,"p95":55,"max":626,"over50":18,"over100":8,"js":6.9},"homea":{"fps":54.3,"p95":28,"max":104,"over50":5,"over100":1,"js":6.7},"homeb":{"fps":55.9,"p95":26,"max":168,"over50":1,"over100":1,"js":6.3},"cinemaa":{"fps":58.5,"p95":23,"max":44,"over50":0,"over100":0,"js":3.8},"cinemab":{"fps":48.6,"p95":30,"max":219,"over50":9,"over100":6,"js":5.7},"backa":{"fps":58.1,"p95":22,"max":117,"over50":1,"over100":1,"js":5.5},"backb":{"fps":58.3,"p95":22,"max":102,"over50":1,"over100":1,"js":5.2},"entera":{"fps":59.5,"p95":18,"max":30,"over50":0,"over100":0,"js":4.1},"enterb":{"fps":55.4,"p95":23,"max":119,"over50":2,"over100":1,"js":4.1},"greeta":{"fps":57.3,"p95":22,"max":85,"over50":5,"over100":0,"js":4.6},"greetb":{"fps":58.1,"p95":22,"max":63,"over50":3,"over100":0,"js":4.6},"salona":{"fps":49.4,"p95":41,"max":151,"over50":30,"over100":2,"js":6},"salonb":{"fps":50.5,"p95":41,"max":162,"over50":28,"over100":3,"js":6.2},"cooka":{"fps":49.2,"p95":41,"max":472,"over50":45,"over100":4,"js":5.4},"cookb":{"fps":49.5,"p95":40,"max":478,"over50":47,"over100":5,"js":5.2},"eata":{"fps":52.1,"p95":34,"max":152,"over50":27,"over100":6,"js":5.6},"eatb":{"fps":52.4,"p95":36,"max":167,"over50":31,"over100":6,"js":5.7},"teaa":{"fps":52,"p95":36,"max":184,"over50":40,"over100":6,"js":5.8},"teab":{"fps":52.5,"p95":37,"max":181,"over50":43,"over100":4,"js":5.7},"leavea":{"fps":28.6,"p95":112,"max":322,"over50":67,"over100":27,"js":7.2},"leaveb":{"fps":28.7,"p95":100,"max":379,"over50":70,"over100":22,"js":6.8},"home2a":{"fps":55,"p95":31,"max":50,"over50":0,"over100":0,"js":6.2},"home2b":{"fps":55.1,"p95":29,"max":52,"over50":0,"over100":0,"js":6.1}}
+up 9102 /Users/runner/work/beitna/beitna/games/new
+new chromium 23s both in RB97FW ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version) | true | 3 | 390x780 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.8219.4 Safari/537.36
+new chromium 32s open a {"fps":17.2,"p95":147,"max":3054,"over50":58,"over100":33,"js":12.5}
+new chromium 32s     gap 3374 js 0 links 0 tex 4.9 buf 0.0 covered
+new chromium 32s     gap 3054 js 2928 links 5 tex 5.2 buf 0.3 covered
+new chromium 32s     gap 2476 js 2459 links 20 tex 17.3 buf 6.4 covered
+new chromium 32s     gap 1929 js 3 links 0 tex 0.0 buf 0.0 
+new chromium 32s open b {"fps":33.8,"p95":98,"max":253,"over50":34,"over100":14,"js":9.5}
+new chromium 32s     gap 500 js 26 links 2 tex 0.0 buf 0.0 covered
+new chromium 32s     gap 450 js 5 links 0 tex 0.0 buf 0.0 covered
+new chromium 32s     gap 419 js 410 links 0 tex 9.4 buf 0.0 covered
+new chromium 32s     gap 403 js 109 links 5 tex 4.6 buf 0.1 covered
+new chromium 32s mem home a [668,74,43,126,129285]
+new chromium 32s mem home b [646,75,41,132,120307]
+new chromium 38s home a {"fps":35.2,"p95":64,"max":219,"over50":16,"over100":6,"js":8.3}
+new chromium 38s     gap 219 js 2 links 0 tex 0.0 buf 0.0 
+new chromium 38s     gap 157 js 3 links 0 tex 0.0 buf 0.0 
+new chromium 38s     gap 148 js 7 links 0 tex 0.0 buf 0.0 
+new chromium 38s     gap 137 js 7 links 0 tex 0.0 buf 0.0 
+new chromium 38s home b {"fps":34.9,"p95":78,"max":195,"over50":17,"over100":8,"js":7.8}
+new chromium 38s     gap 195 js 2 links 0 tex 0.0 buf 0.0 
+new chromium 38s     gap 148 js 6 links 0 tex 0.0 buf 0.0 
+new chromium 38s     gap 143 js 4 links 0 tex 0.0 buf 0.0 
+new chromium 38s     gap 136 js 4 links 0 tex 0.0 buf 0.0 
+new chromium 46s cinema a {"fps":36.7,"p95":102,"max":208,"over50":17,"over100":10,"js":4}
+new chromium 46s     gap 824 js 3 links 0 tex 0.0 buf 0.0 covered
+new chromium 46s     gap 294 js 19 links 0 tex 0.0 buf 0.0 covered
+new chromium 46s     gap 228 js 1 links 0 tex 0.0 buf 0.0 covered
+new chromium 46s     gap 212 js 210 links 0 tex 13.5 buf 0.1 covered
+new chromium 46s cinema b {"fps":32.8,"p95":102,"max":418,"over50":28,"over100":15,"js":8.2}
+new chromium 46s     gap 418 js 14 links 0 tex 0.0 buf 0.0 
+new chromium 46s     gap 181 js 7 links 0 tex 0.0 buf 0.0 
+new chromium 46s     gap 181 js 7 links 0 tex 0.0 buf 0.0 
+new chromium 46s     gap 181 js 47 links 0 tex 0.0 buf 0.0 
+new chromium 56s back a {"fps":40.4,"p95":58,"max":132,"over50":24,"over100":7,"js":7.2}
+new chromium 56s     gap 132 js 7 links 0 tex 0.0 buf 0.0 
+new chromium 56s     gap 126 js 3 links 0 tex 0.0 buf 0.0 
+new chromium 56s     gap 125 js 6 links 0 tex 0.0 buf 0.0 
+new chromium 56s     gap 122 js 5 links 0 tex 0.0 buf 0.0 
+new chromium 56s back b {"fps":39.9,"p95":60,"max":134,"over50":22,"over100":6,"js":6.8}
+new chromium 56s     gap 134 js 7 links 0 tex 0.0 buf 0.0 
+new chromium 56s     gap 131 js 6 links 0 tex 0.0 buf 0.0 
+new chromium 56s     gap 128 js 35 links 0 tex 0.0 buf 0.0 
+new chromium 56s     gap 126 js 7 links 0 tex 0.0 buf 0.0 
+new chromium 56s mem after cinema a [679,81,53,126,130305]
+new chromium 56s mem after cinema b [647,75,41,130,139536]
+new chromium 57s entered in 1119
+new chromium 61s enter a {"fps":35.1,"p95":71,"max":113,"over50":18,"over100":1,"js":4.4}
+new chromium 61s     gap 342 js 3 links 0 tex 0.0 buf 0.0 covered
+new chromium 61s     gap 302 js 2 links 0 tex 0.0 buf 0.0 covered
+new chromium 61s     gap 204 js 179 links 0 tex 10.7 buf 11.4 covered
+new chromium 61s     gap 174 js 4 links 0 tex 0.1 buf 0.0 covered
+new chromium 61s enter b {"fps":34.9,"p95":84,"max":128,"over50":18,"over100":3,"js":4.7}
+new chromium 61s     gap 569 js 2 links 0 tex 0.0 buf 0.0 covered
+new chromium 61s     gap 293 js 210 links 2 tex 17.1 buf 11.5 covered
+new chromium 61s     gap 192 js 190 links 0 tex 10.8 buf 0.0 covered
+new chromium 61s     gap 128 js 8 links 0 tex 0.0 buf 0.0 
+new chromium 61s mem flat a [769,119,58,88,121372]
+new chromium 61s mem flat b [733,113,48,90,121386]
+new chromium 81s greet a {"fps":22.4,"p95":112,"max":147,"over50":153,"over100":60,"js":6.1}
+new chromium 81s     gap 147 js 6 links 0 tex 0.1 buf 0.0 
+new chromium 81s     gap 143 js 4 links 0 tex 0.1 buf 0.0 
+new chromium 81s     gap 139 js 7 links 0 tex 0.1 buf 0.0 
+new chromium 81s     gap 138 js 7 links 0 tex 0.1 buf 0.0 
+new chromium 81s greet b {"fps":22.4,"p95":112,"max":146,"over50":150,"over100":61,"js":6.4}
+new chromium 81s     gap 146 js 3 links 0 tex 0.1 buf 0.0 
+new chromium 81s     gap 142 js 9 links 0 tex 0.1 buf 0.0 
+new chromium 81s     gap 140 js 5 links 0 tex 0.1 buf 0.0 
+new chromium 81s     gap 139 js 10 links 0 tex 0.1 buf 0.0 
+new chromium 103s salon a {"fps":22.1,"p95":119,"max":657,"over50":158,"over100":60,"js":6.5}
+new chromium 103s     gap 657 js 32 links 0 tex 0.1 buf 0.0 
+new chromium 103s     gap 489 js 8 links 0 tex 0.1 buf 0.0 
+new chromium 103s     gap 351 js 11 links 0 tex 0.1 buf 0.0 
+new chromium 103s     gap 152 js 5 links 0 tex 0.1 buf 0.0 
+new chromium 103s salon b {"fps":22.3,"p95":118,"max":588,"over50":158,"over100":61,"js":7.2}
+new chromium 103s     gap 588 js 36 links 0 tex 0.1 buf 0.0 
+new chromium 103s     gap 485 js 9 links 0 tex 0.1 buf 0.0 
+new chromium 103s     gap 406 js 9 links 0 tex 0.1 buf 0.0 
+new chromium 103s     gap 153 js 4 links 0 tex 0.1 buf 0.0 
+new chromium 139s cook a {"fps":22,"p95":123,"max":157,"over50":261,"over100":116,"js":6}
+new chromium 139s     gap 157 js 2 links 0 tex 0.1 buf 0.0 
+new chromium 139s     gap 147 js 9 links 0 tex 0.1 buf 0.0 
+new chromium 139s     gap 144 js 3 links 0 tex 0.1 buf 0.0 
+new chromium 139s     gap 141 js 12 links 0 tex 0.1 buf 0.0 
+new chromium 139s cook b {"fps":22,"p95":123,"max":157,"over50":260,"over100":114,"js":6.5}
+new chromium 139s     gap 157 js 4 links 0 tex 0.1 buf 0.0 
+new chromium 139s     gap 147 js 10 links 0 tex 0.1 buf 0.0 
+new chromium 139s     gap 144 js 3 links 0 tex 0.1 buf 0.0 
+new chromium 139s     gap 142 js 12 links 0 tex 0.1 buf 0.0 
+new chromium 139s cook ["in",71,{"mom":["stove",1,"cook",-3.35,-3.38],"dad":["tv",1,"sit",2.4,1.25]},"who hi dhi gift step sit jgo juice chat c1 cook ask"]
+new chromium 179s eat a {"fps":31.6,"p95":109,"max":458,"over50":201,"over100":89,"js":7.1}
+new chromium 179s     gap 458 js 419 links 0 tex 0.1 buf 0.0 
+new chromium 179s     gap 185 js 100 links 0 tex 0.1 buf 0.0 
+new chromium 179s     gap 165 js 7 links 0 tex 0.1 buf 0.0 
+new chromium 179s     gap 152 js 73 links 0 tex 0.1 buf 0.0 
+new chromium 179s eat b {"fps":31.3,"p95":109,"max":488,"over50":200,"over100":87,"js":7.7}
+new chromium 179s     gap 488 js 462 links 0 tex 0.1 buf 0.0 
+new chromium 179s     gap 185 js 172 links 0 tex 0.1 buf 0.0 
+new chromium 179s     gap 179 js 8 links 0 tex 0.1 buf 0.0 
+new chromium 179s     gap 166 js 7 links 0 tex 0.1 buf 0.0 
+new chromium 215s tea ["tea",70,{"mom":["clear",0,"walk",-3.79,-0.29],"dad":["tv",0,"walk",1.21,1.91]},"who hi dhi gift step sit jgo juice chat c1 cook ask c2 c3 lay dt mt clear"]
+new chromium 242s tea a {"fps":21.4,"p95":118,"max":164,"over50":480,"over100":196,"js":6.6}
+new chromium 242s     gap 164 js 6 links 0 tex 0.1 buf 0.0 
+new chromium 242s     gap 156 js 8 links 0 tex 0.1 buf 0.0 
+new chromium 242s     gap 151 js 4 links 0 tex 0.1 buf 0.0 
+new chromium 242s     gap 147 js 11 links 0 tex 0.1 buf 0.0 
+new chromium 242s tea b {"fps":21.4,"p95":118,"max":156,"over50":481,"over100":198,"js":6.8}
+new chromium 242s     gap 156 js 9 links 0 tex 0.1 buf 0.0 
+new chromium 242s     gap 151 js 5 links 0 tex 0.1 buf 0.0 
+new chromium 242s     gap 147 js 8 links 0 tex 0.1 buf 0.0 
+new chromium 242s     gap 147 js 7 links 0 tex 0.1 buf 0.0 
+new chromium 257s left [null,76,{},""]
+new chromium 258s leave a {"fps":31.2,"p95":110,"max":139,"over50":88,"over100":37,"js":5.2}
+new chromium 258s     gap 139 js 9 links 0 tex 0.1 buf 0.0 
+new chromium 258s     gap 139 js 8 links 0 tex 0.0 buf 0.0 
+new chromium 258s     gap 136 js 10 links 0 tex 0.0 buf 0.0 
+new chromium 258s     gap 134 js 5 links 0 tex 0.0 buf 0.0 
+new chromium 258s leave b {"fps":31.4,"p95":110,"max":138,"over50":87,"over100":38,"js":5.2}
+new chromium 258s     gap 138 js 3 links 0 tex 0.0 buf 0.0 
+new chromium 258s     gap 138 js 6 links 0 tex 0.0 buf 0.0 
+new chromium 258s     gap 136 js 10 links 0 tex 0.0 buf 0.0 
+new chromium 258s     gap 132 js 3 links 0 tex 0.1 buf 0.0 
+new chromium 267s mem home again a [719,92,58,105,98053]
+new chromium 267s mem home again b [684,86,49,112,101435]
+new chromium 267s home2 a {"fps":24.8,"p95":115,"max":143,"over50":65,"over100":24,"js":6.3}
+new chromium 267s     gap 143 js 6 links 0 tex 0.0 buf 0.0 
+new chromium 267s     gap 141 js 3 links 0 tex 0.0 buf 0.0 
+new chromium 267s     gap 141 js 6 links 0 tex 0.0 buf 0.0 
+new chromium 267s     gap 139 js 4 links 0 tex 0.0 buf 0.0 
+new chromium 267s home2 b {"fps":25,"p95":112,"max":151,"over50":64,"over100":23,"js":6.1}
+new chromium 267s     gap 151 js 6 links 0 tex 0.0 buf 0.0 
+new chromium 267s     gap 143 js 6 links 0 tex 0.0 buf 0.0 
+new chromium 267s     gap 141 js 5 links 0 tex 0.0 buf 0.0 
+new chromium 267s     gap 139 js 4 links 0 tex 0.0 buf 0.0 
+new chromium 267s errs a []
+new chromium 267s errs b []
+new chromium 267s END {"opena":{"fps":17.2,"p95":147,"max":3054,"over50":58,"over100":33,"js":12.5},"openb":{"fps":33.8,"p95":98,"max":253,"over50":34,"over100":14,"js":9.5},"homea":{"fps":35.2,"p95":64,"max":219,"over50":16,"over100":6,"js":8.3},"homeb":{"fps":34.9,"p95":78,"max":195,"over50":17,"over100":8,"js":7.8},"cinemaa":{"fps":36.7,"p95":102,"max":208,"over50":17,"over100":10,"js":4},"cinemab":{"fps":32.8,"p95":102,"max":418,"over50":28,"over100":15,"js":8.2},"backa":{"fps":40.4,"p95":58,"max":132,"over50":24,"over100":7,"js":7.2},"backb":{"fps":39.9,"p95":60,"max":134,"over50":22,"over100":6,"js":6.8},"entera":{"fps":35.1,"p95":71,"max":113,"over50":18,"over100":1,"js":4.4},"enterb":{"fps":34.9,"p95":84,"max":128,"over50":18,"over100":3,"js":4.7},"greeta":{"fps":22.4,"p95":112,"max":147,"over50":153,"over100":60,"js":6.1},"greetb":{"fps":22.4,"p95":112,"max":146,"over50":150,"over100":61,"js":6.4},"salona":{"fps":22.1,"p95":119,"max":657,"over50":158,"over100":60,"js":6.5},"salonb":{"fps":22.3,"p95":118,"max":588,"over50":158,"over100":61,"js":7.2},"cooka":{"fps":22,"p95":123,"max":157,"over50":261,"over100":116,"js":6},"cookb":{"fps":22,"p95":123,"max":157,"over50":260,"over100":114,"js":6.5},"eata":{"fps":31.6,"p95":109,"max":458,"over50":201,"over100":89,"js":7.1},"eatb":{"fps":31.3,"p95":109,"max":488,"over50":200,"over100":87,"js":7.7},"teaa":{"fps":21.4,"p95":118,"max":164,"over50":480,"over100":196,"js":6.6},"teab":{"fps":21.4,"p95":118,"max":156,"over50":481,"over100":198,"js":6.8},"leavea":{"fps":31.2,"p95":110,"max":139,"over50":88,"over100":37,"js":5.2},"leaveb":{"fps":31.4,"p95":110,"max":138,"over50":87,"over100":38,"js":5.2},"home2a":{"fps":24.8,"p95":115,"max":143,"over50":65,"over100":24,"js":6.3},"home2b":{"fps":25,"p95":112,"max":151,"over50":64,"over100":23,"js":6.1}}

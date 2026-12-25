@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as T from './textures.js?v=188';
+import * as T from './textures.js?v=189';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -358,10 +358,11 @@ const F = {
   },
   tree(s = 1, col = '#4c8c3a') {
     const g = new THREE.Group();
-    cyl(g, .12 * s, .2 * s, 1.6 * s, M('#6b4a2e'), 0, 0, 0, 10);
+    const up = .55 + .4 / s;   // الورق أعلى من راس اللي بيعدّي تحته (نسخة 189)
+    cyl(g, .12 * s, .2 * s, (1.6 + up) * s, M('#6b4a2e'), 0, 0, 0, 10);
     const lm = M(col, { flatShading: true }), lm2 = M(new THREE.Color(col).offsetHSL(0, 0, .07).getStyle(), { flatShading: true });
     [[0, 2.2, 0, 1.0], [.5, 1.9, .2, .7], [-.45, 2.0, -.2, .75], [.1, 2.8, -.1, .7], [-.2, 2.5, .45, .6]].forEach(([x, y, z, r], i) =>
-      mesh(new THREE.IcosahedronGeometry(r * s, 1), i % 2 ? lm2 : lm, g, x * s, y * s, z * s));
+      mesh(new THREE.IcosahedronGeometry(r * s, 1), i % 2 ? lm2 : lm, g, x * s, (y + up) * s, z * s));
     return g;
   },
   palm(s = 1) {
@@ -460,11 +461,11 @@ export function buildWorld(scene, grid) {
   const road = new THREE.Mesh(new THREE.PlaneGeometry(500, 5), new THREE.MeshStandardMaterial({ map: T.asphalt(100, 1), bumpMap: T.asphaltBump(100, 1), bumpScale: 2, roughness: .9 }));
   road.rotation.x = -Math.PI / 2; road.position.set(0, .01, 21); road.receiveShadow = true; root.add(road);
   for (let x = -250; x < 250; x += 4) box(root, 2, .01, .15, M('#f2f2f2', { roughness: .6 }), x, .012, 21, false);
-  box(root, 500, .12, 2, new THREE.MeshStandardMaterial({ map: T.paving(250, 2), roughness: .85 }), 0, 0, 17.6, false);
+  box(root, 500, .12, 2, new THREE.MeshStandardMaterial({ map: T.paving(250, 2), roughness: .85 }), 0, -.09, 17.6, false);   // كانت الرجل بتغطس في الرصيف (نسخة 189)
 
   // ممر الحجارة
   for (let z = 6.6; z < 16; z += .7) {
-    const s = mesh(CG(.32, .34, .05, 10), M('#c9c1b4'), root, -4 + (Math.random() - .5) * .15, .025, z);
+    const s = mesh(CG(.32, .34, .05, 10), M('#c9c1b4'), root, -4 + (Math.random() - .5) * .15, -.012, z);
     s.scale.x = 1.3; s.rotation.y = Math.random();
   }
   // سور
@@ -498,7 +499,7 @@ export function buildWorld(scene, grid) {
   floorRect(3, -6, 8, 0, carpet);     // أوضة النونة
   box(root, 16.4, .05, 12.4, M('#d8d0c4'), 0, 0, 0, false); // قاعدة
   // عتبة الباب
-  box(root, 1.4, .08, 1.2, M('#cfc6b8'), -4, 0, 6.7, false);
+  box(root, 1.4, .08, 1.2, M('#cfc6b8'), -4, -.066, 6.7, false);
 
   // الحيطان
   // الحيطة بخامة الدهان (نسخة 143): حبيبات خفيفة وملمس بدل لون مسطّح
@@ -643,7 +644,7 @@ export function buildWorld(scene, grid) {
   const fl = add(F.floorLamp(), -7.5, .6, 0, [.4, .4]);
   world.lamps.push({ shade: fl.userData.shade, pos: [-7.5, 1.8, .6] });
   add(F.bookshelf(), -2.2, .32, 0, [1.2, .35]);
-  add(F.plant(1.2), -.6, .6, 0, [.4, .4], { id: 'plant1', name: 'الزرعة 🪴', actions: [{ id: 'water', label: 'اسقيها' }], spots: [{ az: .7 }] });
+  add(F.plant(1.2), -.6, .6, 0, [.5, .5], { id: 'plant1', name: 'الزرعة 🪴', actions: [{ id: 'water', label: 'اسقيها' }], spots: [{ az: .7 }] });
   add(F.plant(1), -7.4, 5.5, 0, [.4, .4]);
 
   /* المطبخ */
@@ -727,10 +728,10 @@ export function buildWorld(scene, grid) {
   // لمبة أوضة النونة: كانت كورة طايرة في الهوا (نسخة 141، طلب محمد)، بقت معلّقة من السقف بقاعدة وسلك زي باقي اللمبات
   const nl = new THREE.Group();
   cyl(nl, .06, .06, .03, M('#f7f1e6', { roughness: .5 }), 0, H - .03, 0, 14);
-  cyl(nl, .006, .006, .5, M('#d9d2c4'), 0, H - .53, 0, 6);
-  cyl(nl, .035, .045, .05, M('#f7f1e6', { roughness: .5 }), 0, H - .58, 0, 12);
-  const nb = sph(nl, .1, M('#ffe9b3', { emissive: '#000' }), 0, H - .66, 0); nl.traverse(o => { o.castShadow = false; }); add(nl, 5.5, -2.8);   // من غير ضل: كانت بترمي بقعة على الأرض في نص الأوضة
-  world.lamps.push({ shade: nb, pos: [5.5, H - .75, -2.8], small: true });
+  cyl(nl, .006, .006, .28, M('#d9d2c4'), 0, H - .31, 0, 6);
+  cyl(nl, .035, .045, .05, M('#f7f1e6', { roughness: .5 }), 0, H - .36, 0, 12);
+  const nb = sph(nl, .1, M('#ffe9b3', { emissive: '#000' }), 0, H - .44, 0); nl.traverse(o => { o.castShadow = false; }); add(nl, 5.5, -2.8);   // من غير ضل: كانت بترمي بقعة على الأرض في نص الأوضة
+  world.lamps.push({ shade: nb, pos: [5.5, H - .6, -2.8], small: true });
 
   /* الجنينة */
   // الشجر بيتهز مع الريح وقت المطر (نسخة 114)
@@ -742,7 +743,7 @@ export function buildWorld(scene, grid) {
     add(F.palm(.9), 11.5, -7.5, 0, [.6, .6]),
     add(F.tree(.9), -13, 14, 0, [.6, .6]),
   ];
-  [[-7, 6.7], [-6, 6.75], [-1.6, 6.7], [5.8, 6.75], [7.2, 6.7]].forEach(([x, z]) => add(F.bush(.9), x, z, Math.random() * 3, [.8, .5]));
+  [[-7, 6.7], [-6, 6.75], [-1.6, 6.7], [5.8, 6.75], [7.2, 6.7]].forEach(([x, z]) => add(F.bush(.9), x, z, Math.random() * 3, [1.1, .75]));
   add(F.flowerBed(3, 1.1), 1.8, 9.2, 0, [3, 1.1], {
     id: 'flowers', name: 'الورد 🌷', actions: [{ id: 'water', label: 'اسقي الورد' }], spots: [{ az: .82 }],
   });
@@ -777,7 +778,7 @@ export function buildWorld(scene, grid) {
   box(gift, .6, .1, .6, M('#c8443a'), 0, .45, 0);
   box(gift, .1, .56, .62, M('#f2c14e'), 0, 0, 0); box(gift, .62, .56, .1, M('#f2c14e'), 0, 0, 0);
   [-1, 1].forEach(sd => { const b = mesh(new THREE.TorusGeometry(.1, .03, 6, 12), M('#f2c14e'), gift, sd * .09, .62, 0); b.rotation.y = Math.PI / 2; b.rotation.x = sd * .5; });
-  add(gift, -4, 7.5, .3, null, { id: 'gift', name: 'هدية 🎁', actions: [{ id: 'opengift', label: 'افتح الهدية 🎁' }], spots: [{ az: 1.0, ry: Math.PI }] });
+  add(gift, -2.95, 7.05, .3, null, { id: 'gift', name: 'هدية 🎁', actions: [{ id: 'opengift', label: 'افتح الهدية 🎁' }], spots: [{ az: 1.0, ry: Math.PI }] });
   gift.visible = false;
 
   world.ground = ground;
@@ -996,7 +997,7 @@ function placeShopItem0(world, id) {
   }
   if (id === 'car' && world.loadProp) {
     const g = new THREE.Group();
-import('./car.js?v=188').then(m => { const c = m.buildCar({ color: '#8f1d22' }); g.add(c.root); c.root.traverse(o => { if (o.isMesh) { o.userData.item = 'car'; world.pickables.push(o); } }); });   // عربيتكم الحقيقية (نسخة 154)
+import('./car.js?v=189').then(m => { const c = m.buildCar({ color: '#8f1d22' }); g.add(c.root); c.root.traverse(o => { if (o.isMesh) { o.userData.item = 'car'; world.pickables.push(o); } }); });   // عربيتكم الحقيقية (نسخة 154)
     box(g, 1.7, .02, 3.6, M('#333'), 0, 0, 0, false).visible = false;
     add(g, 12.3, 12.8, Math.PI, [2.1, 4.9], { id: 'car', name: 'العربية 🚗', actions: [{ id: 'drive', label: 'اركب 🚗' }], spots: [{ ax: 1.4, az: 0, px: .4, pz: -.1, py: .3, ry: 0 }] });
     return;

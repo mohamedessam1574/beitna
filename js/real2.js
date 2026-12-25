@@ -215,8 +215,8 @@ export function initReal2(ctx) {
     return g;
   };
   const UMB_OK = new Set(['idle', 'walk', 'wave', 'laugh', 'slow', 'dlsorry', 'dlrose']);
-  let umbN = 0;
-  function umbrellas(cs) {
+  let umbN = 0;   // لون الشمسية ثابت لكل واحد، وبتتفتح وتتقفل مش بتظهر فجأة (نسخة 189)
+  function umbrellas(cs, udt = .016) {
     const live = new Set();
     const rain = ctx.raining && ctx.raining();
     for (const c of cs) {
@@ -224,15 +224,18 @@ export function initReal2(ctx) {
       if (!rain || !UMB_OK.has(c.mode) || c.carry || (ctx.inside && ctx.inside(c.pos.x, c.pos.z)) || c.baby || !canIK(c) || !frame(c)) continue;
       live.add(c); c._umb = true;
       const S = c._umbL ? 'L' : 'R', sg = c._umbL ? 1 : -1;   // معاه وردة أو بيعتذر؟ الشمسية في الشمال
-      let u = umbs.get(c); if (!u) { u = umbObj(umbN++); scene.add(u); umbs.set(c, u); }
+      let u = umbs.get(c); if (!u) { u = umbObj(c._umbC ?? (c._umbC = umbN++)); u.userData.k = 0; scene.add(u); umbs.set(c, u); }
+      u.userData.k = Math.min(1, u.userData.k + udt * 3.2); { const k = u.userData.k, o = k * (2 - k), can = u.children[2]; can.scale.set(.09 + .91 * o, 1.9 - .9 * o, .09 + .91 * o); can.position.y = 1 - .12 * (1 - o); }
       // الإيد اليمين قدام الصدر ماسكة العصاية، والشمسية فوق الراس بالظبط
-      front(_a, .2, sg * (sg > 0 ? .15 : .08), .3);
+      front(_a, .2, sg * .16, .3);
       c.armIK(S, _a, pole(S, -.7));
       if (c.handTo) { c.handTo(S, _b.copy(_f).addScaledVector(_l, -sg * .5), _t.copy(_l).multiplyScalar(-sg).addScaledVector(_f, -.5)); c.grip(S, 1); }
       if (!(c.palm && c.palm(S, _b))) wpos(c, 'Bip01_' + S + '_Hand', _b);
       u.position.copy(_b); u.position.y -= .06;
       // ميلة خفيفة لقدام ناحية الراس
-      u.quaternion.setFromEuler(new THREE.Euler(-.12, c.yaw, .08, 'YXZ'));
+      let near = 0; for (const [o, w] of umbs) if (o !== c && w !== u && o._umbC < c._umbC && Math.hypot(o.pos.x - c.pos.x, o.pos.z - c.pos.z) < 1.25) near = 1;   // جنب شمسية تانية: واحدة بتعلى فوق التانية مش جواها
+      const up = u.userData.up = (u.userData.up || 0) + (near - (u.userData.up || 0)) * Math.min(1, udt * 4); u.scale.y = 1 + up * .26;
+      u.quaternion.setFromEuler(new THREE.Euler(-.12, c.yaw, sg * .16, 'YXZ'));
     }
     for (const [c, u] of umbs) if (!live.has(c)) { scene.remove(u); umbs.delete(c); }
     dbgS.umb = live.size;
@@ -286,7 +289,7 @@ export function initReal2(ctx) {
     try { switchHands(cs, dt); } catch (e) { console.warn('real2 sw', e); }
     try { doorHands(cs); } catch (e) { console.warn('real2 door', e); }
     try { phoneHands(t, cs); } catch (e) { console.warn('real2 phone', e); }
-    try { umbrellas(cs); } catch (e) { console.warn('real2 umb', e); }
+    try { umbrellas(cs, dt); } catch (e) { console.warn('real2 umb', e); }
     try { headLook(dt, cs); } catch (e) { console.warn('real2 look', e); }
     try { steam(dt, t, cs); } catch (e) { console.warn('real2 steam', e); }
     try { animCurtains(dt); } catch (e) { console.warn('real2 curt', e); }

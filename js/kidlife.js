@@ -1,7 +1,7 @@
 // 👣 حياة الطفل في البيت (نسخة 186): موبايل واحد بيقرر هيعمل إيه، والاتنين بيشوفوا نفس الحاجة في نفس اللحظة.
 // خطوات المشي الحقيقية: تقليب، قعدة، حبو، سند على الكنبة، وقعة وقومة، مشي ماسك إيدكم، وبعدين لوحده.
 import * as THREE from 'three';
-import { toyFor } from './kidplay.js?v=188';
+import { toyFor } from './kidplay.js?v=189';
 
 const rnd = (a, b) => a + Math.random() * (b - a), pickW = L => { let s = L.reduce((a, b) => a + b[1], 0), k = Math.random() * s; for (const [v, w] of L) if ((k -= w) <= 0) return v; return L[0][0]; };
 const interp = (x, xs, ys) => { if (x <= xs[0]) return ys[0]; for (let i = 1; i < xs.length; i++) if (x <= xs[i]) return ys[i - 1] + (ys[i] - ys[i - 1]) * (x - xs[i - 1]) / (xs[i] - xs[i - 1]); return ys[ys.length - 1]; };
@@ -16,6 +16,11 @@ export function initKidLife(ctx, B) {
   const speed = run => { const m = months(), h = B.char().h; return m < 12 ? h * .34 : run && m > 16 ? h * interp(m, [16, 30, 72, 132], [.8, 1.25, 1.5, 1.55]) : h * interp(m, [12, 16, 24, 40, 132], [.50, .60, .72, .82, .88]); };
   const doorsOk = p => { const d = ctx.doors && ctx.doors(); return !(d && d.blocks && p.some(([x, z]) => d.blocks(x, z))); };
   const route = (x, z) => { const f = grid.nearestFree(x, z, 2.5), p = f && grid.find(L.x, L.z, f[0], f[1]); return p && p.length > 1 && doorsOk(p) ? p.slice(1) : null; };
+  // وهي بتقرر تروح فين: مفيش سكة من باب مقفول لو لسه صغيرة عليه (نسخة 189)
+  const canGo = (x, z) => { const p = route(x, z), d = ctx.doors && ctx.doors(); return p && (!d || !d.kidPass || d.kidPass(L.x, L.z, p, months() >= 30)) ? p : null; };
+  const wk = { mode: 'idle', pos: null, root: null, path: null };
+  // للأبواب: هي ماشية رايحة فين
+  const walker = () => { const c = B.char(); if (!c || !c.root || !c.root.visible) return null; const s = L.plan && L.plan.s[L.plan.i], p = s && s.a === 'go' && L.plan.st && L.plan.st.p; wk.root = c.root; wk.pos = c.root.position; wk.path = p && p.length ? p : null; wk.mode = wk.path && !c.busy ? 'walk' : 'idle'; return wk; };
 
   net.on('kidai', v => { aiSeen = v || null; if (v && v.id !== lastId && v.by !== net.uid) take(v); });
   net.on('kidhand', v => { const b = v && v.by && now() - (v.t || 0) < 10 * 60e3 ? v.by : null; if (b !== handBy) { handBy = b; handT = 0; if (b && B.char()) { L.plan = null; } } });
@@ -34,17 +39,17 @@ export function initKidLife(ctx, B) {
     for (let n = 0; n < 5 && L2.length; n++) {
       const it = L2.splice(Math.random() * L2.length | 0, 1)[0], sp = it.spots[Math.random() * it.spots.length | 0]; if (sp.px === undefined || sp.ax === undefined) continue; let dx = sp.px - sp.ax, dz = sp.pz - sp.az; const D = Math.hypot(dx, dz); if (D < .2 || D > 1.6) continue; dx /= D; dz /= D;
       const ms = []; it.obj.updateMatrixWorld(true); it.obj.traverse(o => { if (o.isMesh && !o.isSkinnedMesh) ms.push(o); });
-      for (let d = 0; d < D + .3; d += .04) { ray.set(v1.set(sp.ax + dx * d, 1.3, sp.az + dz * d), DOWN); ray.far = 1.28; const t = ray.intersectObjects(ms, false)[0]; if (!t || t.point.y < .16) continue; const y = t.point.y; if (y - .06 < h * .36 || y - .06 > h * .72) break; const off = h * .30, x = sp.ax + dx * (d - off), z = sp.az + dz * (d - off); return { x: +x.toFixed(2), z: +z.toFixed(2), yaw: +Math.atan2(dx, dz).toFixed(2), y: +y.toFixed(3), ez: +off.toFixed(3) }; }
+      for (let d = 0; d < D + .3; d += .04) { ray.set(v1.set(sp.ax + dx * d, 1.3, sp.az + dz * d), DOWN); ray.far = 1.28; const t = ray.intersectObjects(ms, false)[0]; if (!t || t.point.y < .16) continue; const y = t.point.y; if (y - .06 < h * .36 || y - .06 > h * .72) break; const off = h * .30, x = sp.ax + dx * (d - off), z = sp.az + dz * (d - off); if (!canGo(x, z)) break; return { x: +x.toFixed(2), z: +z.toFixed(2), yaw: +Math.atan2(dx, dz).toFixed(2), y: +y.toFixed(3), ez: +off.toFixed(3) }; }
     }
     return null;
   }
-  const spot = far => { for (let i = 0; i < 8; i++) { const out = months() > 40 && Math.random() < .2, x = out ? rnd(-5, 5) : rnd(-7, 7.2), z = out ? rnd(7.5, 11) : rnd(-5, 5.3), f = grid.nearestFree(x, z, 1.5); if (!f) continue; const d = Math.hypot(f[0] - L.x, f[1] - L.z); if (d < .8 || d > far) continue; if (route(f[0], f[1])) return { a: 'go', x: +f[0].toFixed(2), z: +f[1].toFixed(2) }; } return null; };
-  const beside = c => { const a = Math.random() * 6.28, f = grid.nearestFree(c.pos.x + Math.sin(c.yaw) * .75 + Math.sin(a) * .15, c.pos.z + Math.cos(c.yaw) * .75 + Math.cos(a) * .15, 1.5); return f && { a: 'go', x: +f[0].toFixed(2), z: +f[1].toFixed(2) }; };
+  const spot = far => { for (let i = 0; i < 8; i++) { const out = months() > 40 && Math.random() < .2, x = out ? rnd(-5, 5) : rnd(-7, 7.2), z = out ? rnd(7.5, 11) : rnd(-5, 5.3), f = grid.nearestFree(x, z, 1.5); if (!f) continue; const d = Math.hypot(f[0] - L.x, f[1] - L.z); if (d < .8 || d > far) continue; if (canGo(f[0], f[1])) return { a: 'go', x: +f[0].toFixed(2), z: +f[1].toFixed(2) }; } return null; };
+  const beside = c => { const a = Math.random() * 6.28, f = grid.nearestFree(c.pos.x + Math.sin(c.yaw) * .75 + Math.sin(a) * .15, c.pos.z + Math.cos(c.yaw) * .75 + Math.cos(a) * .15, 1.5); return f && canGo(f[0], f[1]) && { a: 'go', x: +f[0].toFixed(2), z: +f[1].toFixed(2) }; };
   // الوقعات: كتير أول المشي، وبتقل مع السن ومع التدريب وانتوا ماسكين إيده
   const fallP = () => interp(months(), [12, 13.5, 16, 20, 26], [.5, .38, .2, .08, .02]) * Math.max(.35, 1 - .08 * (B.practice() || 0));
   function walkSteps(g) { const o = []; if (months() >= 12 && Math.random() < fallP()) { const p = route(g.x, g.z); if (p) { let d = rnd(.7, 1.6), px = L.x, pz = L.z; for (const [x, z] of p) { const s = Math.hypot(x - px, z - pz); if (s >= d) { o.push({ a: 'go', x: +(px + (x - px) * d / s).toFixed(2), z: +(pz + (z - pz) * d / s).toFixed(2) }); o.push({ a: 'fall', cry: Math.random() < .25 ? 1 : 0 }, { a: 'up' }); break; } d -= s; px = x; pz = z; } } } o.push(g); return o; }
   // تروح لصندوق اللعب الأول وتجيب لعبة، أو تلعب في مكانها
-  const play = (d, f) => { const t = world.items.crib && Math.random() < .3 ? grid.nearestFree(4.35, -3.0, .8) : null, o = [{ a: 'sit', d, arms: 'play', f, toy: toyFor(months()) }]; if (t && Math.hypot(t[0] - L.x, t[1] - L.z) > .5 && route(t[0], t[1])) o.unshift({ a: 'go', x: +t[0].toFixed(2), z: +t[1].toFixed(2) }); return o; };
+  const play = (d, f) => { const t = world.items.crib && Math.random() < .3 ? grid.nearestFree(4.35, -3.0, .8) : null, o = [{ a: 'sit', d, arms: 'play', f, toy: toyFor(months()) }]; if (t && Math.hypot(t[0] - L.x, t[1] - L.z) > .5 && canGo(t[0], t[1])) o.unshift({ a: 'go', x: +t[0].toFixed(2), z: +t[1].toFixed(2) }); return o; };
   function think() {
     const m = months(), c = B.char(), h = c.h, st = B.stage(), n = nearest();
     if (B.inBed()) { if (m < 3) return [{ a: 'lie', r: 0, d: rnd(12, 20) }]; const r = +(Math.random() < .5 ? 3.14 : -3.14).toFixed(2); return pickW([[[{ a: 'lie', r: 0, d: rnd(9, 16) }], 1], [[{ a: 'lie', r, d: rnd(7, 13) }, { a: 'lie', r: 0, d: rnd(6, 10) }], 1.3], [m > 6 ? [{ a: 'sit', d: rnd(6, 12), arms: 'play' }, { a: 'lie', r: 0, d: 6 }] : [{ a: 'lie', r: 0, d: 8 }], m > 6 ? 1.5 : 0]]); }
@@ -119,5 +124,5 @@ export function initKidLife(ctx, B) {
   }
   function takeHand() { net.set('kidhand', { by: net.uid, t: now() }); handBy = net.uid; walked = 0; L.plan = null; }
   function dropHand() { if (handBy !== net.uid) return; handBy = null; net.set('kidhand', null); const m = ctx.me(); m._spk = 1; mySlow = false; if (walked > 6) B.practised(walked); walked = 0; }
-  return { L, floor, toPerson, handWalk, update, takeHand, dropHand, publish, get hand() { return handBy; }, stop() { L.plan = null; }, put(x, z, yaw = 0) { L.x = x; L.z = z; L.ex = L.ez = 0; L.yaw = yaw; L.plan = null; }, edge, think, dbg: () => ({ ...L, plan: L.plan && { i: L.plan.i, s: L.plan.s }, host: host(), handBy }) };
+  return { L, walker, floor, toPerson, handWalk, update, takeHand, dropHand, publish, get hand() { return handBy; }, stop() { L.plan = null; }, put(x, z, yaw = 0) { L.x = x; L.z = z; L.ex = L.ez = 0; L.yaw = yaw; L.plan = null; }, edge, think, dbg: () => ({ ...L, plan: L.plan && { i: L.plan.i, s: L.plan.s }, host: host(), handBy }) };
 }

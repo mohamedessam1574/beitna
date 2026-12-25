@@ -2,10 +2,10 @@
 // شامبو ورغوة وشطف، فوطة وشعر مبلول وأثر رجلين بيختفي، تليّفوا لبعض وتغسلوا شعر بعض،
 // بانيو برغوة وبطة صفرا، سشوار وفوطة وبُرنس، وتغسلوا سنانكم مع بعض قدام المراية.
 // كل ده متزامن أونلاين، والشكل محترم دايماً: إزاز مغبّش، فوط، ورغوة.
-import { K } from './kind.js?v=188';
+import { K } from './kind.js?v=189';
 import * as THREE from 'three';
-import { wear, wearDbg } from './wear.js?v=188';
-import { makeMirror } from './mirror.js?v=188';
+import { wear, wearDbg } from './wear.js?v=189';
+import { makeMirror } from './mirror.js?v=189';
 
 const SHOWER = ['shower', 'shampoo', 'rinse', 'selfscrub', 'scrub', 'hairwash'];
 const WETFEET = 40000, WETHAIR = 5 * 60000, TOWEL_MS = 4 * 60000, ROBE_MS = 12 * 60000;
@@ -978,6 +978,8 @@ export function initBath(ctx) {
     // الفوطة والبُرنس ليهم وقت
     const b = s.bath;
     if (b && b.te && b.te < now() && b.tw) { const nb = { ...b }; delete nb.tw; delete nb.te; setBath(nb); }
+    // محدش بيخرج الجنينة أو الشارع بالفوطة: بيلبس هدومه الأول (نسخة 189)
+    else if (b && b.tw && home()) { const e = m.path && m.path.length ? m.path[m.path.length - 1] : null, x = e ? e.x : m.pos.x, z = e ? e.y : m.pos.z; if (Math.abs(x) > 8.2 || z > 6.25 || z < -6.2) { const nb = { ...b }; delete nb.tw; delete nb.te; setBath(nb); } }
     if (b && b.wh && b.wh < now() - 1000 && !b.tw && (!b.wt || b.wt < now())) setBath(null);
     // النضافة على النت
     if ((cleanT -= dt) <= 0) { cleanT = 4; if (cleanDirty) { cleanDirty = 0; net.set('clean/' + uid(), myClean); } }

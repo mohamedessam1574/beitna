@@ -3,7 +3,7 @@ on: { push: { branches: [wip-perf9] } }
 permissions: { contents: write }
 jobs:
   mac:
-    strategy: { fail-fast: false, matrix: { include: [ { os: macos-15, out: s9 }, { os: macos-26, out: s926 } ] } }
+    strategy: { fail-fast: false, matrix: { include: [ { os: macos-15, out: s9, cmd: 'bash perf.sh' }, { os: macos-26, out: s926, cmd: 'node srv.mjs 9101 $PWD/games/new & sleep 2; node fr.mjs webkit 9101; node fr.mjs chromium 9101; kill %1' } ] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     steps:
@@ -13,7 +13,7 @@ jobs:
           while read tag ref; do git -C repo worktree add -f ../games/$tag $ref; done < refs.txt
           npm i --silent; npx playwright install webkit chromium > /dev/null 2>&1
           sysctl -n machdep.cpu.brand_string hw.ncpu
-          bash perf.sh 2>&1 | tee out/perf.log
+          (${{ matrix.cmd }}) 2>&1 | tee out/perf.log
       - if: always()
         run: bash publish.sh ${{ matrix.out }}
         env: { GH_TOKEN: "${{ github.token }}" }

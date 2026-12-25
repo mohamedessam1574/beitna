@@ -1,6 +1,6 @@
 // 🍳 المطبخ بجد: تطبخ بخطوات (التلاجة ← الرخامة ← البوتاجاز)، الأكل يستوي بوقت وممكن يتحرق،
 // تغرفه في طبق وتشيله في إيدك، وتأكّل حبيبك بالمعلقة. وكمان شاي وقهوة، غطا لو نام، وببرونة للنونة.
-import { K } from './kind.js?v=189';
+import { K } from './kind.js?v=190';
 import * as THREE from 'three';
 
 export const DISHES = {
@@ -667,7 +667,7 @@ export function initKitchen(ctx) {
     let e = props.get(c);
     const key = h ? `${h.t}:${h.d || ''}` : '';
     try { arms(c, h); } catch (err) { }
-    stirSpoon(c, !h && c.mode === 'cook' && c.root.visible && !!world.pot);
+    stirSpoon(c, !h && c.mode === 'cook' && !c._gk && c.root.visible && !!world.pot);
     if (!h || !c.root.visible) {
       if (e) { scene.remove(e.obj); e.spoon && scene.remove(e.spoon); props.delete(c); }
       return;

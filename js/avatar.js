@@ -3,9 +3,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character, gateStep } from './character.js?v=189';
-import { dressGar } from './garments.js?v=189';
-import { clearArm, clearIdleArms, seatFeet, sitDown, standUp, risePose, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface, stride } from './body.js?v=189';
+import { Character, gateStep } from './character.js?v=190';
+import { dressGar } from './garments.js?v=190';
+import { clearArm, clearIdleArms, seatFeet, sitDown, standUp, risePose, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface, stride } from './body.js?v=190';
 
 // شخصيات واقعية (Quaternius Universal Base Characters - CC0) + الكرتونية القديمة
 export const MODELS = {
@@ -620,7 +620,7 @@ export class Avatar extends Character {
 
     // لمسات إضافية
     const B = this.body; B.position.set(0, 0, 0); B.rotation.set(0, 0, 0);
-    if (mode === 'dance' && this.rb) { B.position.y = Math.abs(Math.sin(this.t * 5.2)) * .05; B.rotation.y = Math.sin(this.t * 2.6) * .3; }
+    if (mode === 'dance' && this.rb) B.rotation.y = Math.sin(this.t * 2.6) * .12;   // من غير نطّ الجسم كله: القدم على الأرض (نسخة 190)
     if (mode === 'dance' && !this.real) { B.position.y = Math.abs(Math.sin(this.t * 6)) * .12; B.rotation.y = Math.sin(this.t * 3) * .7; }
     if (this.rb && mode === 'nap') { const N = window.__nap || NAP; B.rotation.order = 'YXZ'; B.rotation.set(-Math.PI / 2, N[0], 0); B.position.set(N[1] - (this.g === 'f' ? .15 : .02), N[2], N[3]); }
     else if (this.rb && ['sleep', 'lie', 'slip'].includes(mode)) { B.rotation.order = 'YXZ'; B.rotation.set(-Math.PI / 2, 0, 0); B.position.y = .12; B.position.z = mode === 'slip' ? .9 : .3; }
@@ -638,6 +638,8 @@ export class Avatar extends Character {
     else if (this.rb && mode === 'guitar') B.position.y = 0;
     else if (this.rb && (clip === 'crouch' || clip === 'pick-up')) { if (this.g === 'm') { _dir.set(-Math.sin(this.yaw), 0, -Math.cos(this.yaw)); this.lean('Bip01_Spine1', _dir, mode === 'clean' ? 0 : .32); this.lean('Bip01_Head', _dir, .15); } if (mode === 'clean') { _dir.set(Math.sin(this.yaw), 0, Math.cos(this.yaw)); this.lean('Bip01_Spine1', _dir, this.g === 'm' ? .12 : .5); } floorFeet(this); restHands(this, { noLap: 1, crouch: 1 }, dt); this._ikd = null; }
     else if (['sit', 'watch', 'dine', 'toilet', 'guitar', 'swing', 'ride'].includes(mode)) { B.position.y = this.rb ? .16 : -.02; if (this.rb) B.position.z = -.08; }
+    // قايم من تقرفص أو من على الأرض: الحركة لسه بتتبدّل، فالقدم بتفضل على الأرض ومبتغوصش (نسخة 190)
+    if (this.rb && !this.pose && clip !== 'crouch' && clip !== 'pick-up' && !LYING.has(mode) && mode !== 'slip') { const A = this.actions, w = (A.crouch && A.crouch.isRunning() ? A.crouch.getEffectiveWeight() : 0) + (A['pick-up'] && A['pick-up'].isRunning() ? A['pick-up'].getEffectiveWeight() : 0); if (w > .01) floorFeet(this); }
     // شوطة الكورة: الرجل بترجع لورا وبعدين لقدام والدراعات بتوازن (نسخة 151)
     if (mode === 'kick' && this.rb) {
       const k = this._kt = (this._kt || 0) + dt, u = k < .22 ? -Math.sin(k / .22 * Math.PI / 2) : k < .42 ? -1 + 2.2 * ((k - .22) / .2) : 1.2 * Math.max(0, 1 - (k - .42) / .35), ft = this.model.getObjectByName('Bip01_R_Foot');

@@ -5,7 +5,7 @@
 // وباب البيت نفسه (نسخة 119، طلب محمد): باب حقيقي بحلق وأكرة وعين سحرية، وجنبه جرس ودواسة ونمرة البيت.
 // مقفول على طول ويتفتح لحد داخل أو خارج ويتقفل وراه، بيتقفل بالمفتاح من جوه، وتبص من العين السحرية قبل ما تفتح.
 import * as THREE from 'three';
-import { eachBody } from './bodies.js?v=189';
+import { eachBody } from './bodies.js?v=190';
 
 const DOORS = [
   { id: 'bed', name: 'باب أوضة النوم 🚪', x0: -5.6, x1: -4.4, z: 0, shut: false },
@@ -237,6 +237,27 @@ export function initDoors(ctx) {
   // للقاعدة بتاعة الأجسام (apart.js): الضلف مكانها دلوقتي
   const segs = Object.values(D).map(d => ({ x: d.x0 + .03, z: d.z, c: 1, n: 0, L: d.w - .06, d }));
   const leaves = () => { for (const q of segs) { q.c = Math.cos(q.d.th); q.n = -Math.sin(q.d.th); } return segs; };
+  // الطريق بيلف حوالين الضلفة المفتوحة بدل ما يعدّي من مكانها (نسخة 190): الضيف كان داخل ولافف شمال جوه الباب
+  const cross = (ax, az, bx, bz, cx, cz, dx, dz) => { const o = (px, pz, qx, qz, rx, rz) => (qx - px) * (rz - pz) - (qz - pz) * (rx - px); return o(ax, az, bx, bz, cx, cz) * o(ax, az, bx, bz, dx, dz) < 0 && o(cx, cz, dx, dz, ax, az) * o(cx, cz, dx, dz, bx, bz) < 0; };
+  function around(P) {
+    if (!P || P.length < 2) return P;
+    for (const d of Object.values(D)) {
+      if (d.blocked) continue; const hx = d.x0 + .03, L = d.w - .06; let k = -1, dir = 0;
+      for (let i = 0; i + 1 < P.length; i++) { const [ax, az] = P[i], [bx, bz] = P[i + 1]; if ((az > d.z) === (bz > d.z)) continue; const X = ax + (bx - ax) * (d.z - az) / (bz - az); if (X < d.x0 - .1 || X > d.x1 + .1) continue; k = i; dir = az > d.z ? 1 : -1; break; }
+      const open = Math.abs(d.th) > .6; if (k < 0 && !open) continue;
+      const th = open ? d.th : dir * OPEN, ux = Math.cos(th), uz = -Math.sin(th), tx = hx + ux * L, tz = d.z + uz * L;
+      for (let i = 0; i + 1 < P.length; i++) {
+        const [ax, az] = P[i], [bx, bz] = P[i + 1]; if (!cross(ax, az, bx, bz, hx - ux * .05, d.z - uz * .05, tx + ux * .30, tz + uz * .30)) continue;
+        const W = [tx + ux * .36, tz + uz * .36]; if (!world.grid.freeAt(W[0], W[1])) break;
+        const add = [], thru = (az > d.z) !== (bz > d.z);
+        // داخل أو خارج من الفتحة: يعدّي من نصها الأول وبعدين يلف حوالين طرف الضلفة
+        const mid = [d.cx + .1, d.z + uz * .35]; if (thru) { const inn = Math.sign(bz - d.z) === Math.sign(uz); add.push(...(inn ? [mid, W] : [W, mid])); } else add.push(W);
+        P.splice(i + 1, 0, ...add); break;
+      }
+    }
+    return P;
+  }
+  if (!world.grid._door) { world.grid._door = 1; const f0 = world.grid.find.bind(world.grid); world.grid.find = (...a) => { const p = f0(...a); try { return around(p); } catch { return p; } }; }
   // حد لازم يوسّع: أقرب مكان فاضي برّه سكة الضلفة
   function aside(d, b, s) {
     const t = performance.now(); if (b.o.evt && b.o.evt.t > t) return; const L = d.w - .06 + b.R + .06, hx = d.x0 + .03; let best = null, bd = 9;

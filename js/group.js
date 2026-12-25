@@ -1,8 +1,8 @@
 // 👭 بيت الصحاب (نسخة 178): بينزل لوحده لبيوت الصحاب بس، فبيت الحبايب مبيحمّلش منه حاجة.
 // ممنوع يستورد من باقي ملفات اللعبة (غير three): اللي محتاجه بييجي في ctx، عشان ميبقاش فيه نسختين من نفس الملف (tools/release.mjs بيتأكد).
 import * as THREE from 'three';
-import { initGLive } from './glive.js?v=189';
-import { initHub } from './hub.js?v=189';
+import { initGLive } from './glive.js?v=190';
+import { initHub } from './hub.js?v=190';
 
 /* ======================= الكلام ======================= */
 // بيت الصحاب مفيهوش كلام حب ولا قلوب ولا نونة. أي جملة في اللعبة بتعدّي من هنا، وكلام الشات اللي بتكتبوه وأساميكم محدش بيلمسهم.
@@ -102,7 +102,7 @@ function sixSeats(world) {
   // الكنبة لتلاتة
   const sf = Object.values(world.movables).find(e => e.it && e.it.id === 'sofa');
   if (sf) {
-    const S = sf.def.spots.map(s => ({ ...s })), at = x => ({ ax: x, az: .95, px: x, pz: .05, py: .42 }); S[5] = at(-.80); sf.def.spots = S;
+    const S = sf.def.spots.map(s => ({ ...s })), at = x => ({ ax: x, az: .95, px: x, pz: .11, py: .42 }); S[5] = at(-.80); sf.def.spots = S;
     world.moveItem(sf.key, sf.x, sf.z, sf.ry);
   }
   const bean = c => {

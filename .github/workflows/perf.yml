@@ -1,18 +1,19 @@
 name: perf
-on: { push: { branches: [wip-perf] } }
+on: { push: { branches: [wip-perf9] } }
 permissions: { contents: write }
 jobs:
-  tv:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+  mac:
+    strategy: { fail-fast: false, matrix: { include: [ { os: macos-15, out: s9 }, { os: macos-26, out: s926 } ] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - run: |
           mkdir -p out games; git clone -q --depth 60 --no-single-branch "https://github.com/$GITHUB_REPOSITORY" repo
-          git -C repo worktree add -f ../games/new origin/wip-175
-          npm i --silent; npx playwright install --with-deps webkit chromium > /dev/null 2>&1
-          node srv.mjs 9101 $PWD/games/new & sleep 2
-          (timeout 240 node tv.mjs chromium 9101; timeout 400 node tv.mjs webkit 9101) 2>&1 | tee out/perf.log
+          while read tag ref; do git -C repo worktree add -f ../games/$tag $ref; done < refs.txt
+          npm i --silent; npx playwright install webkit chromium > /dev/null 2>&1
+          sysctl -n machdep.cpu.brand_string hw.ncpu
+          bash perf.sh 2>&1 | tee out/perf.log
       - if: always()
-        run: bash publish.sh perf
+        run: bash publish.sh ${{ matrix.out }}
         env: { GH_TOKEN: "${{ github.token }}" }

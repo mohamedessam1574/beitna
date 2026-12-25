@@ -1,11 +1,11 @@
 // 👵👴 زيارة الأهل (نسخة 187، طلب محمد): تخبطوا، حماتك تفتح وتسلّم، كركديه في الصالون، تساعدوا في المطبخ، سفرة، «والله لتاكل كمان»، شاي، وتروّحوا بعلبة أكل.
 // كل حاجة في عقدة واحدة (inl/m أو inl/f): أول واحد فيكم موجود هو اللي بيمشّي الزيارة، ولو خرج التاني بيكمّل من نفس النقطة، فالاتنين شايفين نفس اللحظة.
 import * as THREE from 'three';
-import { V, clamp, lerp, sm, rng, Kit, SOLID, makeVenue, bpos, dirs, mouthOf } from './venue.js?v=187';
-import { buildFlat, pot, X, ZB, ZF, DOOR, ZL } from './flat.js?v=187';
-import { STYLE } from './flats.js?v=187';
-import { LINES, ASK, DAD, fem } from './intalk.js?v=187';
-import { face } from './face.js?v=187';
+import { V, clamp, lerp, sm, rng, Kit, SOLID, makeVenue, bpos, dirs, mouthOf } from './venue.js?v=188';
+import { buildFlat, pot, X, ZB, ZF, DOOR, ZL } from './flat.js?v=188';
+import { STYLE } from './flats.js?v=188';
+import { LINES, ASK, DAD, fem } from './intalk.js?v=188';
+import { face } from './face.js?v=188';
 
 const PI = Math.PI, UP = V(0, 1, 0), DN = V(0, -1, 0), pick = a => a[Math.random() * a.length | 0];
 const COOK = 78, HELP = 16, PLATE = 34;   // مدة الأكل على النار، وكل مساعدة بتوفر قد إيه، ومدة الطبق
@@ -15,7 +15,7 @@ const css = `.inl-r{position:fixed;z-index:21;left:10px;top:calc(env(safe-area-i
 .inl-q{position:fixed;z-index:41;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:7px;padding:12px;border-radius:20px;background:rgba(20,22,30,.86);color:#fff;font-weight:800}
 .inl-q p{margin:0 4px 3px;font-size:15px;line-height:1.55}.inl-q p b{color:#ffd98a}.inl-q button{border:0;border-radius:13px;padding:11px 14px;font:800 14px inherit;font-family:inherit;color:#fff;background:rgba(255,255,255,.14);text-align:right}.inl-q button:active{background:#e8604c}.inl-q button.pri{background:#e8604c;text-align:center}`;
 const style = () => { if (document.getElementById('inlcss')) return; const s = document.createElement('style'); s.id = 'inlcss'; s.textContent = css; document.head.appendChild(s); };
-import { mine, callHer, callHim } from './inname.js?v=187';
+import { mine, callHer, callHim } from './inname.js?v=188';
 
 /* ---------- الأكل ---------- */
 const FM = {}; const fm = (r = .7) => FM[r] || (FM[r] = SOLID({ roughness: r }));
@@ -138,7 +138,7 @@ export function buildFor(w) { return ctx => {
   const doing = (mode, s, f) => { const me = ctx.me(); me.act(mode); ctx.publish({ act: mode, obj: null, face: [me.pos.x + Math.sin(me.targetYaw), me.pos.z + Math.cos(me.targetYaw)] }); clearTimeout(doing.t); const at0 = [me.pos.x, me.pos.z]; ctx.busy(true); doing.t = setTimeout(() => { ctx.busy(false); if (!on) return; ctx.goIdle(); if (Math.hypot(me.pos.x - at0[0], me.pos.z - at0[1]) < .5) f(); }, s * 1000); };
   function freeSeat(id) { const it = d.items[id], T = new Set(ctx.mates().filter(o => o.data.obj === id).map(o => o.data.sp || 0)); const pr = id === 'r_table' ? (myG() === 'f' ? [4, 1, 5, 2] : [1, 4, 2, 5]) : id === 'i_sofa' ? (myG() === 'f' ? [1, 0, 2] : [0, 1, 2]) : it.spots.map((_, i) => i); return pr.find(i => !T.has(i)) ?? -1; }
   function sitOn(id, act) { const sp = freeSeat(id), s = d.items[id].spots[sp]; if (!s) return ctx.toast('مفيش مكان فاضي هنا'); if (id === 'i_arm2' && VS?.n?.mom?.p === 'salon') return ctx.toast(`ده كرسي ${who.mom()}`); ctx.walkTo(s.ax, s.az, () => { ctx.me().setPose(act, s); ctx.publish({ act, obj: id, sp }); ctx.sfx('sitSoft'); }, { act, obj: id, sp }); }
-  let lastB = null, frN = 0;
+  let relY = 0, lastB = null, frN = 0;
   const KISS = 2.8; function kiss(k) { const q = C[k]; if (!q) return; goTo(q.c, () => { const me = ctx.me(); set('ks/' + net.uid, { t: now(), k }); ctx.publish({ act: 'hand', obj: null, face: [q.c.pos.x, q.c.pos.z] }); me.mode = 'idle'; ctx.busy(true); setTimeout(() => { ctx.busy(false); on && ctx.goIdle(); }, KISS * 1000 + 200); setTimeout(() => ctx.sfx('kiss', { vol: .5 }), 1150); setTimeout(() => { if (!on) return; if (k === 'mom') { say('mom', pick(mine(w, myG()) ? L.kiss : L.kissL)); rate('ks_' + net.uid, 4, `سلّمت على ${who.mom()} وبوست إيدها`); } else { say('dad', myG() === 'f' ? pick(DAD[w].hiF) : pick(DAD[w].hi)); rate('kd_' + net.uid, 1); } }, 1700); }, q.c.pose ? .62 : .66); }
   /* الأسئلة */
   function closeQ() { qel && qel.remove(); qel = null; }
@@ -233,11 +233,11 @@ export function buildFor(w) { return ctx => {
     frN++; for (const [k, q] of Object.entries(C)) { const c = q.c; if (!c.model) continue; const v = R0(), tk = q.talk > t, mood = q.mT > t ? q.mood : 0, j = tk ? .10 + .16 * Math.abs(Math.sin(t * 9.5) * Math.sin(t * 4.1 + 1)) : 0; try { face(c, k === 'mom' ? { jaw: j, smile: mood > 0 ? .95 : mood < 0 ? 0 : v >= 70 ? .6 : v >= 38 ? .22 : 0, mad: mood < 0 ? (w === 'm' ? .8 : 0) : v < 38 && w === 'm' ? .35 : 0, sad: mood < 0 && w === 'f' ? .8 : v < 38 && w === 'f' ? .5 : 0 } : { jaw: j, smile: .3 }, dt); } catch { }
       const tgt = tk && k === 'mom' && !['cook', 'dishes', 'chop'].includes(c.mode) ? me : k === 'mom' && c.mode === 'idle' && !c.path.length ? me : null; if (tgt && !c.pose && c.mode === 'idle' && q.arr && ['door', 'hall', 'bye'].includes(q.cmd.p) && Math.hypot(tgt.pos.x - c.pos.x, tgt.pos.z - c.pos.z) > .3) c.targetYaw = Math.atan2(tgt.pos.x - c.pos.x, tgt.pos.z - c.pos.z);
       if (tk && c.rb && c.mode !== 'walk' && c.mode !== 'cook') { const { f, l } = dirs(c), y = c.pos.y + (c.pose ? (c.mode === 'dine' ? 1.0 : .86) : 1.12), g = sm(Math.min(1, (q.talk - t) / .5)) * (c.mode === 'dine' ? .0 : 1); if (g > .02) { const P1 = c.pos.clone().addScaledVector(f, .30 + Math.sin(t * 2.3) * .05).addScaledVector(l, -.22 - Math.sin(t * 1.7) * .06).setY(y - (c.pose ? .0 : 0) + Math.sin(t * 3.1) * .05); try { if (c.pose) P1.y = bpos(c, 'Spine1').y + .02 + Math.sin(t * 3.1) * .05; c.grab('R', bpos(c, 'R_Hand').lerp(P1, g * .9), f.clone().add(V(0, .4, 0)), l.clone().add(V(0, .3, 0)), l.clone().multiplyScalar(-1).add(DN), .15); } catch { } } c.lean('Bip01_Head', f, .05 + Math.sin(t * 3.7) * .05); }
-      const s = ctx.screenOf(c), v2 = s.vis && c.root.visible && (!out || d.doorA > .3); q.tag.el.style.display = v2 ? '' : 'none'; if (v2) { const tb = !q.tag.bub.classList.contains('hide'), hw = tb ? Math.min(innerWidth / 2 - 4, (q.tag.bub.offsetWidth || 180) / 2 + 8) : 30, bh = tb ? (q.tag.bub.offsetHeight || 60) + 132 : 0; let X2 = clamp(s.x, hw, innerWidth - hw), Y2 = Math.max(s.y, bh); if (tb) { if (lastB && lastB.k !== k && lastB.f === frN && Math.abs(lastB.x - X2) < lastB.hw + hw && Math.abs(lastB.y - Y2) < 84) Y2 = lastB.y + 84; lastB = { k, f: frN, x: X2, y: Y2, hw }; } q.tag.el.style.transform = `translate3d(${Math.round(X2)}px, ${Math.round(Y2)}px, 0) translate(-50%,-100%)`; } if (q.tag.nm.classList.contains('hide') !== !q.tag.bub.classList.contains('hide')) q.tag.nm.classList.toggle('hide', !q.tag.bub.classList.contains('hide')); }
+      const s = ctx.screenOf(c), v2 = s.vis && c.root.visible && (!out || d.doorA > .3); q.tag.el.style.display = v2 ? '' : 'none'; if (v2) { const tb = !q.tag.bub.classList.contains('hide'), hw = tb ? Math.min(innerWidth / 2 - 4, (q.tag.bub.offsetWidth || 180) / 2 + 8) : 30, bh = tb ? (q.tag.bub.offsetHeight || 60) + Math.max(132, relY + 42) : 0; let X2 = clamp(s.x, hw, innerWidth - hw), Y2 = Math.max(s.y, bh); if (tb) { if (lastB && lastB.k !== k && lastB.f === frN && Math.abs(lastB.x - X2) < lastB.hw + hw && Math.abs(lastB.y - Y2) < 84) Y2 = lastB.y + 84; lastB = { k, f: frN, x: X2, y: Y2, hw }; } q.tag.el.style.transform = `translate3d(${Math.round(X2)}px, ${Math.round(Y2)}px, 0) translate(-50%,-100%)`; } if (q.tag.nm.classList.contains('hide') !== !q.tag.bub.classList.contains('hide')) q.tag.nm.classList.toggle('hide', !q.tag.bub.classList.contains('hide')); }
     // أكلي أنا: أول ما أقعد طبقي بينزل، ولما يخلص بتحلف
     if (st === 'eat' && VS.food) { const dine = me.mode === 'dine' && me.pose && !me._ease && ctx.myObj() === 'r_table', e = VS.eat?.[net.uid]; if (dine && !e && t > VS.food + 1.5 && !local.pl) { local.pl = 1; const q = { n: 1, t: t + 1.2, s: ctx.mySp() || 0 }; set('eat/' + net.uid, q); (VS.eat ||= {})[net.uid] = q; } if (e && !e.fin && eatLeft(net.uid) < 0 && asked.eat !== e.n) { asked.eat = e.n; ctx.sfx('ding', { vol: .3 }); say('mom', pick(myG() === 'f' ? L.swearF : L.swear)); } if (e && !e.fin && !dine && eatLeft(net.uid) < -40) { set('eat/' + net.uid + '/fin', 1); e.fin = 1; ctx.fed(40); } }
     if (st === 'bye' && t - VS.by > 6.5 && !bye) finish();
-    if ((brT -= dt) <= 0) { brT = .4; try { brain(); } catch (e) { console.warn('inlaw', e); } if (VS && lead() && net.now() - (VS.beat || 0) > 9000) { VS.beat = net.now(); set('beat', VS.beat); } } if ((uiT -= dt) <= 0) { uiT = .3; actions(); } hudTick(t); if (rel) rel.style.opacity = st && st !== 'door' ? 1 : 0;
+    if ((brT -= dt) <= 0) { brT = .4; try { brain(); } catch (e) { console.warn('inlaw', e); } if (VS && lead() && net.now() - (VS.beat || 0) > 9000) { VS.beat = net.now(); set('beat', VS.beat); } } if ((uiT -= dt) <= 0) { uiT = .3; if (rel) { const q = document.querySelector('#hud .stats'), y = q && q.offsetParent ? Math.round(q.getBoundingClientRect().bottom + 6) : 0; if (y && y !== relY) { relY = y; rel.style.top = y + 'px'; } } actions(); } hudTick(t); if (rel) rel.style.opacity = st && st !== 'door' ? 1 : 0;
   });
   d.S = () => ({ VS, rep, at: Object.fromEntries(Object.entries(C).map(([k, q]) => [k, [q.cmd?.p, q.arr ? 1 : 0, q.c.mode, +q.c.pos.x.toFixed(2), +q.c.pos.z.toFixed(2)]])) }); d.C = C; d.setCam = c => { cam = c; ck = 0; }; d.P = P; d.dbg = { set, go, say, rate, leave, more, full };
   return d;

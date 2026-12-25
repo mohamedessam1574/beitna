@@ -344,7 +344,7 @@ export function initSleep(ctx) {
     // اللي نايم على السرير بالبيجامة ومن غير الكوتشي، حتى لو حبيبك مش أونلاين أو لسه مغيّرش
     const onB = new Set(list.map(e => e.c));   // أي حد متمدد: من غير جزمة
     const sl = new Set(list.filter(e => e.sleep).map(e => e.c));
-    for (const c of ctx.allChars()) { if (c.sleepDress) c.sleepDress(sl.has(c)); if (c.socks) c.socks(sl.has(c) || onB.has(c) || (c.mode === 'nap' && !!c.pose)); }
+    for (const c of ctx.allChars()) { if (c.sleepDress) c.sleepDress(sl.has(c)); if (c.socks) c.socks(sl.has(c) || onB.has(c) || (c.mode === 'nap' && !!c.pose && !c._nap)); }
     shoes['-1'].visible = list.some(e => e.side < 0);
     shoes['1'].visible = list.some(e => e.side > 0);
     wakeCheck();

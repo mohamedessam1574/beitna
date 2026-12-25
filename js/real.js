@@ -9,7 +9,7 @@
 // - أكل السمك وانت واقف بترش بصوابعك، وغسيل الوش بمية نازلة من الحنفية
 // - النوم على الكنبة: مخدة تحت راسك، ركبة متنية ودراعات مرتاحة، والكوتشي مقلوع جنب الكنبة
 import * as THREE from 'three';
-import { eachBody } from './bodies.js?v=188';
+import { eachBody } from './bodies.js?v=189';
 
 export function initReal(ctx) {
   const { world, scene, sfx } = ctx;
@@ -338,7 +338,7 @@ export function initReal(ctx) {
     return g;
   }
   function napping(dt, cs) {
-    const list = new Set(cs.filter(c => c.mode === 'nap' && c.model));
+    const list = new Set(cs.filter(c => c.mode === 'nap' && c.model && !c._nap));
     for (const [c, n] of naps) if (!list.has(c)) {
       scene.remove(n.pillow); scene.remove(n.shoes);
       const U = c.rbU || c.realU; if (U && U.uShoe && n.shoe) U.uShoe.value.copy(n.shoe);

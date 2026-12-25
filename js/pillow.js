@@ -388,9 +388,10 @@ export function initPillow(ctx) {
     const b = e.target.closest('button[data-p]'); if (!b) return;
     sfx('click');
     if (b.dataset.p === 'throw') throwIt();
-    if (b.dataset.p === 'drop') { const i = holding(); if (i === null) return; const m = me(); const land = landSpot(new THREE.Vector3(m.pos.x + Math.sin(m.yaw) * .5, 0, m.pos.z + Math.cos(m.yaw) * .5), false, m); released = performance.now(); net.set('pf/p/' + i, { s: 'floor', x: land[0], z: land[1], r: land[2] }).then(() => ctx.publish({ pil: null })); }
+    if (b.dataset.p === 'drop') letGo();
     if (b.dataset.p === 'back') act('putback');
   });
+  function letGo() { const i = holding(); if (i === null) return; const m = me(); const land = landSpot(new THREE.Vector3(m.pos.x + Math.sin(m.yaw) * .5, 0, m.pos.z + Math.cos(m.yaw) * .5), false, m); released = performance.now(); net.set('pf/p/' + i, { s: 'floor', x: land[0], z: land[1], r: land[2] }).then(() => ctx.publish({ pil: null })); }
   const board = document.createElement('div'); board.id = 'pfscore'; board.className = 'pfscore hide'; document.body.appendChild(board);
   function drawBar() {
     const i = holding(), tg = i !== null ? pickTarget() : null;
@@ -466,6 +467,7 @@ export function initPillow(ctx) {
   });
 
   return {
+    letGo,
     act, update, onEvent, throwIt,
     holding, mess: () => ({ feathers: floorFeathers(), pillows: IX.filter(i => pst(i).s === 'floor').length }),
     tidy: async () => { await net.update('pf', { p: null }); sweepFeathers(); net.set('pf/sweep', now()); },

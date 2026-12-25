@@ -5,7 +5,7 @@
 // وباب البيت نفسه (نسخة 119، طلب محمد): باب حقيقي بحلق وأكرة وعين سحرية، وجنبه جرس ودواسة ونمرة البيت.
 // مقفول على طول ويتفتح لحد داخل أو خارج ويتقفل وراه، بيتقفل بالمفتاح من جوه، وتبص من العين السحرية قبل ما تفتح.
 import * as THREE from 'three';
-import { eachBody } from './bodies.js?v=188';
+import { eachBody } from './bodies.js?v=189';
 
 const DOORS = [
   { id: 'bed', name: 'باب أوضة النوم 🚪', x0: -5.6, x1: -4.4, z: 0, shut: false },
@@ -390,5 +390,17 @@ export function initDoors(ctx) {
     sfx('latch', { at: { x: d.cx, z: d.z }, vol: .8 }); return true;
   };
   const door = id => D[id] || null, lockOf = id => S(id).lock || null;
-  return { update, hits, leaves, act, hold, listen: () => net.on('doors', onNet), muffle, shutRoom, occ, blocks, dbg, roomOf, frontOpen, frontLocked, door, lockOf, freeMe, autoBolt };
+  // إيلين والأبواب (نسخة 189): الصغيرة مبتفتحش باب مقفول، والكبيرة بتفتحه زي أي حد
+  const kidPass = (px, pz, P, big) => {
+    for (const [x, z] of P) {
+      for (const d of Object.values(D)) {
+        if (d.a > .8 || (px === x && pz === z) || (pz > d.z) === (z > d.z)) continue;
+        const X = px + (x - px) * (d.z - pz) / (z - pz); if (Math.abs(X - d.cx) > d.w / 2 + .4) continue;
+        if (d.front ? (z > d.z && !big) || fLocked() : S(d.id).shut && (!big || (d.bolt && S(d.id).lock))) return false;
+      }
+      px = x; pz = z;
+    }
+    return true;
+  };
+  return { update, kidPass, hits, leaves, act, hold, listen: () => net.on('doors', onNet), muffle, shutRoom, occ, blocks, dbg, roomOf, frontOpen, frontLocked, door, lockOf, freeMe, autoBolt };
 }

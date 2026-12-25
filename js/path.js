@@ -79,6 +79,12 @@ export class Grid {
     }
     return true;
   }
+  // كام خطوة من الخط ده لازقة في حاجة (نسخة 189): عشان الطريق يبعد عن حرف الكنبة والسرير لو في مكان
+  hugs(x0, z0, x1, z1, near) {
+    const L = Math.hypot(x1 - x0, z1 - z0), st = Math.max(1, Math.ceil(L / this.cell)); let n = 0;
+    for (let k = 0; k <= st; k++) { const [i, j] = this.toCell(x0 + (x1 - x0) * k / st, z0 + (z1 - z0) * k / st); n += near(i, j); }
+    return n;
+  }
   find(sx, sz, tx, tz) {
     const n = this.n;
     let [si, sj] = this.toCell(sx, sz);
@@ -89,10 +95,11 @@ export class Grid {
     const start = sj * n + si, goal = tj * n + ti;
     const g = new Float32Array(n * n).fill(Infinity), from = new Int32Array(n * n).fill(-1);
     const closed = new Uint8Array(n * n);
+    const D = [[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,Math.SQRT2],[1,-1,Math.SQRT2],[-1,1,Math.SQRT2],[-1,-1,Math.SQRT2]];
+    const nc = new Int8Array(n * n), near = (i, j) => { const k = j * n + i; if (nc[k]) return nc[k] - 1; let v = 0; for (const [a, b] of D) if (!this.free(i + a, j + b)) { v = 1; break; } nc[k] = v + 1; return v; };
     const heap = new Heap();
     const h = (i, j) => { const dx = Math.abs(i - ti), dy = Math.abs(j - tj); return (dx + dy) + (Math.SQRT2 - 2) * Math.min(dx, dy); };
     g[start] = 0; heap.push(start, h(si, sj));
-    const D = [[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,Math.SQRT2],[1,-1,Math.SQRT2],[-1,1,Math.SQRT2],[-1,-1,Math.SQRT2]];
     let found = false, iter = 0;
     while (heap.size && iter++ < 60000) {
       const cur = heap.pop();
@@ -103,7 +110,7 @@ export class Grid {
         const ni = ci + dx, nj = cj + dy;
         if (!this.free(ni, nj)) continue;
         if (dx && dy && (!this.free(ci + dx, cj) || !this.free(ci, cj + dy))) continue;
-        const nb = nj * n + ni, ng = g[cur] + cost;
+        const nb = nj * n + ni, ng = g[cur] + cost + near(ni, nj) * 1.6;
         if (ng < g[nb]) { g[nb] = ng; from[nb] = cur; heap.push(nb, ng + h(ni, nj)); }
       }
     }
@@ -114,11 +121,11 @@ export class Grid {
     cells[0] = [sx, sz];
     cells[cells.length - 1] = [t[0], t[1]];
     // تنعيم الطريق
-    const out = [cells[0]];
+    const out = [cells[0]], H = [0]; cells.forEach((c, k) => { const [i, j] = this.toCell(c[0], c[1]); H.push(H[k] + near(i, j)); });
     let a = 0;
     while (a < cells.length - 1) {
       let b = cells.length - 1;
-      while (b > a + 1 && !this.los(cells[a][0], cells[a][1], cells[b][0], cells[b][1])) b--;
+      while (b > a + 1 && !(this.los(cells[a][0], cells[a][1], cells[b][0], cells[b][1]) && this.hugs(cells[a][0], cells[a][1], cells[b][0], cells[b][1], near) <= H[b + 1] - H[a] + 1)) b--;
       out.push(cells[b]); a = b;
     }
     return out;

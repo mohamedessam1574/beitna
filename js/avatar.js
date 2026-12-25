@@ -3,9 +3,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character, gateStep } from './character.js?v=188';
-import { dressGar } from './garments.js?v=188';
-import { clearArm, clearIdleArms, seatFeet, sitDown, standUp, risePose, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface, stride } from './body.js?v=188';
+import { Character, gateStep } from './character.js?v=189';
+import { dressGar } from './garments.js?v=189';
+import { clearArm, clearIdleArms, seatFeet, sitDown, standUp, risePose, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface, stride } from './body.js?v=189';
 
 // شخصيات واقعية (Quaternius Universal Base Characters - CC0) + الكرتونية القديمة
 export const MODELS = {
@@ -211,7 +211,8 @@ export function fitSeat(spot) {
 // حرف الكرسي اللي قدام، والسفرة لو قدامه سفرة، ومساند الدراعات (كله بيتقاس من الشكل نفسه)
 function probeSeat(obj, r, fx, fz) {
   const out = { edge: 0 }, lx = fz, lz = -fx;
-  for (let d = .1; d < .85; d += .05) { const h = hitObj(obj, _o.set(r.x + fx * d, r.y + .14, r.z + fz * d), DOWN, .3)[0]; if (!h) break; out.edge = d; }
+  const eg = [-.13, 0, .13].map(w => { let e = 0; for (let d = .1; d < .85; d += .05) { const h = hitObj(obj, _o.set(r.x + fx * d + lx * w, r.y + .14, r.z + fz * d + lz * w), DOWN, .3)[0]; if (!h) break; e = d; } return e; });
+  out.edge = eg[1] ? Math.max(eg[1], ...eg.filter(e => e < eg[1] + .16)) : 0;   // كنبة ملفوفة: حرفها عند كل رجل مش زي النص (نسخة 189)
   for (let d = .1; d < .6; d += .05) {
     const h = hitObj(obj, _o.set(r.x + fx * d, r.y + .75, r.z + fz * d), DOWN, .62)[0];
     if (h && h.point.y > r.y + .18 && h.point.y < r.y + .42) { out.desk = { x: r.x + fx * d, y: h.point.y, z: r.z + fz * d, d }; break; }
@@ -389,11 +390,13 @@ export class Avatar extends Character {
       this.root.position.set(f.x, f.y, f.z);
     }
     // القعدة بالراحة (طلب محمد): الجسم بيلف ضهره للكرسي وينزل في نص ثانية بدل ما يتنقل مرة واحدة
+    this._nap = null; const nap = kind === 'nap' && spot && !had && this.rb && this.model;
+    if (nap) { this._nap = { p: this.root.position.clone(), t: 0 }; const f = this.seat = fitSeat(spot); this.root.position.set(f.x, f.y, f.z); }
     if (spot && !had && (SEATED.has(kind) || kind === 'nap') && kind !== 'swing') this.easeFrom(p0, y0, .5);
-    if (this._ease && spot && !had && SEATED.has(kind) && this.rb && this.model) { this._ease.sit = true; this._ease.dur = .75 + .4 * Math.min(1, Math.hypot(this._ease.dx, this._ease.dz)); }   // بيخطو وينزل على الكرسي (نسخة 151)
+    if (this._ease && spot && !had && (SEATED.has(kind) || nap) && this.rb && this.model) { this._ease.sit = true; this._ease.dur = .75 + .4 * Math.min(1, Math.hypot(this._ease.dx, this._ease.dz)); }   // بيخطو وينزل على الكرسي (نسخة 151)
   }
   clearPose() {
-    const was = this.pose && (SEATED.has(this.pose.kind) || this.pose.kind === 'nap') && this.pose.kind !== 'swing';
+    const was = this.pose && (SEATED.has(this.pose.kind) || (this.pose.kind === 'nap' && !this.rb)) && this.pose.kind !== 'swing'; this._nap = null;
     const p0 = this.root.position.clone(), y0 = this.yaw;
     const rise = was && this.pose.kind !== 'nap' && this.rb && this.model && this.root.visible ? risePose(this) : null, desk = !!(this.seat && this.seat.desk);
     super.clearPose();
@@ -539,7 +542,7 @@ export class Avatar extends Character {
   }
   // نميل عضمة (الضهر أو الراس) بزاوية ناحية اتجاه في العالم
   lean(boneName, dir, ang) {
-    if (!this.model) return;
+    if (!this.model) return; if (boneName === 'Bip01_Head') this._hdT = this.t;   // في حركة بتوجّه الراس: البص (gaze.js) بيسيبها
     this._lb = this._lb || {};
     const b = this._lb[boneName] !== undefined ? this._lb[boneName] : (this._lb[boneName] = this.model.getObjectByName(boneName) || null);
     if (!b) return;
@@ -570,10 +573,12 @@ export class Avatar extends Character {
   update(dt) {
     if (this.fallback) return super.update(dt);
     this.t += dt;
+    if (this._undo) { const U = this._undo; for (let i = U.length - 2; i >= 0; i -= 2) U[i].quaternion.copy(U[i + 1]); this._undo = null; if (this._undoP) { this._undoP[0].position.copy(this._undoP[1]); this._undoP = null; } }   // تعديلات gaze.js للقطة اللي فاتت بس
     // الحركة على الطريق
     if (this.mode === 'walk' && this.path.length) {
       const p = this.root.position, tgt = this.path[0];
-      const dx = tgt.x - p.x, dz = tgt.y - p.z, d = Math.hypot(dx, dz), step = this.speed * (this._spk || 1) * dt;
+      const dx = tgt.x - p.x, dz = tgt.y - p.z, d = Math.hypot(dx, dz); this._halt = this.rb && this.path.length === 1 && d < .36;   // آخر خطوة: بيهدّي ويضم رجليه بدل ما رجله تدخل في اللي واقف قدامه (نسخة 189)
+      const step = this.speed * (this._spk || 1) * dt * (this._halt ? .72 : 1);
       if (d <= step) {
         p.x = tgt.x; p.z = tgt.y; this.path.shift();
         if (!this.path.length) { this.mode = 'idle'; const f = this.onArrive; this.onArrive = null; f && f(); }
@@ -583,7 +588,9 @@ export class Avatar extends Character {
     this.yaw += dy * Math.min(1, dt * 10);
     this.root.rotation.y = this.yaw;
 
-    const mode = this.mode;
+    let mode = this.mode;
+    // النوم على الكنبة: بيقعد الأول وبعدين يتمدد (نسخة 189)
+    if (this._nap) { if (mode !== 'nap' || !this.pose) this._nap = null; else if (!this._ease && (this._nap.t += dt) > .25) { this.root.position.copy(this._nap.p); this._nap = null; } else mode = 'sit'; }
     let clip = CLIP[mode] || 'idle';
     if (this.real && REALX[mode] && this.clips[REALX[mode]]) clip = REALX[mode];
     if (mode === 'dance' && this.rb) {
@@ -597,6 +604,7 @@ export class Avatar extends Character {
     if (hb && this.clips[clip]) { const b = clip + '#b'; if (!this.clips[b]) this.clips[b] = masked(this.clips[clip], false); clip = b; }
     if (this._ease && this._ease.sit && this._ease.k > .56 && this.clips.idle) clip = 'idle';   // لسه واقف قدام الكرسي
     if (this.nud.v > .28 && clip === 'idle' && !this._bedPose) clip = 'walk';   // بيوسّع لحد: خطوة على جنب مش زحلقة
+    if (!this.path.length) this._halt = false; if (this._halt && mode === 'walk' && clip === 'walk') clip = 'idle';
     this.play(clip);
     this.armsLayer(hb);
     // المشي على قد السرعة الحقيقية: سرعة الخطوة وطولها محسوبين من المسافة اللي اتمشت فعلًا (نسخة 150)
@@ -614,7 +622,7 @@ export class Avatar extends Character {
     const B = this.body; B.position.set(0, 0, 0); B.rotation.set(0, 0, 0);
     if (mode === 'dance' && this.rb) { B.position.y = Math.abs(Math.sin(this.t * 5.2)) * .05; B.rotation.y = Math.sin(this.t * 2.6) * .3; }
     if (mode === 'dance' && !this.real) { B.position.y = Math.abs(Math.sin(this.t * 6)) * .12; B.rotation.y = Math.sin(this.t * 3) * .7; }
-    if (this.rb && mode === 'nap') { const N = window.__nap || NAP; B.rotation.order = 'YXZ'; B.rotation.set(-Math.PI / 2, N[0], 0); B.position.set(N[1], N[2], N[3]); }
+    if (this.rb && mode === 'nap') { const N = window.__nap || NAP; B.rotation.order = 'YXZ'; B.rotation.set(-Math.PI / 2, N[0], 0); B.position.set(N[1] - (this.g === 'f' ? .15 : .02), N[2], N[3]); }
     else if (this.rb && ['sleep', 'lie', 'slip'].includes(mode)) { B.rotation.order = 'YXZ'; B.rotation.set(-Math.PI / 2, 0, 0); B.position.y = .12; B.position.z = mode === 'slip' ? .9 : .3; }
     else if (['sleep', 'lie', 'nap'].includes(mode)) { B.position.y = this.real ? .02 : SLEEP.y; B.rotation.y = SLEEP.r; B.position.z = this.real ? -.45 : SLEEP.z; }
     if (this.rb && mode === 'swing') B.position.y = .01 - BUTT;
@@ -645,7 +653,7 @@ export class Avatar extends Character {
     if (mode === 'scared') { const h = Math.max(0, 1 - this._mt / .5); B.position.y = Math.abs(Math.sin(this._mt * 9)) * .2 * h; B.rotation.z = Math.sin(this.t * 25) * (.012 + .05 * h); if (this.rb && !this.noFx) this.fright(); }
     if (mode === 'wet') { B.rotation.z = Math.sin(this.t * 40) * .014; if (this.rb && !this.noFx) this.shiver(); }
     if (mode === 'slip') { if (this.rb) this.slipFall(); else B.position.y = .05; }
-    if (str > 1 && mode === 'walk') { B.position.y -= .03 * (str - 1); stride(this, str); }
+    if (str > 1 && mode === 'walk' && !this._halt) { B.position.y -= .03 * (str - 1); stride(this, str); }
     if (this._ease && this._ease.up) {
       const e = this._ease, P = this.root.position;
       if (this.pose || LYING.has(mode) || mode === 'slip' || Math.hypot(P.x - e.wx, P.z - e.wz) > 2.4 || (!SEATED.has(mode) && !standUp(this, e, dt))) this._ease = null;

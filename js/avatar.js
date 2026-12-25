@@ -94,6 +94,10 @@ export const OUTFITS = {
   fireman: { n: 'بدلة المطافي', ic: '🚒', g: 'm', gar: 'fireman', hide: 1 },
 };
 const CLOTH_REF = { rb_m_1: [.307, .169, .337], rb_m_2: [.14, .357, .303], rb_m_3: [.329, .345, .327], rb_m_4: [.255, .403, .453], rb_f_1: [.494, .316, .158], rb_f_2: [.486, .279, .141], rb_f_3: [.522, .541, .365], rb_f_4: [.668, .331, .205], rb_f_5: [.368, .321, .214], rb_m_dm: [.217, .3, .157], rb_m_df: [.432, .511, .164] };
+// خصل الشعر شرايح مسطّحة: لمبة ورا الراس كانت بتلمع عليها أبيض صرف في الضلمة (نسخة 190). لمعة الشعر خفيفة ومن غير حرف منوّر
+// ووش الخصلة دايمًا ناحية الكاميرا، عشان النور اللي ورا ميبانش عليها من قدام
+export const hairLit = f => f.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n if (dot(normal, vViewPosition) < 0.) normal = -normal;').replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n material.specularColor *= .45; material.specularF90 = .05;');
+export function matteHair(mt) { if (mt.userData.matte) return mt; mt.userData.matte = 1; mt.onBeforeCompile = sh => { sh.fragmentShader = hairLit(sh.fragmentShader); }; mt.customProgramCacheKey = () => 'hair190'; mt.needsUpdate = true; return mt; }
 const clothMasks = {};
 const clothMaskOf = n => clothMasks[n] || (clothMasks[n] = (() => { const t = texL.load(`models/${n}_cloth.png?v=1`); t.flipY = false; t.colorSpace = THREE.NoColorSpace; return t; })());
 function dressRb(ch, m, name) {
@@ -103,7 +107,7 @@ function dressRb(ch, m, name) {
   m.traverse(o => {
     if (!o.isMesh || !o.material) return;
     const n = o.material.name || '';
-    if (/_opacity$/.test(n)) { o.material = o.material.clone(); o.material.userData.own = 1; ch.hairMats.push(o.material); }
+    if (/_opacity$/.test(n)) { o.material = o.material.clone(); o.material.userData = { own: 1 }; ch.hairMats.push(matteHair(o.material)); }
     if (!/_body$/.test(n)) return;
     const mt = o.material.clone();
     mt.onBeforeCompile = sh => {
@@ -313,7 +317,7 @@ export class Avatar extends Character {
       const box = new THREE.Box3().setFromObject(m, true), h = box.getSize(new THREE.Vector3()).y;
       this.rb = isRb(name);
       const k = (this.rb ? (this.g === 'f' ? 1.9 : 2.0) * (ELDERS[name] || 1) : (this.g === 'f' ? 1.66 : 1.76)) / h;
-      if (this.rb) { m.scale.setScalar(k); this.realU = null; m.traverse(o => { if (o.isMesh && o.material.map) o.material.map.anisotropy = 4; }); this.rbU = null; this.hairMats = []; if (!ELDERS[name] || this.g === 'm') try { dressRb(this, m, name); } catch (e) { console.warn('dress', e); } }
+      if (this.rb) { m.scale.setScalar(k); this.realU = null; m.traverse(o => { if (o.isMesh && o.material.map) o.material.map.anisotropy = 4; }); this.rbU = null; this.hairMats = []; if (!ELDERS[name] || this.g === 'm') try { dressRb(this, m, name); } catch (e) { console.warn('dress', e); } m.traverse(o => { if (o.isMesh && o.material && /_opacity$/.test(o.material.name || '')) matteHair(o.material); }); }
       else { m.scale.set(k * .9, k, k * .9); dressReal(this, m); }
     } else { m.scale.setScalar(SCALE); this.realU = null; }
     m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; if (this.root.userData.pick) o.userData.item = this.root.userData.pick; } });

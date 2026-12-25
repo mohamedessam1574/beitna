@@ -3,6 +3,7 @@
 // الملف فيه الراس والدراعات والرجلين واللبس بس. اللبس جزء من المجسّم ومفيش جسم من غير لبس.
 import * as THREE from 'three';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { matteHair } from './avatar.js?v=190';
 
 const lerp = (a, b, k) => a + (b - a) * k, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const interp = (x, xs, ys) => { if (x <= xs[0]) return ys[0]; for (let i = 1; i < xs.length; i++) if (x <= xs[i]) return lerp(ys[i - 1], ys[i], (x - xs[i - 1]) / (xs[i] - xs[i - 1])); return ys[ys.length - 1]; };
@@ -166,7 +167,7 @@ export class KidMesh {
     this.mats = { skin, teeth, lash, tongue: new THREE.MeshStandardMaterial({ color: '#c9696a', roughness: .5 }), eye: new THREE.MeshStandardMaterial({ map: eyeTex(G.eye || '#4a3020'), roughness: .12, envMapIntensity: 1.6 }),
       hair: new THREE.MeshStandardMaterial({ map: strandTex(), roughness: .62, side: THREE.DoubleSide, alphaTest: .30, vertexColors: true }), wisp: new THREE.MeshStandardMaterial({ map: strandTex(), roughness: .62, side: THREE.DoubleSide, transparent: true, depthWrite: false, alphaTest: .02, vertexColors: true }), tie: new THREE.MeshStandardMaterial({ color: '#ff6f9f', roughness: .7 }),
       suit: cloth('suit'), top: cloth('top'), bot: cloth('bot'), skirt: cloth('skirt'), foot: cloth('foot'), shoe: cloth('shoe') };
-    this.mats.shoe.roughness = .6;
+    this.mats.shoe.roughness = .6; matteHair(this.mats.hair); matteHair(this.mats.wisp);
   }
   setLook(l) { const G = this.genes, U = this.U; U.uSkin.value.set(G.skin || l.skin || '#e2b598'); this.hairC = new THREE.Color(G.hair || l.hair || '#2a1f18'); this.hairAge(); }
   // شعر البيبي أفتح وأنعم، وبيغمق لوحده مع السن

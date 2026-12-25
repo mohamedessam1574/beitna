@@ -209,7 +209,12 @@ function updateLightPool(dt) {
   }
   front.intensity = world.root.visible ? 3 : 0;
   lights.update(nearLamps, setLamp);
+  // نور اللمبة بيرتد من الحيطان والسقف: اللي واقف وضهره للمبة كان وشه وجسمه أسود خالص (نسخة 190)
+  const T = controls.target, L = nearLamps.find(l => !l.outdoor), want = L && place === 'home' && insideHouse(T.x, T.z) ? lampOnNow * Math.max(0, Math.min(1, 2 - Math.hypot(L.pos[0] - T.x, L.pos[2] - T.z) / 4)) * (L.small ? .5 : 1) : 0;
+  if (Math.abs(want - bounce) > .004) { bounce += (want - bounce) * Math.min(1, dt * 4); setBounce(); }
 }
+let bounce = 0; const hemi0 = { i: 0, c: new THREE.Color() }, hemiW = new THREE.Color('#ffdcb4');
+const setBounce = () => { if (place !== 'home') return; hemi.intensity = hemi0.i + bounce * .42; hemi.color.copy(hemi0.c).lerp(hemiW, bounce * .75); };
 function applyGfx(q, soft) {
   gfx.apply(q, { sun, soft, setDprMax: m => { if (params.get('dpr') && params.has('local')) m = +params.get('dpr'); DPR_MAX = m; if (!lite && Math.abs(dpr - m) > .01) { dpr = m; renderer.setPixelRatio(dpr); typeof resize === 'function' && resize(); } } });
   const b = document.getElementById('btnGfx'); if (b) b.textContent = gfx.isHigh() ? '🖼️ عالية' : '🖼️ عادية';
@@ -262,6 +267,7 @@ function updateSky() {
   gfx.setShine(forceDark ? .05 : .25 + day * .75); skyDay = forceDark ? 0 : day;
   hemi.intensity = forceDark ? .07 : .62 * (.28 + day * .8) * (powerOut && day < .5 ? .5 : 1);
   hemi.color.copy(C('#5c6f9e', '#d6ecff', day));
+  hemi0.i = hemi.intensity; hemi0.c.copy(hemi.color); if (bounce > .004 && !forceDark && !powerOut) setBounce();
   sun.intensity = forceDark ? 0 : day * 2.6 * (1 - cw * .7);
   sun.color.copy(C('#ff9a5a', '#fff2dd', sstep(0, .5, el)));
   sun.position.set(-Math.cos(a) * 22, Math.max(el, .15) * 26 + 2, 12); sunDir.copy(sun.position).normalize();

@@ -1,8 +1,8 @@
 // 🏙️ مدينة صغيرة بشوارع مصرية (نسخة 154، طلب محمد): 3 شوارع بالطول و4 بالعرض وكورنيش، بإشارات ومطبات وعبور مشاة وعمارات ومحلات.
 // كل حتة مدموجة في قطع قليلة عشان الموبايل، واللي بعيد في الضباب مبيترسمش.
 import * as THREE from 'three';
-import { facadeAtlas, shopAtlas, roadTex, paveTex, signTex } from './citytex.js?v=187';
-import { plantTrees } from './flora.js?v=187';
+import { facadeAtlas, shopAtlas, roadTex, paveTex, signTex } from './citytex.js?v=188';
+import { plantTrees } from './flora.js?v=188';
 
 export const VX = [-130, 0, 130], HZ = [0, -130, -260, -390];
 export const isMain = (ax, i) => ax === 'v' ? i === 1 : i === 3;
@@ -21,6 +21,7 @@ export const LOTS = {
   fair: { ax: 'v', i: 0, side: -1, a: -345, b: -309, depth: 27, name: 'الملاهي' },
   beach: { ax: 'h', i: 3, side: -1, a: -80, b: -44, depth: 21, name: 'البحر' },
   inm: { ax: 'v', i: 2, side: 1, a: -112, b: -80, depth: 22, name: 'بيت الأهل' },
+  inf: { ax: 'v', i: 0, side: -1, a: -217, b: -185, depth: 22, name: 'بيت الأهل' },
   gas: { ax: 'v', i: 1, side: 1, a: -86, b: -50, depth: 23, name: 'البنزينة' },
 };
 export const HOME = { x: -95, z: 4.95, yaw: Math.PI / 2 };

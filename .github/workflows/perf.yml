@@ -1,0 +1,19 @@
+name: perf
+on: { push: { branches: [wip-perf] } }
+permissions: { contents: write }
+jobs:
+  mac:
+    strategy: { fail-fast: false, matrix: { include: [ { os: ubuntu-24.04, out: perflx, stub: '1' }, { os: macos-26, out: perf26, stub: '' }, { os: macos-15, out: perf, stub: '' } ] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p out games; git clone -q --depth 60 --no-single-branch "https://github.com/$GITHUB_REPOSITORY" repo
+          while read tag ref; do git -C repo worktree add -f ../games/$tag $ref; done < refs.txt
+          npm i --silent; npx playwright install --with-deps webkit chromium > /dev/null 2>&1
+          sysctl -n machdep.cpu.brand_string hw.ncpu || nproc
+          FLAT=inf STUB=${{ matrix.stub }} bash perf.sh 2>&1 | tee out/perf.log
+      - if: always()
+        run: bash publish.sh ${{ matrix.out }}
+        env: { GH_TOKEN: "${{ github.token }}" }

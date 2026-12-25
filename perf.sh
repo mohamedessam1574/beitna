@@ -1,0 +1,1 @@
+P=9100; for d in $(ls -d games/*); do t=$(basename $d); V=; [ -f $d/js/inlaw.js ] && V=${FLAT:-inm}; for e in webkit chromium; do P=$((P+1)); LAT=60 node srv.mjs $P $PWD/$d & sleep 1; node vis.mjs $e $P $t $V || echo "FAILED $t $e"; done; done; kill $(jobs -p)

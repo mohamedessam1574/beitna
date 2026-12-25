@@ -137,7 +137,7 @@ export function initOuting(ctx) {
   function update(dt) {
     const place = ctx.place(), D = ctx.dests()[place];
     if (place === 'home' || !D) { for (const c of [...props.keys()]) drop(c); for (const c of [...meals.keys()]) clearMeal(c); return; }
-    const cs = ctx.chars().filter(q => q.c && q.c.rb && q.c.model && q.c.root.visible && q.c.grab), seen = new Set();
+    const cs = [...ctx.chars(), ...(D.npcs ? D.npcs().map(c => ({ c })) : [])].filter(q => q.c && q.c.rb && q.c.model && q.c.root.visible && q.c.grab), seen = new Set();
     for (const q of cs) {
       const c = q.c;
       try {

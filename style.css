@@ -360,7 +360,9 @@ body.building .side, body.building .joy, body.building #emotes{display:none!impo
   :root{--glass:rgba(20,26,36,.78)}
   .joy{background:rgba(20,26,36,.42)}
 }
-#hud,.menu,.side,.more,.sheet,.joy,#labels{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,.codebig{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}
+#view{-webkit-tap-highlight-color:transparent}
 button{touch-action:manipulation}
 /* الجويستيك: مساحة اللمس أكبر من الدايرة نفسها */
 .joy::before{content:'';position:absolute;inset:-46px;border-radius:50%}

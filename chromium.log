@@ -1,0 +1,55 @@
+chromium 17s in 86X37J ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version) | true | 3 | 390x780 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.7390.37 Safari/537.36
+chromium 34s kitchen idle a {"fps":45,"p95":45,"p99":78,"max":163,"over50":6,"over100":1,"js":6.7}
+chromium 34s     gap 163 js 4 links 0 tex 0.0 buf 0.0
+chromium 34s     gap 78 js 7 links 0 tex 0.0 buf 0.0
+chromium 34s     gap 75 js 11 links 0 tex 0.0 buf 0.0
+chromium 34s kitchen idle b {"fps":45.7,"p95":45,"p99":78,"max":171,"over50":6,"over100":1,"js":6.6}
+chromium 34s     gap 171 js 8 links 0 tex 0.0 buf 0.0
+chromium 34s     gap 78 js 11 links 0 tex 0.0 buf 0.0
+chromium 34s     gap 72 js 9 links 0 tex 0.0 buf 0.0
+chromium 37s pasta start true
+chromium 38s real tap ops 1
+chromium 52s pasta {"n":17,"sec":11,"end":true,"txt":"⭐⭐⭐تسلم إيدك 🔥القطع متساوية وهتستوي كلها مع بعضتمام"}
+chromium 54s b sees [1,10,64] a [1,10,64]
+chromium 54s cut pasta a {"fps":31.5,"p95":71,"p99":80,"max":426,"over50":76,"over100":3,"js":9.3}
+chromium 54s     gap 426 js 11 links 0 tex 0.0 buf 0.0
+chromium 54s     gap 319 js 7 links 0 tex 0.0 buf 0.0
+chromium 54s     gap 157 js 6 links 0 tex 0.0 buf 0.0
+chromium 54s cut pasta b {"fps":32.7,"p95":71,"p99":81,"max":257,"over50":76,"over100":3,"js":9.6}
+chromium 54s     gap 257 js 8 links 0 tex 0.0 buf 0.0
+chromium 54s     gap 166 js 8 links 0 tex 0.0 buf 0.0
+chromium 54s     gap 153 js 10 links 0 tex 0.0 buf 0.0
+chromium 59s pasta pot [null,null]
+chromium 60s pot pasta a {"fps":32.2,"p95":56,"p99":238,"max":1135,"over50":9,"over100":2,"js":8.9}
+chromium 60s     gap 1135 js 4 links 0 tex 0.0 buf 0.0
+chromium 60s     gap 238 js 12 links 0 tex 0.0 buf 0.0
+chromium 60s     gap 74 js 9 links 0 tex 0.0 buf 0.0
+chromium 60s pot pasta b {"fps":32.1,"p95":59,"p99":197,"max":1112,"over50":9,"over100":2,"js":9}
+chromium 60s     gap 1112 js 9 links 0 tex 0.0 buf 0.0
+chromium 60s     gap 197 js 8 links 0 tex 0.0 buf 0.0
+chromium 60s     gap 74 js 5 links 0 tex 0.0 buf 0.0
+chromium 61s mem [685,76,43]
+chromium 62s soup start true
+chromium 64s real tap peel 1
+chromium 81s soup {"n":23,"sec":13,"end":true,"txt":"⭐⭐⭐تسلم إيدك 🔥القطع متساوية وهتستوي كلها مع بعضتمام"}
+chromium 82s b sees [1,10,64] a [1,10,64]
+chromium 82s cut soup a {"fps":37.7,"p95":65,"p99":80,"max":92,"over50":66,"over100":0,"js":8.7}
+chromium 82s     gap 92 js 22 links 0 tex 0.0 buf 0.0
+chromium 82s     gap 84 js 78 links 0 tex 0.0 buf 0.0
+chromium 82s     gap 83 js 81 links 0 tex 0.0 buf 0.0
+chromium 82s cut soup b {"fps":38.1,"p95":65,"p99":78,"max":83,"over50":64,"over100":0,"js":9}
+chromium 82s     gap 83 js 10 links 0 tex 0.0 buf 0.0
+chromium 82s     gap 81 js 8 links 0 tex 0.0 buf 0.0
+chromium 82s     gap 80 js 79 links 0 tex 0.0 buf 0.0
+chromium 87s soup pot [null,null]
+chromium 87s pot soup a {"fps":35.9,"p95":72,"p99":79,"max":79,"over50":19,"over100":0,"js":7.4}
+chromium 87s     gap 79 js 4 links 0 tex 0.0 buf 0.0
+chromium 87s     gap 79 js 8 links 0 tex 0.0 buf 0.0
+chromium 87s     gap 77 js 7 links 0 tex 0.0 buf 0.0
+chromium 87s pot soup b {"fps":36.4,"p95":70,"p99":76,"max":79,"over50":20,"over100":0,"js":7.7}
+chromium 87s     gap 79 js 4 links 0 tex 0.0 buf 0.0
+chromium 87s     gap 76 js 11 links 0 tex 0.0 buf 0.0
+chromium 87s     gap 75 js 3 links 0 tex 0.0 buf 0.0
+chromium 88s mem [689,76,44]
+chromium 88s errs a []
+chromium 88s errs b []

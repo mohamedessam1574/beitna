@@ -1,0 +1,39 @@
+webkit 24s in 9UQHJZ Apple GPU | true | 3 | 390x780 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15
+webkit 41s kitchen idle a {"fps":53.3,"p95":28,"p99":36,"max":43,"over50":0,"over100":0,"js":7.7}
+webkit 41s kitchen idle b {"fps":57.1,"p95":25,"p99":34,"max":42,"over50":0,"over100":0,"js":7.5}
+webkit 46s pasta start true
+webkit 47s real tap ops 1
+webkit 63s pasta {"n":16,"sec":11,"end":true,"txt":"⭐⭐⭐تسلم إيدك 🔥القطع متساوية وهتستوي كلها مع بعضتمام"}
+webkit 64s b sees [1,10,64] a [1,10,64]
+webkit 66s cut pasta a {"fps":45.8,"p95":34,"p99":70,"max":382,"over50":14,"over100":5,"js":8.1}
+webkit 66s     gap 382 js 5 links 0 tex 0.0 buf 0.0
+webkit 66s     gap 222 js 9 links 0 tex 0.0 buf 0.0
+webkit 66s     gap 181 js 70 links 0 tex 0.0 buf 0.1
+webkit 66s cut pasta b {"fps":48.4,"p95":35,"p99":52,"max":143,"over50":8,"over100":3,"js":8.8}
+webkit 66s     gap 143 js 72 links 0 tex 0.0 buf 0.1
+webkit 66s     gap 113 js 10 links 0 tex 0.0 buf 0.0
+webkit 66s     gap 101 js 10 links 0 tex 0.0 buf 0.0
+webkit 70s pasta pot [null,null]
+webkit 71s pot pasta a {"fps":49.2,"p95":35,"p99":53,"max":197,"over50":2,"over100":1,"js":7.7}
+webkit 71s     gap 197 js 7 links 0 tex 0.0 buf 0.0
+webkit 71s pot pasta b {"fps":55.2,"p95":28,"p99":43,"max":49,"over50":0,"over100":0,"js":7.6}
+webkit 72s mem [761,81,49]
+webkit 74s soup start true
+webkit 75s real tap peel 1
+webkit 95s soup {"n":23,"sec":14,"end":true,"txt":"⭐⭐⭐تسلم إيدك 🔥القطع متساوية وهتستوي كلها مع بعضتمام"}
+webkit 96s b sees [1,10,64] a [1,10,64]
+webkit 98s cut soup a {"fps":49.5,"p95":31,"p99":51,"max":231,"over50":10,"over100":6,"js":7.5}
+webkit 98s     gap 231 js 10 links 0 tex 0.0 buf 0.0
+webkit 98s     gap 214 js 58 links 0 tex 0.0 buf 0.0
+webkit 98s     gap 183 js 6 links 0 tex 0.0 buf 0.0
+webkit 98s cut soup b {"fps":51.1,"p95":30,"p99":47,"max":161,"over50":6,"over100":2,"js":8.1}
+webkit 98s     gap 161 js 5 links 0 tex 0.0 buf 0.0
+webkit 98s     gap 139 js 64 links 0 tex 0.0 buf 0.0
+webkit 98s     gap 100 js 7 links 0 tex 0.0 buf 0.0
+webkit 102s soup pot [null,null]
+webkit 103s pot soup a {"fps":51,"p95":30,"p99":42,"max":199,"over50":2,"over100":1,"js":7.3}
+webkit 103s     gap 199 js 11 links 0 tex 0.0 buf 0.0
+webkit 103s pot soup b {"fps":56.8,"p95":26,"p99":34,"max":42,"over50":0,"over100":0,"js":6.9}
+webkit 104s mem [765,81,50]
+webkit 104s errs a []
+webkit 104s errs b []

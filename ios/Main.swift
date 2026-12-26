@@ -32,7 +32,16 @@ class GameVC: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScriptMess
   override var prefersStatusBarHidden: Bool { true }
   override var prefersHomeIndicatorAutoHidden: Bool { false }
   override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { .bottom }   // عشان الجويستيك تحت ميقفلش اللعبة بالغلط
-  override var supportedInterfaceOrientations: UIInterfaceOrientationMask { .portrait }
+  override var supportedInterfaceOrientations: UIInterfaceOrientationMask { .allButUpsideDown }   // نسخة 1.1: بيلف مع الموبايل
+  #if DEBUG_TEST
+  override func viewDidAppear(_ a: Bool) {
+    super.viewDidAppear(a)
+    let n = UserDefaults.standard.integer(forKey: "land"); guard n > 0, #available(iOS 16.0, *) else { return }
+    for (i, m) in [UIInterfaceOrientationMask.landscapeRight, .portrait, .landscapeLeft].enumerated() where i < n {
+      DispatchQueue.main.asyncAfter(deadline: .now() + 45 + Double(i) * 12) { self.view.window?.windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: m)) { e in self.log("rot \(e)") } }
+    }
+  }
+  #endif
 
   override func viewDidLoad() {
     super.viewDidLoad()

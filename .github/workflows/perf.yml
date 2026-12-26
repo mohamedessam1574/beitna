@@ -3,7 +3,7 @@ on: { push: { branches: [wip-perf9] } }
 permissions: { contents: write }
 jobs:
   mac:
-    strategy: { fail-fast: false, matrix: { include: [ { os: macos-15, out: s9, cmd: 'bash perf.sh' }, { os: ubuntu-latest, out: s926, cmd: 'node srv.mjs 9101 $PWD/games/new & sleep 2; node fr.mjs webkit 9101; node fr.mjs chromium 9101; true' } ] } }
+    strategy: { fail-fast: false, matrix: { include: [ { os: macos-15, out: s9, cmd: 'bash perf.sh' }, { os: macos-15, out: s926, cmd: 'node srv.mjs 9101 $PWD/games/new & sleep 2; node fr.mjs webkit 9101; node fr.mjs chromium 9101; true' } ] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     steps:
@@ -11,7 +11,7 @@ jobs:
       - run: |
           mkdir -p out games; git clone -q --depth 60 --no-single-branch "https://github.com/$GITHUB_REPOSITORY" repo
           while read tag ref; do git -C repo worktree add -f ../games/$tag $ref; done < refs.txt
-          npm i --silent; npx playwright install --with-deps webkit chromium > /dev/null 2>&1
+          npm i --silent; npx playwright install webkit chromium > /dev/null 2>&1
           uname -a
           (${{ matrix.cmd }}) 2>&1 | tee out/perf.log
       - if: always()

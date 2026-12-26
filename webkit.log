@@ -1,0 +1,13 @@
+up 9101 /Users/runner/work/beitna/beitna/game
+webkit 25s open [null,null,null,"30بطارية أطول|60حركة ناعمة*","أعلى حاجة موبايلك بيوصلها هنا 60"]
+webkit 26s pick 60 ["60",null,"36","30بطارية أطول|60حركة ناعمة*","أعلى حاجة موبايلك بيوصلها هنا 60"]
+webkit 41s cap60 {"raf":60,"drawsPerSec":7948,"cnt":"60","w":[2.59,2.59],"cntBeach":"60"}
+webkit 43s pick 30 ["30","[182,1798273889961]","39","30بطارية أطول*|60حركة ناعمة|أعلى حاجةلحد 182",null]
+webkit 58s cap30 {"raf":59.5,"drawsPerSec":4789,"cnt":"30","w":[2.6,2.58],"cntBeach":"30"}
+webkit 59s pick 0 ["0","0","31","30بطارية أطول|60حركة ناعمة|أعلى حاجةلحد 182*",null]
+webkit 74s cap0 {"raf":58.5,"drawsPerSec":7400,"cnt":"60","w":[2.6,2.6],"cntBeach":"60"}
+webkit 75s window again ["0","0","60","30بطارية أطول|60حركة ناعمة|أعلى حاجةلحد 182*",null]
+webkit 76s سرعة اللعبة على موبايلك | الفريمات اللي اخترتها | أعلى حاجة | متوسط اللقطات في الثانية | 45 | أبطأ ٥ ثواني | 19 | وقت الفتح | 9.1s | أطول وقفات | 0.3s البيت | 0.3s البيت | 0.3s البيت |  | v192 Apple GPU 428x926@3 dpr1.5 normal capmax hz60/182 prog51 par calls92 | 0.3s 08:31 js59 draw55 prog35+0 new0 tex1 geo0 idle -4.6,8.0 +1 normal dpr1.5 | 0.3s 08:31 js264 draw260 prog39+0 new1 tex0 geo0 idle -4.6,8.0 +1 normal dpr
+webkit 81s after reload ["0","0","46","",null]
+webkit 81s errs a []
+webkit 81s errs b []

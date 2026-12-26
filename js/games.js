@@ -17,7 +17,7 @@ function clearing(grid, R, away = []) {
 }
 const spotFor = (H, R) => { const g = H.ctx.grid(), O = H.ctx.mates().filter(m => !H.P.p[m.uid]).map(m => m.char); return clearing(g, R, O) || clearing(g, R) || clearing(g, R * .8) || [-3.5, 11.5]; };   // بعيد عن اللي مش بيلعب
 function camAt(H, c, dist, h, look = .8) {
-  const C = H.ctx.camera, po = innerWidth < innerHeight, k = po ? 1.45 : 1; let on = 0; const p = V(), q = V(), hid = [];
+  const C = H.ctx.camera, po = innerWidth < (window.__vh || innerHeight), k = po ? 1.45 : 1; let on = 0; const p = V(), q = V(), hid = [];
   // عواميد النور اللي بين الكاميرا والمكان بتستخبى لحد ما اللعبة تخلص
   for (const l of H.ctx.world.lamps) if (l.outdoor && l.shade && l.pos[2] > c[1] + 1.6 && Math.abs(l.pos[0] - c[0]) < 5) { let o = l.shade; while (o.parent && o.parent !== H.ctx.world.root) o = o.parent; if (o.visible) { o.visible = false; hid.push(o); } }
   const f =   (dt, cx = c[0], cz = c[1]) => { const P = V(cx, h * k, cz + dist * k), L = V(cx, look, cz); if (!on) { p.copy(P); q.copy(L); on = 1; } p.lerp(P, Math.min(1, dt * 3)); q.lerp(L, Math.min(1, dt * 3)); C.position.copy(p); C.lookAt(q); };
@@ -261,7 +261,7 @@ function cook(H) {
     score() { const s = H.s, L = H.players().map(p => [p.u, total(s, p.u)]).sort((a, b) => b[1] - a[1]), r = {}; L.forEach(([u, v], i) => (r[u] = i && v === L[i - 1][1] ? r[L[i - 1][0]] : i === 0 ? 3 : i === 1 ? 2 : 1)); return r; },
     tick(dt) {
       const s = H.s; if (!s.c) return; const P = H.players(), n = P.length;
-      if (!C) { C = s.c; cam = camAt(H, [C[0], C[1]], n > 3 ? 4.9 : 4.2, n > 3 ? 3.3 : 2.6, innerWidth < innerHeight ? .3 : .8); ST = P.map((p, i) => station(i, n)); enter(H, () => { ready = true; const q = ST[P.findIndex(p => p.u === me())]; if (q) { ctx.me().place(q.x, q.z - .52, 0); ctx.publish({ act: 'cook', obj: null, face: null }); } }); return; } if (!ready) return;
+      if (!C) { C = s.c; cam = camAt(H, [C[0], C[1]], n > 3 ? 4.9 : 4.2, n > 3 ? 3.3 : 2.6, innerWidth < (window.__vh || innerHeight) ? .3 : .8); ST = P.map((p, i) => station(i, n)); enter(H, () => { ready = true; const q = ST[P.findIndex(p => p.u === me())]; if (q) { ctx.me().place(q.x, q.z - .52, 0); ctx.publish({ act: 'cook', obj: null, face: null }); } }); return; } if (!ready) return;
       const T = (H.now() - s.t) / 1000;
       P.forEach((p, i) => { const c = p.c, q = ST[i], a = stOf(s, p.u); if (!q) return; if (c && p.on) { c.noApart = true; const md = s.ph !== 'cook' || T < 0 ? (s.ph === 'show' && this.score()[p.u] === 3 ? 'dance' : s.ph === 'show' ? 'clap' : 'idle') : ['chop', 'cook', 'give', 'chop'][a.k] || (a.k >= 4 ? 'clap' : 'idle'); stand(c, md, md + (md === 'clap' || md === 'give' ? Math.floor(H.now() / 2900) : '')); { const on = s.ph === 'cook' && T >= 0, w = !on ? 0 : a.k === 0 ? .44 : a.k === 1 || a.k === 2 ? -.24 : 0; q.sx += (w - q.sx) * Math.min(1, dt * 4); c.root.position.set(q.x + q.sx, 0, q.z - .52); c.targetYaw = 0; } }
         q.plate.visible = a.k >= 3 || s.ph !== 'cook'; q.pan.visible = !q.plate.visible; if (q.plate.visible && !q.dec) { q.dec = 1; q.plate.b.forEach(b => { b.visible = false; }); } if (q.plate.visible && (a.k >= 4 || s.ph !== 'cook') && !q.set) { q.set = 1; const v = a.p / 100; q.plate.b.forEach((b, k) => { b.visible = k < Math.round(v * 9); }); if (v < .4) q.plate.f.material.color.set('#3a2a1e'); } });
@@ -301,7 +301,7 @@ function cook(H) {
         }
       });
     },
-    cam(dt) { if (!cam || !ready) return; const q = ST[H.players().findIndex(p => p.u === me())]; cam(dt, q && innerWidth < innerHeight ? C[0] + (q.x - C[0]) * .55 : C[0]); },
+    cam(dt) { if (!cam || !ready) return; const q = ST[H.players().findIndex(p => p.u === me())]; cam(dt, q && innerWidth < (window.__vh || innerHeight) ? C[0] + (q.x - C[0]) * .55 : C[0]); },
     end() { cam && cam.off(); ui && ui.remove(); ctx.scene.remove(G); H.players().forEach(p => free(p.c)); const m = ctx.me(); free(m); if (C) { const i = Math.max(0, H.players().findIndex(p => p.u === H.uid())); const f = [C[0] - 1.6 + i * .65, C[1] + 1.9]; ctx.grid().freeAt(...f) ? m.place(f[0], f[1], Math.PI) : m.place(C[0], C[1], 0); } ctx.publish({ act: null, obj: null, face: null }); },
   };
 }

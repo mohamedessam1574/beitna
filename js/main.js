@@ -72,6 +72,18 @@ const canvas = $('view');
 // مقاس الشاشة محفوظ: سؤال المتصفح عنه كل فريم كان بيخليه يعيد ترتيب الصفحة كلها (نسخة 164)
 let VW = innerWidth, rawH = innerHeight;
 const isMobile = matchMedia('(pointer:coarse)').matches;
+// الكيبورد مفتوح (الشات أو أي خانة كتابة): على أندرويد طول الشاشة بيصغر، وبيتغير تاني مع شريط الاقتراحات، فكانت الكاميرا بتقرّب وتبعد لوحدها وإنت بتكتب.
+// من نسخة 191 البيت بيفضل مرسوم على طول الشاشة الكامل والكاميرا ثابتة، والكيبورد بيطلع فوقه بس
+const KB = { on: false, full: innerHeight, w: innerWidth, t: -1e9 };
+const writing = () => { const a = document.activeElement; return !!a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && !/^(range|checkbox|radio|button|file|color)$/.test(a.type))); };
+function fullH() {
+  const w = innerWidth, h = innerHeight, now = performance.now(); if (writing()) KB.t = now;
+  if (isMobile && now - KB.t < 1200) {
+    if (w !== KB.w && KB.on) { KB.full = Math.max(h, KB.w); KB.w = w; }   // لف الموبايل والكيبورد مفتوح
+    if (w === KB.w && h < KB.full - 1) { KB.on = true; return KB.full; }
+  }
+  KB.on = false; KB.w = w; KB.full = h; return h;
+}
 const inApp = /BeitnaApp/.test(navigator.userAgent);   // جوه تطبيق بيتنا (IPA / APK)
 let renderer;
 // alpha: الشاشة بتتخرم والفيديو الحقيقي (يوتيوب) بيبان من وراها
@@ -2631,7 +2643,7 @@ function updateTags() {
     else if (myS && s.vis && doors && doors.roomOf && doors.roomOf(ch.pos.x, ch.pos.z) !== doors.roomOf(me.pos.x, me.pos.z) && Math.abs(s.x - myS.x) < 140 && Math.abs(s.y - myS.y) < 46) s.vis = false;
     // الاسم والإيموجي دايمًا فوق الراس بالظبط (مبقاش بيتزق لتحت على الصدر لما يقرّب من أزرار فوق)،
     // والكاميرا هي اللي بتنزّل الشخصية شوية لحد ما يبقى فيه مكان للاسم (نسخة 110، طلب محمد)
-    if (hudBottom && s.vis && ch.root.visible && !ch.root.userData.hideTag) { if (!t.hT || (t.hN = (t.hN || 0) + 1) % 30 === 0) t.hT = t.el.offsetHeight || 40; over = Math.max(over, hudBottom - (s.y - t.hT)); }
+    if (hudBottom && s.vis && ch.root.visible && !ch.root.userData.hideTag) { if (!t.hT || (t.hN = (t.hN || 0) + 1) % 30 === 0) t.hT = (t.el.offsetHeight || 40) - (t.typ.offsetHeight || 0); over = Math.max(over, hudBottom - (s.y - t.hT)); }
     setPos(t.el, s.vis && !ch.root.userData.hideTag, s.x, s.y);
     // من غير إيموجي واحنا نايمين (سرير، كنبة، بطانية الجنينة) — طلب محمد
     const lying = LYING_M.has(ch.mode);
@@ -2907,14 +2919,15 @@ function autoCam(dt) {
 /* ============ اللوب ============ */
 const VER = window.__VER || new URL(import.meta.url).searchParams.get('v') || '?';
 document.getElementById('ver') && (document.getElementById('ver').textContent = 'نسخة ' + VER);
+addEventListener('focusout', () => { if (!isMobile) return; for (const t of [350, 1300]) setTimeout(() => { if (writing()) return; if (scrollY > 0 || scrollX > 0) scrollTo(0, 0); resize(); }, t); });
 function resize() {
-  VW = innerWidth; rawH = innerHeight;
+  VW = innerWidth; rawH = innerHeight; const H = fullH();
   // الآيفون (من أيقونة الشاشة الرئيسية) بيقول إن الشاشة أقصر من الحقيقة بطول شريط الساعة، فكان بيفضل شريط غامق تحت (نسخة 164)
-  const gap = navigator.standalone === true && innerHeight > innerWidth ? screen.height - innerHeight : 0;
-  viewH = innerHeight + (gap > 0 && gap <= 100 ? gap : 0); window.__vh = viewH; canvas.style.height = viewH > innerHeight ? viewH + 'px' : '';
+  const gap = navigator.standalone === true && H > innerWidth ? screen.height - H : 0;
+  viewH = H + (gap > 0 && gap <= 100 ? gap : 0); window.__vh = viewH; canvas.style.height = viewH > innerHeight ? viewH + 'px' : '';
   renderer.setSize(innerWidth, viewH, false);
   camera.aspect = innerWidth / viewH;
-  camera.fov = innerWidth < innerHeight ? 50 : 38;
+  camera.fov = innerWidth < viewH ? 50 : 38;
   camera.updateProjectionMatrix();
 }
 if (navigator.standalone === true) document.documentElement.classList.add('sa');
@@ -3254,7 +3267,8 @@ function frame0(ts) {
     camera.position.x += cx - controls.target.x; camera.position.z += cz - controls.target.z; controls.target.x = cx; controls.target.z = cz; }
   // مكان للاسم فوق الراس: لو الاسم هيخبط في الأزرار اللي فوق، بنرفع نقطة الكاميرا (والكاميرا معاها) فالشخصية تنزل شوية
   const hu0 = headUp;
-  if (tagOver > 0) headUp = Math.min(1.6, headUp + dt * (1 + tagOver / 60));
+  if (KB.on || !$('chat').classList.contains('hide')) { }   // وإنت في الشات الكاميرا مبتتحركش: الفقاعة و«بيكتب» فوق الراس كانوا بيرفعوها وينزلوها مع كل رسالة (نسخة 191)
+  else if (tagOver > 0) headUp = Math.min(1.6, headUp + dt * (1 + tagOver / 60));
   else if (tagOver < -70) headUp = Math.max(0, headUp - dt * .6);
   if (headUp !== hu0) camera.position.y += headUp - hu0;
   { const y0 = placeY; placeY += ((ven && me ? ven.height(me.pos.x, me.pos.z) : 0) - placeY) * Math.min(1, dt * 6); if (placeY !== y0) camera.position.y += placeY - y0; }

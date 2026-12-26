@@ -1,5 +1,19 @@
 [
  {
+  "v": "191",
+  "files": [
+   "dist/lib-e4a600643e.js",
+   "dist/fb-b202209a03.js",
+   "dist/css-8ad555503d.css",
+   "dist/app-9c619d2a50.js",
+   "dist/group-44303e11d2.js",
+   "dist/games-5d24686c18.js",
+   "dist/console-5821e2c39e.js",
+   "dist/style-1e687b56a2.js",
+   "dist/party-edfc5579dc.js"
+  ]
+ },
+ {
   "v": "190",
   "files": [
    "dist/lib-e4a600643e.js",
@@ -34,20 +48,6 @@
    "dist/fb-b202209a03.js",
    "dist/css-8ad555503d.css",
    "dist/app-2db3f3465e.js",
-   "dist/group-8fea389dbc.js",
-   "dist/games-1df65b839d.js",
-   "dist/console-8c4e7bf5a0.js",
-   "dist/style-1e687b56a2.js",
-   "dist/party-4d2a34c6a0.js"
-  ]
- },
- {
-  "v": "187",
-  "files": [
-   "dist/lib-e4a600643e.js",
-   "dist/fb-b202209a03.js",
-   "dist/css-8ad555503d.css",
-   "dist/app-2f77b68bfe.js",
    "dist/group-8fea389dbc.js",
    "dist/games-1df65b839d.js",
    "dist/console-8c4e7bf5a0.js",

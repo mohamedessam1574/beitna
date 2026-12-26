@@ -3,7 +3,7 @@
 // الملف فيه الراس والدراعات والرجلين واللبس بس. اللبس جزء من المجسّم ومفيش جسم من غير لبس.
 import * as THREE from 'three';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { matteHair } from './avatar.js?v=190';
+import { matteHair } from './avatar.js?v=191';
 
 const lerp = (a, b, k) => a + (b - a) * k, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const interp = (x, xs, ys) => { if (x <= xs[0]) return ys[0]; for (let i = 1; i < xs.length; i++) if (x <= xs[i]) return lerp(ys[i - 1], ys[i], (x - xs[i - 1]) / (xs[i] - xs[i - 1])); return ys[ys.length - 1]; };
@@ -26,8 +26,8 @@ let dataP = null;
 export function loadKid() {
   return dataP || (dataP = (async () => {
     const [buf, tex] = await Promise.all([
-      fetch('models/kid.bin?v=1').then(r => { if (!r.ok) throw new Error('kid ' + r.status); return r.arrayBuffer(); }),
-      new THREE.TextureLoader().loadAsync('textures/kid_skin.webp?v=1'), MeshoptDecoder.ready]);
+      fetch('models/kid.bin?v=2').then(r => { if (!r.ok) throw new Error('kid ' + r.status); return r.arrayBuffer(); }),
+      new THREE.TextureLoader().loadAsync('textures/kid_skin.webp?v=2'), MeshoptDecoder.ready]);
     tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = THREE.RepeatWrapping; tex.anisotropy = 4; tex.premultiplyAlpha = false;
     const h = new DataView(buf), jl = h.getUint32(4, true), M = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, jl))), base = 8 + jl;
     M.tex = tex; M.part = {};
@@ -105,7 +105,7 @@ export const WEAR = {
   pj: { p: ['top', 'bot'], c: ['#cfd9f2', '#8ea3d6'], c2: ['#cfd9f2', '#8ea3d6'], pat: 'star', pat2: 'star', sl: 1, lg: .99, hem: .96 }, pjG: { p: ['top', 'bot'], c: ['#f7d3dd', '#e79aa9'], c2: ['#f7d3dd', '#e79aa9'], pat: 'star', pat2: 'star', sl: 1, lg: .99, hem: .96 },
 };
 
-const COL = .275;   // فتحة الرقبة
+const COL = .245;   // فتحة الرقبة
 /* ---------------- المجسّم ---------------- */
 const SKIN_VS = 'attribute vec4 aL; varying vec4 vL;\n', PASS = '#include <begin_vertex>\n vL = aL;';
 export class KidMesh {
@@ -155,7 +155,7 @@ export class KidMesh {
       };
       m.customProgramCacheKey = () => 'kidcloth'; m.userData.u = u; m.userData.k = key; return m;
     };
-    const teeth = new THREE.MeshStandardMaterial({ color: '#fbf6ea', roughness: .3 });
+    const teeth = new THREE.MeshStandardMaterial({ color: '#fbf6ea', roughness: .3, emissive: '#fbf0e0', emissiveIntensity: .10 });
     teeth.onBeforeCompile = s => {
       s.uniforms.uTeeth = U.uTeeth; s.vertexShader = SKIN_VS + s.vertexShader.replace('#include <begin_vertex>', PASS);
       // كل سنّة لوحدها: بتطلع من النص للجنب، والقواطع بتقع في سن المدرسة وترجع
@@ -171,7 +171,7 @@ export class KidMesh {
   }
   setLook(l) { const G = this.genes, U = this.U; U.uSkin.value.set(G.skin || l.skin || '#e2b598'); this.hairC = new THREE.Color(G.hair || l.hair || '#2a1f18'); this.hairAge(); }
   // شعر البيبي أفتح وأنعم، وبيغمق لوحده مع السن
-  hairAge() { if (!this.hairC) return; const k = interp(this.months, [0, 12, 30, 72], [.38, .28, .12, 0]), c = this.hairC.clone().lerp(new THREE.Color('#9a6b45'), k); this.U.uHair.value.copy(c); this.mats.wisp.color.copy(this.mats.hair.color.copy(c).multiplyScalar(2.3)); }
+  hairAge() { if (!this.hairC) return; const k = interp(this.months, [0, 12, 30, 72], [.38, .28, .12, 0]), c = this.hairC.clone().lerp(new THREE.Color('#9a6b45'), k); this.U.uHair.value.copy(c); this.mats.wisp.color.copy(this.mats.hair.color.copy(c).multiplyScalar(3.1)); }
   J(n, k = 1) { const M = this.M, i = M.ji[n] * 3, w = this.w, o = V3(); for (let a = 0; a < 3; a++) o.setComponent(a, w[0] * M.JK[0][i + a] + w[1] * M.JK[1][i + a] + w[2] * M.JK[2][i + a]); return o.multiplyScalar(this.H * k); }
   /* السن اتغيّر: المجسّم بيتحسب من جديد (مرة كل فين وفين، مش كل لقطة) */
   setAge(m) {
@@ -179,10 +179,11 @@ export class KidMesh {
     this.months = m; const M = this.M, w = this.w = mixOf(m), H = this.H = heightOf(m); this.fs = w[0] * M.fs[0] + w[1] * M.fs[1] + w[2] * M.fs[2]; this.eyeR = (w[0] * M.eye[0] + w[1] * M.eye[1] + w[2] * M.eye[2]) * H * 1.005;
     const G = this.genes, kf = interp(m, [0, 12, 72], [.4, .7, 1]); this.featW = M.feats.map(f => f === 'boy' ? (this.g === 'm' ? w[2] : 0) : (G[f] || 0) * kf * (f === 'noseW' || f === 'noseLong' ? .55 : .9));
     this.joints = {}; for (const n of M.joints) this.joints[n] = this.J(n);
+    if (this.g === 'm') for (const [n, x] of [['eyeL_', 1], ['eyeR_', -1]]) this.joints[n].add(V3(x * .0012, .0033, .0069).multiplyScalar(w[2] * H));   // تجويف عين الولد لقدام شوية: كان بيبان أحمر حوالين العين
     M.bones.forEach((n, i) => { const j = this.joints[n]; this.skeleton.boneInverses[i].makeTranslation(-j.x, -j.y, -j.z); });
     for (const n of ['skin', 'lash', 'teeth', 'tongue']) this.build(n);
     for (const n of ['suit', 'top', 'bot', 'skirt', 'foot', 'shoe']) if (this.meshes[n]) this.build(n);
-    const U = this.U; U.uFuzz.value = interp(m, [0, 4, 8, 14, 24], [.55, .5, .9, 1.35, 1.9]); U.uBrow.value = interp(m, [0, 6, 24, 72], [.34, .5, .72, .9]);
+    const U = this.U; U.uFuzz.value = interp(m, [0, 4, 8, 14, 24], [.55, .5, .8, 1.1, 1.35]); U.uBrow.value = interp(m, [0, 6, 24, 72], [.34, .5, .72, .9]);
     // السنان: تحت الأول من 6 شهور، وتكمل على سنتين ونص، وفي سن 6 القدّام بتقع وتطلع تاني
     U.uTeeth.value.set(interp(m, [8, 10, 12, 16, 20, 30], [0, 1, 2, 3, 4, 5]), interp(m, [5.5, 7.5, 12, 15, 21, 30], [0, 1, 2, 3, 4, 5]), interp(m, [76, 78, 88, 96], [0, 1, 1, 0]), interp(m, [68, 70, 78, 86], [0, 1, 1, 0]));
     this.hairAge(); this.makeHair(); return true;
@@ -191,6 +192,8 @@ export class KidMesh {
     const { w, H } = this, S = this.M.S, n = p.b.length / 4, o = new Float32Array(n * 3), k = H / S, fk = this.fs * H * 10 / S;
     for (let i = 0; i < n; i++) for (let a = 0; a < 3; a++) o[i * 3 + a] = (p.b[i * 4 + a] + w[0] * p.n0[i * 4 + a] + w[2] * p.c[i * 4 + a]) * k;
     p.feat.forEach((f, j) => { const q = this.featW[j]; if (!f || !q) return; const kk = this.M.feats[j] === 'boy' ? q * k : q * fk; for (let i = 0; i < n; i++) for (let a = 0; a < 3; a++) o[i * 3 + a] += f[i * 4 + a] * kk; });
+    // السنان: الفوقانية كانت مستخبية ورا الشفة، والتحتانية باينة من جوّه زي كتلة بيضا
+    if (p === this.M.part.teeth) for (let i = 0; i < n; i++) { const up = p.l[i * 4 + 1] > 0; o[i * 3 + 1] -= H * this.fs * (up ? .060 : .062); if (!up) o[i * 3 + 2] -= H * this.fs * .02; }
     return o;
   }
   build(name) {
@@ -283,7 +286,7 @@ function eyeTex(col) {
     const R0 = W * .5 * .435, K = new THREE.Color(col), css = (k, w = 0) => '#' + K.clone().multiplyScalar(k).lerp(new THREE.Color('#d8a868'), w).getHexString();
     r = g.createRadialGradient(c, c, R0 * .3, c, c, R0 * 1.06); r.addColorStop(0, css(1.1, .12)); r.addColorStop(.55, css(.95, .06)); r.addColorStop(.86, css(.45)); r.addColorStop(.97, 'rgba(25,14,10,.9)'); r.addColorStop(1, 'rgba(40,25,20,0)'); g.fillStyle = r; g.beginPath(); g.arc(c, c, R0 * 1.06, 0, TAU); g.fill();
     const R = rnd(5); for (let i = 0; i < 90; i++) { const a = R() * TAU, l = .45 + R() * .4; g.strokeStyle = R() < .5 ? 'rgba(255,215,160,.16)' : 'rgba(20,10,5,.22)'; g.lineWidth = 1; g.beginPath(); g.moveTo(c + Math.cos(a) * R0 * .42, c + Math.sin(a) * R0 * .42); g.lineTo(c + Math.cos(a) * R0 * (.42 + l * .5), c + Math.sin(a) * R0 * (.42 + l * .5)); g.stroke(); }
-    g.fillStyle = '#0a0605'; g.beginPath(); g.arc(c, c, R0 * .44, 0, TAU); g.fill();
+    g.fillStyle = '#0a0605'; g.beginPath(); g.arc(c, c, R0 * .37, 0, TAU); g.fill();
     r = g.createLinearGradient(0, c - R0 * 1.1, 0, c + R0 * .2); r.addColorStop(0, 'rgba(20,8,6,.55)'); r.addColorStop(1, 'rgba(20,8,6,0)'); g.fillStyle = r; g.fillRect(0, 0, W, W);   // ضل الجفن
     g.fillStyle = 'rgba(255,255,255,.92)'; g.beginPath(); g.ellipse(c + R0 * .34, c - R0 * .36, R0 * .17, R0 * .20, 0, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.arc(c - R0 * .34, c + R0 * .4, R0 * .10, 0, TAU); g.fill();
   }, false);
@@ -327,16 +330,35 @@ function hairGeo(K) {
     if (T.length) tie = T.length > 1 ? (q.x > 0 ? T[0] : T[1]) : T[0];
     if (style === 'top' && (q.y < C.y + hd * .22 || q.z < C.z - hd * .3)) tie = null;   // النافورة الصغيرة فوق: شعر فوق بس، والباقي سايب
     if (tie && wisp && R() < .35) tie = null;   // شعيرات هربانة من التوكة
-    const seg = tie ? 6 : long ? 8 : 4, len = tie ? q.distanceTo(tie) : (T.length && wisp ? hd * .16 : L * (.7 + R() * .45)), st = len / (seg - 1), sd = q.x + hd * .07 >= 0 ? 1 : -1, ear = V3(sd * hd * .55, C.y + hd * .02, C.z - hd * .22), front = q.z > C.z - hd * .1;
+    const lane = R(), seg = tie ? 6 : long ? 8 : 4, len = tie ? q.distanceTo(tie) : (T.length && wisp ? hd * .16 : L * (.7 + R() * .45)), st = len / (seg - 1), sd = q.x + hd * .07 >= 0 ? 1 : -1, ear = V3(sd * hd * .55, C.y + hd * .02, C.z - hd * .22), front = q.z > C.z - hd * .1;
     push(q, hd * .002);
     for (let s = 0; s < seg; s++) {
       const k = near(q); up.fromArray(Nn, k * 3).lerp(q.clone().sub(C).normalize(), .5).normalize(); pts.push(q.clone()); ups.push(up.clone());
       if (tie) { q.lerp(tie, 1 / (seg - 1 - s || 1)); if (s < seg - 2) push(q, lay); continue; }
-      if (long) { if (front && q.y > ear.y + hd * .06) dir.subVectors(ear, q).normalize().add(V3(sd * .25, 0, 0)); else dir.set(0, -1, q.z > C.z - hd * .1 ? -.35 : -.02); }
+      if (long) { if (front && q.y > ear.y + hd * .06) dir.subVectors(ear, q).normalize().add(V3(sd * .25, 0, 0)); else dir.set(0, -1, q.z > C.z - hd * .1 ? -.35 : -.02); }   // تحت الودن بينزل برّه الرقبة، مش جواها
       else { dir.subVectors(q, whorl); if (q.z > C.z + hd * .1) dir.x += hd * .30; dir.normalize(); dir.y -= .25 + s * .2; dir.addScaledVector(up, -dir.dot(up) * .85); }
       dir.normalize(); dir.x += (R() - .5) * .25; q.addScaledVector(dir, st); push(q, lay * (s < 1 ? .6 : 1));
+      if (long && q.y < ear.y) { const lz = C.z - hd * .04; if (q.z > lz) q.z = lerp(q.z, lz, .7); if (q.z > C.z - hd * .42) q.x = sd * Math.max(Math.abs(q.x), hd * (.42 + .10 * lane)); }
     }
     card(pts, ups, hd * (wisp ? .055 : .058) * (.8 + R() * .5), shade, tie ? .7 : long ? .8 : .7, !!wisp);
+  }
+  // القُصّة: خصل نازلة على الجبهة لحد فوق الحواجب، والجوانب أطول ناحية الصدغ (نسخة 191). من غيرها الجبهة كانت عريضة وفاضية
+  if (g === 'f' && m >= 30) {
+    const eyeY = K.joints.eyeL_.y, ed = K.joints.eyeL_.x, fr = clamp((m - 30) / 14), N1 = Math.round(lerp(26, 84, fr)), topY = K.joints.top.y;
+    for (let i = 0; i < N1 + 26; i++) {
+      const wisp = i >= N1, u = wisp ? R() * 2 - 1 : (i + R() * .8) / N1 * 2 - 1, a = u * 1.02 + (R() - .5) * .08, dz = hd * (.30 + R() * .16);
+      q.set(Math.sin(a) * dz * 1.1, topY, C.z + Math.cos(a) * dz); push(q, hd * .012);
+      { const k = near(q); q.fromArray(P, k * 3).addScaledVector(n.fromArray(Nn, k * 3), hd * .012); q.x += (R() - .5) * hd * .05; }
+      const side = Math.abs(u), endY = eyeY + ed * lerp(1.30, .1, Math.pow(side, 3.2)) + ed * (R() * .30 - .08) + ed * .55 * (1 - fr), pts = [], ups = [], lift = hd * (.022 + R() * .02), sg = 6, sweep = u * hd * .10 + (R() - .5) * hd * .05, x0 = q.x;
+      const y0 = q.y, z0 = q.z; if (y0 - endY < hd * .1) continue;
+      for (let s = 0; s < sg; s++) {
+        const k = s / (sg - 1), ks = Math.sin(k * Math.PI / 2), p2 = V3(x0 + (Math.sin(u * 1.15) * hd * .50 - x0) * k * .9 + sweep * k * k, lerp(y0, endY, 1 - Math.cos(k * Math.PI / 2)), lerp(z0, C.z + Math.cos(u * 1.15) * hd * .56, ks));
+        // على سطح الجبهة بالظبط، مش واقفة في الهوا
+        const y = p2.y; for (let t = 0; t < 4; t++) { p2.y = y; const j = near(p2); n.fromArray(Nn, j * 3); const dd = (p2.x - P[j * 3]) * n.x + (p2.y - P[j * 3 + 1]) * n.y + (p2.z - P[j * 3 + 2]) * n.z; p2.addScaledVector(n, lift * (.5 + .7 * k) - dd); }
+        pts.push(p2); ups.push(n.clone().lerp(V3(0, .25, 1), .25).normalize());
+      }
+      card(pts, ups, hd * (wisp ? .05 : .052) * (.8 + R() * .5), .8 + R() * .5, wisp ? .5 : .42, wisp);
+    }
   }
   // الديل بعد التوكة
   const ties = [];

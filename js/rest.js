@@ -1,7 +1,7 @@
 // 🍽️ المطعم (نسخة 163، طلب محمد): الجرسون بييجي بالمنيو ويكتب الطلب، والأكل بيتعمل في مطبخ مفتوح وييجي على صينية ويخلص لقمة لقمة، وبعدين الحساب والبقشيش.
 // كل حاجة محسوبة من ساعة الشبكة ومن عقدة واحدة (restm)، فالاتنين بيشوفوا نفس الجرسون ونفس الأطباق في نفس اللحظة.
 import * as THREE from 'three';
-import { V, clamp, lerp, sm, rng, cv, tex, Kit, SOLID, wall, floorQ, sign, panel, loopWalk, walkTick, makeVenue, bpos, dirs, mouthOf } from './venue.js?v=190';
+import { V, clamp, lerp, sm, rng, cv, tex, Kit, SOLID, wall, floorQ, sign, panel, loopWalk, walkTick, makeVenue, bpos, dirs, mouthOf } from './venue.js?v=191';
 
 export const MENU = [   // نفس أسعار المطعم القديم، والبقشيش بمزاجكم
   { n: 'كشري', c: 15, s: 'رز وعدس ومكرونة وتقلية وصلصة' }, { n: 'بيتزا', c: 25, s: 'من الفرن البلدي قدامكم' }, { n: 'برجر', c: 25, s: 'لحمة مشوية وبطاطس' },

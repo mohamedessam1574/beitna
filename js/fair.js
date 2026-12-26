@@ -1,10 +1,10 @@
 // 🎡 الملاهي (نسخة 159، طلب محمد): قطر الموت بلوب، وعجلة، ومراجيح سلاسل، وعربيات تصادم بتتساق، بتذاكر وطابور وناس.
 // كل لعبة ماشية على ساعة الشبكة، فالقطر والناس في نفس المكان عند الاتنين من غير ما نبعت حاجة. عربيات التصادم بس هي اللي بتتبعت.
 import * as THREE from 'three';
-import { V, clamp, lerp, sm, rng, cv, tex, Kit, SOLID, floorQ, sign, panel, loopWalk, walkTick, makeVenue, bpos, dirs } from './venue.js?v=190';
-import { K as HK } from './kind.js?v=190';   // بيت الصحاب: نجمة بدل القلب
-import { plantTrees, floraTick } from './flora.js?v=190';
-import { makeSim, bot, put, VMAX } from './bumper.js?v=190';
+import { V, clamp, lerp, sm, rng, cv, tex, Kit, SOLID, floorQ, sign, panel, loopWalk, walkTick, makeVenue, bpos, dirs } from './venue.js?v=191';
+import { K as HK } from './kind.js?v=191';   // بيت الصحاب: نجمة بدل القلب
+import { plantTrees, floraTick } from './flora.js?v=191';
+import { makeSim, bot, put, VMAX } from './bumper.js?v=191';
 
 const TICKET = 10, UP = V(0, 1, 0), SH = .47;   // SH: ارتفاع القعدة عن أرضية اللعبة
 const COL = { red: '#c8322b', cream: '#f4ead6', gold: '#e3b04b', teal: '#1f8a8c', blue: '#2f62b5', dark: '#2b2d33', steel: '#aab0b6', green: '#3a8f52', purple: '#6b4aa0' };
@@ -39,7 +39,9 @@ function trackMesh(K, lite) {
 }
 
 export function build(ctx) {
-  const { net } = ctx, mob = ctx.isMobile, d = makeVenue(ctx, 'fair', { bounds: [-15.4, -6.4, 15.4, 16.2], spawn: [0, 14.2], max: 9, clips: ['idle', 'walk', 'sit', 'wave', 'laugh', 'emote-yes'] });
+  const { net } = ctx, mob = ctx.isMobile, d = makeVenue(ctx, 'fair', { bounds: [-15.4, -6.4, 15.4, 16.2], spawn: [0, 14.2], max: 9, clips: ['idle', 'walk', 'sit', 'wave', 'laugh', 'emote-yes',
+    // إيديهم على الدركسيون وعمود القطر وسلاسل المراجيح، زيكم بالظبط (نسخة 191)
+    { k: 'sit-bump', from: 'sit', L: [.151, .80, .598], R: [-.151, .80, .598], up: [-.1, .75, .6], palm: [-.35, -.5, .75] }, { k: 'sit-coast', from: 'sit', L: [.17, .64, .49], R: [-.17, .64, .49], up: [-.15, .2, 1], palm: [0, -1, .2] }, { k: 'sit-swing', from: 'sit', L: [.235, SH + .74, .10], R: [-.235, SH + .74, .10], up: [-.1, .7, .7], palm: [-1, 0, 0] }] });
   const G = d.group, grid = d.grid, nowS = () => net.now() / 1000, R0 = rng(3);
   const X = new THREE.Matrix4(), Y = new THREE.Matrix4(), qA = new THREE.Quaternion(), one = V(1, 1, 1), fr = { p: V(), t: V(), n: V() }, basis = (T, U, P, M) => { const R = V().crossVectors(U, T).normalize(); return M.makeBasis(R, U, T).setPosition(P); };
   /* ============ الأرض والسور والشجر ============ */
@@ -249,12 +251,13 @@ export function build(ctx) {
     for (let i = 0; i < 3; i++) { const g = RD.wheel.q(i); const P = add({ x: g[0], z: g[1], yaw: -Math.PI / 2 }); }
     d.walkers = [[[[-2.4, 12.8, 5, -2.6], [-1.6, 6], [-2.2, .6, 6, -1.7], [1.8, -1.8, 5, 2.8], [2.4, 3.2], [1.4, 9.6]], .95], [[[2.9, 14.0, 7, 2.8], [1.0, 8], [3.2, 5.0, 8, 1.57], [1.6, -2.8, 6, 2.9], [-1.6, 2.6], [-1, 11]], .85], [[[-1.6, -2.4, 6, -2.4], [.6, 3], [-2.6, 9.6, 7, -.9], [1.8, 11.4]], 1.05], [[[1.0, -3, 5, 3.0], [-.4, 4.6], [.8, 12.6, 4, .4], [2.6, 7.6, 6, 1.57]], .9]].slice(0, mob ? 3 : 4).map(([p, v], i) => { const P = add({}); P.path = p; P.sp = v; P.ph = i * 13; return P; });
   }
+  const SIT = { bump: 'sit-bump', coast: 'sit-coast', swing: 'sit-swing' };
   const STAND = [[BX - 2.9, BZ + BD + 1.35], [BX - 1.7, BZ + BD + 1.5], [BX + .3, BZ + BD + 1.3], [BX + 1.6, BZ + BD + 1.55], [BX - BW - 1.35, BZ + 3.1], [BX - BW - 1.5, BZ - 2.9]];
   const qq = new THREE.Quaternion(), pp = V(), ss = V(); function npcTick(n, dt) {
     const cr = d.crowd; for (const P of NP) {
       const R = P.R, C = cyc(R, P.id, n); R.seat(P.s, X); X.decompose(pp, qq, ss); const seated = () => { P.x = pp.x; P.y = pp.y; P.z = pp.z; P.q = P.q || new THREE.Quaternion(); P.q.copy(qq); P.v = 0; };
-      if (P.id === 'bump' && (bSolo || (FR && Object.values(ros.bump || {}).includes(P.s)))) { const g = STAND[P.i % 6]; P.q = null; P.x = g[0]; P.y = 0; P.z = g[1]; P.v = 0; P.wantYaw = Math.atan2(BX - g[0], BZ - g[1]); P._c = (n * .13 + P.i * .37) % 1 < .16 ? 'emote-yes' : 'idle'; } else if (R.perm) { seated(); P._c = 'sit'; } else { const T = R.run, b = R.brd(P.s), slot = R.q(P.i), left = C.next - n, WT = 7.2; let c;
-        if (C.t < T + .6 || left < .5) { seated(); c = 'sit'; } else { const u = C.t - T - .6, path = P.id === 'coast' ? [b, [b[0] - .1, -8.1], [-1.9, -8.0], [-1.9, -5.9], [1, -4.9], [slot[0] - .8, -4.9], slot] : (() => { const a = P.s / SN * 6.2832, g = [], q = SR + 1.8, e = 1.5708; let da = Math.atan2(Math.sin(e - a), Math.cos(e - a)); g.push(b); for (let i = 0; i <= 4; i++) g.push([SX + Math.sin(a + da * i / 4) * q, SZ + Math.cos(a + da * i / 4) * q]); g.push([SX + 6.0, SZ], [SX + 7.4, SZ + .4], [SX + 7.4, slot[1]], slot); return g; })(), W = along(path, 0), dur = W.L / 1.25;
+      if (P.id === 'bump' && (bSolo || (FR && Object.values(ros.bump || {}).includes(P.s)))) { const g = STAND[P.i % 6]; P.q = null; P.x = g[0]; P.y = 0; P.z = g[1]; P.v = 0; P.wantYaw = Math.atan2(BX - g[0], BZ - g[1]); P._c = (n * .13 + P.i * .37) % 1 < .16 ? 'emote-yes' : 'idle'; } else if (R.perm) { seated(); P._c = SIT[P.id] || 'sit'; } else { const T = R.run, b = R.brd(P.s), slot = R.q(P.i), left = C.next - n, WT = 7.2; let c;
+        if (C.t < T + .6 || left < .5) { seated(); c = P.id === 'coast' && (C.t < 0 || C.t > TR.dur) && left > 2.4 ? 'sit' : SIT[P.id] || 'sit'; } else { const u = C.t - T - .6, path = P.id === 'coast' ? [b, [b[0] - .1, -8.1], [-1.9, -8.0], [-1.9, -5.9], [1, -4.9], [slot[0] - .8, -4.9], slot] : (() => { const a = P.s / SN * 6.2832, g = [], q = SR + 1.8, e = 1.5708; let da = Math.atan2(Math.sin(e - a), Math.cos(e - a)); g.push(b); for (let i = 0; i <= 4; i++) g.push([SX + Math.sin(a + da * i / 4) * q, SZ + Math.cos(a + da * i / 4) * q]); g.push([SX + 6.0, SZ], [SX + 7.4, SZ + .4], [SX + 7.4, slot[1]], slot); return g; })(), W = along(path, 0), dur = W.L / 1.25;
           const inP = P.id === 'coast' ? [slot, [10.6, -5.7], [10.6, -8.1], [b[0], -8.1], b] : path.slice(0, 7).reverse().reduce((a, x) => (a.push(x), a), [slot]), IW = along(inP, 0), idur = IW.L / 1.25; let o; const st = left - idur - .8 - (R.seats.length - 1 - P.i) * .55;
           if (u < .8) { const k = sm(u / .8); P.x = lerp(pp.x, b[0], k); P.z = lerp(pp.z, b[1], k); P.y = lerp(pp.y, 0, k); P.q = null; P.v = 0; c = 'idle'; P.wantYaw = Math.atan2(b[0] - pp.x, b[1] - pp.z); } else if (st > 0 && u - .8 < P.i * .75) { P.x = b[0]; P.z = b[1]; P.y = 0; P.q = null; P.v = 0; c = 'idle'; P.wantYaw = P.id === 'coast' ? 0 : P.wantYaw; } else if (st > 0 && u - .8 - P.i * .75 < dur) { o = along(path, (u - .8 - P.i * .75) / dur); P.q = null; P.x = o.x; P.z = o.z; P.y = 0; P.wantYaw = o.y; P.v = 1.25; c = 'walk'; } else if (st > 0) { P.q = null; P.x = slot[0]; P.z = slot[1]; P.y = 0; P.v = 0; P.wantYaw = P.id === 'coast' ? Math.PI / 2 : Math.PI; c = 'idle'; } else if (left > .8) { { const w = clamp(-st / idur, 0, 1); o = along(inP, w); if (w >= 1) { P.stop = 1; } else P.stop = 0; } P.q = null; P.x = o.x; P.z = o.z; P.y = 0; P.wantYaw = P.stop ? (P.id === 'coast' ? Math.PI / 2 : P.wantYaw) : o.y; P.v = P.stop ? 0 : 1.25; c = P.stop ? 'idle' : 'walk'; } else { const k = sm((.8 - left) / .3); P.q = null; P.x = lerp(b[0], pp.x, k); P.z = lerp(b[1], pp.z, k); P.y = lerp(0, pp.y, k); P.v = 0; c = 'idle'; P.wantYaw = P.id === 'coast' ? Math.PI / 2 : P.wantYaw; } } P._c = c; }
       const c = P._c; if (P.clip !== c) cr.set(P, c); if (!P.q) { let q = (P.wantYaw || 0) - P.yaw; q = Math.atan2(Math.sin(q), Math.cos(q)); P.yaw += q * Math.min(1, dt * 7); }

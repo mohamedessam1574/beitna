@@ -1,9 +1,9 @@
 // 🎟️ أدوات مشتركة لأماكن الخروجات الحقيقية (نسخة 157): كاتب أشكال، ناس، حيطان بتختفي من ورا الكاميرا، ولوحات
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { rbx } from './car.js?v=190';
-import { createCrowd } from './crowd.js?v=190';
-import { Grid } from './path.js?v=190';
+import { rbx } from './car.js?v=191';
+import { createCrowd } from './crowd.js?v=191';
+import { Grid } from './path.js?v=191';
 
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t, sm = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
@@ -55,7 +55,7 @@ export function makeVenue(ctx, id, { bounds, spawn, max = 24, clips }) {
   d.hit = (w, h, dp, x, y, z, ry = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, dp), HIT); m.position.set(x, y + h / 2, z); m.rotation.y = ry; group.add(m); return m; };
   d.floor = m => { d.floors.push(m); group.add(m); return m; };
   const names = ['m_1', 'm_2', 'm_3', 'm_4', 'f_1', 'f_2', 'f_3', 'f_4', 'f_5'];
-  d.people = async () => { if (d.crowd) return d.crowd; d.crowd = await createCrowd({ loadGLB: ctx.loadGLB, scene: group, names: ctx.crowdNames || names, clips: clips || ['idle', 'walk', 'sit', 'emote-yes', 'wave', 'laugh', 'consume', 'holding-both'], max, shadow: !ctx.isMobile }); return d.crowd; };
+  d.people = async () => { if (d.crowd) return d.crowd; d.crowd = await createCrowd({ loadGLB: ctx.loadGLB, scene: group, names: ctx.crowdNames || names, clips: clips || ['idle', 'walk', 'sit', 'emote-yes', 'wave', 'laugh', 'consume', 'holding-both'], max, shadow: !ctx.isMobile, faces: true }); return d.crowd; };
   return d;
 }
 const HIT = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false });

@@ -1,7 +1,7 @@
 // 🧍 ناس حقيقيين في الشارع والخروجات (نسخة 154): نسخ خفيفة من شخصيات اللعبة، كل شكل بيترسم مرة واحدة لكل الناس اللي منه.
 // حركة العضم بتتحسب مرة واحدة في الأول وتتخزّن في صورة، فالموبايل بيحرّك عشرات الناس من غير تعب.
 import * as THREE from 'three';
-import { CROWDS } from './bodies.js?v=190';
+import { CROWDS } from './bodies.js?v=191';
 
 const V = () => new THREE.Vector3();
 const AN = {};
@@ -15,8 +15,27 @@ function anims(g) {   // حركات الولاد أو البنات
 }
 export const CROWD = { m: ['m_1', 'm_2', 'm_3', 'm_4'], f: ['f_1', 'f_2', 'f_3', 'f_4', 'f_5'] };
 const BAKED = {};   // شكل + حركات → صورة الحركة
+/* حركة وإيديه ماسكة حاجة (نسخة 191): { k: الاسم, from: الحركة الأصلية, L/R: مكان مسكة كل إيد من مكان القعدة, up: اتجاه الصوابع } */
+const _a = V(), _b = V(), _c = V(), _d = V(), _e = V(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion();
+function turn(b, from, to) {   // لفّ العضمة في الدنيا من اتجاه لاتجاه
+  _q.setFromUnitVectors(_d.copy(from).normalize(), _e.copy(to).normalize()); b.getWorldQuaternion(_q2); _q2.premultiply(_q); b.parent.getWorldQuaternion(_q); b.quaternion.copy(_q.invert().multiply(_q2)); b.updateMatrixWorld(true);
+}
+function holdArm(by, s, T, fing, palm, sc) {
+  const g = s === 'L' ? 1 : -1, N = n => by['Bip01_' + s + '_' + n], U = N('UpperArm'), F = N('Forearm'), H = N('Hand'), K = N('Finger2') || N('Finger1'); if (!U || !F || !H || !K) return;
+  const tip = V(), S = U.getWorldPosition(V()), E = F.getWorldPosition(V()), W = H.getWorldPosition(V()), a = S.distanceTo(E), b = E.distanceTo(W), kn = K.getWorldPosition(V()).distanceTo(W), P = V().fromArray(T).divideScalar(sc), f = V().fromArray(fing).setX(fing[0] * g).normalize();
+  const pm = V().fromArray(palm).setX(palm[0] * g); pm.addScaledVector(f, -pm.dot(f)).normalize(); P.addScaledVector(f, -kn * 1.02).addScaledVector(pm, -.028 / sc);   // الرسغ ورا المسكة بطول الكف، والمسكة في بطن الكف
+  const d = _a.subVectors(P, S), D = Math.min(d.length(), (a + b) * .985); d.normalize(); const ca = (a * a + D * D - b * b) / (2 * a * D), sa = Math.sqrt(Math.max(0, 1 - ca * ca)), pole = _b.set(g * .75, -.8, -.25); pole.addScaledVector(d, -pole.dot(d)).normalize();
+  const E2 = V().copy(S).addScaledVector(d, a * ca).addScaledVector(pole, a * sa), W2 = V().copy(S).addScaledVector(d, D);
+  turn(U, _c.subVectors(E, S), E2.clone().sub(S)); F.getWorldPosition(E); H.getWorldPosition(W); turn(F, _c.subVectors(W, E), W2.clone().sub(E)); H.getWorldPosition(W); K.getWorldPosition(tip); turn(H, _c.subVectors(tip, W), f);
+  // الكف ناحية المسكة، والصوابع مقفولة عليها
+  const I1 = N('Finger1'), I4 = N('Finger4'); if (I1 && I4) { const w = I4.getWorldPosition(V()).sub(I1.getWorldPosition(V())), n = V().crossVectors(f, w).multiplyScalar(-g); turn(H, n, pm); }
+  const ax = V().crossVectors(f, pm).normalize(); for (const i of ['1', '2', '3', '4']) for (const [j, an] of [['', .7], ['1', 1.0], ['2', .7]]) { const b2 = N('Finger' + i + j); if (!b2) continue; b2.getWorldQuaternion(_q2); _q.setFromAxisAngle(ax, an); _q2.premultiply(_q); b2.parent.getWorldQuaternion(_q); b2.quaternion.copy(_q.invert().multiply(_q2)); b2.updateMatrixWorld(true); }
+}
+// الراس لقدام: حركة القعدة عند البنات باصّة في الأرض، ومحدش بيسوق كده
+const pitch = by => { const h = by.Bip01_Head, l = by.Bip01_LEye, r = by.Bip01_REye; if (!h || !l || !r) return null; const o = h.getWorldPosition(_a), e = l.getWorldPosition(_b).add(r.getWorldPosition(_c)).multiplyScalar(.5).sub(o); return Math.atan2(e.y, Math.hypot(e.x, e.z)); };
+function headUp(by, p0) { const p = pitch(by), h = by.Bip01_Head; if (p === null || p0 === null) return; const n = by.Bip01_Neck || h; for (const [b, k] of [[n, .45], [h, .5]]) { b.getWorldQuaternion(_q2); _q.setFromAxisAngle(_a.set(1, 0, 0), -(p0 - p) * k); _q2.premultiply(_q); b.parent.getWorldQuaternion(_q); b.quaternion.copy(_q.invert().multiply(_q2)); b.updateMatrixWorld(true); } }
 async function bake(loadGLB, name, clips) {
-  const key = name + ':' + clips.join(); if (BAKED[key]) return BAKED[key];
+  const key = name + ':' + clips.map(c => c.k || c).join(); if (BAKED[key]) return BAKED[key];
   return (BAKED[key] = (async () => {
     const [g, J] = await Promise.all([loadGLB('crowd_' + name), anims(name[0])]);
     let mesh = null; g.scene.updateMatrixWorld(true); g.scene.traverse(o => { if (o.isSkinnedMesh) mesh = o; });
@@ -24,7 +43,8 @@ async function bake(loadGLB, name, clips) {
     // الأسامي: اللودر بيشيل المسافات من أسماء العضم
     const san = s => THREE.PropertyBinding.sanitizeNodeName(s), by = {}; g.scene.traverse(o => { by[o.name] = o; });
     const nodes = J.bones.map(b => by[san(b)] || null), rest = nodes.map(b => b && b.quaternion.clone()), restP = nodes.map(b => b && b.position.clone());
-    const C = {}; let H = 0; for (const c of clips) { const a = J.clips[c]; C[c] = { row: H, n: a.n, d: a.d }; H += a.n; }
+    const p0 = pitch(by), allRest = sk.bones.map(b => [b, b.quaternion.clone()]);
+    const C = {}; let H = 0; for (const c of clips) { const a = J.clips[c.from || c]; C[c.k || c] = { row: H, n: a.n, d: a.d }; H += a.n; }
     const m = new THREE.Matrix4(), v = V(), w = V(), o = V();
     // المقاس: نفس طول شخصيات اللعبة
     const k = name[0] === 'f' ? 1.9 : 2.0; let sc = 0;
@@ -36,14 +56,15 @@ async function bake(loadGLB, name, clips) {
     // ثواني تعليق أول ما تدخلوا المكان، وعشرات الميجا في الذاكرة لكل خروجة
     const W = nb * 3, D = new Float32Array(W * H * 4); let row = 0;
     for (const c of clips) {
-      const a = J.clips[c];
+      const a = J.clips[c.from || c];
       for (let f = 0; f < a.n; f++, row++) {
         nodes.forEach((b, bi) => { if (!b) return; if (a.skip.includes(bi)) b.quaternion.copy(rest[bi]); else { const z = a.off + (bi * a.n + f) * 4; b.quaternion.set(J.q[z], J.q[z + 1], J.q[z + 2], J.q[z + 3]).normalize(); } const t = a.tr && a.tr[J.bones[bi]]; if (t) b.position.set(t[f * 3], t[f * 3 + 1], t[f * 3 + 2]); else b.position.copy(restP[bi]); });
         g.scene.updateMatrixWorld(true);
+        if (c.from) { allRest.forEach(([b, q]) => { if (/Finger/.test(b.name)) b.quaternion.copy(q); }); g.scene.updateMatrixWorld(true); headUp(by, p0); for (const s of ['L', 'R']) holdArm(by, s, c[s], c.up || [0, .5, .8], c.palm || [0, -.6, .7], sc); g.scene.updateMatrixWorld(true); }
         for (let i = 0; i < nb; i++) { const e = BM[i].multiplyMatrices(sk.bones[i].matrixWorld, sk.boneInverses[i]).elements; let u = (row * W + i * 3) * 4; for (let r = 0; r < 3; r++) { D[u++] = e[r] * sc; D[u++] = e[4 + r] * sc; D[u++] = e[8 + r] * sc; D[u++] = e[12 + r] * sc; } }
       }
     }
-    nodes.forEach((b, i) => { if (b) { b.quaternion.copy(rest[i]); b.position.copy(restP[i]); } }); g.scene.updateMatrixWorld(true);
+    nodes.forEach((b, i) => { if (b) { b.quaternion.copy(rest[i]); b.position.copy(restP[i]); } }); allRest.forEach(([b, q]) => b.quaternion.copy(q)); g.scene.updateMatrixWorld(true);
     const tp = new THREE.DataTexture(D, W, H, THREE.RGBAFormat, THREE.FloatType); tp.needsUpdate = true;
     const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.BufferAttribute(base, 3)); G.setAttribute('normal', new THREE.BufferAttribute(bn, 3)); G.setAttribute('uv', geo.attributes.uv); G.setAttribute('aC', geo.attributes.color); G.setAttribute('aSI', new THREE.BufferAttribute(SI, 4)); G.setAttribute('aSW', new THREE.BufferAttribute(SW, 4)); G.setIndex(geo.index);
     return { G, tp, C, map: mesh.material.map };
@@ -56,29 +77,37 @@ void cSkin(out vec4 a, out vec4 b, out vec4 c){ a = b = c = vec4(0.); ivec2 r = 
     b += w * mix(texelFetch(uP, ivec2(k + 1, r.x), 0), texelFetch(uP, ivec2(k + 1, r.y), 0), iF.z);
     c += w * mix(texelFetch(uP, ivec2(k + 2, r.x), 0), texelFetch(uP, ivec2(k + 2, r.y), 0), iF.z); } }\n`;
 const SKN = 'vec4 sA, sB, sC; cSkin(sA, sB, sC); ', SKP = 'vec4 p4 = vec4(position, 1.); vec3 transformed = vec3(dot(sA, p4), dot(sB, p4), dot(sC, p4));';
-function mats(b) {
-  const U = { uP: { value: b.tp } };
+function mats(b, face) {
+  const U = { uP: { value: b.tp } }; if (face) U.uFace = { value: face };
   const m = new THREE.MeshStandardMaterial({ map: b.map, roughness: .85, metalness: 0 });
   // iF: لقطتين ونسبة الخلط بينهم، iT/iB: لون الفوقاني والبنطلون (والرابع قوة اللون)
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
     sh.vertexShader = VS + sh.vertexShader.replace('#include <beginnormal_vertex>', SKN + 'vec3 objectNormal = normalize(vec3(dot(sA.xyz, normal), dot(sB.xyz, normal), dot(sC.xyz, normal)));').replace('#include <begin_vertex>', SKP + ' vCm = aC.rgb; vT = iT; vB = iB;');
-    sh.fragmentShader = 'varying vec3 vCm; varying vec4 vT, vB;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+    sh.fragmentShader = (face ? 'uniform sampler2D uFace;\n' : '') + 'varying vec3 vCm; varying vec4 vT, vB;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      ${face ? `{ vec2 h = vec2(vMapUv.x * 2. - 1., vMapUv.y), gx = dFdx(h), gy = dFdy(h), a = (h - vec2(.28, .15)) / vec2(.44, .40), e = (h - vec2(.165, .835)) / vec2(.185, .165);
+        vec2 k = smoothstep(vec2(0.), vec2(.05), a) * smoothstep(vec2(0.), vec2(.05), 1. - a); float w = k.x * k.y; vec2 s = vec2(.703125 / .44, 1. / .40);
+        if (w > 0.) diffuseColor.rgb = mix(diffuseColor.rgb, textureGrad(uFace, a * vec2(.703125, 1.), gx * s, gy * s).rgb, w);
+        k = step(vec2(.02), e) * step(vec2(.02), 1. - e); s = vec2(.296875 / .185, .408654 / .165); if (k.x * k.y > 0.) diffuseColor.rgb = textureGrad(uFace, vec2(.703125, 0.) + e * vec2(.296875, .408654), gx * s, gy * s).rgb; }` : ''}
       { float lum = dot(diffuseColor.rgb, vec3(.299,.587,.114)); float s = clamp(lum / .32, .45, 1.4);
-        diffuseColor.rgb = mix(diffuseColor.rgb, vT.rgb * s, vCm.r * vT.a); diffuseColor.rgb = mix(diffuseColor.rgb, vB.rgb * s, vCm.g * vB.a); }`);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vT.rgb * s, smoothstep(.10, .34, vCm.r) * vT.a); diffuseColor.rgb = mix(diffuseColor.rgb, vB.rgb * s, smoothstep(.10, .34, vCm.g) * vB.a); }`);
   };
-  m.customProgramCacheKey = () => 'crowd164';
+  // نور السما على الناس اللي في الضل: وشوشهم كانت بتبان بني غامق
+  { const f = m.onBeforeCompile; m.onBeforeCompile = sh => { f(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', '#include <aomap_fragment>\n reflectedLight.indirectDiffuse *= 2.1;'); }; }
+  m.customProgramCacheKey = () => 'crowd191' + (face ? 'f' : '');
   const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   d.onBeforeCompile = sh => { Object.assign(sh.uniforms, U); sh.vertexShader = VS.replace('varying vec3 vCm; varying vec4 vT, vB;', '') + sh.vertexShader.replace('#include <begin_vertex>', SKN + SKP); };
   d.customProgramCacheKey = () => 'crowdD164';
   return { m, d };
 }
 /* ---------- مجموعة ناس ---------- */
-export async function createCrowd({ loadGLB, scene, names, clips = ['idle', 'walk'], max = 24, shadow = true }) {
-  const list = await Promise.all(names.map(n => bake(loadGLB, n, clips).catch(e => { console.warn('crowd', n, e); return null; })));
+// وش بدقة الصورة الأصلية للأماكن اللي الناس فيها قريبة: قبل كده كان واخد 130 نقطة بس من صورة الشخصية كلها (نسخة 191)
+const FACE = {}, faceOf = n => FACE[n] || (FACE[n] = new THREE.TextureLoader().loadAsync(`models/crowd_${n}_face.webp?v=1`).then(t => { t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 4; return t; }).catch(() => { delete FACE[n]; return null; }));
+export async function createCrowd({ loadGLB, scene, names, clips = ['idle', 'walk'], max = 24, shadow = true, faces = false }) {
+  const [list, fl] = await Promise.all([Promise.all(names.map(n => bake(loadGLB, n, clips).catch(e => { console.warn('crowd', n, e); return null; }))), Promise.all(names.map(n => faces ? faceOf(n) : null))]);
   const T = {}, people = [], grp = new THREE.Group(); scene.add(grp);
   names.forEach((n, i) => {
-    const b = list[i]; if (!b) return; const { m, d } = mats(b), g = b.G.clone(); g.setIndex(b.G.index);
+    const b = list[i]; if (!b) return; const { m, d } = mats(b, fl[i]), g = b.G.clone(); g.setIndex(b.G.index);
     const at = k => { const a = new THREE.InstancedBufferAttribute(new Float32Array(max * k), k); a.setUsage(THREE.DynamicDrawUsage); return a; };
     const F = at(4), A = at(4), B = at(4); g.setAttribute('iF', F); g.setAttribute('iT', A); g.setAttribute('iB', B);
     const im = new THREE.InstancedMesh(g, m, max); im.customDepthMaterial = d; im.frustumCulled = false; im.castShadow = shadow; im.receiveShadow = true; im.count = 0; im.visible = false; grp.add(im);
@@ -113,7 +142,7 @@ export async function createCrowd({ loadGLB, scene, names, clips = ['idle', 'wal
       }
       for (const n of have) { const o = T[n]; o.im.count = o.n; o.im.visible = o.n > 0; if (o.n) o.im.instanceMatrix.needsUpdate = o.F.needsUpdate = o.A.needsUpdate = o.B.needsUpdate = true; }
     },
-    dispose() { CROWDS.delete(api); scene.remove(grp); for (const n of have) { T[n].im.geometry.dispose(); T[n].im.material.dispose(); T[n].im.dispose(); } },
+    dispose() { CROWDS.delete(api); scene.remove(grp); for (const n of have) { T[n].im.geometry.dispose(); T[n].im.material.dispose(); T[n].im.dispose(); } if (faces) for (const t of fl) t && t.dispose(); },
   };
   CROWDS.add(api); return api;
 }

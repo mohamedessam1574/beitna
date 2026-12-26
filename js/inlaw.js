@@ -1,11 +1,11 @@
 // 👵👴 زيارة الأهل (نسخة 187، طلب محمد): تخبطوا، حماتك تفتح وتسلّم، كركديه في الصالون، تساعدوا في المطبخ، سفرة، «والله لتاكل كمان»، شاي، وتروّحوا بعلبة أكل.
 // كل حاجة في عقدة واحدة (inl/m أو inl/f): أول واحد فيكم موجود هو اللي بيمشّي الزيارة، ولو خرج التاني بيكمّل من نفس النقطة، فالاتنين شايفين نفس اللحظة.
 import * as THREE from 'three';
-import { V, clamp, lerp, sm, rng, Kit, SOLID, makeVenue, bpos, dirs, mouthOf } from './venue.js?v=192';
-import { buildFlat, pot, X, ZB, ZF, DOOR, ZL } from './flat.js?v=192';
-import { STYLE } from './flats.js?v=192';
-import { LINES, ASK, DAD, fem } from './intalk.js?v=192';
-import { face } from './face.js?v=192';
+import { V, clamp, lerp, sm, rng, Kit, SOLID, makeVenue, bpos, dirs, mouthOf } from './venue.js?v=193';
+import { buildFlat, pot, X, ZB, ZF, DOOR, ZL } from './flat.js?v=193';
+import { STYLE } from './flats.js?v=193';
+import { LINES, ASK, DAD, fem } from './intalk.js?v=193';
+import { face } from './face.js?v=193';
 
 const PI = Math.PI, UP = V(0, 1, 0), DN = V(0, -1, 0), pick = a => a[Math.random() * a.length | 0];
 const COOK = 78, HELP = 16, PLATE = 34;   // مدة الأكل على النار، وكل مساعدة بتوفر قد إيه، ومدة الطبق
@@ -15,7 +15,7 @@ const css = `.inl-r{position:fixed;z-index:21;left:10px;top:calc(env(safe-area-i
 .inl-q{position:fixed;z-index:41;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:7px;padding:12px;border-radius:20px;background:rgba(20,22,30,.86);color:#fff;font-weight:800}
 .inl-q p{margin:0 4px 3px;font-size:15px;line-height:1.55}.inl-q p b{color:#ffd98a}.inl-q button{border:0;border-radius:13px;padding:11px 14px;font:800 14px inherit;font-family:inherit;color:#fff;background:rgba(255,255,255,.14);text-align:right}.inl-q button:active{background:#e8604c}.inl-q button.pri{background:#e8604c;text-align:center}`;
 const style = () => { if (document.getElementById('inlcss')) return; const s = document.createElement('style'); s.id = 'inlcss'; s.textContent = css; document.head.appendChild(s); };
-import { mine, callHer, callHim } from './inname.js?v=192';
+import { mine, callHer, callHim } from './inname.js?v=193';
 
 /* ---------- الأكل ---------- */
 const FM = {}; const fm = (r = .7) => FM[r] || (FM[r] = SOLID({ roughness: r }));

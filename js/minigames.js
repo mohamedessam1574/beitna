@@ -56,10 +56,12 @@ function canvasIn(area) {
   const dpr = Math.min(devicePixelRatio, 2);
   const W = area.clientWidth, H = area.clientHeight;
   c.width = W * dpr; c.height = H * dpr; c.style.width = W + 'px'; c.style.height = H + 'px';
-  const g = c.getContext('2d'); g.scale(dpr, dpr);
+  const g = c.getContext('2d'); g.scale(dpr, dpr); c._w = W;
+  // لو الموبايل اتلف في نص اللعبة: نفس اللوحة بتتظبط على المقاس الجديد وتكمّل (نسخة 193)
+  if (window.ResizeObserver) new ResizeObserver(() => { const w = area.clientWidth, h = area.clientHeight; if (!w || !h) return; const k = Math.min(w / W, h / H); c.style.width = W * k + 'px'; c.style.height = H * k + 'px'; c.style.margin = `${Math.max(0, (h - H * k) / 2)}px auto 0`; }).observe(area);
   return { c, g, W, H };
 }
-const pt = (c, e) => { const r = c.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+const pt = (c, e) => { const r = c.getBoundingClientRect(), k = c._w && r.width ? c._w / r.width : 1; return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k }; };
 
 /* 🔪 تقطيع الخضار */
 function chop(api, loop) {

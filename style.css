@@ -101,12 +101,12 @@ input:focus{border-color:var(--pri)}
 .mg-area canvas{display:block;touch-action:none}
 .mg-hint{text-align:center;padding:10px 14px calc(env(safe-area-inset-bottom) + 10px);color:var(--muted);font-weight:700;font-size:14px}
 .mg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:16px;align-content:center;background:linear-gradient(#cdeccf,#8fcf8a)}
-.flower{font-size:min(16vw,70px);border:0;background:rgba(255,255,255,.45);border-radius:22px;aspect-ratio:1;transition:transform .15s}
+.flower{padding:0;min-width:0;font-size:min(16vw,70px);border:0;background:rgba(255,255,255,.45);border-radius:22px;aspect-ratio:1;transition:transform .15s}
 .flower.dry{background:rgba(255,200,120,.7);animation:shake .4s infinite}
 .flower.wet{transform:scale(1.15);background:rgba(120,200,255,.6)}
 @keyframes shake{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
 .mg-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:14px;align-content:center;background:linear-gradient(#e3f1fb,#b9dcf2)}
-.card2{font-size:min(10vw,42px);aspect-ratio:3/4;border:0;border-radius:14px;background:#3b7be0;color:#fff;box-shadow:0 4px 0 #2a5bb0;transition:transform .2s}
+.card2{padding:0;min-width:0;font-size:min(10vw,42px);aspect-ratio:3/4;border:0;border-radius:14px;background:#3b7be0;color:#fff;box-shadow:0 4px 0 #2a5bb0;transition:transform .2s}
 .card2.open{background:#fff;transform:rotateY(180deg) scaleX(-1)}
 .card2.done{background:#c9f2d6;box-shadow:0 4px 0 #8fcf8a}
 .mg-end{position:absolute;inset:0;background:rgba(255,250,243,.96);display:grid;place-content:center;text-align:center;padding:20px;gap:6px}
@@ -797,7 +797,7 @@ body.picking .toast{pointer-events:none;top:calc(env(safe-area-inset-top) + 12px
 /* مين جاي معانا (بيت الصحاب، نسخة 179) */
 .tr-who{display:grid;gap:6px;margin:4px 0 12px}.tr-who div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:rgba(127,127,127,.12);font-size:14px}.tr-who span{color:var(--muted);font-weight:600}.tr-who .y span{color:#2e9e5b}.tr-who .n{opacity:.6}
 
-/* ============ نسخة 191 (طلب محمد): اللعبة بالطول وبالعرض، وعلى كل مقاسات الشاشات ============ */
+/* ============ نسخة 193 (طلب محمد): اللعبة بالطول وبالعرض، وعلى كل مقاسات الشاشات ============ */
 /* مفيش حاجة تحت النوتش أو حواف الشاشة المدوّرة، والقوايم الطويلة بتتسكرول بدل ما تتقص */
 .joy{inset-inline-end:calc(env(safe-area-inset-left) + 22px)}
 .panel,.chat{inset-inline:calc(env(safe-area-inset-right) + 10px) calc(env(safe-area-inset-left) + 10px)}
@@ -882,6 +882,10 @@ html body .inl-q{left:calc(env(safe-area-inset-left) + 12px);right:calc(env(safe
   html body .cs-n{top:22%}
   html body .pr-p,html body .sy{left:auto;right:0;max-width:min(430px,56vw);border-radius:22px 0 0 0;padding-right:calc(env(safe-area-inset-right) + 12px)}
   html body #liveBtn.lv-free{top:calc(env(safe-area-inset-top) + 10px);right:calc(env(safe-area-inset-right) + 66px);width:44px;height:44px}
+  .mg-top{padding:5px 12px}.mg-hint{padding:4px 12px calc(env(safe-area-inset-bottom) * .6 + 4px);font-size:13px}
+  .mg-grid{grid-template-columns:repeat(5,min(17vw,calc((100vh - 122px - env(safe-area-inset-bottom)) / 2)));justify-content:center;padding:8px}
+  .mg-cards{justify-content:center;padding:8px;grid-template-columns:repeat(6,min(14vw,calc((100vh - 126px - env(safe-area-inset-bottom)) * .375)))}
+  .peek{width:min(70vw,58vh);font-size:32vh}.mg-rock{gap:14px;padding:10px}.rk-baby{font-size:22vh;line-height:1.1}
   .linkwait{padding-top:10px;padding-bottom:10px}
   .lw{width:min(100%,460px);gap:7px}.lwhouse{height:74px;font-size:44px}.lw p{min-height:0;margin-bottom:4px}
   .codebig{font-size:32px;margin:2px 0}
@@ -909,3 +913,4 @@ html body .inl-q{left:calc(env(safe-area-inset-left) + 12px);right:calc(env(safe
 }
 /* شاشات صغيرة جدًا بالطول */
 @media (orientation:portrait) and (max-width:345px){.more{grid-template-columns:repeat(4,1fr);left:12px}.sheet{grid-template-columns:repeat(4,58px)}.sw-wheel{width:146px;height:146px}.tr-spd,.tr-side{top:calc(env(safe-area-inset-top) + 86px)}}
+@media (max-width:345px) and (orientation:portrait){html body .cs-c{right:calc(env(safe-area-inset-right) + 32px);bottom:calc(env(safe-area-inset-bottom) + 138px)}}

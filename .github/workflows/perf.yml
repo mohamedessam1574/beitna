@@ -3,7 +3,7 @@ on: { push: { branches: [wip-perf9] } }
 permissions: { contents: write }
 jobs:
   mac:
-    strategy: { fail-fast: false, matrix: { include: [ { os: macos-15, out: s9, cmd: 'bash perf.sh' }, { os: macos-15, out: s926, cmd: 'node srv.mjs 9101 $PWD/games/new & sleep 2; node fr.mjs webkit 9101; node fr.mjs chromium 9101; true' } ] } }
+    strategy: { fail-fast: false, matrix: { include: [ { os: macos-15, out: s926, cmd: 'bash fr.sh' } ] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     steps:

@@ -1,0 +1,18 @@
+name: cut
+on: { push: { branches: [wip-cutlx] } }
+permissions: { contents: write }
+jobs:
+  mac:
+    strategy: { fail-fast: false, matrix: { include: [ { os: ubuntu-24.04, out: cutlx } ] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p out; git clone -q --depth 5 --branch wip-cut "https://github.com/$GITHUB_REPOSITORY" game
+          npm i --silent; npx playwright install --with-deps webkit > /dev/null 2>&1
+          nproc
+          (node srv.mjs 9101 $PWD/game & sleep 1; STUB=1 node cv.mjs webkit 9101) 2>&1 | tee out/webkit.log
+      - if: always()
+        run: bash publish.sh ${{ matrix.out }}
+        env: { GH_TOKEN: "${{ github.token }}" }

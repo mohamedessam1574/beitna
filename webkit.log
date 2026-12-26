@@ -1,0 +1,116 @@
+up 9101 /home/runner/work/beitna/beitna/game
+webkit 9s in 39TNYG Apple GPU | true | 1 | 390x780 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15
+webkit 19s kitchen idle a {"fps":37.7,"p95":34,"p99":42,"max":43,"over50":0,"over100":0,"js":10.7}
+webkit 20s kitchen idle b {"fps":36.6,"p95":35,"p99":37,"max":38,"over50":0,"over100":0,"js":10.7}
+webkit 21s fries start true
+webkit 22s real tap peel 1
+webkit 47s fries {"n":9,"sec":6,"end":true,"txt":"⭐⭐⭐تسلم إيدك 🔥القطع متساوية وهتستوي كلها مع بعضتمام"}
+webkit 48s b sees [0,16,34] a [0,16,34]
+webkit 55s cut fries a {"fps":21.6,"p95":35,"p99":439,"max":11370,"over50":21,"over100":17,"js":28}
+webkit 55s     gap 11370 js 11164 links 0 tex 0.0 buf 0.0
+webkit 55s     gap 1872 js 15 links 0 tex 0.0 buf 0.0
+webkit 55s     gap 980 js 10 links 0 tex 0.0 buf 0.0
+webkit 55s cut fries b {"fps":34.5,"p95":41,"p99":70,"max":3883,"over50":20,"over100":5,"js":14.3}
+webkit 55s     gap 3883 js 3858 links 0 tex 0.0 buf 0.0
+webkit 55s     gap 604 js 226 links 0 tex 0.0 buf 0.0
+webkit 55s     gap 279 js 251 links 0 tex 0.0 buf 0.0
+webkit 59s fries pot [null,null]
+webkit 61s pot fries a {"fps":27.7,"p95":43,"p99":373,"max":959,"over50":3,"over100":3,"js":19.1}
+webkit 61s     gap 959 js 939 links 0 tex 0.0 buf 0.0
+webkit 61s     gap 373 js 184 links 0 tex 0.0 buf 0.0
+webkit 61s     gap 178 js 159 links 0 tex 0.0 buf 0.0
+webkit 61s pot fries b {"fps":35.8,"p95":39,"p99":90,"max":102,"over50":4,"over100":1,"js":9.7}
+webkit 61s     gap 102 js 8 links 0 tex 0.0 buf 0.0
+webkit 61s     gap 95 js 11 links 0 tex 0.0 buf 0.0
+webkit 61s     gap 90 js 13 links 0 tex 0.0 buf 0.0
+webkit 62s mem [696,74,43]
+webkit 63s pasta start true
+webkit 64s real tap ops 1
+webkit 79s pasta {"n":17,"sec":10,"end":true,"txt":"⭐⭐⭐تسلم إيدك 🔥القطع متساوية وهتستوي كلها مع بعضتمام"}
+webkit 80s b sees [1,10,103] a [1,10,103]
+webkit 83s cut pasta a {"fps":40.4,"p95":38,"p99":242,"max":378,"over50":16,"over100":11,"js":12.2}
+webkit 83s     gap 378 js 259 links 0 tex 0.0 buf 0.0
+webkit 83s     gap 364 js 154 links 0 tex 0.0 buf 0.0
+webkit 83s     gap 343 js 195 links 0 tex 0.0 buf 0.0
+webkit 83s cut pasta b {"fps":29.5,"p95":57,"p99":104,"max":387,"over50":29,"over100":6,"js":14}
+webkit 83s     gap 387 js 224 links 0 tex 0.0 buf 0.0
+webkit 83s     gap 279 js 257 links 0 tex 0.0 buf 0.0
+webkit 83s     gap 253 js 235 links 0 tex 0.0 buf 0.0
+webkit 87s pasta pot [null,null]
+webkit 88s pot pasta a {"fps":33,"p95":35,"p99":201,"max":375,"over50":4,"over100":4,"js":14.6}
+webkit 88s     gap 375 js 203 links 0 tex 0.0 buf 0.0
+webkit 88s     gap 201 js 179 links 0 tex 0.0 buf 0.0
+webkit 88s     gap 196 js 178 links 0 tex 0.0 buf 0.0
+webkit 88s pot pasta b {"fps":36.2,"p95":42,"p99":93,"max":103,"over50":6,"over100":1,"js":9.9}
+webkit 88s     gap 103 js 13 links 0 tex 0.0 buf 0.0
+webkit 88s     gap 93 js 15 links 0 tex 0.0 buf 0.0
+webkit 88s     gap 75 js 17 links 0 tex 0.0 buf 0.0
+webkit 89s mem [698,74,43]
+webkit 91s molokhia start true
+webkit 92s real tap ops 1
+webkit 106s molokhia {"n":7,"sec":7,"end":true,"txt":"⭐⭐⭐تسلم إيدك 🔥القطع متساوية وهتستوي كلها مع بعضتمام"}
+webkit 107s b sees [1,31,30] a [1,31,30]
+webkit 110s cut molokhia a {"fps":42.4,"p95":30,"p99":250,"max":629,"over50":16,"over100":13,"js":12.5}
+webkit 110s     gap 629 js 575 links 0 tex 0.0 buf 0.0
+webkit 110s     gap 368 js 182 links 0 tex 0.0 buf 0.0
+webkit 110s     gap 346 js 191 links 0 tex 0.0 buf 0.0
+webkit 110s cut molokhia b {"fps":29.6,"p95":64,"p99":91,"max":476,"over50":36,"over100":4,"js":11.4}
+webkit 110s     gap 476 js 92 links 0 tex 0.0 buf 0.0
+webkit 110s     gap 277 js 40 links 0 tex 0.0 buf 0.0
+webkit 110s     gap 249 js 55 links 0 tex 0.0 buf 0.0
+webkit 114s molokhia pot [null,null]
+webkit 115s pot molokhia a {"fps":33.1,"p95":34,"p99":340,"max":340,"over50":5,"over100":5,"js":14.8}
+webkit 115s     gap 340 js 321 links 0 tex 0.0 buf 0.0
+webkit 115s     gap 340 js 167 links 0 tex 0.0 buf 0.0
+webkit 115s     gap 213 js 195 links 0 tex 0.0 buf 0.0
+webkit 115s pot molokhia b {"fps":34.2,"p95":41,"p99":102,"max":131,"over50":5,"over100":2,"js":9.2}
+webkit 115s     gap 131 js 16 links 0 tex 0.0 buf 0.0
+webkit 115s     gap 102 js 9 links 0 tex 0.0 buf 0.0
+webkit 115s     gap 97 js 9 links 0 tex 0.0 buf 0.0
+webkit 116s mem [701,74,45]
+webkit 118s soup start true
+webkit 119s real tap peel 1
+webkit 135s soup {"n":21,"sec":12,"end":true,"txt":"⭐⭐⭐تسلم إيدك 🔥القطع متساوية وهتستوي كلها مع بعضتمام"}
+webkit 137s b sees [1,10,86] a [1,10,86]
+webkit 140s cut soup a {"fps":42.9,"p95":33,"p99":229,"max":336,"over50":12,"over100":11,"js":11.2}
+webkit 140s     gap 336 js 171 links 0 tex 0.0 buf 0.0
+webkit 140s     gap 329 js 196 links 0 tex 0.0 buf 0.0
+webkit 140s     gap 326 js 240 links 0 tex 0.0 buf 0.0
+webkit 140s cut soup b {"fps":30.2,"p95":51,"p99":88,"max":436,"over50":29,"over100":5,"js":12.8}
+webkit 140s     gap 436 js 242 links 0 tex 0.0 buf 0.0
+webkit 140s     gap 269 js 242 links 0 tex 0.0 buf 0.0
+webkit 140s     gap 267 js 251 links 0 tex 0.0 buf 0.0
+webkit 144s soup pot [null,null]
+webkit 145s pot soup a {"fps":32.8,"p95":37,"p99":203,"max":343,"over50":4,"over100":4,"js":14.7}
+webkit 145s     gap 343 js 159 links 0 tex 0.0 buf 0.0
+webkit 145s     gap 203 js 178 links 0 tex 0.0 buf 0.0
+webkit 145s     gap 193 js 175 links 0 tex 0.0 buf 0.0
+webkit 145s pot soup b {"fps":35.3,"p95":42,"p99":102,"max":114,"over50":7,"over100":2,"js":9.5}
+webkit 145s     gap 114 js 17 links 0 tex 0.0 buf 0.0
+webkit 145s     gap 102 js 13 links 0 tex 0.0 buf 0.0
+webkit 145s     gap 96 js 6 links 0 tex 0.0 buf 0.0
+webkit 146s mem [703,74,45]
+webkit 148s koshary start true
+webkit 148s real tap ops 1
+webkit 162s koshary {"n":16,"sec":9,"end":true,"txt":"⭐⭐⭐تسلم إيدك 🔥القطع متساوية وهتستوي كلها مع بعضتمام"}
+webkit 163s b sees [1,14,81] a [1,14,81]
+webkit 166s cut koshary a {"fps":41,"p95":35,"p99":261,"max":472,"over50":12,"over100":10,"js":11.5}
+webkit 166s     gap 472 js 238 links 0 tex 0.0 buf 0.0
+webkit 166s     gap 339 js 172 links 0 tex 0.0 buf 0.0
+webkit 166s     gap 318 js 217 links 0 tex 0.0 buf 0.0
+webkit 166s cut koshary b {"fps":30.6,"p95":50,"p99":92,"max":378,"over50":24,"over100":5,"js":12.5}
+webkit 166s     gap 378 js 212 links 0 tex 0.0 buf 0.0
+webkit 166s     gap 330 js 265 links 0 tex 0.0 buf 0.0
+webkit 166s     gap 239 js 222 links 0 tex 0.0 buf 0.0
+webkit 170s koshary pot [null,null]
+webkit 171s pot koshary a {"fps":31.4,"p95":36,"p99":193,"max":354,"over50":6,"over100":5,"js":14.8}
+webkit 171s     gap 354 js 183 links 0 tex 0.0 buf 0.0
+webkit 171s     gap 193 js 175 links 0 tex 0.0 buf 0.0
+webkit 171s     gap 190 js 174 links 0 tex 0.0 buf 0.0
+webkit 171s pot koshary b {"fps":37.5,"p95":41,"p99":74,"max":83,"over50":6,"over100":0,"js":9.2}
+webkit 171s     gap 83 js 6 links 0 tex 0.0 buf 0.0
+webkit 171s     gap 80 js 8 links 0 tex 0.0 buf 0.0
+webkit 171s     gap 74 js 8 links 0 tex 0.0 buf 0.0
+webkit 172s mem [704,74,45]
+webkit 172s errs a []
+webkit 172s errs b []

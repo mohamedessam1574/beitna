@@ -1,0 +1,98 @@
+
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       Auto-selecting single ABI x86_64
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 30959 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+List of devices attached
+emulator-5554	device
+
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::loadLibrary has been called by org.conscrypt.NativeLibraryUtil in an unnamed module (file:/usr/local/lib/android/sdk/build-tools/37.0.0/lib/apksigner.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+Serving...
+All files should be loaded. Notifying the device.
+Performing Incremental Install
+Success
+Install command complete in 1157 ms
+    versionName=113.0.5672.136
+== first open
+TotalTime: 3175
+WaitTime: 3180
+js {"started":true,"t":34877,"ver":"193","ua":"Mozilla/5.0 (Linux; Android 14; sdk_gphone64_x86_64 Build/UE1A.230829.050; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/113.0.5672.136 Mobile Safari/537.36 BeitnaApp/1","secure":true,"sw":true,"app":8,"assets":75,"snd":138,"w":412,"h":915,"sh":915,"safeT":"","inst":"btn install hide","mic":true,"rec":"function","rtc":"function","share":"function","gl":true,"msg":"بنوصّل بيتكم…\n\nنسخة 193","E":"dist/css-035dab22e1.css:16157 dist/app-dfd4f066cd.js:781000 icon.svg:526 models/sofa_velvet.glb?v=7:0 models/chair_sheen.glb?v=7:0 models/plant_pot.glb?v=7:0 textures/wood_d.jpg?v=1:0 textures/wood_b.jpg?v=1:0 textures/wood_r.jpg?v=1:0 textures/grass.jpg?v=1:0"}
+--------- beginning of main
+12-26 08:53:49.249  3737  3737 I BEITNA  : finish https://mohamedessam1574.github.io/beitna/__app/seed.html
+12-26 08:54:03.914  3737  4924 I BEITNA  : done:15195ms sw=true
+12-26 08:54:04.920  3737  3737 I BEITNA  : finish https://mohamedessam1574.github.io/beitna/
+12-26 08:53:21.780   142   142 I lowmemorykiller: lmkd data connection established
+12-26 08:53:28.575   537   606 I ActivityManager: Process WebViewLoader-x86_64 (pid 996) has died: psvc PER 
+12-26 08:53:28.575   537   606 I am_proc_died: [0,996,WebViewLoader-x86_64,-700,0]
+== second open
+cdp timeout
+--------- beginning of main
+12-26 08:55:02.345  5693  5693 I BEITNA  : finish https://mohamedessam1574.github.io/beitna/
+12-26 08:54:58.619   537  2469 I am_kill : [0,3850,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,0,isolated not needed]
+12-26 08:54:58.740   142   142 I lowmemorykiller: lmkd data connection established
+12-26 08:54:58.790   142   142 I lowmemorykiller: Using psi monitors for memory pressure detection
+12-26 08:54:58.790   142   142 I lowmemorykiller: Properties reinitilized
+12-26 08:54:58.790  5681  5681 I lowmemorykiller: lmkd updated properties successfully
+12-26 08:54:58.790   142   142 I lowmemorykiller: lmkd data connection dropped
+12-26 08:54:58.790   142   142 I lowmemorykiller: closing lmkd data connection
+12-26 08:54:59.617   537  2467 I am_proc_died: [0,3850,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,0,10]
+12-26 08:55:12.208   537  1831 I am_kill : [0,5693,com.mohamedessam.beitna,0,depends on provider com.google.android.gms/.fonts.provider.FontsProvider in dying proc com.google.android.gms.persistent (adj -10000)]
+12-26 08:55:12.236   537  2655 I am_proc_died: [0,5693,com.mohamedessam.beitna,0,2]
+12-26 08:55:12.245   537  2655 I am_kill : [0,5761,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,0,isolated not needed]
+12-26 08:55:12.288   537  1340 I am_proc_died: [0,5761,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,0,10]
+Success
+== join test house
+js {"ver":"193","instHidden":true,"who":["👦 أنا تجربة","👧 أنا حبيبة","حد جديد"],"house":true,"uid":"dFuFD","name":"تجربة","coins":"777","mic":"ok","rec":"5913 audio/webm;codecs=opus","audio0":"running","audio":"running","clip":"ok","vv":[412,915,412,915],"safe":["0px","0px"],"yt":["ready","err150","s-1"],"ytT":0,"fps":61}
+--------- beginning of main
+12-26 08:57:29.915  6529  6529 I BEITNA  : finish https://mohamedessam1574.github.io/beitna/__app/seed.html#?debug&nogl
+12-26 08:57:35.925  6529  6635 I BEITNA  : done:6176ms sw=true
+12-26 08:57:36.601  6529  6529 I BEITNA  : finish https://mohamedessam1574.github.io/beitna/?debug&nogl
+12-26 08:58:15.645  6529  6529 I BEITNA  : finish https://mohamedessam1574.github.io/beitna/?debug&nogl
+12-26 08:58:16.107  6529  6529 I BEITNA  : js THREE.WebGLRenderer: Error creating WebGL context.
+12-26 08:58:17.831  6529  6529 I BEITNA  : js TypeError: Cannot read properties of undefined (reading 'get')
+12-26 08:58:17.851  6529  6529 I BEITNA  : js TypeError: Cannot read properties of undefined (reading 'get')
+12-26 08:58:17.892  6529  6529 I BEITNA  : js TypeError: Cannot read properties of undefined (reading 'get')
+12-26 08:58:17.914  6529  6529 I BEITNA  : js TypeError: Cannot read properties of undefined (reading 'get')
+12-26 08:58:17.914  6529  6529 I BEITNA  : js TypeError: Cannot read properties of undefined (reading 'get')
+12-26 08:58:20.506   142   142 I lowmemorykiller: lmkd data connection established
+12-26 08:58:20.538   142   142 I lowmemorykiller: Using psi monitors for memory pressure detection
+12-26 08:58:20.538   142   142 I lowmemorykiller: Properties reinitilized
+12-26 08:58:20.538  6685  6685 I lowmemorykiller: lmkd updated properties successfully
+12-26 08:58:20.538   142   142 I lowmemorykiller: lmkd data connection dropped
+12-26 08:58:20.538   142   142 I lowmemorykiller: closing lmkd data connection
+HOUSE {"old":"dFuFD","members":["Dshg6","dFuFD"],"players":{"dFuFD":["تجربة",true,"rb_m_3"],"zz":["حبيبة",false,"rb_f_2"]},"coins":777}
+== reopen same person
+js {"ver":"193","instHidden":true,"who":["👦 أنا تجربة","👧 أنا حبيبة","حد جديد"],"house":true,"uid":"dFuFD","name":"تجربة","coins":"777","mic":"ok","rec":"6136 audio/webm;codecs=opus","audio0":"running","audio":"running","clip":"ok","vv":[412,915,412,915],"safe":["0px","0px"],"yt":["ready","err150","s-1"],"ytT":0,"fps":61}
+--------- beginning of main
+12-26 08:58:45.773  6792  6792 I BEITNA  : finish https://mohamedessam1574.github.io/beitna/?debug&nogl
+12-26 08:58:54.254  6792  6792 I BEITNA  : finish https://mohamedessam1574.github.io/beitna/?debug&nogl
+12-26 08:58:54.584  6792  6792 I BEITNA  : js THREE.WebGLRenderer: Error creating WebGL context.
+12-26 08:58:56.445  6792  6792 I BEITNA  : js TypeError: Cannot read properties of undefined (reading 'get')
+12-26 08:58:56.471  6792  6792 I BEITNA  : js TypeError: Cannot read properties of undefined (reading 'get')
+12-26 08:58:56.501  6792  6792 I BEITNA  : js TypeError: Cannot read properties of undefined (reading 'get')
+12-26 08:58:56.516  6792  6792 I BEITNA  : js TypeError: Cannot read properties of undefined (reading 'get')
+12-26 08:58:56.545  6792  6792 I BEITNA  : js TypeError: Cannot read properties of undefined (reading 'get')
+12-26 08:58:43.650   537  2655 I am_kill : [0,6529,com.mohamedessam.beitna,0,stop com.mohamedessam.beitna due to from pid 6776]
+12-26 08:58:43.653   537  2655 I am_kill : [0,6564,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,0,isolated not needed]
+12-26 08:58:43.741   537  2253 I am_proc_died: [0,6564,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,0,10]
+HOUSE {"old":"dFuFD","members":["Dshg6","dFuFD"],"players":{"dFuFD":["تجربة",true,"rb_m_3"],"zz":["حبيبة",false,"rb_f_2"]},"coins":777}
+== landscape
+    init=1080x2400 420dpi mMinSizeOfResizeableTaskDp=220 base=540x1200 210dpi cur=1200x540 app=1136x508 rng=540x476-1136x1104
+      mCurrentRotation=ROTATION_90
+js start 915x412 safe 0px 0px 0px 49px ok
+t1 915x412 safe 0px 0px 0px 49px ok
+js start 412x915 safe 49px 0px 0px 0px ok
+t1 412x915 safe 49px 0px 0px 0px ok
+js start 915x412 safe 0px 49px 0px 0px ok
+t1 915x412 safe 0px 49px 0px 0px ok
+del null
+== offline screen
+--------- beginning of main
+12-26 08:59:45.488  7073  7073 I BEITNA  : finish https://mohamedessam1574.github.io/beitna/
+12-26 08:59:40.281   537  2657 I am_kill : [0,6792,com.mohamedessam.beitna,0,stop com.mohamedessam.beitna due to from pid 7037]
+12-26 08:59:40.282   537  2657 I am_kill : [0,6826,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,0,isolated not needed]
+12-26 08:59:40.450   537  2657 I am_proc_died: [0,6826,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,0,10]

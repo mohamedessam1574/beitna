@@ -148,7 +148,7 @@ export function initHub(ctx, GAMES) {
   // بيرجّع المشهد اللي يترسم بدل البيت، أو بيرسم اللعبة على شاشة التلفزيون
   function screen(cam) {
     const r = run && run.scene ? run : tvRun; if (!r || ctx.place() !== 'home') return null;
-    if (r === run && full) { const c = r.cam, a = innerWidth / Math.max(1, innerHeight); if (c.aspect !== a) c.aspect = a; c.updateProjectionMatrix(); return r; }
+    if (r === run && full) { const c = r.cam, a = innerWidth / Math.max(1, window.__vh || innerHeight); if (c.aspect !== a) c.aspect = a; c.updateProjectionMatrix(); return r; }
     const s = ctx.world.items.tv?.obj?.userData.screen; if (!s) return null;
     if (!rt) { rt = new THREE.WebGLRenderTarget(512, 288, { type: THREE.HalfFloatType, samples: 0 }); tvMat = new THREE.MeshBasicMaterial({ map: rt.texture, toneMapped: false, fog: false }); }
     if (s.material !== tvMat) s.material = tvMat;

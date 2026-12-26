@@ -24,7 +24,7 @@ await step('maid',()=>{__g.net.set('maid',{id:'tt',until:Date.now()+9e7,plan:'da
 await step('guest',()=>{__g.net.set('visit',{id:Date.now(),st:'ring',t:Date.now(),next:0,g:[{k:'friendM',n:'x',g:'m',m:'rb_m_2',dr:'coffee',hun:0,M:'m',F:'',X:'y'}]});},6000);
 await step('sleep',use('bed','sleep'),6000);await step('up',()=>{__g.goIdle&&__g.goIdle();},3000);
 await step('sink',walk(.75,-4.4),6000);
-await step('watch',use('sofa','watch'),6000);await p.evaluate(()=>{__g.goIdle&&__g.goIdle();});await sl(1500);await step('nap',use('sofa','nap'),6000);await p.evaluate(()=>{__g.goIdle&&__g.goIdle();});await sl(1500);
+await step('watch',use('sofa','sit'),6000);await p.evaluate(()=>{__g.goIdle&&__g.goIdle();});await sl(1500);await step('nap',use('sofa','nap'),6000);await p.evaluate(()=>{__g.goIdle&&__g.goIdle();});await sl(1500);
 const q=i=>`(()=>{document.querySelector('#btnGfx').click();document.querySelector('${i}').click();})()`;await step('qNormal',q('#gqN'),6000);await step('qHigh',q('#gqH'),5000);
 await step('garden',walk(-4,9),7000);
 await step('spin',()=>{let n=0;const c=__g.camera,t=__g.controls;const f=()=>{if(n++>180)return;const a=.035,x=c.position.x-t.target.x,z=c.position.z-t.target.z;c.position.x=t.target.x+x*Math.cos(a)-z*Math.sin(a);c.position.z=t.target.z+x*Math.sin(a)+z*Math.cos(a);setTimeout(f,16);};f();},5000);

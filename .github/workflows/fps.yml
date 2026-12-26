@@ -1,0 +1,19 @@
+name: fps
+on: { push: { branches: [wip-fpslx] } }
+permissions: { contents: write }
+jobs:
+  mac:
+    strategy: { fail-fast: false, matrix: { include: [ { os: ubuntu-24.04, out: fpslx, e: webkit } ] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p out; git clone -q --depth 1 --branch wip-fps "https://github.com/$GITHUB_REPOSITORY" game
+          npm i --silent; npx playwright install --with-deps ${{ matrix.e }} > /dev/null 2>&1
+          nproc
+          node srv.mjs 9101 $PWD/game > srv.log 2>&1 &
+          sleep 1; STUB=1 node fv.mjs ${{ matrix.e }} 9101 > out/log.txt 2>&1; cat out/log.txt
+      - if: always()
+        run: bash publish.sh ${{ matrix.out }}
+        env: { GH_TOKEN: "${{ github.token }}" }

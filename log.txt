@@ -1,0 +1,11 @@
+webkit 16s open [null,null,null,"30بطارية أطول|60حركة ناعمة*","أعلى حاجة موبايلك بيوصلها هنا 60"]
+webkit 18s pick 60 ["60",null,"11","30بطارية أطول|60حركة ناعمة*","أعلى حاجة موبايلك بيوصلها هنا 60"]
+webkit 33s cap60 {"raf":23.3,"drawsPerSec":2279,"cnt":"23","w":[2.55,2.58],"cntBeach":"19"}
+webkit 34s pick 30 ["30",null,"18","30بطارية أطول*|60حركة ناعمة","أعلى حاجة موبايلك بيوصلها هنا 60"]
+webkit 49s cap30 {"raf":25,"drawsPerSec":2296,"cnt":"24","w":[2.59,2.63],"cntBeach":"25"}
+webkit 50s no max offered
+webkit 50s window again ["30","0","10","30بطارية أطول*|60حركة ناعمة","أعلى حاجة موبايلك بيوصلها هنا 60"]
+webkit 51s سرعة اللعبة على موبايلك | الفريمات اللي اخترتها | 30 | متوسط اللقطات في الثانية | 20 | أبطأ ٥ ثواني | 12 | وقت الفتح | 2.4s | أطول وقفات | 1.0s البيت | 0.4s البيت | 0.4s البيت |  | v193 Apple GPU 428x926@3 dpr1 normal cap30 hz64 prog51 par calls92 | 1.0s 08:50 js132 draw51 daily51 prog25+1 new1 tex4 geo61 idle -4.6,8.0 normal dpr1.5 | 0.4s 08:50 js5 draw4 prog39+0 new0 tex0 geo0 idle -4.6,8.0 +1 normal dpr1 | 0.4s 08
+webkit 56s after reload ["30","0","20","",null]
+webkit 56s errs a []
+webkit 56s errs b []

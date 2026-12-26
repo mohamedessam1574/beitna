@@ -1,6 +1,6 @@
 // 📋 تقرير السرعة (نسخة 175، وسبب كل وقفة من نسخة 183): اللعبة بتعدّ سرعتها ووقفاتها على موبايلك إنت، وتقدر تفتحه وتصوّره. كله على الموبايل ومفيش حاجة بتتبعت.
 import { pulseLog } from './pulse.js?v=193';
-export function initSpeed({ info, store, ver }) {
+export function initSpeed({ info, store, ver, cap }) {
   const start = performance.now(), F = []; let last = 0, n = 0, t = 0, open = 0, hid = 0;
   // أطول وقفات بتفضل متسجّلة على الموبايل حتى لو اللعبة اتقفلت، وكل واحدة معاها كانت بتعمل إيه
   const worst = (store.get('slow', []) || []).filter(w => w && w.ms && Date.now() - w.at < 2 * 864e5), keep = () => { worst.sort((a, b) => b.ms - a.ms); if (worst.length > 8) worst.length = 8; store.set('slow', worst); };
@@ -29,7 +29,7 @@ export function initSpeed({ info, store, ver }) {
       const row = (k, v) => `<div><span style="flex:1">${k}</span><b dir="ltr" style="background:none;color:inherit;min-width:0;height:auto;border-radius:0">${v}</b></div>`;
       const errs = store.get('errs', []).slice(-3).map(e => esc(String(e[1]).slice(0, 110)));
       return `<h3 style="margin:0">سرعة اللعبة على موبايلك</h3><div class="steps">
-        ${row('متوسط اللقطات في الثانية', avg || '…')}${row('أبطأ ٥ ثواني', lo || '…')}${row('وقت الفتح', (open / 1000).toFixed(1) + 's')}
+        ${cap ? row('الفريمات اللي اخترتها', cap() || 'أعلى حاجة') : ''}${row('متوسط اللقطات في الثانية', avg || '…')}${row('أبطأ ٥ ثواني', lo || '…')}${row('وقت الفتح', (open / 1000).toFixed(1) + 's')}
         ${row('أطول وقفات', P.length ? P.slice(0, 3).map(w => (w.ms / 1000).toFixed(1) + 's ' + esc(names(w.pl))).join('<br>') : 'مفيش')}
         ${old.length ? row('وقفات كبيرة اتسجّلت', old.map(o => (o.back ? '' : '≥') + (o.ms / 1000).toFixed(0) + 's ' + when(o.t)).join('<br>')) : ''}</div>
         <p dir="ltr" style="font-size:11px;color:var(--muted);text-align:left;word-break:break-word;margin:10px 0 0">v${ver} ${esc(i.gpu)} ${esc(i.d)}${[...P.slice(0, 4), ...W.filter(w => w.cov).slice(0, 1)].map(w => `<br><b>${(w.ms / 1000).toFixed(1)}s${w.cov ? ' cover' : ''}</b> ${when(w.at).slice(-5)} ${esc(w.d)}`).join('')}${old.map(o => '<br>' + esc(String(o.c).slice(0, 170))).join('')}${errs.map(e => '<br>' + e).join('')}</p>

@@ -1,0 +1,2 @@
+cd /home/claude/beitna; cp .git/index /tmp/wi; export GIT_INDEX_FILE=/tmp/wi; git add -A; C=$(git commit-tree $(git write-tree) -p HEAD -m wip); git push -q -f origin $C:refs/heads/wip-fps 2>&1 | grep -i "error\|reject"
+export GIT_INDEX_FILE=/tmp/wi2 GIT_WORK_TREE=/home/claude/ci; rm -f /tmp/wi2; git add -A; C=$(git commit-tree $(git write-tree) -m "fps $(date +%s)"); git push -q -f origin $C:refs/heads/wip-fpsrun 2>&1 | grep -i "error\|reject"; echo pushed

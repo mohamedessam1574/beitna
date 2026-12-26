@@ -1,0 +1,5 @@
+session /session {"value":{"error":"session not created","message":"Could not create a session: The session timed out while connecting to a Safari instance. The following asynchronous operation timed out: Finding or launching a compatible remote Safari and waiting for its RWIApplication to appear.","stacktrace":""}}
+old before 402x714 vv 714+0 sy 0 cam 5.69 3.83 50 0.56 714 form 0-0 
+old ERR /session/F0D8DE0F-10C2-4CD0-B6EC-1725CFC2F1D3/element/node-9AF3F508-421B-4732-BDAA-B6A9A0AF053E/click {"value":{"error":"click intercepted","message":"","stacktrace":""}}
+new before 402x714 vv 714+0 sy 0 cam 5.69 3.81 50 0.56 714 form 0-0 
+new ERR /session/F0D8DE0F-10C2-4CD0-B6EC-1725CFC2F1D3/element/node-0471FD47-6064-43DD-81E7-B9AE77254C04/click {"value":{"error":"element not interactable","message":"","stacktrace":""}}

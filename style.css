@@ -674,7 +674,7 @@ body.net-on.ds-on .toast{top:calc(var(--dsBottom, 0px) + 8px)}
 .ticket div{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed #cfc7b0}
 
 body.intrip #tags,body.intrip .tag{display:none!important}
-@media (min-aspect-ratio:13/10) and (max-height:520px){.tr-ind{left:calc(env(safe-area-inset-left) + 188px);bottom:calc(env(safe-area-inset-bottom) + 20px)}.tr-gear{bottom:calc(env(safe-area-inset-bottom) + 160px)}.tr-ped button{height:78px}.tr-ped button[data-p=gas]{height:112px}.tr-gear{bottom:calc(env(safe-area-inset-bottom) + 144px)}.sw-wheel{width:150px;height:150px}.sw-lr button{height:84px}.tr-act{bottom:calc(env(safe-area-inset-bottom) + 24px)}.tr-msg{top:calc(env(safe-area-inset-top) + 78px)}}
+
 body.intrip #toast{display:none!important}
 
 /* 🎬 السينما (نسخة 157) */
@@ -879,12 +879,25 @@ html body .inl-q{left:calc(env(safe-area-inset-left) + 12px);right:calc(env(safe
   html body .cs-hud{left:calc(env(safe-area-inset-left) + 112px)}
   html body .cs-n{top:22%}
   html body .pr-p,html body .sy{left:auto;right:0;max-width:min(430px,56vw);border-radius:22px 0 0 0;padding-right:calc(env(safe-area-inset-right) + 12px)}
+  html body #liveBtn.lv-free{top:calc(env(safe-area-inset-top) + 10px);right:calc(env(safe-area-inset-right) + 66px);width:44px;height:44px}
   .linkwait{padding-top:10px;padding-bottom:10px}
   .lw{width:min(100%,460px);gap:7px}.lwhouse{height:74px;font-size:44px}.lw p{min-height:0;margin-bottom:4px}
   .codebig{font-size:32px;margin:2px 0}
   .card{padding:16px 18px}
   .card .btn{margin-top:8px}
   #lobby{align-items:safe start;justify-items:center}
+}
+@media (min-aspect-ratio:13/10) and (max-height:520px){
+  .tr-side{top:calc(env(safe-area-inset-top) + 10px);grid-auto-flow:column}
+  .tr-nav{left:calc(env(safe-area-inset-left) + 222px);right:calc(env(safe-area-inset-right) + 118px);padding:5px 12px;max-width:300px}
+  .tr-nav b{font-size:14.5px}.tr-nav small{font-size:12px}
+  .tr-spd{top:calc(env(safe-area-inset-top) + 62px)}
+  .tr-ped button{height:78px}.tr-ped button[data-p=gas]{height:112px}
+  .tr-gear{right:calc(env(safe-area-inset-right) + 164px);bottom:calc(env(safe-area-inset-bottom) + 22px)}.tr-gear i{width:28px}
+  .tr-ind{left:calc(env(safe-area-inset-left) + 176px);bottom:calc(env(safe-area-inset-bottom) + 22px);gap:8px}
+  .sw-wheel{width:150px;height:150px;bottom:calc(env(safe-area-inset-bottom) + 14px)}.sw-lr button{height:84px;width:72px}.sw-lr{gap:8px}
+  .tr-act{bottom:calc(env(safe-area-inset-bottom) + 84px);padding:9px 18px}
+  .tr-msg{top:calc(env(safe-area-inset-top) + 74px)}
 }
 /* الكيبورد مفتوح بالعرض: خانة الكتابة وآخر رسايل بس */
 @media (min-aspect-ratio:13/10) and (max-height:230px){.chat{height:calc(100vh - 8px);bottom:4px}.chat-head{display:none}.chat .chat-form{padding-top:4px;padding-bottom:4px}}
@@ -893,4 +906,4 @@ html body .inl-q{left:calc(env(safe-area-inset-left) + 12px);right:calc(env(safe
   .joy{width:104px;height:104px}
 }
 /* شاشات صغيرة جدًا بالطول */
-@media (orientation:portrait) and (max-width:345px){.more{grid-template-columns:repeat(4,1fr);left:12px}.sheet{grid-template-columns:repeat(4,58px)}}
+@media (orientation:portrait) and (max-width:345px){.more{grid-template-columns:repeat(4,1fr);left:12px}.sheet{grid-template-columns:repeat(4,58px)}.sw-wheel{width:146px;height:146px}.tr-spd,.tr-side{top:calc(env(safe-area-inset-top) + 86px)}}

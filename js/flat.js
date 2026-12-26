@@ -1,7 +1,7 @@
 // 🏠 شقق الأهل (نسخة 187، طلب محمد): بيت ماما وبيت حماتك، شقة مصرية كاملة: صالون مدهّب ونيش وسفرة وتلفزيون ومطبخ وبلكونة وبسطة السلم.
 // العفش كله أشكال مدموجة بالألوان عشان الشقة كلها تترسم في قطع قليلة على الموبايل.
 import * as THREE from 'three';
-import { V, rng, cv, tex, Kit, SOLID, wall, floorQ, panel, clamp } from './venue.js?v=192';
+import { V, rng, cv, tex, Kit, SOLID, wall, floorQ, panel, clamp } from './venue.js?v=193';
 
 const PI = Math.PI, H = 3.0;
 export const X = 5.6, ZB = -4.4, ZF = 4.4, DOOR = [3.6, 4.4], ZL = 8.2;   // حدود الشقة، وباب الشقة، وآخر البسطة

@@ -234,6 +234,7 @@ function applyGfx(q, soft) {
 applyGfx(gfx.q);
 const fireLight = lights.point(new VLight('#ff7a1a', 0, 6)); scene.add(fireLight);
 const tvLight = lights.point(new VLight('#8fc4ff', 0, 5)); tvLight.position.set(-6.8, 1.2, 3.2); scene.add(tvLight);
+const cutLight = lights.point(new VLight('#fff0de', 0, 2.4)); scene.add(cutLight);   // نور تحت الدولاب فوق لوح التقطيع
 
 const stars = (() => {
   const g = new THREE.BufferGeometry(), n = 500, a = new Float32Array(n * 3);
@@ -666,7 +667,7 @@ function enter(code, isNew) {
   if (selfTest) setTimeout(() => import('./selftest.js?v=192').then(m => m.run({ kitchen, couple, world, me: () => me, state: () => state, useItem, $, others, Character, makeTag, scene, emote, partner })), 1500);
   kitchen = initKitchen({
     scene, net, world, $, toast, sfx, loopOn, loopOff, esc, reward, completeTask, completeByAct, walkTo, publish, goIdle, cancelTimed, flyEmoji, bubble, openPanel, today,
-    playMini: selfTest ? async () => ({ stars: 2 }) : playMini, fast: selfTest,
+    playMini: selfTest ? async () => ({ stars: 2 }) : playMini, fast: selfTest, store, viewH: () => viewH, cutLight, prep: o => warm.later(o),
     me: () => me, state: () => state, partnerHere, mates: matesHere, mateBy, others: () => others, allChars: () => [me, ...[...others.values()].map(o => o.char)].filter(Boolean),
     myName: () => profile.name, myG: () => profile.g, place: () => place, inGame: () => inGame, grid: () => grid, mobile: isMobile,
     setBusy: x => (busy = x), emo: actEmoji, panelKind: () => $('panel').classList.contains('hide') ? null : $('panel').dataset.kind,
@@ -906,7 +907,7 @@ function publish(extra) {
     path: extra.path ? extra.path.map(q => [+q[0].toFixed(2), +q[1].toFixed(2)]) : null,
     joy: !!extra.joy, jv: extra.joy ? jvNow : null, sh: me.pose && me.pose.sh ? me.pose.sh.map(v => +v.toFixed(2)) : null, face: state.face || null, fx: state.fx || null, place,
     hold: state.hold || null, cov: state.cov || null, hand: state.hand || null, bath: state.bath || null,
-    life: state.life || null, wc: state.wc || null,
+    life: state.life || null, wc: state.wc || null, cut: state.cut || null,
   };
   net.me(pubDiff(data));
   if (!extra.path && !extra.joy) store.set('pos_' + (trial ? 'TAJRBA' : store.get('house')), [data.x, data.z]);
@@ -3044,7 +3045,7 @@ function poseTick(c, s, m, at, info, dt) {
     case 'eat': s.k = 1.9; if (s.t > 1) sfx('crunch', { at, vol: .8 }); break;
     case 'dine': s.k = 2.3; if (s.t > 1) sfx(s.n++ % 2 ? 'crunch' : 'cutlery', { at, vol: .7 }); break;
     case 'drink': s.k = 2.2; if (s.t > 1.5) sfx('gulp', o); break;
-    case 'cook': case 'bbq': case 'chop': s.k = .45 + Math.random() * .3; if (!info.mine) sfx('chop', { at, vol: .7 }); break;
+    case 'cook': case 'bbq': case 'chop': s.k = .45 + Math.random() * .3; if (!info.mine && !(m === 'chop' && kitchen && kitchen.cut.owner() === c)) sfx('chop', { at, vol: .7 }); break;
     case 'feedp': s.k = 2; if (!info.mine && s.t > .8) sfx('cutlery', { at, vol: .7 }); break;
     default: s.k = 99;
   }
@@ -3273,7 +3274,8 @@ function frame0(ts) {
   controls.target.y = (window.__camY || 0) + headUp + placeY;
   if (toiletApi && toiletApi.camHold()) toiletApi.cam(dt);
   controls.update(); if (dests[place]?.cam) dests[place].cam(dt); if (K.fr && K.api?.hub?.on) K.api.hub.cam(dt, t);
-  if (place === 'home') { pics && pics.update(dt); updateWalls(world, camera, dt); } else pics && pics.camHold() && pics.stop();
+  const cutCam = place === 'home' && kitchen ? kitchen.cutCam() : null;   // عينيك وانت بتقطّع على اللوح (نسخة 191)
+  if (place === 'home') { pics && pics.update(dt); updateWalls(world, cutCam || camera, dt, !!cutCam); } else pics && pics.camHold() && pics.stop();
   if (pics && pics.camHold()) pics.cam(dt);
   updateLightPool(dt);
   part('place', () => { if (place !== 'home' && dests[place]) dests[place].anims.forEach(f => f(dt, t)); });
@@ -3293,7 +3295,7 @@ function frame0(ts) {
   // هزة الكاميرا (لما تصحى مخضوض)
   let shk = null;
   if (shakeT > 0) { shakeT -= dt; const a = shakeA * Math.max(0, shakeT / shakeD); shk = v3.set((Math.random() - .5) * a, (Math.random() - .5) * a, (Math.random() - .5) * a).clone(); camera.position.add(shk); }
-  draw(place === 'home' ? peekFrame() : camera, dt);
+  draw(cutCam || (place === 'home' ? peekFrame() : camera), dt);
   if (shk) camera.position.sub(shk);
   part('tags', () => { updateTags(); spreadTags(dt); });
   requestAnimationFrame(frame);

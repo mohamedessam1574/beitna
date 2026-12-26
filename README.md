@@ -33,6 +33,7 @@ node tools/release.mjs --check # لازم يقول ✓
 - The child, all ages (`models/kid.bin`, `textures/kid_skin.webp`, v186): built from the MakeHuman base mesh, clothing helpers and morph targets (CC0, makehumancommunity.org), reworked into one light clothed child; skin and cloth textures, hair, skeleton and movement made in code for this game
 - Car, traffic vehicles, city, trees, shop signs and car radio music (v154): original, made in code for this game; shop names are invented
 - Fairground rides, coaster track, booths and fair music (v159): original, made in code for this game
+- Kitchen cutting board, knife, vegetables and how they are cut (v193): original, made in code for this game
 - Cinema films (v157), streamed from their official YouTube channels: Spring, Big Buck Bunny, Sintel, Charge, Wing It!, Sprite Fright © Blender Foundation / Blender Studio (CC BY, studio.blender.org). The posters in the game are our own drawings
 - Firebase JS SDK 10.12.2 in `vendor/firebase` (Apache License 2.0, © Google LLC)
 - Sounds: real recordings (CC0 / public domain, plus Oculus Audio Pack 01 by Oculus VR, LLC under CC BY 4.0). Full list in `sounds/CREDITS.md`

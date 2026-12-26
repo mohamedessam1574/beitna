@@ -1047,13 +1047,13 @@ function holed(w) {
 }
 
 /* قص الحيطان اللي قدام الكاميرا (زي The Sims) */
-export function updateWalls(world, cam, dt) {
+export function updateWalls(world, cam, dt, inside) {   // inside: الكاميرا جوه الأوضة، فالحيطان كلها واقفة
   const dx = cam.position.x, dz = cam.position.z;
   for (const w of world.walls) {
     let cut;
     if (w.ax === 'x') cut = dz > 0 ? w.pos > -5.9 : w.pos < 5.9;
     else cut = dx > 0 ? w.pos > -7.9 : w.pos < 7.9;
-    if (cut && world.wallUp && world.wallUp(w)) cut = false;   // حيطة عليها لوحة بصوركم وانت قدامها (pics.js)
+    if (inside || (cut && world.wallUp && world.wallUp(w))) cut = false;   // حيطة عليها لوحة بصوركم وانت قدامها (pics.js)
     // لو الكاميرا من فوق خالص منقصش
     const target = cut ? CUT / H : 1;
     w.s += (target - w.s) * Math.min(1, dt * 8); if (Math.abs(target - w.s) < .002) w.s = target;

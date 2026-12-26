@@ -34,10 +34,13 @@ function holdArm(by, s, T, fing, palm, sc) {
 // الراس لقدام: حركة القعدة عند البنات باصّة في الأرض، ومحدش بيسوق كده
 const pitch = by => { const h = by.Bip01_Head, l = by.Bip01_LEye, r = by.Bip01_REye; if (!h || !l || !r) return null; const o = h.getWorldPosition(_a), e = l.getWorldPosition(_b).add(r.getWorldPosition(_c)).multiplyScalar(.5).sub(o); return Math.atan2(e.y, Math.hypot(e.x, e.z)); };
 function headUp(by, p0) { const p = pitch(by), h = by.Bip01_Head; if (p === null || p0 === null) return; const n = by.Bip01_Neck || h; for (const [b, k] of [[n, .45], [h, .5]]) { b.getWorldQuaternion(_q2); _q.setFromAxisAngle(_a.set(1, 0, 0), -(p0 - p) * k); _q2.premultiply(_q); b.parent.getWorldQuaternion(_q); b.quaternion.copy(_q.invert().multiply(_q2)); b.updateMatrixWorld(true); } }
+let BQ = Promise.resolve();   // شخصية شخصية وبين كل شوية لقطات نفس، عشان الشاشة متقفش أول ما تدخلوا المكان
 async function bake(loadGLB, name, clips) {
   const key = name + ':' + clips.map(c => c.k || c).join(); if (BAKED[key]) return BAKED[key];
   return (BAKED[key] = (async () => {
     const [g, J] = await Promise.all([loadGLB('crowd_' + name), anims(name[0])]);
+    let free; const mine = BQ; BQ = new Promise(r => { free = r; }); await mine; let T0 = performance.now(); const rest1 = async () => { if (performance.now() - T0 > 7) { await new Promise(r => setTimeout(r)); T0 = performance.now(); } };
+    try { await rest1();
     let mesh = null; g.scene.updateMatrixWorld(true); g.scene.traverse(o => { if (o.isSkinnedMesh) mesh = o; });
     const geo = mesh.geometry, sk = mesh.skeleton, N = geo.attributes.position.count, pos = geo.attributes.position, nor = geo.attributes.normal, si = geo.attributes.skinIndex, sw = geo.attributes.skinWeight;
     // الأسامي: اللودر بيشيل المسافات من أسماء العضم
@@ -57,7 +60,7 @@ async function bake(loadGLB, name, clips) {
     const W = nb * 3, D = new Float32Array(W * H * 4); let row = 0;
     for (const c of clips) {
       const a = J.clips[c.from || c];
-      for (let f = 0; f < a.n; f++, row++) {
+      for (let f = 0; f < a.n; f++, row++) { if (!(f & 3)) await rest1();
         nodes.forEach((b, bi) => { if (!b) return; if (a.skip.includes(bi)) b.quaternion.copy(rest[bi]); else { const z = a.off + (bi * a.n + f) * 4; b.quaternion.set(J.q[z], J.q[z + 1], J.q[z + 2], J.q[z + 3]).normalize(); } const t = a.tr && a.tr[J.bones[bi]]; if (t) b.position.set(t[f * 3], t[f * 3 + 1], t[f * 3 + 2]); else b.position.copy(restP[bi]); });
         g.scene.updateMatrixWorld(true);
         if (c.from) { allRest.forEach(([b, q]) => { if (/Finger/.test(b.name)) b.quaternion.copy(q); }); g.scene.updateMatrixWorld(true); headUp(by, p0); for (const s of ['L', 'R']) holdArm(by, s, c[s], c.up || [0, .5, .8], c.palm || [0, -.6, .7], sc); g.scene.updateMatrixWorld(true); }
@@ -67,7 +70,7 @@ async function bake(loadGLB, name, clips) {
     nodes.forEach((b, i) => { if (b) { b.quaternion.copy(rest[i]); b.position.copy(restP[i]); } }); allRest.forEach(([b, q]) => b.quaternion.copy(q)); g.scene.updateMatrixWorld(true);
     const tp = new THREE.DataTexture(D, W, H, THREE.RGBAFormat, THREE.FloatType); tp.needsUpdate = true;
     const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.BufferAttribute(base, 3)); G.setAttribute('normal', new THREE.BufferAttribute(bn, 3)); G.setAttribute('uv', geo.attributes.uv); G.setAttribute('aC', geo.attributes.color); G.setAttribute('aSI', new THREE.BufferAttribute(SI, 4)); G.setAttribute('aSW', new THREE.BufferAttribute(SW, 4)); G.setIndex(geo.index);
-    return { G, tp, C, map: mesh.material.map };
+    return { G, tp, C, map: mesh.material.map }; } finally { free(); }
   })());
 }
 const VS = `uniform sampler2D uP; attribute vec4 iF; attribute vec4 iT; attribute vec4 iB; attribute vec4 aC; attribute vec4 aSI; attribute vec4 aSW; varying vec3 vCm; varying vec4 vT, vB;
@@ -102,7 +105,11 @@ function mats(b, face) {
 }
 /* ---------- مجموعة ناس ---------- */
 // وش بدقة الصورة الأصلية للأماكن اللي الناس فيها قريبة: قبل كده كان واخد 130 نقطة بس من صورة الشخصية كلها (نسخة 191)
-const FACE = {}, faceOf = n => FACE[n] || (FACE[n] = new THREE.TextureLoader().loadAsync(`models/crowd_${n}_face.webp?v=1`).then(t => { t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 4; return t; }).catch(() => { delete FACE[n]; return null; }));
+const FACE = {}, faceOf = n => FACE[n] || (FACE[n] = (async () => {
+  const u = `models/crowd_${n}_face.webp?v=1`; let t;
+  try { const b = await createImageBitmap(await (await fetch(u)).blob()); t = new THREE.Texture(b); t.needsUpdate = true; } catch { t = await new THREE.TextureLoader().loadAsync(u); }   // الصورة بتتفك بعيد عن الرسم
+  t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 4; return t;
+})().catch(() => { delete FACE[n]; return null; }));
 export async function createCrowd({ loadGLB, scene, names, clips = ['idle', 'walk'], max = 24, shadow = true, faces = false }) {
   const [list, fl] = await Promise.all([Promise.all(names.map(n => bake(loadGLB, n, clips).catch(e => { console.warn('crowd', n, e); return null; }))), Promise.all(names.map(n => faces ? faceOf(n) : null))]);
   const T = {}, people = [], grp = new THREE.Group(); scene.add(grp);

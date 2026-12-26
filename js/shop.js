@@ -2,11 +2,11 @@
 // الطيار بيرن الجرس وبيسلّمك الكرتونة وتفتحها بإيدك. مكونات الطبخ بتتشترى وبتخلص من التلاجة،
 // تكييف بيبرّد أو يدفّي الأوضة، ميكروويف، بلايستيشن بماتش كورة حقيقي، شاشة أكبر، وهدايا تديها لحبيبك بإيدك.
 import * as THREE from 'three';
-import { SHOP } from './world.js?v=192';
-import { OUTFITS } from './avatar.js?v=192';
-import { DISHES } from './kitchen.js?v=192';
-import { dock } from './doorstack.js?v=192';
-import { K } from './kind.js?v=192';
+import { SHOP } from './world.js?v=193';
+import { OUTFITS } from './avatar.js?v=193';
+import { DISHES } from './kitchen.js?v=193';
+import { dock } from './doorstack.js?v=193';
+import { K } from './kind.js?v=193';
 
 /* ======================= الكتالوج ======================= */
 export const CATS = [

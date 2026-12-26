@@ -5,7 +5,7 @@
 // لو الشبكتين مش راضيين يوصلوا لبعض (بيحصل على نت الموبايل): الصوت بيعدي متشفّر من بيت اللعبة نفسه، في 4 خانات بتتكتب فوق بعضها
 //   micair/{uid}/{0..3} وبتتمسح أول ما الكلام يسكت. مفيش أي تسجيل، والسيرفر مش معاه المفتاح.
 // المايك عمره ما بيفتح لوحده: بيفتح بالزرار بس، وبيتقفل بجد (مش كتم) لما تدوس تاني.
-import { audioCtx, liveMode, duck, sfx } from './audio.js?v=192';
+import { audioCtx, liveMode, duck, sfx } from './audio.js?v=193';
 
 const STUN = ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'];
 // Open Relay (metered.ca): وسيط مجاني عام للشبكات الصعبة، وكلمة السر دي منشورة عندهم للكل. الصوت بيعدي منه متشفّر
@@ -361,7 +361,6 @@ body.building #liveBtn{display:none}
 .tag .lv.t{background:#1f9d5b}.tag .lv.t b{background:#fff;height:calc(3px + 9px*var(--l));animation:lvb .36s infinite alternate ease-in-out}
 .tag .lv.t b:nth-child(2){animation-duration:.27s;height:calc(4px + 10px*var(--l))}.tag .lv.t b:nth-child(3){animation-duration:.44s}
 @keyframes lvb{from{transform:scaleY(.45)}to{transform:scaleY(1.05)}}
-@media (orientation:landscape) and (max-height:520px){.side.lv-c~.more{bottom:calc(env(safe-area-inset-bottom) + 110px)}.side:not(.lv-c)>#liveBtn{right:calc(100% + 6px);bottom:0}}
 `;
 // المايك الجماعي في بيت الصحاب (glive.js) بيستعمل نفس الأدوات من هنا
 export const liveKit = { iceServers, tune, worklet, filt, adEnc, adDec, can, b64, un64, rms, rnd, now, OPUS_E, OPUS_D, MIC, RATE, FR, GROUP, TEST, BTN, CSS, audioCtx, liveMode, duck, sfx };

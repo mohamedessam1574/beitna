@@ -1,0 +1,11 @@
+chromium 24s open [null,null,null,"30بطارية أطول|60حركة ناعمة*","أعلى حاجة موبايلك بيوصلها هنا 60"]
+chromium 25s pick 60 ["60",null,"24","30بطارية أطول|60حركة ناعمة*","أعلى حاجة موبايلك بيوصلها هنا 60"]
+chromium 41s cap60 {"raf":24.7,"drawsPerSec":3282,"cnt":"29","w":[2.46,2.71],"cntBeach":"24"}
+chromium 42s pick 30 ["30",null,"47","30بطارية أطول*|60حركة ناعمة","أعلى حاجة موبايلك بيوصلها هنا 60"]
+chromium 57s cap30 {"raf":19.7,"drawsPerSec":1424,"cnt":"18","w":[2.63,2.64],"cntBeach":"17"}
+chromium 58s no max offered
+chromium 58s window again ["30","0","13","30بطارية أطول*|60حركة ناعمة","أعلى حاجة موبايلك بيوصلها هنا 60"]
+chromium 59s سرعة اللعبة على موبايلك | الفريمات اللي اخترتها | 30 | متوسط اللقطات في الثانية | 22 | أبطأ ٥ ثواني | 16 | وقت الفتح | 10.3s | أطول وقفات | 0.4s البيت | 0.3s البيت | 0.3s البيت |  | v193 ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device 428x926@3 dpr1 normal cap30 hz60 prog51 par calls92 | 0.4s 08:43 js5 draw3 prog39+0 new0 tex0 geo0 idle -4.6,8.0 +1 normal dpr1.25 | 0.3s 08:44 js3 draw2 prog51+0 new0 tex0
+chromium 64s after reload ["30","0","27","",null]
+chromium 64s errs a []
+chromium 64s errs b []

@@ -1,8 +1,8 @@
 // 🎬 السينما (نسخة 157، طلب محمد): شباك تذاكر وبوفيه، وصالة مدرّجة بتضلم، وفيلم حقيقي كامل على الشاشة عند الاتنين في نفس اللحظة.
 // الأفلام: أفلام Blender القصيرة، برخصة حرة (CC BY)، من قنوات أصحابها الرسمية على يوتيوب. الفيديو ورا الـ canvas والشاشة مخرومة زي التلفزيون.
 import * as THREE from 'three';
-import { duckNow } from './audio.js?v=190';
-import { V, clamp, lerp, sm, rng, cv, tex, Kit, SOLID, wall, floorQ, sign, panel, loopWalk, walkTick, makeVenue, seatSpot, bpos, dirs, mouthOf } from './venue.js?v=190';
+import { duckNow } from './audio.js?v=191';
+import { V, clamp, lerp, sm, rng, cv, tex, Kit, SOLID, wall, floorQ, sign, panel, loopWalk, walkTick, makeVenue, seatSpot, bpos, dirs, mouthOf } from './venue.js?v=191';
 
 export const FILMS = [
   { v: 'WhWc3b3KhnY', d: 465, n: 'الربيع', en: 'Spring', k: 'خيال وطبيعة', y: 2019, a: ['#0d3b52', '#f0a35a'], art: 'mount' },
@@ -200,8 +200,8 @@ export function build(ctx) {
   const cp = V(), ct = V(); let camK = 0; const camOn = () => on && ctx.me() && ctx.me().mode === 'watch' && ctx.me().pose && !ctx.me()._ease;
   const restore = () => { if (d.camUsed) { d.camUsed = 0; cam = 0; ctx.resize(); ctx.controls.target.set(ctx.me().pos.x, 0, ctx.me().pos.z); ctx.camera.position.set(ctx.me().pos.x * .6, heightAt(ctx.me().pos.x, ctx.me().pos.z) + 3.4, ctx.me().pos.z + 5.2); } };
   d.cam = dt => {
-    if (!camOn()) { camK = 0; restore(); return; } const C = ctx.camera, port = innerWidth < innerHeight, s = SI.spots[0], y = s.floor, z = s.pz; let wide = 0, x = (SI.spots[0].px + SI.spots[1].px) / 2; { const w = ctx.chars().filter(c => c.mode === 'watch' && c.pose); if (w.length === 1) x = w[0].pos.x; else if (w.length > 2) { const X = w.map(c => c.pos.x), a = Math.min(...X), b = Math.max(...X); x = (a + b) / 2; wide = Math.max(0, b - a - SW); } } let P, L, fov = port ? 50 : 38;
-    if (cam === 0) { P = V(x * .86, y + (port ? 2.75 : 2.5) + wide * .3, z + (port ? 3.5 : 3.1) + wide * (port ? .95 : .5)); L = V(x * .3, port ? -1.5 : -.2, ZS); fov = port ? 62 : 50; } else if (cam === 1) { const dist = port ? 11.5 : 8; P = V(0, YC, ZS + dist); L = V(0, YC, ZS); fov = port ? 2 * Math.atan(SCW * .52 / dist / (innerWidth / innerHeight)) * 57.3 : 2 * Math.atan(SCH * .53 / dist) * 57.3; fov = Math.min(fov, 78); } else { P = V(x + .25, y + 1.42 + wide * .25, z - (port ? 2.5 : 1.9) - wide * (port ? 1.1 : .7)); L = V(x, y + 1.02, z); fov = port ? 46 : 40; }
+    if (!camOn()) { camK = 0; restore(); return; } const C = ctx.camera, port = innerWidth < (window.__vh || innerHeight), s = SI.spots[0], y = s.floor, z = s.pz; let wide = 0, x = (SI.spots[0].px + SI.spots[1].px) / 2; { const w = ctx.chars().filter(c => c.mode === 'watch' && c.pose); if (w.length === 1) x = w[0].pos.x; else if (w.length > 2) { const X = w.map(c => c.pos.x), a = Math.min(...X), b = Math.max(...X); x = (a + b) / 2; wide = Math.max(0, b - a - SW); } } let P, L, fov = port ? 50 : 38;
+    if (cam === 0) { P = V(x * .86, y + (port ? 2.75 : 2.5) + wide * .3, z + (port ? 3.5 : 3.1) + wide * (port ? .95 : .5)); L = V(x * .3, port ? -1.5 : -.2, ZS); fov = port ? 62 : 50; } else if (cam === 1) { const dist = port ? 11.5 : 8; P = V(0, YC, ZS + dist); L = V(0, YC, ZS); fov = port ? 2 * Math.atan(SCW * .52 / dist / (innerWidth / (window.__vh || innerHeight))) * 57.3 : 2 * Math.atan(SCH * .53 / dist) * 57.3; fov = Math.min(fov, 78); } else { P = V(x + .25, y + 1.42 + wide * .25, z - (port ? 2.5 : 1.9) - wide * (port ? 1.1 : .7)); L = V(x, y + 1.02, z); fov = port ? 46 : 40; }
     const k = camK < 1 ? sm(camK = Math.min(1, camK + dt * 1.1)) : 1, e = camK < 1 ? k : Math.min(1, dt * 4); cp.lerp(P, e); ct.lerp(L, e); if (camK === 0 || cp.lengthSq() < .001) { cp.copy(C.position); ct.copy(ctx.controls.target); } C.position.copy(cp); C.lookAt(ct); if (Math.abs(C.fov - fov) > .1) { C.fov += (fov - C.fov) * Math.min(1, dt * 4); C.updateProjectionMatrix(); } d.camUsed = 1;
   };
 

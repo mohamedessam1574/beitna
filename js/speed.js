@@ -1,5 +1,5 @@
 // 📋 تقرير السرعة (نسخة 175، وسبب كل وقفة من نسخة 183): اللعبة بتعدّ سرعتها ووقفاتها على موبايلك إنت، وتقدر تفتحه وتصوّره. كله على الموبايل ومفيش حاجة بتتبعت.
-import { pulseLog } from './pulse.js?v=190';
+import { pulseLog } from './pulse.js?v=191';
 export function initSpeed({ info, store, ver }) {
   const start = performance.now(), F = []; let last = 0, n = 0, t = 0, open = 0, hid = 0;
   // أطول وقفات بتفضل متسجّلة على الموبايل حتى لو اللعبة اتقفلت، وكل واحدة معاها كانت بتعمل إيه

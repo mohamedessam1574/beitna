@@ -397,12 +397,12 @@ export function initPics(ctx) {
 
   const camP = new THREE.Vector3(), camT = new THREE.Vector3(), look = new THREE.Vector3();
   function cam(dt) {
-    const f = hang.face, half = Math.tan(camera.fov * Math.PI / 360), D = innerWidth < innerHeight ? 4.6 : 4.2, W = half * D * camera.aspect, F = sizeOf(hang.f);
+    const f = hang.face, half = Math.tan(camera.fov * Math.PI / 360), D = innerWidth < (window.__vh || innerHeight) ? 4.6 : 4.2, W = half * D * camera.aspect, F = sizeOf(hang.f);
     // الكاميرا بتمشي مع اللوحة لما تقرّب من حرف الشاشة بس
     const jump = hang.cu === null; if (jump) hang.cu = hang.u;
     const room = Math.max(0, W - F.w / 2 - .25), off = hang.u - hang.cu, lim = Math.max(.05, room * .75);
     if (Math.abs(off) > lim) hang.cu += (off - Math.sign(off) * lim) * Math.min(1, dt * 3);
-    const low = innerWidth < innerHeight ? 1.05 : 1.2, d0 = f.pos + f.n * WALL, d1 = f.pos + f.n * D;
+    const low = innerWidth < (window.__vh || innerHeight) ? 1.05 : 1.2, d0 = f.pos + f.n * WALL, d1 = f.pos + f.n * D;
     if (f.ax === 'x') { camT.set(hang.cu, low, d0); camP.set(hang.cu, 1.75, d1); } else { camT.set(d0, low, hang.cu); camP.set(d1, 1.75, hang.cu); }
     if (!hang.cp) { hang.cp = camera.position.clone(); look.copy(controls.target); }
     const k = Math.min(1, dt * (drag ? 14 : 5)); hang.cp.lerp(camP, k); look.lerp(camT, k);

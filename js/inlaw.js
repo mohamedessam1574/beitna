@@ -1,11 +1,11 @@
 // 👵👴 زيارة الأهل (نسخة 187، طلب محمد): تخبطوا، حماتك تفتح وتسلّم، كركديه في الصالون، تساعدوا في المطبخ، سفرة، «والله لتاكل كمان»، شاي، وتروّحوا بعلبة أكل.
 // كل حاجة في عقدة واحدة (inl/m أو inl/f): أول واحد فيكم موجود هو اللي بيمشّي الزيارة، ولو خرج التاني بيكمّل من نفس النقطة، فالاتنين شايفين نفس اللحظة.
 import * as THREE from 'three';
-import { V, clamp, lerp, sm, rng, Kit, SOLID, makeVenue, bpos, dirs, mouthOf } from './venue.js?v=190';
-import { buildFlat, pot, X, ZB, ZF, DOOR, ZL } from './flat.js?v=190';
-import { STYLE } from './flats.js?v=190';
-import { LINES, ASK, DAD, fem } from './intalk.js?v=190';
-import { face } from './face.js?v=190';
+import { V, clamp, lerp, sm, rng, Kit, SOLID, makeVenue, bpos, dirs, mouthOf } from './venue.js?v=191';
+import { buildFlat, pot, X, ZB, ZF, DOOR, ZL } from './flat.js?v=191';
+import { STYLE } from './flats.js?v=191';
+import { LINES, ASK, DAD, fem } from './intalk.js?v=191';
+import { face } from './face.js?v=191';
 
 const PI = Math.PI, UP = V(0, 1, 0), DN = V(0, -1, 0), pick = a => a[Math.random() * a.length | 0];
 const COOK = 78, HELP = 16, PLATE = 34;   // مدة الأكل على النار، وكل مساعدة بتوفر قد إيه، ومدة الطبق
@@ -15,7 +15,7 @@ const css = `.inl-r{position:fixed;z-index:21;left:10px;top:calc(env(safe-area-i
 .inl-q{position:fixed;z-index:41;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:7px;padding:12px;border-radius:20px;background:rgba(20,22,30,.86);color:#fff;font-weight:800}
 .inl-q p{margin:0 4px 3px;font-size:15px;line-height:1.55}.inl-q p b{color:#ffd98a}.inl-q button{border:0;border-radius:13px;padding:11px 14px;font:800 14px inherit;font-family:inherit;color:#fff;background:rgba(255,255,255,.14);text-align:right}.inl-q button:active{background:#e8604c}.inl-q button.pri{background:#e8604c;text-align:center}`;
 const style = () => { if (document.getElementById('inlcss')) return; const s = document.createElement('style'); s.id = 'inlcss'; s.textContent = css; document.head.appendChild(s); };
-import { mine, callHer, callHim } from './inname.js?v=190';
+import { mine, callHer, callHim } from './inname.js?v=191';
 
 /* ---------- الأكل ---------- */
 const FM = {}; const fm = (r = .7) => FM[r] || (FM[r] = SOLID({ roughness: r }));
@@ -207,7 +207,7 @@ export function buildFor(w) { return ctx => {
   function full() { const e = VS.eat[net.uid], r = (e.r || 0) + 1; meSay(pick(['شبعت والله، تسلم إيدك', 'مش قادر أتنفس', 'الحمد لله، بطني هتفرقع'].map(x => myG() === 'f' ? x.replace('قادر', 'قادرة') : x))); if (r < 2 && e.n < 3) { setTimeout(() => on && say('mom', pick(L.swear2)), 900); e.r = r; set('eat/' + net.uid + '/r', r); } else { setTimeout(() => on && say('mom', pick(L.full)), 900); set('eat/' + net.uid + '/fin', 1); e.fin = 1; if (e.n < 2) rate('full_' + net.uid, w === 'f' ? -4 : -3, `رفضت الأكل، ${who.mom()} زعلت شوية`); ctx.fed(e.n > 1 ? 70 : 50); } hk = '?'; }
 
   /* ---------- الكاميرا ---------- */
-  const cp = V(), ct = V(); d.cam = dt => { const me = ctx.me(), dine = me.mode === 'dine' && me.pose && ctx.myObj() === 'r_table'; const greet = !dine && VS && VS.st === 'in' && VS.to && now() - VS.to < 6 && now() - VS.to > .2 && me.mode === 'idle' && me.pos.z > ZF + .2 && me.pos.z < ZF + 2; if (!greet && (!dine || cam === 2)) { if (used) { used = 0; ctx.resize(); ctx.controls.target.set(me.pos.x, 0, me.pos.z); ctx.camera.position.set(me.pos.x - sg * 1.2, 2.6, me.pos.z + 4.2); } return; } const K = ctx.camera, po = innerWidth < innerHeight, near = (ctx.mySp() || 0) >= 3, s = near ? 1 : -1; let A, B, fov; if (greet) { A = V(me.pos.x - sg * 1.05, 1.82, me.pos.z + 1.25); B = V(DX + sg * .08, 1.28, 3.4); fov = po ? 54 : 46; } else if (cam === 0) { A = V(T.x - sg * (po ? 3.15 : 2.8), po ? 2.45 : 2.05, T.z + (po ? 1.05 : .95)); B = V(T.x + sg * .05, .84, T.z - .04); fov = po ? 60 : 48; } else { A = V(me.pos.x - sg * .62, 1.52, T.z + s * 1.28); B = V(T.x - sg * .25, .92, T.z - s * .7); fov = po ? 62 : 50; } if (!used) { if (greet) { cp.copy(K.position); ct.copy(ctx.controls.target); ck = 1; used = 1; } else { cp.copy(A); ct.copy(B); } } const e = ck && used ? Math.min(1, dt * 3.4) : used ? .05 : 1; ck = 1; used = 1; cp.lerp(A, e); ct.lerp(B, e); K.position.copy(cp); K.lookAt(ct); if (Math.abs(K.fov - fov) > .1) { K.fov = fov; K.updateProjectionMatrix(); } };
+  const cp = V(), ct = V(); d.cam = dt => { const me = ctx.me(), dine = me.mode === 'dine' && me.pose && ctx.myObj() === 'r_table'; const greet = !dine && VS && VS.st === 'in' && VS.to && now() - VS.to < 6 && now() - VS.to > .2 && me.mode === 'idle' && me.pos.z > ZF + .2 && me.pos.z < ZF + 2; if (!greet && (!dine || cam === 2)) { if (used) { used = 0; ctx.resize(); ctx.controls.target.set(me.pos.x, 0, me.pos.z); ctx.camera.position.set(me.pos.x - sg * 1.2, 2.6, me.pos.z + 4.2); } return; } const K = ctx.camera, po = innerWidth < (window.__vh || innerHeight), near = (ctx.mySp() || 0) >= 3, s = near ? 1 : -1; let A, B, fov; if (greet) { A = V(me.pos.x - sg * 1.05, 1.82, me.pos.z + 1.25); B = V(DX + sg * .08, 1.28, 3.4); fov = po ? 54 : 46; } else if (cam === 0) { A = V(T.x - sg * (po ? 3.15 : 2.8), po ? 2.45 : 2.05, T.z + (po ? 1.05 : .95)); B = V(T.x + sg * .05, .84, T.z - .04); fov = po ? 60 : 48; } else { A = V(me.pos.x - sg * .62, 1.52, T.z + s * 1.28); B = V(T.x - sg * .25, .92, T.z - s * .7); fov = po ? 62 : 50; } if (!used) { if (greet) { cp.copy(K.position); ct.copy(ctx.controls.target); ck = 1; used = 1; } else { cp.copy(A); ct.copy(B); } } const e = ck && used ? Math.min(1, dt * 3.4) : used ? .05 : 1; ck = 1; used = 1; cp.lerp(A, e); ct.lerp(B, e); K.position.copy(cp); K.lookAt(ct); if (Math.abs(K.fov - fov) > .1) { K.fov = fov; K.updateProjectionMatrix(); } };
 
   /* ---------- كل فريم ---------- */
   const near2 = (c, z0, z1) => c.pos.z > z0 && c.pos.z < z1 && Math.abs(c.pos.x - DX) < 1.1;

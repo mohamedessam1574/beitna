@@ -1,15 +1,15 @@
 // النونة: الطلب ← الحمل ← الولادة ← الاسم ← الرعاية والكبر
 import * as THREE from 'three';
-import { sfx, musicBoxNote } from './audio.js?v=190';
-import { playMini } from './minigames.js?v=190';
-import { addBody } from './bodies.js?v=190';
-import { loadGLB, onGLB } from './avatar.js?v=190';
-import { KidBody } from './kidmove.js?v=190';
-import { genesOf, monthsOf, heightOf, heightCm, teethOf } from './kidmesh.js?v=190';
-import { initKidHeart } from './kidheart.js?v=190';
-import { initKidPlay } from './kidplay.js?v=190';
-import { initKidOut } from './kidout.js?v=190';
-import { initKidLife } from './kidlife.js?v=190';
+import { sfx, musicBoxNote } from './audio.js?v=191';
+import { playMini } from './minigames.js?v=191';
+import { addBody } from './bodies.js?v=191';
+import { loadGLB, onGLB } from './avatar.js?v=191';
+import { KidBody } from './kidmove.js?v=191';
+import { genesOf, monthsOf, heightOf, heightCm, teethOf } from './kidmesh.js?v=191';
+import { initKidHeart } from './kidheart.js?v=191';
+import { initKidPlay } from './kidplay.js?v=191';
+import { initKidOut } from './kidout.js?v=191';
+import { initKidLife } from './kidlife.js?v=191';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NAMES = { f: ['ليلى', 'مريم', 'فريدة', 'حور', 'جنى', 'ملك', 'سلمى', 'كارما'], m: ['ياسين', 'آدم', 'يوسف', 'عمر', 'مالك', 'زين', 'سليم', 'حمزة'] };

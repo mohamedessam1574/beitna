@@ -1,0 +1,31 @@
+session fetch failed
+session /session {"value":{"error":"session not created","message":"Could not create a session: The session timed out while connecting to a Safari instance. The following asynchronous operation timed out: Finding or launching a compatible remote Safari and waiting for its RWIApplication to appear.","stacktrace":""}}
+new before 402x678 vv 678+0 sy 0 cam 5.69 3.85 50 0.59 678 form 0-0 
+new focus 402x678 vv 678+0 sy 0 cam 5.69 3.85 50 0.59 678 form 588-668 
+new focus 402x678 vv 678+0 sy 0 cam 5.69 3.85 50 0.59 678 form 588-668 
+new focus 402x678 vv 678+0 sy 0 cam 5.69 3.85 50 0.59 678 form 588-668 
+new focus 402x678 vv 678+0 sy 0 cam 5.69 3.85 50 0.59 678 form 588-668 
+new type 402x678 vv 678+0 sy 0 cam 5.69 3.85 50 0.59 678 form 588-668 chatInput
+new type 402x678 vv 678+0 sy 0 cam 5.69 3.85 50 0.59 678 form 588-668 chatInput
+new type 402x678 vv 678+0 sy 0 cam 5.69 3.85 50 0.59 678 form 588-668 chatInput
+new sent 402x678 vv 678+0 sy 0 cam 5.69 3.85 50 0.59 678 form 588-668 chatInput
+new sent 402x678 vv 678+0 sy 0 cam 5.69 3.85 50 0.59 678 form 588-668 chatInput
+new sent 402x678 vv 678+0 sy 0 cam 5.69 3.85 50 0.59 678 form 588-668 chatInput
+new sent 402x678 vv 678+0 sy 0 cam 5.69 3.85 50 0.59 678 form 588-668 chatInput
+new blur 402x678 vv 678+0 sy 0 cam 5.69 3.85 50 0.59 678 form 588-668 
+new long 200 420 None 0
+new long 200 560 None 0
+new long 330 300 None 0
+new code Range 6
+new errs null
+port 402x678 ok m idle -4.60 0.59 678 0px
+land 874x352 ok m sit -2.76 2.48 352 0px 62px 21px
+more 874x352 ok m sit -2.76 2.48 352 0px 62px 21px
+love 874x352 ok m sit -2.76 2.48 352 0px 62px 21px
+games 874x352 ok m sit -2.76 2.48 352 0px 62px 21px
+shop 874x352 OUT #panel 362,-36,802,331 ; #panelClose«✕» 376,-28,412,8
+   BOX #panel h367/352 m sit -2.76 2.48 352 0px 62px 21px
+lkb 874x352 vv 352+0 sy 0 cam 5.69 4.18 38 2.48 352 form 251-331 
+lkb 874x352 vv 352+0 sy 0 cam 5.69 4.18 38 2.48 352 form 251-331 chatInput
+pkb 402x678 vv 678+0 sy 0 cam 5.69 4.18 50 0.59 678 form 588-668 chatInput
+port2 402x678 ok m sit -2.76 0.59 678 0px

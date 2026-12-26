@@ -928,3 +928,4 @@ html body #extPutBtn,html body #callFireBtn{right:calc(env(safe-area-inset-right
 @media (min-aspect-ratio:13/10) and (max-height:520px){.psui canvas{height:min(78vh,calc((100vw - 270px - env(safe-area-inset-left) - env(safe-area-inset-right)) * .6))}}
 @media (orientation:portrait) and (max-width:345px){.sw-wheel{width:132px;height:132px}}
 @media (min-aspect-ratio:13/10) and (max-height:520px){.chat{max-width:min(440px,58vw)}body.chat-on #doorstack{right:calc(env(safe-area-inset-right) + min(440px,58vw) + 20px);justify-content:flex-end}}
+@media (min-aspect-ratio:13/10) and (max-height:520px){#toast.toast{font-size:13px;padding:7px 15px;line-height:1.45}}

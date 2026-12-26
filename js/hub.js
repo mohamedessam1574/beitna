@@ -217,6 +217,7 @@ export function initHub(ctx, GAMES) {
       if (run.cam && !run.scene) for (const m of mates()) if (m.char._gk && !P.p[m.uid]) loose(m);   // خرج من اللعبة في نصها
       try { run.tick(dt, t); if ((hostT -= dt) <= 0) { hostT = .2; if (isHost()) { const L = Object.keys(P.p || {}).filter(online); if (L.length < (GAMES[P.type].keep || 2) && !(GAMES[P.type].min === 1 && L.length)) H.finish(run.score ? run.score() : {}, 'الباقي خرج من اللعبة'); else run.host && run.host(); } } } catch (e) { if (!tick1) { tick1 = 1; console.warn('play tick', e); } }
     },
+    pose() { if (run && run.pose && P && P.st === 'on') try { run.pose(); } catch (e) { if (!tick1) { tick1 = 1; console.warn('play pose', e); } } },   // إيدين اللاعيبة بعد ما الحركة تتحسب
     after() { if (run && run.after) try { run.after(); } catch (e) { console.warn('after', e); } },
     screen, cam(dt, t) { if (style && style.on) return style.cam(dt, t); if (run && run.cam && !run.scene) run.cam(dt); },
     // شخصية مكانها بييجي من اللعبة نفسها (كراسي موسيقية وطبخ)، مش من بيانات اللاعب

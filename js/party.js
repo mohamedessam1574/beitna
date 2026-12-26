@@ -63,8 +63,9 @@ function show(H) {
     const glow = new THREE.MeshBasicMaterial({ color: '#ffd98a' }); for (const s of [-1, 1]) for (let i = 0; i < 9; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(.045, 10, 8), glow); b.position.set(s * .68, UP + .02, -2.8 + i * .66); g.add(b); }
     const cu = M('#7a1f33', .85), cloth = cvs(256, 64, (x, w, h) => { const k = x.createLinearGradient(0, 0, w, 0); for (let i = 0; i <= 16; i++) k.addColorStop(i / 16, i % 2 ? '#5d1526' : '#a83350'); x.fillStyle = k; x.fillRect(0, 0, w, h); }); cloth.wrapS = THREE.RepeatWrapping; cu.map = cloth; cu.color.set('#fff');
     const fold = w => { const q = new THREE.PlaneGeometry(w, 2.35, Math.round(w * 26), 1), p = q.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin((p.getX(i) + w) * 26) * .035); q.computeVertexNormals(); return q; }; cu.side = THREE.DoubleSide;
-    for (const s of [-1, 1]) { const w = new THREE.Mesh(fold(1.15), cu); w.position.set(s * 1.17, 1.175, -3.0); w.castShadow = true; g.add(w); const d = new THREE.Mesh(fold(.62), cu); d.position.set(s * .3, 1.175, -3.06); d.castShadow = true; g.add(d); kids.push([d, s]); box(g, .07, 2.75, .07, M('#d9b45a', .3, .7), s * 1.78, 1.375, -3.02); }
-    const sign = cvs(1024, 160, (x, w, h) => { x.fillStyle = '#1b1420'; x.fillRect(0, 0, w, h); x.strokeStyle = '#d9b45a'; x.lineWidth = 8; x.strokeRect(8, 8, w - 16, h - 16); x.fillStyle = '#ffe7ae'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '800 84px Cairo, system-ui, sans-serif'; x.fillText(th[0], w / 2, h / 2 + 6); }); box(g, 3.62, .56, .08, M('#1b1420', .6), 0, 2.62, -3.02); const sg = new THREE.Mesh(new THREE.PlaneGeometry(3.56, .54), new THREE.MeshBasicMaterial({ map: sign })); sg.position.set(0, 2.62, -2.97); g.add(sg);
+    for (const s of [-1, 1]) { const w = new THREE.Mesh(fold(1.15), cu); w.position.set(s * 1.17, 1.175, -3.0); w.castShadow = true; g.add(w); const d = new THREE.Mesh(fold(.62), cu); d.position.set(s * .3, 1.175, -3.06); d.castShadow = true; g.add(d); kids.push([d, s]); box(g, .07, 3.2, .07, M('#d9b45a', .3, .7), s * 1.78, 1.6, -3.02); }
+    { const v = new THREE.Mesh(fold(3.5), cu); v.scale.y = .24; v.position.set(0, 2.47, -2.99); g.add(v); }
+    const sign = cvs(1024, 160, (x, w, h) => { x.fillStyle = '#1b1420'; x.fillRect(0, 0, w, h); x.strokeStyle = '#d9b45a'; x.lineWidth = 8; x.strokeRect(8, 8, w - 16, h - 16); x.fillStyle = '#ffe7ae'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '800 84px Cairo, system-ui, sans-serif'; x.fillText(th[0], w / 2, h / 2 + 6); }); box(g, 3.62, .56, .08, M('#1b1420', .6), 0, 3.05, -3.02); const sg = new THREE.Mesh(new THREE.PlaneGeometry(3.56, .54), new THREE.MeshBasicMaterial({ map: sign })); sg.position.set(0, 3.05, -2.97); g.add(sg);
     const n = H.players().length; for (let i = 0; i < n; i++) { const { s, z } = seatOf(i), c = ctx.world.F.chair(); c.traverse(o => { if (o.isMesh) o.castShadow = true; }); c.position.set(s * 2.0, 0, z); c.rotation.y = -s * Math.PI / 2; g.add(c); }
   }
   const list = () => Object.values(H.s.L || {}), avg = u => { const v = Object.values((H.s.v || {})[u] || {}); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; };
@@ -128,7 +129,7 @@ function show(H) {
       const star = won ? (H.charOf(s.win)) : w ? H.charOf(w) : null, z0 = star && Math.abs(-(star.root.position.z - C[1])) < .6 ? star.root.position.x - C[0] : -3;
       shot = d => { const po = innerWidth < innerHeight, tal = !w && !gone && !won && T > 0; if (tal) { const a = now / 2600; aimCam(d, Math.sin(a) * .7, 1.75, 5.6, Math.sin(a) * .9, .8, 0, 2); return; } const f = clamp((z0 + 3) / 5, 0, 1), dd = po ? 5.4 - f * 1.5 : 4.8 - f * 1.4; aimCam(d, .5 * Math.sin(now / 4000), 1.5, Math.max(2.4, z0) + dd * (po ? .9 : .8), 0, po ? .85 : 1.0, z0 * .8, 2.4); };
     },
-    cam(dt) { if (!ready) return; lift(H, .75); shot(dt); const c = ctx.me(); if (c._gk === 'dress') eyesTo(c, ctx.camera.position, .9); for (const p of H.players()) if (p.c && /^(cat|p1|w1)/.test(p.c._gk || '')) eyesTo(p.c, ctx.camera.position, .8); },
+    cam(dt) { if (!ready) return; lift(H, 1); shot(dt); const c = ctx.me(); if (c._gk === 'dress') eyesTo(c, ctx.camera.position, .9); for (const p of H.players()) if (p.c && /^(cat|p1|w1)/.test(p.c._gk || '')) eyesTo(p.c, ctx.camera.position, .8); },
     end() { off && off(); ctx.loopOff('gp_mu', .4); panel && panel.remove(); vote && vote.el.remove(); document.body.classList.remove('gsty'); wipe(ctx.scene, G); H.players().forEach(p => { if (p.c) { p.c.root.visible = true; p.c._fit = null; p.c.applyOutfit(true); free(p.c); } }); const m = ctx.me(); m._fit = null; m.applyOutfit(true); free(m); ctx.mates().forEach(q => { if (q.char._fit) { q.char._fit = null; q.char.applyOutfit(true); q.char.root.visible = true; } }); if (C) leaveTo(H, behind(at, -5.2)); cur = null; },
   };
 }
@@ -172,7 +173,7 @@ function dance(H) {
       if (b < DUR) drawLane(b); else if (lane.parentNode) lane.remove();
       const R = this.rank(), i = R.findIndex(q => q[0] === me()); H.bar(b < -4 ? 'دوسوا على اللون لما الكورة توصل للدايرة' : b < 0 ? `استعدوا <b>${Math.ceil(-b * BT / 1000)}</b>` : on ? `${my.p} <span style="opacity:.75">المركز ${i + 1} من ${R.length}</span>${my.c > 4 ? ` <b>×${my.c}</b>` : ''}` : `الأول: ${H.esc(H.nameOf(R[0][0]))}`);
     },
-    cam(dt) { if (ready) { cam(dt); lift(H, .46); } },
+    cam(dt) { if (ready) { cam(dt); lift(H, 1.05); } },
     end() { off && off(); ctx.loopOff('gp_mu', .4); document.body.classList.remove('gsty'); if (ready) ctx.setDark(false); if (lane) { removeEventListener('keydown', lane.key, true); lane.remove(); } wipe(ctx.scene, G); tiles && tiles.dispose(); H.players().forEach(p => free(p.c)); free(ctx.me()); if (C) leaveTo(H, behind(at, -3.4)); },
   };
 }

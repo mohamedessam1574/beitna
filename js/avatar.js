@@ -3,9 +3,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character, gateStep } from './character.js?v=189';
-import { dressGar } from './garments.js?v=189';
-import { clearArm, clearIdleArms, seatFeet, sitDown, standUp, risePose, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface, stride } from './body.js?v=189';
+import { Character, gateStep } from './character.js?v=190';
+import { dressGar } from './garments.js?v=190';
+import { clearArm, clearIdleArms, seatFeet, sitDown, standUp, risePose, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface, stride } from './body.js?v=190';
 
 // شخصيات واقعية (Quaternius Universal Base Characters - CC0) + الكرتونية القديمة
 export const MODELS = {
@@ -94,6 +94,10 @@ export const OUTFITS = {
   fireman: { n: 'بدلة المطافي', ic: '🚒', g: 'm', gar: 'fireman', hide: 1 },
 };
 const CLOTH_REF = { rb_m_1: [.307, .169, .337], rb_m_2: [.14, .357, .303], rb_m_3: [.329, .345, .327], rb_m_4: [.255, .403, .453], rb_f_1: [.494, .316, .158], rb_f_2: [.486, .279, .141], rb_f_3: [.522, .541, .365], rb_f_4: [.668, .331, .205], rb_f_5: [.368, .321, .214], rb_m_dm: [.217, .3, .157], rb_m_df: [.432, .511, .164] };
+// خصل الشعر شرايح مسطّحة: لمبة ورا الراس كانت بتلمع عليها أبيض صرف في الضلمة (نسخة 190). لمعة الشعر خفيفة ومن غير حرف منوّر
+// ووش الخصلة دايمًا ناحية الكاميرا، عشان النور اللي ورا ميبانش عليها من قدام
+export const hairLit = f => f.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n if (dot(normal, vViewPosition) < 0.) normal = -normal;').replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n material.specularColor *= .45; material.specularF90 = .05;');
+export function matteHair(mt) { if (mt.userData.matte) return mt; mt.userData.matte = 1; mt.onBeforeCompile = sh => { sh.fragmentShader = hairLit(sh.fragmentShader); }; mt.customProgramCacheKey = () => 'hair190'; mt.needsUpdate = true; return mt; }
 const clothMasks = {};
 const clothMaskOf = n => clothMasks[n] || (clothMasks[n] = (() => { const t = texL.load(`models/${n}_cloth.png?v=1`); t.flipY = false; t.colorSpace = THREE.NoColorSpace; return t; })());
 function dressRb(ch, m, name) {
@@ -103,7 +107,7 @@ function dressRb(ch, m, name) {
   m.traverse(o => {
     if (!o.isMesh || !o.material) return;
     const n = o.material.name || '';
-    if (/_opacity$/.test(n)) { o.material = o.material.clone(); o.material.userData.own = 1; ch.hairMats.push(o.material); }
+    if (/_opacity$/.test(n)) { o.material = o.material.clone(); o.material.userData = { own: 1 }; ch.hairMats.push(matteHair(o.material)); }
     if (!/_body$/.test(n)) return;
     const mt = o.material.clone();
     mt.onBeforeCompile = sh => {
@@ -313,7 +317,7 @@ export class Avatar extends Character {
       const box = new THREE.Box3().setFromObject(m, true), h = box.getSize(new THREE.Vector3()).y;
       this.rb = isRb(name);
       const k = (this.rb ? (this.g === 'f' ? 1.9 : 2.0) * (ELDERS[name] || 1) : (this.g === 'f' ? 1.66 : 1.76)) / h;
-      if (this.rb) { m.scale.setScalar(k); this.realU = null; m.traverse(o => { if (o.isMesh && o.material.map) o.material.map.anisotropy = 4; }); this.rbU = null; this.hairMats = []; if (!ELDERS[name] || this.g === 'm') try { dressRb(this, m, name); } catch (e) { console.warn('dress', e); } }
+      if (this.rb) { m.scale.setScalar(k); this.realU = null; m.traverse(o => { if (o.isMesh && o.material.map) o.material.map.anisotropy = 4; }); this.rbU = null; this.hairMats = []; if (!ELDERS[name] || this.g === 'm') try { dressRb(this, m, name); } catch (e) { console.warn('dress', e); } m.traverse(o => { if (o.isMesh && o.material && /_opacity$/.test(o.material.name || '')) matteHair(o.material); }); }
       else { m.scale.set(k * .9, k, k * .9); dressReal(this, m); }
     } else { m.scale.setScalar(SCALE); this.realU = null; }
     m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; if (this.root.userData.pick) o.userData.item = this.root.userData.pick; } });
@@ -620,7 +624,7 @@ export class Avatar extends Character {
 
     // لمسات إضافية
     const B = this.body; B.position.set(0, 0, 0); B.rotation.set(0, 0, 0);
-    if (mode === 'dance' && this.rb) { B.position.y = Math.abs(Math.sin(this.t * 5.2)) * .05; B.rotation.y = Math.sin(this.t * 2.6) * .3; }
+    if (mode === 'dance' && this.rb) B.rotation.y = Math.sin(this.t * 2.6) * .12;   // من غير نطّ الجسم كله: القدم على الأرض (نسخة 190)
     if (mode === 'dance' && !this.real) { B.position.y = Math.abs(Math.sin(this.t * 6)) * .12; B.rotation.y = Math.sin(this.t * 3) * .7; }
     if (this.rb && mode === 'nap') { const N = window.__nap || NAP; B.rotation.order = 'YXZ'; B.rotation.set(-Math.PI / 2, N[0], 0); B.position.set(N[1] - (this.g === 'f' ? .15 : .02), N[2], N[3]); }
     else if (this.rb && ['sleep', 'lie', 'slip'].includes(mode)) { B.rotation.order = 'YXZ'; B.rotation.set(-Math.PI / 2, 0, 0); B.position.y = .12; B.position.z = mode === 'slip' ? .9 : .3; }
@@ -638,6 +642,8 @@ export class Avatar extends Character {
     else if (this.rb && mode === 'guitar') B.position.y = 0;
     else if (this.rb && (clip === 'crouch' || clip === 'pick-up')) { if (this.g === 'm') { _dir.set(-Math.sin(this.yaw), 0, -Math.cos(this.yaw)); this.lean('Bip01_Spine1', _dir, mode === 'clean' ? 0 : .32); this.lean('Bip01_Head', _dir, .15); } if (mode === 'clean') { _dir.set(Math.sin(this.yaw), 0, Math.cos(this.yaw)); this.lean('Bip01_Spine1', _dir, this.g === 'm' ? .12 : .5); } floorFeet(this); restHands(this, { noLap: 1, crouch: 1 }, dt); this._ikd = null; }
     else if (['sit', 'watch', 'dine', 'toilet', 'guitar', 'swing', 'ride'].includes(mode)) { B.position.y = this.rb ? .16 : -.02; if (this.rb) B.position.z = -.08; }
+    // قايم من تقرفص أو من على الأرض: الحركة لسه بتتبدّل، فالقدم بتفضل على الأرض ومبتغوصش (نسخة 190)
+    if (this.rb && !this.pose && clip !== 'crouch' && clip !== 'pick-up' && !LYING.has(mode) && mode !== 'slip') { const A = this.actions, w = (A.crouch && A.crouch.isRunning() ? A.crouch.getEffectiveWeight() : 0) + (A['pick-up'] && A['pick-up'].isRunning() ? A['pick-up'].getEffectiveWeight() : 0); if (w > .01) floorFeet(this); }
     // شوطة الكورة: الرجل بترجع لورا وبعدين لقدام والدراعات بتوازن (نسخة 151)
     if (mode === 'kick' && this.rb) {
       const k = this._kt = (this._kt || 0) + dt, u = k < .22 ? -Math.sin(k / .22 * Math.PI / 2) : k < .42 ? -1 + 2.2 * ((k - .22) / .2) : 1.2 * Math.max(0, 1 - (k - .42) / .35), ft = this.model.getObjectByName('Bip01_R_Foot');

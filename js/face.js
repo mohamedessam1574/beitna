@@ -31,9 +31,9 @@ export function skinFace(c) {
       Object.assign(sh.uniforms, { uFe: U.uFe, uFd: U.uFd });
       sh.vertexShader = 'varying vec3 vFp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vFp = position;');
       sh.fragmentShader = 'varying vec3 vFp; uniform vec3 uFe[2]; uniform float uFd;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
-        if (dot(diffuseColor.rgb, vec3(.333)) > .16 && min(length(vFp - uFe[0]), length(vFp - uFe[1])) * uFd < .5) discard;`);
+        if (dot(diffuseColor.rgb, vec3(.333)) > .16 && min(length(vFp - uFe[0]), length(vFp - uFe[1])) * uFd < .5) discard;`).replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n if (dot(normal, vViewPosition) < 0.) normal = -normal;').replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n material.specularColor *= .45; material.specularF90 = .05;');
     };
-    hm.customProgramCacheKey = () => 'rblash153'; hm.needsUpdate = true;
+    hm.customProgramCacheKey = () => 'rblash190'; hm.needsUpdate = true;
   });
   const mt = head.material.clone(); mt.userData = { ...mt.userData, own: 1 };
   mt.onBeforeCompile = sh => {

@@ -268,7 +268,7 @@ export function standUp(c, e, dt) {
   return e.k > 0;
 }
 // القدم متنزلش تحت الأرض (وهو موطي على ركبته): بنرفعها ونفردها
-export function floorFeet(c, floor = 0) {
+export function floorFeet(c, floor = c.root.position.y) {
   const F = feet(c); if (!F || !c.legIK) return;
   c.root.updateMatrixWorld(true); dirs(c);
   for (const s of ['L', 'R']) {

@@ -221,10 +221,13 @@ function cook(H) {
   function station(i, n) {
     const [x, z] = pos(i, n), g = new THREE.Group(), M = (c, r = .6, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m }), a = (geo, m, px, y, pz) => { const o = new THREE.Mesh(geo, m); o.position.set(px, y, pz); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
     a(new THREE.BoxGeometry(1.15, .82, .5), M(['#c95b6b', '#3d7ea6', '#d99a2b', '#4f9a68', '#8560b0', '#d2703a'][i]), 0, .41, 0); a(new THREE.BoxGeometry(1.25, .05, .62), M('#ece4d6', .35), 0, .845, 0);
-    a(new THREE.BoxGeometry(.34, .025, .24), M('#b07a48'), .32, .882, -.05); for (let q = 0; q < 6; q++) a(new THREE.CylinderGeometry(.03, .03, .014, 12), M(q % 2 ? '#d5432f' : '#7fb24a'), .23 + q * .035, .902, -.05 + (q % 3 - 1) * .05);
-    a(new THREE.CylinderGeometry(.15, .12, .08, 24), M('#33363c', .4, .5), -.33, .91, -.04); a(new THREE.BoxGeometry(.2, .02, .03), M('#1c1c20'), -.55, .93, -.04); const pan = a(new THREE.CylinderGeometry(.135, .135, .01, 24), M(D[1]), -.33, .945, -.04);
-    const plate = new THREE.Group(); { const p = new THREE.Mesh(new THREE.CylinderGeometry(.17, .11, .025, 30), M('#fbfaf6', .25)); plate.add(p); const f = new THREE.Mesh(new THREE.SphereGeometry(.125, 24, 12, 0, 7, 0, Math.PI / 2), M(D[1])); f.scale.y = .42; f.position.y = .012; plate.add(f); plate.f = f; plate.b = [...Array(9)].map((_, q) => { const b = new THREE.Mesh(new THREE.SphereGeometry(.02, 10, 8), M(q % 3 === 2 ? '#4f8a35' : D[2])); const an = q * 2.4, r = .03 + (q / 9) * .075; b.position.set(Math.cos(an) * r, .055 - r * .22, Math.sin(an) * r); plate.add(b); return b; }); plate.traverse(o => { o.castShadow = true; }); plate.position.set(0, .885, .12); plate.visible = false; g.add(plate); }
-    g.position.set(x, 0, z); G.add(g); return { g, pan, plate, x, z };
+    a(new THREE.BoxGeometry(.34, .025, .24), M('#b07a48'), .39, .882, -.05); for (let q = 0; q < 6; q++) a(new THREE.CylinderGeometry(.03, .03, .014, 12), M(q % 2 ? '#d5432f' : '#7fb24a'), .30 + q * .035, .902, -.05 + (q % 3 - 1) * .05);
+    a(new THREE.CylinderGeometry(.15, .12, .08, 24), M('#33363c', .4, .5), -.38, .91, -.02); a(new THREE.BoxGeometry(.03, .02, .2), M('#1c1c20'), -.38, .935, -.25); const pan = a(new THREE.CylinderGeometry(.135, .135, .01, 24), M(D[1]), -.38, .9525, -.02);
+    // سكينة ومعلقة خشب وملّاحة: بتتمسك في الإيد وقت خطوتها (نسخة 190)
+    const T = (L, o) => { const k = new THREE.Group(); L.forEach(([geo, m, z]) => { const e = new THREE.Mesh(geo, m); e.position.z = z; e.castShadow = true; k.add(e); }); k.home = o; g.add(k); return k; };
+    const knife = T([[new THREE.BoxGeometry(.022, .026, .11), M('#2a2420'), 0], [new THREE.BoxGeometry(.004, .036, .17), M('#d6dbe0', .25, .8), .14]], [.60, .885, -.12]), spoon = T([[new THREE.CylinderGeometry(.007, .008, .24, 8).rotateX(Math.PI / 2), M('#b98148'), .08], [new THREE.SphereGeometry(.026, 12, 8).scale(1, .4, 1.4), M('#b98148'), .21]], [-.15, .88, -.18]), salt = T([[new THREE.CylinderGeometry(.018, .022, .06, 12).rotateX(Math.PI / 2), M('#f4f1ea', .3), 0], [new THREE.CylinderGeometry(.018, .018, .014, 12).rotateX(Math.PI / 2), M('#9aa3ab', .3, .7), .037]], [-.13, .90, .10]);
+    const plate = new THREE.Group(); { const p = new THREE.Mesh(new THREE.CylinderGeometry(.17, .11, .025, 30), M('#fbfaf6', .25)); plate.add(p); const f = new THREE.Mesh(new THREE.SphereGeometry(.125, 24, 12, 0, 7, 0, Math.PI / 2), M(D[1])); f.scale.y = .42; f.position.y = .012; plate.add(f); plate.f = f; plate.b = [...Array(9)].map((_, q) => { const b = new THREE.Mesh(new THREE.SphereGeometry(.02, 10, 8), M(q % 3 === 2 ? '#4f8a35' : D[2])); const an = q * 2.4, r = .03 + (q / 9) * .075; b.position.set(Math.cos(an) * r, .055 - r * .22, Math.sin(an) * r); plate.add(b); return b; }); plate.traverse(o => { o.castShadow = true; }); plate.position.set(0, .885, -.03); plate.visible = false; g.add(plate); }
+    g.position.set(x, 0, z); G.add(g); return { g, pan, plate, x, z, knife, spoon, salt, sx: 0 };
   }
   const begin = () => H.set('', { c: spotFor(H, 2.6), t: H.now() + 4500, ph: 'cook', st: {} });
   /* ---------- الخطوات ---------- */
@@ -233,11 +236,11 @@ function cook(H) {
     step++; S = { t: 0, sc: 0, n: 0, x: 0, dir: 1, v: 0 }; if (step > 3) { ui && (ui.remove(), ui = null); H.set('st/' + me(), { k: 4, p: Math.round(tot) }); H.big(`<small>طبقك خد</small>${Math.round(tot)}`, 1700); H.sfx('success'); return; }
     H.set('st/' + me(), { k: step, p: Math.round(tot) }); const hd = `<h4>${NM[step]}<i>${step + 1} من 4</i></h4>`;
     if (step === 0) { sheet(hd + '<div class="ck-t"><u></u></div><button data-b>قطّع</button>'); ui.querySelector('[data-b]').onpointerdown = e => { e.preventDefault(); if (S.lock > S.t) return; S.lock = S.t + .18; const d = Math.abs(S.x - .5), q = d < .045 ? 1 : d < .1 ? .8 : d < .2 ? .45 : .1; S.sc += q / 6; S.n++; H.sfx('chop' , { vol: .7 }); ui.querySelector('i').textContent = q === 1 ? 'مظبوط!' : q > .7 ? 'حلو' : 'بعيد'; if (S.n >= 6) done(); }; }
-    if (step === 1) { S.v = .2; S.z = .55; sheet(hd + '<div class="ck-v"><em></em><s></s></div><button data-b>علّي النار، دوس وسيب</button>'); const b = ui.querySelector('[data-b]'); b.onpointerdown = e => { e.preventDefault(); b.setPointerCapture && b.setPointerCapture(e.pointerId); S.hold = 1; }; b.onpointerup = b.onpointercancel = b.onlostpointercapture = () => { S.hold = 0; }; }
+    if (step === 1) { S.v = .2; S.z = .55; sheet(hd + '<div class="ck-v"><em></em><s></s></div><button data-b>علّي النار، دوس وسيب</button>'); const b = ui.querySelector('[data-b]'); b.onpointerdown = e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch { } S.hold = 1; }; b.onpointerup = b.onpointercancel = b.onlostpointercapture = () => { S.hold = 0; }; }
     if (step === 2) { S.g = [.35 + R0() * .4, .3 + R0() * .5]; salt(hd); }
     if (step === 3) { S.q = [...Array(5)].map(() => (Math.random() * 4) | 0); sheet(hd + `<div class="ck-q">${S.q.map(i => GAR[i]).join('')}</div><div class="ck-g">${GAR.map((g, i) => `<button data-i="${i}">${g}</button>`).join('')}</div>`); ui.onpointerdown = e => { const b = e.target.closest('[data-i]'); if (!b || step !== 3 || S.t < 2.6) return; e.preventDefault(); const ok = +b.dataset.i === S.q[S.n]; S.sc += ok ? .2 : 0; H.sfx(ok ? 'pop' : 'fail', { vol: .6 }); S.n++; ui.querySelector('.ck-q').textContent = S.q.slice(0, S.n).map((i, k) => GAR[i]).join('') + '▫️'.repeat(5 - S.n); if (S.n >= 5) done(); }; }
   }
-  function salt(hd) { S.v = 0; S.hold = 0; sheet(hd + `<div class="ck-v" data-n="${S.n}"><u></u><s style="left:${S.g[S.n] * 100}%"></s></div><button data-b>${S.n ? 'رشّ البهارات' : 'رشّ الملح'}، سيب عند الخط</button>`); const b = ui.querySelector('[data-b]'); b.onpointerdown = e => { e.preventDefault(); b.setPointerCapture && b.setPointerCapture(e.pointerId); if (!S.wait) S.hold = 1; }; const up = () => { if (!S.hold) return; S.hold = 0; const d = Math.abs(S.v - S.g[S.n]), q = clamp(1.08 - d * 5, 0, 1); S.sc += q / 2; H.sfx(q > .6 ? 'success' : 'fail', { vol: .5 }); S.wait = 1; const k = step; setTimeout(() => { if (step !== k) return; S.wait = 0; S.n++; S.n > 1 ? done() : salt(hd); }, 550); }; b.onpointerup = b.onpointercancel = b.onlostpointercapture = up; }
+  function salt(hd) { S.v = 0; S.hold = 0; sheet(hd + `<div class="ck-v" data-n="${S.n}"><u></u><s style="left:${S.g[S.n] * 100}%"></s></div><button data-b>${S.n ? 'رشّ البهارات' : 'رشّ الملح'}، سيب عند الخط</button>`); const b = ui.querySelector('[data-b]'); b.onpointerdown = e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch { } if (!S.wait) S.hold = 1; }; const up = () => { if (!S.hold) return; S.hold = 0; const d = Math.abs(S.v - S.g[S.n]), q = clamp(1.08 - d * 5, 0, 1); S.sc += q / 2; H.sfx(q > .6 ? 'success' : 'fail', { vol: .5 }); S.wait = 1; const k = step; setTimeout(() => { if (step !== k) return; S.wait = 0; S.n++; S.n > 1 ? done() : salt(hd); }, 550); }; b.onpointerup = b.onpointercancel = b.onlostpointercapture = up; }
   function done() { tot += parts[step] * clamp(S.sc, 0, 1); const k = step; step = k + .5; setTimeout(() => { step = k; nextStep(); }, 450); }
   function play(dt) {
     S.t += dt; if (!ui) return;
@@ -258,10 +261,10 @@ function cook(H) {
     score() { const s = H.s, L = H.players().map(p => [p.u, total(s, p.u)]).sort((a, b) => b[1] - a[1]), r = {}; L.forEach(([u, v], i) => (r[u] = i && v === L[i - 1][1] ? r[L[i - 1][0]] : i === 0 ? 3 : i === 1 ? 2 : 1)); return r; },
     tick(dt) {
       const s = H.s; if (!s.c) return; const P = H.players(), n = P.length;
-      if (!C) { C = s.c; cam = camAt(H, [C[0], C[1]], n > 3 ? 4.9 : 4.2, n > 3 ? 3.3 : 2.6, innerWidth < innerHeight ? .3 : .8); ST = P.map((p, i) => station(i, n)); enter(H, () => { ready = true; const q = ST[P.findIndex(p => p.u === me())]; if (q) { ctx.me().place(q.x, q.z - .56, 0); ctx.publish({ act: 'cook', obj: null, face: null }); } }); return; } if (!ready) return;
+      if (!C) { C = s.c; cam = camAt(H, [C[0], C[1]], n > 3 ? 4.9 : 4.2, n > 3 ? 3.3 : 2.6, innerWidth < innerHeight ? .3 : .8); ST = P.map((p, i) => station(i, n)); enter(H, () => { ready = true; const q = ST[P.findIndex(p => p.u === me())]; if (q) { ctx.me().place(q.x, q.z - .52, 0); ctx.publish({ act: 'cook', obj: null, face: null }); } }); return; } if (!ready) return;
       const T = (H.now() - s.t) / 1000;
-      P.forEach((p, i) => { const c = p.c, q = ST[i], a = stOf(s, p.u); if (!q) return; if (c && p.on) { c.noApart = true; const md = s.ph !== 'cook' || T < 0 ? (s.ph === 'show' && this.score()[p.u] === 3 ? 'dance' : s.ph === 'show' ? 'clap' : 'idle') : ['chop', 'cook', 'give', 'chop'][a.k] || (a.k >= 4 ? 'clap' : 'idle'); stand(c, md, md + (md === 'clap' || md === 'give' ? Math.floor(H.now() / 2900) : '')); c.root.position.set(q.x, 0, q.z - .56); c.targetYaw = 0; }
-        q.plate.visible = a.k >= 4 || s.ph !== 'cook'; if (q.plate.visible && !q.set) { q.set = 1; const v = a.p / 100; q.plate.b.forEach((b, k) => { b.visible = k < Math.round(v * 9); }); if (v < .4) q.plate.f.material.color.set('#3a2a1e'); } });
+      P.forEach((p, i) => { const c = p.c, q = ST[i], a = stOf(s, p.u); if (!q) return; if (c && p.on) { c.noApart = true; const md = s.ph !== 'cook' || T < 0 ? (s.ph === 'show' && this.score()[p.u] === 3 ? 'dance' : s.ph === 'show' ? 'clap' : 'idle') : ['chop', 'cook', 'give', 'chop'][a.k] || (a.k >= 4 ? 'clap' : 'idle'); stand(c, md, md + (md === 'clap' || md === 'give' ? Math.floor(H.now() / 2900) : '')); { const on = s.ph === 'cook' && T >= 0, w = !on ? 0 : a.k === 0 ? .44 : a.k === 1 || a.k === 2 ? -.24 : 0; q.sx += (w - q.sx) * Math.min(1, dt * 4); c.root.position.set(q.x + q.sx, 0, q.z - .52); c.targetYaw = 0; } }
+        q.plate.visible = a.k >= 3 || s.ph !== 'cook'; q.pan.visible = !q.plate.visible; if (q.plate.visible && !q.dec) { q.dec = 1; q.plate.b.forEach(b => { b.visible = false; }); } if (q.plate.visible && (a.k >= 4 || s.ph !== 'cook') && !q.set) { q.set = 1; const v = a.p / 100; q.plate.b.forEach((b, k) => { b.visible = k < Math.round(v * 9); }); if (v < .4) q.plate.f.material.color.set('#3a2a1e'); } });
       if (s.ph === 'cook') {
         if (T < 0) { H.bar(`هنعمل ${D[0]} <b>${Math.ceil(-T)}</b>`); return; } if (step === -1) nextStep(); if (Number.isInteger(step) && step >= 0 && step < 4) play(dt); if (T > MAX - .5 && step < 4 && ui) { ui.remove(); ui = null; step = 9; H.set('st/' + me(), { k: 4, p: Math.round(tot) }); }
         H.bar(step >= 4 ? `استنى الباقي يخلص · <b>${Math.max(0, Math.ceil(MAX - T))}</b>` : `${D[0]} · <b>${Math.max(0, Math.ceil(MAX - T))}</b>`);
@@ -270,6 +273,33 @@ function cook(H) {
         const c = H.card(`<h3>👨‍🍳</h3><p class="vs-sub">${v ? 'مستنيين باقي الأصوات' : 'صوّت لأحلى طبق غير طبقك'}</p><div class="gp-g">${P.filter(p => p.u !== me()).map(p => `<button data-v="${p.u}" ${v ? 'disabled' : ''} style="${v === p.u ? 'outline:3px solid #2e8b57;opacity:1' : ''}"><span>🍽️</span><div>طبق ${H.esc(p.n)}<small>خد ${stOf(s, p.u).p} من 100</small></div></button>`).join('')}</div>`);
         if (c && !c.hk) { c.hk = 1; c.classList.add('gp-s'); c.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b || b.disabled) return; H.sfx('pop'); H.set('v/' + me(), b.dataset.v); }); }
       } else { H.card(); H.bar(P.map(p => [p, total(s, p.u)]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([p, v]) => `${H.esc(p.n)} ${v}`).join(' · ')); }
+    },
+    // الإيدين على الشغل: السكينة على اللوح، والمعلقة في الطاسة، والملح فوقها، والتزيين على الطبق
+    pose() {
+      const s = H.s; if (!C || !ready || !s.c) return; const T = (H.now() - s.t) / 1000, t = H.now() / 1000;
+      H.players().forEach((p, i) => {
+        const c = p.c, q = ST[i], k = stOf(s, p.u).k; if (!q) return;
+        for (const o of [q.knife, q.spoon, q.salt]) { o.position.set(...o.home); o.rotation.set(0, o === q.spoon ? .5 : o === q.knife ? .1 : 0, 0); if (o === q.salt) o.rotation.x = -Math.PI / 2; }
+        if (!c || !p.on || !c.grab || !c.rb || !c.model || !c.root.visible || s.ph !== 'cook' || T < 0 || k < 0 || k > 3 || Math.abs(c.root.position.x - q.x) > .6) return;
+        const W = (x, y, z) => V(q.x + x, y, q.z + z), tt = t + i * 1.7, hold = (o, to) => { if (c.palm) c.palm('R', o.position); q.g.worldToLocal(o.position); o.lookAt(to); };
+        c.lean && c.lean('Bip01_Head', V(0, -.5, .6), .2);
+        const pR = V(-.55, -1, -.35), pL = V(.55, -1, -.35);
+        if (k === 0) {
+          const cut = Math.abs(Math.sin(tt * 5.5)), e = .32 + ((tt * .12) % 1) * .1;
+          c.grab('R', W(e + .03, .945 + cut * .05, -.19), V(.85, -.25, .45), V(0, -1, -.2), pR, .85); hold(q.knife, W(e, .895 + cut * .035, -.01));
+          c.grab('L', W(e + .13, .935, -.06), V(-.7, -.35, .75), V(0, -1, 0), pL, .5);
+        } else if (k === 1) {
+          const a = tt * 3.2; c.grab('R', W(-.40 + Math.cos(a) * .035, 1.075, -.13 + Math.sin(a) * .03), V(.75, -.35, .5), V(.2, -.8, .1), pR, .8); hold(q.spoon, W(-.38 + Math.cos(a) * .075, .945, -.0 + Math.sin(a) * .07));
+          c.grab('L', W(-.38, .945, -.28), V(-.8, -.1, .5), V(0, -1, 0), pL, .8);
+        } else if (k === 2) {
+          const j = Math.sin(tt * 13) * .018; c.grab('R', W(-.41, 1.15 + j, -.07), V(.8, -.1, .5), V(.1, -1, .1), pR, .75); hold(q.salt, W(-.36, .9, -.02));
+          c.grab('L', W(-.38, .945, -.28), V(-.8, -.1, .5), V(0, -1, 0), pL, .8);
+        } else {
+          const u = sm(.5 - Math.cos(tt * 2.6) * .5), P = W(.27, .955, -.10).lerp(W(-.02, 1.0, -.06), u); P.y += Math.sin(u * Math.PI) * .07; c.grab('R', P, V(.25, -.8, .55), V(.4, -.5, -.6), pR, .55);
+          c.grab('L', W(.19, .93, -.08), V(-.7, -.2, .7), V(-.3, -.9, 0), pL, .35);
+          const n = Math.floor(tt * 2.6 / TAU) - (q.n0 ?? (q.n0 = Math.floor(tt * 2.6 / TAU))); if (!q.set) q.plate.b.forEach((b, m) => { b.visible = m < n; });
+        }
+      });
     },
     cam(dt) { if (!cam || !ready) return; const q = ST[H.players().findIndex(p => p.u === me())]; cam(dt, q && innerWidth < innerHeight ? C[0] + (q.x - C[0]) * .55 : C[0]); },
     end() { cam && cam.off(); ui && ui.remove(); ctx.scene.remove(G); H.players().forEach(p => free(p.c)); const m = ctx.me(); free(m); if (C) { const i = Math.max(0, H.players().findIndex(p => p.u === H.uid())); const f = [C[0] - 1.6 + i * .65, C[1] + 1.9]; ctx.grid().freeAt(...f) ? m.place(f[0], f[1], Math.PI) : m.place(C[0], C[1], 0); } ctx.publish({ act: null, obj: null, face: null }); },

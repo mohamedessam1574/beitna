@@ -1,0 +1,21 @@
+name: cut
+on: { push: { branches: [wip-cutrun] } }
+permissions: { contents: write }
+jobs:
+  mac:
+    strategy: { fail-fast: false, matrix: { include: [ { os: macos-15, out: cut15 } ] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p out; git clone -q --depth 5 --branch wip-cut "https://github.com/$GITHUB_REPOSITORY" game
+          npm i --silent; npx playwright install webkit chromium > /dev/null 2>&1
+          sysctl -n machdep.cpu.brand_string hw.ncpu
+          git clone -q --depth 2 --branch main "https://github.com/$GITHUB_REPOSITORY" old
+          run() { node srv.mjs $1 $PWD/$2 >/dev/null 2>&1 & S=$!; sleep 1; node cv.mjs $3 $1; kill $S; }
+          (D=pasta,soup run 9101 game webkit) 2>&1 | tee out/webkit.log
+          (D=pasta,soup run 9105 game chromium) 2>&1 | tee out/chromium.log
+      - if: always()
+        run: bash publish.sh ${{ matrix.out }}
+        env: { GH_TOKEN: "${{ github.token }}" }

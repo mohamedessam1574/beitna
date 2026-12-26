@@ -1,6 +1,6 @@
 // 🪞 إضاءة وانعكاسات البيت من الصورة الجاهزة (js/envdata.js) بدل ما نرسم أوضة كاملة ونجهّز ألوانها كل مرة (نسخة 175)
 import * as THREE from 'three';
-import { ENV } from './envdata.js?v=191';
+import { ENV } from './envdata.js?v=192';
 const W = 256, H = 128;
 export function roomEnv(renderer) {
   const s = atob(ENV), n = W * H, d = new Uint16Array(n * 4), f = THREE.DataUtils.toHalfFloat, ch = [];

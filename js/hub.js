@@ -152,7 +152,7 @@ export function initHub(ctx, GAMES) {
     const s = ctx.world.items.tv?.obj?.userData.screen; if (!s) return null;
     if (!rt) { rt = new THREE.WebGLRenderTarget(512, 288, { type: THREE.HalfFloatType, samples: 0 }); tvMat = new THREE.MeshBasicMaterial({ map: rt.texture, toneMapped: false, fog: false }); }
     if (s.material !== tvMat) s.material = tvMat;
-    if (tvN++ % 2 === 0) { const R = ctx.renderer, o = R.getRenderTarget(); r.tvCam.updateProjectionMatrix(); R.setRenderTarget(rt); R.render(r.scene, r.tvCam); R.setRenderTarget(o); }
+    if (tvN++ % 2 === 0 || (ctx.cap30 && ctx.cap30())) { const R = ctx.renderer, o = R.getRenderTarget(); r.tvCam.updateProjectionMatrix(); R.setRenderTarget(rt); R.render(r.scene, r.tvCam); R.setRenderTarget(o); }
     return null;
   }
   const loose = m => { m.char._gk = null; m.char.noApart = false; m.char.root.visible = true; if (m.char._fit) { m.char._fit = null; m.char.applyOutfit(true); } ctx.resync(m.uid); };

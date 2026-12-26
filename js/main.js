@@ -48,6 +48,7 @@ import { initShop } from './shop.js?v=192';
 import { initPics } from './pics.js?v=192';
 import { initPulse } from './pulse.js?v=192';
 import { initSpeed } from './speed.js?v=192';
+import { initFps } from './fps.js?v=192';
 import { initLife as initLife142 } from './life.js?v=192';
 import { initGfx } from './gfx.js?v=192';
 import { initToilet } from './toilet.js?v=192';
@@ -710,7 +711,7 @@ function enter(code, isNew) {
   if (K.fr) {
     K.api.start({ sleepCtx, initSleep, toast, sfx, walkTo, publish, goIdle, cancelTimed, startTimed, completeTask, flyEmoji, me: () => me, partnerHere, mates: matesHere, mateBy, grid: () => grid,
       scene, camera, controls, reward, modal, openPanel, bubble, loopOn, loopOff, store, esc, black: on => black(on), setBusy: x => (busy = x), setDark: on => { forceDark = on; updateSky(); }, place: () => place, myName: () => profile.name, myG: () => profile.g, hs: () => fun.hs, roomOf: (x, z) => doors.roomOf(x, z),
-      oldGames: () => versus && versus.open(), putConsole: () => { placeShopItem(world, 'ps'); const p = world.items.ps; if (p) { p.name = 'جهاز الألعاب 🎮'; p.actions = [{ id: 'ps', label: 'العبوا ⚽🏎️' }]; } }, lazy: k => window.__lazy ? window.__lazy(k) : k === 'console' ? import('./console.js?v=192') : k === 'style' ? import('./style.js?v=192') : k === 'party' ? import('./party.js?v=192') : import('./games.js?v=192'), renderer, input: () => venueCtx.input(), skinFace, OUTFITS, look: () => profile.look, saveSty: s => { if (s) profile.look.sty = s; else delete profile.look.sty; store.set('profile', profile); publish({}); },
+      oldGames: () => versus && versus.open(), cap30: () => fps.cap === 30, putConsole: () => { placeShopItem(world, 'ps'); const p = world.items.ps; if (p) { p.name = 'جهاز الألعاب 🎮'; p.actions = [{ id: 'ps', label: 'العبوا ⚽🏎️' }]; } }, lazy: k => window.__lazy ? window.__lazy(k) : k === 'console' ? import('./console.js?v=192') : k === 'style' ? import('./style.js?v=192') : k === 'party' ? import('./party.js?v=192') : import('./games.js?v=192'), renderer, input: () => venueCtx.input(), skinFace, OUTFITS, look: () => profile.look, saveSty: s => { if (s) profile.look.sty = s; else delete profile.look.sty; store.set('profile', profile); publish({}); },
       sit: (id, sp) => { const it = world.items[id], s = it && it.spots[sp]; if (!s) return false; cancelTimed(); me.clearPose(); me.path = []; me.onArrive = null; me.place(s.ax, s.az, me.yaw); me.setPose('sit', s); publish({ act: 'sit', obj: id, sp, face: null, hold: 'pad' }); return true; }, resync: u => { const o = others.get(u); if (o && o.data?.on) { o.warp = 1; applyRemote(o, o.data); } } });
     sleepApi = K.api.sleep;
   } else sleepApi = initSleep(sleepCtx);
@@ -2469,7 +2470,9 @@ $('btnGfx').onclick = () => {
   const hi = gfx.isHigh();
   modal(`<h3 style="margin:0">جودة الصورة</h3>
     <button class="btn ${hi ? 'primary' : ''}" id="gqH">عالية: صورة أوضح</button><button class="btn ${hi ? '' : 'primary'}" id="gqN">عادية: أخف على الموبايل والبطارية</button>
+    ${fps.html()}
     <button class="btn" id="gqS">سرعة اللعبة على موبايلي</button>`);
+  fps.bind($('modal'), () => { sfx('click'); fpsN = fpsT = lowN = 0; });
   $('gqH').onclick = () => { sfx('click'); $('modal').classList.add('hide'); if (!gfx.isHigh()) setGfxQ('high'); };
   $('gqN').onclick = () => { sfx('click'); $('modal').classList.add('hide'); if (gfx.isHigh()) setGfxQ('normal'); };
   $('gqS').onclick = async () => { sfx('click'); modal(await speed.html(p => p === 'home' ? 'البيت' : p === 'trip' ? 'العربية' : PLACES[p]?.name || p)); };
@@ -2935,33 +2938,34 @@ setInterval(() => { if (VW !== innerWidth || rawH !== innerHeight) resize(); }, 
 const clock = new THREE.Clock();
 let skyT = 0;
 const seatV = new THREE.Vector3(), lastT = new THREE.Vector3();
-let fpsN = 0, fpsT = 0, lowN = 0, slowN = 0, shadowN = 0, lastFrame = 0;
+let fpsN = 0, fpsT = 0, lowN = 0, slowN = 0, shadowN = 0;
 let gpuName = '';
 try { const gl = renderer.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info'); gpuName = String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)).slice(0, 60); } catch { }
 window.__netMs = (k, ms) => speed.net(k, ms);
 const worstAt = () => { try { return `${me ? me.mode + ' ' + me.pos.x.toFixed(1) + ',' + me.pos.z.toFixed(1) : 'lobby'}${state.obj ? ' ' + state.obj : ''}${lifeApi && lifeApi.maidHere() ? ' maid:' + lifeApi.maidChar().mode : ''}${others.size ? ' +' + others.size : ''} ${gfx.q} dpr${dpr}`; } catch { return ''; } };
-const speed = initSpeed({ store, ver: window.__VER || '175', info: full => ({ pl: drive.active ? 'trip' : place, cov: !!settling || holdDraw > 0, gl: { prog: renderer.info.programs?.length || 0, fd: renderer.firstDraws || 0, tex: renderer.info.memory.textures, geo: renderer.info.memory.geometries }, at: worstAt(), gpu: gpuName, d: full && `${innerWidth}x${innerHeight}@${devicePixelRatio} dpr${dpr} ${gfx.q} prog${renderer.info.programs?.length || 0}${renderer.extensions && renderer.extensions.has('KHR_parallel_shader_compile') ? ' par' : ''} calls${renderer.info.render.calls}` }) });
-const cap30 = false;
+const speed = initSpeed({ store, cap: () => fps.cap, ver: window.__VER || '175', info: full => ({ pl: drive.active ? 'trip' : place, cov: !!settling || holdDraw > 0, gl: { prog: renderer.info.programs?.length || 0, fd: renderer.firstDraws || 0, tex: renderer.info.memory.textures, geo: renderer.info.memory.geometries }, at: worstAt(), gpu: gpuName, d: full && `${innerWidth}x${innerHeight}@${devicePixelRatio} dpr${dpr} ${gfx.q} cap${fps.cap || 'max'} hz${fps.hz}${fps.best ? '/' + fps.best : ''} prog${renderer.info.programs?.length || 0}${renderer.extensions && renderer.extensions.has('KHR_parallel_shader_compile') ? ' par' : ''} calls${renderer.info.render.calls}` }) });
+const fps = initFps({ store });   // 30 أو 60 أو أعلى حاجة، باختياره (نسخة 193)
 let quietT = Infinity;
 let hitchN = 0, goodN = 0;
 function adaptQuality(rawDt) {
   if (rawDt > .25 && hitchN < 2) { hitchN++; return; }   // وقفة لوحدها مش معناها إن الموبايل ضعيف: كانت بتخلّي الصورة مغبّشة طول اللعب (نسخة 183)
   fpsN++; fpsT += rawDt;
   if (fpsT < 2) return;
-  const fps = fpsN / fpsT; fpsN = 0; fpsT = 0; hitchN = 0;
-  if (fps > 56) { if (++goodN >= 15) { goodN = 0; lowN = Math.max(0, lowN - 1); } } else goodN = 0;   // نص دقيقة سريعة: نجرّب نرجّع الدقة
+  // اللي اختار 30: بنقيس على 30 مش على 60، عشان السقف ميتحسبش بطء
+  const rate = fpsN / fpsT, slow = fps.aim === 30; fpsN = 0; fpsT = 0; hitchN = 0;
+  const good = rate > (slow ? 28 : 56);
+  if (good) { if (++goodN >= 15) { goodN = 0; lowN = Math.max(0, lowN - 1); } } else goodN = 0;   // نص دقيقة سريعة: نجرّب نرجّع الدقة
   if (document.hidden || rawDt > .5 || settling || performance.now() < quietT) return;   // وقت التجهيز مش مقياس (نسخة 175)
   if (lite || params.has('fixdpr')) return;
   let nd = dpr;
-  if (fps < (cap30 ? 26 : 40)) { nd = Math.max(1, dpr - .25); lowN++; }
-  else if (fps > 56 && lowN < 3 && !cap30) nd = Math.min(DPR_MAX, dpr + .25);
-  if (fps < 26 && sun.shadow.mapSize.x > 512) { sun.shadow.mapSize.set(512, 512); sun.shadow.map?.dispose(); sun.shadow.map = null; }
-  else if (fps < 24 && !shadowOff && dpr <= 1.25) shadowOff = 1; // آخر حل: من غير ضل (نسخة 164: من غير ما نجهّز الألوان من الأول)
-  // اللعبة دايماً على أعلى فريم الشاشة بتاعتك بتدعمه (60 أو 120)، من غير قفل على 30 (طلب محمد)
+  if (rate < (slow ? 25 : 40)) { nd = Math.max(1, dpr - .25); lowN++; }
+  else if (good && lowN < 3) nd = Math.min(DPR_MAX, dpr + .25);
+  if (rate < (slow ? 20 : 26) && sun.shadow.mapSize.x > 512) { sun.shadow.mapSize.set(512, 512); sun.shadow.map?.dispose(); sun.shadow.map = null; }
+  else if (rate < (slow ? 18 : 24) && !shadowOff && dpr <= 1.25) shadowOff = 1; // آخر حل: من غير ضل (نسخة 164: من غير ما نجهّز الألوان من الأول)
   if (nd !== dpr) { dpr = nd; renderer.setPixelRatio(dpr); resize(); }
   // لو الموبايل مش مستحمل العالية (بطيئة أوي حتى بعد ما الدقة نزلت)، بنرجّعها عادية لوحدها مرة واحدة، إلا لو انت اللي اخترتها
   if (gfx.isHigh() && !store.get('gfx', null) && !params.get('gfx') && inGame) {
-    if (fps < 24 && dpr <= 1.25) gfxLowN++; else gfxLowN = 0;
+    if (rate < (slow ? 18 : 24) && dpr <= 1.25) gfxLowN++; else gfxLowN = 0;
     if (gfxLowN >= 3) { gfxLowN = 0; store.set('gfxAuto', 'normal'); applyGfx('normal', true); speed.gfx('auto'); toast('خلّيت جودة الصورة عادية عشان اللعبة تفضل سريعة على موبايلك 🖼️ تقدر ترجّعها عالية من فوق', 4500); }
   }
 }
@@ -2971,7 +2975,7 @@ let shadowOff = lite ? 1 : 0;
 function needShadow() {
   sun.shadow.intensity = shadowOff ? 0 : 1;
   if (shadowOff || dests[place]?.noShadow || sun.intensity < .02) return false;
-  return (++shadowN % (isMobile ? 2 : 1)) === 0;
+  return (++shadowN % (isMobile && fps.cap !== 30 ? 2 : 1)) === 0;   // على 30 الضل كل لقطة: نفس الشغل في الثانية، ومن غير ما يتأخر عن الجسم
 }
 /* ============ الأصوات الحقيقية حسب اللي بيحصل ============ */
 // كل شخصية (إنت وحبيبك) ليها صوت حسب اللي بتعمله وفين، وكل ما تبعد الصوت يوطى
@@ -3143,6 +3147,7 @@ function draw0(cam, dt) {
 }
 const PERF = params.has('perftest') && params.has('local') ? (window.__fms = []) : null;   // قياس السرعة بس
 function frame(ts) {
+  if (ts && !fps.gate(ts)) { requestAnimationFrame(frame); return; }   // سقف الفريمات
   const p0 = performance.now(), d0 = drawN;
   try { frame0(ts); }
   catch (e) {
@@ -3178,11 +3183,9 @@ function cullMates() {
   });
 }
 function frame0(ts) {
-  if (cap30 && ts && ts - lastFrame < 30) { requestAnimationFrame(frame); return; }
-  lastFrame = ts || 0;
   if (needShadow()) renderer.shadowMap.needsUpdate = true;
   const rawDt = clock.getDelta(), dt = Math.min(rawDt, window.__dtMax || .1), t = clock.elapsedTime;   // __dtMax: للتجربة بس على جهاز بطيء
-  adaptQuality(rawDt); speed.tick();
+  adaptQuality(rawDt); speed.tick(); fps.count();
   wetK += ((rain ? .6 + .12 * (rain.lv || 1) : 0) - wetK) * Math.min(1, dt * .6); if (Math.abs(wetK - wetS) > .05) skyT = 0;
   if ((skyT -= dt) <= 0) { updateSky(); skyT = 5; }
   part('joy', () => { updateJoy(dt); });
@@ -3272,7 +3275,7 @@ function frame0(ts) {
   { const y0 = placeY; placeY += ((ven && me ? ven.height(me.pos.x, me.pos.z) : 0) - placeY) * Math.min(1, dt * 6); if (placeY !== y0) camera.position.y += placeY - y0; }
   controls.target.y = (window.__camY || 0) + headUp + placeY;
   if (toiletApi && toiletApi.camHold()) toiletApi.cam(dt);
-  controls.update(); if (dests[place]?.cam) dests[place].cam(dt); if (K.fr && K.api?.hub?.on) K.api.hub.cam(dt, t);
+  controls.dampingFactor = 1 - Math.pow(.92, dt * 60); controls.update(dt); if (dests[place]?.cam) dests[place].cam(dt); if (K.fr && K.api?.hub?.on) K.api.hub.cam(dt, t);
   if (place === 'home') { pics && pics.update(dt); updateWalls(world, camera, dt); } else pics && pics.camHold() && pics.stop();
   if (pics && pics.camHold()) pics.cam(dt);
   updateLightPool(dt);

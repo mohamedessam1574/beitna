@@ -278,7 +278,7 @@ export function initBaby(ctx) {
         const standing = (holder.mode === 'idle' || holder.mode === 'walk') && holder.carry && !holder.pose;
         if (standing) {
           if (!holdRef) holdRef = { x: lx, y: ly, z: lz };
-          else { holdRef.x += (lx - holdRef.x) * .1; holdRef.y += (ly - holdRef.y) * .1; holdRef.z += (lz - holdRef.z) * .1; }
+          else { const k = 1 - Math.pow(.9, (dt || 1 / 60) * 60); holdRef.x += (lx - holdRef.x) * k; holdRef.y += (ly - holdRef.y) * k; holdRef.z += (lz - holdRef.z) * k; }
         } else if (holdRef) {
           let ox = lx - holdRef.x, oy = ly - holdRef.y, oz = lz - holdRef.z;
           const m = Math.hypot(ox, oy, oz); if (m > .7) { ox *= .7 / m; oy *= .7 / m; oz *= .7 / m; }

@@ -1,0 +1,12 @@
+up 9101 /Users/runner/work/beitna/beitna/game
+webkit 19s open [null,null,null,"30بطارية أطول|60حركة ناعمة*","أعلى حاجة موبايلك بيوصلها هنا 60"]
+webkit 20s pick 60 ["60",null,"49","30بطارية أطول|60حركة ناعمة*","أعلى حاجة موبايلك بيوصلها هنا 60"]
+webkit 36s cap60 {"raf":60,"drawsPerSec":7948,"cnt":"60","w":[2.6,2.59],"cntBeach":"60"}
+webkit 37s pick 30 ["30",null,"60","30بطارية أطول*|60حركة ناعمة","أعلى حاجة موبايلك بيوصلها هنا 60"]
+webkit 52s cap30 {"raf":60,"drawsPerSec":4829,"cnt":"30","w":[2.6,2.6],"cntBeach":"30"}
+webkit 53s no max offered
+webkit 53s window again ["30","0","17","30بطارية أطول*|60حركة ناعمة","أعلى حاجة موبايلك بيوصلها هنا 60"]
+webkit 54s سرعة اللعبة على موبايلك | الفريمات اللي اخترتها | 30 | متوسط اللقطات في الثانية | 43 | أبطأ ٥ ثواني | 19 | وقت الفتح | 6.5s | أطول وقفات | 0.4s البيت | 0.4s البيت | 0.3s البيت |  | v192 Apple GPU 428x926@3 dpr1.5 normal cap30 hz60 prog49 par calls92 | 0.4s 08:30 js7 draw5 prog30+0 new0 tex0 geo0 idle -4.6,8.0 +1 normal dpr1.5 | 0.4s 08:30 js8 draw6 prog36+0 new1 tex0 geo0 idle -4.6,8.0 +1 normal dpr1.5 | 0.3s 08:30 j
+webkit 58s after reload ["30","0","30","",null]
+webkit 58s errs a []
+webkit 58s errs b []

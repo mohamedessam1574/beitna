@@ -1,0 +1,57 @@
+visionOS 2.3 (2.3 - 22N895) - com.apple.CoreSimulator.SimRuntime.xrOS-2-3
+visionOS 2.4 (2.4 - 22O237) - com.apple.CoreSimulator.SimRuntime.xrOS-2-4
+visionOS 2.5 (2.5 - 22O473) - com.apple.CoreSimulator.SimRuntime.xrOS-2-5
+visionOS 26.1 (26.1 - 23N47) - com.apple.CoreSimulator.SimRuntime.xrOS-26-1
+visionOS 26.2 (26.2 - 23N301) - com.apple.CoreSimulator.SimRuntime.xrOS-26-2
+    iPhone 16 Pro (30C6870E-AA68-44A7-B12E-03E531DF4DD1) (Shutdown) 
+    iPhone 16 Pro Max (AB3D0BD7-4F97-49BB-9179-48D677108F9A) (Shutdown) 
+    iPhone 16e (1DAC3B5B-604D-45E4-8EFE-4BD68EF20B1E) (Shutdown) 
+    iPhone 16 (124A5207-8557-4449-A3CD-D20DDB70528D) (Shutdown) 
+    iPhone 16 Plus (E227BA9E-C9EF-49A6-9262-AE26424B9E35) (Shutdown) 
+    iPhone SE (3rd generation) (FAEF6A23-0D55-4EAC-ACE3-5FE0CA27273A) (Shutdown) 
+    iPhone 16 Pro (E09DEFCD-1C96-4BF9-98BB-63A7C5BC5EE2) (Shutdown) 
+    iPhone 16 Pro Max (354D33A9-1E8A-4FB3-8F41-F9E33903C7D4) (Shutdown) 
+    iPhone 16e (85AE23BB-367A-4ABA-9EA4-74AEDDF6F211) (Shutdown) 
+    iPhone 16 (8A4C9D8C-6068-471F-9CB4-4652EBCA02EB) (Shutdown) 
+    iPhone 16 Plus (4F25EC6C-539B-4FD5-B775-DF74795C4D1C) (Shutdown) 
+    iPhone SE (3rd generation) (FD909760-1CCA-4103-9DF8-B83879C231FD) (Shutdown) 
+    iPhone 17 Pro (22A3F6D4-B362-4146-A5F9-95C03B40E1BB) (Shutdown) 
+    iPhone 17 Pro Max (044796AC-9000-4E6D-A32A-00D7015C660B) (Shutdown) 
+    iPhone Air (5FDE8901-0F19-4842-BD93-2FAD56E38A95) (Shutdown) 
+    iPhone 17 (E4B14BF8-739B-4D73-AC1E-F45AA5C4CC47) (Shutdown) 
+    iPhone 16 Pro (471948D5-ECE5-48C1-A170-754BF3D18DDE) (Shutdown) 
+    iPhone 16 Pro Max (54B1A2D7-83AE-4598-8629-1098A98A0D06) (Shutdown) 
+    iPhone 16e (82A68CB8-C92B-4CCC-93E3-8D738B28B587) (Shutdown) 
+    iPhone 16 (0DF364F0-E2D3-4786-AAE8-0D9D420B7924) (Shutdown) 
+dev 8D480244-9FA9-4171-AC1D-AF5BB496C7F2
+/tmp/sim/Beitna.app: replacing existing signature
+== first open
+com.mohamedessam.beitna: 5604
+finish https://mohamedessam1574.github.io/beitna/__app/seed.html
+done:11395ms sw=true
+finish https://mohamedessam1574.github.io/beitna/
+js {"started":true,"t":6722,"ver":"193","ua":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1 BeitnaApp/1","secure":true,"sw":true,"app":8,"assets":75,"snd":138,"w":402,"h":874,"sh":874,"safeT":"","inst":"btn install hide","mic":true,"rec":"function","rtc":"function","share":"function","as":"ambient","gl":true,"msg":"ثواني والبيت يفتح…\nنسخة 193\n","E":"manifest.json:605 dist/css-035dab22e1.css:16166 dist/app-dfd4f066cd.js:781432 textures/wood_d.jpg?v=1:0 textures/wood_b.jpg?v=1:0 textures/wood_r.jpg?v=1:0 textures/grass.jpg?v=1:0 models/sofa_velvet.glb?v=7:0 models/chair_sheen.glb?v=7:0 models/plant_pot.glb?v=7:0"}
+== second open
+com.mohamedessam.beitna: 8777
+finish https://mohamedessam1574.github.io/beitna/
+js {"started":true,"t":3439,"ver":"193","ua":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1 BeitnaApp/1","secure":true,"sw":true,"app":6,"assets":75,"snd":138,"w":402,"h":874,"sh":874,"safeT":"","inst":"btn install hide","mic":true,"rec":"function","rtc":"function","share":"function","as":"ambient","gl":true,"msg":"ثواني والبيت يفتح…\nنسخة 193\n","E":"manifest.json:605 textures/wood_d.jpg?v=1:0 textures/wood_b.jpg?v=1:0 textures/wood_r.jpg?v=1:0 textures/grass.jpg?v=1:0 models/sofa_velvet.glb?v=7:0 models/chair_sheen.glb?v=7:0 models/plant_pot.glb?v=7:0 icons/rb_m_1.webp:0 icons/rb_m_2.webp:0 icons/rb_m_3.webp:0 icons/rb_m_4.webp:0 models/rb_m_1.glb?v=7:0"}
+== join test house
+com.mohamedessam.beitna: 10866
+finish https://mohamedessam1574.github.io/beitna/__app/seed.html#?debug
+done:1263ms sw=true
+finish https://mohamedessam1574.github.io/beitna/?debug
+js {"ver":"193","instHidden":true,"who":["👦 أنا تجربة","👧 أنا حبيبة","حد جديد"],"house":true,"uid":"CHsIN","name":"تجربة","coins":"777","mic":"Mock audio device 1","rec":"5629 audio/mp4; codecs=mp4a.40.2","audio0":"suspended","audio":"running","clip":"NotAllowedError","vv":[402,874,402,874],"safe":["62px","34px"],"yt":["ready","err150","s-1"],"ytT":0,"fps":55}
+HOUSE {"old":"CHsIN","members":["8CTT7","CHsIN"],"players":{"CHsIN":["تجربة",true,"rb_m_3"],"zz":["حبيبة",false,"rb_f_2"]},"coins":777}
+== reopen same person
+com.mohamedessam.beitna: 13454
+finish https://mohamedessam1574.github.io/beitna/?debug
+js {"ver":"193","instHidden":true,"who":["👦 أنا تجربة","👧 أنا حبيبة","حد جديد"],"house":true,"uid":"CHsIN","name":"تجربة","coins":"777","mic":"Mock audio device 1","rec":"5851 audio/mp4; codecs=mp4a.40.2","audio0":"suspended","audio":"running","clip":"NotAllowedError","vv":[402,874,402,874],"safe":["62px","34px"],"yt":["ready","err150","s-1"],"ytT":0,"fps":57}
+HOUSE {"old":"CHsIN","members":["8CTT7","CHsIN"],"players":{"CHsIN":["تجربة",true,"rb_m_3"],"zz":["حبيبة",false,"rb_f_2"]},"coins":777}
+== landscape
+com.mohamedessam.beitna: 17202
+finish https://mohamedessam1574.github.io/beitna/?debug
+js start 402x874 safe 62px 0px 34px 0px UNDER #btnCode«🔑 OI0735» under #loading ; #btnSound«🔊» under #loading ; #btnGfx«🖼️ عالية» under #loading ; #liveBtn under #loading ; #btnMore«✨0» under #loading ; #btnEmotes«💞» under #loading ; #btnChat«💬0» under #loading
+t49 874x402 safe 0px 62px 21px 62px UNDER #btnCode«🔑 OI0735» under #rotate ; #btnSound«🔊» under #rotate ; #btnGfx«🖼️ عالية» under #rotate ; #liveBtn under #rotate ; #btnMore«✨5» under #rotate ; #btnEmotes«💞» under #rotate ; #btnChat«💬0» under #rotate
+t61 402x874 safe 62px 0px 34px 0px ok
+t73 874x402 safe 0px 62px 21px 62px UNDER #btnCode«🔑 OI0735» under #rotate ; #btnSound«🔊» under #rotate ; #btnGfx«🖼️ عالية» under #rotate ; #liveBtn under #rotate ; #btnMore«✨5» under #rotate ; #btnEmotes«💞» under #rotate ; #btnChat«💬0» under #rotate
+del null

@@ -569,12 +569,13 @@ canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); clearTime
 canvas.addEventListener('webglcontextrestored', () => { clearTimeout(glLostT); renderer.shadowMap.needsUpdate = true; });
 
 /* ============ دخول البيت ============ */
-async function goLandscape() {
+// ملو الشاشة على أندرويد. مفيش قفل على الطول من نسخة 191: اللعبة شغالة بالطول وبالعرض
+async function goFull() {
   if (!isMobile || inApp) return;
   try { if (!document.fullscreenElement && document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch { }
-  try { await screen.orientation.lock('portrait'); } catch { }
+  if (!goFull.free) { goFull.free = 1; try { await screen.orientation.lock('any'); } catch { try { screen.orientation.unlock(); } catch { } } }   // اللي مسطّبها من زمان كانت مقفولة على الطول
 }
-document.addEventListener('click', () => { if (inGame) goLandscape(); }, { once: false, passive: true });
+document.addEventListener('click', () => { if (inGame) goFull(); }, { once: false, passive: true });
 // دخول البيت كله ورا شاشة قصيرة لحد ما حاجات بيتكم توصل وتجهز، بدل ما تدخل والشاشة تقف كذا مرة (نسخة 175)
 async function coverEnter() {
   const t0 = performance.now(), past = () => performance.now() - t0, nap = ms => new Promise(r => setTimeout(r, ms));
@@ -586,7 +587,7 @@ async function coverEnter() {
 }
 function enter(code, isNew) {
   window.__tIn = performance.now();
-  goLandscape();
+  goFull();
   if (!trial) store.set('house', code);
   if (!net.offline) net.homeIn = Promise.all([net.once('players'), net.once('eco')]);
   beat(); setInterval(beat, 4000);
@@ -2757,9 +2758,10 @@ function showMenu(item, x, y) {
   const m = $('menu');
   const acts = item.actions[0]?.id === 'buytv' ? item.actions : [...(fireApi ? fireApi.menu(item) : item.actions), ...(dailyApi && place === 'home' ? dailyApi.menu(item) : []), ...(lifeApi && place === 'home' ? lifeApi.menu(item) : [])];   // اللي اتحرق ليه تصليح، والحوض بيملا جردل وقت الحريقة (نسخة 138)
   m.innerHTML = `<h4>${esc(item.name)}</h4>` + acts.map((a, i) => `<button data-i="${i}" ${canDo(item, a) ? '' : 'disabled'}>${esc(a.id === 'fix' && (!powerOut || billCut) ? 'العداد شغال تمام ✅' : a.label)}</button>`).join('');
-  m.classList.remove('hide');
+  m.classList.remove('hide'); m.scrollTop = 0; m.classList.toggle('two', innerHeight < 521 && innerWidth > innerHeight && acts.length > 4);
   const w = m.offsetWidth, h = m.offsetHeight;
-  const cx = Math.min(Math.max(x, w / 2 + 8), innerWidth - w / 2 - 8), cy = Math.min(Math.max(y, h / 2 + 60), innerHeight - h / 2 - 90);
+  const T = document.querySelector('#hud .top').getBoundingClientRect(), mt = Math.max(10, Math.min(60, (innerHeight - h) / 2)), mb = Math.max(10, Math.min(90, (innerHeight - h) / 2));   // بعيد عن النوتش، ولو القايمة طويلة على الشاشة بتاخدها كلها
+  const cx = Math.min(Math.max(x, w / 2 + Math.max(8, T.left - 4)), Math.min(innerWidth - 8, T.right + 4) - w / 2), cy = Math.min(Math.max(y, h / 2 + mt), innerHeight - h / 2 - mb);
   m.style.left = (cx - w / 2) + 'px'; m.style.top = (cy - h / 2) + 'px';
   // على أندرويد الكليك اللي بيطلع بعد ما الصباع يتشال بيقع على القايمة اللي لسه ظاهرة تحت الصباع فبيقفلها على طول،
   // فبنتجاهل أي دوسة على القايمة في أول لحظة بعد ما تظهر
@@ -2918,8 +2920,11 @@ function resize() {
   camera.updateProjectionMatrix();
 }
 if (navigator.standalone === true) document.documentElement.classList.add('sa');
-addEventListener('resize', resize); resize();
-setInterval(() => { if (VW !== innerWidth || rawH !== innerHeight) resize(); }, 1000);
+// لف الموبايل وإنت بتلعب: الشاشة بتترتب من جديد، والقايمة اللي كانت مفتوحة على حاجة بتتقفل عشان مكانها اتغير (نسخة 191)
+let wideWas = null;
+function onResize() { resize(); const w = innerWidth > innerHeight; if (wideWas !== null && w !== wideWas) { hideMenu(); hudT = hudRT = 0; } wideWas = w; }
+addEventListener('resize', onResize); onResize(); addEventListener('orientationchange', () => { for (const t of [60, 300, 700]) setTimeout(onResize, t); });
+setInterval(() => { if (VW !== innerWidth || rawH !== innerHeight) onResize(); }, 1000);
 
 const clock = new THREE.Clock();
 let skyT = 0;

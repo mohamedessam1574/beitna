@@ -2,10 +2,10 @@
 // شامبو ورغوة وشطف، فوطة وشعر مبلول وأثر رجلين بيختفي، تليّفوا لبعض وتغسلوا شعر بعض،
 // بانيو برغوة وبطة صفرا، سشوار وفوطة وبُرنس، وتغسلوا سنانكم مع بعض قدام المراية.
 // كل ده متزامن أونلاين، والشكل محترم دايماً: إزاز مغبّش، فوط، ورغوة.
-import { K } from './kind.js?v=192';
+import { K } from './kind.js?v=193';
 import * as THREE from 'three';
-import { wear, wearDbg } from './wear.js?v=192';
-import { makeMirror } from './mirror.js?v=192';
+import { wear, wearDbg } from './wear.js?v=193';
+import { makeMirror } from './mirror.js?v=193';
 
 const SHOWER = ['shower', 'shampoo', 'rinse', 'selfscrub', 'scrub', 'hairwash'];
 const WETFEET = 40000, WETHAIR = 5 * 60000, TOWEL_MS = 4 * 60000, ROBE_MS = 12 * 60000;

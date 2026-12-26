@@ -2390,6 +2390,7 @@ $('btnChat').onclick = () => {
   unread = 0; $('chatBadge').classList.add('hide');
   if (!$('chat').classList.contains('hide')) { const l = $('chatLog'); l.scrollTop = l.scrollHeight; if (!isMobile) $('chatInput').focus(); }
 };
+new MutationObserver(() => document.body.classList.toggle('chat-on', !$('chat').classList.contains('hide'))).observe($('chat'), { attributes: true, attributeFilter: ['class'] });   // بالعرض: تنبيهات الباب بتروح جنب الشات مش فوقه
 $('chatClose').onclick = () => { $('chat').classList.add('hide'); sfx('click'); };
 // قفل الشات: دوسة برّه الشات أو سحبه لتحت (نسخة 94)
 document.addEventListener('pointerdown', e => {

@@ -1,0 +1,25 @@
+name: land
+on: { push: { branches: [wip-land] } }
+permissions: { contents: write }
+jobs:
+  ios:
+    runs-on: macos-15
+    strategy: { fail-fast: false, matrix: { v: [old, new] } }
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: 61c2392ccc4c2dc1c430b5afb9665b0965d1afcc, path: old }
+      - run: |
+          npm i ws --no-save --no-audit --no-fund >/dev/null
+          (node ci/srv.mjs 8101 old > /tmp/a.log 2>&1 &); (node ci/srv.mjs 8102 . > /tmp/b.log 2>&1 &)
+          xcrun simctl list devices available | grep -E 'iOS|Pro'; D=$(xcrun simctl list devices available | awk '/-- iOS/{v=$3} /iPhone 16 Pro \(/{if(v+0<26)print}' | tail -1 | grep -oE '[0-9A-F-]{36}'); echo "UDID=$D" >> $GITHUB_ENV
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+          xcrun simctl boot $D; xcrun simctl bootstatus $D -b > /dev/null; sudo safaridriver --enable || true
+      - run: V=${{ matrix.v }} node ci/ios.mjs || true
+      - if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          mkdir -p out; cp /tmp/a.log out/a.log || true; cd out; git init -q -b o; git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm out
+          git push -qf https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY o:refs/heads/app-out-land-${{ matrix.v }}

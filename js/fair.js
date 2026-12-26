@@ -1,10 +1,10 @@
 // 🎡 الملاهي (نسخة 159، طلب محمد): قطر الموت بلوب، وعجلة، ومراجيح سلاسل، وعربيات تصادم بتتساق، بتذاكر وطابور وناس.
 // كل لعبة ماشية على ساعة الشبكة، فالقطر والناس في نفس المكان عند الاتنين من غير ما نبعت حاجة. عربيات التصادم بس هي اللي بتتبعت.
 import * as THREE from 'three';
-import { V, clamp, lerp, sm, rng, cv, tex, Kit, SOLID, floorQ, sign, panel, loopWalk, walkTick, makeVenue, bpos, dirs } from './venue.js?v=191';
-import { K as HK } from './kind.js?v=191';   // بيت الصحاب: نجمة بدل القلب
-import { plantTrees, floraTick } from './flora.js?v=191';
-import { makeSim, bot, put, VMAX } from './bumper.js?v=191';
+import { V, clamp, lerp, sm, rng, cv, tex, Kit, SOLID, floorQ, sign, panel, loopWalk, walkTick, makeVenue, bpos, dirs } from './venue.js?v=192';
+import { K as HK } from './kind.js?v=192';   // بيت الصحاب: نجمة بدل القلب
+import { plantTrees, floraTick } from './flora.js?v=192';
+import { makeSim, bot, put, VMAX } from './bumper.js?v=192';
 
 const TICKET = 10, UP = V(0, 1, 0), SH = .47;   // SH: ارتفاع القعدة عن أرضية اللعبة
 const COL = { red: '#c8322b', cream: '#f4ead6', gold: '#e3b04b', teal: '#1f8a8c', blue: '#2f62b5', dark: '#2b2d33', steel: '#aab0b6', green: '#3a8f52', purple: '#6b4aa0' };
@@ -227,7 +227,7 @@ export function build(ctx) {
   /* ============ الكاميرا ============ */
   let ck = 0, used = 0; const cp = V(), ct = V(), cu = V(0, 1, 0); const restore = () => { if (!used) return; used = 0; ctx.camera.up.set(0, 1, 0); ctx.resize(); const o = rid ? RD[rid.id].out : [ctx.me().pos.x, ctx.me().pos.z]; ctx.controls.target.set(o[0], 0, o[1]); ctx.camera.position.set(o[0] + 1.5, 5, o[1] + 8); };
   const sM = new THREE.Matrix4(); d.cam = dt => {
-    if (!rid) { if (used) restore(); return; } used = 1; const C = ctx.camera, port = innerWidth < innerHeight, me = ctx.me(); RD[rid.id].seat(RD[rid.id].mine[rid.sp], sM); const T = V().setFromMatrixColumn(sM, 2), U = V().setFromMatrixColumn(sM, 1), P0 = V().setFromMatrixPosition(sM), P = V(), L = V(); let up = V(0, 1, 0), fov = port ? 66 : 52, sp = 1;
+    if (!rid) { if (used) restore(); return; } used = 1; const C = ctx.camera, port = innerWidth < (window.__vh || innerHeight), me = ctx.me(); RD[rid.id].seat(RD[rid.id].mine[rid.sp], sM); const T = V().setFromMatrixColumn(sM, 2), U = V().setFromMatrixColumn(sM, 1), P0 = V().setFromMatrixPosition(sM), P = V(), L = V(); let up = V(0, 1, 0), fov = port ? 66 : 52, sp = 1;
     if (rid.id === 'coast') { const M = cars[0].matrix, T1 = V().setFromMatrixColumn(M, 2), U1 = V().setFromMatrixColumn(M, 1), O = V().setFromMatrixPosition(M), v = RD.coast.v || 0; sp = 9; if (cam === 0) { P.copy(O).addScaledVector(T1, port ? -2.5 : -2.2).addScaledVector(U1, port ? 2.7 : 2.4); L.copy(O).addScaledVector(T1, 4.2).addScaledVector(U1, .5); up = U1.clone().lerp(UP, .25); fov += v * .7; } else if (cam === 1) { P.copy(O).addScaledVector(T1, port ? 2.9 : 2.5).addScaledVector(U1, 1.55); L.copy(O).addScaledVector(U1, .95).addScaledVector(T1, -.3); up = U1; fov = port ? 58 : 46; sp = 40; } else if (cam === 2) { P.copy(P0).addScaledVector(U, SH + .84).addScaledVector(T, .16); L.copy(P).addScaledVector(T, 5).addScaledVector(U, -.6); up = U; fov = port ? 78 : 66; sp = 60; } else { const a = [[13, 1.8, -5], [14, 2, -34], [-3, 1.8, -42], [-19, 2, -34], [-6, 1.8, -13.5]], b = a.map(p => V(...p)).sort((x, y) => x.distanceTo(O) - y.distanceTo(O))[0]; P.copy(b); L.copy(O); fov = clamp(560 / Math.max(6, b.distanceTo(O)), 22, 66); sp = 1e3; } if (v > 9 && cam < 2) { P.x += Math.sin(nowS() * 47) * .006 * v * .3; P.y += Math.sin(nowS() * 61) * .006 * v * .3; }
       if (cam === 0 && P.y > 2.72 && P.y < 5 && P.x > -1.8 && P.x < 15 && Math.abs(P.z + 9) < 2.6) P.y = 2.72; }   // تحت سقف المحطة: الكاميرا كانت بتبقى جوه السقف أول 4 ثواني (نسخة 189)
     else if (rid.id === 'wheel') { if (cam === 0) { const w = ctx.chars().filter(c => riding(c) && (!FR || (infoOf(c)?.sp >> 1) === (rid.sp >> 1))).length > 1 ? (rid.sp % 2 ? .36 : -.36) : 0; P.copy(P0).add(V(w * .9, 1.35, port ? 3.7 : 3.0)); L.copy(P0).add(V(w, .85, 0)); fov = port ? 50 : 42; sp = 20; } else if (cam === 1) { P.copy(P0).add(V(rid.sp % 2 ? .36 : -.36, 1.5, -.9)); L.copy(P).add(V(0, -.22, 4)); fov = port ? 80 : 64; sp = 30; } else { P.set(3, 4.5, 12); L.set(WX + 2, WY * .85, WZ); fov = port ? 62 : 44; } }

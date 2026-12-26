@@ -110,7 +110,7 @@ function sixSeats(world) {
     const b = new THREE.Mesh(new THREE.LatheGeometry(new THREE.SplineCurve(P).getPoints(28), 30), m); b.scale.z = 1.04; b.castShadow = b.receiveShadow = true; g.add(b);
     const k = new THREE.Mesh(new THREE.SphereGeometry(.34, 26, 18), m); k.scale.set(1.12, 1.15, .52); k.position.set(0, .46, -.33); k.rotation.x = -.22; k.castShadow = k.receiveShadow = true; g.add(k); return g;
   };
-  [[-5.35, 1.45, -Math.PI / 2 - .5, '#d2703a'], [-4.75, 5.1, -Math.PI / 2 + .5, '#3a9696']].forEach(([x, z, r, c], i) => world.add(bean(c), x, z, r, [.95, 1.0, .12], { id: 'bean' + i, name: 'البين باج', actions: [{ id: 'sit', label: 'اقعد' }, { id: 'watch', label: 'اتفرج على التلفزيون' }], spots: [{ az: .95, pz: .06, py: .36 }] }));
+  [[-5.35, 1.45, -Math.PI / 2 - .5, '#d2703a'], [-4.75, 5.1, -Math.PI / 2 + .5, '#3a9696']].forEach(([x, z, r, c], i) => world.add(bean(c), x, z, r, [.95, 1.0, .12], { id: 'bean' + i, name: 'البين باج', actions: [{ id: 'sit', label: 'اقعد' }], spots: [{ az: .95, pz: .06, py: .36 }] }));
 }
 
 /* ======================= لعب الشلة ======================= */
@@ -197,7 +197,7 @@ export async function open({ net, world, kind, profile, $ }) {
     const all = ctx.sleepCtx.allChars(), on = new Set(), sl = new Set();
     for (const c of all) if (c.root.visible && ['sleep', 'lie'].includes(c.mode) && c.root.position.y > .3) for (const b of L.beds) if (Math.abs(b.x - c.root.position.x) < .6 && Math.abs(b.z - c.root.position.z) < 1.2) at(b.slot);
     for (const s of sleeps) if (s) for (const e of s.update(dt, t) || []) { on.add(e.c); if (e.sleep) sl.add(e.c); }
-    for (const c of all) { if (c.sleepDress) c.sleepDress(sl.has(c)); if (c.socks) c.socks(on.has(c) || (c.mode === 'nap' && !!c.pose)); }
+    for (const c of all) { if (c.sleepDress) c.sleepDress(sl.has(c)); if (c.socks) c.socks(on.has(c) || !!c._napSock); }
     const m = sleeps[slotOf(uid)]; m && m.wakeCheck();
   }
 

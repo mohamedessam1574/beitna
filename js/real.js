@@ -10,6 +10,7 @@
 // - النوم على الكنبة: مخدة تحت راسك، ركبة متنية ودراعات مرتاحة، والكوتشي مقلوع جنب الكنبة
 import * as THREE from 'three';
 import { eachBody } from './bodies.js?v=193';
+import { initNap } from './nap.js?v=193';
 
 export function initReal(ctx) {
   const { world, scene, sfx } = ctx;
@@ -324,66 +325,8 @@ export function initReal(ctx) {
     gift.glow.visible = false; gift.k = 0;
   }
 
-  /* ================= النوم على الكنبة ================= */
-  const naps = new Map(); // char -> {pillow, shoes, shoe}
-  const pillowM = M('#f3efe6', { roughness: .95 }), sockC = new THREE.Color('#3b4a66');
-  function makeShoes(col) {
-    const g = new THREE.Group(), up = M(col, { roughness: .6 }), sole = M('#f1f1ef', { roughness: .7 });
-    [-1, 1].forEach(s => {
-      const sh = new THREE.Group(); sh.position.set(s * .07, 0, s * .03); sh.rotation.y = s * .15;
-      const u = new THREE.Mesh(new THREE.SphereGeometry(.07, 12, 8), up); u.scale.set(.72, .55, 1.85); u.position.set(0, .045, .01); sh.add(u);
-      const so = new THREE.Mesh(new THREE.BoxGeometry(.1, .02, .26), sole); so.position.y = .01; sh.add(so);
-      sh.traverse(o => { if (o.isMesh) o.castShadow = true; }); g.add(sh);
-    });
-    return g;
-  }
-  function napping(dt, cs) {
-    const list = new Set(cs.filter(c => c.mode === 'nap' && c.model && !c._nap));
-    for (const [c, n] of naps) if (!list.has(c)) {
-      scene.remove(n.pillow); scene.remove(n.shoes);
-      const U = c.rbU || c.realU; if (U && U.uShoe && n.shoe) U.uShoe.value.copy(n.shoe);
-      naps.delete(c);
-    }
-    const sofa = I('sofa');
-    for (const c of list) {
-      let n = naps.get(c);
-      const U = c.rbU || c.realU;
-      if (!n) {
-        const pillow = new THREE.Mesh(new THREE.SphereGeometry(.2, 16, 10), pillowM); pillow.scale.set(.95, .32, .62); pillow.castShadow = true; pillow.receiveShadow = true; scene.add(pillow);
-        const shoe = U && U.uShoe ? U.uShoe.value.clone() : new THREE.Color('#2e2f33');
-        const hx = shoe.getHexString(), shoes = makeShoes(hx === 'ffffff' ? '#3d4148' : '#' + hx); scene.add(shoes);
-        n = { pillow, shoes, shoe }; naps.set(c, n);
-      }
-      // شراب بدل الكوتشي، والكوتشي على الأرض جنب الكنبة
-      if (U && U.uShoe && !U.uShoe.value.equals(sockC)) U.uShoe.value.copy(sockC);
-      const hd = wpos(c, 'Bip01_Head', _a), pv = wpos(c, 'Bip01_Pelvis', _b);
-      if (hd && pv) {
-        const ax = _t.subVectors(hd, pv).setY(0).normalize();
-        n.pillow.position.set(hd.x + ax.x * .02, hd.y - .115, hd.z + ax.z * .02);
-        n.pillow.rotation.y = Math.atan2(ax.x, ax.z) + Math.PI / 2;
-        const ft = wpos(c, 'Bip01_R_Foot', new THREE.Vector3());
-        if (ft && sofa) { const fr = new THREE.Vector3(Math.sin(sofa.ry), 0, Math.cos(sofa.ry)); n.shoes.position.set(ft.x + fr.x * .6, 0, ft.z + fr.z * .6); n.shoes.rotation.y = sofa.ry + .3; }
-      }
-      if (!c.rb || !c.armIK) continue;
-      // دراعات مرتاحة على البطن، وركبة متنية
-      const sp = wpos(c, 'Bip01_Spine1', new THREE.Vector3()), pl = pv && pv.clone();
-      if (sp && pl) {
-        const belly = sp.clone().lerp(pl, .35).add(new THREE.Vector3(0, .13, 0));
-        const side = new THREE.Vector3().crossVectors(_up, _t.subVectors(sp, pl).setY(0).normalize());
-        const upB = new THREE.Vector3().subVectors(sp, pl).setY(0).normalize();
-        // الكفين مفرودين على وش البطن نفسه، كل واحدة في مكان
-        for (const [s, sg, part, at, up] of [['L', 1, 'Spine', .95, .55], ['R', -1, 'Spine', .5, .55]]) {
-          const dir = new THREE.Vector3(0, 1, 0).addScaledVector(side, sg * .18).normalize(), P = c.surface && c.surface(part, at, dir, new THREE.Vector3(), .035), pole = new THREE.Vector3(0, up, 0).addScaledVector(side, sg).normalize();
-          if (P) c.grab(s, P, side.clone().multiplyScalar(-sg).addScaledVector(upB, -.3), dir.negate(), pole, .18);
-          else c.armIK(s, belly.clone().addScaledVector(side, sg * .1).add(new THREE.Vector3(0, .04, 0)), pole);
-        }
-        if (c.legIK) {
-          // مكان القدم محسوب من الحوض مش من مكانها اللي فات، عشان متزحفش كل لقطة لحد ما تلزق في الحوض (نسخة 172)
-          c.legIK('R', pl.clone().addScaledVector(upB, -.6).addScaledVector(side, -.1).add(new THREE.Vector3(0, -.03, 0)), new THREE.Vector3(0, 1, 0).addScaledVector(side, -.12).normalize());
-        }
-      }
-    }
-  }
+  /* النوم على الكنبة: nap.js */
+  const nap = initNap({ scene, world });
 
   function update(dt, t) {
     const cs = chars();
@@ -392,9 +335,9 @@ export function initReal(ctx) {
     try { faucet(cs); } catch (e) { }
     try { tableChairs(dt, cs); } catch (e) { console.warn('real chairs', e); }
     try { giftAnim(dt, cs); } catch (e) { console.warn('real gift', e); }
-    try { napping(dt, cs); } catch (e) { console.warn('real nap', e); }
+    try { nap.update(dt, cs); } catch (e) { console.warn('real nap', e); }
     animDrops(dt);
   }
-  const dbg = () => ({ app: Object.fromEntries(APP.map(a => [a.id, +a.k.toFixed(2)])), held: [...held].map(([c, h]) => h.kind), held2: [...held2].map(([c, h]) => h.kind), chairs: chairs.map(c => +c.k.toFixed(2)), gift: gift && +gift.k.toFixed(2), stream: !!(stream && stream.visible), naps: naps.size, drops: drops.filter(d => d.on).length });
+  const dbg = () => ({ app: Object.fromEntries(APP.map(a => [a.id, +a.k.toFixed(2)])), held: [...held].map(([c, h]) => h.kind), held2: [...held2].map(([c, h]) => h.kind), chairs: chairs.map(c => +c.k.toFixed(2)), gift: gift && +gift.k.toFixed(2), stream: !!(stream && stream.visible), naps: nap.size, drops: drops.filter(d => d.on).length });
   return { update, pulse, dbg, leaves, resetGift: reset };
 }

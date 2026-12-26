@@ -621,7 +621,7 @@ function enter(code, isNew) {
   net.onChat(onChat);
   net.onEvent(onEvent);
   try { startLive(); } catch (e) { console.warn('live', e); }
-  net.onShared((k, v) => { shared[k] = v; if (k === 'tv') setTV(v); if (k === 'clothes') showClothes(v !== false); tvApi && tvApi.onShared(k, v); });
+  net.onShared((k, v) => { shared[k] = v; if (k === 'tv') { setTV(v); checkTogether(); } if (k === 'clothes') showClothes(v !== false); tvApi && tvApi.onShared(k, v); });
   controls.target.set(me.pos.x, 0, me.pos.z);
   if (isMobile) camera.position.set(me.pos.x + 4.5, 10, me.pos.z + 10); else camera.position.set(me.pos.x + 6, 13, me.pos.z + 13);
   if (K.fr) { delete TASKS.hug; TASKS.hi5 = { t: 'اضربوا كفّك مع بعض', ic: '🙌', r: { coins: 20, xp: 20, love: 6 } }; Object.assign(EVT.mom, { t: 'ماما جاية زيارة! نضّفوا البيت بسرعة' }); ROOM_N.baby = 'الأوضة التانية'; }
@@ -1467,7 +1467,9 @@ function checkTogether() {
   if (!me || !dayKey) return;
   const p = partner(), solo = net.offline;
   const both = K.fr ? (a, obj) => me.mode !== 'walk' && state.act === a && (!obj || state.obj === obj) && (solo || matesHere().some(m => m.data.act === a && (!obj || m.data.obj === obj))) : (a, obj) => me.mode !== 'walk' && state.act === a && (!obj || state.obj === obj) && (solo || (p && p.data.act === a && (!obj || p.data.obj === obj)));
-  if (both('watch', 'sofa')) { completeTask('tv'); story && story.flag('sofa'); }
+  // الفرجة سوا: قاعدين انتو الاتنين قدام التلفزيون وهو شغال، من «اقعد» العادية (نسخة 194، «اقعد اتفرج» اتشالت). نسخة قديمة عند حبيبك بتبعت watch وبتتحسب برضه
+  const tvSeat = d => (d.act === 'sit' || d.act === 'watch') && (d.obj === 'sofa' || (K.fr && /^bean\d$/.test(d.obj || '')));
+  if (shared.tv && me.mode !== 'walk' && tvSeat(state) && (solo || (K.fr ? matesHere().some(m => tvSeat(m.data)) : !!p && partnerHere() && tvSeat(p.data)))) { completeTask('tv'); story && story.flag('sofa'); }
   if (both('dine', 'table')) { completeTask('dine'); story && story.flag('dine'); }
   if (both('dance')) completeTask('dance');
 }
@@ -1507,6 +1509,7 @@ function goTask(k) {
   if (k === 'dance') return emote('dance');
   const it = T.item === 'bed' && K.fr ? world.myBed() : world.items[T.item]; if (!it) return;
   const act = it.actions.find(a => [].concat(T.act).includes(a.id)) || it.actions[0];
+  if (k === 'tv' && !shared.tv) toast('اقعدوا انتو الاتنين والتلفزيون شغال 📺', 3200);
   useItem(it, act);
 }
 function openShop() {

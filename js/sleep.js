@@ -2,6 +2,7 @@
 // اللحاف بيتشد لحد الصدر وبيبان شكل الجسم تحته، الجزمة بتتقلع جنب السرير، والبيجامة بتتلبس ورا البرافان
 // وبترجع الهدوم لما تصحى. ولو انتو الاتنين نايمين بتناموا في حضن بعض. كل ده متزامن أونلاين.
 import * as THREE from 'three';
+import { makeShoes, shoeColor } from './nap.js?v=193';
 
 const MAT = .54;          // سطح المرتبة (من غير البطانية)
 const BLANKET = .6;       // سطح البطانية اللي على السرير
@@ -236,7 +237,7 @@ export function initSleep(ctx) {
       const uL = P('Bip01_L_UpperArm'), uR = P('Bip01_R_UpperArm'), tL = P('Bip01_L_Thigh'), tR = P('Bip01_R_Thigh');
       if (uL && uR) segs.push([uL, uR, .1, .1]);
       if (tL && tR) segs.push([tL, tR, .12, .12]);
-      for (const s of ['L', 'R']) { if (c._armOver === s) continue; const u = P(`Bip01_${s}_UpperArm`), f = P(`Bip01_${s}_Forearm`), h = P(`Bip01_${s}_Hand`); if (u && f) segs.push([u, f, .085, .1]); if (f && h) segs.push([f, h, .075, .07]); const g = P(`Bip01_${s}_Finger2`); if (h && g) segs.push([h, g.clone().addScaledVector(V().subVectors(g, h).normalize(), .09), .07, .05]); }
+      for (const s of ['L', 'R']) { if (c._armOver === s) continue; const u = P(`Bip01_${s}_UpperArm`), f = P(`Bip01_${s}_Forearm`), h = P(`Bip01_${s}_Hand`); if (u && f) segs.push([u, f, .11, .13]); if (f && h) segs.push([f, h, .10, .08]); const g = P(`Bip01_${s}_Finger2`); if (h && g) segs.push([h, g.clone().addScaledVector(V().subVectors(g, h).normalize(), .09), .07, .05]); }
       // اللحاف لحد الكتف
       zt = Math.min(zt, (nk ? nk.z : ch.z - .12) + .04);
     }
@@ -259,25 +260,15 @@ export function initSleep(ctx) {
     for (let i = 0; i < fPos.count; i++) {
       const u = fBase[i * 3], v = fBase[i * 3 + 2];
       const x = u * W, z = z0 - .01 + (v + .5) * .12;
-      const lift = v < -.4 ? .006 : v > .4 ? .01 : .02;
+      const lift = v < -.4 ? .012 : v > .4 ? .014 : .03;
       fPos.setXYZ(i, x, hAt(x, Math.max(z, z0)) + lift, z);
     }
     fPos.needsUpdate = true; fGeo.computeVertexNormals(); fGeo.computeBoundingSphere();
   }
 
   /* =================== الجزمة جنب السرير =================== */
-  const shoeM = new THREE.MeshStandardMaterial({ color: '#2e2f33', roughness: .6 }), soleM = new THREE.MeshStandardMaterial({ color: '#f1f1ef', roughness: .7 });
-  function makeShoes() {
-    const g = new THREE.Group();
-    [-.07, .07].forEach((x, i) => {
-      const s = new THREE.Group();
-      const sole = new THREE.Mesh(new THREE.BoxGeometry(.1, .025, .27), soleM); sole.position.y = .0125; s.add(sole);
-      const up = new THREE.Mesh(new THREE.SphereGeometry(.07, 12, 8), shoeM); up.scale.set(.72, .55, 1.85); up.position.set(0, .045, .01); s.add(up);
-      s.position.set(x, 0, i ? .02 : -.01); s.rotation.y = i ? -.12 : .18; g.add(s);
-    });
-    g.traverse(o => { if (o.isMesh) o.castShadow = true; }); g.visible = false; B0.add(g); return g;
-  }
-  const shoes = { '-1': ONE ? new THREE.Object3D() : makeShoes(), '1': makeShoes() };
+  function bedShoes() { const g = makeShoes('#3a3c42'); g.visible = false; B0.add(g); return g; }
+  const shoes = { '-1': ONE ? new THREE.Object3D() : bedShoes(), '1': bedShoes() };
   shoes['-1'].position.set(-1.12, -B0.position.y, .5); shoes['1'].position.set(ONE ? (ctx.shoeX || .72) : 1.12, -B0.position.y, .5);
 
   // الدباديب: لما حد ينام في ناحيتها بتنزل تقعد على الأرض جنب السرير، بدل ما تبقى جوه راسه (نسخة 167)
@@ -344,7 +335,7 @@ export function initSleep(ctx) {
     // اللي نايم على السرير بالبيجامة ومن غير الكوتشي، حتى لو حبيبك مش أونلاين أو لسه مغيّرش
     const onB = new Set(list.map(e => e.c));   // أي حد متمدد: من غير جزمة
     const sl = new Set(list.filter(e => e.sleep).map(e => e.c));
-    for (const c of ctx.allChars()) { if (c.sleepDress) c.sleepDress(sl.has(c)); if (c.socks) c.socks(sl.has(c) || onB.has(c) || (c.mode === 'nap' && !!c.pose && !c._nap)); }
+    for (const c of ctx.allChars()) { if (c.sleepDress) c.sleepDress(sl.has(c)); if (c.socks) c.socks(sl.has(c) || onB.has(c) || !!c._napSock); }
     shoes['-1'].visible = list.some(e => e.side < 0);
     shoes['1'].visible = list.some(e => e.side > 0);
     wakeCheck();

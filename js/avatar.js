@@ -99,7 +99,7 @@ const CLOTH_REF = { rb_m_1: [.307, .169, .337], rb_m_2: [.14, .357, .303], rb_m_
 export const hairLit = f => f.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n if (dot(normal, vViewPosition) < 0.) normal = -normal;').replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n material.specularColor *= .45; material.specularF90 = .05;');
 export function matteHair(mt) { if (mt.userData.matte) return mt; mt.userData.matte = 1; mt.onBeforeCompile = sh => { sh.fragmentShader = hairLit(sh.fragmentShader); }; mt.customProgramCacheKey = () => 'hair190'; mt.needsUpdate = true; return mt; }
 const clothMasks = {};
-const clothMaskOf = n => clothMasks[n] || (clothMasks[n] = (() => { const t = texL.load(`models/${n}_cloth.png?v=1`); t.flipY = false; t.colorSpace = THREE.NoColorSpace; return t; })());
+const clothMaskOf = n => clothMasks[n] || (clothMasks[n] = (() => { const t = texL.load(`models/${n}_cloth.png?v=2`); t.flipY = false; t.colorSpace = THREE.NoColorSpace; return t; })());
 function dressRb(ch, m, name) {
   const ref = CLOTH_REF[name] || [.33, .33, .3];
   const U = ch.rbU = { uCM: { value: clothMaskOf(name) }, uTop: { value: new THREE.Color() }, uBot: { value: new THREE.Color() }, uShoe: { value: new THREE.Color() }, uK: { value: 0 }, uPat: { value: 0 }, uSock: { value: 0 }, uRef: { value: new THREE.Vector3(...ref) } };
@@ -126,7 +126,7 @@ function dressRb(ch, m, name) {
           diffuseColor.rgb = mix(diffuseColor.rgb, bt * clamp(lum / uRef.y, .55, 1.3), ck.g);
           diffuseColor.rgb = mix(diffuseColor.rgb, uShoe * clamp(lum / uRef.z, .5, 1.3), ck.b);
         }
-        if (uSock > 0.5) { float sk = texture2D(uCM, vMapUv).b; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62, .60, .56) * (.94 + .06 * step(.5, fract(vMapUv.y * 90.0))), sk); }`);
+        if (uSock > 0.5) { float sk = texture2D(uCM, vMapUv).b; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.20, .22, .27) * (.90 + .10 * step(.5, fract(vMapUv.y * 90.0))), sk); }`);
     };
     mt.customProgramCacheKey = () => 'rbcloth';
     mt.userData.own = 1;
@@ -278,7 +278,10 @@ export class Avatar extends Character {
     else { this._outfitOn = null; if (!this._bathDr) this.applyOutfit(true); }
   }
   // متمدد: شراب مكان الجزمة (كان بيبان نايم بالكوتشي)
-  socks(on) { const U = this.rbU; if (U && U.uSock.value !== (on ? 1 : 0)) U.uSock.value = on ? 1 : 0; }
+  socks(on) {
+    const U = this.rbU; if (!U || U.uSock.value === (on ? 1 : 0) || !this.model) return; U.uSock.value = on ? 1 : 0;
+    for (const s of ['L', 'R']) { const f = this.model.getObjectByName(`Bip01_${s}_Foot`); if (f) f.scale.set(1, on ? .8 : 1, on ? .86 : 1); }   // القدم من غير نعل: أرفع من الجزمة
+  }
   // البُرنس/الفوطة: اللبس اللي تحت يبقى جلد (أو لون البُرنس) والجزمة شبشب حمام — cols = [فوق, تحت, رجلين] أو null
   bathDress(cols) {
     if (!this.rbU) return;
@@ -601,7 +604,7 @@ export class Avatar extends Character {
       if (this._lm !== 'dance' || !this.danceClip) { const opts = ['dance', 'dance2', 'dance3'].filter(c => this.clips[c]); this.danceClip = opts[(Math.random() * opts.length) | 0]; }
       clip = this.danceClip;
     }
-    if (this._bedPose && (mode === 'sleep' || mode === 'lie')) clip = 'idle';   // على السرير: بنظبط النومة بنفسنا (sleep.js)
+    if ((this._bedPose && (mode === 'sleep' || mode === 'lie')) || (this._napPose && mode === 'nap')) clip = 'idle';   // على السرير: بنظبط النومة بنفسنا (sleep.js)
     this._lm = mode;
     if (this.carry && (mode === 'idle' || mode === 'hand')) clip = 'holding-both';
     const hb = !!(this.holdBoth && this.rb && this.clips && this.clips['holding-both'] && (mode === 'idle' || mode === 'walk' || mode === 'hand'));
@@ -626,7 +629,7 @@ export class Avatar extends Character {
     const B = this.body; B.position.set(0, 0, 0); B.rotation.set(0, 0, 0);
     if (mode === 'dance' && this.rb) B.rotation.y = Math.sin(this.t * 2.6) * .12;   // من غير نطّ الجسم كله: القدم على الأرض (نسخة 190)
     if (mode === 'dance' && !this.real) { B.position.y = Math.abs(Math.sin(this.t * 6)) * .12; B.rotation.y = Math.sin(this.t * 3) * .7; }
-    if (this.rb && mode === 'nap') { const N = window.__nap || NAP; B.rotation.order = 'YXZ'; B.rotation.set(-Math.PI / 2, N[0], 0); B.position.set(N[1] - (this.g === 'f' ? .15 : .02), N[2], N[3]); }
+    if (this.rb && mode === 'nap' && !this._napPose) { const N = window.__nap || NAP; B.rotation.order = 'YXZ'; B.rotation.set(-Math.PI / 2, N[0], 0); B.position.set(N[1] - (this.g === 'f' ? .15 : .02), N[2], N[3]); }
     else if (this.rb && ['sleep', 'lie', 'slip'].includes(mode)) { B.rotation.order = 'YXZ'; B.rotation.set(-Math.PI / 2, 0, 0); B.position.y = .12; B.position.z = mode === 'slip' ? .9 : .3; }
     else if (['sleep', 'lie', 'nap'].includes(mode)) { B.position.y = this.real ? .02 : SLEEP.y; B.rotation.y = SLEEP.r; B.position.z = this.real ? -.45 : SLEEP.z; }
     if (this.rb && mode === 'swing') B.position.y = .01 - BUTT;

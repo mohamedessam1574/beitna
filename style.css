@@ -936,3 +936,10 @@ html body #extPutBtn,html body #callFireBtn{right:calc(env(safe-area-inset-right
 .fpsrow{display:flex;gap:8px;margin-top:10px}.fpsrow .btn{flex:1;margin:0;padding:9px 4px;line-height:1.35}.fpsrow small{display:block;font-size:12px;font-weight:600;opacity:.8}
 .fpscnt{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:start}.fpscnt i{flex:none;width:46px;height:26px;border-radius:99px;background:rgba(0,0,0,.22);position:relative;transition:background .15s}.fpscnt i::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}.fpscnt i.on{background:#2f9e5b}.fpscnt i.on::after{transform:translateX(20px)}
 #fpsN{position:fixed;z-index:95;left:calc(env(safe-area-inset-left) + 26px);bottom:calc(env(safe-area-inset-bottom) * .3 + 2px);min-width:26px;padding:1px 6px;border-radius:7px;background:rgba(14,18,24,.62);color:#fff;font:800 12px/16px Cairo,system-ui,sans-serif;font-variant-numeric:tabular-nums;text-align:center;pointer-events:none}
+
+/* قطر الموت (نسخة 195): نقط الشجاعة وصورة النزلة */
+.co-hud .co-m{opacity:0;transform:translateY(-6px);transition:opacity .2s,transform .2s;background:rgba(142,21,25,.86);border-radius:12px;padding:5px 14px;font-weight:800;font-size:14px}
+.co-hud .co-m.on{opacity:1;transform:none}
+.co-ph{width:100%;max-width:340px;max-height:44vh;object-fit:contain;border-radius:12px;display:block;margin:6px auto}
+.album .al-ph{width:100%;border-radius:10px;display:block;margin:2px 0 8px;aspect-ratio:900/862;background:#e8d9b4}
+@media (orientation:landscape) and (max-height:520px){.co-end.ph{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;align-items:center}.co-end.ph .co-ph{grid-column:1;grid-row:1/span 6;max-height:78vh;margin:0 auto}.co-end.ph>:not(.co-ph){grid-column:2;margin:3px 0}.co-end.ph .bp-s.big i{font-size:28px}}

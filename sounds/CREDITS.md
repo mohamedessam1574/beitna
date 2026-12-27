@@ -52,3 +52,5 @@ One sound has no free recording yet and is still generated in code: the zaghrout
 ## معمول للعبة نفسها (نسخة 154)
 
 `radio_calm`, `radio_shaabi`, `radio_love` ومعاهم `skid` و`fair_music` و`coaster` و`clack`: ألحان وأصوات أصلية اتعملت بالكود مخصوص للعبة، مش مأخوذة من أي أغنية.
+
+`co_wind`، `co_drone`، `co_heart`، `co_sting`، `co_slam`، `co_launch`، `co_growl` (نسخة 197، قطر الموت): أصوات أصلية اتعملت بالكود مخصوص للعبة.

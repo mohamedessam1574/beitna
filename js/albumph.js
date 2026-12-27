@@ -1,0 +1,4 @@
+// 📸 صور في الألبوم (نسخة 195): النص في album/{id}، والصورة لوحدها في albumph/{ph} وبتنزل لما الألبوم يتفتح بس
+const OK = u => typeof u === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(u), have = new Map();
+export const phTag = a => (a && typeof a.ph === 'string' && /^[a-z0-9]+$/i.test(a.ph) ? `<img class="al-ph" data-aph="${a.ph}" alt="">` : '');
+export function phFill(net, root = document) { root.querySelectorAll('img[data-aph]').forEach(im => { const id = im.dataset.aph; if (have.has(id)) { im.src = have.get(id); return; } let off = null, done = 0; const end = v => { if (done) return; done = 1; if (OK(v)) { have.set(id, v); document.querySelectorAll(`img[data-aph="${id}"]`).forEach(x => { x.src = v; }); } setTimeout(() => off && off(), 0); }; off = net.on('albumph/' + id, v => { if (v) end(v); }); setTimeout(() => end(null), 15000); }); }

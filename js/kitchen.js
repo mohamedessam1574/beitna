@@ -1,8 +1,9 @@
 // 🍳 المطبخ بجد: تطبخ بخطوات (التلاجة ← الرخامة ← البوتاجاز)، الأكل يستوي بوقت وممكن يتحرق،
 // تغرفه في طبق وتشيله في إيدك، وتأكّل حبيبك بالمعلقة. وكمان شاي وقهوة، غطا لو نام، وببرونة للنونة.
-import { K } from './kind.js?v=196';
+import { phTag, phFill } from './albumph.js?v=197';
+import { K } from './kind.js?v=197';
 import * as THREE from 'three';
-import { initChop } from './chop.js?v=196';
+import { initChop } from './chop.js?v=197';
 
 export const DISHES = {
   eggs: { n: 'بيض مقلي', ic: '🍳', ing: ['🥚', '🧈'], chop: false, cook: 30, h: 30, food: '#f4d25a', bits: ['#ffffff', '#f0a92a'], raw: ['#f3ead8', '#f7e07a'] },
@@ -845,9 +846,9 @@ export function initKitchen(ctx) {
   /* =================== الألبوم =================== */
   function albumPanel() {
     const list = Object.values(album).filter(a => a && a.text).sort((a, b) => b.t - a.t).slice(0, 80);
-    const html = list.length ? `<div class="album">${list.map(a => `<div>${esc(a.text)}<small>${new Date(a.t).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' })}</small></div>`).join('')}</div>`
+    const html = list.length ? `<div class="album">${list.map(a => `<div>${phTag(a)}${esc(a.text)}<small>${new Date(a.t).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' })}</small></div>`).join('')}</div>`
       : '<p style="color:var(--muted)">لسه مفيش ذكريات. اطبخوا لبعض، اعملوا شاي، وروحوا خروجات 💕</p>';
-    ctx.openPanel('album', '📸 ألبوم ذكرياتنا', html);
+    ctx.openPanel('album', '📸 ألبوم ذكرياتنا', html); phFill(net);
   }
 
   /* =================== كل فريم =================== */

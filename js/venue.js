@@ -1,14 +1,15 @@
 // 🎟️ أدوات مشتركة لأماكن الخروجات الحقيقية (نسخة 157): كاتب أشكال، ناس، حيطان بتختفي من ورا الكاميرا، ولوحات
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { rbx } from './car.js?v=196';
-import { createCrowd } from './crowd.js?v=196';
-import { Grid } from './path.js?v=196';
+import { rbx } from './car.js?v=197';
+import { createCrowd } from './crowd.js?v=197';
+import { Grid } from './path.js?v=197';
 
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t, sm = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 export const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-export const cv = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f && f(c.getContext('2d'), w, h); return c; };
+// cpu: اللوحة تتحفظ في ذاكرة الجهاز نفسه، عشان الآيفون ساعات كان بيرسم اليافطات سودا فاضية (نسخة 197)
+export const cv = (w, h, f, cpu) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f && f(c.getContext('2d', cpu ? { willReadFrequently: true } : undefined), w, h); return c; };
 export const tex = (c, rx = 0, ry = 0) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (rx) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); } return t; };
 const _c = new THREE.Color();
 export const place = (g, x, y, z, rx = 0, ry = 0, rz = 0) => { if (rx || ry || rz) g.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ'))); return g.translate(x, y, z); };
@@ -32,7 +33,7 @@ export function wall(a, b, y0, y1, map, o = {}) { // من a لـ b (x,z)، وا�
   const m = new THREE.Mesh(g, map.isMaterial ? map : new THREE.MeshStandardMaterial({ map, roughness: .9 })); m.position.set((a[0] + b[0]) / 2, (y0 + y1) / 2, (a[1] + b[1]) / 2); m.rotation.y = Math.atan2(-(b[1] - a[1]), b[0] - a[0]); if (o.flip) m.rotation.y += Math.PI; m.receiveShadow = true; return m;
 }
 export function floorQ(x0, z0, x1, z1, y, mat, s = 2) { const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2), u = g.attributes.uv, p = g.attributes.position; for (let i = 0; i < u.count; i++) u.setXY(i, (p.getX(i) + (x0 + x1) / 2) / s, (p.getZ(i) + (z0 + z1) / 2) / s); const m = new THREE.Mesh(g, mat); m.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); m.receiveShadow = true; m.userData.floor = true; return m; }
-export function sign(txt, { w = 512, h = 128, bg = '#7a0f18', fg = '#ffe9b0', font = 800, size = 62, sub = '', border = '#e8c15a' } = {}) { return cv(w, h, g => { g.fillStyle = bg; g.fillRect(0, 0, w, h); if (border) { g.strokeStyle = border; g.lineWidth = 7; g.strokeRect(6, 6, w - 12, h - 12); } g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `${font} ${size}px Cairo,sans-serif`; g.fillText(txt, w / 2, h * (sub ? .38 : .52), w - 40); if (sub) { g.font = `700 ${size * .5}px Cairo,sans-serif`; g.fillText(sub, w / 2, h * .74, w - 40); } }); }
+export function sign(txt, { w = 512, h = 128, bg = '#7a0f18', fg = '#ffe9b0', font = 800, size = 62, sub = '', border = '#e8c15a' } = {}) { return cv(w, h, g => { g.fillStyle = bg; g.fillRect(0, 0, w, h); if (border) { g.strokeStyle = border; g.lineWidth = 7; g.strokeRect(6, 6, w - 12, h - 12); } g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `${font} ${size}px Cairo,sans-serif`; g.fillText(txt, w / 2, h * (sub ? .38 : .52), w - 40); if (sub) { g.font = `700 ${size * .5}px Cairo,sans-serif`; g.fillText(sub, w / 2, h * .74, w - 40); } }, 1); }
 export const panel = (c, w, h, x, y, z, ry = 0, glow = 0) => { const t = c.isTexture ? c : tex(c), m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), glow ? new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: '#ffffff', emissiveIntensity: glow, roughness: .5 }) : new THREE.MeshStandardMaterial({ map: t, roughness: .6 })); m.position.set(x, y, z); m.rotation.y = ry; return m; };
 
 /* ---------- ناس ماشية في المكان: نفس المكان عند الاتنين لأنه محسوب من ساعة الشبكة ---------- */

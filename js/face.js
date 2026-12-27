@@ -92,7 +92,7 @@ function rot(F, n, ang) {
 
 /* e: { lid 0..1 مقفولة، jaw 0..1 مفتوح، smile -1..1، sad 0..1، mad 0..1، tired, pale, nose, hot 0..1 } */
 export function face(c, e, dt) {
-  const F = skinFace(c); if (!F) return;
+  const F = skinFace(c); if (!F) return; if (c._fxe) e = { ...e, ...c._fxe };   // تعبير لحظي من لعبة شغالة (صرخة قطر الموت)
   const C = F.cur, T = F.tint, k = Math.min(1, dt * 7), kt = Math.min(1, dt * 1.2);
   // الرمش: كل كام ثانية، والتعبان بيرمش أبطأ وأكتر
   const tired = e.tired || 0;
@@ -102,7 +102,7 @@ export function face(c, e, dt) {
   const lid = SLEEPY.has(c.mode) || e.shut ? 1 : Math.min(.62, tired * .42 + (e.lid || 0));
   C.lid += (lid - C.lid) * k; C.jaw += ((e.jaw || 0) - C.jaw) * Math.min(1, dt * 9); C.smile += ((e.smile || 0) - C.smile) * k; C.sad += ((e.sad || 0) - C.sad) * k; C.mad += ((e.mad || 0) - C.mad) * k;
   // قفلة النوم كاملة على كل وش، والجفن قدام العين نفسها (في وش منهم العين كانت بتطلع من الجفن وهو مقفول)
-  const as = c.modelName === 'rb_m_2', Z = 1 + (as ? .02 : .18) * Math.max(0, C.lid - .62) / .38, L = Math.max(C.lid * Z, bl, C.jaw * .55), S = C.sad, J = C.jaw, M = C.smile, A = C.mad, u = c.g === 'f' ? .92 : 1;
+  const as = c.modelName === 'rb_m_2', Z = 1 + (as ? .02 : .18) * Math.max(0, C.lid - .62) / .38, L = Math.max(C.lid * Z, bl, C.jaw * (e.wide ? .12 : .55)), S = C.sad, J = C.jaw, M = C.smile, A = C.mad, u = c.g === 'f' ? .92 : 1;
   for (const s of ['L', 'R']) {
     const z = s === 'L' ? 1 : -1;
     off(F, s + 'EyeBlinkTop', -.0125 * u * L + .001 * A, (as ? .004 : .002) * L, 0);

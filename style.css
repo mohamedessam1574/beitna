@@ -981,3 +981,7 @@ html body #extPutBtn,html body #callFireBtn{right:calc(env(safe-area-inset-right
 }
 @media (max-width:345px) and (orientation:portrait){.sheet{grid-template-columns:repeat(5,52px)}}
 body.menu-on #tvRemote,body.menu-on .holdbar:not(.slim),body.menu-on .standbtn,body.menu-on .wedbar,body.menu-on .funbar,body.menu-on .coupbar{visibility:hidden}
+/* تنبيه الباب ميغطيش على ورقة الأرقام ولا على عنوان القايمة بالعرض */
+body.stat-on #doorstack{visibility:hidden}
+@media (min-aspect-ratio:13/10) and (max-height:520px){body.menu-on #doorstack{right:calc(env(safe-area-inset-right) + 460px);justify-content:flex-end}}
+@media (min-aspect-ratio:13/10) and (max-height:520px) and (max-width:720px){body.menu-on #doorstack{visibility:hidden}}

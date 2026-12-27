@@ -1,0 +1,29 @@
+new chromium 20s both in
+new chromium 26s open a {"fps":11.5,"p95":363,"max":2909,"over50":60,"js":23.6}
+new chromium 26s open b {"fps":18,"p95":206,"max":1139,"over50":28,"js":23.5}
+new chromium 34s home without her a {"fps":39,"p95":66,"max":381,"over50":28,"js":7.5}
+new chromium 34s home without her b {"fps":39.6,"p95":68,"max":348,"over50":30,"js":6.9}
+new chromium 35s CON b THREE.PropertyBinding: No target node found for track: Bip01_Footsteps.position.
+new chromium 35s CON b THREE.PropertyBinding: No target node found for track: Bip01_Footsteps.quaternion.
+new chromium 35s CON a THREE.PropertyBinding: No target node found for track: Bip01_Footsteps.position.
+new chromium 35s CON a THREE.PropertyBinding: No target node found for track: Bip01_Footsteps.quaternion.
+new chromium 41s - a {"fps":30.3,"p95":113,"max":489,"over50":21,"js":12.2}
+new chromium 41s - b {"fps":32,"p95":97,"max":473,"over50":20,"js":10.8}
+new chromium 49s dish a {"fps":30.1,"p95":76,"max":208,"over50":49,"js":9}
+new chromium 49s dish b {"fps":31.7,"p95":70,"max":174,"over50":48,"js":7.7}
+new chromium 49s dish ["dishes","dishes",["dishes"]]
+new chromium 49s CON a THREE.PropertyBinding: No target node found for track: Bip01_Footsteps.position.
+new chromium 49s CON a THREE.PropertyBinding: No target node found for track: Bip01_Footsteps.quaternion.
+new chromium 49s CON b THREE.PropertyBinding: No target node found for track: Bip01_Footsteps.position.
+new chromium 49s CON b THREE.PropertyBinding: No target node found for track: Bip01_Footsteps.quaternion.
+new chromium 51s - a {"fps":30.4,"p95":71,"max":78,"over50":11,"js":9.2}
+new chromium 51s - b {"fps":31.6,"p95":71,"max":78,"over50":11,"js":7.8}
+new chromium 60s wash a {"fps":39.9,"p95":67,"max":81,"over50":35,"js":8.1}
+new chromium 60s wash b {"fps":39.8,"p95":67,"max":79,"over50":35,"js":8.9}
+new chromium 60s wash ["laundry","laundry",["wash"]]
+new chromium 62s - a {"fps":29.7,"p95":72,"max":80,"over50":9,"js":8.4}
+new chromium 62s - b {"fps":30.3,"p95":72,"max":73,"over50":9,"js":8}
+new chromium 73s line a {"fps":28.2,"p95":75,"max":86,"over50":69,"js":5.1}
+new chromium 73s line b {"fps":28.8,"p95":75,"max":86,"over50":71,"js":4.7}
+new chromium 73s line ["hang","hang",["line"]]
+new chromium 73s END

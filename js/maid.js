@@ -1,4 +1,4 @@
-// 🧹 دادة سعاد (نسخة 142، واتعملت من أول وجديد في 210 بطلب محمد: «عايزها تكون واقعية أكتر»): تأجّروها من المحل (خدمات) باليوم أو بالشهر.
+// 🧹 دادة سعاد (نسخة 142، واتعملت من أول وجديد في 211 بطلب محمد: «عايزها تكون واقعية أكتر»): تأجّروها من المحل (خدمات) باليوم أو بالشهر.
 // ست كبيرة بطرحة وجلابية، بتيجي الصبح بالشال وشنطتها، تعلّقهم وتلبس المريلة، وتبص البيت محتاج إيه وتبدأ بيه: التراب الحقيقي بتاع الأرض
 // (house.js) بيروح مكان ما بتكنس، والمواعين بتقل طبق طبق، والزبالة بتطلع لصندوق الشارع، وتكوي وتنفّض. بالليل تلبس شالها وتروّح.
 // لو حد نايم بتشتغل على طراطيف صوابعها وبعيد عنه، ولو حد تعبان بتعمله شوربة وتوديهاله، ولو زعلانين بتصلّح بينكم.
@@ -10,13 +10,14 @@ import { face } from './face.js?v=213';
 import { DISHES } from './kitchen.js?v=213';
 import { initMaidAct, HOOK } from './maidact.js?v=213';
 import { initMaidTalk } from './maidtalk.js?v=213';
+import * as CH from './maidchore.js?v=213';
 
 const NAME = 'دادة سعاد';
 const DAY_PRICE = 80, MONTH_PRICE = 1500;
 const START_H = 9, END_H = 20;
 const STREET = [-2.2, 17.2], PORCH = [-3.95, 7.7], INSIDE = [-4, 5.1];
 const ACT_CLIP = { dishes: 'dishes', laundry: 'laundry', take: 'take', give: 'give', scared: 'scared', open: 'take' };   // حركات جاهزة، والباقي بيترسم في maidact
-const SLEEP = new Set(['sleep', 'nap']), STAY = new Set(['pray', 'rug', 'rug0', 'iron', 'setup', 'pack', 'don', 'doff', 'stir', 'dishes', 'wipe', 'hang', 'dip', 'panin', 'offer', 'laundry']);
+const SLEEP = new Set(['sleep', 'nap']), STAY = new Set(['pray', 'rug', 'rug0', 'iron', 'setup', 'pack', 'don', 'doff', 'stir', 'dishes', 'wipe', 'hang', 'dip', 'panin', 'offer', 'laundry', 'cdish', 'cwash', 'cline', 'ctake']);
 const fmtH = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }), fmtD = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' });
 const cairoH = ms => { const p = fmtH.formatToParts(new Date(ms)); return +p.find(x => x.type === 'hour').value + +p.find(x => x.type === 'minute').value / 60; };
 const cairoD = ms => fmtD.format(new Date(ms));
@@ -146,7 +147,7 @@ export function initMaid(ctx) {
     let n = null; while (attn && now() < attn.till) { chk(tk); if (has() && !kidJob) throw KID; if (n !== attn.n) { n = attn.n; const p = people().find(q => q[0] === attn.u), ry = p ? Math.atan2(p[1].pos.x - c().pos.x, p[1].pos.z - c().pos.z) : c().yaw; await step({ act: 'talk', g: attn.g, ry: r2(ry), dur: Math.max(1.5, r2((attn.till - now()) / 1000)), ...(attn.g === 'kid' ? { hold: null } : {}) }); } await wait(150); }
     attn = null;
   }
-  const FIXED = new Set(['don', 'doff', 'offer', 'tip', 'pray', 'scared', 'sit', 'setup']);
+  const FIXED = new Set(['don', 'doff', 'offer', 'tip', 'pray', 'scared', 'sit', 'setup', 'cline', 'ctake']);
   async function hold(sec) {
     const tk = flow; let end = now() + sec * 1000; for (;;) {
       await wait(150); chk(tk); if (has() && !kidJob) throw KID; const t = now(); if (t >= end) return;
@@ -216,12 +217,20 @@ export function initMaid(ctx) {
     if (!mop && last) { if (r === 'liv' && ctx.feathers && ctx.feathers() > 0) { ctx.sweepFeathers && ctx.sweepFeathers(); say('لمّيت الريش اللي كان على الأرض 🪶'); } if (!AI.w || !AI.w.pile) await step({ w: W({ pile: [r2(last[0] + Math.sin(last[2]) * .62), r2(last[1] + Math.cos(last[2]) * .62), 1] }) }); await doFor('panin', 5.4, { ry: r2(last[2]) }); await step({ w: W({ pile: null }) }); if (await goItem('kbin')) { await doFor('tip', 2.6); await tx('bin', .3); } }
     await light(r, 0); if (await goItem('cleanup')) await doFor('take', .9); await step({ hold: null, w: W({ bucket: null, pan: null, pile: null }) }); if (any) { await tx(r, -v0); await mark({ ['sw_' + r]: now() }); } tired += 1; return any > 0;
   }
+  // شغلانة من بتاعة إيديكم (chore.js): بنبعت بدايتها بس، والموبايلين بيرسموها. لو حد فيكم سبقها على نفس المكان بتسيبهوله
+  const chores = () => (ctx.chores && ctx.chores()) || null, share = (k, v) => net.setShared(k, v);
+  async function chore(act, sec, x = {}) {
+    const id = CH.ITEM[act], sp = I(id).spots[0]; if (using(id)) return false; await step({ act, dur: sec, hold: null, ry: sp.ry ?? faceTo(I(id).x, I(id).z), ...x });
+    for (let t = 0; t < sec; t += .5) { await hold(Math.min(.5, sec - t)); if (using(id)) { await step({}); return false; } } return true;
+  }
+  // المواعين: طبق طبق بالإسفنجة والرغوة، ويقف على الصفّاية
   async function dishes() {
-    if (!await goItem('ksink')) return false; sfx('tapOn', { at: c().pos, vol: quiet() ? .15 : .5 }); let n = Math.max(1, (H && H.p) || 0), brk = !dayN.broke && (hash('plate' + today() + (M?.id || '')) < .18 || window.__maidBreak);
-    while (n > 0) { await doFor('dishes', 4.2); await tx('wash', 1); n = Math.min(n - 1, (H && H.p) || 0);
+    if (!chores() || !await goItem('ksink')) return false; const n = Math.max(1, Math.round((H && H.p) || 0)), L = CH.listOf(n).join(''), sd = 1296 + Math.floor(Math.random() * 40000); let brk = !dayN.broke && (hash('plate' + today() + (M?.id || '')) < .18 || window.__maidBreak);
+    for (let i = 0; i < L.length; i++) {
+      if (!await chore('cdish', CH.dishDur(L[i]), { L, sd, i })) return i > 0; const k = Math.round((i + 1) * n / L.length) - Math.round(i * n / L.length); if (k) await tx('wash', k); share('rack', { t: now(), k: L.slice(0, i + 1) });
       if (brk) { brk = false; await mark({ broke: 1 }); const sx = r2(c().pos.x - .55), sz = r2(c().pos.z); await step({ act: 'scared', w: W({ crash: [sx, sz] }) }); await hold(1); say('يا خبر أبيض! الطبق وقع مني… هلمّه حالًا 😥'); await hold(1.8); await step({ hold: null, w: W({ pan: 1 }) }); if (await corner('broom')) { await walkTo(sx - .2, sz + .3); const ry = faceTo(sx, sz); await step({ ry, w: W({ pan: 1, pile: [sx, sz, .7] }) }); await doFor('panin', 5, { ry }); await step({ w: W({ pile: null, crash: null }) }); if (await goItem('kbin')) { await doFor('tip', 2.6); await tx('bin', .4); } if (await goItem('cleanup')) await doFor('take', .9); } await step({ hold: null, w: W({ pan: null, crash: null, pile: null }) }); if (!await goItem('ksink')) return true; }
     }
-    sfx('tapOff', { at: c().pos, vol: .4 }); await step({}); await mark({ dish: now() }); return true;
+    await step({}); await mark({ dish: now() }); return true;
   }
   async function trash() {
     if (!await goItem('kbin')) return false; await doFor('take', 1.3); sfx('cloth', { at: c().pos, vol: .6 }); await tx('empty'); await step({ hold: 'trash' }); ctx.frontOpen(14000);
@@ -248,9 +257,25 @@ export function initMaid(ctx) {
     for (let i = 0; i < 3; i++) { await doFor('iron', 11.5, { ry, w: W({ left: n - i - 1, done: i }) }); await step({ ry, w: W({ done: i + 1 }) }); if (i === 1 && !quiet()) await doFor('back', 3.4, { ry }); }
     await doFor('pack', 1.4, { ry }); await step({ hold: 'fboard2', w: W({ board: null, bk: null, left: null, done: null }) }); if (!roomBusy('bed') && await goItem('wardrobe')) { await doFor('take', 1.3); sfx('drawer', { at: c().pos, vol: quiet() ? .1 : .4 }); } await step({ hold: null }); await mark({ iron: now() }); return true;
   }
-  async function laundry() {
-    if (!await goItem('washer')) return false; await doFor('laundry', 6); await step({ hold: 'basket' }); const cl = I('clothes'); ctx.frontOpen(15000);
-    if (cl && await walkTo(cl.spots[0].ax, cl.spots[0].az)) { await doFor('hang', 10.2, { ry: faceTo(cl.x, cl.z) }); ctx.setClothes && ctx.setClothes(true); } await step({ hold: null }); ctx.frontOpen(15000); await walkTo(INSIDE[0], INSIDE[1]); await mark({ wash: now() }); return true;
+  // الغسيل: ترمي الهدوم في الغسالة وتشغّلها، وتكمّل شغلها، ولما تخلص تطلّع السبت وتنشر على الحبل بالمشابك
+  const washS = () => chores() ? chores().wash() : 'x', carrying = () => people().some(p => p[2] && p[2].hold === 'lbasket');
+  const ODD = { m: 'لقيت موبايل وسط الهدوم! الحمد لله إني بصّيت الأول 📱', r: 'ريموت التلفزيون كان مستخبي في الهدوم 😄', w: 'في محفظة كانت منسية في البنطلون، حطيتها فوق الغسالة 👛' };
+  async function laundry(ask) {
+    const s = washS(); if (s === 'x') return false; if (s === 'done' || s === 'out') return hangUp(); if (s === 'run') { if (ask) say('الغسالة لسه بتلف، أول ما تخلص هنشره على الحبل 👕'); await hold(.3); return true; }
+    if (!await goItem('washer')) return false; const sd = 40 + Math.floor(Math.random() * 1200); if (washS() !== '' || !await chore('cwash', CH.WASH, { sd })) return false;
+    if (washS() === '') { share('wash', { s: 'run', t: now(), f: 0, p: 0, m: 1 }); if (Math.random() < .5 && !quiet()) say(ODD[CH.oddOf(sd)]); else if (ask) say('شغّلتها، ولما تخلص هطلع أنشره 🧺'); } await step({}); await mark({ wash: now() }); return true;
+  }
+  async function hangUp() {
+    let mine = false; const back = () => { if (mine && washS() === 'out') share('wash', { s: 'out', t: now(), m: 1 }); };   // سابته في النص: السبت بيفضل جنب الحبل
+    try {
+      if (!['done', 'out'].includes(washS()) || carrying() || using('clothes')) return false; const cl = I('clothes'), sp = cl.spots[0];
+      if (washS() === 'done') { if (!await goItem('washer')) return false; await doFor('take', 1.2); if (washS() !== 'done') return false; mine = true; share('wash', { s: 'out', t: now(), c: 1, m: 1 }); sfx('cloth2', { at: c().pos, vol: .5 }); await step({ hold: 'lbasket' }); }
+      ctx.frontOpen(15000); if (!await walkTo(sp.ax, sp.az) || washS() !== 'out' || using('clothes') || (carrying() && !mine)) return false; mine = true;
+      if (ctx.clothesUp && ctx.clothesUp()) {   // الناشف الأول: بتلمّه على ترابيزة التطبيق
+        if (!await chore('ctake', CH.TAKET)) return false; ctx.setClothes(false); share('fold', { t: now() }); const ft = I('ftable'); await step({ hold: 'lbasket' }); if (ft && await walkTo(ft.spots[0].ax, ft.spots[0].az)) { await doFor('take', 1, { ry: faceTo(ft.x, ft.z) }); await step({ hold: null }); } if (!await walkTo(sp.ax, sp.az)) return false;
+      }
+      if (!await chore('cline', CH.LINET)) return false; ctx.setClothes(true); share('wash', { s: '', t: now() }); mine = false; await step({ hold: null }); await mark({ hang: now() }); ctx.frontOpen(15000); await walkTo(INSIDE[0], INSIDE[1]); return true;
+    } finally { back(); }
   }
   const favs = () => people().map(p => TK.mem(p[0]).fav).filter(Boolean);
   async function cook(r) {
@@ -348,13 +373,13 @@ export function initMaid(ctx) {
     const z = P.find(([u, ch]) => { const e = zOf(u); return e && e.sv > 14 && !SLEEP.has(ch.mode); }); if (z && P.length > 1 && now() - (D.peace || 0) > 2 * 3600e3) add('peace', 110, () => peace(z[0]));
     for (const r of ['liv', 'kit', 'bed', 'bath', 'baby']) { if (roomBusy(r) || (r === 'bed' && q)) continue; const v = dirt(r), k = 'sw_' + r, mop = r === 'kit' || r === 'bath'; let s = v > 16 ? 26 + v * .8 : !D[k] ? 24 - ['liv', 'kit', 'bath', 'bed', 'baby'].indexOf(r) : 0; if (s && !D[k] && hate.has(mop ? 'mop' : 'dust')) s += 45; if (q && !mop) s *= .5; add('c_' + r, s, () => clean(r)); }
     const p = (H && H.p) || 0, b = (H && H.b) || 0; if (p > 0) add('dish', (q ? 12 : 30) + p * 6 + (hate.has('dish') ? 45 : 0), dishes); if (b >= 1) add('trash', 20 + b * 7 + (b >= HOUSE.bin - .5 ? 40 : 0) + (hate.has('bin') ? 45 : 0), trash);
-    if (!D.cook && h >= 12.6 && !table) add('cook', 85, () => cook()); if (!D.wash && h >= 10.3) add('wash', 34, laundry); if (!D.iron && (D.wash || h > 11.5)) add('iron', 33 + (q ? 25 : 0), iron); if (!D.dust) add('dust', 28 + (q ? 30 : 0), dust);
+    if (!D.cook && h >= 12.6 && !table) add('cook', 85, () => cook()); { const w = washS(), r = ctx.shared && ctx.shared('wash'); if (w === '') { if (!D.wash && h >= 10.3 && h < 18) add('wash', 34, laundry); } else if ((w === 'done' || w === 'out') && h < 19.2 && !(ctx.raining && ctx.raining()) && !carrying() && !using('clothes') && r && (r.m || now() - r.t > 3 * 60e3)) add('hang', q ? 40 : 68, hangUp); } if (!D.iron && (D.wash || h > 11.5)) add('iron', 33 + (q ? 25 : 0), iron); if (!D.dust) add('dust', 28 + (q ? 30 : 0), dust);
     if (B && B.maidKid && B.maidKid() && B.maidCan() && !B.maidAsleep() && !q && now() - (D.kid || 0) > 45 * 60e3 && L.length < 3) add('play', 32, kj(async () => { await mark({ kid: now() }); return baby(); }));
     const pk = prayDue(); if (pk) add('pray_' + pk, 130, () => pray(pk)); if (h > 10.9 && !D.tea1) add('tea1', 58, async () => { await mark({ tea1: 1 }); return sitEat('tea'); }); if (h > 13.4 && !D.lunch) add('lunch', 62, async () => { await mark({ lunch: 1 }); return sitEat('lunch'); }); if (h > 16.2 && !D.tea2) add('tea2', 50, async () => { await mark({ tea2: 1 }); return sitEat('tea'); });
     if (tired >= 3) add('rest', 60, () => sit(40)); return L.sort((a, x) => x[0] - a[0])[0] || null;
   }
   const urgent = () => { const p = plan(); return !!(p && p[0] >= 105); };   // حد تعبان أو زعلان أو النونة: بتقوم على طول
-  const JOB = { cook: () => cook(1), clean: async () => { const a = roomBusy('kit') ? false : await clean('kit'); if (H && H.p > 0) await dishes(); return a; }, sweep: () => clean(['liv', 'bed', 'baby'].filter(r => !roomBusy(r)).sort((a, b) => dirt(b) - dirt(a))[0] || 'liv'), wash: laundry, iron, go: kj(meetUp), baby: kj(async () => { const B = BB(); if (B && B.maidAsleep && B.maidAsleep()) say('نايمة زي الملاك، خليها 😴'); else if (!await baby()) say('مش عارفة أشيلها دلوقتي'); return true; }), rest: () => sit(35), tea: r => tea(r.u) };
+  const JOB = { cook: () => cook(1), clean: async () => { const a = roomBusy('kit') ? false : await clean('kit'); if (H && H.p > 0) await dishes(); return a; }, sweep: () => clean(['liv', 'bed', 'baby'].filter(r => !roomBusy(r)).sort((a, b) => dirt(b) - dirt(a))[0] || 'liv'), wash: () => laundry(1), iron, go: kj(meetUp), baby: kj(async () => { const B = BB(); if (B && B.maidAsleep && B.maidAsleep()) say('نايمة زي الملاك، خليها 😴'); else if (!await baby()) say('مش عارفة أشيلها دلوقتي'); return true; }), rest: () => sit(35), tea: r => tea(r.u) };
 
   async function loop() {
     if (busy) return; busy = true; const tk = ++flow; attn = null;
@@ -381,7 +406,7 @@ export function initMaid(ctx) {
     ch.root.visible = AI.vis === 1 && atHome(); if (AI.vis !== 1) { ch.path = []; ch.clearPose(); ch.mode = 'idle'; return; }
     const tgt = AI.path ? AI.path[AI.path.length - 1] : [AI.x, AI.z];
     if (AI.path && AI.path.length > 1 && !(first && now() - AI.t > 20000)) { const a = AI.path[0], d = Math.hypot(ch.pos.x - a[0], ch.pos.z - a[1]); if (d > 1.6 || first) ch.place(a[0], a[1]); if (ch.pose) ch.clearPose(); ch.walk(d > .2 && d <= 1.6 && !first ? [[ch.pos.x, ch.pos.z], ...AI.path.slice(1)] : AI.path); }
-    else { const d = Math.hypot(ch.pos.x - tgt[0], ch.pos.z - tgt[1]); if (AI.act !== 'sit' && ch.pose) ch.clearPose(); if (d > 2.2 || first) { ch.path = []; ch.mode = 'idle'; ch.place(tgt[0], tgt[1], AI.ry ?? ch.yaw); } else if (d > .22 && AI.act !== 'sit') { const p = ctx.grid().find(ch.pos.x, ch.pos.z, tgt[0], tgt[1]); if (p) ch.walk(p); else ch.place(tgt[0], tgt[1], AI.ry ?? ch.yaw); } else { ch.path = []; if (ch.mode === 'walk') ch.mode = 'idle'; } }
+    else { const d = Math.hypot(ch.pos.x - tgt[0], ch.pos.z - tgt[1]); if (AI.act !== 'sit' && ch.pose && ch.pose.kind !== CH.MODE[AI.act]) ch.clearPose(); if (d > 2.2 || first) { ch.path = []; ch.mode = 'idle'; ch.place(tgt[0], tgt[1], AI.ry ?? ch.yaw); } else if (d > .22 && AI.act !== 'sit') { const p = ctx.grid().find(ch.pos.x, ch.pos.z, tgt[0], tgt[1]); if (p) ch.walk(p); else ch.place(tgt[0], tgt[1], AI.ry ?? ch.yaw); } else { ch.path = []; if (ch.mode === 'walk') ch.mode = 'idle'; } }
     if (AI.w && AI.w.lid) { const h = house(); h && h.lid(); }
   }
   // حتت الطبق المكسور
@@ -398,7 +423,7 @@ export function initMaid(ctx) {
         ch.speed = work ? .62 : q ? 1.05 : S.hold && S.hold !== 'cloth' && S.hold !== 'broom' ? 1.18 : TK.sad() ? 1.12 : 1.32;
         // كنس ومسح: خطوة صغيرة لقدام كل كام ضربة
         if (work && S.line) { const k = Math.min(S.line.length - 1, Math.floor(el / 2.7)); if (k !== ch._mline) { ch._mline = k; const p = S.line[k]; if (Math.hypot(p[0] - ch.pos.x, p[1] - ch.pos.z) > .1) ch.walk([[ch.pos.x, ch.pos.z], p]); } }
-        if (ch.mode !== 'walk') { if (S.act === 'sit') { const it = world.items[S.obj], sp = it && it.spots[S.sp || 0]; if (sp && !ch.pose) ch.setPose('sit', sp); } else if (!ch.touch) { if (S.ry !== undefined && !S.path) ch.targetYaw = S.ry; const m = ACT_CLIP[S.act] || 'idle'; if (ch.mode !== m && (el < (S.dur || 9) + 2 || m === 'idle')) m === 'idle' ? (ch.mode = 'idle') : ch.act(m); } }
+        if (ch.mode !== 'walk') { if (S.act === 'sit') { const it = world.items[S.obj], sp = it && it.spots[S.sp || 0]; if (sp && !ch.pose) ch.setPose('sit', sp); } else if (CH.MODE[S.act]) { const m = CH.MODE[S.act], it = world.items[CH.ITEM[S.act]]; if (it && el < (S.dur || 9) + 3) { if (!ch.pose || ch.pose.kind !== m) ch.setPose(m, CH.spotOf(S.act, it.spots[0])); } else if (ch.pose) { ch.clearPose(); ch.mode = 'idle'; } } else if (!ch.touch) { if (S.ry !== undefined && !S.path) ch.targetYaw = S.ry; const m = ACT_CLIP[S.act] || 'idle'; if (ch.mode !== m && (el < (S.dur || 9) + 2 || m === 'idle')) m === 'idle' ? (ch.mode = 'idle') : ch.act(m); } }
         ch.apFix = ch.mode !== 'walk' && STAY.has(S.act); ch.update(dt); const still = ch.mode !== 'walk';
         if (ch.model && !ch.pose && !ch.touch) {   // ضهرها محني سنة، وبتتمايل وهي ماشية زي الستات الكبيرة
           _d.set(Math.sin(ch.yaw), 0, Math.cos(ch.yaw)); const st = still ? .035 : S.hold === 'trash' || S.hold === 'bucket' ? .11 : .075; ch.lean('Bip01_Spine1', _d, st + (TK.sad() ? .05 : 0)); if (!still) { const s = Math.sin((ch.actions && ch.actions.walk ? ch.actions.walk.time / ch.clips.walk.duration : t) * Math.PI * 2); ch.lean('Bip01_Spine', _d.set(Math.cos(ch.yaw), 0, -Math.sin(ch.yaw)), s * .035); } }
@@ -417,8 +442,10 @@ export function initMaid(ctx) {
     // اللي بيحرّكها
     if (!busy && !lock && ctx.inGame() && home) { if (due() && driving()) loop(); else if (AI && AI.vis === 1 && driving() && (!hired() || !due())) { if (hired() && AI.id === M?.id && cairoD(AI.t) === today() && M.off !== today()) { busy = true; flow++; leave(false).catch(() => {}).finally(() => { busy = false; }); } else step({ vis: 0, x: STREET[0], z: STREET[1], hold: null, w: null }); } }
   }
-  const BUSYH = new Set(['trash', 'tray', 'tray2', 'dish', 'basket', 'fboard', 'fboard2', 'bag']), BUSYA = new Set(['don', 'doff', 'offer', 'pray', 'setup', 'pack']);
+  const BUSYH = new Set(['trash', 'tray', 'tray2', 'dish', 'basket', 'lbasket', 'fboard', 'fboard2', 'bag']), BUSYA = new Set(['don', 'doff', 'offer', 'pray', 'setup', 'pack', 'cdish', 'cwash', 'cline', 'ctake']);
   const fdP = { w: 0, put: (mp, out) => ACT.bottle(mp, out) };
+  // اللي chore.js بيرسمه بإيديها دلوقتي، بنفس شكل اللي بييجي من حبيبك
+  const chrNow = () => { const S = AI, ch = char; if (!S || !ch || !ch.root.visible || !ch.pose || ch.pose.kind !== CH.MODE[S.act] || ch.mode !== ch.pose.kind) return null; return { char: ch, chr: CH.chrOf(S, (now() - S.t) / 1000), name: NAME, npc: 1 }; };
   const kid2 = {
     present, char: () => char, say: x => post(x), meSay: x => post(x, uid()), busyHands: () => !!(AI && (BUSYH.has(AI.hold) || BUSYA.has(AI.act))),
     seat: () => { const S = AI, it = S && S.act === 'sit' && world.items[S.obj], p = it && it.spots[S.sp || 0]; return p && char && char.pose ? { ax: p.ax, az: p.az, ry: p.ry } : null; },
@@ -426,9 +453,9 @@ export function initMaid(ctx) {
     feeding: () => { if (!AI || !AI.fd) return null; const t = (now() - AI.t) / 1000; fdP.w = ACT.io(t, .2, 11.8, .8); return fdP; }, rocking: () => !!(AI && AI.rk), wantsKid: () => !!(AI && AI.g === 'kid'),
   };
   return {
-    kid: kid2, update, talk, act: id => talk(id), chat: (u, t) => TK.chat(u, t), shopItems, buy, char: () => char, present, hired,
+    kid: kid2, update, talk, act: id => talk(id), chat: (u, t) => TK.chat(u, t), shopItems, buy, char: () => char, present, hired, chore: chrNow,
     dbg: () => ({ M, AI, day: { ...dayN }, host: driving(), due: due(), busy, reqs: [...reqs], attn, tired, quiet: quiet(), plan: (plan() || []).slice(0, 2), late: M && lateOf(today()) }),
-    _t: { prayers, rugSpot, step, req: r => take({ ...r, t: now(), by: r.by || uid() }), stop: () => { flow++; }, W, TK, ACT, dustAt, boardSpot, run: (k, ...a) => { flow++; lock = true; return new Promise(r => setTimeout(async () => { try { await ({ walkTo, arrive, leave, clean, dishes, trash, dust, iron, laundry, cook, soup, peace, sit, tea, baby, sitEat, pray }[k])(...a); } catch (e) { console.warn('maid run', k, e); } r(1); }, 500)); }, lock: v => { lock = v ?? true; if (lock) flow++; } },
+    _t: { prayers, rugSpot, step, req: r => take({ ...r, t: now(), by: r.by || uid() }), stop: () => { flow++; }, W, TK, ACT, dustAt, boardSpot, run: (k, ...a) => { flow++; lock = true; return new Promise(r => setTimeout(async () => { try { await ({ walkTo, arrive, leave, clean, dishes, trash, dust, iron, laundry, hangUp, chore, cook, soup, peace, sit, tea, baby, sitEat, pray }[k])(...a); } catch (e) { console.warn('maid run', k, e); } r(1); }, 500)); }, lock: v => { lock = v ?? true; if (lock) flow++; } },
     walkers: () => (char && char.root.visible ? [char] : []),
   };
 }

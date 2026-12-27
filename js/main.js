@@ -868,7 +868,7 @@ function enter(code, isNew) {
     frontOpen: ms => doors && doors.hold('front', ms),
     setLife: patch => { const l = { ...(state.life || {}), ...patch }; for (const k in l) if (!l[k]) delete l[k]; publish({ life: Object.keys(l).length ? l : null }); },
     setPlace: p => setWorkPlace(p), sleepAway: (o, u) => sleepAway(o, u),
-    setClothes: on => setClothes(on),
+    setClothes: on => setClothes(on), clothesUp: () => clothesUp(), chores: () => chores, shared: k => shared[k], raining: () => !!rain,
     feathers: () => pillow ? pillow.mess().feathers : 0, sweepFeathers: () => pillow && pillow.tidy && pillow.tidy(),
     mem: (key, text) => net.tx('album/' + key, cur => cur ? undefined : { text, t: net.now() }),
   });
@@ -1318,6 +1318,7 @@ function useItem(item, action, again = 0) {
   if (chores && !selfTest && place === 'home' && chores.keyOf(kind, item.id) && state.hold && state.hold !== 'lbasket') return toast('إيدك مشغولة، سيب اللي معاك الأول ✋');
   { const k = chores && !selfTest && place === 'home' && chores.keyOf(kind, item.id), by = k && chores.busyBy(k, choreMates()); if (by) { const f = by.char.g === 'f'; toast(`${by.name || 'حبيبك'} ${f ? 'بتعملها' : 'بيعملها'} دلوقتي 😊 استنى لما ${f ? 'تخلص' : 'يخلص'}`); return; } }
   walkTo(spot.ax, spot.az, async () => {
+    { const k = chores && !selfTest && place === 'home' && chores.keyOf(kind, item.id), by = k && chores.busyBy(k, choreMates()); if (by && by.npc) { goIdle(); return toast(`${by.name} سبقتك عليها 😊 استنى لما تخلص`); } }
     if (K.fr && again < 3 && (spot.py || 0) > .06 && matesHere().some(m => m.data.obj === item.id && m.char.pose && seatTaken(item, sp, m))) return useItem(item, action, again + 1);   // حد سبقني على الكرسي وأنا رايح
     if (!K.fr && again < 3 && (LOWPOSE.has(pose) || (spot.py || 0) > .06) && lostSpot(item, sp)) { goIdle(); return useItem(item, action, again + 1); }
     me.setPose(pose, spot);
@@ -1339,7 +1340,7 @@ function useItem(item, action, again = 0) {
   }, { act: pose, obj: item.id, sp });
 }
 
-const choreMates = () => { const L = []; others.forEach(o => { if (o.data?.on && (o.data.place || 'home') === 'home' && o.char.root.visible) L.push({ char: o.char, chr: o.data.chr, name: o.data.name }); }); return L; };
+const choreMates = () => { const L = []; others.forEach(o => { if (o.data?.on && (o.data.place || 'home') === 'home' && o.char.root.visible) L.push({ char: o.char, chr: o.data.chr, name: o.data.name }); }); const n = lifeApi && lifeApi.maid && lifeApi.maid.chore && lifeApi.maid.chore(); if (n) L.push(n); return L; };   // ودادة سعاد معاكم على نفس الحوض والحبل (نسخة 214)
 async function runMini(kind, itemId, chore) {
   busy = true;
   const r = await (chore ? chores.start(chore) : playMini(MINI[kind]));

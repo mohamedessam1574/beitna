@@ -2,6 +2,7 @@
 // والجاروف بيلم الكومة، والمساحة بتتبلّ في الجردل، والفوطة على سطح الحاجة نفسه، والمكواة ماشية على القميص والكرمشة بتروح وراها.
 // كل حركة محسوبة من وقت بدايتها على الساعة المشتركة، فالموبايلين شايفين نفس اللحظة. مين بيقرر تعمل إيه في maid.js.
 import * as THREE from 'three';
+import { basket as lineBasket } from './cloth.js?v=213';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0), DN = V(0, -1, 0), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, sm = t => { t = clamp(t); return t * t * (3 - 2 * t); }, PI = Math.PI;
 // داخل وطالع بالراحة: من a لـ b
@@ -219,6 +220,7 @@ export function initMaidAct(ctx) {
   // الترابيزة مطبّقة تحت دراعها اليمين، والهدوم على دراعها الشمال
   function under(c, neat) { const b = prop('board'), o = prop(neat ? 'folded' : 'heap'); hand(c, 'R', at(c, .10, -.27, .86), D3(.1, -.9, .4), D3(.9, .2, 0), D3(-.7, -.2, -1), .4); hand(c, 'L', at(c, .27, .12, 1.03), D3(-.7, .05, .7), D3(-.1, 1, 0), D3(.7, -1, -.2), .15); b.scale.set(1, .10, 1); b.position.copy(at(c, .05, -.37, .84)); b.rotation.set(-.30, c.yaw, PI / 2, 'YXZ'); o.position.copy(at(c, .25, .14, 1.075)); o.rotation.set(0, c.yaw, 0); }
   T.heap = () => { const g = heap(.15); g.scale.setScalar(1.05); return g; };
+  T.lbasket = () => lineBasket(1);
   T.tea = () => { const g = T.tray(); g.remove(g.children[2]); const s = G(cyl(.032, .026, .09, M('#e8f0f2', { transparent: true, opacity: .42, roughness: .08 }), 0, .045, 0, 18, true), cyl(.029, .025, .07, M('#8a3b12', { roughness: .15, transparent: true, opacity: .92 }), 0, .037, 0, 18)); s.position.y = .014; g.add(s); return g; };
   function setup(c, S, t, dt) { const u = S.act === 'setup' ? sm(t / 1.3) : 1 - sm(t / 1.2), b = prop('board'); b.scale.set(1, .1 + .9 * u, 1); for (const [s, k] of [['L', 1], ['R', -1]]) hand(c, s, bP(S.w, 0, .10 + .80 * u, k * -.24 * (Math.cos(c.yaw - S.w.board[2] - PI / 2) > 0 ? 1 : -1)).addScaledVector(_f, -.05), D3(-k * .2, -.1, 1), D3(0, -1, 0), D3(k * .9, -.3, -.2), .3, io(t, 0, 1.6, .3)); c.lean('Bip01_Spine1', _f, .5 * (1 - u)); if (every(c, 'bd', .7, dt)) play(c, 'latch', .35); }
 
@@ -271,7 +273,7 @@ export function initMaidAct(ctx) {
   /* ---------------- كل لقطة ---------------- */
   const HOLDS = {
     fboard: c => under(c, false), fboard2: c => under(c, true), tray2: c => carry(c, prop('tea'), 1.03, .34, .155),
-    bag: c => bagArm(c), bucket: c => sideHold(c, prop('bucket'), 'L', -.41), basket: c => carry(c, prop('basket'), .86, .40, .23, .3, .4), clothes: c => carry(c, prop('folded'), 1.0, .33, .13, .2, 1.2), tray: c => carry(c, prop('tray'), 1.03, .34, .155), dish: c => carry(c, prop('dish'), 1.03, .33, .13), cloth: c => { const o = prop('cloth'); if (c.palm('R', o.position)) { c.grip('R', .7); o.position.y -= .05; o.rotation.set(0, c.yaw, 0); o.scale.set(.5, 6, .5); } },
+    bag: c => bagArm(c), bucket: c => sideHold(c, prop('bucket'), 'L', -.41), basket: c => carry(c, prop('basket'), .86, .40, .23, .3, .4), lbasket: c => carry(c, prop('lbasket'), .84, .40, .25, .3, .4), clothes: c => carry(c, prop('folded'), 1.0, .33, .13, .2, 1.2), tray: c => carry(c, prop('tray'), 1.03, .34, .155), dish: c => carry(c, prop('dish'), 1.03, .33, .13), cloth: c => { const o = prop('cloth'); if (c.palm('R', o.position)) { c.grip('R', .7); o.position.y -= .05; o.rotation.set(0, c.yaw, 0); o.scale.set(.5, 6, .5); } },
   };
   function draw(c, S, t, dt) {
     hook(); if (potHid) { potHid = 0; if (world.pot) world.pot.visible = true; }

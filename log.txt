@@ -1,0 +1,25 @@
+chromium 20s in E327DY
+chromium 31s hold after 2931
+chromium 34s lifted A ["a",true,null,"idle","-2.48,0.00,8.86","carried","-2.48,0.00,8.86"] B ["b",true,null,"carried","-2.48,0.00,8.86","idle","-2.48,0.00,8.86"]
+chromium 34s fps lift a 41.3 p95 51 max 502
+chromium 34s fps lift b 42.2 p95 53 max 281
+chromium 35s her joystick A ["a",true,null,"idle","-2.48,0.00,8.86","carried","-2.48,0.00,8.86"] B ["b",true,null,"carried","-2.48,0.00,8.86","idle","-2.48,0.00,8.86"]
+chromium 42s walk A ["a",true,null,"idle","-4.08,0.00,6.33","carried","-4.08,0.00,6.33"] B ["b",true,null,"carried","-4.08,0.00,6.33","idle","-4.08,0.00,6.33"]
+chromium 42s fps walk a 39.7 p95 65 max 105
+chromium 42s fps walk b 37.5 p95 68 max 398
+chromium 42s btn [775,192,"liftbtn"]
+chromium 43s after tap true دوسي مطوّل 3 ثواني عشان تنزلي
+chromium 48s freed 3363 A 0
+chromium 48s floor A [null,false,null,"idle","-4.08,0.00,6.33","idle","-4.15,0.00,5.75"] B [null,false,null,"idle","-4.15,0.00,5.75","idle","-4.08,0.00,6.33"]
+chromium 54s emote btn true B: false
+chromium 69s hold after TIMEOUT خد نفسك شوية 😮‍💨 2 ثانية
+chromium 102s bed A [null,false,null,"idle","-1.90,0.00,3.00","idle","-1.00,0.00,3.00"] B [null,false,null,"idle","-1.00,0.00,3.00","idle","-1.90,0.00,3.00"]
+chromium 105s up A [null,false,null,"idle","-1.90,0.00,3.00","idle","0.19,0.00,3.46"] B [null,false,null,"idle","0.19,0.00,3.46","idle","-1.90,0.00,3.00"]
+chromium 121s hold after 2854
+chromium 127s sofa A [null,false,null,"idle","-3.81,0.00,3.02","sit","-2.76,0.43,3.02"] B [null,false,null,"sit","-2.76,0.43,3.02","idle","-3.81,0.00,3.02"]
+chromium 141s hold after 2957
+chromium 141s fps all a 28.9 p95 75 max 286
+chromium 141s fps all b 29.1 p95 75 max 308
+chromium 142s he left -> free after 802
+chromium 143s B idle -2.16
+chromium 143s errs []

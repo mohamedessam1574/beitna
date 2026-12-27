@@ -2,7 +2,7 @@
 // الفيديو نفسه iframe يوتيوب رسمي ورا الـ canvas، والشاشة في اللعبة بتتخرم (شفافة) فالفيديو يبان مكانها بالظبط
 // وأي حاجة قدام التلفزيون (شخصية، حيطة) بتغطيه طبيعي.
 import * as THREE from 'three';
-import { duckNow } from './audio.js?v=205';
+import { duckNow } from './audio.js?v=207';
 
 // القنوات: بس البث الرسمي اللي القنوات نفسها منزلاه لايف على يوتيوب
 // c = رقم القناة على يوتيوب (بيجيب اللايف الحالي حتى لو البث اتعاد)، v = رقم الفيديو اللايف (احتياطي)
@@ -428,7 +428,7 @@ export function initTV(ctx) {
   }
   const remotes = new Map(), _rq = new THREE.Quaternion(), _rm = new THREE.Matrix4(), _rz = new THREE.Vector3();
   function placeRemote(c, on, t) {
-    let r = remotes.get(c);
+    let r = remotes.get(c); if (c._fxd) on = false;   // إيديها مشغولة في هزار أو حضن
     if (!on) { if (r) { scene.remove(r); remotes.delete(c); } return; }
     if (!r) { r = makeRemote(); scene.add(r); remotes.set(c, r); }
     const yaw = c.yaw || 0, fx = Math.sin(yaw), fz = Math.cos(yaw);

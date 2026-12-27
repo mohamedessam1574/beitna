@@ -1,13 +1,13 @@
 // 🏡 الحياة اليومية (نسخة 156): الملف ده بيربط أنظمة الحياة (الطاقة والمرض، وبعدهم المصاريف والبيت والمشاعر) بباقي اللعبة،
 // عشان main.js يفضل خفيف. كل نظام في ملفه، وكلهم بيستخدموا شريط واحد رفيع فوق (notes.js).
-import { initNotes } from './notes.js?v=205';
-import { initBills } from './bills.js?v=205';
-import { initHouse } from './house.js?v=205';
-import { initMood } from './mood.js?v=205';
-import { K } from './kind.js?v=205';
+import { initNotes } from './notes.js?v=207';
+import { initBills } from './bills.js?v=207';
+import { initHouse } from './house.js?v=207';
+import { initMood } from './mood.js?v=207';
+import { K } from './kind.js?v=207';
 // بيت الصحاب مفيهوش زعل ومصالحة زي الحبايب (نسخة 178)
 const NOMOOD = { act() { }, update() { }, cold: () => false, face: () => ({}), chore() { }, good() { } };
-import { initHealth } from './health.js?v=205';
+import { initHealth } from './health.js?v=207';
 
 export function initDaily(ctx) {
   const X = { ...ctx };
@@ -29,7 +29,7 @@ export function initDaily(ctx) {
     walkers: () => L.flatMap(m => m.walkers ? m.walkers() : []),
     ownProp: t => L.some(m => m.ownProp && m.ownProp(t)),
     ate: (d, o) => L.forEach(m => m.ate && m.ate(d, o)), drank: (k, by) => L.forEach(m => m.drank && m.drank(k, by)), washed: w => health.washed(w), covered: by => health.covered(by),
-    block: (it, a) => a.dl || a.lf ? false : L.some(m => m.block && m.block(it, a)),
+    block: (it, a) => a.dl || (a.lf && a.lf !== 'fight') ? false : L.some(m => m.block && m.block(it, a)),
     did: k => house.did(k), fridgeOff: () => house.fridgeOff(), tidy: () => house.tidy(), cold: () => mood.cold(),
     health, bills, house, mood, notes: X.notes,
   };

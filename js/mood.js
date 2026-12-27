@@ -3,11 +3,11 @@
 // والصلح بيبدأ باعتذار ليه معنى وبعده حاجة حلوة منك: وردة من الجنينة، حاجة سخنة، أكلة، أو تشيل عنه شغل البيت.
 // كل موبايل بيحسب مود صاحبه بس (daily/m/<uid>)، والغياب عمره ما بيزعّل حد.
 import * as THREE from 'three';
-import { MOOD, newMood, feel, stepMood, upset, sooth, moodTarget, cairo, clamp, hash } from './sim.js?v=205';
+import { MOOD, newMood, feel, stepMood, upset, sooth, moodTarget, cairo, clamp, hash } from './sim.js?v=207';
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const FREE = new Set(['idle', 'walk', 'hand']), LYING = new Set(['sleep', 'lie', 'nap']), STAND = new Set(['idle']);
-const COLD = new Set(['hug', 'hand', 'slow', 'cuddle', 'kiss']);
+const COLD = new Set(['hug', 'hand', 'slow', 'cuddle', 'kiss', 'f:tap', 'f:push', 'f:hair', 'f:spin', 'f:tickle']);
 const pick = a => a[Math.random() * a.length | 0];
 
 export function initMood(ctx) {

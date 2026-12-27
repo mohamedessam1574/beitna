@@ -1,7 +1,7 @@
 // 🚼 حركة الطفل زي الحقيقة (نسخة 186): كل وضعية متحسوبة بمقاس جسمه في السن ده، والإيدين والرجلين بيلزقوا في الأرض أو الكنبة فعلًا.
 // التقليب، القعدة، الحبو، الوقوف سنّد، المشي المتطوّح، الوقعة والقومة. ومن سن سنتين ونص بيمشي زي الكبار (نفس حركاتهم على مقاسه).
 import * as THREE from 'three';
-import { KidMesh, loadKid, monthsOf, heightOf } from './kidmesh.js?v=207';
+import { KidMesh, loadKid, monthsOf, heightOf } from './kidmesh.js?v=208';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion(), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, ss = t => { t = clamp(t); return t * t * (3 - 2 * t); }, TAU = Math.PI * 2;
 const angLerp = (a, b, k) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return a + d * k; };
@@ -157,7 +157,7 @@ export class KidBody {
   // متشال قاعد على دراع اللي شايله ووشه ليه: ركبه حوالين جنبه وإيد على كتفه
   onHip(P) { const h = this.h, M = this.L, u = M.lu + M.ll, t = this.t, zz = this.mode === 'sleep' || this.shy; P.pp.set(0, 0, 0); P.pq.copy(E(.05)); P.cq.copy(E(zz ? .30 : .10, 0, Math.sin(t * .8) * .02)); P.hq.copy(E(zz ? .45 : -.02, zz ? .5 : 0, zz ? .25 : 0)); for (let i = 0; i < 2; i++) { const s = i ? -1 : 1, l = P.l[i], sw = Math.sin(t * 1.6 + i * 2) * .015; l.t.set(s * u * .34, -u * .50 + sw * h, u * .34); l.p.set(s * .9, .5, .6); l.f.set(s * .2, -.3, 1); l.n.set(0, 1, .2); l.o = .2; } this.armsUp(P, 'lap'); const a = P.a[0]; a.t.set(M.sw * .7, M.sh * 1.02, .19 * h); a.p.set(1, -.6, 0); a.c = .3; const b = P.a[1]; if (!zz) b.t.set(-M.sw * .6, M.sh * .66, .20 * h); else { b.t.set(-M.sw * .9, M.sh * .9, .17 * h); } return P; }
 
-  // قاعدة على حجر حد بالجنب (نسخة 207): الصغيرة رجليها مفرودة على رجله، والأكبر رجليها نازلة من الناحية التانية
+  // قاعدة على حجر حد بالجنب (نسخة 208): الصغيرة رجليها مفرودة على رجله، والأكبر رجليها نازلة من الناحية التانية
   onLap(P) {
     const zz = this.mode === 'sleep', cry = this.arms === 'eyes'; this.sitting(P, { arms: this.arms || 'lap', legs: this.h > .86 ? 'hang' : 'close', lean: zz ? -.18 : cry ? .10 : 0 });
     if (this.h > .86) for (const l of P.l) l.t.addScaledVector(V(0, .28, 1), this.L.ll * .34);   // رجليها قدام رجل اللي شايلها، مش جواها

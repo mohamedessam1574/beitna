@@ -1,16 +1,16 @@
 // النونة: الطلب ← الحمل ← الولادة ← الاسم ← الرعاية والكبر
 import * as THREE from 'three';
-import { sfx, musicBoxNote } from './audio.js?v=207';
-import { playMini } from './minigames.js?v=207';
-import { addBody } from './bodies.js?v=207';
-import { loadGLB, onGLB } from './avatar.js?v=207';
-import { KidBody } from './kidmove.js?v=207';
-import { genesOf, monthsOf, heightOf, heightCm, teethOf } from './kidmesh.js?v=207';
-import { initKidHeart } from './kidheart.js?v=207';
-import { initKidPlay } from './kidplay.js?v=207';
-import { initKidOut } from './kidout.js?v=207';
-import { initKidLife } from './kidlife.js?v=207';
-import { initKidGuest } from './kidguest.js?v=207';
+import { sfx, musicBoxNote } from './audio.js?v=208';
+import { playMini } from './minigames.js?v=208';
+import { addBody } from './bodies.js?v=208';
+import { loadGLB, onGLB } from './avatar.js?v=208';
+import { KidBody } from './kidmove.js?v=208';
+import { genesOf, monthsOf, heightOf, heightCm, teethOf } from './kidmesh.js?v=208';
+import { initKidHeart } from './kidheart.js?v=208';
+import { initKidPlay } from './kidplay.js?v=208';
+import { initKidOut } from './kidout.js?v=208';
+import { initKidLife } from './kidlife.js?v=208';
+import { initKidGuest } from './kidguest.js?v=208';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NAMES = { f: ['ليلى', 'مريم', 'فريدة', 'حور', 'جنى', 'ملك', 'سلمى', 'كارما'], m: ['ياسين', 'آدم', 'يوسف', 'عمر', 'مالك', 'زين', 'سليم', 'حمزة'] };
@@ -222,7 +222,7 @@ export function initBaby(ctx) {
     crying: () => lowNeed() < 22 && !big(stageOf()), shown: () => shown || (out.on && ctx.place() !== 'home'), life: () => life, pet: k => world.items[k], first: (k, x) => { if (k === 'baba' || k === 'mama') first('word', `أول كلمة: "${x.replace('!', '')}" 🥹`); } });
   const play = initKidPlay(ctx, { chairActs: () => { const m = monthsOf(ageDays()); return b.seat ? [{ id: 'unseat', label: 'نزّل' + them() + ' من الكرسي 🤲' }, { id: 'feed', label: 'أكّل' + them() + ' 🥣' }] : [{ id: 'feed', label: 'أكّل' + them() + ' هنا 🥣' }]; } });
   const out = initKidOut(ctx, { hold: (c, h, mm) => { const y = h.yaw; c.mode = 'lie'; c.root.position.set(h.pos.x + Math.sin(y) * .3, h.pos.y + 1.05, h.pos.z + Math.cos(y) * .3); if (mm < 6.5) c.cradled = placeCradle(c, h); else c.hip = placeHip(c, h); }, full: () => net.set('baby/needs', { h: 96, s: 92, c: 96, f: 96, t: now() }), ok: () => b.stage === 'baby' && !!ent, stay: () => !!b.stay, nap: () => b.napUntil > now(), life: () => life, feel: () => lowNeed() < 22 && !big(stageOf()) ? 'cry' : heart.mood() || 'ok' });
-  // الضيوف بيشيلوها (kidguest.js، نسخة 207)
+  // الضيوف بيشيلوها (kidguest.js، نسخة 208)
   const kg = initKidGuest(ctx, { b: () => b, char: () => ent && ent.char, months: () => monthsOf(ageDays()), stage: stageOf, big: () => big(stageOf()), name: nm, shown: () => shown && !out.on, floor: (x, z) => life.floor(x, z), life: () => life, low: () => { const n = b.needs || {}; let k = 'h', v = 1e9; for (const x of 'hscf') { const y = n[x] ?? 100; if (y < v) { v = y; k = x; } } return { k, v }; },
     bump: o => bump(o), first: (k, x) => first(k, x), goTo: f => goToBaby(f), cribPos: () => { const h = ent ? ent.char.h : .6, [x, z] = cribAt(h * .10, 0); return [x, .47 + h * .08, z]; }, cribYaw: () => -Math.PI / 2 + (world.items.crib.ry || 0) });
   const chairAge = () => { const m = monthsOf(ageDays()); return m >= 6 && m < 42; };

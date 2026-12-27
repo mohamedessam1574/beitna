@@ -14,7 +14,7 @@ export const DISHES = {
   pasta: { n: 'مكرونة بالصلصة', ic: '🍝', ing: ['🍝', '🍅', '🧅'], chop: true, cook: 60, h: 42, food: '#d4502a', bits: ['#f2c46b', '#b83a1e'], raw: ['#f0d08a', '#e2432b', '#e9dcc4'] },
   molokhia: { n: 'ملوخية بالفراخ', ic: '🥬', ing: ['🥬', '🍗', '🧄'], chop: true, cook: 75, h: 48, food: '#3d6b26', bits: ['#c98a4a', '#2e5a1c'], raw: ['#4f8a2e', '#e3b07c', '#f1ece0'] },
   soup: { n: 'شوربة خضار', ic: '🍲', ing: ['🥔', '🧅', '🧂'], chop: true, cook: 50, h: 28, food: '#d9a441', bits: ['#6da544', '#e07b2e'], raw: ['#c9a06a', '#e9dcc4', '#f1ece0'], bowl: 1 },
-  grill: { n: 'مشويات', ic: '🍖', micro: 1, ing: ['🥩'], chop: false, cook: 60, h: 55, food: '#7a4326', bits: ['#5a2f18', '#8a5230'], raw: ['#b0463f'] },   // من شواية الجنينة بس (نسخة 213)
+  grill: { n: 'مشويات', ic: '🍖', micro: 1, ing: ['🥩'], chop: false, cook: 60, h: 55, food: '#7a4326', bits: ['#5a2f18', '#8a5230'], raw: ['#b0463f'] },   // من شواية الجنينة بس (نسخة 212)
   koshary: { n: 'كشري', ic: '🍛', ing: ['🍚', '🍝', '🧅', '🍅'], chop: true, cook: 90, h: 55, food: '#a8662f', bits: ['#7a3e1a', '#d9b98a', '#c0392b'], raw: ['#f1ece0', '#f0d08a', '#e9dcc4', '#e2432b'] },
 };
 const DRINKS = { tea: { n: 'شاي', ic: '🍵', t: 7, h: 6 }, coffee: { n: 'قهوة', ic: '☕', t: 8, h: 6 } };

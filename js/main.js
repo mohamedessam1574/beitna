@@ -1342,7 +1342,7 @@ async function runMini(kind, itemId, chore) {
   const done = await completeByAct(kind, itemId, s > 0);
   reward({ coins: 5 + s * 8, xp: 8 + s * 6 }, s ? `${'⭐'.repeat(s)} +${5 + s * 8} ج` : null);
   if (!done && s === 0) toast('المرة الجاية هتعملها أحسن 💪');
-  if (kind === 'bbq' && chore && s > 0 && !state.hold) publish({ hold: `plate:grill:${s}:0` });   // طبق المشويات في إيدك (نسخة 213)
+  if (kind === 'bbq' && chore && s > 0 && !state.hold) publish({ hold: `plate:grill:${s}:0` });   // طبق المشويات في إيدك (نسخة 212)
   return r;
 }
 

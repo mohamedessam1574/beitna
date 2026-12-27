@@ -1,7 +1,7 @@
 // 🧍‍♂️🧍‍♀️ محدش يدخل في حد (نسخة 167، طلب محمد): قاعدة واحدة لكل الشخصيات في البيت والخروجات، وأي شخصية جديدة بتمشي عليها لوحدها.
 // كل واحد بيفضل ماشي في طريقه وواقف في شغله زي ما هو، وجسمه بس هو اللي بيتزحزح على جنب لما يقرّب من حد، وبيرجع لما يعدّي.
 // عشان كده محدش بيتزنق في باب أو مكان ضيق: الطريق نفسه مبيتغيّرش. اللمس المقصود (حضن، إيد في إيد، شيل النونة) برّه القاعدة.
-import { eachBody, CROWDS } from './bodies.js?v=210';
+import { eachBody, CROWDS } from './bodies.js?v=211';
 
 const OFF = new Set(['sleep', 'lie', 'nap', 'ride', 'drive', 'swing', 'soak', 'slip', 'hide', 'climb']);
 const SIT = new Set(['sit', 'watch', 'dine', 'toilet', 'guitar']);
@@ -32,7 +32,7 @@ export function initApart(ctx) {
       const c = o, p = c.root.position, fl = c.floorY || 0;
       if (!shown(c.root) || c === ctx.skip() || OFF.has(c.mode) || c.noApart || (!c.pose && p.y - fl > .28)) { blank(c); c._ap = null; return; }
       const sit = SIT.has(c.mode) || (c.pose && p.y - fl > .1);
-      add(c, p.x, p.z, fl, c.yaw, c.apR || (sit ? .27 : RC), sit, false, false, dt);
+      add(c, p.x, p.z, fl, c.yaw, c.apR || (sit ? .27 : RC), sit || !!c.apFix, false, false, dt);   // apFix: واقفة على شغل ثابت (دادة سعاد على المكواة أو بتصلّي)
     });
     if (!home) for (const cr of CROWDS) {
       if (!shown(cr.grp)) continue;

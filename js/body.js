@@ -429,14 +429,14 @@ export function petHand(c, bones, r) {
    الخطوة بتطول على قد السرعة، فالرجل اللي على الأرض بتفضل مكانها بدل ما تتزحلق لقدام */
 const _sP = V(), _sF = V(), _sT = V(), _sQ = Q(), _sf = V();
 export function stride(c, s) {
-  if (!c.legIK || s < 1.01) return;
+  if (!c.legIK || Math.abs(s - 1) < .01) return; const up = s < 1 ? .4 * (1 - s) : 0;
   const pel = B(c, 'Pelvis'); if (!pel) return;
   c.root.updateMatrixWorld(true); pel.getWorldPosition(_sP); _sf.set(Math.sin(c.yaw), 0, Math.cos(c.yaw));
   for (const side of ['L', 'R']) {
     const f = B(c, `${side}_Foot`); if (!f) continue;
     f.getWorldPosition(_sF); f.getWorldQuaternion(_sQ);
     const off = (_sF.x - _sP.x) * _sf.x + (_sF.z - _sP.z) * _sf.z;
-    c.legIK(side, _sT.copy(_sF).addScaledVector(_sf, off * (s - 1)), _sf);
+    c.legIK(side, _sT.copy(_sF).addScaledVector(_sf, off * (s - 1)).setY(_sF.y - Math.max(0, _sF.y - c.root.position.y - .1) * up * 2), _sf);
     f.parent.getWorldQuaternion(_q3).invert(); f.quaternion.copy(_q3.multiply(_sQ)); f.updateMatrixWorld(true);
   }
 }

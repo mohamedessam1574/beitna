@@ -160,6 +160,7 @@ export class KidBody {
   // قاعدة على حجر حد بالجنب (نسخة 198): الصغيرة رجليها مفرودة على رجله، والأكبر رجليها نازلة من الناحية التانية
   onLap(P) {
     const zz = this.mode === 'sleep', cry = this.arms === 'eyes'; this.sitting(P, { arms: this.arms || 'lap', legs: this.h > .86 ? 'hang' : 'close', lean: zz ? -.18 : cry ? .10 : 0 });
+    if (this.h > .86) for (const l of P.l) l.t.addScaledVector(V(0, .28, 1), this.L.ll * .34);   // رجليها قدام رجل اللي شايلها، مش جواها
     if (zz) P.hq.copy(P.cq).multiply(E(.30, -.45, -.25)); else if (this.shy) P.hq.copy(P.cq).multiply(E(.34, .55, .10)); else P.hq.copy(P.cq).multiply(E(-.10 + Math.sin(this.t * .6) * .06, -.34 + Math.sin(this.t * .43) * .3, 0)); return P;
   }
   // مرفوعة في الهوا من تحت باطها، أو لسه واقفة/قاعدة على الأرض (stand)
@@ -195,7 +196,7 @@ export class KidBody {
     if (md === 'sleep' || md === 'nap') { if ((S.t -= dt) <= 0) { S.t = 24 + Math.random() * 30; S.roll = Math.abs(S.roll) > .5 ? 0 : (Math.random() < .5 ? 1 : -1) * 1.45; S.head = (Math.random() - .5) * 1.1; } this.roll += (S.roll - this.roll) * (1 - Math.exp(-dt * 1.3)); this.lying(P, this.roll, { arms: Math.abs(S.roll) < .5 ? 'up' : 'none', head: S.head || .4, flip: this.flip || 0 }); this.twitch(P, dt); return 2.4; }
     if (md === 'lie') { const p = clamp((Math.abs(this.roll) - 2.4) / .7) * clamp((m - 2.5) / 2.5); this.lying(P, this.roll, { kick: 1 - clamp(Math.abs(this.roll) / 1.2) * .7, arms: this.toy ? 'play' : Math.sin(this.t * .13) > .2 ? 'play' : 'up', prop: p, head: Math.sin(this.t * .5) * .4 * (1 - clamp(Math.abs(this.roll))), flip: this.flip || 0 }); return this.rl ? 9 : 5; }
     if (md === 'crawl') { if (mv || this.still < .5) { this.crawling(P); return 12; } this.sitting(P, { arms: this.arms || 'lap' }); return 5; }
-    if (md === 'seat') { this.sitting(P, { arms: this.arms || 'lap', legs: 'hang', lean: this.recline ? -this.recline : 0 }); return 6; }   // كرسي الأكل أو عربية الأطفال
+    if (md === 'seat') { this.sitting(P, { arms: this.arms || 'lap', legs: 'hang', lean: this.recline ? -this.recline : 0 }); if (this.kick) for (const l of P.l) l.t.addScaledVector(V(0, .18, 1), this.L.ll * .30); return 6; }   // كرسي الأكل أو عربية الأطفال
     if (md === 'sit' || md === 'sitread') { this.sitting(P, { arms: this.arms || 'lap', lean: this.legs ? .38 : 0, legs: this.inSkirt ? 'close' : this.legs || (m > 30 ? 'ring' : 'v') }); return 5; }
     if (md === 'cry' && m < 60) { this.sitting(P, { arms: 'eyes', lean: .08 }); return 5; }
     if (mv) { this.walking(P); return 16; }
@@ -241,11 +242,11 @@ export class KidBody {
     for (let i = 0; i < 2; i++) {
       const s = SD[i], a = C.a[i], l = C.l[i], R = this.R[i], M = this.L, sg = i ? -1 : 1;
       // الكتف بيترفع شوية مع الإيد
-      const hh = this.hold[i]; if (hh) a.t.lerp(_v1.copy(hh).sub(this.root.position).applyAxisAngle(AY, -this.yaw).multiplyScalar(1 / this.root.scale.x), .95);
+      const hh = this.hold[i], hd = hh && this.holdD && this.holdD[i], wl = v => V().copy(v).applyAxisAngle(AY, -this.yaw); if (hd) a.p.lerp(wl(hd.p), hd.k); if (hh) a.t.lerp(_v1.copy(hh).sub(this.root.position).applyAxisAngle(AY, -this.yaw).multiplyScalar(1 / this.root.scale.x), .95);
       const sh0 = _v2.subVectors(a.t, at(s + 'UpperArm')).applyQuaternion(Q().copy(C.cq).invert()); const el = clamp(sh0.y / (M.au + M.al), -.6, 1); D[bi[s + 'Clavicle']].copy(C.cq).multiply(E(0, 0, sg * Math.max(0, el + .15) * .38));
       const S = at(s + 'UpperArm'); this.ik(D[bi[s + 'UpperArm']], D[bi[s + 'Forearm']], S, a.t, M.au, M.al, a.p, R.au, R.al, R.ab, R.ah);
-      const Hq = D[bi[s + 'Hand']].copy(D[bi[s + 'Forearm']]); if (a.o > .01 && !hh) { turn(R.hf, R.hn, a.f, a.n, _q3); Hq.slerp(_q3, a.o); }
-      const ax = V().crossVectors(R.hf, R.hn).normalize(), c = hh ? .8 : a.c; D[bi[s + 'Finger1']].copy(Hq).multiply(Q().setFromAxisAngle(ax, c * 1.25)); D[bi[s + 'Finger11']].copy(Hq).multiply(Q().setFromAxisAngle(ax, c * 2.5)); D[bi[s + 'Finger0']].copy(Hq).multiply(Q().setFromAxisAngle(ax, c * .5)); D[bi[s + 'Finger01']].copy(Hq).multiply(Q().setFromAxisAngle(ax, c * 1.0));
+      const Hq = D[bi[s + 'Hand']].copy(D[bi[s + 'Forearm']]); if (a.o > .01 && !hh) { turn(R.hf, R.hn, a.f, a.n, _q3); Hq.slerp(_q3, a.o); } if (hd) { turn(R.hf, R.hn, wl(hd.f), wl(hd.n), _q3); Hq.slerp(_q3, .9 * hd.k); }
+      const ax = V().crossVectors(R.hf, R.hn).normalize(), c = hd ? hd.c : hh ? .8 : a.c; D[bi[s + 'Finger1']].copy(Hq).multiply(Q().setFromAxisAngle(ax, c * 1.25)); D[bi[s + 'Finger11']].copy(Hq).multiply(Q().setFromAxisAngle(ax, c * 2.5)); D[bi[s + 'Finger0']].copy(Hq).multiply(Q().setFromAxisAngle(ax, c * .5)); D[bi[s + 'Finger01']].copy(Hq).multiply(Q().setFromAxisAngle(ax, c * 1.0));
       const Hp = at(s + 'Thigh'); this.ik(D[bi[s + 'Thigh']], D[bi[s + 'Calf']], Hp, l.t, M.lu, M.ll, l.p, R.lu, R.ll, R.lb, R.lh);
       const Fq = D[bi[s + 'Foot']].copy(D[bi[s + 'Calf']]); if (l.o > .01) { turn(R.ff, AY, l.f, l.n, _q3); Fq.slerp(_q3, l.o); } else Fq.multiply(Q().setFromAxisAngle(AX, .35)); D[bi[s + 'Toe0']].copy(Fq);
     }

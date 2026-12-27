@@ -62,7 +62,7 @@ function hip(H, c) {
 // قاعد وهي على حجره بالجنب: دراعه اليمين ورا ضهرها والشمال على رجليها
 function lap(H, c) {
   const { y, f, l } = ax(H), h = c.h, M = c.L || { lu: h * .2, sh: h * .3, sw: h * .1 }, A = bp(H, 'L_Thigh').add(bp(H, 'R_Thigh')).multiplyScalar(.5), K = bp(H, 'L_Calf').add(bp(H, 'R_Calf')).multiplyScalar(.5);
-  const wide = H.g === 'f' ? .19 : .25, long = h > .86, bx = long ? clamp(wide - M.lu * .80, -.15, .05) : -.05, r = (H.g === 'f' ? .078 : .082) + (H._skirt || 0), s = .50 + clamp(h - .8) * .12, P = A.clone().lerp(K, s);
+  const wide = H.g === 'f' ? .235 : .25, long = h > .86, bx = long ? clamp(wide - M.lu * .80, -.15, .05) : -.05, r = (H.g === 'f' ? .078 : .082) + (H._skirt || 0), s = .50 + clamp(h - .8) * .12, P = A.clone().lerp(K, s);
   const p = P.clone().addScaledVector(l, bx - .06 * h); p.y = P.y + r + (c.bum || h * .08);
   const T = { p, yaw: y + PI / 2 - .22, pitch: 0 };
   T.R = { P: loc(T, -.01, M.sh * .72, -.115 * h), f: V().copy(f).addScaledVector(l, .25), n: l.clone().addScaledVector(f, .1), o: V(0, -.8, 0).addScaledVector(l, -.8).addScaledVector(f, -.3), g: .28 };
@@ -93,7 +93,7 @@ export function initKidGuest(ctx, B) {
   const gh = () => b().gh || null, info = () => { const g = G(); return g && g.info(); }, ready = () => { const g = G(); return !!(g && g.ready && g.ready()); };
   const age = h => (now() - h.t) / 1000;
   // السجل ده لسه صح؟ (نفس الزيارة ونفس الضيف)
-  const ok = h => { const v = info(); return !!(h && v && v.id === h.v && v.st !== 'ring' && v.g && v.g[h.i]); };
+  const ok = h => { const v = info(); return !!(h && v && v.id === h.v && v.st === 'in' && v.g && v.g[h.i]); };
   const idx = () => { const h = b().holder; return typeof h === 'string' && /^guest\d$/.test(h) ? +h[5] : null; };
   const on = () => idx() !== null && ok(gh()) && gh().i === idx();   // ضيف شايلها دلوقتي
   const chr = i => { const g = G(); return g ? g.char(i) : null; };
@@ -122,7 +122,7 @@ export function initKidGuest(ctx, B) {
   /* ---------------- كل فريم: هي والضيف ---------------- */
   // أول لقطة من الحركة: هي فين دلوقتي بالظبط
   function begin(h, c) {
-    c.root.updateMatrixWorld(true); const pp = c.cur ? c.cur.pp.clone() : V(0, h.ph === 'lift' && c.L ? c.L.hip : 0, 0); let T = { p: pp.applyQuaternion(c.root.quaternion).add(c.root.position), yaw: c.yaw, pitch: 0 };
+    c.root.updateMatrixWorld(true); const pp = c.cur ? c.cur.pp.clone() : V(0, h.ph === 'lift' && c.L ? c.L.hip : 0, 0); let T = { p: pp.applyQuaternion(c.root.quaternion).add(c.was || c.root.position), yaw: c.yaw, pitch: 0 };
     const hy = B.stage() === 'crawl' ? c.bum || c.h * .09 : c.L ? c.L.hip : c.h * .5; if (h.ph === 'lift' && h.x !== undefined && (Math.hypot(T.p.x - h.x, T.p.z - h.z) > .8 || age(h) > .7)) T = { p: V(h.x, B.floor(h.x, h.z) + hy, h.z), yaw: h.yw || 0, pitch: 0 };
     R = { t: h.t, ph: h.ph, T0: T, late: age(h) > .7 }; stl = null;
   }
@@ -138,6 +138,7 @@ export function initKidGuest(ctx, B) {
     // بيعمل إيه دلوقتي: كل 7 ثواني حاجة، والاتنين بيحسبوها من نفس الوقت
     const k = Math.floor(t / 7), u = t - k * 7, seq = cry ? ['rock', 'rock'] : nap ? ['rock', 'rest'] : m < 3 ? ['rest', 'kiss', 'rock', 'rock'] : ['rest', 'play', 'kiss', 'rock', 'rest', 'play'], act = H.mode === 'walk' || t < 0 ? 'rest' : seq[k % seq.length], w = sm(Math.min(u / .9, (6.6 - u) / .9));
     let bob = 0, sway = 0; if (act === 'rock') { sway = Math.sin(t * (cry ? 3.0 : 2.1)) * w; H.lean('Bip01_Spine', l, sway * (stand ? .075 : .05)); bob = Math.abs(Math.sin(t * (cry ? 3.0 : 2.1))) * .010 * w; }
+    if (st === 'lap') { const bk = clamp((c.h - .66) * .75, 0, .24) * (H.g === 'f' ? 1 : .6); H.lean('Bip01_Spine', fw, -bk * .5); H.lean('Bip01_Spine1', fw, -bk * .5); }   // راسها قدام وشه: بيسند لورا
     const T = place(H, c, st); flags(c, st);
     // من وضع لوضع بالراحة (قعد أو قام وهي معاه)
     if (stl && stl.st !== st) { stl = { st, k: 0, o: stl.last, s: stl.S }; } else if (!stl) stl = { st, k: 1 };
@@ -159,8 +160,12 @@ export function initKidGuest(ctx, B) {
     if (cry && !nap && (cryT -= dt) <= 0) { cryT = 4.6; sfx('cry', { at: H.pos, vol: .75 }); }
     if (act === 'play' && !cry && f !== 'shy' && u > 1.4 && fxN !== k + h.t) { fxN = k + h.t; sfx(m < 10 ? 'giggle' : 'kidLaugh', { at: H.pos, vol: .8, rate: 1.1 }); }
   }
-  function kiss(H, hd, d, e, c) { const h0 = bp(H, 'Head'), gap = Math.hypot(hd.x - h0.x, hd.z - h0.z), a = clamp(Math.atan2(gap, Math.max(.12, h0.y - hd.y)) * .55, .15, .75); H.lean('Bip01_Spine1', d, a * .62 * e); H.lean('Bip01_Head', d, a * .85 * e); }
+  function kiss(H, hd, d, e, c) { const h0 = bp(H, 'Head'), gap = Math.hypot(hd.x - h0.x, hd.z - h0.z), a = clamp(Math.atan2(gap, Math.max(.12, h0.y - hd.y)) * (c.cradled ? .46 : .55), .15, .75); H.lean('Bip01_Spine1', d, a * .62 * e); H.lean('Bip01_Head', d, a * .85 * e); }
 
+  // وهو موطّي: راسه متدخلش في راسها، فبيسند ضهره لورا على قد اللازم
+  // نازل على ركبه: ضهره معدول، ومايل بس على قد ما يوصلها
+  function squat(H, c, d, w, y) { const M = c.L || { sh: c.h * .3 }, q = clamp((y + M.sh * .8 - H.pos.y - .26) / .34) * .30 * w; H.lean('Bip01_Spine', d, -q); H.lean('Bip01_Spine1', d, -q); H.lean('Bip01_Head', d, q * .9); }
+  function clear(H, c, d) { H.root.updateMatrixWorld(true); const a = bp(H, 'Head', V()), k = c.headPos(V()), dy = Math.abs(a.y + .04 - k.y), w = clamp(1 - (dy - .20) / .16), n = (.255 - ((k.x - a.x) * d.x + (k.z - a.z) * d.z)) * w; if (n > 0) { const q = clamp(n / .46, 0, .75); H.lean('Bip01_Spine', d, -q * .55); H.lean('Bip01_Spine1', d, -q * .5); H.lean('Bip01_Head', d, q * .5); } }
   // حركة التسليم من إيد لإيد، والشيلة من الأرض، والتنزيل
   function moving(c, h, m, nap, dt) {
     const t = age(h), D = DUR[h.ph], u = clamp(t / D), g = chr(h.i); if (!g || !g.model) return false; if (!R || R.t !== h.t || R.ph !== h.ph) begin(h, c);
@@ -181,13 +186,13 @@ export function initKidGuest(ctx, B) {
     }
     if (h.ph === 'lift') {
       const down = u > .06 && u < .56, H = g; if (!H.pose) { H.path = []; H.mode = down ? 'kneel' : 'idle'; } H.touch = 1; H._tch = now(); const d = V(R.T0.p.x - H.pos.x, 0, R.T0.p.z - H.pos.z).normalize(); if (!H.pose && u < .5) H.targetYaw = Math.atan2(d.x, d.z);
-      H.lean('Bip01_Spine1', d, .22 * sm(Math.min(u / .25, (.7 - u) / .25))); const st = styleOf(H, c, m, nap), TB = place(H, c, st), s = sm((u - .42) / .5), T = mix(R.T0, TB, s, .05); set(c, T); flags(c, u < .72 ? 'up' : st); c.stand = u < .42 ? B.stage() === 'crawl' ? 2 : 1 : 0;
+      if (!H.pose) { squat(H, c, d, sm((u - .06) / .12) * (1 - sm((u - .56) / .16)), R.T0.p.y); clear(H, c, d); } else H.lean('Bip01_Spine1', d, .22 * sm(Math.min(u / .25, (.7 - u) / .25))); const st = styleOf(H, c, m, nap), TB = place(H, c, st), s = sm((u - .42) / .5), T = mix(R.T0, TB, s, .05); set(c, T); flags(c, u < .72 ? 'up' : st); c.stand = u < .42 ? B.stage() === 'crawl' ? 2 : 1 : 0;
       const gB = under(H, c, T, false, .02), S = { L: { ...TB.L, P: TB.L.P.clone().add(T.p).sub(TB.p) }, R: { ...TB.R, P: TB.R.P.clone().add(T.p).sub(TB.p) } }, e = sm((u - .68) / .3); arms(H, { L: mixS(gB.L, S.L, e), R: mixS(gB.R, S.R, e) }, sm((u - .12) / .22)); c.arms = u < .75 ? 'reach' : null; c.shy = 0; if (!nap) c.feel = h.r === 'cry' || h.r === 'shy' ? 'wow' : 'laugh'; return true;
     }
     if (h.ph === 'put') {
       const H = g, crib = h.crib && world.items.crib; if (!H.pose) { H.path = []; H.mode = !crib && u > .12 && u < .74 ? 'kneel' : 'idle'; } H.touch = 1; H._tch = now(); const cr = B.stage() === 'crawl', hy = cr ? c.bum || c.h * .09 : c.L ? c.L.hip : c.h * .5, TB = crib ? { p: V(...B.cribPos()), yaw: B.cribYaw(), pitch: 0 } : { p: V(h.x, B.floor(h.x, h.z) + hy, h.z), yaw: h.yw || 0, pitch: 0 };
-      const d = V(TB.p.x - H.pos.x, 0, TB.p.z - H.pos.z).normalize(); if (!H.pose) H.targetYaw = Math.atan2(d.x, d.z); H.lean('Bip01_Spine', d, (crib ? .42 : .12) * sm(Math.min(u / .4, (1 - u) / .2))); H.lean('Bip01_Spine1', d, (crib ? .38 : .2) * sm(Math.min(u / .4, (1 - u) / .2)));
-      const s = sm((u - .12) / .62), T = mix(R.T0, TB, s, crib ? .10 : .05); set(c, T); flags(c, small ? 'cradle' : 'up'); c.stand = s > .75 ? cr ? 2 : 1 : 0; const S = small ? below(H, c, T, true, .02) : under(H, c, T, false, .02); arms(H, S, sm(Math.min(1, (1 - u) / .2))); c.arms = null; c.shy = 0; if (!nap) c.feel = 'smile';
+      const d = V(TB.p.x - H.pos.x, 0, TB.p.z - H.pos.z).normalize(); if (!H.pose) H.targetYaw = Math.atan2(d.x, d.z); const bw = sm(Math.min(u / .4, (1 - u) / .2)); if (crib) { H.lean('Bip01_Spine', d, .42 * bw); H.lean('Bip01_Spine1', d, .38 * bw); } else if (H.pose) { H.lean('Bip01_Spine', d, .12 * bw); H.lean('Bip01_Spine1', d, .2 * bw); } else squat(H, c, d, sm((u - .14) / .12) * (1 - sm((u - .74) / .14)), TB.p.y);
+      const src = place(H, c, styleOf(H, c, m, nap)), s = crib ? sm((u - .12) / .62) : sm((u - .26) / .46), T = mix(mix(R.T0, src, sm(u / .2)), TB, s, crib ? .10 : .03); set(c, T); flags(c, small ? 'cradle' : u < .2 ? styleOf(H, c, m, nap) : 'up');  if (!crib && !H.pose) clear(H, c, d); c.stand = s > .75 ? cr ? 2 : 1 : 0; const S = small ? below(H, c, T, true, .02) : under(H, c, T, false, .02); arms(H, S, sm(Math.min(1, (1 - u) / .2))); c.arms = null; c.shy = 0; if (!nap) c.feel = 'smile';
       if (!crib) B.life().put(h.x, h.z, h.yw || 0); return true;
     }
     return false;
@@ -204,23 +209,24 @@ export function initKidGuest(ctx, B) {
 
   /* ---------------- كبرت: حضن وقعدة جنبه ---------------- */
   function free(c, dt) {
-    const h = doing(); ctl = false; c.hugging = false; if (!h || (h.ph !== 'hug' && h.ph !== 'beside') || b().holder || b().bed || b().seat) return false; const H = chr(h.i); if (!H || !H.model) return false; ctl = true; c.pelv = null; c.hold[0] = c.hold[1] = null; c.shy = 0; c.hugging = h.ph === 'hug';
+    const h = doing(); ctl = false; c.hugging = false; c.holdD = null; c.kick = 0; if (!h || (h.ph !== 'hug' && h.ph !== 'beside') || b().holder || b().bed || b().seat) return false; const H = chr(h.i); if (!H || !H.model) return false; ctl = true; c.pelv = null; c.hold[0] = c.hold[1] = null; c.shy = 0; c.hugging = h.ph === 'hug';
     const t = age(h), L = B.life();
     if (h.ph === 'hug') {
       if (!R || R.t !== h.t || R.ph !== 'hug') R = { t: h.t, ph: 'hug', x: c.root.position.x, z: c.root.position.z };
       const u = t / HUG, e = sm(Math.min(t / .8, (HUG - t) / .8)), d = V(h.x - H.pos.x, 0, h.z - H.pos.z); if (d.lengthSq() < .01) d.set(Math.sin(H.yaw), 0, Math.cos(H.yaw)); d.normalize(); H.targetYaw = Math.atan2(d.x, d.z); H.touch = 1; H._tch = now();
-      const near = (H.g === 'f' ? .27 : .29) + c.h * .02, px = H.pos.x + d.x * lerp(Math.max(.5, near), near, e), pz = H.pos.z + d.z * lerp(Math.max(.5, near), near, e), k = sm(t / .7); c.root.position.set(lerp(R.x, px, k), B.floor(px, pz), lerp(R.z, pz, k)); const yw = Math.atan2(-d.x, -d.z); L.put(px, pz, yw); c.yaw = c.targetYaw = yw; c.root.rotation.set(0, yw, 0); c.pinned = true; c.mode = 'idle'; c.post = 'stand'; c.feel = 'smile'; c.look = null;
+      const near = (H.g === 'f' ? .27 : .29) + c.h * .02, px = H.pos.x + d.x * lerp(Math.max(.5, near), near, e), pz = H.pos.z + d.z * lerp(Math.max(.5, near), near, e), k = sm(t / .7); c.root.position.set(lerp(R.x, px, k), B.floor(px, pz), lerp(R.z, pz, k)); const yw = Math.atan2(-d.x, -d.z); L.put(px, pz, yw); c.yaw = c.targetYaw = yw; c.root.rotation.set(0, yw, 0); c.pinned = true; c.mode = 'idle'; c.post = 'stand'; c.seq = null; c.toy = null; c.feel = 'smile'; c.look = null;
       const top = c.root.position.y + c.h, hs = bp(H, 'Spine2').y - top, bend = clamp(.10 + hs * .75, .08, .42) * e; H.lean('Bip01_Spine', d, bend * .5); H.lean('Bip01_Spine1', d, bend * .5); H.lean('Bip01_Head', d, .30 * e);  H.root.updateMatrixWorld(true);
       const { f, l } = ax(H), hd = c.headPos(V()), y1 = c.root.position.y + c.h * .66, bk = c.root.position.clone().addScaledVector(d, .085 * c.h + .02); 
       reach(H, 'L', { P: bk.clone().setY(y1).addScaledVector(l, .015), f: l.clone().negate().addScaledVector(f, .35), n: d.clone().negate(), o: l.clone().addScaledVector(DN, .5), g: .2 }, e); const pat = Math.sin(t * 4) * .02;
       reach(H, 'R', { P: hd.clone().addScaledVector(d, .055 * c.h).setY(hd.y + .01 + pat).addScaledVector(l, -.01), f: l.clone().addScaledVector(f, .35).addScaledVector(DN, .15), n: d.clone().negate(), o: l.clone().negate().addScaledVector(DN, .4), g: .22 }, e);
       // إيديها حوالين وسطه
-      for (let i = 0; i < 2; i++) { const s = i ? 1 : -1, w = V(), sp = H.surface && H.surface(c.h > 1.45 ? 'Spine1' : 'Spine', .5, l.clone().multiplyScalar(s).addScaledVector(f, -.55), w, .02); c.hold[i] = sp ? w.lerp(c.handPos(i, V()), 1 - e) : null; }
+      const ar = c.L ? (c.L.au + c.L.al) : .4, wrap1 = clamp((ar - .40) / .14); c.holdD = [];   // القصيرة إيديها على جنبه، والطويلة إيديها ورا ضهره
+      for (let i = 0; i < 2; i++) { const s = i ? 1 : -1, X = l.clone().multiplyScalar(s), w = V(), sp = H.surface && H.surface(c.h > 1.45 ? 'Spine1' : 'Spine', .5, X.clone().addScaledVector(f, lerp(.12, -.85, wrap1)), w, .03); c.hold[i] = sp ? w.lerp(c.handPos(i, V()), 1 - e) : null; c.holdD[i] = { f: X.clone().multiplyScalar(-wrap1 * 1.3).addScaledVector(f, -1 + wrap1 * .8).addScaledVector(UP, .15), n: X.clone().multiplyScalar(-1 + wrap1 * .9).addScaledVector(f, wrap1), p: X.clone().addScaledVector(DN, .35), c: .12, k: e }; }
       return true;
     }
     // قاعدة جنبه على الكنبة
     const it = world.items[h.it], sp = it && it.spots[h.sp]; if (!sp) return false; if (!R || R.t !== h.t || R.ph !== 'beside') R = { t: h.t, ph: 'beside', x: c.root.position.x, z: c.root.position.z, y: c.root.position.y, yw: c.yaw, S: fitSeat(sp) };
-    const S = R.S, k = sm(t / 1.1), q = sm((SIT - t) / .9), e = Math.min(k, q), fw = V(Math.sin(sp.ry), 0, Math.cos(sp.ry)), sz = c.L ? Math.max(0, .30 - c.L.lu * .9) : 0, tx = S.x + fw.x * sz, tz = S.z + fw.z * sz; const ox = t < SIT / 2 ? R.x : sp.ax, oz = t < SIT / 2 ? R.z : sp.az; c.root.position.set(lerp(ox, tx, e), lerp(B.floor(sp.ax, sp.az), S.y, sm(e * 1.4)) + Math.sin(e * PI) * .05, lerp(oz, tz, e)); const yw = sp.ry + (h.sd || 0) * .18; c.yaw = c.targetYaw = R.yw + wrap(yw - R.yw) * k; c.root.rotation.set(0, c.yaw, 0); c.pinned = true; c.mode = e > .35 ? 'seat' : 'idle'; c.recline = 0; c.post = 'stand'; L.put(sp.ax, sp.az, sp.ry); c.feel = t % 14 > 10 ? 'laugh' : t % 14 > 5 ? 'talk' : 'smile'; c.arms = t % 14 > 10 ? 'clap' : 'lap'; bp(H, 'Head', c.look = c._lk || (c._lk = V()));
+    const S = R.S, k = sm(t / 1.1), q = sm((SIT - t) / .9), e = Math.min(k, q), fw = V(Math.sin(sp.ry), 0, Math.cos(sp.ry)), sz = c.L ? clamp(.47 - c.L.lu, .02, .24) : 0, tx = S.x + fw.x * sz, tz = S.z + fw.z * sz; const ox = t < SIT / 2 ? R.x : sp.ax, oz = t < SIT / 2 ? R.z : sp.az; c.root.position.set(lerp(ox, tx, e), lerp(B.floor(sp.ax, sp.az), S.y, sm(e * 1.4)) + Math.sin(e * PI) * .05, lerp(oz, tz, e)); const yw = sp.ry + (h.sd || 0) * .18; c.yaw = c.targetYaw = R.yw + wrap(yw - R.yw) * k; c.root.rotation.set(0, c.yaw, 0); c.pinned = true; c.mode = e > .35 ? 'seat' : 'idle'; c.kick = 1; c.recline = 0; c.post = 'stand'; L.put(sp.ax, sp.az, sp.ry); c.feel = t % 14 > 10 ? 'laugh' : t % 14 > 5 ? 'talk' : 'smile'; c.arms = t % 14 > 10 ? 'clap' : 'lap'; bp(H, 'Head', c.look = c._lk || (c._lk = V()));
     if (H.pose && !H._ease && e > .7) {   // دراعه على كتفها
       const { f, l } = ax(H), sd = l.dot(V(c.root.position.x - H.pos.x, 0, c.root.position.z - H.pos.z)) > 0 ? 1 : -1, s = sd > 0 ? 'L' : 'R', w = sm((e - .7) / .3), X = l.clone().multiplyScalar(sd), sh = c.root.position.clone().addScaledVector(X, c.L ? c.L.sw * .55 : .08).addScaledVector(f, -.055 * c.h - .01); sh.y += (c.bum || .08) + (c.L ? c.L.sh : c.h * .3) * .92; const d = V(c.root.position.x - H.pos.x, 0, c.root.position.z - H.pos.z).normalize(); H.lean('Bip01_Head', d, .14 * w); reach(H, s, { P: sh, f: X.clone().addScaledVector(DN, .25), n: f.clone().addScaledVector(DN, .3), o: X.clone().multiplyScalar(.4).addScaledVector(DN, .5).addScaledVector(f, -.7), g: .25 }, w);
     }
@@ -255,33 +261,43 @@ export function initKidGuest(ctx, B) {
   }
   function act(id, i, tk) { if (id === 'kgive') return b().holder === net.uid ? give(i) : big3() || canPick() ? fetch1(i) : bring(i); if (id === 'kback') return take(); if (id === 'khug') return hug(i); }
   const big3 = () => B.big(), canPick = () => !b().bed && !b().seat && B.stage() !== 'infant' && !nap();
+  // نتقابل واقفين وش في وش: الضيف القاعد بيقوم لها، وأنا أقف قصاده على بُعد دراع
+  const GAP = .84;
+  function meet(i, k, live, then) {
+    const g = G(), H = chr(i), s = H.pose ? g.seat(i) : null, m = ctx.me(), x0 = s ? s.ax : H.pos.x, z0 = s ? s.az : H.pos.z, a = s ? s.ry : Math.atan2(m.pos.x - x0, m.pos.z - z0); let p = null;
+    for (const d of [GAP, .74, .95]) for (const q of [0, .4, -.4, .8, -.8, 1.2, -1.2, 1.6, -1.6, 2.1, -2.1, 2.7, -2.7, 3.14]) { if (p) break; const x = x0 + Math.sin(a + q) * d, z = z0 + Math.cos(a + q) * d; if (grid.freeAt(x, z)) p = [x, z]; } if (!p) p = grid.nearestFree(x0 + Math.sin(a) * GAP, z0 + Math.cos(a) * GAP, 1.5) || [x0, z0 + GAP];
+    // بيقوم لما أقرّب، مش وأنا لسه في آخر البيت
+    const rise = () => g.order(i, { p: 'go', x: +x0.toFixed(2), z: +z0.toFixed(2), fx: +p[0].toFixed(2), fz: +p[1].toFixed(2) });
+    if (H.pose || H.mode === 'walk') (async () => { for (let n = 0; n < 200; n++) { if (k !== tok || !live()) return; if (Math.hypot(m.pos.x - x0, m.pos.z - z0) < 2.6) return rise(); await wait(120); } })();
+    ctx.walkTo(p[0], p[1], async () => { for (let n = 0; n < 60; n++) { if (k !== tok || !live()) return; m.face(H.pos.x, H.pos.z); if (!H.pose && !H._ease && H.mode !== 'walk' && Math.hypot(m.pos.x - H.pos.x, m.pos.z - H.pos.z) < 1.35) { H.mode = 'idle'; return then(); } await wait(120); } });
+  }
   // معايا في إيدي: أروحله وأسلّمها
   function give(i) {
     const g = G(), H = chr(i); if (!H) return; const k = ++tok;
-    g.go(i, async () => {
-      if (k !== tok || b().holder !== net.uid || idx() !== null) return; if (g.eating(i)) return ctx.toast('استنى لما يخلّص اللي في إيده');
+    if (g.eating(i)) return ctx.toast('استنى لما يخلّص اللي في إيده'); meet(i, k, () => b().holder === net.uid && idx() === null, async () => {
+      if (g.eating(i)) return ctx.toast('استنى لما يخلّص اللي في إيده');
       meSay('give', i); await wait(500); if (k !== tok || b().holder !== net.uid) return; const m = ctx.me(); if (Math.hypot(m.pos.x - H.pos.x, m.pos.z - H.pos.z) > 1.7) return;
       upd({ holder: 'guest' + i, bed: null, seat: null, gh: rec(i, 'take') }); ctx.goIdle(); setTimeout(() => on() && say(i, 'got'), 1700); gift(i);
     });
   }
   function gift(i) { const v = info(), key = v.id + ':' + i; if (gifts[key]) return; gifts[key] = 1; net.tx(`visit/kidh/${i}`, c => c ? undefined : 1).then(r => { if (!r.committed) return; setTimeout(() => ctx.reward({ xp: 10, love: 1 }, `${v.g[i].n} ${small() ? (v.g[i].g === 'f' ? 'شالت' : 'شال') : (v.g[i].g === 'f' ? 'حضنت' : 'حضن')} ${B.name()} 🥰`), 2600); if (small()) B.first('gh_' + who(i), `${v.g[i].n} ${v.g[i].g === 'f' ? 'شالت' : 'شال'} ${B.name()} أول مرة 🤱`); }); }
   // نايمة في سريرها أو على كرسيها: أجيبها أنا الأول وأسلّمها
-  function bring(i) { const k = ++tok; B.goTo(async () => { if (k !== tok || idx() !== null) return; await upd({ holder: net.uid, bed: null, seat: null }); await wait(500); if (k === tok) give(i); }); }
+  function bring(i) { if (!handFree()) return ctx.toast('فضّي إيدك الأول 😅'); const k = ++tok; B.goTo(async () => { if (k !== tok || idx() !== null) return; await upd({ holder: net.uid, bed: null, seat: null }); await wait(500); if (k === tok) give(i); }); }
   // في الأرض: الضيف بيقوم لحد عندها ويوطّي يشيلها
-  async function fetch1(i) {
-    const g = G(), H = chr(i), L = B.life(), k = ++tok; if (!H || life0()) return; say(i, 'come'); L.publish([{ a: B.stage() === 'crawl' ? 'sit' : 'do', m: 'up', d: 14, arms: 'up', f: react(i) === 'love' ? 'laugh' : 'smile' }]);
-    const a = Math.atan2(H.pos.x - L.L.x, H.pos.z - L.L.z); let p = null; for (const q of [0, .5, -.5, 1, -1, 1.6, -1.6, 2.3, -2.3, 3.1]) { const x = L.L.x + Math.sin(a + q) * .52, z = L.L.z + Math.cos(a + q) * .52; if (grid.freeAt(x, z)) { p = [x, z]; break; } } if (!p) { L.toPerson(H); return ctx.toast(`${B.name()} في حتة ضيقة، شيل${fem() ? 'ها' : 'ه'} إنت وإدّي${fem() ? 'ها' : 'ه'}ل${vars(i).g === 'f' ? 'ها' : 'ه'} 😅`); }
+  async function fetch1(i, again = 0) {
+    const g = G(), H = chr(i), L = B.life(), k = ++tok; if (!H || life0()) return; if (!again) say(i, 'come'); const X0 = L.L.x, Z0 = L.L.z; L.publish([{ a: B.stage() === 'crawl' ? 'sit' : 'do', m: 'up', d: 14, arms: 'up', f: react(i) === 'love' ? 'laugh' : 'smile' }]);
+    const a = Math.atan2(H.pos.x - L.L.x, H.pos.z - L.L.z); let p = null; for (const q of [0, .5, -.5, 1, -1, 1.6, -1.6, 2.3, -2.3, 3.1]) { const D = .50 + B.char().h * .09, x = L.L.x + Math.sin(a + q) * D, z = L.L.z + Math.cos(a + q) * D; if (grid.freeAt(x, z)) { p = [x, z]; break; } } if (!p) { L.toPerson(H); return ctx.toast(`${B.name()} في حتة ضيقة، شيل${fem() ? 'ها' : 'ه'} إنت وإدّي${fem() ? 'ها' : 'ه'}ل${vars(i).g === 'f' ? 'ها' : 'ه'} 😅`); }
     g.order(i, { p: 'go', x: +p[0].toFixed(2), z: +p[1].toFixed(2), fx: +L.L.x.toFixed(2), fz: +L.L.z.toFixed(2) });
-    for (let n = 0; n < 90; n++) { await wait(150); if (k !== tok || idx() !== null || (b().holder && b().holder !== null) || !ok({ v: info()?.id, i })) return; if (g.arrived(i)) break; if (n === 89) return; }
-    if (Math.hypot(H.pos.x - L.L.x, H.pos.z - L.L.z) > .95 || b().bed) return; await wait(250); if (b().holder) return;
+    for (let n = 0; n < 90; n++) { await wait(150); if (k !== tok || idx() !== null || (b().holder && b().holder !== null) || !ok({ v: info()?.id, i })) return; if (Math.hypot(L.L.x - X0, L.L.z - Z0) > .3) return again < 4 ? fetch1(i, again + 1) : undefined; if (g.arrived(i)) break; if (n === 89) return; }
+    if (Math.hypot(H.pos.x - L.L.x, H.pos.z - L.L.z) > .8 || b().bed) return; await wait(250); if (b().holder) return;
     upd({ holder: 'guest' + i, bed: null, seat: null, gh: rec(i, 'lift', { x: +L.L.x.toFixed(3), z: +L.L.z.toFixed(3), yw: +wrap(B.char().yaw).toFixed(2) }) }); setTimeout(() => on() && say(i, 'got'), 2300); gift(i);
   }
   const life0 = () => { const h = B.life().hand; if (h) ctx.toast('سيب إيدها الأول'); return !!h; };
   // «هات إيلين»: من الضيف ليا
   function take(then) {
     if (!on()) return; const i = gh().i, g = G(), H = chr(i), k = ++tok; if (ctx.held && ctx.held()) return ctx.toast('فضّي إيدك الأول 😅'); if (doing()) { setTimeout(() => k === tok && take(then), 700); return; }
-    if (ret) ret = null; g.go(i, async () => {
-      if (k !== tok || !on()) return; meSay('take', i); await wait(450); if (k !== tok || !on()) return; if (B.big()) return putBy(i, ctx.me(), then);
+    if (ret) ret = null; meet(i, k, on, async () => {
+      meSay('take', i); await wait(450); if (k !== tok || !on()) return; if (B.big()) return putBy(i, ctx.me(), then);
       upd({ holder: net.uid, bed: null, gh: rec(i, 'back', { r: gh().r }) }); ctx.goIdle(); setTimeout(() => G() && ok(gh()) && say(i, 'give'), 700); if (then) setTimeout(() => k === tok && b().holder === net.uid && then(), TK * 1000 + 250);
     });
   }
@@ -294,8 +310,8 @@ export function initKidGuest(ctx, B) {
   async function hug(i) {
     const g = G(), H = chr(i), L = B.life(), k = ++tok; if (!H || life0() || b().holder) return; const s = g.seat(i); let x0, z0, ry; if (s) { x0 = s.ax; z0 = s.az; ry = s.ry; } else { x0 = H.pos.x; z0 = H.pos.z; ry = H.yaw; }
     say(i, fem() ? 'hug' : 'hugm'); let d = null; for (const q of [0, .5, -.5, 1, -1, 1.6, -1.6]) { const x = x0 + Math.sin(ry + q) * .5, z = z0 + Math.cos(ry + q) * .5; if (grid.freeAt(x, z)) { d = [x, z]; break; } } if (!d) d = grid.nearestFree(x0, z0, 1.5) || [x0, z0];
-    L.publish([{ a: 'go', x: +d[0].toFixed(2), z: +d[1].toFixed(2), run: 1 }, { a: 'idle', d: 9 }]); g.order(i, { p: 'go', x: +x0.toFixed(2), z: +z0.toFixed(2), fx: +d[0].toFixed(2), fz: +d[1].toFixed(2) });
-    for (let n = 0; n < 100; n++) { await wait(150); if (k !== tok || b().holder || !ok({ v: info()?.id, i })) return; if (g.arrived(i) && Math.hypot(L.L.x - d[0], L.L.z - d[1]) < .18) break; if (n === 99) return; }
+    const gx = +d[0].toFixed(2), gz = +d[1].toFixed(2), come = () => L.publish([{ a: 'go', x: gx, z: gz, run: 1 }, { a: 'idle', d: 9 }]), coming = () => { const p = L.L.plan; return !!(p && p.s && p.s.some(q => q.a === 'go' && q.x === gx && q.z === gz)); }; come(); g.order(i, { p: 'go', x: +x0.toFixed(2), z: +z0.toFixed(2), fx: +d[0].toFixed(2), fz: +d[1].toFixed(2) });
+    for (let n = 0; n < 100; n++) { await wait(150); if (k !== tok || b().holder || !ok({ v: info()?.id, i })) return; if (g.arrived(i) && Math.hypot(L.L.x - d[0], L.L.z - d[1]) < .18) break; if (n % 10 === 9 && !coming() && Math.hypot(L.L.x - d[0], L.L.z - d[1]) > .18) come(); if (n === 99) return; }
     upd({ gh: rec(i, 'hug', { r: 'love', x: +d[0].toFixed(2), z: +d[1].toFixed(2) }) }); gift(i);
   }
 
@@ -318,7 +334,7 @@ export function initKidGuest(ctx, B) {
       const n = lowNeed(); let why = v.bye ? 'bye' : h.r === 'cry' && T > 17 ? 'new' : n.v < 28 && T > 9 && !nap() ? n.k : null; if (ret && ret.t0 !== h.t) ret = null; if (why && !ret) { ret = { t0: h.t, why, n: 0, at: 0 }; say(i, 'b_' + why); if (why === 'new') learn(i); }
       if (ret) return giveBack(i, H, h);
       // واقف بيها: يمشي يقعد على الكنبة
-      if (!H.pose && !H._ease && H.mode === 'idle' && T > (h.ph === 'lift' ? 6 : 3)) { const s = g.freeSeat(H, 0); if (s) g.order(i, { p: 'seat', it: s[0], sp: s[1] }); }
+      if (!H.pose && !H._ease && H.mode === 'idle' && T > 3 && now() - g.cmdT(i) > 8500) { const s = g.freeSeat(H, 0); if (s) g.order(i, { p: 'seat', it: s[0], sp: s[1] }); }
       // كلمتين لها
       if (!nap() && now() - (v.ev?.coo || 0) > 13000 + (h.t % 5000) && T > 3) { net.set('visit/ev/coo', now()); const f = feel(h); say(i, f === 'cry' ? 'cry' : f === 'shy' ? 'shy' : Math.floor(T / 7) % 6 === 1 ? 'play' : 'coo'); }
       return;
@@ -337,8 +353,8 @@ export function initKidGuest(ctx, B) {
     const g = G(), L = homePeople().filter(canTake).sort((x, y) => Math.hypot(x[1].pos.x - H.pos.x, x[1].pos.z - H.pos.z) - Math.hypot(y[1].pos.x - H.pos.x, y[1].pos.z - H.pos.z)), p = L[0]; if (H.mode === 'walk' || H._ease) return; const big = B.big();
     if (p && ret.n < 5) {
       const P = p[1], D = Math.hypot(P.pos.x - H.pos.x, P.pos.z - H.pos.z);
-      if (D < 1.05 && P.mode === 'idle' && !H.pose) { ret.n = 0; if (big) putBy(i, P); else upd({ holder: p[0], bed: null, gh: rec(i, 'back', { by: p[0], r: h.r }) }); return; }
-      if (now() - ret.at < 2200) return; ret.at = now(); ret.n++; let q = null; const a = P.mode === 'walk' ? Math.atan2(H.pos.x - P.pos.x, H.pos.z - P.pos.z) : P.yaw; for (const k of [0, .5, -.5, 1, -1, 1.6, -1.6, 2.3, -2.3, 3.1]) { const x = P.pos.x + Math.sin(a + k) * .7, z = P.pos.z + Math.cos(a + k) * .7; if (grid.freeAt(x, z)) { q = [x, z]; break; } } if (q) g.order(i, { p: 'go', x: +q[0].toFixed(2), z: +q[1].toFixed(2), fx: +P.pos.x.toFixed(2), fz: +P.pos.z.toFixed(2) }); return;
+      if (D < 1.2 && P.mode === 'idle' && !H.pose) { ret.n = 0; if (big) putBy(i, P); else upd({ holder: p[0], bed: null, gh: rec(i, 'back', { by: p[0], r: h.r }) }); return; }
+      if (now() - ret.at < 2200) return; ret.at = now(); ret.n++; let q = null; const a = P.mode === 'walk' ? Math.atan2(H.pos.x - P.pos.x, H.pos.z - P.pos.z) : P.yaw; for (const k of [0, .5, -.5, 1, -1, 1.6, -1.6, 2.3, -2.3, 3.1]) { const x = P.pos.x + Math.sin(a + k) * GAP, z = P.pos.z + Math.cos(a + k) * GAP; if (grid.freeAt(x, z)) { q = [x, z]; break; } } if (q) g.order(i, { p: 'go', x: +q[0].toFixed(2), z: +q[1].toFixed(2), fx: +P.pos.x.toFixed(2), fz: +P.pos.z.toFixed(2) }); return;
     }
     if (!p && ret.n < 3) { if (now() - ret.at < 4000) return; ret.at = now(); ret.n++; if (!H.pose) return; return; }
     const crib = B.stage() === 'infant' || nap(), cs = world.items.crib?.spots[0];

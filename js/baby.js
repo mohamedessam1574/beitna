@@ -362,7 +362,7 @@ export function initBaby(ctx) {
     const wasHeld = c.held, wasCrib = c.inCrib; c.held = !!holder; c.inCrib = !holder && !seat && (st === 'infant' || !!b.bed); c.cradled = c.hip = false; c.pinned = false; c.root.rotation.x = 0;
     if (!holder) { c.pelv = null; c.lap = c.lifted = false; c.shy = 0; c.heldSide = 1; } let free = false; if (!holder) try { free = kg.free(c, dt); } catch (e) { console.warn('kid guest', e); }
     if (holder) {
-      c.mode = nap ? 'sleep' : 'lie'; life.update(dt, c, true); const y = holder.yaw; c.root.position.set(holder.pos.x + Math.sin(y) * .3, holder.pos.y + 1.05, holder.pos.z + Math.cos(y) * .3);
+      c.mode = nap ? 'sleep' : 'lie'; life.update(dt, c, true); const y = holder.yaw; (c.was ||= new THREE.Vector3()).copy(c.root.position); c.root.position.set(holder.pos.x + Math.sin(y) * .3, holder.pos.y + 1.05, holder.pos.z + Math.cos(y) * .3);
       let gp = false; try { gp = kg.pose(c, holder, m, nap, dt); } catch (e) { console.warn('kid guest', e); c.pelv = null; }
       if (gp) { } else if (holder.rb) { if (m < 6.5 || (nap && m < 15)) c.cradled = placeCradle(c, holder); else c.hip = placeHip(c, holder); } if (!gp && !c.cradled && !c.hip) c.cradled = m < 6.5; realDbg.cradle = c.cradled;
       if (!(kg.doing()?.ph === 'put' && !b.holder)) life.put(holder.pos.x + Math.sin(y) * .5, holder.pos.z + Math.cos(y) * .5, y);

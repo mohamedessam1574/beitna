@@ -1343,7 +1343,7 @@ async function runMini(kind, itemId, chore) {
   const done = await completeByAct(kind, itemId, s > 0);
   reward({ coins: 5 + s * 8, xp: 8 + s * 6 }, s ? `${'⭐'.repeat(s)} +${5 + s * 8} ج` : null);
   if (!done && s === 0) toast('المرة الجاية هتعملها أحسن 💪');
-  if (kind === 'bbq' && chore && s > 0 && !state.hold) publish({ hold: `plate:grill:${s}:0` });   // طبق المشويات في إيدك (نسخة 212)
+  if (kind === 'bbq' && chore && s > 0 && !state.hold) publish({ hold: `plate:grill:${s}:0` });   // طبق المشويات في إيدك (نسخة 213)
   return r;
 }
 
@@ -1924,7 +1924,7 @@ const clothesWear = () => world.items.clothes?.obj?.userData.wear || [];
 const clothesUp = () => clothesWear().some(m => m.visible);
 function showClothes(on) { if (chores) return chores.showClothes(on); clothesWear().forEach(m => (m.visible = on)); }
 function setClothes(on) { showClothes(on); net && net.setShared('clothes', on); }
-// الغسالة خلصت: بيطلّع السبت وياخده بإيده للحبل وينشر (نسخة 212)
+// الغسالة خلصت: بيطلّع السبت وياخده بإيده للحبل وينشر (نسخة 213)
 function washOut(item) {
   if (state.hold) return toast('إيدك مشغولة، خلّص اللي معاك الأول ✋');
   const s = item.spots[0]; walkTo(s.ax, s.az, () => {

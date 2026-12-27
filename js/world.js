@@ -265,7 +265,7 @@ const F = {
   },
   washer() {
     const g = new THREE.Group();
-    washerObj(g, { M, mesh, box });   // نسخة 212: من جوه وبدرج وزرار
+    washerObj(g, { M, mesh, box });   // نسخة 213: من جوه وبدرج وزرار
     return g;
   },
   crib() {

@@ -3,9 +3,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character, gateStep } from './character.js?v=201';
-import { dressGar } from './garments.js?v=201';
-import { clearArm, clearIdleArms, seatFeet, sitDown, standUp, risePose, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface, stride } from './body.js?v=201';
+import { Character, gateStep } from './character.js?v=202';
+import { dressGar } from './garments.js?v=202';
+import { clearArm, clearIdleArms, seatFeet, sitDown, standUp, risePose, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface, stride } from './body.js?v=202';
 
 // شخصيات واقعية (Quaternius Universal Base Characters - CC0) + الكرتونية القديمة
 export const MODELS = {
@@ -129,9 +129,9 @@ function dressRb(ch, m, name) {
           diffuseColor.rgb = mix(diffuseColor.rgb, bt * clamp(lum / uRef.y, .55, 1.3), ck.g);
           diffuseColor.rgb = mix(diffuseColor.rgb, uShoe * clamp(lum / uRef.z, .5, 1.3), ck.b);
         }
-        if (uSock > 0.5) { float sk = texture2D(uCM, vMapUv).b; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.20, .22, .27) * (.90 + .10 * step(.5, fract(vMapUv.y * 90.0))), sk); }`);
+        if (uSock > 0.5) { float sk = texture2D(uCM, vMapUv).b; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.20, .22, .27) * (.90 + .10 * step(.5, fract(vMapUv.y * 90.0))), sk); }`).replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n material.specularColor *= .4; material.specularF90 = .06;');   // الهدوم قماش: الشمس كانت بتعمل بقع بيضا على الكم والكتف وهما حاضنين بعض
     };
-    mt.customProgramCacheKey = () => 'rbcloth';
+    mt.customProgramCacheKey = () => 'rbcloth2';
     mt.userData.own = 1;
     o.material = mt;
   });

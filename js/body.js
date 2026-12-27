@@ -172,6 +172,9 @@ function flatFoot(c, side, turn, k = 1, tip = 0) {
   f.parent.getWorldQuaternion(_q3).invert(); _q3.multiply(_q1);
   k < 1 ? f.quaternion.slerp(_q3, k) : f.quaternion.copy(_q3); f.updateMatrixWorld(true);
 }
+// دراع شخص في جسم التاني: قد إيه داخل (متر)، والزقّة لبرّه في out (duorig.js)
+export function inBody(c, p, r, out) { const S = prep(c); return S ? push(S, p, r, out) : 0; }
+export const plantFoot = (c, side, turn, tip = 0) => flatFoot(c, side, turn, 1, tip), footH = (c, side) => { const F = feet(c); return F ? F[side].h : .09; };   // duorig.js
 function seatZ(c, s, L1, L2, hy, seat) {
   const z = Math.max(.3, Math.sqrt(Math.max(.01, L1 * L1 - Math.max(0, hy - L2) ** 2)));
   return Math.max(z + (s === 'L' ? .03 : -.03) + Math.sin((c.t || 0) * .11 + (s === 'L' ? 1 : -1)) * .015, (seat.edge || 0) + .1);

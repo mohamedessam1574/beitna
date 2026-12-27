@@ -1,15 +1,15 @@
 // النونة: الطلب ← الحمل ← الولادة ← الاسم ← الرعاية والكبر
 import * as THREE from 'three';
-import { sfx, musicBoxNote } from './audio.js?v=193';
-import { playMini } from './minigames.js?v=193';
-import { addBody } from './bodies.js?v=193';
-import { loadGLB, onGLB } from './avatar.js?v=193';
-import { KidBody } from './kidmove.js?v=193';
-import { genesOf, monthsOf, heightOf, heightCm, teethOf } from './kidmesh.js?v=193';
-import { initKidHeart } from './kidheart.js?v=193';
-import { initKidPlay } from './kidplay.js?v=193';
-import { initKidOut } from './kidout.js?v=193';
-import { initKidLife } from './kidlife.js?v=193';
+import { sfx, musicBoxNote } from './audio.js?v=194';
+import { playMini } from './minigames.js?v=194';
+import { addBody } from './bodies.js?v=194';
+import { loadGLB, onGLB } from './avatar.js?v=194';
+import { KidBody } from './kidmove.js?v=194';
+import { genesOf, monthsOf, heightOf, heightCm, teethOf } from './kidmesh.js?v=194';
+import { initKidHeart } from './kidheart.js?v=194';
+import { initKidPlay } from './kidplay.js?v=194';
+import { initKidOut } from './kidout.js?v=194';
+import { initKidLife } from './kidlife.js?v=194';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NAMES = { f: ['ليلى', 'مريم', 'فريدة', 'حور', 'جنى', 'ملك', 'سلمى', 'كارما'], m: ['ياسين', 'آدم', 'يوسف', 'عمر', 'مالك', 'زين', 'سليم', 'حمزة'] };
@@ -278,7 +278,7 @@ export function initBaby(ctx) {
         const standing = (holder.mode === 'idle' || holder.mode === 'walk') && holder.carry && !holder.pose;
         if (standing) {
           if (!holdRef) holdRef = { x: lx, y: ly, z: lz };
-          else { holdRef.x += (lx - holdRef.x) * .1; holdRef.y += (ly - holdRef.y) * .1; holdRef.z += (lz - holdRef.z) * .1; }
+          else { const k = 1 - Math.pow(.9, (dt || 1 / 60) * 60); holdRef.x += (lx - holdRef.x) * k; holdRef.y += (ly - holdRef.y) * k; holdRef.z += (lz - holdRef.z) * k; }
         } else if (holdRef) {
           let ox = lx - holdRef.x, oy = ly - holdRef.y, oz = lz - holdRef.z;
           const m = Math.hypot(ox, oy, oz); if (m > .7) { ox *= .7 / m; oy *= .7 / m; oz *= .7 / m; }

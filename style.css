@@ -663,7 +663,7 @@ body.net-on.ds-on .toast{top:calc(var(--dsBottom, 0px) + 8px)}
 .tr-ped button.on{transform:translateY(4px) scale(.96);filter:brightness(1.2)}
 .tr-gear{position:absolute;right:calc(env(safe-area-inset-right) + 14px);bottom:calc(env(safe-area-inset-bottom) + 172px);display:flex;gap:2px;background:rgba(14,18,24,.68);border-radius:13px;padding:5px;direction:ltr}
 .tr-gear i{font-style:normal;font-weight:800;font-size:16px;width:30px;height:32px;display:grid;place-items:center;border-radius:9px;opacity:.55}.tr-gear i.on{background:#e8e9ea;color:#15171a;opacity:1}
-.tr-msg{position:absolute;top:calc(env(safe-area-inset-top) + 150px);left:50%;transform:translateX(-50%);background:rgba(14,18,24,.8);border-radius:14px;padding:8px 18px;font-weight:700;font-size:15px;white-space:nowrap}
+.tr-msg{position:absolute;top:calc(env(safe-area-inset-top) + 150px);left:50%;transform:translateX(-50%);background:rgba(14,18,24,.8);border-radius:14px;padding:8px 16px;font-weight:700;font-size:15px;width:max-content;max-width:min(calc(100vw - 156px),420px);text-align:center;line-height:1.5}
 .tr-msg.bad{background:rgba(158,36,28,.88)}
 .tr-act{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 232px);background:#2f9e6a;border-radius:16px;padding:12px 20px;font-weight:800;font-size:16px;box-shadow:0 6px 18px rgba(0,0,0,.35);white-space:nowrap}
 .tr-pas{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 22px);left:50%;transform:translateX(-50%);background:rgba(14,18,24,.6);border-radius:999px;padding:7px 18px;font-weight:700;font-size:14px}

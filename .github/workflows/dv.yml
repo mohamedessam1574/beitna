@@ -3,7 +3,7 @@ on: { push: { branches: [wip-driverun2] } }
 permissions: { contents: write }
 jobs:
   mac:
-    strategy: { fail-fast: false, matrix: { include: [ { os: ubuntu-24.04, out: dvu, e: webkit } ] } }
+    strategy: { fail-fast: false, matrix: { include: [ { os: ubuntu-24.04, out: dvu, e: webkit }, { os: macos-15, out: dvw, e: webkit } ] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
@@ -13,7 +13,7 @@ jobs:
           while read tag ref; do git -C repo worktree add -f ../games/$tag $ref; done < refs.txt
           npm i --silent; npx playwright install --with-deps webkit > /dev/null 2>&1
           P=9100; for t in v197 new; do P=$((P+1)); LAT=60 node srv.mjs $P $PWD/games/$t & done; sleep 2
-          e=${{ matrix.e }}; ( DPR=1 node dv.mjs $e 9102 new; DPR=1 HOUR=21 node dv.mjs $e 9102 newN land; for x in $EXTRA; do node $x $e 9102 new; done ) 2>&1 | tee out/dv.log
+          e=${{ matrix.e }}; X=; [ "$RUNNER_OS" = Linux ] && X='xvfb-run -a'; ( [ "$RUNNER_OS" = macOS ] && node dv.mjs $e 9101 v197; DPR=2 $X node dv.mjs $e 9102 new; DPR=2 HOUR=21 $X node dv.mjs $e 9102 newN land; for x in $EXTRA; do node $x $e 9102 new; done ) 2>&1 | tee out/dv.log
       - if: always()
         run: bash publish.sh ${{ matrix.out }}
         env: { GH_TOKEN: "${{ github.token }}" }

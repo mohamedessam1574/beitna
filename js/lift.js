@@ -2,7 +2,7 @@
 // عصايتها بترفّس، والدوس عليه بيخبطه بهزار. النزول: لما هو ينزّلها (أرض، سرير، كنبة)، أو تدوس «نزّلني» 3 ثواني، أو هو يخرج أو النت يقطع عنده.
 // الحالة المشتركة couple/lift: {a الشايل، b المتشالة، hs، ax,az,ay مكانه، x,z مكانها، x0,z0,y0 وقفتها قبلها، t0، s ثواني يقدر يشيلها، dn النزول، sp اللفة، kk الرفسة، ht الخبطة}
 import * as THREE from 'three';
-import { liftPose, GAP, BACK, S01 } from './liftpose.js?v=200';
+import { liftPose, GAP, BACK, S01 } from './liftpose.js?v=201';
 
 const PRE = .4, UPT = 2.05;                         // تلفّله، وبعدين التوطية والرفعة
 const DN = { floor: 1.9, bed: 2.3, sofa: 2.3 }, TURN = .45, SPIN = 2.6;

@@ -33,9 +33,9 @@ await ev(B,`clearInterval(__zi);__g.setFollow(true)`);await ev(A,`clearInterval(
 const bx=await ev(B,`const r=document.querySelector('.liftbtn').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2,document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('button')?.className]`);log('btn',JSON.stringify(bx));
 await B.touchscreen.tap(bx[0],bx[1]);await sl(400);log('after tap',await ev(B,`return __g.api.lift.on+' '+document.querySelector('#toast').textContent`));
 await ev(B,`const b=document.querySelector('.liftbtn');b.dispatchEvent(new PointerEvent('pointerdown',{pointerId:9,bubbles:true,pointerType:'touch'}))`);await sl(1500);await both('press');log('freed',await wait(B,'!__g.api.lift.on',6000),'A',await wait(A,'!__g.api.lift.on',6000));await st('floor');await both('floor');
-await put(-1.9,3,-1,3);await sl(3000);await lift('menu');await both('ui');
+await put(-1.9,3,-1,3);await sl(14000);await lift('menu');await both('ui');
 await ev(A,`__g.api.lift._t.goLay('bed')`);await sl(2500);await both('door');await wait(A,'__g.api.lift.dbg().L&&__g.api.lift.dbg().L.dn',25000);await zoom(A,1.2,.45,3.2);await zoom(B,1.2,.45,3.2);for(let i=0;i<5;i++){await both('bed'+i);await sl(300);}await sl(2500);await st('bed');await both('bedend');
 await ev(B,`dispatchEvent(new KeyboardEvent('keydown',{code:'KeyS'}));await P(500);dispatchEvent(new KeyboardEvent('keyup',{code:'KeyS'}))`);await sl(1800);await st('up');
-await put(-4.6,4.6,-3.8,4.9);await sl(12000);await lift();await ev(A,`__g.api.lift._t.goLay('sofa')`);await wait(A,'!__g.api.lift.on',25000);await sl(2000);await st('sofa');await both('sofa');
-await put(-3,8.8,-1.9,8.8);await sl(9000);await lift();await fps('all');await A.close();log('he left -> free after',await wait(B,'!__g.api.lift.on',15000));await sl(1000);log('B',await ev(B,`return __g.me().mode+' '+__g.me().pos.x.toFixed(2)`));await shot(B,'b_left');
+await put(-4.6,4.6,-3.8,4.9);await sl(20000);await lift();await ev(A,`__g.api.lift._t.goLay('sofa')`);await wait(A,'!__g.api.lift.on',25000);await sl(2000);await st('sofa');await both('sofa');
+await put(-3,8.8,-1.9,8.8);await sl(16000);await lift();await fps('all');await A.close();log('he left -> free after',await wait(B,'!__g.api.lift.on',15000));await sl(1000);log('B',await ev(B,`return __g.me().mode+' '+__g.me().pos.x.toFixed(2)`));await shot(B,'b_left');
 log('errs',await ev(B,`return JSON.stringify((window.__gl&&__gl.errs||[]).slice(0,6))`));await b.close();process.exit(0);

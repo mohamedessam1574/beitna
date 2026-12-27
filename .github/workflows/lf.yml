@@ -3,7 +3,7 @@ on: { push: { branches: [wip-liftrun] } }
 permissions: { contents: write }
 jobs:
   mac:
-    strategy: { fail-fast: false, matrix: { include: [ { os: ubuntu-24.04, out: liftlw, e: webkit }, { os: ubuntu-24.04, out: liftlc, e: chromium }, { os: macos-15, out: liftw, e: webkit }, { os: macos-15, out: liftc, e: chromium } ] } }
+    strategy: { fail-fast: false, matrix: { include: [ { os: ubuntu-24.04, out: liftlw2, e: webkit }, { os: ubuntu-24.04, out: liftlc2, e: chromium } ] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:

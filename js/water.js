@@ -8,7 +8,7 @@ const FULL = .8, MANY = 1.16, HR = 3600e3;
 export function wcan() {
   const g = new THREE.Group(), en = std('#3f9189', .32, .1), dk = std('#2f6f69', .4, .1), br = std('#c9a25a', .32, .75), add = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
   const L = [[0, 0], [.074, 0], [.080, .006], [.078, .02], [.075, .10], [.073, .150], [.076, .158], [.070, .165], [.052, .183], [.050, .190], [.0, .190]].map(p => new THREE.Vector2(...p)); add(new THREE.LatheGeometry(L, 28), en, 0, -.262, 0).scale.z = 1.12;
-  for (const y of [-.244, -.108]) add(new THREE.TorusGeometry(.0775, .0035, 6, 28), dk, 0, y, 0).rotation.x = Math.PI / 2; const hole = add(new THREE.CircleGeometry(.036, 18), std('#12302e', .15), 0, -.0715, .008); hole.rotation.x = -Math.PI / 2;
+  for (const y of [-.244, -.108]) { const o = add(new THREE.TorusGeometry(.0775, .0035, 6, 28), dk, 0, y, 0); o.rotation.x = Math.PI / 2; o.scale.y = 1.12; } const hole = add(new THREE.CircleGeometry(.036, 18), std('#12302e', .15), 0, -.0715, .008); hole.rotation.x = -Math.PI / 2;
   const tube = (pts, r, m, n = 20) => add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => V(...p))), n, r, 9), m, 0, 0, 0);
   tube([[0, -.235, .06], [0, -.215, .125], [0, -.15, .205], [0, -.075, .275]], .0125, en); tube([[0, -.115, .062], [0, -.118, .12], [0, -.13, .20]], .0035, dk, 8);
   const rs = add(new THREE.CylinderGeometry(.032, .012, .040, 20), br, 0, -.058, .291); rs.rotation.x = .72; const fc = new THREE.Mesh(new THREE.SphereGeometry(.0325, 18, 6, 0, 6.283, 0, .62), br); fc.scale.set(1.68, .6, 1.68); fc.position.set(0, .006, 0); rs.add(fc);
@@ -85,7 +85,7 @@ export function initWater(ctx) {
   return Object.assign(M, {
     enc, obj: () => { id = M.id || id; if (!G[id]) build(); return G[id]; }, down, move, up, tick, pose, warm: build, idle, ready,
     shared(k, v) { for (const q in K) if (K[q].key === k) last[q] = v && v.t; },
-    cam: (port, a) => { const one = id !== 'flowers', e = B && B.ph === 'end' && B.t > .35; return one ? { o: G[id], t: V(0, gy() + .10, .04), d: 1.0, p: .82, w: .34, h: .34, near: .2 } : e ? { o: G[id], t: V(B.cx * .3, .30, 0), d: 2.2, p: .42, w: port ? .78 : 1.3, h: .5, near: .2 } : { o: G[id], t: V(B ? B.cx : 0, gy() + .20, .08), d: 1.55, p: .80, w: .42, h: .42, near: .25 }; },
+    cam: (port, a) => { const one = id !== 'flowers', e = B && B.ph === 'end' && B.t > .35; return one ? { o: G[id], t: V(0, gy() + .14, .05), d: 1.2, p: .80, w: .40, h: .40, near: .2 } : e ? { o: G[id], t: V(B.cx * .3, .30, 0), d: 2.2, p: .42, w: port ? .78 : 1.3, h: .5, near: .2 } : { o: G[id], t: V(B ? B.cx : 0, gy() + .20, .08), d: 1.55, p: .80, w: .42, h: .42, near: .25 }; },
     first() { id = M.id; if (!bed(id)) return ''; const b = bed(id), P = b.sp.map((p, i) => b.wet[i]); return `${id[0]}00${enc1(.5)}${enc1(1)}${enc3(V(b.sp[0][0], 0, b.sp[0][1]))}` + P.map(l => enc1(l / 1.4)).join(''); },
     open(c) { id = M.id || id; if (!build()) return false; who = c; begin(); return true; },
     follow(c, s) { const k = s[0] === 'f' ? 'flowers' : 'plant1'; who = c; if (!B || id !== k) { if (B) end(); id = M.id = k; if (!build()) return; begin(); } if (s[1] === '1' && B.ph !== 'end') { B.ph = 'end'; B.t = 0; } B.on = +s[2]; B.tx = (dec1(s[3]) - .5) * 4; if (Math.abs(B.tx) < .05) B.tx = 0; B.lv = Math.max(.01, dec1(s[4])); dec3(s.slice(5, 11), B.aim); B.P.forEach((w, i) => { w.L = dec1(s[11 + i]) * 1.4; }); },

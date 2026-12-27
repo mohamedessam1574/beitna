@@ -53,8 +53,8 @@ export async function run(c) {
     const U = me.rbU || me.realU, shoe0 = U && U.uShoe.value.getHexString();
     at('sofa', 'nap', 2); await wait(2600);
     ok(D().naps === 1, 'nap on the sofa: pillow under the head and shoes by the sofa');
-    ok(!U || U.uShoe.value.getHexString() !== shoe0, 'socks instead of sneakers', shoe0, '->', U && U.uShoe.value.getHexString());
-    off(); await wait(400); ok(D().naps === 0 && (!U || U.uShoe.value.getHexString() === shoe0), 'getting up: shoes back on');
+    ok(!U || U.uSock.value === 1, 'socks instead of sneakers');
+    off(); await wait(1600); ok(D().naps === 0 && (!U || (U.uSock.value === 0 && U.uShoe.value.getHexString() === shoe0)), 'getting up: shoes back on');
     // السمك (لو الحوض موجود)
     if (I('aquarium')) { at('aquarium', 'sprinkle'); await wait(800); ok(D().held.includes('flakes') && D().drops > 0, 'feeding fish standing: flakes falling'); off(); }
     else log('  (no aquarium in this house)');

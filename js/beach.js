@@ -1,8 +1,8 @@
 // 🏖️ الشاطئ (نسخة 161، طلب محمد): رمل نازل للبحر، وموج بييجي لحد الرمل ويرجع ويسيبه مبلول، وعوم بلبس بحر محتشم، والهدوم بتتبل وتنشف،
 // وشيزلونج وغروب سوا، وبياعين درة وفريسكا وآيس كريم. الموج ماشي على ساعة الشبكة فهو نفسه عند الاتنين.
 import * as THREE from 'three';
-import { V, clamp, lerp, sm, rng, cv, tex, Kit, SOLID, sign, panel, loopWalk, walkTick, makeVenue, bpos, dirs } from './venue.js?v=195';
-import { plantTrees, floraTick } from './flora.js?v=195';
+import { V, clamp, lerp, sm, rng, cv, tex, Kit, SOLID, sign, panel, loopWalk, walkTick, makeVenue, bpos, dirs } from './venue.js?v=196';
+import { plantTrees, floraTick } from './flora.js?v=196';
 
 const L0 = -.28, UP = V(0, 1, 0);
 export const bed = z => { const d = Math.max(0, 1 - z); return -.062 * d - .0035 * d * d; };
@@ -83,7 +83,7 @@ export function build(ctx) {
 
   /* ============ اللي بيتداس ============ */
   const LS = LX.map((x, i) => ({ ax: x + (x === -3.55 ? -.62 : .62), az: ZR(i) - .3, px: x, pz: ZR(i) + .20, py: LH + .02, ry: Math.PI, floor: LH - .02, edge: 1.0 })); d.item({ id: 'b_lounge', name: 'الشيزلونج', actions: [{ id: 'vn', do: 'lounge', label: 'افردوا ضهركم في الشمس' }, { id: 'vn', do: 'sunset', label: 'اتفرجوا على الغروب' }], x: -3, z: LZ, spots: LS }, ctx.fr() ? [d.hit(3.2, 1.3, 2.2, -2.45, 0, LZ), d.hit(3.2, 1.3, 2.2, -2.45, 0, 5.1)] : d.hit(2.1, 1.3, 2.2, -3, 0, LZ));
-  d.item({ id: 'b_towel', name: 'الفوطة', actions: [{ id: 'sit', label: 'اقعدوا' }, { id: 'lie', label: 'اتمدّوا في الشمس' }], x: 3, z: 2.6, spots: [[-.45, 0], [.45, 0]].map(([a]) => Object.defineProperty({ ax: 3 + a, az: 4.0, px: 3 + a, pz: 2.9, py: .03, lz: .42, ry: Math.PI }, 'obj', { value: towel })) }, [towel, d.hit(1.9, .5, 2.2, 3, 0, 2.6)]);
+  d.item({ id: 'b_towel', name: 'الفوطة', actions: [{ id: 'sit', label: 'اقعدوا' }, { id: 'lie', label: 'اتمدّوا في الشمس' }], x: 3, z: 2.6, spots: [[-.45, 0], [.45, 0]].map(([a]) => Object.defineProperty({ ax: 3 + a, az: 4.0, px: 3 + a, pz: 2.9, py: .03, lz: .92, ry: Math.PI }, 'obj', { value: towel })) }, [towel, d.hit(1.9, .5, 2.2, 3, 0, 2.6)]);
   d.item({ id: 'b_cab', name: 'كباين التغيير', actions: [{ id: 'vn', do: 'dress', label: 'البسوا لبس البحر أو غيّروه' }], x: CB[0], z: 6.5, spots: [{ ax: CB[0] + 1.35, az: 6.5, ry: -Math.PI / 2 }] }, d.hit(1.9, 3.4, 5.8, CB[0], 0, 6.5));
   d.item({ id: 'b_sea', name: 'البحر', actions: [{ id: 'vn', do: 'swim', label: 'انزلوا البحر' }], x: 0, z: -9, spots: [{ ax: 0, az: -12, ry: Math.PI }] }, d.hit(60, .1, 26, 0, -.3, -18));
 

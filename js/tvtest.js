@@ -10,7 +10,7 @@ export async function run(c) {
   const wear = () => I.clothes.obj.userData.wear.filter(m => m.visible).length;
   try {
     if (new URLSearchParams(location.search).get('tvtest') === 'ui') {   // الريموت الشريط (نسخة 143)
-      c.useItem(I.sofa, I.sofa.actions.find(a => a.id === 'watch'));
+      c.useItem(I.sofa, { id: 'watch' });
       await until(() => c.me().mode === 'watch', 30000, 'watch'); await wait(1500);
       const R = document.getElementById('tvRemote'), r = R.getBoundingClientRect();
       log('remote', R.className, Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height), 'vw', innerWidth, 'emo', JSON.stringify(c.me().tag.emo.textContent));
@@ -21,7 +21,7 @@ export async function run(c) {
       log('DONE'); return;
     }
     if (new URLSearchParams(location.search).get('tvtest') === 'vol') {   // الصوت بالتدريج (نسخة 124)
-      c.useItem(I.sofa, I.sofa.actions.find(a => a.id === 'watch'));
+      c.useItem(I.sofa, { id: 'watch' });
       await until(() => c.me().mode === 'watch', 30000, 'watch'); await wait(800);
       c.goIdle(); await wait(500);
       const scr = I.tv.obj.userData.screen, tvp = scr.getWorldPosition(new (c.me().root.position.constructor)()), nrm = scr.getWorldDirection(new (c.me().root.position.constructor)());
@@ -43,7 +43,7 @@ export async function run(c) {
       log('DONE'); return;
     }
     if (new URLSearchParams(location.search).get('tvtest') === 'music') {   // قنوات الأغاني (نسخة 108)
-      c.useItem(I.sofa, I.sofa.actions.find(a => a.id === 'watch'));
+      c.useItem(I.sofa, { id: 'watch' });
       await until(() => c.me().mode === 'watch', 30000, 'watch'); await wait(800);
       const R = document.getElementById('tvRemote');
       if (new URLSearchParams(location.search).has('search')) {   // بحث يوتيوب (نسخة 117)
@@ -96,7 +96,7 @@ export async function run(c) {
     await until(() => c.me().mode === 'nap', 30000, 'nap'); await wait(400);
     log('✓ nap emoji hidden:', c.me().tag.emo.style.display === 'none', 'emo text:', c.me().tag.emo.textContent);
     // 3) التلفزيون
-    c.useItem(I.sofa, I.sofa.actions.find(a => a.id === 'watch'));
+    c.useItem(I.sofa, { id: 'watch' });
     await until(() => c.me().mode === 'watch', 30000, 'watch'); await wait(600);
     log('✓ watching, emoji shown again:', c.me().tag.emo.style.display !== 'none', 'tv on:', W.tv.on);
     const R = document.getElementById('tvRemote');

@@ -8,7 +8,7 @@ export async function run(c) {
   const wait = ms => new Promise(r => setTimeout(r, ms));
   await wait(4000);
   const me = c.me(), I = c.world.items;
-  for (const [id, act] of [['sofa', 'watch'], ['armchair', 'sit']]) {
+  for (const [id, act] of [['sofa', 'sit'], ['armchair', 'sit']]) {
     c.useItem(I[id], I[id].actions.find(a => a.id === act));
     const t0 = Date.now(); while (me.mode !== act && Date.now() - t0 < 30000) await wait(200);
     await wait(2500);

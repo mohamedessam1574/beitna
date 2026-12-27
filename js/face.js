@@ -101,10 +101,11 @@ export function face(c, e, dt) {
   const bl = F.blink > 0 ? Math.sin(F.blink * Math.PI) : 0;
   const lid = SLEEPY.has(c.mode) || e.shut ? 1 : Math.min(.62, tired * .42 + (e.lid || 0));
   C.lid += (lid - C.lid) * k; C.jaw += ((e.jaw || 0) - C.jaw) * Math.min(1, dt * 9); C.smile += ((e.smile || 0) - C.smile) * k; C.sad += ((e.sad || 0) - C.sad) * k; C.mad += ((e.mad || 0) - C.mad) * k;
-  const L = Math.max(C.lid, bl, C.jaw * .55), S = C.sad, J = C.jaw, M = C.smile, A = C.mad, u = c.g === 'f' ? .92 : 1;
+  // قفلة النوم كاملة على كل وش، والجفن قدام العين نفسها (في وش منهم العين كانت بتطلع من الجفن وهو مقفول)
+  const as = c.modelName === 'rb_m_2', Z = 1 + (as ? .02 : .18) * Math.max(0, C.lid - .62) / .38, L = Math.max(C.lid * Z, bl, C.jaw * .55), S = C.sad, J = C.jaw, M = C.smile, A = C.mad, u = c.g === 'f' ? .92 : 1;
   for (const s of ['L', 'R']) {
     const z = s === 'L' ? 1 : -1;
-    off(F, s + 'EyeBlinkTop', -.0125 * u * L + .001 * A, .0005 * L, 0);
+    off(F, s + 'EyeBlinkTop', -.0125 * u * L + .001 * A, (as ? .004 : .002) * L, 0);
     off(F, s + 'EyeBlinkBottom', .0022 * u * L + .0016 * Math.max(0, M), 0, 0);
     off(F, s + 'InnerEyebrow', (.0062 * S - .0052 * A - .0015 * tired) * u, 0, (-.0012 * S - .0022 * A) * z);
     off(F, s + 'OuterEyebrow', (-.0042 * S + .0022 * A - .002 * tired) * u, 0, 0);

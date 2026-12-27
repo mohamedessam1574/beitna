@@ -189,7 +189,7 @@ export function initKiss(ctx) {
     for (const q of S.P) q.tag = q.c.root.userData.hideTag;
   }
   function finish(ok) {
-    const s = S; if (!s) return; S = null; closeUI();
+    const s = S; if (!s) return; for (const m of s.oc || []) m.visible = true; S = null; closeUI();
     for (const q of s.P) { q.c._fxe = null; q.c.root.userData.hideTag = q.tag; if (q.c.faceMesh) q.c.faceMesh.scale.setScalar(q.fs || q.c.faceMesh.scale.x); }
     const m = me(); if (m.mode === 'kiss') ctx.goIdle(); const p = partner(); if (p && p.char.mode === 'kiss' && p.data.act !== 'kiss') p.char.mode = 'idle';
     done = s.id; if (s.r.a === uid()) clear(s.id); else setTimeout(() => R && R.id === s.id && clear(s.id), 1500);
@@ -292,6 +292,7 @@ export function initKiss(ctx) {
       onFace(b, aF, LS); (S.cen ||= V()).lerpVectors(LT, LS, .5);
     }
   }
+  carried.w = () => (S && S.cw) || 0;
   const KC = { f: .1, h: .1, t: 0, m: .45, a: .35, b: .5 };
 
   // T: إيد على الوسط (ناحية الكاميرا) وإيد على الخد. S: إيد ورا الرقبة وإيد على الكتف من برّه. الكف على الوش نفسه والصوابع بتلفّ معاه (touch.js)
@@ -333,12 +334,25 @@ export function initKiss(ctx) {
     const y = y0 + (((y1 - y0) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI) * k, e = mix(e0, e1, k), r = ra * Math.pow(rb / ra, k);
     return out.set(c.x + Math.sin(y) * Math.cos(e) * r, c.y + Math.sin(e) * r, c.z + Math.cos(y) * Math.cos(e) * r);
   }
+  // حاجة صغيرة واقفة بين الكاميرا وبينهم (نجفة، أباجورة): بتستخبى وقت البوسة وترجع
+  const _bx = new THREE.Box3(), _ry = new THREE.Ray();
+  function inWay(on) {
+    if (on && !S.oc) {
+      S.oc = []; const top = ctx.scene, ch = new Set(S.P.map(q => q.c.root)), d = V().subVectors(_cp, _ct), L = d.length(); d.normalize(); _ry.set(_ct.clone().addScaledVector(d, .3), d); const hit = new Set();
+      const walk = o => { if (!o.visible || ch.has(o) || o.isLight || o.isSkinnedMesh) return; if (o.isMesh && !o.isInstancedMesh && o.geometry) {
+        if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); _bx.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); const w = _bx.max.x - _bx.min.x, h = _bx.max.y - _bx.min.y, e = _bx.max.z - _bx.min.z;
+        if (Math.max(w, h, e) < 1.6) { _bx.expandByScalar(.2); const q = _ry.intersectBox(_bx, _h); if (_bx.containsPoint(_ry.origin) || (q && q.distanceTo(_ry.origin) < L - .2)) hit.add(o.parent !== top && o.parent.children.length < 14 ? o.parent : o); }
+      } for (const c of o.children) walk(c); };
+      walk(top); for (const g of hit) (g.isMesh ? [g] : g.children).forEach(m => m.isMesh && !m.isSkinnedMesh && m.visible && S.oc.push(m));
+    }
+    for (const m of S.oc || []) m.visible = !on;
+  }
   function camera(main) {
     if (!S || ctx.place() !== 'home') return null; const r = S.r, t = (now() - r.t0) / 1000, s = S.e ? (now() - S.e) / 1000 : -1, k = S01((t - .2) / 1.5) * (s < 0 ? 1 : S.brk ? 1 - S01(s / BRK) : 1 - S01((s - 2.4) / 1.05)); if (k <= 0) return null;
     const asp = main.aspect, fov = asp < 1 ? 46 : 36, th = Math.tan(fov * DEG / 2), dist = Math.min(1.95, Math.max(.37 / (th * asp), .47 / th)), lx = Math.cos(r.yaw), lz = -Math.sin(r.yaw), dr = Math.sin(t * .23) * .09 + .12, el = r.el ? .62 : .27;
     if (r.c && !S.cen) return null; const px = r.c ? S.cen.x : r.x, pz = r.c ? S.cen.z : r.z, y = r.c ? S.cen.y - .12 : S.T.c.root.position.y + (S.T.y + S.S.y) / 2 - .1, dx = -lx * r.s, dz = -lz * r.s, ax = Math.sin(r.yaw), az = Math.cos(r.yaw), ch = Math.cos(el);
     _ct.set(px, y, pz); _cp.set(px + (dx * Math.cos(dr) + ax * Math.sin(dr)) * dist * ch, y + Math.sin(el) * dist, pz + (dz * Math.cos(dr) + az * Math.sin(dr)) * dist * ch);
-    cam.aspect = asp; cam.fov = mix(main.fov, fov, k); cam.updateProjectionMatrix(); orbit(main.position, _cp, _ct, k, cam.position);
+    inWay(k > .5 && s < 2.6); cam.aspect = asp; cam.fov = mix(main.fov, fov, k); cam.updateProjectionMatrix(); orbit(main.position, _cp, _ct, k, cam.position);
     // وهي في السكة بتفضل باصة عليهم (بتبدأ من مكان ما الكاميرا كانت باصة)
     _look.lookAt(cam.position, V(0, 0, -main.position.distanceTo(_ct)).applyQuaternion(main.quaternion).add(main.position).lerp(_ct, Math.min(1, k * 2.2)), UP); cam.quaternion.setFromRotationMatrix(_look); cam.updateMatrixWorld(true); cam.inside = !r.el && cam.position.distanceTo(_ct) < dist * 1.3;
     for (const q of S.P) q.c.root.userData.hideTag = true; return cam;

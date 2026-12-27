@@ -2,7 +2,7 @@
 // عصايتها بترفّس، والدوس عليه بيخبطه بهزار. النزول: لما هو ينزّلها (أرض، سرير، كنبة)، أو تدوس «نزّلني» 3 ثواني، أو هو يخرج أو النت يقطع عنده.
 // الحالة المشتركة couple/lift: {a الشايل، b المتشالة، hs، ax,az,ay مكانه، x,z مكانها، x0,z0,y0 وقفتها قبلها، t0، s ثواني يقدر يشيلها، dn النزول، sp اللفة، kk الرفسة، ht الخبطة}
 import * as THREE from 'three';
-import { liftPose, GAP, BACK, S01 } from './liftpose.js?v=203';
+import { liftPose, measure, HC, GAP, BACK, S01 } from './liftpose.js?v=203';
 
 const PRE = .4, UPT = 2.05;                         // تلفّله، وبعدين التوطية والرفعة
 const DN = { floor: 1.9, bed: 2.3, sofa: 2.3 }, TURN = .45, SPIN = 2.6;
@@ -267,7 +267,9 @@ export function initLift(ctx) {
       p.k = k; p.c = S01(u / .55) * (1 - S01((u - .8) / .95)); p.r = S01((u - .22) / .4); p.n = S01((u - 1.1) / .6); p.bob = u > 1.6 ? Math.sin((u - 1.6) / .45 * Math.PI) * -.012 : 0;
     } else if (L.dn) { if (!down(a, b, p)) return; }
     else hold1(a, b, p, dt);
-    p.kiss = holding() && ctx.kiss ? ctx.kiss() : null; gather(b, S01((p.k - .05) / .55)); S.ac = null; if (p.acc) S.ac = p.acc; a._hold = b._hold = 1; try { liftPose(a, b, p); hair(b, clamp((p.k - .4) / .6, 0, 1) * (1 - (p.flat || 0)), dt); } catch (e) { if (!S.err) { S.err = 1; console.warn('lift', e); } }
+    p.kiss = holding() && ctx.kiss ? ctx.kiss() : null; p.kw = p.kiss ? p.kiss.w() : 0; gather(b, S01((p.k - .05) / .55)); // أول ما تثبت في إيده بنقيس الجسمين (كل واحد في لقطة) والكفوف بتنزل عليهم بالراحة
+    if (p.k === 1 && !L.dn && !(L.sp && S.spw)) { const key = [L.t0, a.modelName, b.modelName, a.look && a.look.outfit, b.look && b.look.outfit].join(); if (S.mk !== key) { S.mk = key; S.m1 = S.m2 = S.pk = null; S.mw = 0; S.mn = 0; } if (++S.mn > 3 && S.m2) S.mw = Math.min(1, S.mw + dt / .6); } else if (S.mw) S.mw = Math.max(0, S.mw - dt / .25);
+    p.dt = dt; if (S.m2 && S.mw) { p.sk = [S.m1, S.m2]; p.pk = S.pk ||= {}; p.mw = S01(S.mw); } S.ac = null; if (p.acc) S.ac = p.acc; a._hold = b._hold = 1; try { liftPose(a, b, p); if (p.k === 1 && S.mn > 3 && !S.m2) { if (!S.m1) S.m1 = measure(a, false); else S.m2 = measure(b, true); } hair(b, clamp((p.k - .4) / .6, 0, 1) * (1 - (p.flat || 0)), dt); } catch (e) { if (!S.err) { S.err = 1; console.warn('lift', e); } }
   }
   function hold1(a, b, p, dt) {
     const P = a.root.position, yaw = a.yaw; let sp = 0;
@@ -368,6 +370,6 @@ export function initLift(ctx) {
 
   return {
     get on() { return !!L; }, can: () => ctx.myG() === 'm' && ctx.place() === 'home' && partner()?.data.g === 'f', get role() { return role(); }, get hold() { return holding() && !(L.sp && now() - L.sp.t < SPIN * 1000 + 200); }, get hs() { return L ? L.hs : 1; }, pair: () => pair(), stop() { const m = me(); if (role() === 'a') { m.path = []; m.onArrive = null; if (m.mode === 'walk') m.mode = 'idle'; ctx.publish({}); } }, act: () => start(), mateActions, onEvent, pre, post, joy, free, tap, abort: () => L && finish(null),
-    ok: extra => !L || !!(extra && extra.lft && role() === 'a'), pairOf: c => !!L && (pair() || []).includes(c), dbg: () => ({ L, S, used: used(), tired: tired(), holding: holding() }), _t: { walkBy, drop, goLay, spin, begin, bestTw, bump, solids, hitAt, layAt, start },
+    ok: extra => !L || !!(extra && extra.lft && role() === 'a'), pairOf: c => !!L && (pair() || []).includes(c), dbg: () => ({ L, S, used: used(), tired: tired(), holding: holding() }), _t: { HC, walkBy, drop, goLay, spin, begin, bestTw, bump, solids, hitAt, layAt, start },
   };
 }

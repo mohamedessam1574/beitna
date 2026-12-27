@@ -670,10 +670,11 @@ function enter(code, isNew) {
     me: () => me, state: () => state, partnerHere, mates: matesHere, mateBy, myName: () => profile.name, myG: () => profile.g, place: () => place, grid: () => grid,
     joying: () => joyWas, isNight: () => isNight, isBusy: () => busy, sitAt, tvOn: () => { if (!shared.tv) { net.setShared('tv', true); if (net.offline) setTV(true); } },
     hugStarted: () => { startTimed('hug'); completeTask('hug'); story && story.count('hug'); },
-    camera, lifted: () => !!(lift && lift.on), charOf: u => others.get(u)?.char || null, cold: () => !!(dailyApi && dailyApi.cold()), kissed: n => dailyApi && dailyApi.mood && dailyApi.mood.good('kiss', n), mem: (key, text) => net.tx('album/' + key, cur => cur ? undefined : { text, t: net.now() }),
+    camera, carry: () => lift && lift.on ? lift : null, charOf: u => others.get(u)?.char || null, cold: () => !!(dailyApi && dailyApi.cold()), kissed: n => dailyApi && dailyApi.mood && dailyApi.mood.good('kiss', n), mem: (key, text) => net.tx('album/' + key, cur => cur ? undefined : { text, t: net.now() }),
   });
   // يشيل حبيبته في البيت (نسخة 199)
   if (!K.fr) lift = initLift({
+    kiss: () => couple && couple.kiss.held(), kissing: () => !!(couple && couple.kiss.on), askKiss: () => couple && couple.kiss.ask(),
     net, world, toast, sfx, walkTo, publish, cancelTimed, reward, today, showMenu, hideMenus: () => { hideMenu(); $('emotes').classList.add('hide'); },
     me: () => me, state: () => state, partnerHere, myName: () => profile.name, myG: () => profile.g, place: () => place, grid: () => grid,
     busy: () => busy || !!(build && build.active) || !!(pics && pics.camHold()), letGo: () => { followHand = false; couple && couple.letGo(true); pillow && pillow.letGo(); },

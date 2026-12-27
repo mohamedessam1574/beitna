@@ -81,6 +81,7 @@ export function liftPose(a, b, p) {
   rotA(b, 'Neck', u, face * .4); rotA(b, 'Head', u, face * .6);   // وبتلف وشها تبص له
   b._hdT = b.t;
   rotA(a, 'Neck', UP, -hs * .36 * nod * k); rotA(a, 'Head', UP, -hs * .5 * nod * k); rotA(a, 'Head', axis, .24 * nod * k - tired * .12); a._hdT = a.t;
+  if (p.kiss) p.kiss(a, b, h, F);   // البوسة وهي متشالة (kiss.js): الضهر والراسين، قبل الدراعات عشان الإيدين تلحقهم
   /* ---------- دراعاته ---------- */
   const sB = hs === 1 ? 'R' : 'L', sK = hs === 1 ? 'L' : 'R', r = p.r;
   if (r > .001) {

@@ -146,6 +146,7 @@ export function initLift(ctx) {
     if (role() === 'a') ctx.mem(`lift_${ctx.today()}`, `${ctx.myName()} شال ${nameOf(p)} ولفّ بيها البيت 💪❤️`);
   }
   const T = () => (now() - L.t0) / 1000;
+  const kissing = () => !!(ctx.kissing && ctx.kissing());
   const holding = () => !!L && !L.dn && T() > PRE + UPT;
   const used = () => L ? Math.max(0, T() - PRE - UPT) + (L.sp ? L.sp.n * 7 : 0) : 0, tired = () => L ? S01((used() / L.s - .55) / .45) : 0;
 
@@ -230,7 +231,8 @@ export function initLift(ctx) {
     if (b.pose) b.clearPose(); b.path = []; b.onArrive = null; b.mode = 'carried'; b.tag && (b.tag.emo.textContent = '');
     if (a.pose) a.clearPose(); if (!['idle', 'walk'].includes(a.mode)) a.mode = 'idle'; if (a.nud && !holding()) a.nud.x = a.nud.z = 0;
     if (!holding() && a.mode === 'walk') { a.path = []; a.mode = 'idle'; }
-    if (role() === 'a' && !L.dn && used() > L.s) { toast('إيدك تعبت، بتنزّلها براحة 😮‍💨'); L.s += 6; drop('floor'); }
+    if (role() === 'a' && !L.dn && used() > L.s && !kissing()) {   // مش هينزّلها في نص البوسة
+      toast('إيدك تعبت، بتنزّلها براحة 😮‍💨'); L.s += 6; drop('floor'); }
     if (role() === 'a' && holding() && !S.warn && used() / L.s > .62) { S.warn = 1; toast('بدأت تتعب 😮‍💨 نزّلها قريب'); }
   }
   /* ---------- الفستان والعباية: ملمومين على رجليها طول ما هي متشالة ---------- */
@@ -265,7 +267,7 @@ export function initLift(ctx) {
       p.k = k; p.c = S01(u / .55) * (1 - S01((u - .8) / .95)); p.r = S01((u - .22) / .4); p.n = S01((u - 1.1) / .6); p.bob = u > 1.6 ? Math.sin((u - 1.6) / .45 * Math.PI) * -.012 : 0;
     } else if (L.dn) { if (!down(a, b, p)) return; }
     else hold1(a, b, p, dt);
-    gather(b, S01((p.k - .05) / .55)); S.ac = null; if (p.acc) S.ac = p.acc; a._hold = b._hold = 1; try { liftPose(a, b, p); hair(b, clamp((p.k - .4) / .6, 0, 1) * (1 - (p.flat || 0)), dt); } catch (e) { if (!S.err) { S.err = 1; console.warn('lift', e); } }
+    p.kiss = holding() && ctx.kiss ? ctx.kiss() : null; gather(b, S01((p.k - .05) / .55)); S.ac = null; if (p.acc) S.ac = p.acc; a._hold = b._hold = 1; try { liftPose(a, b, p); hair(b, clamp((p.k - .4) / .6, 0, 1) * (1 - (p.flat || 0)), dt); } catch (e) { if (!S.err) { S.err = 1; console.warn('lift', e); } }
   }
   function hold1(a, b, p, dt) {
     const P = a.root.position, yaw = a.yaw; let sp = 0;
@@ -314,6 +316,7 @@ export function initLift(ctx) {
   // العصاية: null = كمّل عادي. عندها بترفّس، وعنده بيمشي أبطأ
   function joy(mag) {
     if (!L) return null;
+    if (kissing()) return 0;
     if (role() === 'b') { if (mag && holding() && now() - (L.kk || 0) > 600) { L.kk = now(); net.update('couple/lift', { kk: L.kk }); if (Math.random() < .3) sfx('laugh', { g: 'f', at: me().pos }); } return 0; }
     if (!holding() || (L.sp && now() - L.sp.t < SPIN * 1000)) return 0;
     return .5 * (1 - .25 * tired()) * (1 - (S.lag || 0));
@@ -326,11 +329,11 @@ export function initLift(ctx) {
     return d <= bestTw(m.pos.x, m.pos.z, yaw, L.hs)[1] + .002;
   }
   function tap(id, x, y) {
-    if (!holding()) return;
+    if (!holding() || kissing()) return;
     if (role() === 'b') { if (id === 'mate') { L.ht = now(); net.update('couple/lift', { ht: L.ht }); sfx('cloth', { vol: .8 }); } return; }
     if (id === 'bed') return ctx.showMenu({ id: 'lift', name: 'السرير 🛏️', actions: [{ id: 'l', label: 'نزّلها على السرير', run: () => goLay('bed') }] }, x, y);
     if (id === 'sofa') return ctx.showMenu({ id: 'lift', name: 'الكنبة 🛋️', actions: [{ id: 'l', label: 'نزّلها على الكنبة', run: () => goLay('sofa') }] }, x, y);
-    if (id === 'mate') return ctx.showMenu({ id: 'lift', name: nameOf(partner()), actions: [{ id: 'l', label: 'نزّلها 👇', run: () => drop('floor') }, { id: 's', label: 'لف بيها 🌀', run: spin }] }, x, y);
+    if (id === 'mate') return ctx.showMenu({ id: 'lift', name: nameOf(partner()), actions: [{ id: 'l', label: 'نزّلها 👇', run: () => drop('floor') }, { id: 's', label: 'لف بيها 🌀', run: spin }, ...(ctx.askKiss ? [{ id: 'k', label: 'بوسها 💋', run: ctx.askKiss }] : [])] }, x, y);
   }
   function spin() {
     if (!holding() || role() !== 'a') return; const m = me(); solids(); if (L.sp && now() - L.sp.t < SPIN * 1000 + 400) return;
@@ -346,11 +349,11 @@ export function initLift(ctx) {
 
   /* ---------- الأزرار: شريط صغير عنده، وزرار واحد على الجنب عندها ---------- */
   const bar = document.createElement('div'); bar.className = 'holdbar liftbar hide'; document.body.appendChild(bar); let barS = '';
-  bar.addEventListener('click', e => { const b = e.target.closest('button[data-l]'); if (!b) return; sfx('click'); const k = b.dataset.l; if (k === 'down') drop('floor'); else if (k === 'spin') spin(); else goLay(k); });
+  bar.addEventListener('click', e => { const b = e.target.closest('button[data-l]'); if (!b) return; sfx('click'); const k = b.dataset.l; if (k === 'down') drop('floor'); else if (k === 'spin') spin(); else if (k === 'kiss') ctx.askKiss && ctx.askKiss(); else goLay(k); });
   function drawBar() {
     if (!L || role() !== 'a' || !holding()) return; const m = me(), near = ['bed', 'sofa'].map(k => { const i = world.items[k]; return i ? [Math.hypot(i.x - m.pos.x, i.z - m.pos.z), k] : [99, k]; }).sort((a, b) => a[0] - b[0])[0], n = near[0] < 2.9 ? near[1] : '';
     if (barS === n + 'x') return; barS = n + 'x';
-    bar.innerHTML = `<div><button data-l="down">نزّلها 👇</button>${n ? `<button data-l="${n}">${n === 'bed' ? 'على السرير 🛏️' : 'على الكنبة 🛋️'}</button>` : ''}<button data-l="spin">لف بيها 🌀</button></div>`;
+    bar.innerHTML = `<div><button data-l="down">نزّلها 👇</button>${n ? `<button data-l="${n}">${n === 'bed' ? 'على السرير 🛏️' : 'على الكنبة 🛋️'}</button>` : ''}<button data-l="spin">لف بيها 🌀</button><button data-l="kiss" aria-label="بوسها">💋</button></div>`;
   }
   setInterval(drawBar, 300);
   const btn = document.createElement('button'); btn.className = 'liftbtn hide'; btn.setAttribute('aria-label', 'نزّلني'); btn.innerHTML = '<i></i><span>نزّلني</span>'; document.body.appendChild(btn);
@@ -364,7 +367,7 @@ export function initLift(ctx) {
   btn.addEventListener('contextmenu', e => e.preventDefault());
 
   return {
-    get on() { return !!L; }, can: () => ctx.myG() === 'm' && ctx.place() === 'home' && partner()?.data.g === 'f', get role() { return role(); }, act: () => start(), mateActions, onEvent, pre, post, joy, free, tap, abort: () => L && finish(null),
+    get on() { return !!L; }, can: () => ctx.myG() === 'm' && ctx.place() === 'home' && partner()?.data.g === 'f', get role() { return role(); }, get hold() { return holding() && !(L.sp && now() - L.sp.t < SPIN * 1000 + 200); }, get hs() { return L ? L.hs : 1; }, pair: () => pair(), stop() { const m = me(); if (role() === 'a') { m.path = []; m.onArrive = null; if (m.mode === 'walk') m.mode = 'idle'; ctx.publish({}); } }, act: () => start(), mateActions, onEvent, pre, post, joy, free, tap, abort: () => L && finish(null),
     ok: extra => !L || !!(extra && extra.lft && role() === 'a'), pairOf: c => !!L && (pair() || []).includes(c), dbg: () => ({ L, S, used: used(), tired: tired(), holding: holding() }), _t: { walkBy, drop, goLay, spin, begin, bestTw, bump, solids, hitAt, layAt, start },
   };
 }

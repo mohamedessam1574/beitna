@@ -96,7 +96,7 @@ export function initKiss(ctx) {
   /* ================= الطلب ================= */
   // بيرجّع false لو مفيش حد نبوسه هنا (زرار الحركات ساعتها بيطيّر إيموجي زي الأول)
   function ask(again = 0) {
-    const p = partner(), m = me(); if (!p || !p.data?.on || ctx.place() !== 'home' || !p.char.root.visible || ctx.lifted()) return false;
+    const p = partner(), m = me(); if (!p || !p.data?.on || ctx.place() !== 'home' || !p.char.root.visible) return false;
     const pc = p.char, g = p.data.g, nm = p.data.name;
     if ((m.model && !m.rb) || (pc.model && !pc.rb)) return false;   // الشخصيات القديمة المرسومة: بوسة في الهوا زي الأول
     if (S) return true;
@@ -105,6 +105,9 @@ export function initKiss(ctx) {
     if (ctx.cold && ctx.cold()) return true;
     if (now() < noT) { toast(vf(g, 'سيبه شوية وبعدين اطلب تاني 🙂', 'سيبها شوية وبعدين اطلب تاني 🙂')); return true; }
     if (!pc.rb || !m.rb) return false;
+    if (ctx.carry()) {   // وهو شايلها: من غير مشي، هما لازقين في بعض أصلًا
+      if (!ctx.carry().hold) { toast('استنى لحظة 🙂'); return true; } send(p); return true;
+    }
     if (pc.pose || !(OKMODE.has(pc.mode) || pc.mode === 'walk') || p.data.hold || pc.carry) { toast(`${nm} ${vf(g, 'مش فاضي', 'مش فاضية')} دلوقتي 😅`); return true; }
     if (m.carry || ctx.state().hold) { toast('إيدك مشغولة، سيب اللي معاك الأول ✋'); return true; }
     ctx.letGo && ctx.letGo(false);
@@ -116,19 +119,27 @@ export function initKiss(ctx) {
       const q = partner(); if (!q) return; m.mode = 'idle'; m.face(q.char.pos.x, q.char.pos.z);
       if (Math.hypot(m.pos.x - q.char.pos.x, m.pos.z - q.char.pos.z) > 1.3) { again < 2 ? ask(again + 1) : toast('قرّب من حبيبك الأول 🚶'); return; }   // اتحرك وأنا رايحله
       ctx.publish({ act: null, obj: null, face: [q.char.pos.x, q.char.pos.z] });
-      const id = Math.random().toString(36).slice(2, 9); asked = performance.now();
-      net.tx('kiss', cur => live(cur) && cur.id && cur.st !== 'no' && !(cur.st === 'ask' && now() - cur.t > ASK * 1000) && !cur.e ? undefined : { id, a: uid(), b: q.uid, st: 'ask', t: now(), n: ctx.myName(), g: ctx.myG() });
-      if (!bye) { bye = true; net.bye('kiss'); }   // لو حد فيكم النت قطع عنده البوسة بتخلص لوحدها عند التاني
+      send(q);
     };
     if (Math.hypot(to[0] - m.pos.x, to[1] - m.pos.z) < .12 && !m.pose) { ctx.cancelTimed(); m.path = []; go(); } else ctx.walkTo(to[0], to[1], go);
     return true;
+  }
+  function send(q) {
+    const id = Math.random().toString(36).slice(2, 9); asked = performance.now();
+    net.tx('kiss', cur => live(cur) && cur.id && cur.st !== 'no' && !(cur.st === 'ask' && now() - cur.t > ASK * 1000) && !cur.e ? undefined : { id, a: uid(), b: q.uid, st: 'ask', t: now(), n: ctx.myName(), g: ctx.myG() });
+    if (!bye) { bye = true; net.bye('kiss'); }   // لو حد فيكم النت قطع عنده البوسة بتخلص لوحدها عند التاني
   }
   function refuse() { const r = R; if (!r || r.st !== 'ask') return; sfx('click'); net.tx('kiss', cur => cur && cur.id === r.id && cur.st === 'ask' ? { ...cur, st: 'no', t: now() } : undefined); }
   function accept() {
     const r = R, p = partner(), m = me(); if (!r || r.st !== 'ask' || r.b !== uid()) return;
     if (!p || p.uid !== r.a) return clear(r.id);
     if (m.carry || ctx.state().hold) return toast('إيدك مشغولة، سيب اللي معاك الأول ✋');
-    if (!OKMODE.has(m.mode) || m.pose || ctx.lifted()) return toast('قوم الأول 🙂');
+    const lf = ctx.carry(); if (lf) {
+      if (!lf.hold || !lf.pair()) return toast('استنى لحظة 🙂'); const [a, b] = lf.pair(), A = wp(a, 'Head'), B2 = wp(b, 'Head'), yaw = Math.atan2(B2.x - A.x, B2.z - A.z), s = -lf.hs; sfx('pop');
+      if (!bye) { bye = true; net.bye('kiss'); }
+      net.tx('kiss', cur => cur && cur.id === r.id && cur.st === 'ask' ? { id: r.id, a: r.a, b: r.b, st: 'on', c: 1, t: now(), t0: Math.round(now() + 300), x: +((A.x + B2.x) / 2).toFixed(3), z: +((A.z + B2.z) / 2).toFixed(3), yaw: +yaw.toFixed(3), s, el: roomy((A.x + B2.x) / 2, (A.z + B2.z) / 2, yaw, s) >= 8 ? 0 : 1, d: 0 } : undefined); return;
+    }
+    if (!OKMODE.has(m.mode) || m.pose) return toast('قوم الأول 🙂');
     const pc = p.char, ax = m.pos.x - pc.pos.x, az = m.pos.z - pc.pos.z, L = Math.hypot(ax, az); if (L > 1.4 || L < .05) return toast('قرّبوا من بعض الأول 🚶');
     sfx('pop'); ctx.letGo && ctx.letGo(false);
     const yaw = Math.atan2(ax, az), cx = (m.pos.x + pc.pos.x) / 2, cz = (m.pos.z + pc.pos.z) / 2, v = sideOf(cx, cz, yaw);
@@ -136,8 +147,9 @@ export function initKiss(ctx) {
     net.tx('kiss', cur => cur && cur.id === r.id && cur.st === 'ask' ? { id: r.id, a: r.a, b: r.b, st: 'on', t: now(), t0: Math.round(now() + 300), x: +cx.toFixed(3), z: +cz.toFixed(3), yaw: +yaw.toFixed(3), s: v.s, el: v.el, d: +(Math.min(.46, Math.max(GAPB, hemOf(m) + hemOf(pc) - .02))).toFixed(3) } : undefined);
   }
   // الناحية الفاضية اللي الكاميرا تقف فيها (واليد اللي على الخد بتبقى الناحية التانية)
+  function roomy(x, z, yaw, s) { const g = ctx.grid(), lx = Math.cos(yaw), lz = -Math.sin(yaw); let n = 0; for (let d = .5; d <= 1.85; d += .15) { if (!g.freeAt(x - lx * s * d, z - lz * s * d)) break; n++; } return n; }
   function sideOf(x, z, yaw) {
-    const g = ctx.grid(), lx = Math.cos(yaw), lz = -Math.sin(yaw), fr = s => { let n = 0; for (let d = .5; d <= 1.85; d += .15) { if (!g.freeAt(x - lx * s * d, z - lz * s * d)) break; n++; } return n; }, a = fr(1), b = fr(-1), c = ctx.camera.position, near = (c.x - x) * -lx + (c.z - z) * -lz >= 0 ? 1 : -1;
+    const lx = Math.cos(yaw), lz = -Math.sin(yaw), a = roomy(x, z, yaw, 1), b = roomy(x, z, yaw, -1), c = ctx.camera.position, near = (c.x - x) * -lx + (c.z - z) * -lz >= 0 ? 1 : -1;
     const s = Math.abs(a - b) < 2 ? near : a > b ? 1 : -1; return { s, el: (s === 1 ? a : b) >= 8 ? 0 : 1 };
   }
 
@@ -159,7 +171,8 @@ export function initKiss(ctx) {
   function begin(r) {
     const a = charOf(r.a), b = charOf(r.b); if (!a || !b || !a.rb || !b.rb || !a.model || !b.model) return;
     const sa = shapeOf(a), sb = shapeOf(b); if (!sa || !sb) return clear(r.id);
-    S = { id: r.id, r, e: 0, brk: 0, st: performance.now(), al: 0, beat: 0, P: [] };
+    if (r.c && !ctx.carry()) return; S = { id: r.id, r, e: 0, brk: 0, st: performance.now(), al: 0, beat: 0, P: [] };
+    if (r.c) for (const [c, k, sh] of [[a, -1, sa], [b, 1, sb]]) { c.root.updateMatrixWorld(true); S.P.push({ c, k, sh, sk: skins(c, gather(c)) }); } else
     for (const [c, k] of [[a, -1], [b, 1]]) {
       c.path = []; c.onArrive = null; c.root.updateMatrixWorld(true);
       const vs = gather(c), q = { c, k, sk: skins(c, vs), sh: k < 0 ? sa : sb, from: { L: wp(c, 'L_Foot'), R: wp(c, 'R_Foot') } }, p0 = c.root.position.clone(); if (c.nud) { p0.x += c.nud.x; p0.z += c.nud.z; c.nud.x = c.nud.z = c.nud.v = 0; }
@@ -171,7 +184,8 @@ export function initKiss(ctx) {
     }
     const [A, B] = S.P, mA = A.c.g !== B.c.g ? A.c.g === 'm' : true; S.T = mA ? A : B; S.S = mA ? B : A;   // T إيده على الوسط والخد، و S إيديها على الكتف والرقبة
     S.key = sa.k + sb.k; for (const _ of measure(sa, sb)); holding = false;
-    if ([r.a, r.b].includes(uid())) { ctx.cancelTimed(); ctx.publish({ act: 'kiss', obj: null, face: null, hand: null }); openUI(); }
+    if (r.c) { const lf = ctx.carry(); S.T = lf.pair()?.[0] === S.P[0].c ? S.P[0] : S.P[1]; S.S = S.T === S.P[0] ? S.P[1] : S.P[0]; lf.stop(); openUI(); }
+    else if ([r.a, r.b].includes(uid())) { ctx.cancelTimed(); ctx.publish({ act: 'kiss', obj: null, face: null, hand: null }); openUI(); }
     for (const q of S.P) q.tag = q.c.root.userData.hideTag;
   }
   function finish(ok) {
@@ -198,16 +212,16 @@ export function initKiss(ctx) {
       else if (r.e) { S.e = Math.max(r.e, now() - 60); S.brk = r.brk; if (!r.brk) { S.snd = 1; } }
       else {
         const h = r.h || {}, both = h[r.a] && h[r.b], any = h[r.a] || h[r.b], tm = TC + TMIN;
-        const left = !p || !p.data.on || !p.char.root.visible || ctx.place() !== 'home' || m.mode !== 'kiss' || (t > 1.6 && p.data.act !== 'kiss');
-        if (left) { if ((S.al += dt) > (m.mode !== 'kiss' ? 0 : .5)) end(1); if (!p) { S.e = now(); S.brk = 1; } }
+        const left = !p || !p.data.on || !p.char.root.visible || ctx.place() !== 'home' || (r.c ? !ctx.carry() || !ctx.carry().hold : m.mode !== 'kiss' || (t > 1.6 && p.data.act !== 'kiss'));
+        if (left) { if ((S.al += dt) > (!r.c && m.mode !== 'kiss' ? 0 : .5)) end(1); if (!p) { S.e = now(); S.brk = 1; } }
         else { S.al = 0; if ((t > tm && !both && (t > tm + 1.2 || !any)) || t > CAP) end(0); }
       }
     }
-    const gone = m.mode !== 'kiss' || !p, s = S.e ? (now() - S.e) / 1000 : -1;
+    const gone = (r.c ? !ctx.carry() : m.mode !== 'kiss') || !p, s = S.e ? (now() - S.e) / 1000 : -1;
     if (s > (S.brk ? BRK : OUT) || (gone && S.e)) return finish(!S.brk && !gone);
     if (S.snd && s > .12) { S.snd = 0; sfx('kiss', { vol: .5 }); }
     if (t > TC && s < 2.6 && (S.beat -= dt) <= 0) { S.beat = s > .8 ? 1.02 : .84; sfx('heart', { vol: .34 }); }
-    pose(t, s, dt); uiTick(t, s, p);
+    if (r.c) { S.cv = [t, s, dt]; faces(t, s, S.cw || 0); } else pose(t, s, dt); uiTick(t, s, p);
   }
 
   /* ================= الوقفة نفسها ================= */
@@ -242,6 +256,10 @@ export function initKiss(ctx) {
       plantFeet(c, ft, base);
     }
     hands(T, F, axis, sg, wa, k, dt);
+    faces(t, s, w);
+  }
+  function faces(t, s, w) {
+    const T = S.T, F = S.S, brk = S.brk && s >= 0;
     // الوش: العين بتقفل قبل اللمسة وبتفتح على مهلها، وبعدها ابتسامة وخدود محمرّة
     for (const q of [T, F]) {
       const shut = t > TC - .45 && (s < 0 || s < (q === F ? 1.5 : 1.15)) && !S.brk, on = t > TC - .3 && s < .18 && !brk;
@@ -249,6 +267,33 @@ export function initKiss(ctx) {
       const fm = q.c.faceMesh; if (fm) { q.fs ??= fm.scale.x; fm.scale.setScalar(Math.max(1e-4, q.fs * (1 - w))); }   // صورة الوش بتتخبى وقت البوسة عشان متدخلش في الوش التاني
     }
   }
+  /* ================= وهي متشالة ================= */
+  // liftPose بينادي الدالة دي قبل ما يحط الدراعات: هي بتقوم بضهرها ناحيته وهو بيوطّي عليها، والشفايف بتتقابل بنفس حساب الوقفة
+  const held = () => S && S.r.c && S.cv ? carried : null;
+  // بنلف عضمة لحد ما النقطة L تروح ناحية G (بالظبط كأن الجسم بيميل)، f نصيبها
+  function toward(c, n, L, G, f, max) { const b = bone(c, n), o = wp(c, n), u = V().subVectors(L, o), v = V().subVectors(G, o); if (u.lengthSq() < 1e-5) return; const q = Q().setFromUnitVectors(u.normalize(), v.normalize()), an = 2 * Math.acos(Math.min(1, Math.abs(q.w))), k = Math.min(f, max / Math.max(an, 1e-4)); q.slerp(_q3.identity(), 1 - k); b.parent.getWorldQuaternion(_q2); b.quaternion.premultiply(_q.copy(_q2).invert().multiply(q).multiply(_q2)); b.updateMatrixWorld(true); }
+  function carried(a, b, h, Fw) {
+    const [t, s, dt] = S.cv, T = S.T, F = S.S, sg = S.r.s; if (T.c !== a || F.c !== b) return;
+    const brk = S.brk && s >= 0 ? S01(s / BRK) : 0, k = s < 0 || S.brk ? 0 : S01((s - .12) / .95), out = s < 0 || S.brk ? 0 : S01((s - 2.35) / 1.1), w = S01((t - .3) / 1.1) * (1 - brk) * (1 - out);
+    const far = .08 * (1 - S01((t - .85) / (TC - .85))) + .08 * brk + .05 * out + (k > 0 && k < 1 ? .012 * Math.sin(Math.PI * k) : 0), touch = t > TC && s < 0 ? S01((t - TC) / .5) : 0, sw = Math.sin(t * .9) * touch;
+    S.cw = w; const roll = mix(ROLL, FROLL, k) * sg, yw = mix(YAW, FYAW, k) * sg, pt = mix(0, FPITCH, k), g = gapAt(S.key, k) + far + touch * .0012 * Math.sin(t * 2.3), aT = anchorAt(T.sh, k, V()), aF = anchorAt(F.sh, k, V()); aT.x *= sg; aF.x *= sg;
+    if (w > .003) {
+      const LT = V(), LS = V(), D = V(), G = V(), H0 = [wp(a, 'Head'), wp(b, 'Head')];
+      // اتجاه من وشه لوشها، على الأرض وميل بسيط لو راس أعلى من راس
+      D.subVectors(H0[1], H0[0]).setY(0).normalize().addScaledVector(Fw, KC.f).addScaledVector(h, KC.h).normalize();
+      const heads = i => { for (const [c, me1] of [[a, 1], [b, -1]]) { if (i !== undefined && i !== me1) continue; const f = V().copy(D).multiplyScalar(me1).normalize(); f.y -= KC.t * me1; f.normalize(); const hq = headQ(f, roll + .03 * sw * me1, yw, pt, Q()), hd = bone(c, 'Head'), nk = hd.parent; hd.getWorldQuaternion(_q); nk.getWorldQuaternion(_q2); const nq = Q().slerp(Q().copy(hq).multiply(_q.invert()), .4).multiply(_q2); setWorldQ(nk, nq, w); setWorldQ(hd, hq, w); c._hdT = c.t; } };
+      heads(); onFace(a, aT, LT); onFace(b, aF, LS); const T0 = LT.clone(), F0 = LS.clone();
+      // هو بيوطّي وياخد جزء من المسافة، وهي بتقوم بالباقي
+      const M = LT.clone().lerp(LS, KC.m).addScaledVector(D, -g * .5), n = [['Spine1', .5], ['Spine2', .7]];
+      for (let i = 0; i < 3; i++) { for (const [bn, f] of n) { onFace(a, aT, LT); G.copy(T0).lerp(M, w); toward(a, bn, LT, G, f, KC.a * w); } heads(1); }
+      onFace(a, aT, LT); const goal = LT.clone().addScaledVector(D, g); goal.y -= 0;
+      for (let i = 0; i < 4; i++) { for (const [bn, f] of n) { onFace(b, aF, LS); G.copy(F0).lerp(goal, w); toward(b, bn, LS, G, f, KC.b * w); } heads(-1); }
+      onFace(b, aF, LS); const rs = goal.sub(LS).multiplyScalar(w); S.res = rs.length(); shift(b, rs);
+      onFace(b, aF, LS); (S.cen ||= V()).lerpVectors(LT, LS, .5);
+    }
+  }
+  const KC = { f: .1, h: .1, t: 0, m: .45, a: .35, b: .5 };
+
   // T: إيد على الوسط (ناحية الكاميرا) وإيد على الخد. S: إيد ورا الرقبة وإيد على الكتف من برّه. الكف على الوش نفسه والصوابع بتلفّ معاه (touch.js)
   // off: بُعد الكف، والباقي اتجاهات (ax ناحيتها، out بعيد عن الكاميرا، فوق)
   const H = { off: .009, nk: [-1, -.55, .05], nf: [-.1, .95, .1], nv: [-.4, 0, .2, 4.5], cp: [1.4, -.5, .1, .1], wq: .55, wu: .1, wv: [-.4, -.7, -.4, -.7], wv5: [-.9, -.7, -.2, -.75], s5: [.05, -.6, 1, -.8, .1, .15, .3, -.6, -1, .1, -.2, .2], su: .1, au: .12, ap: .5 };
@@ -291,8 +336,8 @@ export function initKiss(ctx) {
   function camera(main) {
     if (!S || ctx.place() !== 'home') return null; const r = S.r, t = (now() - r.t0) / 1000, s = S.e ? (now() - S.e) / 1000 : -1, k = S01((t - .2) / 1.5) * (s < 0 ? 1 : S.brk ? 1 - S01(s / BRK) : 1 - S01((s - 2.4) / 1.05)); if (k <= 0) return null;
     const asp = main.aspect, fov = asp < 1 ? 46 : 36, th = Math.tan(fov * DEG / 2), dist = Math.min(1.95, Math.max(.37 / (th * asp), .47 / th)), lx = Math.cos(r.yaw), lz = -Math.sin(r.yaw), dr = Math.sin(t * .23) * .09 + .12, el = r.el ? .62 : .27;
-    const y = S.T.c.root.position.y + (S.T.y + S.S.y) / 2 - .1, dx = -lx * r.s, dz = -lz * r.s, ax = Math.sin(r.yaw), az = Math.cos(r.yaw), ch = Math.cos(el);
-    _ct.set(r.x, y, r.z); _cp.set(r.x + (dx * Math.cos(dr) + ax * Math.sin(dr)) * dist * ch, y + Math.sin(el) * dist, r.z + (dz * Math.cos(dr) + az * Math.sin(dr)) * dist * ch);
+    if (r.c && !S.cen) return null; const px = r.c ? S.cen.x : r.x, pz = r.c ? S.cen.z : r.z, y = r.c ? S.cen.y - .12 : S.T.c.root.position.y + (S.T.y + S.S.y) / 2 - .1, dx = -lx * r.s, dz = -lz * r.s, ax = Math.sin(r.yaw), az = Math.cos(r.yaw), ch = Math.cos(el);
+    _ct.set(px, y, pz); _cp.set(px + (dx * Math.cos(dr) + ax * Math.sin(dr)) * dist * ch, y + Math.sin(el) * dist, pz + (dz * Math.cos(dr) + az * Math.sin(dr)) * dist * ch);
     cam.aspect = asp; cam.fov = mix(main.fov, fov, k); cam.updateProjectionMatrix(); orbit(main.position, _cp, _ct, k, cam.position);
     // وهي في السكة بتفضل باصة عليهم (بتبدأ من مكان ما الكاميرا كانت باصة)
     _look.lookAt(cam.position, V(0, 0, -main.position.distanceTo(_ct)).applyQuaternion(main.quaternion).add(main.position).lerp(_ct, Math.min(1, k * 2.2)), UP); cam.quaternion.setFromRotationMatrix(_look); cam.updateMatrixWorld(true); cam.inside = !r.el && cam.position.distanceTo(_ct) < dist * 1.3;
@@ -307,8 +352,8 @@ export function initKiss(ctx) {
       if (!p || p.uid !== (mine === 'in' ? r.a : r.b)) { if (mine === 'out') clear(r.id); }
       else {
         const far = Math.hypot(m.pos.x - p.char.pos.x, m.pos.z - p.char.pos.z);
-        if (mine === 'out' && performance.now() - asked > 500 && (far > 1.6 || m.mode === 'walk' || m.pose)) clear(r.id);
-        else { sig = mine + r.id; if (!prep && m.rb && p.char.rb && m.model && p.char.model) { const a = shapeOf(mine === 'in' ? p.char : m), b = shapeOf(mine === 'in' ? m : p.char); if (a && b && !pairs[a.k + b.k]) prep = measure(a, b); } if (mine === 'in' && m.mode === 'idle' && !m.pose && !(m.path && m.path.length)) m.face(p.char.pos.x, p.char.pos.z); }
+        if (mine === 'out' && performance.now() - asked > 500 && !ctx.carry() && (far > 1.6 || m.mode === 'walk' || m.pose)) clear(r.id);
+        else { sig = mine + r.id; if (!prep && m.rb && p.char.rb && m.model && p.char.model) { const a = shapeOf(mine === 'in' ? p.char : m), b = shapeOf(mine === 'in' ? m : p.char); if (a && b && !pairs[a.k + b.k]) prep = measure(a, b); } if (mine === 'in' && !ctx.carry() && m.mode === 'idle' && !m.pose && !(m.path && m.path.length)) m.face(p.char.pos.x, p.char.pos.z); }
       }
     } else if (r && r.a === uid() && !S) {
       if (r.st === 'no') { toast(`${p1()?.data.name || 'حبيبك'}: مش دلوقتي 🙂`, 2600); noT = now() + 15000; clear(r.id); R = null; }
@@ -346,5 +391,5 @@ export function initKiss(ctx) {
 @media (orientation:landscape) and (max-height:520px){.kzask{bottom:calc(env(safe-area-inset-bottom) + 10px)}.kz-b{left:auto;right:calc(env(safe-area-inset-right) + 18px);max-width:200px;bottom:calc(env(safe-area-inset-bottom) + 14px)}.kz-h{width:74px;height:74px}}`;
     document.head.appendChild(st);
   }
-  return { ask, accept, refuse, pre, post: tick, camera, get on() { return !!S; }, _t: { hemOf, get S() { return S; }, get R() { return R; }, pairs, shapes, H } };
+  return { ask, accept, refuse, held, pre, post: tick, camera, get on() { return !!S; }, _t: { hemOf, KC, get S() { return S; }, get R() { return R; }, pairs, shapes, H } };
 }

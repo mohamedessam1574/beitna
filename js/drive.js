@@ -61,6 +61,7 @@ export function initDrive(ctx) {
   }
   const at = (z, off) => [cx(z) + off, z];
 
+  let built_road = null;
   function build() {
     const g = new THREE.Group(); g.visible = false; scene.add(g);
     const Z0 = 40, Z1 = -ROAD_LEN - 80;
@@ -70,7 +71,7 @@ export function initDrive(ctx) {
     grass.rotation.x = -Math.PI / 2; grass.position.set(0, -.02, -ROAD_LEN / 2); g.add(grass);
     // الأسفلت
     const TX = ctx.trip().tex(), rep = (t, k) => { t = t.clone(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(k, k); t.needsUpdate = true; return t; };   // نفس أسفلت ورصيف المدينة
-    add(ribbon(-HALF, HALF, .02, Z0, Z1, 2, 1), new THREE.MeshStandardMaterial({ map: rep(TX.road.map, 1 / 13), bumpMap: rep(TX.road.bump, 1 / 13), bumpScale: 1.1, roughness: .93 }));
+    add(ribbon(-HALF, HALF, .02, Z0, Z1, 2, 1), new THREE.MeshStandardMaterial({ map: rep(TX.road.map, 1 / 13), bumpMap: rep(TX.road.bump, 1 / 13), bumpScale: 1.1, roughness: .93 })); built_road = g.children[g.children.length - 1].material;
     // الخطوط
     const white = new THREE.MeshStandardMaterial({ color: '#f4f4f0', roughness: .6 }), yellow = new THREE.MeshStandardMaterial({ color: '#f2c14e', roughness: .6, side: THREE.DoubleSide });
     const dashes = [];
@@ -133,7 +134,7 @@ export function initDrive(ctx) {
     const T = ctx.trip(), hero = built.hero = T.raceCar('#8f1d22'); car.add(hero.root); car.rotation.order = 'YXZ'; built.beam = T.beam(hero);   // نفس عربية المشوار (نسخة 154)
     // عربية المنافس في السباق
     const rival = new THREE.Group(); rival.visible = false; g.add(rival); built.rival = rival;
-    const rv = built.rv = T.raceCar('#1d4f9c'); rival.add(rv.root); hero.kit = T.dress(hero); built.K = T.fxKit; built.fx = built.K.carFx(scene); rv.kit = T.dress(rv);
+    const rv = built.rv = T.raceCar('#1d4f9c'); rival.add(rv.root); hero.kit = T.dress(hero); built.K = T.fxKit; built.fx = built.K.carFx(scene); rv.kit = T.dress(rv); built.wx = T.rain.initRain(scene, { light: ctx.isMobile }); built.road = built_road;
     // الزحمة
     built.traffic = [];
     return built;
@@ -219,6 +220,7 @@ export function initDrive(ctx) {
     const z = 6;
     const lane = race ? LANES[race.lane] : LANES[0];
     st = { race, dest, driver, seed, t0, x: cx(z) + lane, z, yaw: roadYaw(z), v: 0, wheel: 0, steer: 0, in: {}, crashes: 0, pubT: 0, arrived: false, shake: 0, b: newCar(cx(z) + lane, z, roadYaw(z)), H: [0, 0, 0, 0], hq: [0, 0, 0, 0], box: built.K.newBox(), bob: 0, bobV: 0, pit: 0, pitV: 0, rol: 0, rolV: 0, acc: 0, lat: 0, wheelA: 0, remote: null, el: 0, cam: 0, gear: 1 };
+    st.lv = race && (Math.floor(seed) % 4 === 0) ? 2 : ctx.rain ? ctx.rain() : 0; ctx.dry && ctx.dry(); built.wx.reset(st.lv); if (st.lv) { if (!built.gl) { built.gl = built.wx.glass(built.hero); ctx.trip().rain.wetRoad(built.road); } ctx.wetSky(.5 + .18 * st.lv); scene.fog.near = 18; scene.fog.far = 180; ctx.loopOn('car_rain', 'rain', { vol: .3 + st.lv * .15 }); ctx.toast('بتمطر، الطريق بيزحلق', 2600); }
     st.dmg = parse(''); st.rdmg = ''; built.hero.kit.set(st.dmg); built.rv.kit.set(st.dmg);
     built.car.position.set(st.x, 0, st.z); built.car.rotation.y = st.yaw;
     controls.enabled = false;
@@ -249,7 +251,7 @@ export function initDrive(ctx) {
     unsub && unsub(); unHonk && unHonk(); unRace && unRace(); unsub = unHonk = unRace = null;
     if (built) built.rival.visible = false;
     hideHud();
-    if (built) { built.fx.clear(); built.g.visible = false; built.beam.intensity = 0; ctx.trip().unglow(); }
+    if (built) { if (built.wx.on) { built.wx.off(); built.gl && (built.gl.drop.visible = false); ctx.wetSky(null); scene.fog.near = ctx.FOG[0]; scene.fog.far = ctx.FOG[1]; ctx.loopOff('car_rain', .5); } built.fx.clear(); built.g.visible = false; built.beam.intensity = 0; ctx.trip().unglow(); }
     controls.enabled = true;
     const pass = ctx.seatChars();
     [...pass, ctx.rivalChar()].forEach(c => { if (c) { c.root.rotation.set(0, c.yaw, 0); c.root.position.y = 0; c.pose = null; c.seat = null; c.mode = 'idle'; } });
@@ -276,9 +278,9 @@ export function initDrive(ctx) {
       // تسيب الدركسيون: بتعدل نفسها مع الشارع
       const e = wrap(roadYaw(st.z - Math.max(0, b.u) * .3) - st.yaw), cap = Math.atan(WB * 4 / Math.max(1, sp * sp)), t = Math.abs(e) < .7 && b.u > 2 && b.slip < .16 ? clamp(e * .8 + dcx(st.z) * 0, -cap, cap) * clamp(1 - ask / .22, 0, 1) : 0; st.help = (st.help || 0) + (t - (st.help || 0)) * Math.min(1, dt * 7);
       let cs = 0; if (sp > 4 && !hand && Math.abs(b.rs || 0) > .12) cs = -clamp((Math.abs(b.rs) - .12) * .8, 0, .32) * Math.sign(b.rs);
-      st.steer += (clamp(st.wheel * lockAt(sp) + st.help + cs, -.6, .6) - st.steer) * Math.min(1, dt * 11); st.wheelA = (st.wheel + st.help * 1.2 + cs * 1.4) * 4.2;
+      const mu = ctx.trip().rain.muAt(st.lv, built.wx.wet, sp); st.steer += (clamp(st.wheel * lockAt(sp, mu) + st.help + cs, -.6, .6) - st.steer) * Math.min(1, dt * 11); st.wheelA = (st.wheel + st.help * 1.2 + cs * 1.4) * 4.2;
       const back = st.gr === -1, trq = built.K.shift(st.box, b.u, b.thr, st.gr, dt); if (st.box.kick) { st.pitV += st.box.kick * .1; ctx.sfx('latch', { vol: .4, rate: .8 }); }
-      stepCar(b, { trq, hand, gas: back ? 1 : gas ? 1 : 0, brk: holding || (brake && !back) ? 1 : 0, steer: st.steer, gear: st.gr, pow: 1.5, hold: holding || (brake && !back), ground }, dt);
+      stepCar(b, { mu, trq, hand, gas: back ? 1 : gas ? 1 : 0, brk: holding || (brake && !back) ? 1 : 0, steer: st.steer, gear: st.gr, pow: 1.5, hold: holding || (brake && !back), ground }, dt);
       hits(b, t); st.x = b.x; st.z = b.z; st.yaw = b.yaw; st.v = b.u; st.acc = b.ax; st.lat = b.ay; for (let i = 0; i < 4; i++) st.H[i] = b.h[i];
       if (b.kf) { st.pitV -= clamp(b.kf, -9, 9) * .05; b.kf = 0; } if (b.kl) { st.rolV += clamp(b.kl, -7, 7) * .07; b.kl = 0; }
       if (b.slip > .15 && sp > 2.5) { st.skT = st.el; if (!st.skid) { st.skid = 1; ctx.loopOn && ctx.loopOn('car_skid', 'skid', { vol: .5 }); } } else if (st.skid && st.el - st.skT > .12) { st.skid = 0; ctx.loopOff && ctx.loopOff('car_skid', .15); }
@@ -297,7 +299,8 @@ export function initDrive(ctx) {
     st.shake = Math.max(0, st.shake - dt * 1.8);
     { // دخان الكاوتش وأثره
       const f = Math.sin(st.yaw), k = Math.cos(st.yaw), on = st.skid && !holding, set = st.hand ? [2, 3] : st.b.sf > st.b.sr * 1.15 ? [0, 1] : st.in.brake ? [0, 1, 2, 3] : [2, 3], R = Math.random, go = on && (st.smT = (st.smT || 0) - dt) <= 0; if (go) st.smT = .035;
-      for (let i = 0; i < 4; i++) { const z = i < 2 ? ZF : ZR, x = i % 2 ? -TW : TW, X = st.x + f * z + k * x, Z = st.z + k * z - f * x, a = on && set.includes(i), y = st.H[i] + .02; built.fx.mark(i, a, X, y, Z, st.yaw, clamp(.18 + (st.b.slip || 0) * .9, .2, .62)); if (a && go) built.fx.puff(X + (R() - .5) * .3, y + .14, Z + (R() - .5) * .3, -f * st.v * .08 + (R() - .5) * .9, .35 + R() * .5, -k * st.v * .08 + (R() - .5) * .9, .6 + R() * .4, clamp(.26 + (st.b.slip || .2) * .9 + (st.hand ? .2 : 0), .3, .85), 1.1 + R()); }
+      for (let i = 0; i < 4; i++) { const z = i < 2 ? ZF : ZR, x = i % 2 ? -TW : TW, X = st.x + f * z + k * x, Z = st.z + k * z - f * x, a = on && set.includes(i), y = st.H[i] + .02; built.fx.mark(i, a && !st.lv, X, y, Z, st.yaw, clamp(.18 + (st.b.slip || 0) * .9, .2, .62)); if (a && go) built.fx.puff(X + (R() - .5) * .3, y + .14, Z + (R() - .5) * .3, -f * st.v * .08 + (R() - .5) * .9, .35 + R() * .5, -k * st.v * .08 + (R() - .5) * .9, .6 + R() * .4, clamp(.26 + (st.b.slip || .2) * .9 + (st.hand ? .2 : 0), .3, .85), 1.1 + R()); }
+      if (st.lv) { const sv = Math.abs(st.v); if (built.wx.step(dt, st.el, st.lv, camera, { x: st.x, z: st.z, yaw: st.yaw }, st.night, scene.fog.color)) ctx.sfx('thunder', { vol: .8 }); built.gl.step(dt, built.wx.k, st.lv, st.night ? 0 : 1); if (sv > 5 && (st.spT = (st.spT || 0) - dt) <= 0) { st.spT = .05; for (const x of [TW, -TW]) built.fx.puff(st.x + f * (ZR - .3) + k * x, .14, st.z + k * (ZR - .3) - f * x, f * st.v * .35 + (R() - .5), .5 + sv * .05, k * st.v * .35 + (R() - .5), .32 + sv * .016, clamp((sv - 5) * .016, .03, .22), .5 + R() * .25, .95); } }
       built.fx.tick(dt, st.night, ctx.px());
     }
     // الزحمة
@@ -305,7 +308,7 @@ export function initDrive(ctx) {
     // الركاب جوه العربية
     const seats = ctx.seatChars();
     const H = built.hero, S = { yaw: st.yaw, wheel: st.wheel, wheelA: st.wheelA, acc: st.acc, gas: st.in.gas, brk: st.in.brake, t: st.el };
-    plant(H, st, st.H); H.roll(st.v * dt, st.steer); H.steerW.rotation.z = -S.wheelA; built.beam.intensity = st.night ? 170 : 0; ctx.trip().glow(st.night); H.setLights({ head: st.night, brake: !!st.in.brake, park: true, left: 0, right: 0 });
+    plant(H, st, st.H); H.roll(st.v * dt, st.steer); H.steerW.rotation.z = -S.wheelA; built.beam.intensity = st.night ? 170 : 0; ctx.trip().glow(st.night); H.setLights({ head: st.night || !!st.lv, brake: !!st.in.brake, park: true, left: 0, right: 0 });
     ctx.trip().seatIn(H, S, [seats[0]], dt);
     // الكاميرا
     const fx = Math.sin(st.yaw), fz = Math.cos(st.yaw);
@@ -316,7 +319,7 @@ export function initDrive(ctx) {
       // ورا العربية على طول، وبتلحق اللفة بنعومة وبتبص ناحية ما انت رايح
       const v = Math.max(0, st.v); st.cz = (st.cz || 0) + (clamp(st.acc * .11, -.9, .6) - (st.cz || 0)) * Math.min(1, dt * 3); const back = (st.cam === 2 ? 13 : innerWidth < innerHeight ? 7 : 6.3) + v * .05 + st.cz, h = st.cam === 2 ? 6.5 : 2.5, dr = v > 4 ? clamp(Math.atan2(st.b.w, v), -.5, .5) * .6 : 0;
       st.cy = st.cy === undefined ? st.yaw : st.cy + wrap(st.yaw + dr - st.cy) * Math.min(1, dt * 4.2); const [oy, op] = lookStep(st, dt, Math.abs(st.v)), sw = Math.min(1, Math.abs(oy) / 1.1), z = st.zm || 1, D = Math.hypot(back, h - .9) * z, e = clamp(Math.atan2(h - .9, back) + op, .02, 1.25), gx = Math.sin(st.cy + oy), gz = Math.cos(st.cy + oy), bk = D * Math.cos(e), hh = .9 + D * Math.sin(e), la = 7 * (1 - sw * .92);
-      camera.position.set(st.x - gx * bk, hh + st.bob * .5, st.z - gz * bk); look.set(st.x + gx * la, .95, st.z + gz * la);
+      camera.position.set(st.x - gx * bk, hh + st.bob * .5, st.z - gz * bk); { const C = camera.position, m = HALF + SIDE + .9, o = C.x - cx(C.z); if (Math.abs(o) > m) { C.x = cx(C.z) + Math.sign(o) * m; C.y += Math.min(2.2, (Math.abs(o) - m) * .45); } }   /* الكاميرا كانت بتدخل جوه العمارة */ look.set(st.x + gx * la, .95, st.z + gz * la);
     }
     if (st.shake > 0) { camera.position.x += (Math.random() - .5) * st.shake * .14; camera.position.y += (Math.random() - .5) * st.shake * .12; }
     camera.lookAt(look);
@@ -333,7 +336,7 @@ export function initDrive(ctx) {
     const R = st.rv, race = st.race;
     if (race.rival === 'bot') {
       if (!holding) {
-        const want = 27 + Math.sin(t * .3) * 3;
+        const want = (27 + Math.sin(t * .3) * 3) * (st.lv ? .9 : 1);
         R.v += (want - R.v) * Math.min(1, dt * .5);
         R.ox = R.ox || 0; R.oy = R.oy || 0; R.ov = R.ov || 0; R.ow = R.ow || 0; R.ox += R.ov * dt; R.ov *= Math.exp(-dt * 3); R.ox += -Math.sign(R.ox) * Math.min(Math.abs(R.ox), dt * .9); R.oy += R.ow * dt; R.ow *= Math.exp(-dt * 3); R.oy *= Math.exp(-dt * 1.6);
         R.z -= R.v * dt; R.x = cx(R.z) + clamp(LANES[1 - race.lane] + Math.sin(t * .7) * .3 + R.ox, 1.4, HALF - 1.1); R.yaw = roadYaw(R.z) + R.oy;

@@ -297,6 +297,6 @@ export function buildCity(scene, { loadGLB } = {}) {
   // يافطات أسامي الشوارع
   const NAMES = { v: ['شارع الورد', 'شارع التحرير', 'شارع الجامعة'], h: ['شارع بيتنا', 'شارع السوق', 'شارع النيل', 'كورنيش البحر'] };
   function night(n) { U.value = n ? 1 : 0; headM.emissiveIntensity = n ? 3 : 0; pools.visible = !!n; signs.forEach(m => { m.emissiveIntensity = n ? .85 : 0; }); }
-  return (CITY = { g, night, signals, NAMES, segs, mats: { mF, mS, mC, road: CITYROAD.mat, sea: CITYROAD.sea } });
+  return (CITY = { g, night, signals, lampsAt: all.map(l => [l.x + Math.sin(l.ry) * 1.8, l.z + Math.cos(l.ry) * 1.8]), sigsAt: heads.map(h => [h.x, h.z, h.y, Math.sin(h.ry), Math.cos(h.ry)]), sigC: HM.instanceColor, mP, mkM, NAMES, segs, mats: { mF, mS, mC, road: CITYROAD.mat, sea: CITYROAD.sea } });
 }
 const CITYROAD = {}, signs = [];

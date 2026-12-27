@@ -114,7 +114,7 @@ export function createTraffic({ scene, loadGLB, light }) {
     if (me) { see(me.x, me.z, 5, 2.1, Math.max(0, me.v * Math.cos(me.yaw - c.yaw))); for (const s of [1.5, -1.5]) see(me.x + Math.sin(me.yaw) * s, me.z + Math.cos(me.yaw) * s, 1.6, 2, Math.max(0, me.v * Math.cos(me.yaw - c.yaw))); }
     if (!(c.turn && c.stuck > 4)) for (const o of cars) if (o !== c && Math.abs(o.x - c.x) + Math.abs(o.z - c.z) < 44) see(o.x, o.z, o.len, o.wd, Math.max(0, o.v * Math.cos(o.yaw - c.yaw)));
     for (const p of live) see(p.x, p.z, .8, 1.0, 0);
-    let v0 = c.v0; c.ind = 0;
+    let v0 = c.v0 * (1 - wet * .22); c.ind = 0;
     if (!c.turn) {
       const n = nextNode(c.ax, c.a, c.d); if (n.k >= 0) {
         if (n.dist < 42 && (!c.plan || c.plan.k !== n.k)) c.plan = planTurn(c, n.k);
@@ -157,10 +157,10 @@ export function createTraffic({ scene, loadGLB, light }) {
     for (const J of jay) { const q = jrec.find(x => +x[0] === J.n); if (q) { J.st = +q[1]; J.side = +q[2] ? 1 : -1; J.p = parseInt(q[3], 36) / 200; J.hold = !!+q[4]; } else J.st = 0; }
   }
   const lampv = [0, 0, 0, 0];
-  let night = false;
+  let night = false, wet = 0;
   function draw(dt, t, me, cam, T) {
     pools.forEach(p => p.begin()); const bl = Math.floor(t * 2.8) % 2;
-    const put = (c, br, ind, roll) => { const d = Math.hypot(c.x - cam.x, c.z - cam.z); if (d > 190 || d < api.clear) return; lampv[0] = night ? 2.4 : 0; lampv[1] = br ? 2.6 : night ? .7 : 0; lampv[2] = ind & 1 && bl ? 2.6 : 0; lampv[3] = ind & 2 && bl ? 2.6 : 0; pools[c.k].put(c.x, c.y || 0, c.z, c.yaw, COLS[c.c] || COLS[0], lampv, roll, 0, d > 30); };
+    const put = (c, br, ind, roll) => { const d = Math.hypot(c.x - cam.x, c.z - cam.z); if (d > 190 || d < api.clear) return; lampv[0] = night ? 2.4 : wet > .4 ? 1.7 : 0; lampv[1] = br ? 2.6 : night || wet > .4 ? .7 : 0; lampv[2] = ind & 1 && bl ? 2.6 : 0; lampv[3] = ind & 2 && bl ? 2.6 : 0; pools[c.k].put(c.x, c.y || 0, c.z, c.yaw, COLS[c.c] || COLS[0], lampv, roll, 0, d > 30); };
     for (const c of parked) { if (c.fb) { if (slide(c, dt)) c.fb = 0; } else if (c.to) { const q = Math.min(1, dt * 9); c.x += (c.to[0] - c.x) * q; c.z += (c.to[1] - c.z) * q; c.yaw += wrap(c.to[2] - c.yaw) * q; } const d = Math.hypot(c.x - me.x, c.z - me.z); if (d < 110 && Math.hypot(c.x - cam.x, c.z - cam.z) > api.clear) { lampv.fill(0); pools[c.k].put(c.x, 0, c.z, c.yaw, COLS[c.c], lampv, 0, 0, d > 24); } }
     if (R.host) for (const c of cars) put(c, c.brake, c.ind, c.roll); else for (const h of hist.values()) { const q = T - DEL, P = h.P; let a = P[0], b = P[P.length - 1]; for (let i = 0; i < P.length - 1; i++) if (q >= P[i].t && q <= P[i + 1].t) { a = P[i]; b = P[i + 1]; } if (q > P[P.length - 1].t) { a = P[Math.max(0, P.length - 2)]; b = P[P.length - 1]; } const k = b.t > a.t ? Math.min(1.8, Math.max(0, (q - a.t) / (b.t - a.t))) : 0, ox = h.x, oz = h.z; h.x = a.x + (b.x - a.x) * k; h.z = a.z + (b.z - a.z) * k; h.yaw = a.y + wrap(b.y - a.y) * Math.min(1.2, k); if (ox !== undefined) h.roll += Math.hypot(h.x - ox, h.z - oz) / .36; put(h, h.f & 1, h.f >> 1, h.roll); }
     pools.forEach(p => p.end());
@@ -176,7 +176,7 @@ export function createTraffic({ scene, loadGLB, light }) {
       draw(dt, T, me, cam.position, T); crowd && crowd.update(dt, cam, 68);
     },
     seen: () => [...hist.values()].map(h => { const P = h.P[h.P.length - 1]; return [h.k, P.x, P.z]; }),
-    pack, recv, setNight(n) { night = n; },
+    pack, recv, setNight(n) { night = n; }, setWet(k) { wet = k; },
     // العربيات القريبة كأجسام حرة، عشان الخبطة تحرّكهم بجد
     around(x, z, m = 8) { const o = []; for (const c of parked) if (Math.abs(c.x - x) < m && Math.abs(c.z - z) < m) { c.st = 1; o.push(c); } if (R && R.host) for (const c of cars) if (Math.abs(c.x - x) < m + 3 && Math.abs(c.z - z) < m + 3) o.push(c); for (const c of o) if (!c.hl) { c.hl = c.len / 2; c.hw = c.wd / 2; c.m = MASS[c.k]; c.k2 = (c.len * c.len + c.wd * c.wd) / 12; } return o; },
     loose(c) { if (!c.fb) { c.fb = 1; const v = c.st ? 0 : c.v; c.vx = Math.sin(c.yaw) * v; c.vz = Math.cos(c.yaw) * v; c.r = 0; } if (c.st) c.mvd = 1; c.fbT = 0; return c; },

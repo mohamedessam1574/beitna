@@ -264,7 +264,7 @@ function cairoHour() {
 const C = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t);
 const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 let isNight = false, powerOut = false, billCut = false, skyDay = 1;   // billCut: النور مقطوع عشان الفاتورة (نسخة 157)
-let wetK = 0, wetS = 0;
+let wetK = 0, wetS = 0, tripWet = null;   // tripWet: جو المشوار (نسخة 202)
 const sunDir = new THREE.Vector3(0, 1, 0);   // اتجاه الشمس، عشان الضل يمشي مع العربية في المشوار
 // ضلمة نفق قطر الموت (نسخة 197): k من 0 (برّه) لـ 1 (تحت الأرض). نور السما بيقلّ بالراحة ويرجع زي ما كان
 let dimK = 0, dimB = null, dimO = null; const dimC = new THREE.Color('#040406'), dimF = new THREE.Color();
@@ -279,7 +279,7 @@ function updateSky() {
   const dusk = Math.max(0, 1 - Math.abs(el) / .3) * (el > -.15 ? 1 : 0);
   const sky = C('#0b1424', '#8fc7ec', day).lerp(new THREE.Color('#f29a6b'), dusk * .55);
   // السحاب: السما بتغمّق وتبقى رمادي، والشمس بتضعف
-  const cw = Math.max(weather ? weather.get().cloud || 0 : 0, place === 'home' ? wetK : 0); wetS = wetK;   // عاصفة الغسيل كانت بتمطر والسما زرقا (نسخة 189)
+  const cw = tripWet !== null ? tripWet : Math.max(weather ? weather.get().cloud || 0 : 0, place === 'home' ? wetK : 0); wetS = wetK;   // عاصفة الغسيل كانت بتمطر والسما زرقا (نسخة 189)
   if (cw) sky.lerp(C('#23282f', '#8e99a4', day), cw * .75);
   if (forceDark) sky.set('#05070d');
   const hor = gfx.setSky(sky, day, cw, forceDark);
@@ -293,7 +293,7 @@ function updateSky() {
   sun.color.copy(C('#ff9a5a', '#fff2dd', sstep(0, .5, el)));
   sun.position.set(-Math.cos(a) * 22, Math.max(el, .15) * 26 + 2, 12); sunDir.copy(sun.position).normalize();
   moon.intensity = forceDark ? .12 : (1 - day) * .7; // القمر أقوى شوية (نسخة 133): الجنينة بالليل تبان باهتة مش سودا
-  stars.material.opacity = (1 - day) * .9;
+  stars.material.opacity = (1 - day) * .9 * (1 - Math.min(1, cw));
   isNight = day < .5;
   const lampOn = powerOut || forceDark || place !== 'home' ? 0 : sstep(.6, .25, day);
   lampOnNow = lampOn; poolT = 0;
@@ -2059,7 +2059,7 @@ function tripMod() {
     trip = m.initTrip({ spot: lights.spot,
       scene, camera, controls, net, renderer, sfx, loopOn, loopOff, toast, engine: carEngine, loadGLB, sun, hemi, moon, resize, isMobile,
       isNight: () => isNight, sunDir: () => sunDir, me: () => me, seatChars: rideChars, gfxHigh: () => gfx.isHigh(), pay: buyTreat,
-      withPartner: () => !net.offline && !!partner(), fade: async f => { await black(true); f(); black(false); }, onArrive: tripDone,
+      withPartner: () => !net.offline && !!partner(), rain: () => (weather ? weather.get().lv || 0 : 0), dry: () => stopRain(), FOG: [FOG_NEAR, FOG_FAR], wetSky: (v, now) => { if (v !== tripWet || now) { tripWet = v; updateSky(); } }, fade: async f => { await black(true); f(); black(false); }, onArrive: tripDone,
     });
     return trip;
   }).catch(e => { console.warn('trip', e); tripP = null; throw e; });
@@ -2080,7 +2080,7 @@ function tripDone(res) {
 function ensureDrive() {
   if (raceD) return raceD;
   raceD = initDrive({
-    scene, camera, controls, net, world, loadProp, toast, sfx, loopOn, loopOff, engine: carEngine, trip: () => trip, px: () => renderer.domElement.height,
+    scene, camera, controls, net, world, loadProp, toast, sfx, loopOn, loopOff, engine: carEngine, trip: () => trip, isMobile, rain: () => (weather ? weather.get().lv || 0 : 0), dry: () => stopRain(), FOG: [FOG_NEAR, FOG_FAR], hemi, wetSky: v => { if (v !== tripWet) { tripWet = v; updateSky(); } }, px: () => renderer.domElement.height,
     rivalChar: () => { const p = raceInfo && raceInfo.b !== 'bot' && (K.fr ? mateBy(raceInfo.a === net.uid ? raceInfo.b : raceInfo.a) : partner()); return p && p.data.place === 'road' ? p.char : null; },
     seatChars: rideChars,
     onArrive: res => {

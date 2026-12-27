@@ -60,13 +60,13 @@ function hip(H, c) {
   return { p: W(bx, by, bz), yaw: y - 2.35, pitch: 0, L: { P: W(bx - .02, by - h * .105 - .01, bz + .06), f: D(-.75, .1, .65), n: D(0, 1, 0), o: D(.7, -1, -.3), g: .35 }, R: { P: W(bx - .01 + h * .02, by + h * .20, bz + h * .13 + .01), f: D(.86, .2, -.35), n: D(-.55, 0, -.85), o: D(-.8, -.9, .1), g: .3 } };
 }
 // قاعد وهي على حجره بالجنب: دراعه اليمين ورا ضهرها والشمال على رجليها
-function lap(H, c) {
-  const { y, f, l } = ax(H), h = c.h, M = c.L || { lu: h * .2, sh: h * .3, sw: h * .1 }, A = bp(H, 'L_Thigh').add(bp(H, 'R_Thigh')).multiplyScalar(.5), K = bp(H, 'L_Calf').add(bp(H, 'R_Calf')).multiplyScalar(.5);
+function lap(H, c, sd = 1) {   // sd: رجليها ناحية شماله (1) أو يمينه (-1)
+  const { y, f, l: l0 } = ax(H), l = l0.clone().multiplyScalar(sd), h = c.h, M = c.L || { lu: h * .2, sh: h * .3, sw: h * .1 }, A = bp(H, 'L_Thigh').add(bp(H, 'R_Thigh')).multiplyScalar(.5), K = bp(H, 'L_Calf').add(bp(H, 'R_Calf')).multiplyScalar(.5);
   const wide = H.g === 'f' ? .235 : .25, long = h > .86, bx = long ? clamp(wide - M.lu * .80, -.15, .05) : -.05, r = (H.g === 'f' ? .078 : .082) + (H._skirt || 0), s = .50 + clamp(h - .8) * .12, P = A.clone().lerp(K, s);
   const p = P.clone().addScaledVector(l, bx - .06 * h); p.y = P.y + r + (c.bum || h * .08);
-  const T = { p, yaw: y + PI / 2 - .22, pitch: 0 };
-  T.R = { P: loc(T, -.01, M.sh * .72, -.115 * h), f: V().copy(f).addScaledVector(l, .25), n: l.clone().addScaledVector(f, .1), o: V(0, -.8, 0).addScaledVector(l, -.8).addScaledVector(f, -.3), g: .28 };
-  T.L = { P: loc(T, .0, .055 * h + .012, long ? M.lu * .62 : M.lu * .9), f: l.clone().negate().addScaledVector(f, .25), n: DN.clone(), o: V(0, -.6, 0).addScaledVector(l, .9), g: .22 };
+  const T = { p, yaw: y + (PI / 2 - .22) * sd, pitch: 0, sd }, back = sd > 0 ? 'R' : 'L', fr = sd > 0 ? 'L' : 'R';
+  T[back] = { P: loc(T, -.01 * sd, M.sh * .72, -.115 * h), f: V().copy(f).addScaledVector(l, .25), n: l.clone().addScaledVector(f, .1), o: V(0, -.8, 0).addScaledVector(l, -.8).addScaledVector(f, -.3), g: .28 };
+  T[fr] = { P: loc(T, .0, .055 * h + .012, long ? M.lu * .62 : M.lu * .9), f: l.clone().negate().addScaledVector(f, .25), n: DN.clone(), o: V(0, -.6, 0).addScaledVector(l, .9), g: .22 };
   return T;
 }
 // ماسكها من تحت باطها (أو من وسطها) وهي مرفوعة أو واقفة: كل إيد من ناحية
@@ -128,7 +128,9 @@ export function initKidGuest(ctx, B) {
   }
   function set(c, T) { c.pelv = c._pv || (c._pv = V()); c.pelv.copy(T.p); c.yaw = c.targetYaw = T.yaw; c.root.rotation.set(T.pitch || 0, T.yaw, 0, 'YXZ'); c.pinned = true; }
   const styleOf = (H, c, m, nap) => (m < 6.5 || (nap && m < 15)) ? 'cradle' : H.pose && !H._ease && (H.mode === 'sit' || H.mode === 'watch') ? 'lap' : 'hip';
-  const place = (H, c, st) => st === 'cradle' ? cradle(H, c, -1) : st === 'lap' ? lap(H, c) : hip(H, c);
+  const place = (H, c, st) => st === 'cradle' ? cradle(H, c, -1) : st === 'lap' ? lap(H, c, sideFree(H)) : hip(H, c);
+  // لو في حد قاعد على شماله: رجليها تنزل من الناحية التانية
+  const sat = [], sideFree = H => { sat.length = 0; const g = G(); if (g) for (const q of g.chars()) sat.push(q.char || q); for (const q of ctx.allChars()) if (!sat.includes(q)) sat.push(q); const { f, l } = ax(H); let a = 0, z = 0; for (const q of sat) if (q && q !== H && q.pose && q.model && q.root.visible) { const dx = q.pos.x - H.pos.x, dz = q.pos.z - H.pos.z, s = dx * l.x + dz * l.z, k = Math.abs(dx * f.x + dz * f.z); if (k < .7 && Math.abs(s) > .2 && Math.abs(s) < 1.05) s > 0 ? a = 1 : z = 1; } return a && !z ? -1 : 1; };
   const flags = (c, st) => { c.cradled = st === 'cradle'; c.hip = st === 'hip'; c.lap = st === 'lap'; c.lifted = st === 'up'; };
   const toC = (H, c) => { const y = Math.atan2(c.pelv.x - H.pos.x, c.pelv.z - H.pos.z); return V(Math.sin(y), 0, Math.cos(y)); };
 
@@ -139,9 +141,9 @@ export function initKidGuest(ctx, B) {
     const k = Math.floor(t / 7), u = t - k * 7, seq = cry ? ['rock', 'rock'] : nap ? ['rock', 'rest'] : m < 3 ? ['rest', 'kiss', 'rock', 'rock'] : ['rest', 'play', 'kiss', 'rock', 'rest', 'play'], act = H.mode === 'walk' || t < 0 ? 'rest' : seq[k % seq.length], w = sm(Math.min(u / .9, (6.6 - u) / .9));
     let bob = 0, sway = 0; if (act === 'rock') { sway = Math.sin(t * (cry ? 3.0 : 2.1)) * w; H.lean('Bip01_Spine', l, sway * (stand ? .075 : .05)); bob = Math.abs(Math.sin(t * (cry ? 3.0 : 2.1))) * .010 * w; }
     if (st === 'lap') { const bk = clamp((c.h - .66) * .75, 0, .24) * (H.g === 'f' ? 1 : .6); H.lean('Bip01_Spine', fw, -bk * .5); H.lean('Bip01_Spine1', fw, -bk * .5); }   // راسها قدام وشه: بيسند لورا
-    const T = place(H, c, st); flags(c, st);
+    const T = place(H, c, st), key = st + (T.sd || ''); flags(c, st);
     // من وضع لوضع بالراحة (قعد أو قام وهي معاه)
-    if (stl && stl.st !== st) { stl = { st, k: 0, o: stl.last, s: stl.S }; } else if (!stl) stl = { st, k: 1 };
+    if (stl && stl.st !== key) { stl = { st: key, k: 0, o: stl.last, s: stl.S }; } else if (!stl) stl = { st: key, k: 1 };
     let Q = T; if (stl.k < 1) { stl.k = Math.min(1, stl.k + dt / .7); const e = sm(stl.k), O = { p: stl.o.p.clone().applyAxisAngle(UP, ax(H).y).add(H.pos), yaw: ax(H).y + stl.o.yaw, pitch: stl.o.pitch }; Q = { ...mix(O, T, e), L: T.L, R: T.R }; Q.L = { ...T.L, P: T.L.P.clone().add(Q.p).sub(T.p) }; Q.R = { ...T.R, P: T.R.P.clone().add(Q.p).sub(T.p) }; }
     { const y = ax(H).y; stl.last = { p: Q.p.clone().sub(H.pos).applyAxisAngle(UP, -y), yaw: wrap(Q.yaw - y), pitch: Q.pitch }; }
     Q.p.y += bob; set(c, Q); if (sway) c.root.rotation.z = sway * .05;
@@ -151,7 +153,7 @@ export function initKidGuest(ctx, B) {
     H.lean('Bip01_Head', d, look * (nap ? 1.2 : 1) + (act === 'play' ? Math.sin(t * 5) * .06 * w : 0));
     arms(H, Q, 1);
     if (act === 'play' && st !== 'cradle') {   // بيزغزغها: صوابعه على بطنها
-      const M = c.L, s = st === 'lap' ? 'L' : 'R', P = loc(Q, Math.sin(t * 9) * .018, M.sh * .42 + Math.cos(t * 7) * .015, .115 * c.h + .012), n = V(-Math.sin(Q.yaw), 0, -Math.cos(Q.yaw)); if (st === 'lap') reach(H, s, { P, f: l.clone().negate().addScaledVector(UP, .35), n, o: V(0, -.6, 0).addScaledVector(l, .9), g: .25 + Math.sin(t * 13) * .15 }, w);
+      const M = c.L, s = st === 'lap' && T.sd > 0 ? 'L' : 'R', P = loc(Q, Math.sin(t * 9) * .018, M.sh * .42 + Math.cos(t * 7) * .015, .115 * c.h + .012), n = V(-Math.sin(Q.yaw), 0, -Math.cos(Q.yaw)); if (st === 'lap') reach(H, s, { P, f: l.clone().multiplyScalar(-T.sd).addScaledVector(UP, .35), n, o: V(0, -.6, 0).addScaledVector(l, .9 * T.sd), g: .25 + Math.sin(t * 13) * .15 }, w);
     }
     // هي نفسها
     c.shy = f === 'shy' ? 1 : 0; c.arms = cry ? 'eyes' : f === 'shy' ? (st === 'lap' ? 'mouth' : null) : act === 'play' ? (u % 3 < 1.6 ? 'clap' : 'up') : null; if (!nap) c.feel = cry ? 'cry' : f === 'shy' ? 'sad' : act === 'play' && u > 1 ? 'laugh' : 'smile';

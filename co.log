@@ -1,0 +1,120 @@
+new15 chromium duo info ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version) | true | 2 | 428x926 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.7390.37 Safari/537.36
+new15 chromium duo boarded together after 20.6 {"t":135.82100009918213,"c":1798338880,"next":1798339017.738}
+new15 chromium duo seats [{"id":"coast","sp":0,"t0":1798339017.738,"k":0,"hits":0,"solo":false,"cr":1798339017.738},{"id":"coast","sp":1,"t0":1798339017.738,"k":0,"hits":0,"solo":false,"cr":1798339017.738}]
+new15 chromium duo up true
+new15 chromium duo t 4 clock gap 0.000 "شجاعتك\n5\n0\nرارا" "شجاعتك\n0\n5\nمحمد\nارفع إيديك تاخد نقط شجاعة"
+new15 chromium duo t 12 clock gap 0.015 "شجاعتك\n13\n0\nرارا" "شجاعتك\n0\n13\nمحمد"
+new15 chromium duo b up true
+new15 chromium duo t 24 clock gap -0.001 "شجاعتك\n37\n0\nرارا" "شجاعتك\n0\n37\nمحمد"
+new15 chromium duo t 27.6 clock gap 0.000 "شجاعتك\n60\n23\nرارا" "شجاعتك\n23\n60\nمحمد"
+new15 chromium duo t 28.6 clock gap -0.405 "شجاعتك\n112\n75\nرارا" "شجاعتك\n76\n113\nمحمد"
+new15 chromium duo t 33 clock gap 0.000 "شجاعتك\n250\n213\nرارا" "شجاعتك\n215\n252\nمحمد"
+new15 chromium duo t 38.5 clock gap 0.000 "شجاعتك\n289\n252\nرارا" "شجاعتك\n254\n290\nمحمد"
+new15 chromium duo t 41.1 clock gap -0.001 "شجاعتك\n299\n262\nرارا" "شجاعتك\n264\n301\nمحمد"
+new15 chromium duo re-up a true
+new15 chromium duo t 42.5 clock gap 0.000 "شجاعتك\n299\n262\nرارا" "شجاعتك\n264\n301\nمحمد"
+new15 chromium duo t 46.5 clock gap 0.000 "شجاعتك\n395\n262\nرارا" "شجاعتك\n264\n396\nمحمد"
+new15 chromium duo t 50 clock gap 0.000 "شجاعتك\n431\n262\nرارا" "شجاعتك\n264\n432\nمحمد"
+new15 chromium duo t 54.5 clock gap 0.005 "شجاعتك\n564\n262\nرارا" "شجاعتك\n264\n565\nمحمد"
+new15 chromium duo t 58 clock gap 0.000 "شجاعتك\n663\n262\nرارا" "شجاعتك\n264\n665\nمحمد"
+new15 chromium duo t 62 clock gap 0.007 "شجاعتك\n736\n262\nرارا" "شجاعتك\n264\n737\nمحمد"
+new15 chromium duo t 66 clock gap 0.000 "شجاعتك\n787\n262\nرارا" "شجاعتك\n264\n788\nمحمد"
+new15 chromium duo t 72 clock gap 0.000 "شجاعتك\n842\n262\nرارا" "شجاعتك\n264\n843\nمحمد"
+new15 chromium duo t 78 clock gap 0.000 "شجاعتك\n877\n262\nرارا" "شجاعتك\n264\n878\nمحمد"
+new15 chromium duo a card ["screen","إنت الأشجع\nإنت\n886\nرارا\n262\n\nالصورة اتحفظت في الألبوم.\n\nاحفظها على موبايلك\nلفة كمان\nكفاية كدا"]
+new15 chromium duo b card ["screen","محمد الأشجع\nمحمد\n887\nإنت\n264\n\nالصورة اتحفظت في الألبوم.\n\nاحفظها على موبايلك\nلفة كمان\nكفاية كدا"]
+new15 chromium duo album ["/houses/C2ERAX/album","{\"trip_fair\":{\"text\":\"أول خروجة الملاهي 🎡\",\"t\":1798338982667},\"rmy58maru\":{\"text\":\"قطر الموت، رارا ومحمد\",\"t\":1798339099814,\"ph\":\"rmy58maru\"}}","/houses/C2ERAX/albumph",["rmy58maru:48067"]]
+new15 chromium duo a all {"n":4493,"fps":30.6,"p50":24.3,"p95":71.6,"p99":98.3,"max":1913,"over50":697,"js":6.4} gaps[ms,js,links,texMB,bufMB] [[1913,83,4,"0.0","0.0"],[1183,1177,0,"9.5","0.1"],[1051,135,0,"0.1","0.0"],[697,696,0,"0.0","0.0"],[540,5,0,"0.0","0.0"],[496,33,0,"4.9","0.0"]]
+new15 chromium duo b all {"n":4416,"fps":31.8,"p50":24,"p95":71.3,"p99":80.7,"max":1005,"over50":669,"js":6.5} gaps[ms,js,links,texMB,bufMB] [[1005,997,0,"0.0","0.0"],[832,629,20,"17.3","6.6"],[614,9,0,"0.0","0.0"],[595,594,0,"22.1","0.1"],[512,504,0,"0.1","0.0"],[467,415,0,"18.9","0.2"]]
+new15 chromium duo a errs null
+new15 chromium duo b errs null
+new21 chromium duo info ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version) | true | 2 | 428x926 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.7390.37 Safari/537.36
+new21 chromium duo boarded together after 48.4 {"t":92.52900004386902,"c":1798339101,"next":1798339195.4}
+new21 chromium duo seats [{"id":"coast","sp":0,"t0":1798339195.4,"k":0,"hits":0,"solo":false,"cr":1798339195.4},{"id":"coast","sp":1,"t0":1798339195.4,"k":0,"hits":0,"solo":false,"cr":1798339195.4}]
+new21 chromium duo up true
+new21 chromium duo t 4 clock gap 0.000 "شجاعتك\n4\n0\nرارا" "شجاعتك\n0\n4\nمحمد\nارفع إيديك تاخد نقط شجاعة"
+new21 chromium duo t 12 clock gap -0.001 "شجاعتك\n12\n0\nرارا" "شجاعتك\n0\n12\nمحمد"
+new21 chromium duo b up true
+new21 chromium duo t 24 clock gap -0.002 "شجاعتك\n37\n0\nرارا" "شجاعتك\n0\n37\nمحمد"
+new21 chromium duo t 27.6 clock gap -0.003 "شجاعتك\n63\n25\nرارا" "شجاعتك\n26\n63\nمحمد"
+new21 chromium duo t 28.6 clock gap 0.000 "شجاعتك\n90\n52\nرارا" "شجاعتك\n53\n90\nمحمد"
+new21 chromium duo t 33 clock gap 0.000 "شجاعتك\n251\n213\nرارا" "شجاعتك\n214\n251\nمحمد"
+new21 chromium duo t 38.5 clock gap -0.001 "شجاعتك\n289\n251\nرارا" "شجاعتك\n252\n289\nمحمد"
+new21 chromium duo t 41.1 clock gap 0.000 "شجاعتك\n299\n261\nرارا" "شجاعتك\n261\n299\nمحمد"
+new21 chromium duo re-up a true
+new21 chromium duo t 42.5 clock gap 0.000 "شجاعتك\n299\n261\nرارا" "شجاعتك\n261\n299\nمحمد"
+new21 chromium duo t 46.5 clock gap 0.000 "شجاعتك\n396\n261\nرارا" "شجاعتك\n261\n395\nمحمد"
+new21 chromium duo t 50 clock gap 0.000 "شجاعتك\n431\n261\nرارا" "شجاعتك\n261\n431\nمحمد"
+new21 chromium duo t 54.5 clock gap -0.001 "شجاعتك\n560\n261\nرارا" "شجاعتك\n261\n559\nمحمد"
+new21 chromium duo t 58 clock gap -0.001 "شجاعتك\n665\n261\nرارا" "شجاعتك\n261\n665\nمحمد"
+new21 chromium duo t 62 clock gap 0.000 "شجاعتك\n731\n261\nرارا" "شجاعتك\n261\n731\nمحمد"
+new21 chromium duo t 66 clock gap 0.002 "شجاعتك\n787\n261\nرارا" "شجاعتك\n261\n787\nمحمد"
+new21 chromium duo t 72 clock gap 0.004 "شجاعتك\n841\n261\nرارا" "شجاعتك\n261\n841\nمحمد"
+new21 chromium duo t 78 clock gap -0.001 "شجاعتك\n877\n261\nرارا" "شجاعتك\n261\n877\nمحمد"
+new21 chromium duo a card ["screen","إنت الأشجع\nإنت\n885\nرارا\n261\n\nالصورة اتحفظت في الألبوم.\n\nاحفظها على موبايلك\nلفة كمان\nكفاية كدا"]
+new21 chromium duo b card ["screen","محمد الأشجع\nمحمد\n885\nإنت\n261\n\nالصورة اتحفظت في الألبوم.\n\nاحفظها على موبايلك\nلفة كمان\nكفاية كدا"]
+new21 chromium duo album ["/houses/C2ERAX/album","{\"trip_fair\":{\"text\":\"أول خروجة الملاهي 🎡\",\"t\":1798338982667},\"rmy58maru\":{\"text\":\"قطر الموت، رارا ومحمد\",\"t\":1798339099814,\"ph\":\"rmy58maru\"}}","/houses/C2ERAX/albumph",["rmy58maru:48067"],"/houses/HUV75Q/album","{\"trip_fair\":{\"text\":\"أول خروجة الملاهي 🎡\",\"t\":1798339132749},\"rmy58q3uw\":{\"text\":\"قطر الموت، محمد ورارا\",\"t\":1798339277508,\"ph\":\"rmy58q3uw\"}}","/houses/HUV75Q/albumph",["rmy58q3uw:44151"]]
+new21 chromium duo a all {"n":5314,"fps":30.5,"p50":23,"p95":97.7,"p99":125.5,"max":1146,"over50":800,"js":6.4} gaps[ms,js,links,texMB,bufMB] [[1146,2,0,"0.0","0.0"],[753,9,0,"0.0","0.0"],[696,686,0,"8.4","0.0"],[641,6,0,"0.0","0.0"],[544,72,2,"0.0","0.0"],[532,3,0,"0.0","0.0"]]
+new21 chromium duo b all {"n":5132,"fps":30.6,"p50":23,"p95":97.5,"p99":123.3,"max":1140,"over50":789,"js":6.2} gaps[ms,js,links,texMB,bufMB] [[1140,6,0,"0.0","0.0"],[949,653,5,"8.4","0.4"],[793,791,0,"3.1","0.1"],[689,22,0,"0.0","0.0"],[603,551,14,"20.9","6.2"],[480,479,0,"0.0","0.0"]]
+new21 chromium duo a errs null
+new21 chromium duo b errs null
+new14 chromium duo info ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version) | true | 2 | 428x926 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.7390.37 Safari/537.36
+new14 chromium duo boarded together after 20.6 {"t":238.35999989509583,"c":1798339101,"next":1798339341.304}
+new14 chromium duo seats [{"id":"coast","sp":0,"t0":1798339341.304,"k":0,"hits":0,"solo":false,"cr":1798339341.304},{"id":"coast","sp":1,"t0":1798339341.304,"k":0,"hits":0,"solo":false,"cr":1798339341.304}]
+new14 chromium duo up true
+new14 chromium duo t 4 clock gap -0.001 "شجاعتك\n4\n0\nرارا" "شجاعتك\n0\n4\nمحمد\nارفع إيديك تاخد نقط شجاعة"
+new14 chromium duo t 12 clock gap 0.000 "شجاعتك\n12\n0\nرارا" "شجاعتك\n0\n12\nمحمد"
+new14 chromium duo b up true
+new14 chromium duo t 24 clock gap 0.000 "شجاعتك\n37\n0\nرارا" "شجاعتك\n0\n37\nمحمد"
+new14 chromium duo t 27.6 clock gap -0.013 "شجاعتك\n60\n24\nرارا" "شجاعتك\n24\n61\nمحمد"
+new14 chromium duo t 28.6 clock gap 0.000 "شجاعتك\n97\n61\nرارا" "شجاعتك\n62\n98\nمحمد"
+new14 chromium duo t 33 clock gap -0.001 "شجاعتك\n251\n215\nرارا" "شجاعتك\n215\n252\nمحمد"
+new14 chromium duo t 38.5 clock gap 0.000 "شجاعتك\n289\n252\nرارا" "شجاعتك\n253\n289\nمحمد"
+new14 chromium duo t 41.1 clock gap -0.001 "شجاعتك\n298\n262\nرارا" "شجاعتك\n262\n299\nمحمد"
+new14 chromium duo re-up a true
+new14 chromium duo t 42.5 clock gap -0.001 "شجاعتك\n298\n262\nرارا" "شجاعتك\n262\n299\nمحمد"
+new14 chromium duo t 46.5 clock gap 0.007 "شجاعتك\n397\n262\nرارا" "شجاعتك\n262\n398\nمحمد"
+new14 chromium duo t 50 clock gap 0.000 "شجاعتك\n431\n262\nرارا" "شجاعتك\n262\n432\nمحمد"
+new14 chromium duo t 54.5 clock gap 0.000 "شجاعتك\n565\n262\nرارا" "شجاعتك\n262\n566\nمحمد"
+new14 chromium duo t 58 clock gap 0.000 "شجاعتك\n666\n262\nرارا" "شجاعتك\n262\n667\nمحمد"
+new14 chromium duo t 62 clock gap 0.000 "شجاعتك\n732\n262\nرارا" "شجاعتك\n262\n732\nمحمد"
+new14 chromium duo t 66 clock gap 0.000 "شجاعتك\n788\n262\nرارا" "شجاعتك\n262\n788\nمحمد"
+new14 chromium duo t 72 clock gap 0.000 "شجاعتك\n842\n262\nرارا" "شجاعتك\n262\n843\nمحمد"
+new14 chromium duo t 78 clock gap 0.000 "شجاعتك\n877\n262\nرارا" "شجاعتك\n262\n877\nمحمد"
+new14 chromium duo a card ["screen","إنت الأشجع\nإنت\n885\nرارا\n262\n\nالصورة اتحفظت في الألبوم.\n\nاحفظها على موبايلك\nلفة كمان\nكفاية كدا"]
+new14 chromium duo b card ["screen","محمد الأشجع\nمحمد\n886\nإنت\n262\n\nالصورة اتحفظت في الألبوم.\n\nاحفظها على موبايلك\nلفة كمان\nكفاية كدا"]
+new14 chromium duo album ["/houses/C2ERAX/album","{\"trip_fair\":{\"text\":\"أول خروجة الملاهي 🎡\",\"t\":1798338982667},\"rmy58maru\":{\"text\":\"قطر الموت، رارا ومحمد\",\"t\":1798339099814,\"ph\":\"rmy58maru\"}}","/houses/C2ERAX/albumph",["rmy58maru:48067"],"/houses/HUV75Q/album","{\"trip_fair\":{\"text\":\"أول خروجة الملاهي 🎡\",\"t\":1798339132749},\"rmy58q3uw\":{\"text\":\"قطر الموت، محمد ورارا\",\"t\":1798339277508,\"ph\":\"rmy58q3uw\"}}","/houses/HUV75Q/albumph",["rmy58q3uw:44151"],"/houses/QGDGBT/album","{\"trip_fair\":{\"text\":\"أول خروجة الملاهي 🎡\",\"t\":1798339306338},\"rmy58t8fs\":{\"text\":\"قطر الموت، محمد ورارا\",\"t\":1798339423415,\"ph\":\"rmy58t8fs\"}}","/houses/QGDGBT/albumph",["rmy58t8fs:52227"]]
+new14 chromium duo a all {"n":3449,"fps":24,"p50":24.2,"p95":109.3,"p99":138.4,"max":664,"over50":955,"js":6.7} gaps[ms,js,links,texMB,bufMB] [[664,9,0,"0.0","0.0"],[657,105,2,"0.0","0.0"],[637,14,0,"0.0","0.0"],[591,591,0,"0.0","0.0"],[574,2,0,"0.0","0.0"],[532,529,0,"13.7","0.1"]]
+new14 chromium duo b all {"n":3342,"fps":24.1,"p50":24.5,"p95":108.5,"p99":137.5,"max":656,"over50":932,"js":6.6} gaps[ms,js,links,texMB,bufMB] [[656,7,0,"0.0","0.0"],[618,564,0,"30.4","0.2"],[578,2,0,"0.0","0.0"],[425,6,0,"0.0","0.0"],[415,412,0,"42.4","0.1"],[403,59,5,"8.6","0.5"]]
+new14 chromium duo a errs null
+new14 chromium duo b errs null
+new13 chromium duo info ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version) | true | 2 | 428x926 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.7390.37 Safari/537.36
+new13 chromium duo boarded together after 20.7 {"t":163.5880000591278,"c":1798339322,"next":1798339487.488}
+new13 chromium duo seats [{"id":"coast","sp":0,"t0":1798339487.488,"k":0,"hits":0,"solo":false,"cr":1798339487.488},{"id":"coast","sp":1,"t0":1798339487.488,"k":0,"hits":0,"solo":false,"cr":1798339487.488}]
+new13 chromium duo up true
+new13 chromium duo t 4 clock gap 0.000 "شجاعتك\n4\n0\nرارا" "شجاعتك\n0\n4\nمحمد\nارفع إيديك تاخد نقط شجاعة"
+new13 chromium duo t 12 clock gap 0.000 "شجاعتك\n12\n0\nرارا" "شجاعتك\n0\n12\nمحمد"
+new13 chromium duo b up true
+new13 chromium duo t 24 clock gap -0.001 "شجاعتك\n37\n0\nرارا" "شجاعتك\n0\n37\nمحمد"
+new13 chromium duo t 27.6 clock gap -0.001 "شجاعتك\n62\n25\nرارا" "شجاعتك\n25\n62\nمحمد"
+new13 chromium duo t 28.6 clock gap 0.000 "شجاعتك\n90\n53\nرارا" "شجاعتك\n53\n90\nمحمد"
+new13 chromium duo t 33 clock gap -0.001 "شجاعتك\n251\n214\nرارا" "شجاعتك\n215\n251\nمحمد"
+new13 chromium duo t 38.5 clock gap 0.000 "شجاعتك\n289\n252\nرارا" "شجاعتك\n252\n289\nمحمد"
+new13 chromium duo t 41.1 clock gap 0.000 "شجاعتك\n299\n261\nرارا" "شجاعتك\n262\n299\nمحمد"
+new13 chromium duo re-up a true
+new13 chromium duo t 42.5 clock gap 0.000 "شجاعتك\n339\n261\nرارا\nقلبك ميّت! +40" "شجاعتك\n262\n299\nمحمد"
+new13 chromium duo t 46.5 clock gap 0.000 "شجاعتك\n394\n261\nرارا" "شجاعتك\n262\n394\nمحمد"
+new13 chromium duo t 50 clock gap 0.000 "شجاعتك\n432\n261\nرارا" "شجاعتك\n262\n432\nمحمد"
+new13 chromium duo t 54.5 clock gap 0.001 "شجاعتك\n566\n261\nرارا" "شجاعتك\n262\n566\nمحمد"
+new13 chromium duo t 58 clock gap 0.000 "شجاعتك\n675\n261\nرارا" "شجاعتك\n262\n676\nمحمد"
+new13 chromium duo t 62 clock gap 0.000 "شجاعتك\n735\n261\nرارا" "شجاعتك\n262\n735\nمحمد"
+new13 chromium duo t 66 clock gap 0.000 "شجاعتك\n792\n261\nرارا" "شجاعتك\n262\n792\nمحمد"
+new13 chromium duo t 72 clock gap -0.002 "شجاعتك\n847\n261\nرارا" "شجاعتك\n262\n847\nمحمد"
+new13 chromium duo t 78 clock gap -0.001 "شجاعتك\n882\n261\nرارا" "شجاعتك\n262\n882\nمحمد"
+new13 chromium duo a card ["screen","إنت الأشجع\nإنت\n890\nرارا\n261\n\nالصورة اتحفظت في الألبوم.\n\nاحفظها على موبايلك\nلفة كمان\nكفاية كدا"]
+new13 chromium duo b card ["screen","محمد الأشجع\nمحمد\n889\nإنت\n262\n\nالصورة اتحفظت في الألبوم.\n\nاحفظها على موبايلك\nلفة كمان\nكفاية كدا"]
+new13 chromium duo album ["/houses/C2ERAX/album","{\"trip_fair\":{\"text\":\"أول خروجة الملاهي 🎡\",\"t\":1798338982667},\"rmy58maru\":{\"text\":\"قطر الموت، رارا ومحمد\",\"t\":1798339099814,\"ph\":\"rmy58maru\"}}","/houses/C2ERAX/albumph",["rmy58maru:48067"],"/houses/HUV75Q/album","{\"trip_fair\":{\"text\":\"أول خروجة الملاهي 🎡\",\"t\":1798339132749},\"rmy58q3uw\":{\"text\":\"قطر الموت، محمد ورارا\",\"t\":1798339277508,\"ph\":\"rmy58q3uw\"}}","/houses/HUV75Q/albumph",["rmy58q3uw:44151"],"/houses/QGDGBT/album","{\"trip_fair\":{\"text\":\"أول خروجة الملاهي 🎡\",\"t\":1798339306338},\"rmy58t8fs\":{\"text\":\"قطر الموت، محمد ورارا\",\"t\":1798339423415,\"ph\":\"rmy58t8fs\"}}","/houses/QGDGBT/albumph",["rmy58t8fs:52227"],"/houses/U3RACY/album","{\"trip_fair\":{\"text\":\"أول خروجة الملاهي 🎡\",\"t\":1798339452444},\"rmy58wd8g\":{\"text\":\"قطر الموت، محمد ورارا\",\"t\":1798339569566,\"ph\":\"rmy58wd8g\"}}","/houses/U3RACY/albumph",["rmy58wd8g:52395"]]
+new13 chromium duo a all {"n":3684,"fps":25.6,"p50":22,"p95":105.8,"p99":139,"max":711,"over50":921,"js":6.5} gaps[ms,js,links,texMB,bufMB] [[711,545,0,"8.4","0.0"],[601,7,0,"0.0","0.0"],[469,7,0,"0.0","0.0"],[445,5,0,"0.0","0.0"],[439,106,10,"18.0","6.0"],[424,63,3,"0.0","0.0"]]
+new13 chromium duo b all {"n":3574,"fps":25.7,"p50":22.4,"p95":106.1,"p99":135.8,"max":600,"over50":905,"js":6.5} gaps[ms,js,links,texMB,bufMB] [[600,19,0,"0.0","0.0"],[438,12,0,"0.0","0.0"],[434,433,0,"8.4","0.1"],[409,404,5,"8.6","0.5"],[321,319,0,"42.4","0.1"],[263,261,0,"0.0","0.0"]]
+new13 chromium duo a errs null
+new13 chromium duo b errs null

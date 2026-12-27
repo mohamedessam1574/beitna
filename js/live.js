@@ -5,7 +5,7 @@
 // لو الشبكتين مش راضيين يوصلوا لبعض (بيحصل على نت الموبايل): الصوت بيعدي متشفّر من بيت اللعبة نفسه، في 4 خانات بتتكتب فوق بعضها
 //   micair/{uid}/{0..3} وبتتمسح أول ما الكلام يسكت. مفيش أي تسجيل، والسيرفر مش معاه المفتاح.
 // المايك عمره ما بيفتح لوحده: بيفتح بالزرار بس، وبيتقفل بجد (مش كتم) لما تدوس تاني.
-import { audioCtx, liveMode, duck, sfx } from './audio.js?v=197';
+import { audioCtx, liveMode, duck, sfx } from './audio.js?v=198';
 
 const STUN = ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'];
 // Open Relay (metered.ca): وسيط مجاني عام للشبكات الصعبة، وكلمة السر دي منشورة عندهم للكل. الصوت بيعدي منه متشفّر
@@ -355,7 +355,6 @@ const CSS = `
 body.building #liveBtn{display:none}
 .side:not(.lv-c)>#liveBtn{position:absolute;right:calc(100% + 9px);bottom:71px}
 .side:not(.lv-c)>#liveBtn .lv-say{right:0;top:auto;bottom:calc(100% + 7px);transform:none}
-.side.lv-c~.more{bottom:calc(env(safe-area-inset-bottom) + 266px)}
 .tag .lv{position:absolute;bottom:3px;right:calc(100% + 4px);display:flex;gap:2px;align-items:center;height:15px;padding:0 4px;border-radius:8px;background:rgba(20,26,36,.7);--l:.3}
 .tag .lv b{width:3px;height:3px;border-radius:2px;background:#9fe8c1}
 .tag .lv.t{background:#1f9d5b}.tag .lv.t b{background:#fff;height:calc(3px + 9px*var(--l));animation:lvb .36s infinite alternate ease-in-out}

@@ -1,0 +1,25 @@
+webkit 13s in SNHWEJ
+webkit 25s hold after 3252
+webkit 31s lifted A ["a",true,null,"idle","-2.48,0.00,8.86","carried","-2.48,0.00,8.86"] B ["b",true,null,"carried","-2.48,0.00,8.86","idle","-2.48,0.00,8.86"]
+webkit 32s fps lift a 6.4 p95 189 max 207
+webkit 32s fps lift b 5.5 p95 237 max 253
+webkit 34s her joystick A ["a",true,null,"idle","-2.48,0.00,8.86","carried","-2.48,0.00,8.86"] B ["b",true,null,"carried","-2.48,0.00,8.86","idle","-2.48,0.00,8.86"]
+webkit 43s walk A ["a",true,null,"idle","-3.65,0.00,7.15","carried","-3.65,0.00,7.15"] B ["b",true,null,"carried","-3.65,0.00,7.15","idle","-3.65,0.00,7.15"]
+webkit 43s fps walk a 6.1 p95 198 max 212
+webkit 44s fps walk b 5.4 p95 267 max 431
+webkit 44s btn [775,192,"liftbtn"]
+webkit 45s after tap true دوسي مطوّل 3 ثواني عشان تنزلي
+webkit 50s freed 2953 A 0
+webkit 50s floor A [null,false,null,"idle","-3.65,0.00,7.15","idle","-3.72,0.00,6.57"] B [null,false,null,"idle","-3.72,0.00,6.57","idle","-3.65,0.00,7.15"]
+webkit 57s emote btn true B: false
+webkit 73s hold after TIMEOUT خد نفسك شوية 😮‍💨 3 ثانية
+webkit 112s bed A [null,false,null,"idle","-1.90,0.00,3.00","idle","-1.00,0.00,3.00"] B [null,false,null,"idle","-1.00,0.00,3.00","idle","-1.90,0.00,3.00"]
+webkit 115s up A [null,false,null,"idle","-1.90,0.00,3.00","idle","-0.25,0.00,3.29"] B [null,false,null,"idle","-0.27,0.00,3.28","idle","-1.90,0.00,3.00"]
+webkit 132s hold after 2846
+webkit 139s sofa A [null,false,null,"idle","-3.81,0.00,3.02","sit","-2.76,0.43,3.02"] B [null,false,null,"sit","-2.76,0.43,3.02","idle","-3.81,0.00,3.02"]
+webkit 154s hold after 2986
+webkit 154s fps all a 6.0 p95 212 max 711
+webkit 154s fps all b 5.4 p95 265 max 327
+webkit 155s he left -> free after 966
+webkit 156s B idle -2.35
+webkit 157s errs []

@@ -2,7 +2,7 @@
 // اللحاف بيتشد لحد الصدر وبيبان شكل الجسم تحته، الجزمة بتتقلع جنب السرير، والبيجامة بتتلبس ورا البرافان
 // وبترجع الهدوم لما تصحى. ولو انتو الاتنين نايمين بتناموا في حضن بعض. كل ده متزامن أونلاين.
 import * as THREE from 'three';
-import { makeShoes, shoeColor } from './nap.js?v=209';
+import { makeShoes, shoeColor } from './nap.js?v=210';
 
 const MAT = .54;          // سطح المرتبة (من غير البطانية)
 const BLANKET = .6;       // سطح البطانية اللي على السرير
@@ -283,20 +283,19 @@ export function initSleep(ctx) {
   }
 
   /* =================== تروح تنام =================== */
-  function goSleep(item, again) {
-    const tok = ++flow;
-    const p = ctx.partnerHere();
+  function goSleep(item, again = 0) {
+    const tok = ++flow, mate = ONE ? null : ctx.mateSpot('bed');
     let sp = 0;
-    if (ONE) sp = 0; else if (p && p.data.obj === 'bed') sp = (p.data.sp || 0) === 0 ? 1 : 0;
+    if (ONE) sp = 0; else if (mate !== null) sp = mate === 0 ? 1 : 0;   // حبيبك على جنب (حتى لو قافل اللعبة ونايم): الجنب التاني
     else { const d = item.spots.map(s => Math.hypot(s.ax - me().pos.x, s.az - me().pos.z)); sp = d[1] < d[0] ? 1 : 0; }
-    const spot = item.spots[sp];
+    const spot = item.spots[sp], lost = () => { if (ONE || again > 2 || !ctx.lostSpot(item, sp)) return false; goSleep(item, again + 1); return true; };   // حد سبقني على الجنب ده وأنا رايح أو بغيّر: ألف للتاني
     ctx.walkTo(spot.ax, spot.az, () => {
-      if (tok !== flow) return;
+      if (tok !== flow || lost()) return;
       me().face(item.x, item.z);
       const look = ctx.look(), cur = look.outfit || 'home';
       const lie = () => {
         if (tok !== flow) return;
-        pending = 0;
+        pending = 0; if (Math.hypot(me().pos.x - spot.ax, me().pos.z - spot.az) > 1.1 || lost()) return;   // مشي بالجويستيك وهو بيغيّر: مينطّش على السرير
         me().setPose('sleep', spot); me().tag.emo.textContent = ctx.emo('sleep');
         ctx.publish({ act: 'sleep', obj: ONE ? bed.id : 'bed', sp });
         ctx.sfx('blanket', { at: { x: item.x, z: item.z } });
@@ -309,14 +308,14 @@ export function initSleep(ctx) {
         ctx.toast(ctx.myG() === 'f' ? 'بتلبسي البيجامة 🌙' : 'بتلبس البيجامة 🌙', 1600);
         setTimeout(lie, 2100);
       } else lie();
-    }, {});
+    }, ONE ? {} : { obj: 'bed', sp });
   }
   // لما تصحى: الهدوم بترجع
   function wakeCheck() {
     const look = ctx.look(); if (!look.prev) return;
     if (pending && performance.now() - pending < 4000) return;
     pending = 0;
-    if (me().mode === 'sleep' || me().mode === 'walk' && ctx.state().act === 'sleep') return;
+    if (me().mode === 'sleep' || me().mode === 'walk' && (ctx.state().act === 'sleep' || (!ONE && ctx.state().obj === 'bed'))) return;
     const prev = look.prev; delete look.prev;
     if ((look.outfit || 'home') === 'pj') ctx.setOutfit(prev); else ctx.saveLook();
   }

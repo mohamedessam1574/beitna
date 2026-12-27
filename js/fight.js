@@ -2,10 +2,9 @@
 // وزغزغة لحد ما حد يستسلم. اللي يتضرب بيتهز ويقول «آي!» وبيقدر يرد أو يجري والتاني يجري وراه في البيت.
 // والنهاية: «خلاص استسلمت» والاتنين يضحكوا ويتحضنوا والحب يزيد. مفيش دم ولا إصابات ولا ضرب بجد.
 // الحركة نفسها بتترسم عند الاتنين من نفس السجل في Firebase ('fight')، وكل واحد بيحرّك شخصيته بس.
-import * as THREE from 'three';
+import { initFunMoves, LEN, NEAR } from './duofun.js?v=205';
 
-const DUR = { push: 1.25, tap: .9, hair: 1.5, spin: 1.7, tickle: 30 };
-const REACH = { push: .5, tap: .5, hair: .42, spin: .62, tickle: .42 };
+const DUR = { push: 1, tap: 1, hair: 1, spin: 1, tickle: 30 };
 const CHASE_MAX = 25, TICKLE_MAX = 9;
 
 export function initFight(ctx) {
@@ -15,13 +14,16 @@ export function initFight(ctx) {
   const now = () => (window.__ftime ? window.__ftime() : net.now());   // __ftime: للتجربة بس (نوقّف الوقت على لحظة)
   const vf = (g, m, f) => g === 'f' ? f : m;
   const wait = ms => new Promise(r => setTimeout(r, ms));
+  const fx = initFunMoves({ net }), lastK = {}; let drawn = null;
+  const durOf = R => LEN[R.mv] ? LEN[R.mv][R.k | 0] : 30;
   let F = null, flow = 0, bar = null, barSig = '', lastN = null, runT = 0, chaseT = 0, said = {}, ended = null;
   net.on('fight', v => { F = v || null; });
   const charOf = u => u === uid() ? me() : ctx.others().get(u)?.char;
   const gOf = u => u === uid() ? ctx.myG() : (ctx.others().get(u)?.data?.g || 'm');
   const nameOf = u => u === uid() ? ctx.myName() : (ctx.others().get(u)?.data?.name || 'حبيبك');
   const live = () => F && now() - F.t < 60000 && F.st !== 'end';
-  const busyPose = c => !c || !c.root.visible || ['sleep', 'nap', 'lie', 'soak', 'shower', 'toilet', 'drive', 'swing'].includes(c.mode) || !!(c.pose && c.mode !== 'sit' && c.mode !== 'watch');
+  const SIT = new Set(['sit', 'watch', 'dine']);
+  const busyPose = c => !c || !c.root.visible || !!c._lft || ['sleep', 'nap', 'lie', 'soak', 'shower', 'toilet', 'drive', 'swing'].includes(c.mode) || !!(c.pose && c.mode !== 'sit' && c.mode !== 'watch');
 
   /* ---------------- القايمة على حبيبك ---------------- */
   const A = (id, label) => ({ id, label, lf: 'fight' });
@@ -32,7 +34,7 @@ export function initFight(ctx) {
     return [
       A('f:tap', `خبطة خفيفة على كتف${vf(g, 'ه', 'ها')} 👊😜`),
       A('f:push', `زُقّ${vf(g, 'ه', 'ها')} هزار 🤭`),
-      A('f:hair', g === 'f' ? 'شد شعرها هزار 😝' : 'شد ودنه هزار 😝'),
+      A('f:hair', g === 'f' ? (/rb_f_5/.test(p.char?.modelName || '') ? 'لخبط طرحتها هزار 😝' : 'شد شعرها هزار 😝') : 'شد ودنه هزار 😝'),
       A('f:spin', `امسك إيد${vf(g, 'ه', 'ها')} ولفّ${vf(g, 'ه', 'ها')} 💫`),
       A('f:tickle', `زغزغ${vf(g, 'ه', 'ها')} 😂`),
     ];
@@ -57,20 +59,26 @@ export function initFight(ctx) {
     const pp = pc.pose ? { x: pc.pose.backX, z: pc.pose.backZ } : { x: pc.pos.x, z: pc.pos.z };
     let dx = m.pos.x - pp.x, dz = m.pos.z - pp.z, L = Math.hypot(dx, dz);
     if (L < .05) { dx = Math.sin(pc.yaw); dz = Math.cos(pc.yaw); L = 1; }
-    const R = REACH[mv];
+    // شكل من 3، ومش نفس الشكل مرتين ورا بعض
+    let k = Math.floor(Math.random() * 3); if (k === lastK[mv]) k = (k + 1) % 3; lastK[mv] = k; if (window.__duoV !== undefined) k = window.__duoV; const G = ctx.grid(), sit = !!pc.pose, bk = mv === 'tickle' && k === 1 && !sit;
+    const R = bk ? .42 : NEAR[mv];
     const doIt = async () => {
       if (tok !== flow) return;
-      m.face(pp.x, pp.z);
+      const q = pc.pos, tx = m.pos.x - q.x, tz = m.pos.z - q.z, th = Math.atan2(tx, tz); m.face(q.x, q.z);
+      // قد إيه فاضي وراها (عشان الزقّة متدخلهاش في حيطة أو كنبة)
+      const dir = bk ? 1 : -1; let bd = 0; for (const d of [.12, .24, .36, .46]) { if (!G.freeAt(q.x + dir * Math.sin(th) * d, q.z + dir * Math.cos(th) * d)) break; bd = d; }
       const n = Math.random();
-      const rec = { id: F && live() ? F.id : Math.random().toString(36).slice(2, 8), mv, a: uid(), v: p.uid, n, t: now(), st: mv === 'tickle' ? 'tickle' : 'hit', hits: ((F && live() && F.hits) || 0) + 1 };
+      const rec = { id: F && live() ? F.id : Math.random().toString(36).slice(2, 8), mv, a: uid(), v: p.uid, n, t: now(), st: mv === 'tickle' ? 'tickle' : 'hit', hits: ((F && live() && F.hits) || 0) + 1, k, s: Math.random() < .5 ? 1 : -1, x: +q.x.toFixed(3), z: +q.z.toFixed(3), th: +th.toFixed(3), L: +Math.hypot(tx, tz).toFixed(3), bd: sit ? 0 : bd, bk: bk ? 1 : 0 };
       await net.set('fight', rec);
       if (net.offline) F = rec;
-      ctx.publish({ act: null, face: [pp.x, pp.z] });
+      ctx.publish({ act: null, face: [q.x, q.z] });
       if (!back && (!F || F.hits === 1)) ctx.mem && ctx.mem('fight1', `أول خناقة هزار بين ${ctx.myName()} و${p.data.name} 😂`);
     };
-    if (L > R + .25 || L < R - .2) {
-      const tx = pp.x + dx / L * R, tz = pp.z + dz / L * R;
-      const f = ctx.grid().freeAt(tx, tz) ? [tx, tz] : ctx.grid().nearestFree(tx, tz, .8);
+    // قاعد على كنبة أو كرسي: بيقف قدامه في مكان فاضي، مش على الكنبة نفسها
+    let front = null; if (sit) { const y = pc.yaw, w = Math.atan2(dx, dz); let bs = 9; for (const r of [.64, .7, .76, .84, .94]) for (const a of [.42, -.42, .6, -.6, .25, -.25, 0]) { const x = pc.pos.x + Math.sin(y + a) * r, z = pc.pos.z + Math.cos(y + a) * r; if (!G.freeAt(x, z)) continue; const s = Math.abs(r - .72) * 3 + Math.abs(Math.abs(a) - .42) + .15 * Math.abs(Math.atan2(Math.sin(y + a - w), Math.cos(y + a - w))); if (s < bs) { bs = s; front = [x, z]; } } }
+    const go = front ? front : bk ? [pp.x - Math.sin(pc.yaw) * R, pp.z - Math.cos(pc.yaw) * R] : [pp.x + dx / L * R, pp.z + dz / L * R];
+    if (bk || sit ? Math.hypot(go[0] - m.pos.x, go[1] - m.pos.z) > .12 : L > R + .1 || L < R - .12) {
+      const f = G.freeAt(...go) ? go : G.nearestFree(go[0], go[1], .8);
       if (!f) return toast('مش عارف أوصل له 🤷');
       ctx.walkTo(f[0], f[1], doIt);
     } else { ctx.cancelTimed(); m.path = []; m.mode = 'idle'; await doIt(); }
@@ -121,127 +129,35 @@ export function initFight(ctx) {
   function endRun() { const m = me(); m._lfRun = 0; m._lfSpd = 1; }
 
   /* ---------------- الرسم عند الاتنين ---------------- */
-  const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _d = new THREE.Vector3(), _e = new THREE.Vector3(), _pl = new THREE.Vector3();
-  const bone = (c, n) => { if (!c.model) return null; const k = c._fbM === c.model ? c._fb : (c._fb = {}, c._fbM = c.model, c._fb); return k[n] !== undefined ? k[n] : (k[n] = c.model.getObjectByName(n) || null); };
-  const wp = (c, n, out) => { const b = bone(c, n); return b ? b.getWorldPosition(out) : null; };
-  const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
-  const bump = (k, a, b) => k < a || k > b ? 0 : Math.sin((k - a) / (b - a) * Math.PI);
-  // نحرك جسم الشخصية لورا/جنب بالنسبة لاتجاهها (body بيتصفّر كل فريم في avatar.update)
-  function bodyPush(c, wx, wz, rotX = 0, rotZ = 0, rotY = 0) {
-    const B = c.body; if (!B) return;
-    const cs = Math.cos(c.yaw), sn = Math.sin(c.yaw);
-    B.position.x += wx * cs - wz * sn; B.position.z += wx * sn + wz * cs;
-    B.rotation.x += rotX; B.rotation.z += rotZ; B.rotation.y += rotY;
-  }
-  // نقطة على كتف v من قدام، ناحية إيد a (s: 1 شمال a، -1 يمينه)
-  function frontShoulder(a, v, s, out) {
-    const ax = Math.cos(a.yaw), az = -Math.sin(a.yaw), l = wp(v, 'Bip01_L_UpperArm', new THREE.Vector3()), r = wp(v, 'Bip01_R_UpperArm', new THREE.Vector3()); if (!l || !r) return null;
-    const near = (l.x - r.x) * ax * s + (l.z - r.z) * az * s > 0 ? l : r, vx = Math.sin(v.yaw), vz = Math.cos(v.yaw);
-    return out.copy(near).add(_d.set(vx * .085 - ax * s * .035, -.035, vz * .085 - az * s * .035));
-  }
   function say(key, c, text) { if (said[key]) return; said[key] = 1; ctx.bubble(c, text); }
+  const stopDraw = () => { if (drawn) { for (const c of drawn) if (c) fx.end(c); drawn = null; } };
+  const can = c => !c._lft && !c._kiss && (c.mode === 'idle' && !(c.path && c.path.length) || SIT.has(c.mode) && !!c.pose);
   function draw(dt) {
-    if (!F) return;
+    for (const c of ctx.allChars()) fx.fade(c, dt);
+    if (!F) return stopDraw();
     const a = charOf(F.a), v = charOf(F.v);
-    if (!a || !v || !a.rb || !v.rb || !a.root.visible || !v.root.visible) return;
+    if (!a || !v || !a.rb || !v.rb || !a.root.visible || !v.root.visible) return stopDraw();
     const el = (now() - F.t) / 1000;
     const key = F.id + F.n;
+    if (F.st === 'end') {   // استسلام: بتنهج وإيديها على ركبها
+      const w = charOf(F.winner), g = charOf(F.giver); if (!w || !g || el > 1.35 || el < 0 || !can(w) || !can(g)) return stopDraw();
+      drawn = [w, g]; fx.draw(F, w, g, el, dt); return;
+    }
     if (F.st === 'hit' || F.st === 'tickle') {
-      const mv = F.mv, D = DUR[mv], k = el / D;
-      if (k < 0 || k > 1.05 && mv !== 'tickle') return;
-      // وشوشهم لبعض
-      a.targetYaw = Math.atan2(v.pos.x - a.pos.x, v.pos.z - a.pos.z);
-      if (k < .9) v.targetYaw = Math.atan2(a.pos.x - v.pos.x, a.pos.z - v.pos.z);
-      const fx = Math.sin(a.yaw), fz = Math.cos(a.yaw);
-      _pl.set(0, -1, 0);
-      if (mv === 'push') {
-        const r = bump(k, .05, .55), hit = ease((k - .28) / .2) * (1 - ease((k - .55) / .45));
-        bodyPush(a, 0, .08 * r, .1 * r); a.root.updateMatrixWorld(true); v.root.updateMatrixWorld(true);
-        ['L', 'R'].forEach((s, i) => {
-          const sh = wp(a, `Bip01_${s}_UpperArm`, _b), T = frontShoulder(a, v, i ? -1 : 1, _c); if (!sh || !T) return;
-          // الكفين مفرودين على كتافه من قدام والصوابع لفوق (زقة بالكف، مش الدراع داخل في الصدر)
-          T.lerp(sh.clone().add(_d.set(fx * .25, -.25, fz * .25)), 1 - r);
-          a.grab(s, T, _d.set(fx * .25, 1, fz * .25), _e.set(fx, .1, fz), _pl.set(Math.cos(a.yaw) * (i ? -1 : 1), -1, -Math.sin(a.yaw) * (i ? -1 : 1)).normalize(), .12);
-        });
-        // اللي اتزق بيرجع لورا خطوة ويتهز ويرجع
-        bodyPush(v, 0, -.28 * hit, -.16 * hit, Math.sin(el * 20) * .03 * hit);
-        if (k > .35) { say(key + 'ay', v, gOf(F.v) === 'f' ? 'آي! 😤 ماشي' : 'آي! 😤 ماشي'); if (!said[key + 's']) { said[key + 's'] = 1; sfx('cloth', { at: v.pos }); sfx('squash', { at: v.pos, vol: .25 }); } }
-      } else if (mv === 'tap') {
-        const near = (() => { const l = wp(v, 'Bip01_L_UpperArm', _a), r2 = wp(v, 'Bip01_R_UpperArm', _b); return l && r2 && l.distanceTo(a.pos) < r2.distanceTo(a.pos) ? 'L' : 'R'; })();
-        const S = wp(v, `Bip01_${near}_UpperArm`, _c); if (!S) return;
-        const r = bump(k, .05, .6), hit = bump(k, .3, .75);
-        bodyPush(a, 0, .04 * r, 0, 0, -.12 * r); a.root.updateMatrixWorld(true); v.root.updateMatrixWorld(true);
-        const sh = wp(a, 'Bip01_R_UpperArm', _b); if (!sh) return;
-        _d.copy(S).add(_e.set(0, .062, 0));
-        const T = sh.clone().add(_e.set(fx * .3, -.1, fz * .3)).lerp(_d, r);
-        a.grab('R', T, _d.set(fx, -.12, fz), _e.set(0, -1, 0), _pl.set(-Math.cos(a.yaw), -.6, Math.sin(a.yaw)).normalize(), .15);
-        bodyPush(v, 0, -.06 * hit, 0, (near === 'L' ? -1 : 1) * .12 * hit);
-        if (k > .35) { say(key + 'ay', v, 'آي! 😆'); if (!said[key + 's']) { said[key + 's'] = 1; sfx('squash', { at: v.pos, vol: .3 }); } }
-      } else if (mv === 'hair') {
-        const f = gOf(F.v) === 'f';
-        const H = wp(v, 'Bip01_Head', _a); if (!H) return;
-        const r = bump(k, .05, .85), pull = ease((k - .3) / .15) * (1 - ease((k - .7) / .2));
-        const vf2 = _b.set(Math.sin(v.yaw), 0, Math.cos(v.yaw));
-        // البنت: إيده ورا راسها على ديل الحصان. الولد: على ودنه
-        const tgt = f ? H.clone().addScaledVector(vf2, -.1).add(_c.set(0, .06, 0)) : H.clone().add(_c.set(Math.cos(v.yaw) * .085, .01, -Math.sin(v.yaw) * .085));
-        const sh = wp(a, 'Bip01_R_UpperArm', _d); if (!sh) return;
-        const T = sh.clone().add(_e.set(fx * .25, -.25, fz * .25)).lerp(tgt.add(_e.set(fx * -.03 * pull, -.02 * pull, fz * -.03 * pull)), r);
-        // الصوابع ماسكة ديل الحصان (أو الودن)
-        a.grab('R', T, _d.set(fx, f ? .1 : .3, fz), _e.set(Math.cos(a.yaw) * (f ? 1 : -1), 0, -Math.sin(a.yaw) * (f ? 1 : -1)), _pl.set(-Math.cos(a.yaw), -.3, Math.sin(a.yaw)).normalize(), .25 + .5 * r);
-        // الراس بتتشد ناحية اللي شادد وبتقول آآي
-        if (pull > 0) {
-          const dir = _c.set(a.pos.x - v.pos.x, 0, a.pos.z - v.pos.z).normalize();
-          v.lean('Bip01_Head', f ? vf2.clone().negate() : dir, .35 * pull);
-          v.lean('Bip01_Spine2', dir, .06 * pull);
-          // الضحية بتحط إيدها على راسها
-          const hd = wp(v, 'Bip01_Head', _d), vs = wp(v, 'Bip01_L_UpperArm', _e);
-          // كف على جنب الراس والكوع برّه
-          const lx = Math.cos(v.yaw), lz = -Math.sin(v.yaw), hf = vf2.clone();
-          if (hd && vs) { const o = pull; v.grab('L', vs.clone().addScaledVector(hf, .25).add(_a.set(0, -.2, 0)).lerp(hd.clone().add(_a.set(lx * .105, .09, lz * .105)).addScaledVector(hf, .02), o), _c.set(-lx * .25, 1, -lz * .25).addScaledVector(hf, -.35), _a.set(-lx, 0, -lz), _pl.set(lx, -.15, lz).addScaledVector(hf, .3).normalize(), .2); }
-        }
-        if (k > .4) say(key + 'ay', v, f ? 'آآآي شعري! 😫😂' : 'آآي ودني! 😫😂');
-      } else if (mv === 'spin') {
-        // مسكة من الإيد وبيلفّها لفة كاملة حوالين نفسها تحت دراعه
-        const grab = ease(k / .25), lift = ease((k - .2) / .2) * (1 - ease((k - .85) / .15));
-        const spin = ease((k - .3) / .5) * Math.PI * 2;
-        const vh = wp(v, 'Bip01_R_UpperArm', _a), ah = wp(a, 'Bip01_R_UpperArm', _b); if (!vh || !ah) return;
-        const mid = _c.copy(vh).lerp(ah, .5); mid.y += -.25 + .55 * lift;
-        a.grab('R', mid.clone().add(_d.set(-fx * .012, 0, -fz * .012)), _d.set(0, 1, 0).addScaledVector(_e.set(fx, 0, fz), .45), _e.set(fx, -.2, fz), _pl.set(-Math.cos(a.yaw), -.5, Math.sin(a.yaw)).normalize(), .6);
-        if (grab > .5) {
-          // إيدها فوق مع إيده، وجسمها بيلف
-          v.body.rotation.y += spin;
-          const vs2 = wp(v, 'Bip01_R_UpperArm', _e);
-          v.body.updateMatrixWorld(true);
-          if (vs2) { const vy = v.yaw + spin; v.grab('R', mid.clone().add(_d.set(fx * .012, .01, fz * .012)), _d.set(-fx * .3, 1, -fz * .3), _e.set(-fx, -.2, -fz), _pl.set(-Math.cos(vy), -.4, Math.sin(vy)).normalize(), .6); }
-        }
-        if (k > .35 && k < .4 && !said[key + 'w']) { said[key + 'w'] = 1; sfx('giggle', { at: v.pos, vol: .7 }); }
-        if (k > .85) say(key + 'ay', v, 'دُخت 😵‍💫😂');
-      } else if (mv === 'tickle') {
-        // زغزغة: الإيدين على جناب الوسط وبتتحرك، واللي بيتزغزغ بيضحك ويتلوّى
-        if (el > TICKLE_MAX + 2) return;
-        const r = ease(el / .4), sq = Math.min(1, el / .5);
-        bodyPush(a, 0, .05, .14 * r);
-        // بيتلوّى ويضحك ويحاول يبعد إيديه
-        bodyPush(v, Math.sin(el * 13) * .05 * sq, -.05 * sq, -.12 * sq + Math.sin(el * 17) * .05 * sq, Math.sin(el * 11) * .1 * sq, Math.sin(el * 7) * .25 * sq);
-        if (v.lean) v.lean('Bip01_Head', _c.set(Math.sin(v.yaw), 0, Math.cos(v.yaw)).negate(), .18 * sq);
-        a.root.updateMatrixWorld(true); v.root.updateMatrixWorld(true);
-        const W1 = wp(v, 'Bip01_Spine', _a); if (!W1) return;
-        ['L', 'R'].forEach((s, i) => {
-          const side = i ? -1 : 1, sh = wp(a, `Bip01_${s}_UpperArm`, _b); if (!sh) return;
-          const T = W1.clone().add(_c.set(Math.cos(v.yaw) * .17 * side * (s === 'L' ? 1 : 1), -.04 + Math.sin(el * 22 + i) * .03, -Math.sin(v.yaw) * .17 * side));
-          const ax = Math.cos(a.yaw), az = -Math.sin(a.yaw);
-          // جنب الضحية اللي قريب من كل إيد
-          const vx = Math.cos(v.yaw), vz = -Math.sin(v.yaw), dot = ax * vx + az * vz;
-          const k2 = dot > 0 ? side : -side, dir = _e.set(vx * k2, 0, vz * k2).addScaledVector(_c.set(-fx, 0, -fz), .15).normalize();
-          if (!(v.surface && v.surface('Spine', .55 + Math.sin(el * 9 + i * 2) * .3, dir, T, .004))) return;
-          // الصوابع بتلعب على الجنب
-          a.grab(s, sh.clone().add(_d.set(fx * .2, -.25, fz * .2)).lerp(T, r), _d.set(fx, .1, fz).addScaledVector(dir, -.25), dir.clone().negate(), _pl.set(ax * side, -1, az * side).normalize(), .25 + .25 * Math.sin(el * 24 + i * 2));
-        });
-        if (!said[key + 'l']) { said[key + 'l'] = 1; sfx('laugh', { g: gOf(F.v), at: v.pos }); }
-        if (el > 3.5 && !said[key + 'l2']) { said[key + 'l2'] = 1; sfx('laugh', { g: gOf(F.v), at: v.pos, vol: .8 }); }
-        if (el > 1) say(key + 'ay', v, 'هههه كفاية كفاية 😂😂');
-      }
-    } else if (F.st === 'chase') {
+      const mv = F.mv, D = durOf(F), f = gOf(F.v) === 'f';
+      if (el < 0 || F.L === undefined) return;
+      if (el > D || mv === 'tickle' && el > TICKLE_MAX + 1) return stopDraw();
+      // اللي اتزغزغ أو اتزق كان بيعمل حاجة: بيسيبها
+      if (F.v === uid() && el < .5 && !can(v) && !busyPose(v)) { ctx.cancelTimed(); v.path = []; if (!v.pose) v.mode = 'idle'; ctx.publish({ act: null }); }
+      if (!can(a) || !can(v)) { if (el > .6) stopDraw(); return; }
+      drawn = [a, v]; if (!fx.draw(F, a, v, el, dt)) return;
+      const once = (k2, t, fn) => { if (el > t && !said[key + k2]) { said[key + k2] = 1; fn(); } };
+      if (mv === 'push') { once('s', .5, () => { sfx('cloth', { at: v.pos }); sfx('squash', { at: v.pos, vol: .25 }); }); if (el > .7) say(key + 'ay', v, 'آي! 😤 ماشي'); once('g', 1.3, () => sfx('giggle', { at: a.pos, vol: .6 })); }
+      else if (mv === 'tap') { once('s', .5, () => sfx('squash', { at: v.pos, vol: .3 })); if (F.k === 1) once('s2', .92, () => sfx('squash', { at: v.pos, vol: .3 })); if (F.k === 2) once('s3', 1.35, () => sfx('squash', { at: a.pos, vol: .3 })); if (el > .62) say(key + 'ay', v, 'آي! 😆'); }
+      else if (mv === 'hair') { const ruf = F.k === 1 || /rb_f_5/.test(v.modelName || ''); if (el > .8) say(key + 'ay', v, ruf ? (/rb_f_5/.test(v.modelName || '') ? 'هتبوّظ الطرحة! 😆' : 'شعري! لخبطته 😆') : f ? 'آآآي شعري! 😫😂' : 'آآي ودني! 😫😂'); }
+      else if (mv === 'spin') { once('w', .95, () => sfx('giggle', { at: v.pos, vol: .7 })); if (el > (F.k === 1 ? 2.8 : 2.2)) say(key + 'ay', v, F.k === 2 ? '🥰' : 'دُخت 😵‍💫😂'); }
+      else { once('l', .5, () => sfx('laugh', { g: gOf(F.v), at: v.pos })); once('l2', 3.5, () => sfx('laugh', { g: gOf(F.v), at: v.pos, vol: .8 })); once('l3', 6.5, () => sfx('laugh', { g: gOf(F.v), at: v.pos, vol: .8 })); if (el > 1) say(key + 'ay', v, 'هههه كفاية كفاية 😂😂'); }
+    } else if (F.st === 'chase') { stopDraw();
       // اللي بيجري واللي وراه أسرع من المشي العادي (عند الاتنين)
       const r = charOf(F.runner), ch = charOf(F.chaser);
       if (r) { r._lfRun = 1; r._lfSpd = 1.45; } if (ch) { ch._lfRun = 1; ch._lfSpd = 1.6; }
@@ -276,7 +192,7 @@ export function initFight(ctx) {
     }
     if (el > 60) { hideBar(); return; }
     if (F.st === 'hit') {
-      const D = DUR[F.mv];
+      const D = durOf(F);
       if (F.v === uid()) {
         if (el > D * .8 && el < D + 8) showBar([{ id: 'back', l: 'ردّ عليه 😤', p: 1 }, { id: 'run', l: 'اجري 🏃' }, { id: 'give', l: 'استسلمت 🏳️' }].map(o => o.id === 'back' ? { ...o, l: `ردّ ${vf(gOf(F.a), 'عليه', 'عليها')} 😤` } : o));
         else hideBar();

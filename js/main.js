@@ -2064,7 +2064,7 @@ function tripDone(res) {
 function ensureDrive() {
   if (raceD) return raceD;
   raceD = initDrive({
-    scene, camera, controls, net, world, loadProp, toast, sfx, loopOn, loopOff, engine: carEngine, trip: () => trip,
+    scene, camera, controls, net, world, loadProp, toast, sfx, loopOn, loopOff, engine: carEngine, trip: () => trip, px: () => renderer.domElement.height,
     rivalChar: () => { const p = raceInfo && raceInfo.b !== 'bot' && (K.fr ? mateBy(raceInfo.a === net.uid ? raceInfo.b : raceInfo.a) : partner()); return p && p.data.place === 'road' ? p.char : null; },
     seatChars: rideChars,
     onArrive: res => {
@@ -3155,11 +3155,11 @@ function envAudio(dt) {
 }
 // صوت موتور العربية بيعلى ويتقل مع السرعة
 let engT = 0;
-function carEngine(r) {
+function carEngine(r, l = .6) {
   const now = performance.now(); if (now - engT < 90) return; engT = now; // 10 مرات في الثانية كفاية
   r = Math.max(0, Math.min(1, r || 0));
-  loopOn('eng_lo', 'eng_lo', { vol: 1 - r * .75, rate: .8 + r * .9 });
-  loopOn('eng_hi', 'eng_hi', { vol: Math.pow(r, .9) * .95, rate: .75 + r * .55 });
+  loopOn('eng_lo', 'eng_lo', { vol: (1 - r * .75) * (.75 + l * .25), rate: .8 + r * .9 });
+  loopOn('eng_hi', 'eng_hi', { vol: Math.pow(r, .9) * .95 * (.55 + l * .45), rate: .75 + r * .55 });
 }
 function soundUpdate(dt) {
   if (me) {

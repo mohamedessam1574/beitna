@@ -132,7 +132,7 @@ export function initDrive(ctx) {
     const T = ctx.trip(), hero = built.hero = T.raceCar('#8f1d22'); car.add(hero.root); car.rotation.order = 'YXZ'; built.beam = T.beam(hero);   // نفس عربية المشوار (نسخة 154)
     // عربية المنافس في السباق
     const rival = new THREE.Group(); rival.visible = false; g.add(rival); built.rival = rival;
-    const rv = built.rv = T.raceCar('#1d4f9c'); rival.add(rv.root); hero.kit = T.dress(hero); rv.kit = T.dress(rv);
+    const rv = built.rv = T.raceCar('#1d4f9c'); rival.add(rv.root); hero.kit = T.dress(hero); built.K = T.fxKit; built.fx = built.K.carFx(scene); rv.kit = T.dress(rv);
     // الزحمة
     built.traffic = [];
     return built;
@@ -190,9 +190,9 @@ export function initDrive(ctx) {
   function showHud(driver) {
     hud = document.createElement('div'); hud.className = 'drv';
     hud.innerHTML = `${driver ? steerHTML() : ''}<button class="drv-x" data-quit>✕</button><button class="drv-cam" data-cam>🎥</button>${driver ? '<button class="drv-cam drv-sm" data-steer>↔</button>' : ''}
-      <div class="drv-top"><div class="drv-spd"><b>0</b><small>كم/س</small></div><div class="drv-prog"><i></i><span class="drv-dest"></span></div></div>
+      <div class="drv-top"><div class="drv-spd"><b>0</b><small>كم/س · <i class="drv-gr" style="font-style:normal;font-weight:800;direction:ltr;display:inline-block">D1</i></small></div><div class="drv-prog"><i></i><span class="drv-dest"></span></div></div>
       ${driver ? `
-      <button data-k="horn" class="drv-horn">📯</button><div class="drv-ped"><button data-k="brake" class="brake">فرامل</button><button data-k="gas" class="gas">بنزين</button></div>` : `<div class="drv-pass">${ctx.icon} قاعد جنب السواق 😎</div>`}`;
+      <button data-k="horn" class="drv-horn">📯</button><button data-k="hand" class="drv-hand" aria-label="فرامل إيد"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="5.6"/><path d="M4.6 6a9.4 9.4 0 000 12M19.4 6a9.4 9.4 0 010 12M12 9.2v3.4M12 14.9v.1"/></svg></button><div class="drv-ped"><button data-k="brake" class="brake">فرامل</button><button data-k="gas" class="gas">بنزين</button></div>` : `<div class="drv-pass">${ctx.icon} قاعد جنب السواق 😎</div>`}`;
     document.body.appendChild(hud);
     hud.querySelector('[data-quit]').onclick = () => { if (st && st.driver) net.update('ride', { arrived: true }); quit(); };
     hud.querySelector('[data-cam]').onclick = () => { if (st) { st.cam = (st.cam + 1) % 3; ctx.toast(['🎥 من ورا العربية', '🎥 من فوق الكبّوت', '🎥 من بعيد'][st.cam], 1200); } };
@@ -216,7 +216,7 @@ export function initDrive(ctx) {
     built.g.visible = true; signText(`${icon} ${name}`);
     const z = 6;
     const lane = race ? LANES[race.lane] : LANES[0];
-    st = { race, dest, driver, seed, t0, x: cx(z) + lane, z, yaw: roadYaw(z), v: 0, wheel: 0, steer: 0, in: {}, crashes: 0, pubT: 0, arrived: false, shake: 0, b: newCar(cx(z) + lane, z, roadYaw(z)), H: [0, 0, 0, 0], hq: [0, 0, 0, 0], bob: 0, bobV: 0, pit: 0, pitV: 0, rol: 0, rolV: 0, acc: 0, lat: 0, wheelA: 0, remote: null, el: 0, cam: 0, gear: 1 };
+    st = { race, dest, driver, seed, t0, x: cx(z) + lane, z, yaw: roadYaw(z), v: 0, wheel: 0, steer: 0, in: {}, crashes: 0, pubT: 0, arrived: false, shake: 0, b: newCar(cx(z) + lane, z, roadYaw(z)), H: [0, 0, 0, 0], hq: [0, 0, 0, 0], box: built.K.newBox(), bob: 0, bobV: 0, pit: 0, pitV: 0, rol: 0, rolV: 0, acc: 0, lat: 0, wheelA: 0, remote: null, el: 0, cam: 0, gear: 1 };
     st.dmg = parse(''); st.rdmg = ''; built.hero.kit.set(st.dmg); built.rv.kit.set(st.dmg);
     built.car.position.set(st.x, 0, st.z); built.car.rotation.y = st.yaw;
     controls.enabled = false;
@@ -247,7 +247,7 @@ export function initDrive(ctx) {
     unsub && unsub(); unHonk && unHonk(); unRace && unRace(); unsub = unHonk = unRace = null;
     if (built) built.rival.visible = false;
     hideHud();
-    if (built) { built.g.visible = false; built.beam.intensity = 0; ctx.trip().unglow(); }
+    if (built) { built.fx.clear(); built.g.visible = false; built.beam.intensity = 0; ctx.trip().unglow(); }
     controls.enabled = true;
     const pass = ctx.seatChars();
     [...pass, ctx.rivalChar()].forEach(c => { if (c) { c.root.rotation.set(0, c.yaw, 0); c.root.position.y = 0; c.pose = null; c.seat = null; c.mode = 'idle'; } });
@@ -266,16 +266,17 @@ export function initDrive(ctx) {
     if (st.race) raceTick(dt, t, holding);
     if (st.driver) {
       const I = holding ? {} : st.in;
-      const gas = !holding && (I.gas || keys.ArrowUp || keys.KeyW), brake = holding || I.brake || keys.ArrowDown || keys.KeyS || keys.Space;
+      const gas = !holding && (I.gas || keys.ArrowUp || keys.KeyW), brake = holding || I.brake || keys.ArrowDown || keys.KeyS, hand = st.hand = !holding && !!(I.hand || keys.Space);
       const kL = keys.ArrowLeft || keys.KeyA || I.left, kR = keys.ArrowRight || keys.KeyD || I.right, b = st.b;
       const ask = steerStep(st, (kL ? 1 : 0) - (kR ? 1 : 0), dt), sp = Math.hypot(b.u, b.w);
       // نفس فيزيا المشاوير (js/carphys.js) بموتور أقوى. الفرامل وانت واقف بترجّع لورا
       st.gr = holding ? 0 : gas ? 1 : brake && b.u < .3 && (st.gr === -1 || (st.stopT = (st.stopT || 0) + dt) > .25) ? -1 : st.gr === -1 && b.u < -.2 && !gas && brake ? -1 : 1; if (!brake || b.u > .5) st.stopT = 0;
       // تسيب الدركسيون: بتعدل نفسها مع الشارع
       const e = wrap(roadYaw(st.z - Math.max(0, b.u) * .3) - st.yaw), cap = Math.atan(WB * 4 / Math.max(1, sp * sp)), t = Math.abs(e) < .7 && b.u > 2 && b.slip < .16 ? clamp(e * .8 + dcx(st.z) * 0, -cap, cap) * clamp(1 - ask / .22, 0, 1) : 0; st.help = (st.help || 0) + (t - (st.help || 0)) * Math.min(1, dt * 7);
-      let cs = 0; if (sp > 4 && Math.abs(b.rs || 0) > .12) cs = -clamp((Math.abs(b.rs) - .12) * .8, 0, .32) * Math.sign(b.rs);
+      let cs = 0; if (sp > 4 && !hand && Math.abs(b.rs || 0) > .12) cs = -clamp((Math.abs(b.rs) - .12) * .8, 0, .32) * Math.sign(b.rs);
       st.steer += (clamp(st.wheel * lockAt(sp) + st.help + cs, -.6, .6) - st.steer) * Math.min(1, dt * 11); st.wheelA = (st.wheel + st.help * 1.2 + cs * 1.4) * 4.2;
-      const back = st.gr === -1; stepCar(b, { gas: back ? 1 : gas ? 1 : 0, brk: holding || (brake && !back) ? 1 : 0, steer: st.steer, gear: st.gr, pow: 1.5, hold: holding || (brake && !back), ground }, dt);
+      const back = st.gr === -1, trq = built.K.shift(st.box, b.u, b.thr, st.gr, dt); if (st.box.kick) { st.pitV += st.box.kick * .1; ctx.sfx('latch', { vol: .4, rate: .8 }); }
+      stepCar(b, { trq, hand, gas: back ? 1 : gas ? 1 : 0, brk: holding || (brake && !back) ? 1 : 0, steer: st.steer, gear: st.gr, pow: 1.5, hold: holding || (brake && !back), ground }, dt);
       hits(b, t); st.x = b.x; st.z = b.z; st.yaw = b.yaw; st.v = b.u; st.acc = b.ax; st.lat = b.ay; for (let i = 0; i < 4; i++) st.H[i] = b.h[i];
       if (b.kf) { st.pitV -= clamp(b.kf, -9, 9) * .05; b.kf = 0; } if (b.kl) { st.rolV += clamp(b.kl, -7, 7) * .07; b.kl = 0; }
       if (b.slip > .15 && sp > 2.5) { st.skT = st.el; if (!st.skid) { st.skid = 1; ctx.loopOn && ctx.loopOn('car_skid', 'skid', { vol: .5 }); } } else if (st.skid && st.el - st.skT > .12) { st.skid = 0; ctx.loopOff && ctx.loopOff('car_skid', .15); }
@@ -292,6 +293,11 @@ export function initDrive(ctx) {
     if (!st.driver) { const f = Math.sin(st.yaw), k = Math.cos(st.yaw); let i = 0; for (const z of [ZF, ZR]) for (const x of [TW, -TW]) st.H[i++] = ground(st.x + f * z + k * x, st.z + k * z - f * x).h; }
     springs(st, st.H, st.acc, st.lat, dt); car.position.set(st.x, st.bob, st.z); car.rotation.set(st.pit, st.yaw, st.rol, 'YXZ');
     st.shake = Math.max(0, st.shake - dt * 1.8);
+    { // دخان الكاوتش وأثره
+      const f = Math.sin(st.yaw), k = Math.cos(st.yaw), on = st.skid && !holding, set = st.hand ? [2, 3] : st.b.sf > st.b.sr * 1.15 ? [0, 1] : st.in.brake ? [0, 1, 2, 3] : [2, 3], R = Math.random, go = on && (st.smT = (st.smT || 0) - dt) <= 0; if (go) st.smT = .035;
+      for (let i = 0; i < 4; i++) { const z = i < 2 ? ZF : ZR, x = i % 2 ? -TW : TW, X = st.x + f * z + k * x, Z = st.z + k * z - f * x, a = on && set.includes(i), y = st.H[i] + .02; built.fx.mark(i, a, X, y, Z, st.yaw, clamp(.18 + (st.b.slip || 0) * .9, .2, .62)); if (a && go) built.fx.puff(X + (R() - .5) * .3, y + .14, Z + (R() - .5) * .3, -f * st.v * .08 + (R() - .5) * .9, .35 + R() * .5, -k * st.v * .08 + (R() - .5) * .9, .6 + R() * .4, clamp(.26 + (st.b.slip || .2) * .9 + (st.hand ? .2 : 0), .3, .85), 1.1 + R()); }
+      built.fx.tick(dt, st.night, ctx.px());
+    }
     // الزحمة
     built.traffic.forEach((o, i) => { if (st.race) { o.visible = false; return; } const tr = trafficAt(i, st.el, st.seed); o.visible = Math.abs(tr.z - st.z) < 160; if (!o.visible) return; o.position.set(tr.x, 0, tr.z); o.rotation.y = tr.yaw; });
     // الركاب جوه العربية
@@ -318,7 +324,7 @@ export function initDrive(ctx) {
       hud.querySelector('.drv-spd b').textContent = Math.round(Math.abs(st.v) * 3.6);
       hud.querySelector('.drv-prog i').style.width = Math.max(0, Math.min(100, (6 - st.z) / (ROAD_LEN + 6) * 100)) + '%';
     }
-    ctx.engine && ctx.engine(Math.abs(st.v) / MAXV);
+    ctx.engine && ctx.engine(built.K.rev(st.box), st.in.gas || keys.ArrowUp ? 1 : 0); if (hud) { const g = st.gr === -1 ? 'R' : 'D' + st.box.n; if (hud.gr !== g) { hud.gr = g; const e = hud.querySelector('.drv-gr'); if (e) e.textContent = g; } }
   }
   // السباق
   function raceTick(dt, t, holding) {

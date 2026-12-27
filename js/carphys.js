@@ -25,7 +25,7 @@ export function stepCar(c, inp, dt) {
     // الوزن بينتقل: فرامل = وزن على قدام، بنزين = وزن على ورا
     const tr = cl(c.ax * HG / WB, -2.2, 2.2), Nf = G * B / WB - tr, Nr = G * A / WB + tr;
     // موتور وفرامل ومقاومة
-    const pw = inp.pow || 1, g = inp.gear || 0; let eng = 0; if (g > 0) eng = c.thr * 4.5 * pw * Math.max(0, 1 - (au / (31 * Math.sqrt(pw))) ** 1.5); else if (g < 0) eng = -c.thr * 2.7 * Math.max(0, 1 - au / 5.4);
+    const pw = inp.pow || 1, g = inp.gear || 0; let eng = 0; const tq = inp.trq ?? 1; if (g > 0) eng = c.thr * 4.5 * pw * tq * Math.max(0, 1 - (au / (31 * Math.sqrt(pw))) ** 1.5); else if (g < 0) eng = -c.thr * 2.7 * Math.max(0, 1 - au / 5.4);
     if (g && !inp.dead && au < 1.5 && !inp.brk && !inp.hand && c.thr < .15) eng += g * .8 * (1 - au / 1.5);                            // الأوتوماتيك بيزحف
     if (inp.dead) eng = 0;
     const hold = V < .35 ? 40 : 1, bk = c.brk * 9.4, roll = (.16 + au * .02 + (g ? (c.thr < .1 && au > 1.6 ? .5 : 0) : 0)) * (inp.drag || 1);

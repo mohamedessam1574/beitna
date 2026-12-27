@@ -662,6 +662,7 @@ function enter(code, isNew) {
     project: v => { v3.copy(v).project(camera); return { x: (v3.x * .5 + .5) * VW, y: (-v3.y * .5 + .5) * viewH, vis: v3.z < 1 }; },
     eco: () => eco, levelOf, setBusy: x => (busy = x), openBabyPanel: () => babyApi.panel(),
     hasBottle: () => !!(kitchen && kitchen.hasBottle()), useBottle: () => !!(kitchen && kitchen.useBottle()),
+    guests: () => guests, goIdle, state: () => state, held: () => !!state.hold,
   });
   if (!K.fr) couple = initCouple({
     scene, net, world, toast, sfx, esc, walkTo, publish, goIdle, cancelTimed, flyEmoji, bubble, reward, today,
@@ -737,7 +738,7 @@ function enter(code, isNew) {
     scene, net, world, toast, sfx, esc, walkTo, publish, goIdle, cancelTimed, flyEmoji, bubble, reward, today, makeTag, screenOf, params, Character, people,
     me: () => me, state: () => state, partnerHere, mates: matesHere, mateBy, others: () => others, myName: () => profile.name, myG: () => profile.g, place: () => place, inGame: () => inGame, grid: () => grid,
     frontOpen: ms => doors && doors.hold('front', ms),
-    evType: () => evNow && !evData.done ? evNow.type : null, holdProp: (c, h) => kitchen && kitchen.holdProp(c, h), momOut: w => !!(inhome && inhome.out(w)), momRate: (w, dl) => inhome && inhome.rate(w, dl), ringing: () => !!(shop && shop.ringing()), mess: () => ({ ...(pillow ? pillow.mess() : { feathers: 0, pillows: 0 }), tidy: dailyApi ? dailyApi.tidy() : 1 }), baby: () => babyApi && babyApi.info,
+    evType: () => evNow && !evData.done ? evNow.type : null, holdProp: (c, h) => kitchen && kitchen.holdProp(c, h), momOut: w => !!(inhome && inhome.out(w)), momRate: (w, dl) => inhome && inhome.rate(w, dl), ringing: () => !!(shop && shop.ringing()), mess: () => ({ ...(pillow ? pillow.mess() : { feathers: 0, pillows: 0 }), tidy: dailyApi ? dailyApi.tidy() : 1 }), baby: () => babyApi && babyApi.info, kid: () => babyApi && babyApi.guest,
   });
   // 📞 بيوت الأهل: علبة أكل على الباب ومكالمة عتاب (نسخة 187)
   if (!K.fr && !inhome) inhome = initInhome({
@@ -1178,6 +1179,8 @@ function seatClash(dt) {
   me.setPose(state.act, it.spots[to]); publish({ act: state.act, obj: state.obj, sp: to });
 }
 
+// مين من الضيوف قاعد على المكان ده، أو إيلين قاعدة جنبه
+const sitterAt = (id, i) => { const g = guests && guests.sitter && guests.sitter(id, i); if (g) return g.n; const k = babyApi && babyApi.guest && babyApi.guest.besideAt(); return k && k[0] === id && k[1] === i ? babyApi.info?.name || 'النونة' : null; };
 // بيت الصحاب: الأماكن اللي ينفع حد يقعد فيها (3 و 4 على الكنبة كانوا للحضن)
 const seatsOf = (it, a) => it.id === 'sofa' ? (a === 'nap' ? [2] : it.spots.map((_, i) => i).filter(i => i < 2 || i > 4)) : it.id === 'toilet' ? [0] : it.spots.map((_, i) => i);
 const ms1 = (it, m) => it.spots.length > 1 ? 'مفيش مكان فاضي هنا دلوقتي 😅' : `${m.data.name || 'حد'} ${m.data.g === 'f' ? 'قاعدة' : 'قاعد'} هنا دلوقتي 😅`;
@@ -1199,6 +1202,7 @@ function useItem(item, action, again = 0) {
   if (action.lf) return lifeApi && lifeApi.act(action, item);
   if (action.pc) return pics && pics.act(action.id, item);
   if (action.sh) return shop && shop.act(action.id, item);
+  if (action.c && item.id === 'sofa' && place === 'home' && [0, 1].some(i => sitterAt('sofa', i))) return toast(`${sitterAt('sofa', 0) || sitterAt('sofa', 1)} على الكنبة دلوقتي 😅`);
   if (action.c) return couple && couple.act(action.id, item);
   if (action.k) return kitchen && kitchen.act(action.id, item);
   if (action.pf) return pillow && pillow.act(action.id, item);
@@ -1247,6 +1251,12 @@ function useItem(item, action, again = 0) {
     sp = d[1] < d[0] ? 1 : 0;
   }
   if (!K.fr && action.id === 'nap' && item.spots[2]) sp = 2; // النوم على الكنبة بالطول في النص
+  if (!K.fr && place === 'home' && ['sofa', 'armchair', 'table'].includes(item.id)) {   // ضيف قاعد هنا (أو إيلين جنبه): المكان اللي جنبه، ولو مفيش بنقول (نسخة 198)
+    const n = sp === 2 && item.id === 'sofa' ? [0, 1] : [sp]; if (n.some(i => sitterAt(item.id, i))) {
+      const o = sp === 2 && item.id === 'sofa' ? -1 : (item.id === 'sofa' ? [0, 1] : item.spots.map((_, i) => i)).find(i => !sitterAt(item.id, i) && !(p && partnerHere() && p.data.obj === item.id && seatTaken(item, i, p))) ?? -1;
+      if (o < 0) { toast(`${n.map(i => sitterAt(item.id, i)).find(Boolean)} هنا دلوقتي 😅`); return; } sp = o;
+    }
+  }
   const spot = item.spots[sp];
   if (full) { toast(ms1(item, full)); return; }
   if (!K.fr && partnerHere() && p.data.obj === item.id && seatTaken(item, sp, p)) { toast(`${p.data.name || 'حبيبك'} ${p.data.g === 'f' ? 'قاعدة' : 'قاعد'} هنا دلوقتي 😅 استنى لما ${p.data.g === 'f' ? 'تقوم' : 'يقوم'}`); return; }

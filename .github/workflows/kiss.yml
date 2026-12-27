@@ -1,0 +1,19 @@
+name: kiss
+on: { push: { branches: [wip-kissrun] } }
+permissions: { contents: write }
+jobs:
+  mac:
+    strategy: { fail-fast: false, matrix: { include: [ { os: macos-15, out: kissw, e: webkit }, { os: macos-15, out: kissc, e: chromium } ] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p out games; git clone -q --depth 20 --no-single-branch "https://github.com/$GITHUB_REPOSITORY" repo
+          while read tag ref; do git -C repo worktree add -f ../games/$tag $ref; done < refs.txt
+          npm i --silent; npx playwright install ${{ matrix.e }} > /dev/null 2>&1
+          LAT=60 node srv.mjs 9101 $PWD/games/new & sleep 2
+          e=${{ matrix.e }}; { LIFT=1 M=rb_m_1 F=rb_f_1 HOUR=15 node kiss.mjs $e c1 long || true; LIFT=1 M=rb_m_4 F=rb_f_5 HOUR=20 PL=out GIRL=1 node kiss.mjs $e c2 tap || true; LIFT=1 M=rb_m_2 F=rb_f_3 OA=suit OB=dress HOUR=17 node kiss.mjs $e c3 tap || true; M=rb_m_3 F=rb_f_4 HOUR=15 node kiss.mjs $e k1 tap || true; } 2>&1 | tee out/kiss.log
+      - if: always()
+        run: bash publish.sh ${{ matrix.out }}
+        env: { GH_TOKEN: "${{ github.token }}" }

@@ -1,0 +1,32 @@
+// node kiss.mjs webkit|chromium TAG tap|long : two real players on a real engine
+import fs from 'fs';import * as pw from 'playwright';const [,,eng,tag,mode]=process.argv,E=process.env;const sl=ms=>new Promise(r=>setTimeout(r,ms));fs.mkdirSync('out',{recursive:true});const port=E.PORT||9101;
+const b=await pw[eng].launch({headless:true,executablePath:E.EXE||undefined,args:eng==='chromium'?(E.EXE?['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--mute-audio']:['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist','--mute-audio','--headless=new']):[]});
+const L=(...a)=>console.log(tag,eng,mode,...a);
+async function mk(uid,g,name,model,outfit,code,land){const cx=await b.newContext({viewport:land?{width:926,height:428}:{width:428,height:926},deviceScaleFactor:2,isMobile:true,hasTouch:true});const p=await cx.newPage();p.uid=uid;p.on('pageerror',e=>L(uid,'PAGEERR',String(e.stack||e).slice(0,300)));p.on('console',m=>{if(m.type()==='error'&&!/open-meteo|Failed to load/.test(m.text()))L(uid,'console',m.text().slice(0,200));});
+ await p.addInitScript(fs.readFileSync(new URL('rec.js',import.meta.url),'utf8'));await p.addInitScript(([g,name,model,outfit])=>{if(!localStorage.getItem('_i')){localStorage.setItem('_i',1);for(const k of ['installed','installAsked'])localStorage.setItem('beitna_'+k,'true');localStorage.setItem('beitna_profile',JSON.stringify({name,g,look:{model,outfit}}));localStorage.setItem('beitna_gfx',JSON.stringify('high'));}},[g,name,model,outfit]);
+ await p.goto(`http://127.0.0.1:${port}/index.html?local&uid=${uid}&debug&rig&hour=${E.HOUR||15}&noerr&fixdpr`,{waitUntil:'domcontentloaded'});await p.waitForFunction('window.__started',null,{timeout:120000,polling:100});
+ await p.evaluate(code=>{if(code){document.querySelector('#joinCode').value=code;document.querySelector('#btnJoin').click();const t=setInterval(()=>{const x=[...document.querySelectorAll('#modal button')].find(x=>/أول مرة أدخل/.test(x.textContent));if(x){x.click();clearInterval(t);}},300);}else document.querySelector('#btnCreate').click();},code);
+ await p.waitForFunction(()=>window.__g&&(typeof __g.me==='function'?__g.me():__g.me)?.model,null,{timeout:120000,polling:200});await sl(3000);p.code=await p.evaluate(()=>{document.querySelector('#modal').classList.add('hide');return document.querySelector('#hudCode').textContent;});return p;}
+const pct=(a,q)=>a.length?a[Math.min(a.length-1,Math.floor(a.length*q))]:0;const take=p=>p.evaluate(()=>__h.take());
+const rep=(l,F)=>{const g=F.slice(1).map(x=>x[1]).sort((a,b)=>a-b),T=g.reduce((a,b)=>a+b,0);L(l,JSON.stringify({n:g.length,fps:+(g.length/T*1000).toFixed(1),p50:+pct(g,.5).toFixed(1),p95:+pct(g,.95).toFixed(1),max:Math.round(g.at(-1)||0),js:+(F.reduce((a,x)=>a+x[2],0)/(F.length||1)).toFixed(1),links:F.reduce((a,x)=>a+x[3],0)}));};
+const shot=(p,n)=>p.screenshot({path:`out/${tag}_${eng}_${n}.jpg`,type:'jpeg',quality:82}).catch(e=>L('shot',String(e).slice(0,100)));
+const a=await mk('a','m','محمد',E.M||'rb_m_1',E.OA||'home');const f=await mk('b','f','رارا',E.F||'rb_f_1',E.OB||'home',a.code,true);L('info',await a.evaluate(()=>__h.info()));
+const [q,o]=E.GIRL?[f,a]:[a,f];const pos=E.PL==='out'?[[-2.2,8.4],[-1.2,8.6]]:[[-3,3.7],[-2.1,3.9]];
+for(const [p,[x,z]] of [[a,pos[0]],[f,pos[1]]])await p.evaluate(([x,z])=>{document.querySelector('#modal').classList.add('hide');__g.net.set('rainEv',0);const m=__g.me();m.path=[];m.place(x,z,0);__g.goIdle();},[x,z]);
+await sl(7000);await take(a);await take(f);await sl(5000);rep('a before',await take(a));rep('b before',await take(f));
+if(E.LIFT){await a.evaluate(()=>{const it=__g.world.items.mate;__g.useItem(it,it.actions.find(x=>x.id==='lift'));});await a.waitForFunction(()=>__g.api.lift.hold,null,{timeout:25000,polling:100});await sl(3000);await take(a);await take(f);await sl(4000);rep('a hold',await take(a));rep('b hold',await take(f));await Promise.all([shot(a,'0holda'),shot(f,'0holdb')]);if(E.GIRL)await f.evaluate(()=>__g.api.couple.kiss.ask());else await a.locator('.liftbar [data-l=kiss]').tap();}
+else await q.evaluate(()=>{const it=__g.world.items.mate;__g.useItem(it,it.actions.find(x=>x.id==='kiss'));});
+const yes=o.locator('.kzask .y');await yes.waitFor({state:'visible',timeout:20000});L('bar',JSON.stringify(await o.locator('.kzask').innerText()),JSON.stringify(await q.locator('.kzask').innerText()));await Promise.all([shot(o,'0ask'),shot(q,'0wait')]);await yes.tap();
+const on=p=>p.waitForFunction(()=>__g.api.couple.kiss.on,null,{timeout:15000,polling:30});await Promise.all([on(a),on(f)]);await take(a);await take(f);
+const T=p=>p.evaluate(()=>{const S=__g.api.couple.kiss._t.S;return S?[(__g.net.now()-S.r.t0)/1000,S.e?(__g.net.now()-S.e)/1000:-1]:null;});
+const at=async(t,i)=>{for(let k=0;k<400;k++){const x=await T(a);if(!x||x[i]>=t)return x;await sl(30);}};
+const press=(p,on)=>p.evaluate(on=>{const h=document.querySelector('.kz-h');h&&h.dispatchEvent(new PointerEvent(on?'pointerdown':'pointerup',{pointerId:1,bubbles:true}));},on);
+const pair=async n=>{const [x,y]=await Promise.all([T(a),T(f)]);await Promise.all([shot(a,n+'a'),shot(f,n+'b')]);L(n,'clock gap',x&&y?(x[0]-y[0]).toFixed(3):'-',x&&x[0].toFixed(2));};
+if(mode==='long'){await at(.8,0);await press(a,1);await press(f,1);}
+await at(.75,0);await pair('1near');await at(1.9,0);await pair('2kiss');
+if(mode==='long'){await at(6,0);await pair('3long');L('ui',JSON.stringify(await a.locator('.kz').innerText()));await press(f,0);}
+await at(1.3,1);await pair('4fore');await a.waitForFunction(()=>!__g.api.couple.kiss.on,null,{timeout:20000,polling:50});rep('a kiss',await take(a));rep('b kiss',await take(f));await sl(1500);await pair('5after');
+for(const p of [a,f])L(p.uid,JSON.stringify(await p.evaluate(()=>{const m=__g.me(),o=[...__g.others.values()][0].char;return {on:__g.api.couple.kiss.on,mode:m.mode,ui:!!document.querySelector('.kz'),kissing:document.body.classList.contains('kissing'),dist:+Math.hypot(m.pos.x-o.pos.x,m.pos.z-o.pos.z).toFixed(2),errs:localStorage.getItem('beitna_errs')};})));
+if(E.LIFT){L('held after',await a.evaluate(()=>[__g.api.lift.on,__g.api.lift.hold]));await a.locator('.liftbar [data-l=down]').tap();await a.waitForFunction(()=>!__g.api.lift.on,null,{timeout:15000,polling:100});await sl(1500);await pair('6down');}
+L('album',JSON.stringify(await (await fetch(`http://127.0.0.1:${port}/__db`)).json().then(j=>{const s=JSON.stringify(j.db);const i=s.indexOf('kiss1');return [i>0?s.slice(i,i+90):'none',/"kiss":\{"id/.test(s)];})));
+await b.close();

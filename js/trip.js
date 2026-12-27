@@ -10,6 +10,7 @@ import { restHands } from './body.js?v=203';
 import { screenTarget, screenMat } from './mirror.js?v=203';
 import { floraTick } from './flora.js?v=203';
 import { steerHTML, initSteer, steerStep } from './steer.js?v=203';
+import { applyLook, powOf } from './garage.js?v=203';
 import { initRain, wetRoad, streaks, muAt } from './rain.js?v=203';
 import { initLook, lookBtn, lookStep } from './carcam.js?v=203';
 import { carFx, newBox, shift, manual, rev } from './carfx.js?v=203';
@@ -207,11 +208,11 @@ export function initTrip(ctx) {
   /* ---------- البداية ---------- */
   let un = [];
   let RP = 'ride';   // عربية تانية ماشية وراهم (بيت الصحاب: السادس) بتكتب في مكان لوحدها
-  function start({ dest, name, driver, seed, t0, fuel, rental, color, rp }) {
+  function start({ dest, name, driver, seed, t0, fuel, rental, color, rp, look: gar }) {
     RP = rp || 'ride';
-    if (!city) build(); if (color) car.setColor(color);
+    if (!city) build(); if (gar) applyLook(car, gar); else { applyLook(car, null); if (color) car.setColor(color); }
     city.g.visible = true; car.root.visible = true; car.bay.visible = false; ctx.showCityEnv && ctx.showCityEnv(true);
-    st = { dest, name, driver, seed, t0, rental, x: HOME.x, z: HOME.z, yaw: HOME.yaw, v: 0, wheel: 0, wheelA: 0, steer: 0, in: {}, acc: 0, lat: 0, gear: 'P', ind: 0, lights: ctx.isNight() ? 1 : 0, fuel: fuel ?? 100, radio: 0, belt: 0, cam: 0, crashes: 0, viol: [], phase: 'board', pub: 0, tpub: 0, el: 0, t: 0, bob: 0, bobV: 0, pit: 0, pitV: 0, rol: 0, rolV: 0, snaps: [], H: [0, 0, 0, 0], box: newBox(), camJ: 1, litSeen: {}, parkT: 0, rn: ctx.rain ? ctx.rain() : 0, rn0: ctx.rain ? ctx.rain() : 0 };
+    st = { dest, name, driver, seed, t0, rental, x: HOME.x, z: HOME.z, yaw: HOME.yaw, v: 0, wheel: 0, wheelA: 0, steer: 0, in: {}, acc: 0, lat: 0, gear: 'P', ind: 0, lights: ctx.isNight() ? 1 : 0, fuel: fuel ?? 100, radio: 0, belt: 0, cam: 0, crashes: 0, viol: [], phase: 'board', pub: 0, tpub: 0, el: 0, t: 0, bob: 0, bobV: 0, pit: 0, pitV: 0, rol: 0, rolV: 0, snaps: [], H: [0, 0, 0, 0], box: newBox(), camJ: 1, litSeen: {}, parkT: 0, pow: powOf(gar), rn: ctx.rain ? ctx.rain() : 0, rn0: ctx.rain ? ctx.rain() : 0 };
     ctx.dry && ctx.dry(); wx.reset(st.rn);
     Object.values(car.doors).forEach(d => { d.k = d.to = 0; d.g.rotation.y = 0; }); dropBelts(); setEnv(ctx.isNight()); city.night(ctx.isNight()); traffic.setNight(ctx.isNight());
     ctx.seatChars().forEach(c => { if (c) c._st = c._fit = 0; }); traffic.begin({ seed, host: driver, x: st.x, z: st.z }); controls.enabled = false; showHud(); if (hud) hud.classList.add('wait'); pose();
@@ -248,7 +249,7 @@ export function initTrip(ctx) {
     const mu = st.mu = muAt(st.rn | 0, wx.wet, sp), ang = (st.wheel * lockAt(sp, mu) + laneHelp(ask, dt)); let cs = 0; if (sp > 4 && !hand && Math.abs(b.rs || 0) > .12) cs = -clamp((Math.abs(b.rs) - .12) * .8, 0, .32) * Math.sign(b.rs);   // المؤخرة بتزحلق: الدركسيون بيلقطها
     st.steer += (clamp(ang + cs, -.6, .6) - st.steer) * Math.min(1, dt * 11); st.wheelA = (st.wheel + st.help * 1.2 + cs * 1.4) * 4.2;
     const trq = shift(st.box, b.u, b.thr, g, dt, man); if (st.box.kick) { st.pitV += st.box.kick * .10; ctx.sfx('latch', { vol: .4, rate: .8 }); }
-    stepCar(b, { mu, trq, hand, gas: gas && !st.aeb ? 1 - over * .7 : 0, brk: Math.max(brk ? 1 : 0, over * Math.min(.15, (sp - 6.5) * .05), st.aeb ? clamp(st.aeb / 9, .3, 1) : 0), aeb: !!st.aeb, steer: st.steer, gear: g, dead: st.fuel <= 0, hold: brk || !g, pow: 1 - .3 * Math.min(1, worth(st.dmg)), ground: groundAt }, dt);
+    stepCar(b, { mu, trq, hand, gas: gas && !st.aeb ? 1 - over * .7 : 0, brk: Math.max(brk ? 1 : 0, over * Math.min(.15, (sp - 6.5) * .05), st.aeb ? clamp(st.aeb / 9, .3, 1) : 0), aeb: !!st.aeb, steer: st.steer, gear: g, dead: st.fuel <= 0, hold: brk || !g, pow: st.pow * (1 - .3 * Math.min(1, worth(st.dmg))), ground: groundAt }, dt);
     st.brk = brk || !!st.aeb; hits(b); st.x = b.x; st.z = b.z; st.yaw = b.yaw; st.v = b.u; st.acc = b.ax; st.lat = b.ay; if (st.fuel > 0 && !st.rental) st.fuel = Math.max(0, st.fuel - Math.abs(b.u) * dt * .024 - dt * .01);
     for (const k of ['kf', 'kl']) if (b[k]) { if (k === 'kf') st.pitV -= clamp(b.kf, -9, 9) * .05; else st.rolV += clamp(b.kl, -7, 7) * .07; b[k] = 0; }
     // صوت الكاوتش وهو بيزحلق
@@ -416,7 +417,7 @@ export function initTrip(ctx) {
   function raceCar(color, dark) { const C = buildCar({ color }); if (dark) C.root.traverse(o => { if (o.isMesh && o.material === carMats().glass) { o.material = o.material.clone(); o.material.opacity = .82; } }); return C; }
   function envFor(C, night) { const a = car; car = C; try { setEnv(night); } finally { car = a; } }
   const beam = C => { const s = ctx.spot(new VLight('#fff0d0', 0, 60, .62, .55, 1.25)); s.position.set(0, .8, 2.9); s.target.position.set(0, 0, 19); C.root.add(s, s.target); return s; };
-  return { seatIn, raceCar, dress: dressCar, rain: { initRain, wetRoad, muAt }, fxKit: { carFx, newBox, shift, rev }, beam, glow, unglow, tex: () => ({ road: roadTex(), pave: paveTex() }), envFor, start, update, quit, setNight() { }, get active() { return !!st; }, get driver() { return st?.driver; }, get wx() { return wx; }, get st() { return st; }, get car() { return car; }, get traffic() { return traffic; }, get city() { return city; }, build: () => { if (!city) build(); }, finish, leave,
+  return { seatIn, raceCar, dress: dressCar, rain: { initRain, wetRoad, muAt }, applyLook, powOf, fxKit: { carFx, newBox, shift, rev }, beam, glow, unglow, tex: () => ({ road: roadTex(), pave: paveTex() }), envFor, start, update, quit, setNight() { }, get active() { return !!st; }, get driver() { return st?.driver; }, get wx() { return wx; }, get st() { return st; }, get car() { return car; }, get traffic() { return traffic; }, get city() { return city; }, build: () => { if (!city) build(); }, finish, leave,
     groups: () => [city && city.g, car && car.root].filter(Boolean),
     async warm() { for (const lod of [1, 2]) for (const k of KN) { if (city) return; await new Promise(r => setTimeout(r, 60)); trafficGeo(k, lod); } } };
 }

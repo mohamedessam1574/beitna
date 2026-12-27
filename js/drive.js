@@ -213,13 +213,14 @@ export function initDrive(ctx) {
   /* ---------------- البداية والنهاية ---------------- */
   let unsub = null, unHonk = null;
   let unRace = null;
-  function start({ dest, name, icon, driver, seed, t0, race }) {
+  function start({ dest, name, icon, driver, seed, t0, race, look: gar }) {
     if (!built) build();
     ctx.icon = icon;
     built.g.visible = true; signText(`${icon} ${name}`);
     const z = 6;
     const lane = race ? LANES[race.lane] : LANES[0];
     st = { race, dest, driver, seed, t0, x: cx(z) + lane, z, yaw: roadYaw(z), v: 0, wheel: 0, steer: 0, in: {}, crashes: 0, pubT: 0, arrived: false, shake: 0, b: newCar(cx(z) + lane, z, roadYaw(z)), H: [0, 0, 0, 0], hq: [0, 0, 0, 0], box: built.K.newBox(), bob: 0, bobV: 0, pit: 0, pitV: 0, rol: 0, rolV: 0, acc: 0, lat: 0, wheelA: 0, remote: null, el: 0, cam: 0, gear: 1 };
+    ctx.trip().applyLook(built.hero, gar); st.pow = 1.5 * (1 + (ctx.trip().powOf(gar) - 1) * .4);
     st.lv = race && (Math.floor(seed) % 4 === 0) ? 2 : ctx.rain ? ctx.rain() : 0; ctx.dry && ctx.dry(); built.wx.reset(st.lv); if (st.lv) { if (!built.gl) { built.gl = built.wx.glass(built.hero); ctx.trip().rain.wetRoad(built.road); } ctx.wetSky(.5 + .18 * st.lv); scene.fog.near = 18; scene.fog.far = 180; ctx.loopOn('car_rain', 'rain', { vol: .3 + st.lv * .15 }); ctx.toast('بتمطر، الطريق بيزحلق', 2600); }
     st.dmg = parse(''); st.rdmg = ''; built.hero.kit.set(st.dmg); built.rv.kit.set(st.dmg);
     built.car.position.set(st.x, 0, st.z); built.car.rotation.y = st.yaw;
@@ -280,7 +281,7 @@ export function initDrive(ctx) {
       let cs = 0; if (sp > 4 && !hand && Math.abs(b.rs || 0) > .12) cs = -clamp((Math.abs(b.rs) - .12) * .8, 0, .32) * Math.sign(b.rs);
       const mu = ctx.trip().rain.muAt(st.lv, built.wx.wet, sp); st.steer += (clamp(st.wheel * lockAt(sp, mu) + st.help + cs, -.6, .6) - st.steer) * Math.min(1, dt * 11); st.wheelA = (st.wheel + st.help * 1.2 + cs * 1.4) * 4.2;
       const back = st.gr === -1, trq = built.K.shift(st.box, b.u, b.thr, st.gr, dt); if (st.box.kick) { st.pitV += st.box.kick * .1; ctx.sfx('latch', { vol: .4, rate: .8 }); }
-      stepCar(b, { mu, trq, hand, gas: back ? 1 : gas ? 1 : 0, brk: holding || (brake && !back) ? 1 : 0, steer: st.steer, gear: st.gr, pow: 1.5, hold: holding || (brake && !back), ground }, dt);
+      stepCar(b, { mu, trq, hand, gas: back ? 1 : gas ? 1 : 0, brk: holding || (brake && !back) ? 1 : 0, steer: st.steer, gear: st.gr, pow: st.pow, hold: holding || (brake && !back), ground }, dt);
       hits(b, t); st.x = b.x; st.z = b.z; st.yaw = b.yaw; st.v = b.u; st.acc = b.ax; st.lat = b.ay; for (let i = 0; i < 4; i++) st.H[i] = b.h[i];
       if (b.kf) { st.pitV -= clamp(b.kf, -9, 9) * .05; b.kf = 0; } if (b.kl) { st.rolV += clamp(b.kl, -7, 7) * .07; b.kl = 0; }
       if (b.slip > .15 && sp > 2.5) { st.skT = st.el; if (!st.skid) { st.skid = 1; ctx.loopOn && ctx.loopOn('car_skid', 'skid', { vol: .5 }); } } else if (st.skid && st.el - st.skT > .12) { st.skid = 0; ctx.loopOff && ctx.loopOff('car_skid', .15); }

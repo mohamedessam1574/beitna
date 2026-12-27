@@ -3,7 +3,7 @@ on: { push: { branches: [wip-coasterrun] } }
 permissions: { contents: write }
 jobs:
   mac:
-    strategy: { fail-fast: false, matrix: { include: [ { os: macos-26, out: co26 }, { os: macos-15, out: co15 }, { os: macos-15-intel, out: coi15 } ] } }
+    strategy: { fail-fast: false, matrix: { include: [ { os: macos-15, out: co15w, e: webkit }, { os: macos-15, out: co15c, e: chromium } ] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     steps:
@@ -14,7 +14,7 @@ jobs:
           npm i --silent; npx playwright install webkit chromium > /dev/null 2>&1
           sysctl -n machdep.cpu.brand_string hw.ncpu
           P=9100; for t in v196 new; do P=$((P+1)); LAT=60 node srv.mjs $P $PWD/games/$t & done; sleep 2
-          for e in webkit chromium; do node co.mjs $e 9101 v196 solo; node co.mjs $e 9102 new solo; node co.mjs $e 9102 new duo; curl -s http://127.0.0.1:9102/__reset; HOUR=21 node co.mjs $e 9102 night duo; done 2>&1 | tee out/co.log
+          e=${{ matrix.e }}; for h in 15 21; do HOUR=$h node co.mjs $e 9102 new$h duo || true; done 2>&1 | tee out/co.log
       - if: always()
         run: bash publish.sh ${{ matrix.out }}
         env: { GH_TOKEN: "${{ github.token }}" }

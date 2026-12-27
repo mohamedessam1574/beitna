@@ -2,7 +2,7 @@
 // فستان خروج، عباية. كل قطعة متفصّلة على جسم الشخصية نفسها (نفس العضم) فبتتحرك معاها في المشي والقعدة،
 // والجيبة الطويلة نازلة لحد الرجلين وبتمشي مع متوسط الرجلين عشان متتقطعش زي البنطلون.
 import * as THREE from 'three';
-import { bodyOf, infoOf, rigid } from './wear.js?v=211';
+import { bodyOf, infoOf, rigid } from './wear.js?v=212';
 
 const _v = new THREE.Vector3(), _c = new THREE.Color(), _o = new THREE.Vector3();
 const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -363,6 +363,8 @@ const SPECS = {
   },
 };
 
+// ليلة الرعب بتضيف قطعها هنا وقت ما تتحمّل (nightlady.js)
+export const NIGHT_GAR = { SPECS, shell, skirt, rigid, MAT, sstep, rnd };
 const SKIN = { rb_m_1: '#bb846d', rb_m_2: '#cd977b', rb_m_3: '#cd977b', rb_m_4: '#835642', rb_f_1: '#d4a18a', rb_f_2: '#d3a088', rb_f_3: '#d4a18a', rb_f_4: '#cd9177', rb_f_5: '#c48f6e' };
 
 // الرجل اللي تحت الجيبة مبتترسمش (محدش شايفها)، فالركبة مبتخرقش القماش وانت ماشي أو قاعد (نسخة 151)

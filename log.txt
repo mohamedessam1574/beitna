@@ -1,0 +1,25 @@
+chromium 28s in E6VJKW
+chromium 51s hold after TIMEOUT مش عارف ألحقها، خليها تقف 😄
+chromium 94s lifted A [null,false,null,"idle","-3.01,0.00,8.78","idle","-1.90,0.00,8.80"] B [null,false,null,"idle","-1.90,0.00,8.80","idle","-3.01,0.00,8.78"]
+chromium 100s fps lift a 0.9 p95 2451 max 2683
+chromium 100s fps lift b 0.8 p95 2401 max 3446
+chromium 107s her joystick A [null,false,null,"idle","-3.01,0.00,8.78","idle","-1.90,0.00,8.80"] B [null,false,null,"idle","-1.90,0.00,8.80","idle","-3.01,0.00,8.78"]
+chromium 134s walk A [null,false,null,"walk","-3.30,0.00,8.35","idle","-1.90,0.00,8.80"] B [null,false,null,"idle","-1.90,0.00,8.80","idle","-3.38,0.00,8.25"]
+chromium 134s fps walk a 0.7 p95 2809 max 3461
+chromium 134s fps walk b 0.7 p95 2753 max 2801
+chromium 134s btn [0,0,null]
+chromium 136s after tap false طنط بتكلّم محمد في التليفون
+chromium 143s freed 0 A 0
+chromium 143s floor A [null,false,null,"idle","-3.30,0.00,8.35","idle","-1.90,0.00,8.80"] B [null,false,null,"idle","-1.90,0.00,8.80","idle","-3.30,0.00,8.35"]
+chromium 155s emote btn true B: false
+chromium 174s hold after TIMEOUT مش عارف ألحقها، خليها تقف 😄
+chromium 251s bed A [null,false,null,"walk","-3.88,0.00,6.68","idle","-1.00,0.00,3.00"] B [null,false,null,"idle","-1.00,0.00,3.00","walk","-3.88,0.00,6.79"]
+chromium 260s up A [null,false,null,"walk","-3.88,0.00,5.76","idle","-1.00,0.00,3.00"] B [null,false,null,"idle","-1.00,0.00,3.00","walk","-3.88,0.00,5.85"]
+chromium 289s hold after TIMEOUT 🎁 في هدية مستنياكم على الباب!
+chromium 291s sofa A [null,false,null,"walk","-2.38,0.00,4.88","idle","-3.80,0.00,4.90"] B [null,false,null,"idle","-3.80,0.00,4.90","walk","-2.39,0.00,4.88"]
+chromium 322s hold after TIMEOUT 🎁 في هدية مستنياكم على الباب!
+chromium 322s fps all a 0.7 p95 2722 max 3327
+chromium 322s fps all b 0.7 p95 3197 max 4278
+chromium 323s he left -> free after 0
+chromium 324s B idle -1.90
+chromium 326s errs []

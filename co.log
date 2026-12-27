@@ -1,0 +1,218 @@
+v196 webkit solo info Apple GPU | true | 3 | 428x926 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15
+v196 webkit solo house {"n":345,"fps":57.1,"p50":17,"p95":23,"p99":40,"max":54,"over50":0,"js":5.4} gaps[ms,js,links,texMB,bufMB] []
+v196 webkit solo enter {"n":281,"fps":31,"p50":17,"p95":45,"p99":645,"max":782,"over50":10,"js":6.5} gaps[ms,js,links,texMB,bufMB] [[782,50,3,"0.0","11.5"],[654,3,0,"0.0","0.0"],[645,293,0,"42.4","0.1"],[481,3,0,"0.0","0.0"],[352,10,0,"0.0","0.0"],[320,6,0,"0.0","0.0"]]
+v196 webkit solo fair {"n":463,"fps":57.7,"p50":17,"p95":22,"p99":55,"max":84,"over50":4,"js":4.5} gaps[ms,js,links,texMB,bufMB] [[84,3,0,"0.0","0.0"],[64,5,0,"0.0","0.0"],[61,4,0,"0.0","0.0"],[59,5,0,"0.0","0.0"]]
+v196 webkit solo dur 38.5
+v196 webkit solo ride-2 {"n":245,"fps":59.7,"p50":17,"p95":19,"p99":28,"max":32,"over50":0,"js":4.2} gaps[ms,js,links,texMB,bufMB] []
+v196 webkit solo ride2 {"n":239,"fps":58.4,"p50":17,"p95":22,"p99":35,"max":69,"over50":1,"js":4.7} gaps[ms,js,links,texMB,bufMB] [[69,61,0,"0.0","0.0"]]
+v196 webkit solo ride6 {"n":238,"fps":59.3,"p50":17,"p95":21,"p99":32,"max":33,"over50":0,"js":3.9} gaps[ms,js,links,texMB,bufMB] []
+v196 webkit solo ride10 {"n":239,"fps":59.8,"p50":17,"p95":19,"p99":29,"max":43,"over50":0,"js":3.7} gaps[ms,js,links,texMB,bufMB] []
+v196 webkit solo ride14 {"n":241,"fps":60,"p50":17,"p95":18,"p99":24,"max":30,"over50":0,"js":3.6} gaps[ms,js,links,texMB,bufMB] []
+v196 webkit solo ride18 {"n":238,"fps":59.3,"p50":17,"p95":19,"p99":37,"max":44,"over50":0,"js":4.2} gaps[ms,js,links,texMB,bufMB] []
+v196 webkit solo ride22 {"n":239,"fps":59.2,"p50":17,"p95":21,"p99":31,"max":38,"over50":0,"js":4} gaps[ms,js,links,texMB,bufMB] []
+v196 webkit solo ride26 {"n":239,"fps":59.5,"p50":17,"p95":21,"p99":31,"max":34,"over50":0,"js":4.7} gaps[ms,js,links,texMB,bufMB] []
+v196 webkit solo ride30 {"n":238,"fps":59.2,"p50":17,"p95":23,"p99":30,"max":32,"over50":0,"js":4.4} gaps[ms,js,links,texMB,bufMB] []
+v196 webkit solo ride34 {"n":229,"fps":56.7,"p50":17,"p95":29,"p99":41,"max":65,"over50":1,"js":4.2} gaps[ms,js,links,texMB,bufMB] [[65,6,0,"0.0","0.0"]]
+v196 webkit solo RIDE1 {"n":2384,"fps":59.1,"p50":17,"p95":21,"p99":32,"max":69,"over50":2,"js":4.2} gaps[ms,js,links,texMB,bufMB] [[69,61,0,"0.0","0.0"],[65,6,0,"0.0","0.0"]]
+v196 webkit solo dur 38.5
+v196 webkit solo RIDE2 {"n":2379,"fps":59.3,"p50":17,"p95":19,"p99":30,"max":56,"over50":1,"js":3.6} gaps[ms,js,links,texMB,bufMB] [[56,7,0,"0.0","0.0"]]
+v196 webkit solo mem [731,105,51] [733,105,51]
+v196 webkit solo a errs null
+new webkit solo info Apple GPU | true | 3 | 428x926 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15
+new webkit solo house {"n":356,"fps":59.1,"p50":17,"p95":21,"p99":30,"max":46,"over50":0,"js":4.7} gaps[ms,js,links,texMB,bufMB] []
+new webkit solo enter {"n":346,"fps":38.3,"p50":17,"p95":40,"p99":372,"max":735,"over50":15,"js":5.5} gaps[ms,js,links,texMB,bufMB] [[735,148,5,"8.4","21.0"],[416,3,0,"0.0","0.0"],[408,1,0,"0.0","0.0"],[372,15,0,"0.0","0.0"],[350,164,0,"42.4","0.1"],[184,3,0,"0.0","0.0"]]
+new webkit solo fair {"n":470,"fps":58.5,"p50":17,"p95":23,"p99":37,"max":45,"over50":0,"js":4} gaps[ms,js,links,texMB,bufMB] []
+new webkit solo dur 80.4
+new webkit solo ride-2 {"n":247,"fps":60.2,"p50":17,"p95":18,"p99":21,"max":22,"over50":0,"js":4.2} gaps[ms,js,links,texMB,bufMB] []
+new webkit solo ride2 {"n":243,"fps":60,"p50":17,"p95":18,"p99":19,"max":22,"over50":0,"js":4.1} gaps[ms,js,links,texMB,bufMB] []
+new webkit solo ride6 {"n":241,"fps":60,"p50":17,"p95":19,"p99":19,"max":20,"over50":0,"js":3.7} gaps[ms,js,links,texMB,bufMB] []
+new webkit solo ride10 {"n":237,"fps":59,"p50":17,"p95":20,"p99":23,"max":66,"over50":1,"js":3.9} gaps[ms,js,links,texMB,bufMB] [[66,7,0,"0.0","0.0"]]
+new webkit solo ride14 {"n":240,"fps":60,"p50":17,"p95":18,"p99":19,"max":23,"over50":0,"js":4.2} gaps[ms,js,links,texMB,bufMB] []
+new webkit solo ride18 {"n":241,"fps":60,"p50":17,"p95":19,"p99":20,"max":20,"over50":0,"js":3.8} gaps[ms,js,links,texMB,bufMB] []
+new webkit solo ride22 {"n":240,"fps":60,"p50":17,"p95":19,"p99":20,"max":20,"over50":0,"js":3.9} gaps[ms,js,links,texMB,bufMB] []
+new webkit solo ride26 {"n":234,"fps":58.3,"p50":17,"p95":19,"p99":54,"max":73,"over50":2,"js":4} gaps[ms,js,links,texMB,bufMB] [[73,59,0,"0.0","0.0"],[59,2,0,"0.0","0.0"]]
+new webkit solo ride30 {"n":241,"fps":60,"p50":17,"p95":19,"p99":22,"max":26,"over50":0,"js":3.7} gaps[ms,js,links,texMB,bufMB] []
+new webkit solo ride34 {"n":241,"fps":60,"p50":17,"p95":20,"p99":22,"max":24,"over50":0,"js":3.1} gaps[ms,js,links,texMB,bufMB] []
+new webkit solo ride38 {"n":233,"fps":58.3,"p50":17,"p95":19,"p99":23,"max":129,"over50":1,"js":3.4} gaps[ms,js,links,texMB,bufMB] [[129,37,0,"0.0","0.0"]]
+new webkit solo ride43 {"n":240,"fps":59.8,"p50":17,"p95":20,"p99":22,"max":26,"over50":0,"js":3.5} gaps[ms,js,links,texMB,bufMB] []
+new webkit solo ride47 {"n":241,"fps":59.8,"p50":16,"p95":20,"p99":22,"max":39,"over50":0,"js":4.3} gaps[ms,js,links,texMB,bufMB] []
+new webkit solo ride51 {"n":241,"fps":60,"p50":17,"p95":19,"p99":20,"max":20,"over50":0,"js":4} gaps[ms,js,links,texMB,bufMB] []
+new webkit solo ride55 {"n":241,"fps":60,"p50":17,"p95":19,"p99":24,"max":33,"over50":0,"js":3.4} gaps[ms,js,links,texMB,bufMB] []
+new webkit solo ride59 {"n":240,"fps":60,"p50":17,"p95":19,"p99":20,"max":21,"over50":0,"js":3.4} gaps[ms,js,links,texMB,bufMB] []
+new webkit solo ride63 {"n":240,"fps":60,"p50":17,"p95":19,"p99":21,"max":23,"over50":0,"js":4.2} gaps[ms,js,links,texMB,bufMB] []
+new webkit solo ride67 {"n":241,"fps":60,"p50":17,"p95":19,"p99":20,"max":21,"over50":0,"js":3.8} gaps[ms,js,links,texMB,bufMB] []
+new webkit solo ride71 {"n":241,"fps":60,"p50":17,"p95":19,"p99":20,"max":20,"over50":0,"js":4.2} gaps[ms,js,links,texMB,bufMB] []
+new webkit solo ride75 {"n":241,"fps":60,"p50":17,"p95":19,"p99":19,"max":20,"over50":0,"js":4} gaps[ms,js,links,texMB,bufMB] []
+new webkit solo ride79 {"n":238,"fps":59.5,"p50":17,"p95":19,"p99":22,"max":35,"over50":0,"js":4.1} gaps[ms,js,links,texMB,bufMB] []
+new webkit solo RIDE1 {"n":5041,"fps":59.8,"p50":17,"p95":19,"p99":21,"max":129,"over50":4,"js":3.8} gaps[ms,js,links,texMB,bufMB] [[129,37,0,"0.0","0.0"],[73,59,0,"0.0","0.0"],[66,7,0,"0.0","0.0"],[59,2,0,"0.0","0.0"]]
+new webkit solo dur 80.4
+new webkit solo RIDE2 {"n":5046,"fps":59.9,"p50":17,"p95":19,"p99":20,"max":55,"over50":0,"js":3.8} gaps[ms,js,links,texMB,bufMB] []
+new webkit solo mem [725,109,57] [730,109,58]
+new webkit solo a errs null
+new webkit duo info Apple GPU | true | 2 | 428x926 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15
+new webkit duo seats [{"id":"coast","sp":0,"t0":1798337692.092,"k":0,"hits":0,"solo":false,"cr":1798337692.092},{"id":"coast","sp":1,"t0":1798337692.092,"k":0,"hits":0,"solo":false,"cr":1798337692.092}]
+new webkit duo up true
+new webkit duo t 4 clock gap 0.004 "شجاعتك\n5\n0\nرارا\n" "شجاعتك\n0\n5\nمحمد\nارفع إيديك تاخد نقط شجاعة\n"
+new webkit duo t 12 clock gap -0.001 "شجاعتك\n13\n0\nرارا\n" "شجاعتك\n0\n13\nمحمد\n"
+new webkit duo b up true
+new webkit duo t 24 clock gap -0.003 "شجاعتك\n40\n0\nرارا\n" "شجاعتك\n0\n40\nمحمد\n"
+new webkit duo t 27.6 clock gap -0.006 "شجاعتك\n112\n72\nرارا\n" "شجاعتك\n73\n113\nمحمد\n"
+new webkit duo t 28.6 clock gap 0.007 "شجاعتك\n190\n150\nرارا\n" "شجاعتك\n150\n190\nمحمد\n"
+new webkit duo t 33 clock gap 0.000 "شجاعتك\n257\n217\nرارا\n" "شجاعتك\n217\n258\nمحمد\n"
+new webkit duo t 38.5 clock gap -0.004 "شجاعتك\n290\n250\nرارا\n" "شجاعتك\n250\n290\nمحمد\n"
+new webkit duo t 41.1 clock gap -0.004 "شجاعتك\n298\n258\nرارا\n" "شجاعتك\n258\n298\nمحمد\n"
+new webkit duo re-up a true
+new webkit duo t 42.5 clock gap 0.005 "شجاعتك\n298\n258\nرارا\n" "شجاعتك\n258\n298\nمحمد\n"
+new webkit duo t 46.5 clock gap 0.000 "شجاعتك\n370\n258\nرارا\n" "شجاعتك\n258\n370\nمحمد\n"
+new webkit duo t 50 clock gap -0.003 "شجاعتك\n394\n258\nرارا\n" "شجاعتك\n258\n394\nمحمد\n"
+new webkit duo t 54.5 clock gap -0.005 "شجاعتك\n549\n258\nرارا\n" "شجاعتك\n258\n550\nمحمد\n"
+new webkit duo t 58 clock gap -0.004 "شجاعتك\n646\n258\nرارا\n" "شجاعتك\n258\n647\nمحمد\n"
+new webkit duo t 62 clock gap -0.006 "شجاعتك\n703\n258\nرارا\n" "شجاعتك\n258\n704\nمحمد\n"
+new webkit duo t 66 clock gap -0.003 "شجاعتك\n757\n258\nرارا\n" "شجاعتك\n258\n757\nمحمد\n"
+new webkit duo t 72 clock gap -0.002 "شجاعتك\n805\n258\nرارا\n" "شجاعتك\n258\n805\nمحمد\n"
+new webkit duo t 78 clock gap -0.005 "شجاعتك\n839\n258\nرارا\n" "شجاعتك\n258\n839\nمحمد\n"
+new webkit duo a card ["screen","إنت الأشجع\n\n\nإنت\n845\nرارا\n258\nالصورة اتحفظت في الألبوم.\n\nاحفظها على موبايلك\nلفة كمان\nكفاية كدا\n"]
+new webkit duo b card ["screen","محمد الأشجع\n\nمحمد\n845\nإنت\n258\nالصورة اتحفظت في الألبوم.\nاحفظها على موبايلك\nلفة كمان\nكفاية كدا\n"]
+new webkit duo album ["/houses/T2CCJC/album","{\"trip_fair\":{\"text\":\"أول خروجة الملاهي 🎡\",\"t\":1798337430598},\"rmy57oywm\":{\"text\":\"قطر الموت، محمد\",\"t\":1798337544789,\"ph\":\"rmy57oywm\"},\"rmy57qzpr\":{\"text\":\"قطر الموت، محمد\",\"t\":1798337639135,\"ph\":\"rmy57qzpr\"}}","/houses/T2CCJC/albumph",["rmy57oywm:75087","rmy57qzpr:76371"],"/houses/8V3BBS/album","{\"trip_fair\":{\"text\":\"أول خروجة الملاهي 🎡\",\"t\":1798337663971},\"rmy57tvwc\":{\"text\":\"قطر الموت، محمد ورارا\",\"t\":1798337774171,\"ph\":\"rmy57tvwc\"}}","/houses/8V3BBS/albumph",["rmy57tvwc:74579"]]
+new webkit duo a all {"n":7263,"fps":50.5,"p50":17,"p95":25,"p99":99,"max":945,"over50":118,"js":5.7} gaps[ms,js,links,texMB,bufMB] [[945,2,1,"5.0","0.0"],[803,0,0,"0.0","0.0"],[792,275,20,"17.3","6.4"],[714,5,0,"0.0","0.0"],[713,62,1,"0.0","0.0"],[663,21,0,"0.0","0.0"]]
+new webkit duo b all {"n":7151,"fps":52.3,"p50":17,"p95":23,"p99":62,"max":847,"over50":76,"js":5.7} gaps[ms,js,links,texMB,bufMB] [[847,304,20,"17.3","6.5"],[826,80,3,"0.0","19.7"],[709,7,0,"0.0","0.0"],[693,8,0,"0.0","0.0"],[690,6,0,"0.0","0.0"],[649,11,3,"0.0","0.0"]]
+new webkit duo a errs null
+new webkit duo b errs null
+oknight webkit duo info Apple GPU | true | 2 | 428x926 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15
+night webkit duo seats [{"id":"coast","sp":0,"t0":1798337837.005,"k":0,"hits":0,"solo":false,"cr":1798337837.005},{"id":"coast","sp":1,"t0":1798337837.005,"k":0,"hits":0,"solo":false,"cr":1798337837.005}]
+night webkit duo up true
+night webkit duo t 4 clock gap -0.005 "شجاعتك\n5\n0\nرارا\n" "شجاعتك\n0\n5\nمحمد\nارفع إيديك تاخد نقط شجاعة\n"
+night webkit duo t 12 clock gap -0.002 "شجاعتك\n13\n0\nرارا\n" "شجاعتك\n0\n13\nمحمد\n"
+night webkit duo b up true
+night webkit duo t 24 clock gap -0.016 "شجاعتك\n40\n0\nرارا\n" "شجاعتك\n0\n40\nمحمد\n"
+night webkit duo t 27.6 clock gap -0.001 "شجاعتك\n82\n42\nرارا\n" "شجاعتك\n43\n84\nمحمد\n"
+night webkit duo t 28.6 clock gap 0.000 "شجاعتك\n152\n111\nرارا\n" "شجاعتك\n113\n153\nمحمد\n"
+night webkit duo t 33 clock gap 0.000 "شجاعتك\n255\n214\nرارا\n" "شجاعتك\n215\n255\nمحمد\n"
+night webkit duo t 38.5 clock gap 0.003 "شجاعتك\n291\n251\nرارا\n" "شجاعتك\n251\n292\nمحمد\n"
+night webkit duo t 41.1 clock gap -0.003 "شجاعتك\n298\n258\nرارا\n" "شجاعتك\n258\n298\nمحمد\n"
+night webkit duo re-up a true
+night webkit duo t 42.5 clock gap 0.000 "شجاعتك\n298\n258\nرارا\n" "شجاعتك\n258\n298\nمحمد\n"
+night webkit duo t 46.5 clock gap 0.000 "شجاعتك\n370\n258\nرارا\n" "شجاعتك\n258\n371\nمحمد\n"
+night webkit duo t 50 clock gap -0.005 "شجاعتك\n393\n258\nرارا\n" "شجاعتك\n258\n393\nمحمد\n"
+night webkit duo t 54.5 clock gap 0.007 "شجاعتك\n549\n258\nرارا\n" "شجاعتك\n258\n550\nمحمد\n"
+night webkit duo t 58 clock gap 0.003 "شجاعتك\n652\n258\nرارا\n" "شجاعتك\n258\n653\nمحمد\n"
+night webkit duo t 62 clock gap 0.009 "شجاعتك\n697\n258\nرارا\n" "شجاعتك\n258\n697\nمحمد\n"
+night webkit duo t 66 clock gap 0.000 "شجاعتك\n752\n258\nرارا\n" "شجاعتك\n258\n752\nمحمد\n"
+night webkit duo t 72 clock gap 0.000 "شجاعتك\n805\n258\nرارا\n" "شجاعتك\n258\n805\nمحمد\n"
+night webkit duo t 78 clock gap 0.003 "شجاعتك\n838\n258\nرارا\n" "شجاعتك\n258\n838\nمحمد\n"
+night webkit duo a card ["screen","إنت الأشجع\n\n\nإنت\n844\nرارا\n258\nالصورة اتحفظت في الألبوم.\n\nاحفظها على موبايلك\nلفة كمان\nكفاية كدا\n"]
+night webkit duo b card ["screen","محمد الأشجع\n\nمحمد\n844\nإنت\n258\nالصورة اتحفظت في الألبوم.\nاحفظها على موبايلك\nلفة كمان\nكفاية كدا\n"]
+night webkit duo album ["/houses/HDBXSY/album","{\"trip_fair\":{\"text\":\"أول خروجة الملاهي 🎡\",\"t\":1798337808301},\"rmy57wzpp\":{\"text\":\"قطر الموت، رارا ومحمد\",\"t\":1798337919079,\"ph\":\"rmy57wzpp\"}}","/houses/HDBXSY/albumph",["rmy57wzpp:71375"]]
+night webkit duo a all {"n":7391,"fps":52.7,"p50":17,"p95":22,"p99":82,"max":819,"over50":93,"js":5.8} gaps[ms,js,links,texMB,bufMB] [[819,274,21,"19.4","6.4"],[773,5,0,"0.0","0.0"],[545,82,4,"0.0","0.0"],[528,7,0,"0.0","0.0"],[501,103,1,"8.4","20.2"],[490,7,0,"0.0","0.8"]]
+night webkit duo b all {"n":7296,"fps":54.4,"p50":17,"p95":22,"p99":54,"max":952,"over50":69,"js":5.9} gaps[ms,js,links,texMB,bufMB] [[952,115,1,"0.1","0.0"],[675,220,21,"17.3","6.6"],[598,89,1,"8.4","20.2"],[363,63,0,"0.0","0.0"],[343,2,0,"0.0","0.0"],[283,157,0,"4.2","0.0"]]
+night webkit duo a errs null
+night webkit duo b errs null
+v196 chromium solo info ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version) | true | 3 | 428x926 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.7390.37 Safari/537.36
+v196 chromium solo house {"n":137,"fps":22.9,"p50":35.3,"p95":111,"p99":129.1,"max":130,"over50":40,"js":7.1} gaps[ms,js,links,texMB,bufMB] [[130,7,0,"0.0","0.0"],[129,7,0,"0.0","0.0"],[129,8,0,"0.0","0.0"],[127,8,0,"0.0","0.0"],[115,7,0,"0.0","0.0"],[114,9,0,"0.0","0.0"]]
+v196 chromium solo enter {"n":232,"fps":25.8,"p50":23.1,"p95":116.1,"p99":127,"max":230,"over50":52,"js":5.2} gaps[ms,js,links,texMB,bufMB] [[230,7,0,"0.0","0.0"],[139,2,0,"0.0","0.0"],[127,6,0,"0.0","0.0"],[127,6,0,"0.0","0.0"],[122,8,0,"0.0","0.0"],[120,5,0,"0.0","0.0"]]
+v196 chromium solo fair {"n":179,"fps":22.5,"p50":36.1,"p95":107.2,"p99":131,"max":137,"over50":53,"js":6} gaps[ms,js,links,texMB,bufMB] [[137,4,0,"0.0","0.0"],[131,9,0,"0.0","0.0"],[126,8,0,"0.0","0.0"],[124,9,0,"0.0","0.0"],[122,5,0,"0.0","0.0"],[112,8,0,"0.0","0.0"]]
+v196 chromium solo dur 38.5
+v196 chromium solo ride-2 {"n":95,"fps":24.1,"p50":28.1,"p95":103.1,"p99":137,"max":137,"over50":26,"js":6.7} gaps[ms,js,links,texMB,bufMB] [[137,7,0,"0.0","0.0"],[136,7,0,"0.0","0.0"],[124,13,0,"0.0","0.0"],[105,4,0,"0.0","0.0"],[103,9,0,"0.0","0.0"],[103,6,0,"0.0","0.0"]]
+v196 chromium solo ride2 {"n":84,"fps":21.2,"p50":36.2,"p95":118.1,"p99":128.4,"max":128,"over50":28,"js":5.6} gaps[ms,js,links,texMB,bufMB] [[128,6,0,"0.0","0.0"],[127,4,0,"0.0","0.0"],[123,6,0,"0.0","0.0"],[121,3,0,"0.0","0.0"],[118,3,0,"0.0","0.0"],[109,3,0,"0.0","0.0"]]
+v196 chromium solo ride6 {"n":78,"fps":19.8,"p50":43.2,"p95":108.7,"p99":118.8,"max":119,"over50":33,"js":7.2} gaps[ms,js,links,texMB,bufMB] [[119,8,0,"0.0","0.0"],[111,6,0,"0.0","0.0"],[110,7,0,"0.0","0.0"],[109,7,0,"0.0","0.0"],[108,3,0,"0.0","0.0"],[106,6,0,"0.0","0.0"]]
+v196 chromium solo ride10 {"n":83,"fps":21.2,"p50":40.4,"p95":121.1,"p99":144.9,"max":145,"over50":28,"js":6.8} gaps[ms,js,links,texMB,bufMB] [[145,8,0,"0.0","0.0"],[137,4,0,"0.0","0.0"],[132,4,0,"0.0","0.0"],[128,6,0,"0.0","0.0"],[121,5,0,"0.0","0.0"],[113,8,0,"0.0","0.0"]]
+v196 chromium solo ride14 {"n":81,"fps":20.7,"p50":37.3,"p95":109.7,"p99":146.3,"max":146,"over50":28,"js":6.1} gaps[ms,js,links,texMB,bufMB] [[146,6,0,"0.0","0.0"],[144,3,0,"0.0","0.0"],[127,8,0,"0.0","0.0"],[118,6,0,"0.0","0.0"],[110,7,0,"0.0","0.0"],[106,11,0,"0.0","0.0"]]
+v196 chromium solo ride18 {"n":97,"fps":24.7,"p50":25.7,"p95":103.8,"p99":119.4,"max":119,"over50":27,"js":7} gaps[ms,js,links,texMB,bufMB] [[119,8,0,"0.0","0.0"],[112,9,0,"0.0","0.0"],[109,8,0,"0.0","0.0"],[104,6,0,"0.0","0.0"],[104,5,0,"0.0","0.0"],[101,4,0,"0.0","0.0"]]
+v196 chromium solo ride22 {"n":78,"fps":20.2,"p50":43.3,"p95":110.8,"p99":142.2,"max":142,"over50":28,"js":7.6} gaps[ms,js,links,texMB,bufMB] [[142,5,0,"0.0","0.0"],[138,8,0,"0.0","0.0"],[116,8,0,"0.0","0.0"],[111,6,0,"0.0","0.0"],[110,8,0,"0.0","0.0"],[106,7,0,"0.0","0.0"]]
+v196 chromium solo ride26 {"n":91,"fps":23.3,"p50":31.5,"p95":117.9,"p99":147.1,"max":147,"over50":27,"js":6.6} gaps[ms,js,links,texMB,bufMB] [[147,2,0,"0.0","0.0"],[143,4,0,"0.0","0.0"],[130,2,0,"0.0","0.0"],[121,7,0,"0.0","0.0"],[118,5,0,"0.0","0.0"],[110,5,0,"0.0","0.0"]]
+v196 chromium solo ride30 {"n":91,"fps":22.9,"p50":31.4,"p95":110.1,"p99":130.3,"max":130,"over50":28,"js":7.2} gaps[ms,js,links,texMB,bufMB] [[130,6,0,"0.0","0.0"],[112,8,0,"0.0","0.0"],[111,5,0,"0.0","0.0"],[111,9,0,"0.0","0.0"],[110,9,0,"0.0","0.0"],[110,9,0,"0.0","0.0"]]
+v196 chromium solo ride34 {"n":89,"fps":22.8,"p50":31.9,"p95":122.3,"p99":137.2,"max":137,"over50":26,"js":6.3} gaps[ms,js,links,texMB,bufMB] [[137,2,0,"0.0","0.0"],[133,9,0,"0.0","0.0"],[129,5,0,"0.0","0.0"],[127,9,0,"0.0","0.0"],[122,4,0,"0.0","0.0"],[107,6,0,"0.0","0.0"]]
+v196 chromium solo RIDE1 {"n":866,"fps":22.1,"p50":34.1,"p95":109.8,"p99":137,"max":147,"over50":278,"js":6.7} gaps[ms,js,links,texMB,bufMB] [[147,2,0,"0.0","0.0"],[146,6,0,"0.0","0.0"],[145,8,0,"0.0","0.0"],[144,3,0,"0.0","0.0"],[143,4,0,"0.0","0.0"],[142,5,0,"0.0","0.0"]]
+v196 chromium solo dur 38.5
+v196 chromium solo RIDE2 {"n":810,"fps":20.6,"p50":38.1,"p95":126,"p99":142.2,"max":154,"over50":280,"js":6.6} gaps[ms,js,links,texMB,bufMB] [[154,6,0,"0.0","0.0"],[153,7,0,"0.0","0.0"],[150,8,0,"0.0","0.0"],[149,3,0,"0.0","0.0"],[145,6,0,"0.0","0.0"],[144,5,0,"0.0","0.0"]]
+v196 chromium solo mem [696,105,51] [698,105,51]
+v196 chromium solo a errs null
+new chromium solo info ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version) | true | 3 | 428x926 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.7390.37 Safari/537.36
+new chromium solo house {"n":134,"fps":22.5,"p50":28.8,"p95":121.1,"p99":133.5,"max":147,"over50":43,"js":7.7} gaps[ms,js,links,texMB,bufMB] [[147,6,0,"0.0","0.0"],[134,7,0,"0.0","0.0"],[133,8,0,"0.0","0.0"],[131,10,0,"0.0","0.0"],[130,3,0,"0.0","0.0"],[127,6,0,"0.0","0.0"]]
+new chromium solo enter {"n":169,"fps":18.8,"p50":37.4,"p95":124.4,"p99":348.1,"max":563,"over50":60,"js":9.4} gaps[ms,js,links,texMB,bufMB] [[563,562,0,"0.0","0.0"],[348,5,0,"0.0","0.0"],[211,5,4,"5.0","0.0"],[171,2,0,"0.0","0.0"],[144,8,0,"0.0","0.0"],[134,9,0,"0.0","0.0"]]
+new chromium solo fair {"n":162,"fps":20.5,"p50":39.5,"p95":114,"p99":137,"max":144,"over50":61,"js":6.3} gaps[ms,js,links,texMB,bufMB] [[144,8,0,"0.0","0.0"],[137,9,0,"0.0","0.0"],[127,3,0,"0.0","0.0"],[126,5,0,"0.0","0.0"],[125,2,0,"0.0","0.0"],[120,6,0,"0.0","0.0"]]
+new chromium solo dur 80.4
+new chromium solo ride-2 {"n":75,"fps":19.6,"p50":37.3,"p95":139.1,"p99":153.4,"max":153,"over50":25,"js":8.1} gaps[ms,js,links,texMB,bufMB] [[153,7,0,"0.0","0.0"],[144,8,0,"0.0","0.0"],[139,8,0,"0.0","0.0"],[139,8,0,"0.0","0.0"],[126,9,0,"0.0","0.0"],[126,7,0,"0.0","0.0"]]
+new chromium solo ride2 {"n":77,"fps":19.6,"p50":42.8,"p95":130.8,"p99":139.8,"max":140,"over50":28,"js":6.2} gaps[ms,js,links,texMB,bufMB] [[140,5,0,"0.0","0.0"],[138,7,0,"0.0","0.0"],[133,5,0,"0.0","0.0"],[131,5,0,"0.0","0.0"],[124,7,0,"0.0","0.0"],[118,9,0,"0.0","0.0"]]
+new chromium solo ride6 {"n":87,"fps":21.7,"p50":35.4,"p95":113.8,"p99":146,"max":146,"over50":27,"js":7.3} gaps[ms,js,links,texMB,bufMB] [[146,9,0,"0.0","0.0"],[127,5,0,"0.0","0.0"],[126,5,0,"0.0","0.0"],[116,5,0,"0.0","0.0"],[114,11,0,"0.0","0.0"],[111,7,0,"0.0","0.0"]]
+new chromium solo ride10 {"n":69,"fps":17.5,"p50":47.6,"p95":125.4,"p99":154.5,"max":155,"over50":31,"js":7} gaps[ms,js,links,texMB,bufMB] [[155,3,0,"0.0","0.0"],[137,5,0,"0.0","0.0"],[127,6,0,"0.0","0.0"],[125,4,0,"0.0","0.0"],[117,7,0,"0.0","0.0"],[115,8,0,"0.0","0.0"]]
+new chromium solo ride14 {"n":77,"fps":20,"p50":39.1,"p95":120,"p99":150.7,"max":151,"over50":29,"js":6.1} gaps[ms,js,links,texMB,bufMB] [[151,9,0,"0.0","0.0"],[147,7,0,"0.0","0.0"],[137,4,0,"0.0","0.0"],[120,10,0,"0.0","0.0"],[112,7,0,"0.0","0.0"],[108,9,0,"0.0","0.0"]]
+new chromium solo ride18 {"n":86,"fps":21.7,"p50":40.3,"p95":109.8,"p99":145.7,"max":146,"over50":28,"js":7.3} gaps[ms,js,links,texMB,bufMB] [[146,6,0,"0.0","0.0"],[132,6,0,"0.0","0.0"],[131,10,0,"0.0","0.0"],[110,5,0,"0.0","0.0"],[110,6,0,"0.0","0.0"],[104,8,0,"0.0","0.0"]]
+new chromium solo ride22 {"n":76,"fps":19.3,"p50":41.8,"p95":128.4,"p99":152.8,"max":153,"over50":28,"js":6.3} gaps[ms,js,links,texMB,bufMB] [[153,3,0,"0.0","0.0"],[150,2,0,"0.0","0.0"],[140,2,0,"0.0","0.0"],[128,7,0,"0.0","0.0"],[119,8,0,"0.0","0.0"],[119,8,0,"0.0","0.0"]]
+new chromium solo ride26 {"n":76,"fps":19.6,"p50":39.1,"p95":121.9,"p99":145.2,"max":145,"over50":28,"js":7.5} gaps[ms,js,links,texMB,bufMB] [[145,6,0,"0.0","0.0"],[137,6,0,"0.0","0.0"],[135,7,0,"0.0","0.0"],[122,6,0,"0.0","0.0"],[115,5,0,"0.0","0.0"],[108,10,0,"0.0","0.0"]]
+new chromium solo ride30 {"n":77,"fps":19.5,"p50":42.5,"p95":112.4,"p99":131.1,"max":131,"over50":29,"js":6.6} gaps[ms,js,links,texMB,bufMB] [[131,7,0,"0.0","0.0"],[120,6,0,"0.0","0.0"],[119,6,0,"0.0","0.0"],[112,8,0,"0.0","0.0"],[111,6,0,"0.0","0.0"],[110,7,0,"0.0","0.0"]]
+new chromium solo ride34 {"n":71,"fps":18,"p50":51.2,"p95":108.8,"p99":137.3,"max":137,"over50":33,"js":6.1} gaps[ms,js,links,texMB,bufMB] [[137,5,0,"0.0","0.0"],[131,2,0,"0.0","0.0"],[122,3,0,"0.0","0.0"],[109,6,0,"0.0","0.0"],[107,8,0,"0.0","0.0"],[106,8,0,"0.0","0.0"]]
+new chromium solo ride38 {"n":84,"fps":21.6,"p50":34.6,"p95":105.4,"p99":118.5,"max":119,"over50":30,"js":5} gaps[ms,js,links,texMB,bufMB] [[119,6,0,"0.0","0.0"],[115,2,0,"0.0","0.0"],[112,9,0,"0.0","0.0"],[106,7,0,"0.0","0.0"],[105,6,0,"0.0","0.0"],[105,2,0,"0.0","0.0"]]
+new chromium solo ride42 {"n":79,"fps":20,"p50":29.8,"p95":124.2,"p99":153.9,"max":154,"over50":29,"js":6.7} gaps[ms,js,links,texMB,bufMB] [[154,7,0,"0.0","0.0"],[134,6,0,"0.0","0.0"],[130,5,0,"0.0","0.0"],[124,7,0,"0.0","0.0"],[124,8,0,"0.0","0.0"],[123,6,0,"0.0","0.0"]]
+new chromium solo ride46 {"n":77,"fps":19.4,"p50":45.6,"p95":117.5,"p99":136.6,"max":137,"over50":33,"js":6.7} gaps[ms,js,links,texMB,bufMB] [[137,6,0,"0.0","0.0"],[126,3,0,"0.0","0.0"],[126,8,0,"0.0","0.0"],[118,10,0,"0.0","0.0"],[117,10,0,"0.0","0.0"],[112,4,0,"0.0","0.0"]]
+new chromium solo ride50 {"n":76,"fps":19,"p50":43.7,"p95":114.5,"p99":133.4,"max":133,"over50":31,"js":7.4} gaps[ms,js,links,texMB,bufMB] [[133,7,0,"0.0","0.0"],[123,6,0,"0.0","0.0"],[121,5,0,"0.0","0.0"],[115,8,0,"0.0","0.0"],[112,9,0,"0.0","0.0"],[112,10,0,"0.0","0.0"]]
+new chromium solo ride54 {"n":77,"fps":19.2,"p50":43.1,"p95":113.1,"p99":124.2,"max":124,"over50":33,"js":6.6} gaps[ms,js,links,texMB,bufMB] [[124,10,0,"0.0","0.0"],[121,8,0,"0.0","0.0"],[115,7,0,"0.0","0.0"],[113,9,0,"0.0","0.0"],[112,7,0,"0.0","0.0"],[112,9,0,"0.0","0.0"]]
+new chromium solo ride58 {"n":82,"fps":20.7,"p50":34.3,"p95":114.1,"p99":142.3,"max":142,"over50":29,"js":7.3} gaps[ms,js,links,texMB,bufMB] [[142,8,0,"0.0","0.0"],[131,9,0,"0.0","0.0"],[121,9,0,"0.0","0.0"],[119,7,0,"0.0","0.0"],[114,5,0,"0.0","0.0"],[113,8,0,"0.0","0.0"]]
+new chromium solo ride62 {"n":69,"fps":17.2,"p50":47.8,"p95":120.4,"p99":127.6,"max":128,"over50":33,"js":7.7} gaps[ms,js,links,texMB,bufMB] [[128,8,0,"0.0","0.0"],[127,7,0,"0.0","0.0"],[121,9,0,"0.0","0.0"],[120,14,0,"0.0","0.0"],[119,7,0,"0.0","0.0"],[118,9,0,"0.0","0.0"]]
+new chromium solo ride66 {"n":89,"fps":22.3,"p50":35.6,"p95":104.2,"p99":148.5,"max":149,"over50":27,"js":6.2} gaps[ms,js,links,texMB,bufMB] [[149,7,0,"0.0","0.0"],[110,7,0,"0.0","0.0"],[110,10,0,"0.0","0.0"],[105,3,0,"0.0","0.0"],[104,9,0,"0.0","0.0"],[100,7,0,"0.0","0.0"]]
+new chromium solo ride70 {"n":83,"fps":20.7,"p50":39.2,"p95":106.5,"p99":131.1,"max":131,"over50":29,"js":7.3} gaps[ms,js,links,texMB,bufMB] [[131,10,0,"0.0","0.0"],[130,8,0,"0.0","0.0"],[125,7,0,"0.0","0.0"],[110,8,0,"0.0","0.0"],[107,9,0,"0.0","0.0"],[105,8,0,"0.0","0.0"]]
+new chromium solo ride74 {"n":70,"fps":17.6,"p50":49.9,"p95":119.1,"p99":143.4,"max":143,"over50":33,"js":7.4} gaps[ms,js,links,texMB,bufMB] [[143,8,0,"0.0","0.0"],[133,8,0,"0.0","0.0"],[127,8,0,"0.0","0.0"],[119,10,0,"0.0","0.0"],[111,9,0,"0.0","0.0"],[110,8,0,"0.0","0.0"]]
+new chromium solo ride78 {"n":75,"fps":18.2,"p50":42.9,"p95":126.1,"p99":251.4,"max":251,"over50":31,"js":5.8} gaps[ms,js,links,texMB,bufMB] [[251,2,0,"0.0","0.0"],[138,8,0,"0.0","0.0"],[127,6,0,"0.0","0.0"],[126,8,0,"0.0","0.0"],[124,8,0,"0.0","0.0"],[124,10,0,"0.0","0.0"]]
+new chromium solo RIDE1 {"n":1631,"fps":19.6,"p50":40.8,"p95":118.5,"p99":139.8,"max":251,"over50":623,"js":6.8} gaps[ms,js,links,texMB,bufMB] [[251,2,0,"0.0","0.0"],[155,3,0,"0.0","0.0"],[154,7,0,"0.0","0.0"],[153,7,0,"0.0","0.0"],[153,3,0,"0.0","0.0"],[151,9,0,"0.0","0.0"]]
+new chromium solo dur 80.4
+new chromium solo RIDE2 {"n":1718,"fps":20.6,"p50":38.9,"p95":117.8,"p99":140.2,"max":156,"over50":614,"js":6.9} gaps[ms,js,links,texMB,bufMB] [[156,8,0,"0.0","0.0"],[153,5,0,"0.0","0.0"],[152,8,0,"0.0","0.0"],[152,5,0,"0.0","0.0"],[150,9,0,"0.0","0.0"],[149,9,0,"0.0","0.0"]]
+new chromium solo mem [728,110,57] [733,110,58]
+new chromium solo a errs null
+new chromium duo info ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version) | true | 2 | 428x926 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.7390.37 Safari/537.36
+new chromium duo seats [{"id":"coast","sp":0,"t0":1798338362.628,"k":0,"hits":0,"solo":false,"cr":1798338362.628},{"id":"coast","sp":1,"t0":1798338362.628,"k":0,"hits":0,"solo":false,"cr":1798338362.628}]
+new chromium duo up true
+new chromium duo t 4 clock gap 0.000 "شجاعتك\n4\n0\nرارا" "شجاعتك\n0\n4\nمحمد\nارفع إيديك تاخد نقط شجاعة"
+new chromium duo t 12 clock gap 0.000 "شجاعتك\n12\n0\nرارا" "شجاعتك\n0\n12\nمحمد"
+new chromium duo b up true
+new chromium duo t 24 clock gap 0.000 "شجاعتك\n37\n0\nرارا" "شجاعتك\n0\n37\nمحمد"
+new chromium duo t 27.6 clock gap -0.001 "شجاعتك\n63\n27\nرارا" "شجاعتك\n27\n63\nمحمد"
+new chromium duo t 28.6 clock gap -0.001 "شجاعتك\n95\n58\nرارا" "شجاعتك\n59\n95\nمحمد"
+new chromium duo t 33 clock gap -0.001 "شجاعتك\n249\n212\nرارا" "شجاعتك\n213\n250\nمحمد"
+new chromium duo t 38.5 clock gap 0.000 "شجاعتك\n288\n251\nرارا" "شجاعتك\n252\n289\nمحمد"
+new chromium duo t 41.1 clock gap 0.004 "شجاعتك\n298\n261\nرارا" "شجاعتك\n261\n298\nمحمد"
+new chromium duo re-up a true
+new chromium duo t 42.5 clock gap 0.000 "شجاعتك\n298\n261\nرارا" "شجاعتك\n261\n298\nمحمد"
+new chromium duo t 46.5 clock gap 0.000 "شجاعتك\n397\n261\nرارا" "شجاعتك\n261\n358\nمحمد"
+new chromium duo t 50 clock gap -0.001 "شجاعتك\n433\n261\nرارا" "شجاعتك\n261\n394\nمحمد"
+new chromium duo t 54.5 clock gap 0.000 "شجاعتك\n566\n261\nرارا" "شجاعتك\n261\n526\nمحمد"
+new chromium duo t 58 clock gap 0.000 "شجاعتك\n668\n261\nرارا" "شجاعتك\n261\n628\nمحمد"
+new chromium duo t 62 clock gap 0.000 "شجاعتك\n739\n261\nرارا" "شجاعتك\n261\n697\nمحمد"
+new chromium duo t 66 clock gap -0.001 "شجاعتك\n791\n261\nرارا" "شجاعتك\n261\n749\nمحمد"
+new chromium duo t 72 clock gap 0.000 "شجاعتك\n847\n261\nرارا" "شجاعتك\n261\n805\nمحمد"
+new chromium duo t 78 clock gap 0.004 "شجاعتك\n882\n261\nرارا" "شجاعتك\n261\n840\nمحمد"
+new chromium duo a card ["screen","إنت الأشجع\nإنت\n890\nرارا\n261\n\nالصورة اتحفظت في الألبوم.\n\nاحفظها على موبايلك\nلفة كمان\nكفاية كدا"]
+new chromium duo b card ["screen","محمد الأشجع\nمحمد\n848\nإنت\n261\n\nالصورة اتحفظت في الألبوم.\n\nاحفظها على موبايلك\nلفة كمان\nكفاية كدا"]
+new chromium duo album ["/houses/HDBXSY/album","{\"trip_fair\":{\"text\":\"أول خروجة الملاهي 🎡\",\"t\":1798337808301},\"rmy57wzpp\":{\"text\":\"قطر الموت، رارا ومحمد\",\"t\":1798337919079,\"ph\":\"rmy57wzpp\"}}","/houses/HDBXSY/albumph",["rmy57wzpp:71375"],"/houses/Q9NX3D/album","{\"trip_fair\":{\"text\":\"أول خروجة الملاهي 🎡\",\"t\":1798338107719},\"rmy583hvg\":{\"text\":\"قطر الموت، محمد\",\"t\":1798338222656,\"ph\":\"rmy583hvg\"},\"rmy585i99\":{\"text\":\"قطر الموت، محمد\",\"t\":1798338316389,\"ph\":\"rmy585i99\"}}","/houses/Q9NX3D/albumph",["rmy583hvg:42015","rmy585i99:42887"],"/houses/ZMTN22/album","{\"trip_fair\":{\"text\":\"أول خروجة الملاهي 🎡\",\"t\":1798338333847},\"rmy5889ac\":{\"text\":\"قطر الموت، محمد ورارا\",\"t\":1798338444717,\"ph\":\"rmy5889ac\"}}","/houses/ZMTN22/albumph",["rmy5889ac:51843"]]
+new chromium duo a all {"n":3348,"fps":24.5,"p50":23.5,"p95":110.8,"p99":142.9,"max":600,"over50":904,"js":7.3} gaps[ms,js,links,texMB,bufMB] [[600,5,0,"0.0","0.0"],[547,518,8,"4.2","0.6"],[501,496,2,"8.4","0.1"],[469,2,0,"0.0","0.0"],[384,3,0,"1.1","0.0"],[311,6,0,"0.0","0.0"]]
+new chromium duo b all {"n":3217,"fps":24.3,"p50":23.9,"p95":110.8,"p99":138.5,"max":647,"over50":880,"js":7.5} gaps[ms,js,links,texMB,bufMB] [[647,646,0,"10.7","0.2"],[517,12,0,"0.0","0.0"],[386,3,0,"0.0","0.0"],[376,351,0,"16.8","0.0"],[333,331,0,"0.0","0.0"],[303,299,0,"0.1","0.0"]]
+new chromium duo a errs null
+new chromium duo b errs null
+oknight chromium duo info ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version) | true | 2 | 428x926 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.7390.37 Safari/537.36
+night chromium duo seats [{"id":"coast","sp":0,"t0":1798338503.248,"k":0,"hits":0,"solo":false,"cr":1798338503.248},{"id":"coast","sp":1,"t0":1798338503.248,"k":0,"hits":0,"solo":false,"cr":1798338503.248}]
+night chromium duo up true
+night chromium duo t 4 clock gap 0.000 "شجاعتك\n4\n0\nرارا" "شجاعتك\n0\n4\nمحمد\nارفع إيديك تاخد نقط شجاعة"
+night chromium duo t 12 clock gap 0.000 "شجاعتك\n12\n0\nرارا" "شجاعتك\n0\n12\nمحمد"
+night chromium duo b up true
+night chromium duo t 24 clock gap 0.000 "شجاعتك\n37\n0\nرارا" "شجاعتك\n0\n37\nمحمد"
+night chromium duo t 27.6 clock gap 0.000 "شجاعتك\n63\n26\nرارا" "شجاعتك\n27\n63\nمحمد"
+night chromium duo t 28.6 clock gap -0.001 "شجاعتك\n89\n53\nرارا" "شجاعتك\n53\n90\nمحمد"
+night chromium duo t 33 clock gap 0.000 "شجاعتك\n250\n214\nرارا" "شجاعتك\n214\n251\nمحمد"
+night chromium duo t 38.5 clock gap -0.001 "شجاعتك\n288\n251\nرارا" "شجاعتك\n251\n288\nمحمد"
+night chromium duo t 41.1 clock gap 0.000 "شجاعتك\n298\n261\nرارا" "شجاعتك\n261\n298\nمحمد"
+night chromium duo re-up a true
+night chromium duo t 42.5 clock gap 0.000 "شجاعتك\n338\n261\nرارا\nقلبك ميّت! +40" "شجاعتك\n261\n298\nمحمد"
+night chromium duo t 46.5 clock gap 0.000 "شجاعتك\n396\n261\nرارا" "شجاعتك\n261\n356\nمحمد"
+night chromium duo t 50 clock gap 0.000 "شجاعتك\n430\n261\nرارا" "شجاعتك\n261\n390\nمحمد"
+night chromium duo t 54.5 clock gap 0.000 "شجاعتك\n564\n261\nرارا" "شجاعتك\n261\n522\nمحمد"
+night chromium duo t 58 clock gap 0.000 "شجاعتك\n662\n261\nرارا" "شجاعتك\n261\n620\nمحمد"
+night chromium duo t 62 clock gap 0.000 "شجاعتك\n730\n261\nرارا" "شجاعتك\n261\n688\nمحمد"
+night chromium duo t 66 clock gap -0.001 "شجاعتك\n787\n261\nرارا" "شجاعتك\n261\n744\nمحمد"
+night chromium duo t 72 clock gap 0.000 "شجاعتك\n841\n261\nرارا" "شجاعتك\n261\n798\nمحمد"
+night chromium duo t 78 clock gap 0.000 "شجاعتك\n876\n261\nرارا" "شجاعتك\n261\n834\nمحمد"
+night chromium duo a card ["screen","إنت الأشجع\nإنت\n885\nرارا\n261\n\nالصورة اتحفظت في الألبوم.\n\nاحفظها على موبايلك\nلفة كمان\nكفاية كدا"]
+night chromium duo b card ["screen","محمد الأشجع\nمحمد\n842\nإنت\n261\n\nالصورة اتحفظت في الألبوم.\n\nاحفظها على موبايلك\nلفة كمان\nكفاية كدا"]
+night chromium duo album ["/houses/9R6UEU/album","{\"trip_fair\":{\"text\":\"أول خروجة الملاهي 🎡\",\"t\":1798338474549},\"rmy58b9sg\":{\"text\":\"قطر الموت، محمد ورارا\",\"t\":1798338585354,\"ph\":\"rmy58b9sg\"}}","/houses/9R6UEU/albumph",["rmy58b9sg:43831"]]
+night chromium duo a all {"n":3316,"fps":24,"p50":23.6,"p95":109.7,"p99":139.6,"max":1030,"over50":926,"js":7.2} gaps[ms,js,links,texMB,bufMB] [[1030,9,0,"0.0","0.0"],[729,6,0,"0.0","0.0"],[493,3,0,"0.0","0.0"],[447,2,4,"0.3","0.0"],[446,441,0,"8.4","0.0"],[363,56,7,"0.0","0.0"]]
+night chromium duo b all {"n":3158,"fps":23.8,"p50":24.3,"p95":109.5,"p99":139.3,"max":1034,"over50":891,"js":7.4} gaps[ms,js,links,texMB,bufMB] [[1034,6,0,"0.0","0.0"],[759,435,0,"16.8","0.1"],[759,22,0,"0.0","0.0"],[371,37,0,"8.5","0.1"],[312,290,0,"0.0","0.0"],[295,284,21,"17.3","6.6"]]
+night chromium duo a errs null
+night chromium duo b errs null

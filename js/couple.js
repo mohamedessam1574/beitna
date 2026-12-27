@@ -1,8 +1,8 @@
 // 💑 حاجات بتعملوها مع بعض بشكل حقيقي: إيد في إيد، حضن، رقصة سلو، قعدة لازقين على الكنبة،
 // تزقّ حبيبك على المرجيحة، وتناموا على النجيلة تتفرجوا على النجوم. كل ده متزامن أونلاين.
 import * as THREE from 'three';
-import { initKiss } from './kiss.js?v=208';
-import { initDuo, HUG } from './duo.js?v=208';
+import { initKiss } from './kiss.js?v=209';
+import { initDuo, HUG } from './duo.js?v=209';
 
 const LYING = ['sleep', 'lie', 'nap'];
 const SLOW_R = .36;
@@ -210,6 +210,7 @@ export function initCouple(ctx) {
 
   /* =================== 🪢 المرجيحة =================== */
   const swingAmp = () => { const s = co.swing; if (!s) return 0; return Math.max(0, (s.amp || 0) * Math.exp(-(now() - (s.t || 0)) / 9000)); };
+  const swingFresh = () => !!co.swing && now() - (co.swing.t || 0) < 8600;
   function pushSpot() {
     const it = world.items.swing; if (!it) return null;
     const s = it.spots[0], fx = s.ax - s.px, fz = s.az - s.pz, L = Math.hypot(fx, fz) || 1;
@@ -456,5 +457,5 @@ export function initCouple(ctx) {
   }
   const endSlow = () => { if (co.slow && (co.slow.a === uid() || co.slow.b === uid())) net.set('couple/slow', null); };
   const kiss = initKiss({ ...ctx, letGo });   // بوسة بجد (نسخة 201)
-  return { act, post, onEvent, kiss, hug, slow, refuse, endSlow, toggleHand, letGo, mateActions, swingAmp, get holding() { return !!(hand || st().hand); } };
+  return { act, post, onEvent, kiss, hug, slow, refuse, endSlow, toggleHand, letGo, mateActions, swingAmp, swingFresh, pushSpot, push, get holding() { return !!(hand || st().hand); } };
 }

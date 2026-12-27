@@ -3,9 +3,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character, gateStep } from './character.js?v=208';
-import { dressGar } from './garments.js?v=208';
-import { clearArm, clearIdleArms, seatFeet, sitDown, standUp, risePose, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface, stride } from './body.js?v=208';
+import { Character, gateStep } from './character.js?v=209';
+import { dressGar } from './garments.js?v=209';
+import { clearArm, clearIdleArms, seatFeet, sitDown, standUp, risePose, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface, stride } from './body.js?v=209';
 
 // شخصيات واقعية (Quaternius Universal Base Characters - CC0) + الكرتونية القديمة
 export const MODELS = {
@@ -608,6 +608,7 @@ export class Avatar extends Character {
       clip = this.danceClip;
     }
     if ((this._bedPose && (mode === 'sleep' || mode === 'lie')) || (this._napPose && mode === 'nap')) clip = 'idle';   // على السرير: بنظبط النومة بنفسنا (sleep.js)
+    if (this._care && !this.pose && ['feedp', 'give', 'eat', 'drink', 'push'].includes(mode)) clip = 'idle';   // care.js بيحرّك الجسم بنفسه
     this._lm = mode;
     if (this.carry && (mode === 'idle' || mode === 'hand')) clip = 'holding-both';
     const hb = !!(this.holdBoth && this.rb && this.clips && this.clips['holding-both'] && (mode === 'idle' || mode === 'walk' || mode === 'hand'));

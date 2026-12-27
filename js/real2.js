@@ -222,8 +222,9 @@ export function initReal2(ctx) {
     for (const c of cs) {
       c._umb = false;
       if (!rain || !UMB_OK.has(c.mode) || c.carry || (ctx.inside && ctx.inside(c.pos.x, c.pos.z)) || c.baby || !canIK(c) || !frame(c)) continue;
+      const hh = performance.now() - (c._uhT || 0) < 200 ? c._uh : null; if (hh === '' || c._fxd && hh === null || c._care) continue;   // إيديه مشغولة معاها (حضن، زغزغة، بيأكّلها…): يقفلها، وماسكين إيد بعض: في الإيد الفاضية
       live.add(c); c._umb = true;
-      const S = c._umbL ? 'L' : 'R', sg = c._umbL ? 1 : -1;   // معاه وردة أو بيعتذر؟ الشمسية في الشمال
+      const uL = hh ? hh === 'L' : c._umbL, S = uL ? 'L' : 'R', sg = uL ? 1 : -1;   // معاه وردة أو بيعتذر؟ الشمسية في الشمال
       let u = umbs.get(c); if (!u) { u = umbObj(c._umbC ?? (c._umbC = umbN++)); u.userData.k = 0; scene.add(u); umbs.set(c, u); }
       u.userData.k = Math.min(1, u.userData.k + udt * 3.2); { const k = u.userData.k, o = k * (2 - k), can = u.children[2]; can.scale.set(.09 + .91 * o, 1.9 - .9 * o, .09 + .91 * o); can.position.y = 1 - .12 * (1 - o); }
       // الإيد اليمين قدام الصدر ماسكة العصاية، والشمسية فوق الراس بالظبط

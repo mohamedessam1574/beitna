@@ -1,7 +1,7 @@
 // 💞 حركاتكم مع بعض من الأول (نسخة 202، طلب محمد: «مفيش ولا حركة منهم واقعية»): الجسمين بيتحركوا كحركة واحدة من سجل واحد
 // (couple/duo) فالموبايلين بيشوفوا نفس الحركة في نفس اللحظة. كل حركة ليها كذا شكل، والوش والراس والخطوة بيتحركوا معاها.
 import * as THREE from 'three';
-import { UP, clamp, S, mix, curve, angd, fwd, left, at, turn, spine, hips, shrug, head, look, arm, Steps, place, front, onBody, armIn, faceSet, faceOff } from './duorig.js?v=208';
+import { UP, clamp, S, mix, curve, angd, fwd, left, at, turn, spine, hips, shrug, head, look, arm, Steps, place, front, onBody, armIn, faceSet, faceOff } from './duorig.js?v=209';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const HUG = { come: 1.15, end: 10.2, out: 2.0 };
@@ -174,6 +174,7 @@ export function initDuo(ctx) {
       head(c, d, g * (.07 * near + .5 * r), Math.max(near, r) * out); faceSet(c, { smile: .35 + .75 * Math.max(near, r * .8), lid: .3 * r, shut: r > .85 && !w && cyc % 3 < 2.4 ? 1 : 0, sad: 0, mad: 0 });
     }
     const ua = at(a, sa + '_UpperArm'), ub = at(b, sb + '_UpperArm'), op = sa === 'L' ? 'R' : 'L', fd = at(a, op + '_Foot').sub(at(a, sa + '_Foot')).dot(F); HS.sw += ((walk ? clamp(fd / .55, -1.1, 1.1) : 0) - HS.sw) * Math.min(1, dt * 14);
+    a._uhT = b._uhT = performance.now(); a._uh = op; b._uh = sb === 'L' ? 'R' : 'L';   // الإيد الفاضية للشمسية وقت المطر
     if (!link) {
       const idle = Math.sin(nw * 1.15) * .018 * (1 - w), T = ua.clone().add(ub).multiplyScalar(.5); T.y = Math.min(ua.y, ub.y) - .535 + Math.abs(HS.sw) * .022; T.addScaledVector(F, .06 + HS.sw * .13 + idle);
       const el = F.clone().negate().addScaledVector(UP, -.25), sF = .55 + HS.sw * .3;
@@ -182,6 +183,7 @@ export function initDuo(ctx) {
       return true;
     }
     const f = O.fol, l = f === a ? b : a, to = f === b ? X.clone() : X.clone().negate(), sl = left(l).dot(to) > 0 ? 'L' : 'R', sf = left(f).dot(to) > 0 ? 'R' : 'L', ff = sf === 'L' ? 'R' : 'L', wl = l === a ? wa : wb, wf = S((t - .55) / .7) * out, Fl = fwd(l);
+    l._uh = sl === 'L' ? 'R' : 'L'; f._uh = '';   // متشبّكين: شمسية واحدة للاتنين
     const us = at(l, sl + '_UpperArm'), P = us.clone().addScaledVector(Fl, .31).addScaledVector(to, -.02).addScaledVector(UP, -.25 + .008 * HS.sw);
     arm(l, sl, P, V().copy(Fl).addScaledVector(to, -.75).addScaledVector(UP, .1), V().copy(to).multiplyScalar(-.5).addScaledVector(Fl, -.5).addScaledVector(UP, -.6), V().copy(to).multiplyScalar(.3).addScaledVector(UP, -1).addScaledVector(Fl, -.12), .3, wl);
     const el = at(l, sl + '_Forearm'), wr = at(l, sl + '_Hand'), al = wr.clone().sub(el).normalize();

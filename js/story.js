@@ -1,6 +1,6 @@
 // 💕 قصة حبكم: من التعارف لحد الفرح
 import * as THREE from 'three';
-import { initWedding, STEP_H, SEAT_H } from './wedding.js?v=203';
+import { initWedding, STEP_H, SEAT_H } from './wedding.js?v=205';
 
 export const STAGES = [
   { id: 'meet', name: 'التعارف', ic: '👋', goals: [
@@ -315,7 +315,7 @@ const seats = new THREE.Group(); g.add(seats);
     }
     if (k === 'dance') {
       wd.dance();
-      sfx('guitar'); toast('💃 الرقصة السلو 🕺❤️', 3000);
+      toast('💃 الرقصة السلو 🕺❤️', 3000);
       ctx.flyEmoji(me, '💕');
     }
     if (k === 'cake') {

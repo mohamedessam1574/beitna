@@ -2,7 +2,7 @@
 // عصايتها بترفّس، والدوس عليه بيخبطه بهزار. النزول: لما هو ينزّلها (أرض، سرير، كنبة)، أو تدوس «نزّلني» 3 ثواني، أو هو يخرج أو النت يقطع عنده.
 // الحالة المشتركة couple/lift: {a الشايل، b المتشالة، hs، ax,az,ay مكانه، x,z مكانها، x0,z0,y0 وقفتها قبلها، t0، s ثواني يقدر يشيلها، dn النزول، sp اللفة، kk الرفسة، ht الخبطة}
 import * as THREE from 'three';
-import { liftPose, GAP, BACK, S01 } from './liftpose.js?v=203';
+import { liftPose, GAP, BACK, S01 } from './liftpose.js?v=205';
 
 const PRE = .4, UPT = 2.05;                         // تلفّله، وبعدين التوطية والرفعة
 const DN = { floor: 1.9, bed: 2.3, sofa: 2.3 }, TURN = .45, SPIN = 2.6;
@@ -17,6 +17,7 @@ export function initLift(ctx) {
   const S = { tw: 0, twT: 0, sw: [0, 0], sv: [0, 0], vx: 0, vz: 0, px: 0, pz: 0, look: 0, kick: 0, hit: 0, yaw: 0, breT: 0, warn: 0 };
 
   /* ---------- الحيطان والعفش العالي ---------- */
+  const FENCE = [[-16, -11, 16, -11], [-16, -11, -16, 16.5], [16, -11, 16, 16.5], [-16, 16.5, -4.8, 16.5], [-3.2, 16.5, 16, 16.5]].map(([a, b, c, d]) => [a - .07, b - .07, c + .07, d + .07]);   // سور الجنينة
   let BX = [], bxT = 0; const _b = new THREE.Box3();
   function solids() {
     if (BX.length && performance.now() - bxT < 4000) return BX; bxT = performance.now(); BX = [];
@@ -24,12 +25,12 @@ export function initLift(ctx) {
     // حتة حتة: ضهر السرير عالي بس السرير نفسه واطي وبتعدّي فوقه
     const add = o => { if (!o || !o.visible || !o.parent) return; o.traverse(m => { if (!m.isMesh || !m.visible) return; _b.setFromObject(m); if (_b.max.y > .86 && _b.min.y < 1.5 && _b.max.x - _b.min.x < 4 && _b.max.z - _b.min.z < 4) BX.push([_b.min.x, _b.min.z, _b.max.x, _b.max.z]); }); };
     for (const k in world.movables) { const e = world.movables[k]; if (!['rug', 'clothes'].includes(e.def && e.def.id)) add(e.obj); }
-    return BX;
+    BX.push(...FENCE); return BX;
   }
   let NR = null; const near = (x, z) => { NR = BX.filter(b => x > b[0] - 1.8 && x < b[2] + 1.8 && z > b[1] - 1.8 && z < b[3] + 1.8); };
   const hitAt = (x, z, r) => { let d = 0; for (const b of NR || BX) { const p = Math.min(x + r - b[0], b[2] - x + r, z + r - b[1], b[3] - z + r); if (p > d) d = p; } return d; };
   // جسمها وهي متشالة: الراس والركب والقدمين والضهر (ناحية الراس، قدام، نص القطر)
-  const BODY = [[.6, .3, .13], [.38, .38, .14], [-.1, .42, .16], [-.46, .34, .12], [-.74, .3, .09]];
+  const BODY = [[.38, .24, .16], [.27, .42, .15], [-.1, .42, .16], [-.46, .38, .13], [-.72, .36, .09]];
   // وهو لافف بيمشي على جنب سنة ناحية رجليها، فالاتنين مع بعض بيبقوا في نص الباب بالظبط
   const off = (yaw, tw) => { const o = -.2 * clamp(tw, -1, 1); return [Math.cos(yaw) * o, -Math.sin(yaw) * o]; };
   function bump(x, z, yaw, tw, hs) {
@@ -186,8 +187,8 @@ export function initLift(ctx) {
     const out = [P[0]];
     for (let i = 1; i < P.length; i++) {
       const a = P[i - 1], b = P[i];
-      for (const [dx, dz] of a[1] > b[1] ? [...DOORS].reverse() : DOORS) if ((a[1] - dz) * (b[1] - dz) < 0) { const x0 = a[0] + (b[0] - a[0]) * (dz - a[1]) / (b[1] - a[1]); if (Math.abs(x0 - dx) < .7) { const s = a[1] < dz ? 1 : -1; while (out.length > 1 && Math.abs(out[out.length - 1][1] - dz) < .85) out.pop(); for (const o of [-.85, .95]) if (g.freeAt(dx, dz + o * s)) out.push([dx, dz + o * s]); } }
-      if (!DOORS.some(([dx, dz]) => Math.abs(b[0] - dx) < .7 && Math.abs(b[1] - dz) < .85) || i === P.length - 1) out.push(b);
+      for (const [dx, dz] of a[1] > b[1] ? [...DOORS].reverse() : DOORS) if ((a[1] - dz) * (b[1] - dz) < 0) { const x0 = a[0] + (b[0] - a[0]) * (dz - a[1]) / (b[1] - a[1]); if (Math.abs(x0 - dx) < .7) { const s = a[1] < dz ? 1 : -1; while (out.length > 1 && Math.abs(out[out.length - 1][1] - dz) < 1.1) out.pop(); for (const o of [-1.1, .95]) if (g.freeAt(dx, dz + o * s)) out.push([dx, dz + o * s]); } }
+      if (!DOORS.some(([dx, dz]) => Math.abs(b[0] - dx) < .7 && Math.abs(b[1] - dz) < 1) || i === P.length - 1) out.push(b);
     }
     m.walk(out, then); ctx.publish({ path: out, act: null, obj: null, face: null }); return true;
   }
@@ -275,9 +276,9 @@ export function initLift(ctx) {
     S.twN = (S.twN || 0) - dt; if (S.twN <= 0) { S.twN = .06; S.twT = sp ? 0 : planTw(a, v > .25 || a.path.length > 0, L.hs); }
     near(P.x, P.z);
     if (!sp && Math.abs(dy) > 1e-4 && dt > 0) { const y0 = a.yaw - dy, b0 = bump(P.x, P.z, y0, S.tw, L.hs), b1 = bump(P.x, P.z, a.yaw, S.tw, L.hs); if (b1 > .02 && b1 > b0 + .002) { a.yaw = y0; a.root.rotation.y = y0; S.yaw = y0; } }   // اللفّة هتخبطها في الحيطة: بيمشي بجنبه لحد ما المكان يوسع
-    { const d = S.twT - S.tw, s = clamp(d * Math.min(1, dt * 9), -dt * 3.6, dt * 3.6), b0 = bump(P.x, P.z, a.yaw, S.tw, L.hs); let ok = 1; for (const f of [.02, .35, .7, 1]) if (bump(P.x, P.z, a.yaw, S.tw + d * f, L.hs) > b0 + .006) { ok = 0; break; } if (ok || Math.abs(d) < .02) S.tw += s; p.off = off(a.yaw, S.tw); }
+    { const d = S.twT - S.tw, s = clamp(d * Math.min(1, dt * 9), -dt * 3.6, dt * 3.6), b0 = bump(P.x, P.z, a.yaw, S.tw, L.hs); const tol = .006 + Math.max(0, b0 - bump(P.x, P.z, a.yaw, S.twT, L.hs)) * .8; let ok = 1; for (const f of [.02, .35, .7, 1]) if (bump(P.x, P.z, a.yaw, S.tw + d * f, L.hs) > b0 + tol) { ok = 0; break; } if (ok || Math.abs(d) < .02) S.tw += s; p.off = off(a.yaw, S.tw); }
     NR = null;   // متلفّش وراسها جنب الحيطة: تستنى لحد ما تعدّي
-    p.tw = S.tw; S.lag = clamp(Math.abs(S.twT - S.tw) / .5, 0, 1) * .55; a.speed = 1.2 * (1 - S.lag) * (1 - .2 * tired());
+    p.tw = S.tw; S.lag = clamp(Math.abs(S.twT - S.tw) / .4, 0, 1) * .75; a.speed = 1.2 * (1 - S.lag) * (1 - .2 * tired());
     // رجليها بتتهز مع خطوته ولفّته
     const vx = dt > 0 ? (P.x - S.px) / dt : 0, vz = dt > 0 ? (P.z - S.pz) / dt : 0; if (v < 6) { const acx = clamp((vx - S.vx) / Math.max(dt, .008), -12, 12), acz = clamp((vz - S.vz) / Math.max(dt, .008), -12, 12); S.vx += (vx - S.vx) * Math.min(1, dt * 10); S.vz += (vz - S.vz) * Math.min(1, dt * 10);
       p.acc = [acx, acz + (a.mode === 'walk' ? Math.sin(a.t * 6.2) * 1.2 : 0)];
@@ -319,7 +320,9 @@ export function initLift(ctx) {
   }
   // خطوة وهو شايلها: لازم يكون في لفة وسط تعدّيها من غير ما تخبط، والخروج من الزنقة مسموح دايمًا
   function free(x, z, dx, dz) {
-    if (!L || role() !== 'a' || (Math.abs(dx) < .1 && Math.abs(dz) < .1)) return true; const m = me(), yaw = Math.atan2(dx, dz), d = bestTw(x, z, yaw, L.hs)[1]; if (d < .05) return true;
+    if (!L || role() !== 'a' || (Math.abs(dx) < .1 && Math.abs(dz) < .1)) return true; const m = me(), yaw = Math.atan2(dx, dz); solids();
+    const c = bump(x, z, m.yaw, S.tw, L.hs); if (c > .02 && c > bump(m.pos.x, m.pos.z, m.yaw, S.tw, L.hs) + .001) return false;   // بشكلها دلوقتي هتخبط: يستنى لما يلف الأول
+    const d = bestTw(x, z, yaw, L.hs)[1]; if (d < .05) return true;
     return d <= bestTw(m.pos.x, m.pos.z, yaw, L.hs)[1] + .002;
   }
   function tap(id, x, y) {

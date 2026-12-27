@@ -1,0 +1,25 @@
+webkit 16s in P3RKW4
+webkit 28s hold after 3242
+webkit 35s lifted A ["a",true,null,"idle","-2.48,0.00,8.86","carried","-2.48,0.00,8.86"] B ["b",true,null,"carried","-2.48,0.00,8.86","idle","-2.48,0.00,8.86"]
+webkit 36s fps lift a 5.4 p95 213 max 236
+webkit 36s fps lift b 5.0 p95 230 max 285
+webkit 39s her joystick A ["a",true,null,"idle","-2.48,0.00,8.86","carried","-2.48,0.00,8.86"] B ["b",true,null,"carried","-2.48,0.00,8.86","idle","-2.48,0.00,8.86"]
+webkit 48s walk A ["a",true,null,"idle","-3.51,0.00,7.36","carried","-3.51,0.00,7.36"] B ["b",true,null,"carried","-3.50,0.00,7.37","idle","-3.50,0.00,7.37"]
+webkit 48s fps walk a 5.5 p95 239 max 247
+webkit 48s fps walk b 4.5 p95 313 max 505
+webkit 49s btn [775,192,"liftbtn"]
+webkit 50s after tap true دوسي مطوّل 3 ثواني عشان تنزلي
+webkit 56s freed 2971 A 0
+webkit 56s floor A [null,false,null,"idle","-3.50,0.00,7.37","idle","-3.58,0.00,6.79"] B [null,false,null,"idle","-3.58,0.00,6.79","idle","-3.50,0.00,7.37"]
+webkit 74s emote btn true B: false
+webkit 78s hold after 3145
+webkit 107s bed A [null,false,null,"idle","-3.13,0.00,-4.88","lie","-4.08,0.55,-4.10"] B [null,false,null,"lie","-4.08,0.55,-4.10","idle","-3.13,0.00,-4.88"]
+webkit 111s up A [null,false,null,"idle","-3.13,0.00,-4.88","idle","-2.28,0.00,-4.24"] B [null,false,null,"idle","-2.28,0.00,-4.24","idle","-3.13,0.00,-4.88"]
+webkit 136s hold after 2899
+webkit 145s sofa A [null,false,null,"idle","-3.81,0.00,3.02","sit","-2.76,0.43,3.02"] B [null,false,null,"sit","-2.76,0.43,3.02","idle","-3.81,0.00,3.02"]
+webkit 166s hold after 3062
+webkit 167s fps all a 5.5 p95 238 max 459
+webkit 167s fps all b 5.0 p95 283 max 694
+webkit 168s he left -> free after 961
+webkit 169s B idle -2.16
+webkit 169s errs []

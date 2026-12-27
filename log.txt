@@ -1,0 +1,25 @@
+webkit 15s in Z9QSWW
+webkit 71s seated momM,friendM 12 TIMEOUT 🔔 الجرس بيضرب! في حد على الباب
+webkit 74s menu افتح الباب 🚪
+webkit 76s give no open
+webkit 106s held TIMEOUT 🔔 الجرس بيضرب! في حد على الباب
+webkit 114s take A [false,null,null,false,"5.13,0.06,-4.13","idle","-4.35,0.00,7.65"] B [false,null,null,false,"5.13,0.06,-4.13","idle","-4.35,0.00,7.65"]
+webkit 138s fps hold a 1.6 p95 777 max 1842
+webkit 138s fps hold b 1.6 p95 817 max 922
+webkit 153s sitting A [false,null,null,false,"5.13,0.06,-4.13","walk","-3.95,0.00,14.72"] B [false,null,null,false,"5.13,0.06,-4.13","walk","-3.97,0.00,14.41"]
+webkit 182s B takes no wait TIMEOUT طنط بتكلّم محمد في التليفون
+webkit 191s back A EVERR const h=K().dbg(),c=B().ent.char,f=v=>[v.x.toFixedError: page.evaluate: TypeError: null is not an object (evaluating 'G().char(0).mode') B EVERR const h=K().dbg(),c=B().ent.char,f=v=>[v.x.toFixedError: page.evaluate: TypeError: null is not an object (evaluating 'G().char(0).mode')
+webkit 223s to friend EVERR const g=__g.world.items.guest1;const a=g.actions.fError: page.evaluate: TypeError: undefined is not an object (evaluating 'g.actions') TIMEOUT 🔔 الجرس بيضرب! في حد على الباب
+webkit 232s friend A EVERR const h=K().dbg(),c=B().ent.char,f=v=>[v.x.toFixedError: page.evaluate: TypeError: null is not an object (evaluating 'G().char(0).mode') B EVERR const h=K().dbg(),c=B().ent.char,f=v=>[v.x.toFixedError: page.evaluate: TypeError: null is not an object (evaluating 'G().char(0).mode')
+webkit 241s home by herself 0
+webkit 245s returned A EVERR const h=K().dbg(),c=B().ent.char,f=v=>[v.x.toFixedError: page.evaluate: TypeError: null is not an object (evaluating 'G().char(0).mode') B EVERR const h=K().dbg(),c=B().ent.char,f=v=>[v.x.toFixedError: page.evaluate: TypeError: null is not an object (evaluating 'G().char(0).mode')
+webkit 294s seated neighbor,uncle 3 TIMEOUT 🔔 الجرس بيضرب! في حد على الباب
+webkit 342s b gives infant no open TIMEOUT 🎁 في هدية مستنياكم على الباب!
+webkit 376s infant A EVERR const h=K().dbg(),c=B().ent.char,f=v=>[v.x.toFixedError: page.evaluate: TypeError: null is not an object (evaluating 'G().char(0).mode') B EVERR const h=K().dbg(),c=B().ent.char,f=v=>[v.x.toFixedError: page.evaluate: TypeError: null is not an object (evaluating 'G().char(0).mode')
+webkit 423s seated friendF,momF 40 44147
+webkit 455s lift 40 خلّيها تشيل إيلين 🤱 TIMEOUT دخّلت منة صاحبة رارا ومامت رارا 🏠 قعّدوهم واعملولهم حاجة يشربوها 🍵☕
+webkit 467s 40 A [false,null,null,false,"-0.61,0.06,3.61","walk","-3.85,0.00,3.29"] B [false,null,null,false,"-0.61,0.06,3.61","walk","-3.83,0.00,4.46"]
+webkit 498s put no kgive,greet,hint,talk TIMEOUT دخّلت منة صاحبة رارا ومامت رارا 🏠 قعّدوهم واعملولهم حاجة يشربوها 🍵☕
+webkit 505s put A [false,null,null,false,"-0.61,0.06,3.61","sit","-2.76,0.43,3.02"] B [false,null,null,false,"-0.61,0.06,3.61","sit","-2.76,0.43,3.02"]
+webkit 553s seated uncle,momF 100 TIMEOUT 📸 ذكرى جديدة: أول يوم مدرسة لـإيلين 🎒
+webkit 596s hug no open TIMEOUT 🔔 الجرس بيضرب! في حد على الباب

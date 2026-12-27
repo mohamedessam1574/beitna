@@ -20,6 +20,7 @@ import { sfx, isMusic, setMusic, isSfx, setSfx, setOcclusion, setListener, loopO
 import { initVoice } from './voice.js?v=209';
 import { initLive, liveKit } from './live.js?v=209';
 import { playMini } from './minigames.js?v=209';
+import { initChores } from './chore.js?v=209';
 import { initHunger } from './hunger.js?v=209';
 import { initDaily } from './daily.js?v=209';
 import { initVersus } from './versus.js?v=209';
@@ -327,7 +328,7 @@ let shared = { tv: false };
 let followHand = false, followTimer = 0, actTimer = null, inGame = false, busy = false;
 let sleepApi = null, shop = null, pics = null, homes = null;
 let kitchen = null, lift = null, couple = null, tvApi = null, bath = null, rooms = null, pillow = null, guests = null, thief = null, fireApi = null, hungerApi = null, shakeT = 0, shakeD = 1, shakeA = 0;
-let outing = null, real = null, real2 = null, doors = null, weather = null, rainEv = 0, versus = null, babyApi = null, prank = null, wetT = null, build = null, story = null, fun = null, forceDark = false;
+let outing = null, real = null, real2 = null, chores = null, doors = null, weather = null, rainEv = 0, versus = null, babyApi = null, prank = null, wetT = null, build = null, story = null, fun = null, forceDark = false;
 
 /* ============ شاشة البداية ============ */
 function swatches(id, list, key) {
@@ -633,7 +634,7 @@ function enter(code, isNew) {
   net.onChat(onChat);
   net.onEvent(onEvent);
   try { startLive(); } catch (e) { console.warn('live', e); }
-  net.onShared((k, v) => { shared[k] = v; if (k === 'tv') { setTV(v); checkTogether(); } if (k === 'clothes') showClothes(v !== false); tvApi && tvApi.onShared(k, v); });
+  net.onShared((k, v) => { shared[k] = v; if (k === 'tv') { setTV(v); checkTogether(); } if (k === 'clothes') showClothes(v !== false); chores && chores.shared(k, v); tvApi && tvApi.onShared(k, v); });
   controls.target.set(me.pos.x, 0, me.pos.z);
   if (isMobile) camera.position.set(me.pos.x + 4.5, 10, me.pos.z + 10); else camera.position.set(me.pos.x + 6, 13, me.pos.z + 13);
   if (K.fr) { delete TASKS.hug; TASKS.hi5 = { t: 'اضربوا كفّك مع بعض', ic: '🙌', r: { coins: 20, xp: 20, love: 6 } }; Object.assign(EVT.mom, { t: 'ماما جاية زيارة! نضّفوا البيت بسرعة' }); ROOM_N.baby = 'الأوضة التانية'; }
@@ -770,7 +771,7 @@ function enter(code, isNew) {
   });
   if (params.has('shoptest') && params.has('local')) setTimeout(() => import('./shoptest.js?v=' + Date.now()).then(m => m.run({ shop, kitchen, world, me: () => me, state: () => state, useItem, others, Character, makeTag, scene, net, $, eco: () => eco, owned: () => owned, emote })), 2500);
   if (params.has('tagtest') && params.has('local')) setTimeout(() => import('./tagtest.js?v=' + Date.now()).then(m => m.run({ me: () => me, camera, controls, world, net, headUp: () => headUp, gift: { tooSoon: giftTooSoon } })), 2500);
-  if (params.has('rig') && params.has('local')) window.__g = { K, apart, garage, get live() { return liveApi; }, get trip() { return trip; }, startRace, get race() { return raceD; }, lift, THREE, scene, camera, controls, renderer, world, net, others, payAnim, Character, makeTag, useItem, walkTo, sitAt, goIdle, emote, onEvent, onPlayers, applyRemote, startTrip, dests, me: () => me, state: () => state, grid: () => grid, enterPlace: p => enterPlace(p), setFollow: v => { follow = v; }, startRain: () => startRain(), profile, setTV, get batch() { return batch; }, get api() { return { real, real2, kitchen, couple, bath, baby: babyApi, sleep: sleepApi, toilet: toiletApi, rooms, life: lifeApi, fun, prank, story, thief, guests, shop, pillow, doors, fire: fireApi, hunger: hungerApi, cat: catA, dog: dogA, tv: tvApi, drive: () => drive, ensureDrive: () => ensureDrive(), daily: dailyApi }; } };   // تجربة الحركات (rig) على الجهاز بس
+  if (params.has('rig') && params.has('local')) window.__g = { K, apart, garage, get chores() { return chores; }, get live() { return liveApi; }, get trip() { return trip; }, startRace, get race() { return raceD; }, lift, THREE, scene, camera, controls, renderer, world, net, others, payAnim, Character, makeTag, useItem, walkTo, sitAt, goIdle, emote, onEvent, onPlayers, applyRemote, startTrip, dests, me: () => me, state: () => state, grid: () => grid, enterPlace: p => enterPlace(p), setFollow: v => { follow = v; }, startRain: () => startRain(), profile, setTV, get batch() { return batch; }, get api() { return { real, real2, kitchen, couple, bath, baby: babyApi, sleep: sleepApi, toilet: toiletApi, rooms, life: lifeApi, fun, prank, story, thief, guests, shop, pillow, doors, fire: fireApi, hunger: hungerApi, cat: catA, dog: dogA, tv: tvApi, drive: () => drive, ensureDrive: () => ensureDrive(), daily: dailyApi }; } };   // تجربة الحركات (rig) على الجهاز بس
   if (params.has('cattest') && params.has('local')) window.__t = { life: () => lifeApi, onPlayers, grid: () => grid, setPlace: p => setWorkPlace(p), state: () => state, onEvent: ev => onEvent(ev), cat: () => catA(), dog: () => dogA(), guests: () => guests, me: () => me, world, net, useItem, walkTo, others, Character, makeTag, scene, camera, controls, shop: () => shop, thief: () => thief, THREE, setFollow: v => { follow = v; } };
   if (params.has('errtest') && params.has('local')) setTimeout(() => import('./errtest.js?v=' + Date.now()).then(m => m.run({ me: () => me, camera: () => camera, target: () => controls.target, headUp: () => headUp, tagOver: () => tagOver, setHeadUp: v => { headUp = v; }, cat: () => catApi && catApi.obj(), THREE, useCat: id => useCat({ id }), catApi: () => catApi })), 1500);
   if (params.has('lighttest') && params.has('local')) setTimeout(() => import('./lighttest.js?v=' + Date.now()).then(m => m.run({
@@ -798,8 +799,10 @@ function enter(code, isNew) {
       thiefLock: () => !!(thief && thief.active() && thief.dbg() && thief.dbg().door), peek: () => peekDoor(), onKnock: k => toiletApi && toiletApi.onKnock(k), wcBusy: () => !!(toiletApi && toiletApi.busy()),
       stepAside: (x, z) => { if (!me || me.pose || me.mode !== 'idle' || joyWas || busy || (me.path && me.path.length)) return false; return walkTo(x, z); } });
     doors.listen();
-    real = initReal({ world, scene, sfx, chars: () => [me, ...[...others.values()].map(o => o.char), ...(guests && guests.walkers ? guests.walkers() : []), ...(lifeApi ? lifeApi.walkers() : []), ...(dailyApi ? dailyApi.walkers() : [])], hsOn: () => !!(fun && fun.hs && fun.hs.dbg().propsOn) });
+    real = initReal({ world, scene, sfx, skip: c => !!(chores && chores.owns(c)), chars: () => [me, ...[...others.values()].map(o => o.char), ...(guests && guests.walkers ? guests.walkers() : []), ...(lifeApi ? lifeApi.walkers() : []), ...(dailyApi ? dailyApi.walkers() : [])], hsOn: () => !!(fun && fun.hs && fun.hs.dbg().propsOn) });
     outing = initOuting({ scene, me: () => me, place: () => place, dests: () => dests, chars: () => [{ c: me, obj: state.obj }, ...[...others.values()].filter(o => o.data?.on && (o.data.place || 'home') === place).map(o => ({ c: o.char, obj: o.data.obj }))] });
+    chores = initChores({ world, sfx, light: cutLight, loopOn, loopOff, store, toast, viewH: () => viewH, prep: o => warm.later(o), me: () => me, publish, flyEmoji, now: () => net.now(), setShared: (k, v) => { net.setShared(k, v); }, house: on => dailyApi && dailyApi.sinkShow && dailyApi.sinkShow(on), dirty: () => dailyApi && dailyApi.sinkCount ? dailyApi.sinkCount() : 5 });
+    for (const k in shared) chores.shared(k, shared[k]);
     real2 = initReal2({ world, scene, mobile: isMobile, chars: () => [me, ...[...others.values()].map(o => o.char), ...(guests && guests.walkers ? guests.walkers() : []), ...(lifeApi ? lifeApi.walkers() : []), ...(dailyApi ? dailyApi.walkers() : [])], doors: () => doors, cupOf: c => kitchen && kitchen.cupOf ? kitchen.cupOf(c) : null, raining: () => (place === 'home' && !!rain) || !!window.__forceRain, inside: (x, z) => insideHouse(x, z), night: () => (window.__curtNight ?? isNight) });
     setGate((x, z, p) => place === 'home' && (doors.blocks(x, z) || doors.hits(x, z, p, true)));
     weather = initWeather({ net, toast, house: () => store.get('house') || '', clothesUp: () => clothesUp(), trees: () => world.trees || [] });
@@ -931,7 +934,7 @@ function publish(extra) {
     path: extra.path ? extra.path.map(q => [+q[0].toFixed(2), +q[1].toFixed(2)]) : null,
     joy: !!extra.joy, jv: extra.joy ? jvNow : null, sh: me.pose && me.pose.sh ? me.pose.sh.map(v => +v.toFixed(2)) : null, face: state.face || null, fx: state.fx || null, place,
     hold: state.hold || null, cov: state.cov || null, hand: state.hand || null, bath: state.bath || null,
-    life: state.life || null, wc: state.wc || null, cut: state.cut || null,
+    life: state.life || null, wc: state.wc || null, cut: state.cut || null, chr: state.chr || null,
   };
   net.me(pubDiff(data));
   if (!extra.path && !extra.joy) store.set('pos_' + (trial ? 'TAJRBA' : store.get('house')), [data.x, data.z]);
@@ -1281,12 +1284,15 @@ function useItem(item, action, again = 0) {
   const special = { opengift: 'open', feedfish: 'sprinkle', wish: 'wish' }; // أكل السمك واقف بيرش (نسخة 125)
   const pose = special[kind] || kind;
   if (kind === 'watch' && !shared.tv && place === 'home') { net.setShared('tv', true); if (net.offline) setTV(true); }
+  { const k = chores && !selfTest && place === 'home' && chores.keyOf(kind, item.id), by = k && chores.busyBy(k, choreMates()); if (by) { const f = by.char.g === 'f'; toast(`${by.name || 'حبيبك'} ${f ? 'بتعملها' : 'بيعملها'} دلوقتي 😊 استنى لما ${f ? 'تخلص' : 'يخلص'}`); return; } }
   walkTo(spot.ax, spot.az, async () => {
     if (K.fr && again < 3 && (spot.py || 0) > .06 && matesHere().some(m => m.data.obj === item.id && m.char.pose && seatTaken(item, sp, m))) return useItem(item, action, again + 1);   // حد سبقني على الكرسي وأنا رايح
     me.setPose(pose, spot);
     me.tag.emo.textContent = actEmoji(pose);
-    publish({ act: pose, obj: item.id, sp });
+    const chore = chores && !selfTest && place === 'home' ? chores.keyOf(kind, item.id) : null;
+    publish({ act: pose, obj: item.id, sp, ...(chore ? { chr: chores.first(chore) } : {}) });
     if (kind === 'laundry' && fireApi && fireApi.used) fireApi.used(item, { id: 'laundry' });   // الغسالة القديمة بتسخن مع كتر الغسيل (نسخة 146)
+    if (chore) { await runMini(kind, item.id, chore); if (me.mode === pose) goIdle(); return; }
     if (MINI[kind]) { await runMini(kind, item.id); goIdle(); if (kind === 'laundry') setClothes(true); return; }
     if (kind === 'fix') return startTimed('fix', fixPower);
     if (kind === 'opengift') return startTimed('open', openGift);
@@ -1299,11 +1305,12 @@ function useItem(item, action, again = 0) {
   }, { act: pose, obj: item.id, sp });
 }
 
-async function runMini(kind, itemId) {
+const choreMates = () => { const L = []; others.forEach(o => { if (o.data?.on && (o.data.place || 'home') === 'home' && o.char.root.visible) L.push({ char: o.char, chr: o.data.chr, name: o.data.name }); }); return L; };
+async function runMini(kind, itemId, chore) {
   busy = true;
-  const r = await playMini(MINI[kind]);
+  const r = await (chore ? chores.start(chore) : playMini(MINI[kind]));
   busy = false;
-  if (r.quit) return;
+  if (r.quit) { if (r.part && kind === 'dishes') completeByAct('dish1', itemId); return; }
   const s = r.stars;
   if (kind === 'dishes' && s > 0 && dailyApi) dailyApi.did('dishes');
   const done = await completeByAct(kind, itemId, s > 0);
@@ -1494,7 +1501,7 @@ async function completeTask(id) {
 }
 async function completeByAct(act, itemId, ok = true) {
   if (!ok) return false;
-  if (act === 'dishes' && dailyApi) dailyApi.did('dish1');
+  if ((act === 'dishes' || act === 'dish1') && dailyApi) dailyApi.did('dish1');
   if (K.fr && /^fb\d$/.test(itemId)) itemId = 'bed';
   for (const id of todays) {
     const T = TASKS[id];
@@ -3156,11 +3163,11 @@ function poseAudio(c, dt) {
     if (s.mode) poseEnd(c, s, info);
     const first = s.mode === null;
     s.mode = m; s.t = 0; s.k = 0; s.n = 0; s.st = .05;
-    if (!first) poseStart(c, s, m, at, info);
+    if (!first && !(chores && chores.owns(c))) poseStart(c, s, m, at, info);
     s.seen = true;
   }
   s.t += dt;
-  poseTick(c, s, m, at, info, dt);
+  if (!(chores && chores.owns(c))) poseTick(c, s, m, at, info, dt);
 }
 // الأصوات اللي حواليك: التلفزيون، التلاجة، حوض السمك، النافورة، المطر، العصافير بالنهار والصراصير بالليل…
 function envAudio(dt) {
@@ -3310,6 +3317,7 @@ function frame0(ts) {
   part('daily', () => { dailyApi && dailyApi.update(dt, t); });
   part('real', () => { if (place === 'home') real && real.update(dt, t); });
   part('real2', () => { if (place === 'home') real2 && real2.update(dt, t); });
+  part('chores', () => { if (chores) chores.update(dt, place === 'home' ? choreMates() : []); });
   part('live', () => { liveApi && liveApi.frame(dt); });
   part('rooms', () => { rooms && rooms.update(dt); });
   part('follow', () => { updateFollow(dt); });
@@ -3377,7 +3385,7 @@ function frame0(ts) {
   controls.target.y = (window.__camY || 0) + headUp + placeY;
   if (toiletApi && toiletApi.camHold()) toiletApi.cam(dt);
   controls.dampingFactor = 1 - Math.pow(.92, dt * 60); controls.update(dt); if (dests[place]?.cam) dests[place].cam(dt); if (K.fr && K.api?.hub?.on) K.api.hub.cam(dt, t);
-  const kissCam = couple ? couple.kiss.camera(camera) : null, cutCam = kissCam || (place === 'home' && kitchen ? kitchen.cutCam() : null);   // عينيك وانت بتقطّع على اللوح (نسخة 195)
+  const kissCam = couple ? couple.kiss.camera(camera) : null, cutCam = kissCam || (place === 'home' && kitchen ? kitchen.cutCam() || (chores && chores.camera()) : null);   // عينيك وانت بتقطّع على اللوح (نسخة 195)
   if (place === 'home') { pics && pics.update(dt); updateWalls(world, cutCam || camera, dt, kissCam ? kissCam.inside : !!cutCam); } else pics && pics.camHold() && pics.stop();
   if (pics && pics.camHold()) pics.cam(dt); if (garage.on) { if (place === 'home') garage.cam(dt); else garage.close(); }
   updateLightPool(dt);

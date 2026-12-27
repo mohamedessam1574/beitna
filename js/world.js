@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as T from './textures.js?v=209';
+import { sinkTop } from './sink.js?v=209';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -133,20 +134,16 @@ const F = {
   },
   counter(w = 1.2, kind = 'plain') {
     const g = new THREE.Group();
-    box(g, w, .86, .62, M('#f4efe6'), 0, 0, 0);
-    box(g, w, .05, .66, M('#3e3a38', { roughness: .35 }), 0, .86, 0);
+    if (kind === 'sink') sinkTop(g, w, { box, M, mesh }); else {
+      box(g, w, .86, .62, M('#f4efe6'), 0, 0, 0);
+      box(g, w, .05, .66, M('#3e3a38', { roughness: .35 }), 0, .86, 0);
+    }
     box(g, w, .08, .55, M('#2c2826'), 0, 0, .05);
     const n = Math.max(1, Math.round(w / .6));
     for (let i = 0; i < n; i++) {
       const x = -w / 2 + (i + .5) * (w / n);
       box(g, w / n - .03, .66, .01, M('#efe8dc'), x, .14, .315);
       box(g, .12, .02, .02, M('#9a9a9a', { metalness: .8 }), x, .72, .33);
-    }
-    if (kind === 'sink') {
-      box(g, .6, .02, .42, M('#bfc5c9', { metalness: .7, roughness: .25 }), 0, .9, 0);
-      box(g, .54, .02, .36, M('#8b9196', { metalness: .7, roughness: .3 }), 0, .905, 0);
-      cyl(g, .02, .02, .3, M('#c0c0c0', { metalness: .9, roughness: .2 }), 0, .91, -.24, 8);
-      box(g, .03, .03, .18, M('#c0c0c0', { metalness: .9, roughness: .2 }), 0, 1.2, -.16);
     }
     if (kind === 'board') { // لوح تقطيع وسكينة
       box(g, .42, .02, .28, M('#c89a62', { roughness: .7 }), 0, .911, .08);
@@ -653,7 +650,7 @@ export function buildWorld(scene, grid) {
     spots: [{ ax: .2, az: 1.08 }],   // برّه مشوار الضلفة وهي بتتفتح
   });
   add(F.counter(1.2, 'sink'), 7.6, 1.9, -Math.PI / 2, [1.2, .62], {
-    id: 'ksink', name: 'الحوض', actions: [{ id: 'dishes', label: 'اغسل المواعين 🍽️' }], spots: [{ az: .6 }],
+    id: 'ksink', name: 'الحوض', actions: [{ id: 'dishes', label: 'اغسل المواعين 🍽️' }], spots: [{ az: .6, pz: .48 }],
   });
   const stove = add(F.counter(1.2, 'stove'), 7.6, 3.1, -Math.PI / 2, [1.2, .62], {
     id: 'stove', name: 'البوتاجاز 🍳', actions: [{ id: 'cook', label: 'اطبخ' }], spots: [{ az: .62 }],

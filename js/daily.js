@@ -30,7 +30,7 @@ export function initDaily(ctx) {
     ownProp: t => L.some(m => m.ownProp && m.ownProp(t)),
     ate: (d, o) => L.forEach(m => m.ate && m.ate(d, o)), drank: (k, by) => L.forEach(m => m.drank && m.drank(k, by)), washed: w => health.washed(w), covered: by => health.covered(by),
     block: (it, a) => a.dl || (a.lf && a.lf !== 'fight') ? false : L.some(m => m.block && m.block(it, a)),
-    did: k => house.did(k), fridgeOff: () => house.fridgeOff(), tidy: () => house.tidy(), cold: () => mood.cold(),
+    did: k => house.did(k), sinkShow: on => house.sinkShow(on), sinkCount: () => house.state().p || 0, fridgeOff: () => house.fridgeOff(), tidy: () => house.tidy(), cold: () => mood.cold(),
     health, bills, house, mood, notes: X.notes,
   };
 }

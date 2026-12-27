@@ -62,13 +62,13 @@ export function initHouse(ctx) {
     add(s, STREET[0], STREET[1], Math.PI, [.55, .55], { id: 'streetbin', name: 'صندوق الشارع 🗑️', actions: [], spots: [{ az: .68 }] });
     // كومة المواعين جوه الحوض وعلى الرخامة
     const k = world.items.ksink.obj; V.plates = []; const pg = new THREE.CylinderGeometry(.115, .075, .018, 22), wm = M('#f6f7f5', { roughness: .25 }), dm = M('#e9dcc2', { roughness: .5 }), pl = new THREE.Group(); pl.userData.mv = 1;
-    for (let i = 0; i < 10; i++) { const o = new THREE.Mesh(pg, i % 3 === 1 ? dm : wm), inS = i < 5; o.position.set(inS ? -.1 + Math.sin(i * 5) * .012 : .42, (inS ? .935 : .922) + (inS ? i : i - 5) * .021, inS ? .02 + Math.cos(i * 3) * .012 : .02); o.rotation.set(Math.sin(i * 7) * .06, i, Math.cos(i * 4) * .06); o.castShadow = o.receiveShadow = true; pl.add(o); V.plates.push(o); }
-    const cup = cyl(.036, .03, .08, M('#c9584c', { roughness: .3 }), .1, .955, .06, 16), cup2 = cyl(.036, .03, .08, M('#7fb7d6', { roughness: .3 }), .13, .955, -.07, 16), pan = G3(cyl(.13, .115, .06, M('#3a3d42', { metalness: .5, roughness: .4 }), 0, 0, 0, 22), box(.2, .016, .024, BLACK, .22, .015, 0)); pan.position.set(-.42, .945, .04); pl.add(cup, cup2, pan); V.cups = [cup, cup2, pan]; k.add(pl);
+    for (let i = 0; i < 10; i++) { const o = new THREE.Mesh(pg, i % 3 === 1 ? dm : wm), inS = i < 5; o.position.set(inS ? -.1 + Math.sin(i * 5) * .012 : .452, (inS ? .748 : .987) + (inS ? i : i - 5) * .021, inS ? .02 + Math.cos(i * 3) * .012 : 0); o.rotation.set(Math.sin(i * 7) * .06, i, Math.cos(i * 4) * .06); o.castShadow = o.receiveShadow = true; pl.add(o); V.plates.push(o); }
+    const cup = cyl(.036, .03, .08, M('#c9584c', { roughness: .3 }), .1, .778, .06, 16), cup2 = cyl(.036, .03, .08, M('#7fb7d6', { roughness: .3 }), .13, .778, -.07, 16), pan = G3(cyl(.13, .115, .06, M('#3a3d42', { metalness: .5, roughness: .4 }), 0, 0, 0, 22), box(.2, .016, .024, BLACK, .22, .015, 0)); pan.position.set(.452, .944, 0); pan.rotation.y = -1.1; pl.add(cup, cup2, pan); V.dirty = pl; V.cups = [cup, cup2, pan]; k.add(pl);
     pl.traverse(o => { if (o.isMesh) { o.userData.mv = 1; o.userData.item = 'ksink'; world.pickables.push(o); } });
     // نقطة الحنفية والبركة تحتها
     const wt = M('#cfeaff', { transparent: true, opacity: .75, roughness: .04 }), pud = new THREE.MeshStandardMaterial({ color: '#8fb9cf', transparent: true, opacity: .34, roughness: .03, metalness: .25, depthWrite: false });
     const blob = () => { const g = new THREE.CircleGeometry(1, 40), p = g.attributes.position; for (let i = 1; i < p.count; i++) { const a = Math.atan2(p.getY(i), p.getX(i)), r = .82 + Math.sin(a * 3) * .1 + Math.sin(a * 5 + 1) * .07; p.setXY(i, p.getX(i) * r, p.getY(i) * r); } const o = new THREE.Mesh(g, pud); o.rotation.x = -Math.PI / 2; o.receiveShadow = true; o.visible = false; o.renderOrder = 2; world.root.add(o); return o; };
-    for (const [id, sp, end, px, pz] of [['ksink', [0, 1.195, -.075], .92, 6.98, 1.95], ['bsink', [0, .965, -.1], .89, .75, -5.05]]) { const it = world.items[id]; if (!it) continue; const d = new THREE.Mesh(new THREE.SphereGeometry(.011, 10, 8), wt); d.scale.y = 1.35; d.visible = false; d.userData.mv = 1; it.obj.add(d); const pu = blob(); pu.position.set(px, .0665, pz); V.sinkDrip[id] = { d, sp, end, pu }; }
+    for (const [id, sp, end, px, pz] of [['ksink', [0, 1.178, -.03], .745, 6.98, 1.95], ['bsink', [0, .965, -.1], .89, .75, -5.05]]) { const it = world.items[id]; if (!it) continue; const d = new THREE.Mesh(new THREE.SphereGeometry(.011, 10, 8), wt); d.scale.y = 1.35; d.visible = false; d.userData.mv = 1; it.obj.add(d); const pu = blob(); pu.position.set(px, .0665, pz); V.sinkDrip[id] = { d, sp, end, pu }; }
     V.frp = blob(); V.frp.position.set(6.82, .067, .7);
     // التراب: طبقة خفيفة على أرض كل أوضة وفتافيت وكور وبر
     const cv = document.createElement('canvas'); cv.width = cv.height = 512; const Q = 512; const x = cv.getContext('2d'); let sd = 7; const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
@@ -110,7 +110,7 @@ export function initHouse(ctx) {
   // المفتاح على الحنفية: الشمال ماسكة الرقبة واليمين بتلف
   function fixPose(c, t) {
     let it = null, bd = 1.5; for (const id of ['ksink', 'bsink']) { const q = world.items[id]; if (!q) continue; const d = Math.hypot(q.x - c.pos.x, q.z - c.pos.z); if (d < bd) { bd = d; it = q; } }
-    const o = prop(c, 'wrench'); if (!it) return; const k = it.id === 'ksink', J = it.obj.localToWorld(V3().set(0, k ? 1.2 : 1.0, k ? -.11 : -.14)), a = Math.sin(t * 2.3) * .42 - .1;
+    const o = prop(c, 'wrench'); if (!it) return; const k = it.id === 'ksink', J = it.obj.localToWorld(V3().set(0, k ? 1.22 : 1.0, k ? -.05 : -.14)), a = Math.sin(t * 2.3) * .42 - .1;
     c.lean('Bip01_Spine1', _f, k ? .3 : .22); c.lean('Bip01_Head', _f, .1); c.root.updateMatrixWorld(true);
     const h = V3().copy(_l).multiplyScalar(-Math.cos(a)).addScaledVector(_f, -Math.sin(a) - .35).addScaledVector(UP, -.12).normalize(), g = V3().copy(J).addScaledVector(h, .15);
     c.grab('R', g, V3().copy(h).negate(), V3().copy(UP).negate(), pole('R'), .85);
@@ -261,7 +261,7 @@ export function initHouse(ctx) {
   function look(dt, t) {
     const h = cur(), home = ctx.place() === 'home';
     for (const r in V.dust) { const D = V.dust[r], v = h.r[r]; if (show[r] < 0) show[r] = v; else show[r] += clamp(v - show[r], -dt * 14, dt * 14); const q = show[r], k = clamp((q - 14) / 76, 0, 1); D.m.visible = home && k > .01; if (D.m.visible) D.m.material.opacity = Math.pow(k, .8) * .95; const n = q < 22 ? 0 : Math.round(clamp((q - 22) / 66, 0, 1) * D.n); if (D.im.count !== n) D.im.count = n; D.im.visible = home && n > 0; }
-    V.plates.forEach((o, i) => (o.visible = i < h.p)); V.cups.forEach((o, i) => (o.visible = h.p > [1, 4, 6][i])); const b = h.b; V.fill.position.y = .1 + Math.min(1, b / HOUSE.bin) * .39; V.fill.visible = b > .2; V.extra.visible = b >= 6; V.fall.visible = b >= HOUSE.bin + .5;
+    V.plates.forEach((o, i) => (o.visible = i < h.p)); V.cups.forEach((o, i) => (o.visible = h.p > [1, 4, 5][i])); const b = h.b; V.fill.position.y = .1 + Math.min(1, b / HOUSE.bin) * .39; V.fill.visible = b > .2; V.extra.visible = b >= 6; V.fall.visible = b >= HOUSE.bin + .5;
     for (const k in V.corner) V.corner[k].visible = ![...ctx.allChars()].some(c => holdOf(c) === k);
     const lw = performance.now() < (V.lidW || 0) || [...ctx.others().values()].some(o => o.data && o.data.hold === 'trash' && Math.hypot(o.char.pos.x - STREET[0], o.char.pos.z - STREET[1]) < 1.1); V.lid.rotation.x += ((lw ? -1.5 : 0) - V.lid.rotation.x) * Math.min(1, dt * 6);
     V.fly.forEach((f, i) => { f.visible = home && b >= HOUSE.bin + .5; if (f.visible) { const a = t * (2.6 + i * .7) + i * 2; f.position.set(BIN[0] + Math.cos(a) * (.16 + Math.sin(t * 3.1 + i) * .06), .72 + Math.sin(a * 1.7 + i) * .1, BIN[1] + .08 + Math.sin(a) * .15); } });
@@ -279,7 +279,7 @@ export function initHouse(ctx) {
     for (const [c, P] of props) for (const k in P) { const o = P[k]; if (!o.userData.on || !c.root.visible) o.visible = false; o.userData.on = 0; }
   }
   return {
-    menu, act, onEvent, update, did, walkers: () => W.walkers(), ownProp: t => !!TOOL[t], leak: () => H && H.lk ? 1 + (H.lk.sv || 0) : 0, tidy: () => tidyOf(H), state: cur,
+    menu, act, onEvent, update, did, sinkShow: on => { if (V.dirty) V.dirty.visible = on; }, walkers: () => W.walkers(), ownProp: t => !!TOOL[t], leak: () => H && H.lk ? 1 + (H.lk.sv || 0) : 0, tidy: () => tidyOf(H), state: cur,
     block: (it, a) => { if (H && H.fr && it && it.id === 'fridge' && (a.id === 'eat' || a.id === 'drink')) { toast('التلاجة مش بتبرّد، الحاجة سخنت 🧊', 2600); return true; } return false; }, fridgeOff: () => !!(H && H.fr),
     fixer: W, _t: { set: o => { H = { ...cur(), ...o }; for (const k in o) if (o[k] === null) delete H[k]; net.set('daily/house', H); }, get: cur, callFixer, ROOMS, clean: r => clean(r, ++flow), tick, show, V },
   };

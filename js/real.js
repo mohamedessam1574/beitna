@@ -150,6 +150,7 @@ export function initReal(ctx) {
         if (hb) { frame(c); hand(c, 'R', null, null, m === 'eat' ? .45 : .7); inPalm(c, 'R', o, hb); o.quaternion.copy(yawQ(c)); }
         continue;
       }
+      if (ctx.skip && ctx.skip(c)) continue;   // بيعمل الشغلانة بجد: إيديه بتتحرك من chore.js (نسخة 210)
       if (!canIK(c) || !frame(c)) continue;
       // المواعين: طبق في الشمال فوق الحوض والإسفنجة بتلف عليه
       if (m === 'dishes' && near(c, I('ksink'), 1.3)) {
@@ -257,8 +258,8 @@ export function initReal(ctx) {
     // حنفية المطبخ بتنزل مية وانت بتغسل المواعين
     const ks = I('ksink');
     if (ks && ks.obj) {
-      if (!kstream) { kstream = new THREE.Mesh(new THREE.CylinderGeometry(.008, .012, .26, 8), M('#bfe8ff', { transparent: true, opacity: .55, roughness: .05 })); kstream.castShadow = false; kstream.position.set(0, 1.05, -.02); ks.obj.add(kstream); }
-      kstream.visible = cs.some(c => c.mode === 'dishes' && near(c, ks, 1.3));
+      if (!kstream) { kstream = new THREE.Mesh(new THREE.CylinderGeometry(.008, .011, .45, 8), M('#bfe8ff', { transparent: true, opacity: .55, roughness: .05 })); kstream.castShadow = false; kstream.position.set(0, .965, -.03); ks.obj.add(kstream); }
+      kstream.visible = cs.some(c => c.mode === 'dishes' && !(ctx.skip && ctx.skip(c)) && near(c, ks, 1.3));
       if (kstream.visible) kstream.scale.x = kstream.scale.z = .85 + Math.random() * .3;
     }
     const it = I('bsink'); if (!it || !it.obj) return;

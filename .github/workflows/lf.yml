@@ -3,15 +3,15 @@ on: { push: { branches: [wip-liftrun] } }
 permissions: { contents: write }
 jobs:
   mac:
-    strategy: { fail-fast: false, matrix: { include: [ { out: liftw, e: webkit }, { out: liftc, e: chromium } ] } }
-    runs-on: macos-15
+    strategy: { fail-fast: false, matrix: { include: [ { os: ubuntu-24.04, out: liftlw, e: webkit }, { os: ubuntu-24.04, out: liftlc, e: chromium }, { os: macos-15, out: liftw, e: webkit }, { os: macos-15, out: liftc, e: chromium } ] } }
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - run: |
           mkdir -p out; git clone -q --depth 1 -b wip-lift "https://github.com/$GITHUB_REPOSITORY" game
-          npm i --silent; npx playwright install ${{ matrix.e }} > /dev/null 2>&1
-          LAT=60 node srv.mjs 9100 $PWD/game & sleep 2; node lf.mjs ${{ matrix.e }} 9100 2>&1 | tee out/log.txt
+          npm i --silent; npx playwright install --with-deps ${{ matrix.e }} > /dev/null 2>&1
+          LAT=60 node srv.mjs 9100 $PWD/game & sleep 2; X=; [ "$RUNNER_OS" = Linux ] && X='xvfb-run -a'; $X node lf.mjs ${{ matrix.e }} 9100 2>&1 | tee out/log.txt
       - if: always()
         run: bash publish.sh ${{ matrix.out }}
         env: { GH_TOKEN: "${{ github.token }}" }

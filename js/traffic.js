@@ -30,7 +30,7 @@ export function createTraffic({ scene, loadGLB, light }) {
 
   /* ---------- الناس ---------- */
   const SHIRT = ['#e8e4da', '#3a4a63', '#7b2f33', '#4f6b4a', '#c9a96a', '#5b5f66', '#2a2c30', '#8aa0b4', '#b86a4a'], PANT = ['#2b2f3a', '#4a4338', '#3f5570', '#1f2024', '#6d6252'], DRESS = ['#1c1c22', '#4a2f4a', '#23403f', '#6b4a3a', '#2f3b5c', '#7a6a52'];
-  const walkers = [], crossers = []; let jay = [];
+  const walkers = [], crossers = []; let jay = [], mech = null;
   const SEG = []; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) SEG.push(['v', i, HZ[j + 1] + wH(j + 1), HZ[j] - wH(j)]); for (let j = 0; j < 4; j++) for (let i = 0; i < 2; i++) SEG.push(['h', j, VX[i] + wV(i), VX[i + 1] - wV(i + 1)]);
   const yAt = (x, z) => { for (const L of Object.values(LOTS)) { const q = L.rect; if (x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1) return 0; } return CURB; };
   function people() {
@@ -39,6 +39,7 @@ export function createTraffic({ scene, loadGLB, light }) {
     for (const [ax, i, a, b] of SEG) for (const sd of [-1, 1]) { const n = light ? 2 : 3; for (let k = 0; k < n; k++) { const P = dress(crowd.add({ g: r() < .52 ? 'm' : 'f', clip: 'walk', rnd: r })); walkers.push({ P, ax, i, a: a + 5, b: b - 5, off: sd * (HW(isMain(ax, i)) + 1.7 + r() * 1.5), v: 1.05 + r() * .5, ph: r() * 200, stop: r() < .22 ? r() : 0 }); } }
     // عبور المشاة عند الإشارات
     for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) if (hasSignal(i, j)) for (const [ax, d] of [['v', -1], ['v', 1], ['h', -1], ['h', 1]]) { const N = NODE(ax), nk = (ax === 'v' ? j : i) + (ax === 'v' ? -d : d); if (nk < 0 || nk >= N.length) continue; for (let k = 0; k < 2; k++) { const P = dress(crowd.add({ g: r() < .5 ? 'm' : 'f', clip: 'idle', rnd: r })); crossers.push({ P, i, j, ax, d, k, h: (r() * 1e6) | 0 }); } }
+    if (LOTS.gas.shop) { const S = LOTS.gas.shop; mech = crowd.add({ g: 'm', clip: 'idle', rnd: r }); if (mech) Object.assign(mech, { top: '#2b4a78', bottom: '#223452', scale: 1, x: S.mx, z: S.mz, yaw: S.yaw, w0: 0 }); }
     jay = JAY.map((J, n) => ({ ...J, n, P: dress(crowd.add({ g: n % 3 ? 'm' : 'f', clip: 'idle', rnd: r })), side: n % 2 ? 1 : -1, p: 0, st: 0, t: 0 }));
   }
   const near = (x, z, m) => R && Math.hypot(x - R.x, z - R.z) < m;
@@ -65,6 +66,7 @@ export function createTraffic({ scene, loadGLB, light }) {
       const u = Math.max(0, Math.min(1, go * sp / (2 * W))), o = -dir * W + dir * 2 * W * u, q = (c.ax === 'v' ? nz : nx) + (c.ax === 'v' ? c.d : c.d) * (e + along); const x = c.ax === 'v' ? nx + o : q, z = c.ax === 'v' ? q : nz + o;
       P.x = x; P.z = z; P.y = Math.abs(o) > h ? CURB : 0; const mv = u > 0 && u < 1; crowd.set(P, mv ? 'walk' : 'idle'); P.v = sp; const yw = c.ax === 'v' ? (dir > 0 ? Math.PI / 2 : -Math.PI / 2) : (dir > 0 ? 0 : Math.PI); P.yaw = u < 1 ? yw : yw + .8; dodge(P, me, dt); if (mv && Math.abs(o) < h + .4) live.push(P);
     }
+    if (mech) { const S = LOTS.gas.shop, P = mech, W = api.work; P.visible = near(S.x, S.z, 70); if (P.visible && me) { const tx = W ? W[0] : S.mx, tz = W ? W[1] : S.mz, dx = tx - P.x, dz = tz - P.z, d = Math.hypot(dx, dz), c = Math.hypot(me.x - S.x, me.z - S.z); if (d > .12) { const q = Math.min(d, dt * 1.7); P.x += dx / d * q; P.z += dz / d * q; { const f = Math.sin(me.yaw), k = Math.cos(me.yaw), X = P.x - me.x, Z = P.z - me.z, lz = X * f + Z * k, lx = X * k - Z * f, ez = HL + .45 - Math.abs(lz), ex = HW2 + .45 - Math.abs(lx); if (ez > 0 && ex > 0) { if (ex < ez) { const e = ex * Math.sign(lx || 1); P.x += k * e; P.z -= f * e; const w = Math.sign((tx - me.x) * f + (tz - me.z) * k - lz) * q; P.x += f * w; P.z += k * w; } else { const e = ez * Math.sign(lz || 1); P.x += f * e; P.z += k * e; const w = Math.sign((tx - me.x) * k - (tz - me.z) * f - lx) * q; P.x += k * w; P.z -= f * w; } } } P.v = 1.7; crowd.set(P, 'walk'); P.yaw = Math.atan2(dx, dz); } else { crowd.set(P, W ? 'wave' : c < 16 && api.hello ? 'wave' : 'idle'); const w = W || c < 16 ? Math.atan2(me.x - P.x, me.z - P.z) : S.yaw; P.yaw += wrap(w - P.yaw) * Math.min(1, dt * 5); } P.y = 0; } }
     for (const J of jay) {
       const h = HW(isMain(J.ax, J.i)), P = J.P, W = h + 1, c = J.ax === 'v' ? VX[J.i] : HZ[J.i], at = o => J.ax === 'v' ? [c + o, J.at] : [J.at, c + o]; const [jx, jz] = at(0); if (!near(jx, jz, 80)) { P.visible = false; if (host && J.st !== 1) J.st = 0; continue; } P.visible = true;
       if (host && me) { // بيستنى لحد ما العربية تهدى أو تبعد
@@ -164,7 +166,7 @@ export function createTraffic({ scene, loadGLB, light }) {
     pools.forEach(p => p.end());
   }
   const api = {
-    clear: 0, get crowd() { return crowd; }, parked, live, get cars() { return cars; }, KN, get jay() { return jay; },
+    clear: 0, work: null, hello: 0, get crowd() { return crowd; }, parked, live, get cars() { return cars; }, KN, get jay() { return jay; },
     begin({ seed: s, host, x, z }) { seed = s | 0; R = { r: rng(seed + 3), host, x, z }; cars = []; hist.clear(); park(); if (crowd) people(); if (host) for (let i = 0; i < (light ? 20 : 28); i++) { const c = spawn(R.r, { x, z }, true); c && cars.push(c); } },
     // me: عربيتنا { x, z, yaw, v }، T: وقت الشبكة بالثواني من بداية المشوار
     update(dt, T, me, cam) {

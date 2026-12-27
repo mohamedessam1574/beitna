@@ -368,7 +368,7 @@ const orient = (g, cz = 0) => { // الوش لبرّه دايماً
 export function buildCar({ style = 'sedan', color = '#8f1d22', plate = 7, detail = true } = {}) {
   const P = STYLES[style], B = bodyParts(P, detail ? 0 : 1), M = carMats(), root = new THREE.Group(), body = new THREE.Group(); root.add(body); body.scale.setScalar(CAR_K);
   const paint = paintMat(color), mats = { ...M, paint, mirror: new THREE.MeshStandardMaterial({ color: '#9fb0bc', roughness: .03, metalness: 1 }) };
-  const lamps = { hl: M.headBase(), tl: M.tailBase(), il: M.indBase(), ir: M.indBase() }; lamps.hr = lamps.hl; lamps.tr = lamps.tl;
+  const lamps = { hl: M.headBase(), tl: M.tailBase(), il: M.indBase(), ir: M.indBase() }; lamps.hr = detail ? lamps.hl.clone() : lamps.hl; lamps.tr = detail ? lamps.tl.clone() : lamps.tl;   // كل فانوس لوحده عشان لو واحد اتكسر
   const pt = plateTex(plate); mats.plateF = mats.plateR = new THREE.MeshStandardMaterial({ map: pt, roughness: .35 });
   // الأبواب: كل باب مجموعة لوحدها ومفصلتها عند حرفها القدامي
   const doors = {}, [d0, d1, d2] = P.doors;
@@ -377,7 +377,7 @@ export function buildCar({ style = 'sedan', color = '#8f1d22', plate = 7, detail
   for (const x of B.list) {
     const mat = x.lamp ? lamps[x.lamp] : mats[x.k]; let g = x.g; if (['paint', 'glass', 'head', 'tail', 'ind', 'grille'].includes(x.k)) orient(g);
     const D = x.door && doors[x.door]; if (D) { g = g.clone(); g.translate(-D.off.x, -D.off.y, -D.off.z); }
-    put((x.door || 'b') + '|' + (x.lamp ? 'L' + (x.lamp[0] === 'i' ? x.lamp : x.lamp[0]) : x.k === 'mirror' ? 'mir' + x.mir : x.k) + (x.win ? '|' + x.win : ''), g, mat, D ? D.g : body, { k: x.k, win: x.win, mir: x.mir });
+    put((x.door || 'b') + '|' + (x.lamp ? 'L' + (x.lamp[0] === 'i' || detail ? x.lamp : x.lamp[0]) : x.k === 'mirror' ? 'mir' + x.mir : x.k) + (x.win ? '|' + x.win : ''), g, mat, D ? D.g : body, { k: x.k, win: x.win, mir: x.mir });
   }
   // كسوة الأبواب من جوه
   for (const [n, a, b] of [['f', d0 - .01, d1 + .01], ['r', d1 - .01, d2 + .01]]) for (const s of ['l', 'r']) {
@@ -396,7 +396,7 @@ export function buildCar({ style = 'sedan', color = '#8f1d22', plate = 7, detail
   const car = { root, body, P, B, doors, meshes, wheels, lamps, paint, R: P.wr * CAR_K, seat: seatOf(P), K: CAR_K, spin: 0 };
   if (detail) cabin(car, M);
   /* تحريك العربية */
-  car.setLights = ({ head = 0, brake = 0, park = 0, left = 0, right = 0, rev = 0 } = {}) => { lamps.hl.emissiveIntensity = head ? 2.6 : park ? .5 : 0; lamps.tl.emissiveIntensity = brake ? 3.2 : head || park ? .8 : 0; lamps.il.emissiveIntensity = left ? 3 : 0; lamps.ir.emissiveIntensity = right ? 3 : 0; };
+  car.setLights = ({ head = 0, brake = 0, park = 0, left = 0, right = 0, rev = 0 } = {}) => { const B = car.broke | 0, h = head ? 2.6 : park ? .5 : 0, t = brake ? 3.2 : head || park ? .8 : 0; lamps.tl.emissiveIntensity = B & 4 ? 0 : t; lamps.tr.emissiveIntensity = B & 8 ? 0 : t; lamps.hl.emissiveIntensity = B & 1 ? 0 : h; lamps.hr.emissiveIntensity = B & 2 ? 0 : h; lamps.il.emissiveIntensity = left ? 3 : 0; lamps.ir.emissiveIntensity = right ? 3 : 0; };
   car.roll = (dist, steer = 0) => { car.spin += dist / car.R; for (const w of wheels) { w.sp.rotation.x = w.s * car.spin; if (w.st) w.h.rotation.y = steer; } };
   car.door = (id, open) => { doors[id].to = open; };
   car.tick = dt => { for (const d of Object.values(doors)) if (d.k !== d.to) { const v = dt * 1.9; d.k += clamp(d.to - d.k, -v, v); d.g.rotation.y = -d.sg * sm(d.k) * 1.12; } };

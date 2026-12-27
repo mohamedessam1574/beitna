@@ -868,7 +868,7 @@ function enter(code, isNew) {
     if (params.has('rig') && params.has('local')) window.__pics = pics;
   }
   net.on('giftAt', v => { giftAt = +v || 0; giftIn = true; });
-  net.on('race', onRace);
+  net.on('race', onRace); net.on('car/dmg', v => { carDmg = v || ''; world.dressCar(); });
   if (!K.fr) story = initStory({
     scene, net, $, toast, sfx, world, reward, modal, openPanel, flyEmoji, bubble, walkTo, publish, goIdle, grid: () => grid, uid: () => net.uid, slow: at => couple && couple.slow(at),
     me: () => me, partner, partnerHere, mates: matesHere, mateBy, myName: () => profile.name, myG: () => profile.g, eco: () => eco, place: () => place,
@@ -2076,6 +2076,8 @@ function ensureDrive() {
   return raceD;
 }
 let rideInfo = null, raceInfo = null;
+// خبطات العربية بتبان عليها وهي راكنة في البيت كمان
+let carDmg = ''; world.dressCar = () => { const c = world.myCar; if (!c || (!c.kit && !carDmg)) return; import('./cardmg.js?v=199').then(m => { c.kit ||= m.dressCar(c); c.kit.set(m.parse(carDmg)); }).catch(() => { }); };
 /* ============ 🏎️ سباق العربيات ============ */
 function startRace() {
   if (place !== 'home') { toast('ارجع البيت الأول 🏠'); return; }

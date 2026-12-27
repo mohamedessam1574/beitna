@@ -1,6 +1,7 @@
 // سواقة حقيقية: شارع واسع بأربع حارات وفيه لفّات، دركسيون حقيقي، وعربيات رايحة وجاية
 import * as THREE from 'three';
 import { steerHTML, initSteer, steerStep } from './steer.js?v=199';
+import { parse, pack, dent } from './cardmg.js?v=199';
 import { newCar, stepCar, lockAt, touch, bump, springs, plant, WB, ZF, ZR, TW } from './carphys.js?v=199';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -131,7 +132,7 @@ export function initDrive(ctx) {
     const T = ctx.trip(), hero = built.hero = T.raceCar('#8f1d22'); car.add(hero.root); car.rotation.order = 'YXZ'; built.beam = T.beam(hero);   // نفس عربية المشوار (نسخة 154)
     // عربية المنافس في السباق
     const rival = new THREE.Group(); rival.visible = false; g.add(rival); built.rival = rival;
-    const rv = built.rv = T.raceCar('#1d4f9c'); rival.add(rv.root);
+    const rv = built.rv = T.raceCar('#1d4f9c'); rival.add(rv.root); hero.kit = T.dress(hero); rv.kit = T.dress(rv);
     // الزحمة
     built.traffic = [];
     return built;
@@ -216,6 +217,7 @@ export function initDrive(ctx) {
     const z = 6;
     const lane = race ? LANES[race.lane] : LANES[0];
     st = { race, dest, driver, seed, t0, x: cx(z) + lane, z, yaw: roadYaw(z), v: 0, wheel: 0, steer: 0, in: {}, crashes: 0, pubT: 0, arrived: false, shake: 0, b: newCar(cx(z) + lane, z, roadYaw(z)), H: [0, 0, 0, 0], hq: [0, 0, 0, 0], bob: 0, bobV: 0, pit: 0, pitV: 0, rol: 0, rolV: 0, acc: 0, lat: 0, wheelA: 0, remote: null, el: 0, cam: 0, gear: 1 };
+    st.dmg = parse(''); st.rdmg = ''; built.hero.kit.set(st.dmg); built.rv.kit.set(st.dmg);
     built.car.position.set(st.x, 0, st.z); built.car.rotation.y = st.yaw;
     controls.enabled = false;
     showHud(driver);
@@ -278,7 +280,7 @@ export function initDrive(ctx) {
       if (b.kf) { st.pitV -= clamp(b.kf, -9, 9) * .05; b.kf = 0; } if (b.kl) { st.rolV += clamp(b.kl, -7, 7) * .07; b.kl = 0; }
       if (b.slip > .15 && sp > 2.5) { st.skT = st.el; if (!st.skid) { st.skid = 1; ctx.loopOn && ctx.loopOn('car_skid', 'skid', { vol: .5 }); } } else if (st.skid && st.el - st.skT > .12) { st.skid = 0; ctx.loopOff && ctx.loopOff('car_skid', .15); }
       const up = b.h.some((h, i) => Math.abs(h - st.hq[i]) > .06); if (up) { b.h.forEach((h, i) => { if (Math.abs(h - st.hq[i]) > .06) st.hq[i] = h; }); if (!(st.kT && st.el - st.kT < .12)) { st.kT = st.el; ctx.sfx('knock', { vol: clamp(.2 + sp * .06, .2, 1) }); st.shake = Math.max(st.shake, clamp(sp * .03, 0, .5)); } }
-      if (st.race) { if ((st.pubT -= dt) <= 0) { st.pubT = .1; net.set('race/p/' + (net.uid || 'me'), { x: +st.x.toFixed(2), z: +st.z.toFixed(2), yaw: +st.yaw.toFixed(3) }); } }
+      if (st.race) { if ((st.pubT -= dt) <= 0) { st.pubT = .1; net.set('race/p/' + (net.uid || 'me'), { x: +st.x.toFixed(2), z: +st.z.toFixed(2), yaw: +st.yaw.toFixed(3), m: pack(st.dmg) }); } }
       else if ((st.pubT -= dt) <= 0) { st.pubT = .1; net.update('ride', { x: +st.x.toFixed(2), z: +st.z.toFixed(2), yaw: +st.yaw.toFixed(3), v: +st.v.toFixed(1) }); }
       if (st.z < -ROAD_LEN) { if (st.race) raceDone(net.uid || 'me'); else finish(); }
       if (hud && hud.sw) hud.sw.turn(st.wheel);
@@ -330,7 +332,7 @@ export function initDrive(ctx) {
         if (R.z < -ROAD_LEN) raceDone('bot');
       }
     } else if (st.rvRemote) {
-      const V = st.rvRemote, px = R.x, pz = R.z; R.x += (V.x - R.x) * Math.min(1, dt * 8); R.z += (V.z - R.z) * Math.min(1, dt * 8);
+      const V = st.rvRemote; if ((V.m || '') !== st.rdmg) { st.rdmg = V.m || ''; built.rv.kit.set(parse(st.rdmg)); } const px = R.x, pz = R.z; R.x += (V.x - R.x) * Math.min(1, dt * 8); R.z += (V.z - R.z) * Math.min(1, dt * 8);
       let dy = V.yaw - R.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); R.yaw += dy * Math.min(1, dt * 8); R.v = (R.v || 0) + ((dt ? Math.hypot(R.x - px, R.z - pz) / dt : 0) - (R.v || 0)) * Math.min(1, dt * 6);
     }
     built.rival.position.set(R.x, ground(R.x, R.z).h, R.z); built.rival.rotation.y = R.yaw; built.rv.roll((R.v || st.v) * dt, 0); { const c = ctx.rivalChar(); if (c) ctx.trip().seatIn(built.rv, { yaw: R.yaw, wheel: 0, wheelA: 0, acc: 0, gas: 1, brk: 0, t: st.el }, [c], dt); }
@@ -343,7 +345,7 @@ export function initDrive(ctx) {
   // كل خبطة دفعة في مكانها: العمارات والعواميد والشجر والمنافس
   const WALL = [{ hl: 8, hw: 1 }, { hl: 8, hw: 1 }], END = { x: 0, z: 0, yaw: 0, hl: 1, hw: 30 }, PO = { x: 0, z: 0, rad: .16 };
   function hits(b) {
-    const t1 = (o, free) => { const q = touch(b, o); if (!q) return; const m = free ? .5 : 0; b.x += q.nx * q.p * (1 - m); b.z += q.nz * q.p * (1 - m); hit(bump(b, q, free ? o : null), free); return q; };
+    const t1 = (o, free) => { const q = touch(b, o); if (!q) return; const m = free ? .5 : 0; b.x += q.nx * q.p * (1 - m); b.z += q.nz * q.p * (1 - m); const j = bump(b, q, free ? o : null); hit(j, free); if (j > 1.5 && !(st.mkT && st.el - st.mkT < .4)) { st.mkT = st.el; const f = Math.sin(b.yaw), c = Math.cos(b.yaw), x = q.px - b.x, z = q.pz - b.z, m = 89; dent(st.dmg, (x * c - z * f) * m, (x * f + z * c) * m, q.nx * c - q.nz * f, q.nx * f + q.nz * c, j, o === PO); built.hero.kit.set(st.dmg); if (free && st.race.rival === 'bot') { const R = st.rv, f = Math.sin(R.yaw), c = Math.cos(R.yaw), x = q.px - R.x, z = q.pz - R.z, D = parse(st.rdmg); dent(D, (x * c - z * f) * m, (x * f + z * c) * m, -(q.nx * c - q.nz * f), -(q.nx * f + q.nz * c), j); st.rdmg = pack(D); built.rv.kit.set(D); } } return q; };
     for (let i = 0; i < 2; i++) { const s = i ? 1 : -1, o = WALL[i], c = Math.cos(Math.atan(dcx(b.z))); o.x = cx(b.z) + s * (HALF + SIDE + 1.2 + 1 / c); o.z = b.z; o.yaw = roadYaw(b.z); t1(o); }
     END.x = cx(18); END.z = 18; t1(END);
     const off = b.x - cx(b.z); if (Math.abs(off) > HALF - 2) { const s = off < 0 ? -1 : 1; for (let k = 0; k < 2; k++) { const st0 = k ? -32 : 10, z = st0 - Math.round((st0 - b.z) / (k ? 56 : 28)) * (k ? 56 : 28); if (Math.abs(z - b.z) > 5) continue; PO.x = cx(z) + s * (k ? HALF + SIDE - .9 : HALF + .7); PO.z = z; PO.rad = k ? .22 : .16; t1(PO); } }

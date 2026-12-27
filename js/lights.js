@@ -19,6 +19,7 @@ export function initLights({ scene, lamps }) {
     lamps, pool,
     point(l) { points.push(l); return l; },
     spot(l) { spots.push(l); return l; },
+    drop(a) { for (const l of a) for (const L of [points, spots]) { const i = L.indexOf(l); if (i >= 0) L.splice(i, 1); } },   // لمبات مكان مؤقت (ليلة الرعب)
     // near: أقرب لمبات البيت منوّرة (مترتبة)، set: بيحط بيانات اللمبة على النور الحقيقي
     update(near, set) {
       live.length = 0; for (const l of points) if (on(l)) live.push(l);

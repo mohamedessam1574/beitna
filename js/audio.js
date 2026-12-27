@@ -72,8 +72,8 @@ function spatial(at, near = 1.6, far = 16) {
   const p = d < .4 ? 0 : Math.max(-1, Math.min(1, (dx * L.rx + dz * L.rz) / d)) * .75;
   return { g, p };
 }
-function chain(vol, at, near, far) {
-  const g = ctx.createGain(), s = spatial(at, near, far);
+function chain(vol, at, near, far, pan) {
+  const g = ctx.createGain(), s = spatial(at, near, far); if (pan !== undefined) s.p = pan;
   g.gain.value = vol * s.g;
   let out = g;
   if (ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = s.p; g.connect(p); out = p; g._pan = p; }
@@ -132,10 +132,10 @@ if (LOG) { // لوحة صغيرة بتبين آخر أصوات اشتغلت (ب�
   addEventListener('DOMContentLoaded', () => document.body.appendChild(el)); if (document.body) document.body.appendChild(el);
   const push = LOG.push.bind(LOG); LOG.push = e => { push(e); el.textContent = LOG.slice(-14).map(x => x.join(' ')).join('\n') + '\nloops: ' + [...loops.keys()].join(','); return LOG.length; };
 }
-function playBuf(b, vol, rate, at, near, far, when = 0) {
+function playBuf(b, vol, rate, at, near, far, when = 0, pan) {
   LOG && LOG.push(['play', b._n, +vol.toFixed(2)]);
   const src = ctx.createBufferSource(); src.buffer = b; src.playbackRate.value = rate;
-  const g = chain(vol, at, near, far); src.connect(g);
+  const g = chain(vol, at, near, far, pan); src.connect(g);
   src.start(ctx.currentTime + when);
   src.onended = () => { try { g.disconnect(); g._pan && g._pan.disconnect(); } catch { } };
   return src;
@@ -156,7 +156,7 @@ export function sfx(name, o = {}) {
     if (!b || !sfxOn) return;
     const late = (performance.now() - t0) / 1000;
     if (late > .6 && !d.then && !d.long) return; // اتأخر في التحميل أوي، يبقى نسيبه
-    playBuf(b, vol, rate, at, near, far, Math.max(0, when - late));
+    playBuf(b, vol, rate, at, near, far, Math.max(0, when - late), o.pan);
   });
   if (d.pre) go(S[d.pre].f[0], 0);
   go(pick(d.f), d.pre ? .12 : 0);
@@ -215,6 +215,8 @@ export function loopOff(key, fade = .3) {
   const src = h.src, g = h.g;
   setTimeout(() => { try { src.stop(); src.disconnect(); g.disconnect(); g._pan && g._pan.disconnect(); } catch { } }, fade * 1000 + 300);
 }
+// أصوات بتيجي مع مكان بيتحمّل لوحده (ليلة الرعب)
+export function addSounds(s, l, len) { Object.assign(S, s); Object.assign(LOOPS, l); Object.assign(LEN, len); }
 export function loopHas(key) { return loops.has(key); }
 export function loopKeys() { return [...loops.keys()]; }
 // كل شوية نحدّث علو الأصوات المستمرة حسب مكانك

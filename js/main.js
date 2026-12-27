@@ -1,4 +1,9 @@
 import * as THREE from 'three';
+import { makeFlash } from './flash.js?v=212';
+import { initNight } from './nightgate.js?v=212';
+import { VLight as NVLight } from './lights.js?v=212';
+import { makeMirror as nvMirror } from './mirror.js?v=212';
+import { NIGHT_GAR } from './garments.js?v=212';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { roomEnv } from './env.js?v=212';
 import { initWarm } from './warm.js?v=212';
@@ -16,7 +21,7 @@ import { initReal2 } from './real2.js?v=212';
 import { initOuting } from './outing.js?v=212';
 import { initGarage, applyLook } from './garage.js?v=212';
 import { initWeather } from './weather.js?v=212';
-import { sfx, isMusic, setMusic, isSfx, setSfx, setOcclusion, setListener, loopOn, loopOff, loopSet, tickAudio } from './audio.js?v=212';
+import { sfx, isMusic, setMusic, isSfx, setSfx, setOcclusion, setListener, loopOn, loopOff, loopSet, tickAudio, addSounds, preload as preSounds } from './audio.js?v=212';
 import { initVoice } from './voice.js?v=212';
 import { initLive, liveKit } from './live.js?v=212';
 import { playMini } from './minigames.js?v=212';
@@ -223,7 +228,7 @@ function updateLightPool(dt) {
     const tx = controls.target.x, tz = controls.target.z, d2 = l => (l.pos[0] - tx) ** 2 + (l.pos[2] - tz) ** 2;
     nearLamps = lampOnNow > .02 ? lampLights.filter(l => !rooms || rooms.lit(l)).sort((a, b) => d2(a) - d2(b)).slice(0, lights.lamps) : [];
   }
-  front.intensity = world.root.visible ? 3 : 0;
+  front.intensity = world.root.visible && place !== 'night' ? 3 : 0;
   lights.update(nearLamps, setLamp);
   // نور اللمبة بيرتد من الحيطان والسقف: اللي واقف وضهره للمبة كان وشه وجسمه أسود خالص (نسخة 190)
   const T = controls.target, L = nearLamps.find(l => !l.outdoor), want = L && place === 'home' && insideHouse(T.x, T.z) ? lampOnNow * Math.max(0, Math.min(1, 2 - Math.hypot(L.pos[0] - T.x, L.pos[2] - T.z) / 4)) * (L.small ? .5 : 1) : 0;
@@ -277,8 +282,8 @@ function dim(k, force) {
 function updateSky() {
   const h = cairoHour();
   const a = (h - 6) / 12 * Math.PI, el = Math.sin(a);
-  const day = sstep(-.12, .3, el);
-  const dusk = Math.max(0, 1 - Math.abs(el) / .3) * (el > -.15 ? 1 : 0);
+  const day = place === 'night' ? 0 : sstep(-.12, .3, el);   // ليلة الرعب بليل حتى لو لعبتوها الضهر
+  const dusk = place === 'night' ? 0 : Math.max(0, 1 - Math.abs(el) / .3) * (el > -.15 ? 1 : 0);
   const sky = C('#0b1424', '#8fc7ec', day).lerp(new THREE.Color('#f29a6b'), dusk * .55);
   // السحاب: السما بتغمّق وتبقى رمادي، والشمس بتضعف
   const cw = tripWet !== null ? tripWet : Math.max(weather ? weather.get().cloud || 0 : 0, place === 'home' ? wetK : 0); wetS = wetK;   // عاصفة الغسيل كانت بتمطر والسما زرقا (نسخة 189)
@@ -310,6 +315,7 @@ function updateSky() {
   const fk = glow * (rooms ? rooms.get('fairy') : 1);
   world.fairy.forEach(b => { b.material.emissive.copy(fk > .02 ? b.material.color : new THREE.Color('#000')); b.material.emissiveIntensity = fk * 1.5; });
   if (dimK) { dimO = dimB; dimB = null; dim(dimK, 1); dimO = null; }
+  if (dests[place]?.sky) dests[place].sky();
   $('clock').textContent = (weather ? weather.icon(day <= .5) : day > .5 ? '☀️' : '🌙') + ' ' + fmtShow.format(new Date());
 }
 
@@ -647,7 +653,7 @@ function enter(code, isNew) {
     extras: [
       { icon: '🙈', name: 'استغماية', fn: () => fun && fun.hsMenu() },
       { icon: '🏎️', name: 'سباق عربيات', fn: () => startRace() },
-      { icon: '👻', name: 'ليلة رعب', fn: () => fun && fun.horrorMenu() },
+      { icon: K.fr ? '👻' : '🌑', name: 'ليلة رعب', fn: () => K.fr ? fun && fun.horrorMenu() : night && night.menu() },
     ],
     net, myName: () => profile.name,
     partner: u => { const p = u ? mateBy(u) : partner(); return p ? { uid: p.uid, name: p.data.name } : null; },
@@ -808,7 +814,7 @@ function enter(code, isNew) {
     weather = initWeather({ net, toast, house: () => store.get('house') || '', clothesUp: () => clothesUp(), trees: () => world.trees || [] });
     weather.listen();
     net.on('rainEv', v => { rainEv = +v || 0; });
-    setOcclusion(at => place === 'home' && me ? doors.muffle(me.pos.x, me.pos.z, at.x, at.z) : 1);
+    setOcclusion(at => (place === 'home' || place === 'night') && me ? doors.muffle(me.pos.x, me.pos.z, at.x, at.z) : 1);
   }
   if (!thief) thief = initThief({
     scene, net, world, sfx, toast, Character, makeTag, loadProp, walkTo, publish, goIdle, cancelTimed, today,
@@ -839,6 +845,10 @@ function enter(code, isNew) {
     setDark: on => { forceDark = on; updateSky(); },
   });
   fun.listen();
+  if (!K.fr) {
+    if (!night) night = initNight(nightCtx());
+    night.listen();
+  }
   if (!toiletApi) toiletApi = initToilet({
     scene, net, world, toast, sfx, loopOn, loopOff, walkTo, publish, goIdle, bubble, reward, completeByAct, camera, controls,
     me: () => me, state: () => state, others: () => others, partnerHere, mates: matesHere, mateBy, myName: () => profile.name, myG: () => profile.g, place: () => place, inGame: () => inGame,
@@ -2284,6 +2294,45 @@ function enterPlace(p) {
   story && story.onPlace();
 }
 function goHome() { enterPlace('home'); }
+// 🌑 ليلة الرعب (نسخة 210): نفس البيت بس مكان تاني في الحسابات، فكل حاجة في البيت (الضيوف، دادة سعاد، القطة، الأحداث) بتستنى زي ما بتستنى وانتو في خروجة
+let night = null, nightPos = null;
+function nightIn(D) {
+  lift && lift.abort(); cancelTimed(); hideMenu(); followHand = false; chasing = false; goIdle(false); me.path = []; me.onArrive = null;
+  nightPos = [me.pos.x, me.pos.z, me.yaw]; dests.night = D; place = 'night'; grid = D.grid; document.body.classList.add('night'); sheets(); $('banner').classList.add('hide'); $('toast').classList.add('hide'); $('modal').classList.add('hide');
+  if (catApi) catApi.setVisible(false); if (dogApi) dogApi.setVisible(false); babyApi && babyApi.setVisible && babyApi.setVisible(false); if (world.aoGroup) world.aoGroup.visible = false;
+  nightTV = world.tv.on; if (nightTV) setTV(false); if (rain) stopRain();
+  others.forEach(o => { o.seq = -1; o.warp = 1; o.char.root.visible = false; o.tag.el.classList.add('hide'); }); me.place(D.spawn[0], D.spawn[1], D.spawn[2]);
+  freeWalls(true); updateSky(); publish({ act: null, obj: null, face: null, hand: null });
+}
+let nightTV = false;
+const freeWalls = on => { for (let i = 0; i < 40; i++) updateWalls(world, camera, .2, on); };
+function nightOut() {
+  if (place !== 'night') return; place = 'home'; grid = homeGrid; document.body.classList.remove('night'); delete dests.night;
+  if (catApi) catApi.setVisible(true); if (dogApi) dogApi.setVisible(true); babyApi && babyApi.setVisible && babyApi.setVisible(true); if (world.aoGroup) world.aoGroup.visible = true;
+  if (nightTV && shared.tv) setTV(true); const q = nightPos || [-4, 3, 0], f = homeGrid.freeAt(q[0], q[1]) ? q : homeGrid.nearestFree(q[0], q[1]) || [-4, 3];
+  me.clearPose(); me.path = []; me.mode = 'idle'; me.root.visible = true; me.place(f[0], f[1], q[2] || 0); busy = false;
+  others.forEach(o => { o.seq = -1; o.warp = 1; o.plWas = undefined; }); sun.shadow.map && (renderer.shadowMap.needsUpdate = true); hemi.groundColor.copy(hemiG0); updateSky(); skyT = 0; resize();
+  publish({ act: null, obj: null, face: null }); others.forEach((o, u) => { const d = o.data, here = d?.on && (d.place || 'home') === 'home'; o.char.root.visible = !!here; o.tag.el.classList.toggle('hide', !here); if (here) { o.seq = d.seq; applyRemote(o, d); } else if (d && !d.on) sleepAway(o, u); });
+}
+function nightCtx() {
+  return {
+    THREE, scene, camera, controls, canvas, renderer, sun, hemi, moon, world, lights, isMobile, Character, OUTFITS, GAR: NIGHT_GAR, makeMirror: nvMirror, baby: () => babyApi && babyApi.info, hungerMul: () => (hungerApi ? hungerApi.mul() : 1), VLight: NVLight, makeFlash, store, $, toast, sfx, modal, loopOn, loopOff, loopSet, addSounds, preSounds, reward, loadGLB, resize, voice: () => voiceApi,
+    get net() { return net; }, me: () => me, partner: () => partner(), others: () => others, inGame: () => inGame, place: () => place, myName: () => profile.name, myG: () => profile.g, doors: () => doors, input: () => venueCtx.input(), keys: () => keys,
+    busy: v => { busy = v; }, publish: o => publish(o), goIdle: () => goIdle(), setShine: k => gfx.setShine(k), slow: () => lag30 || shadowOff, esc, unread: () => unread, openChat: () => $('btnChat').click(),
+    cover: (on, t) => { if (t) { $('ldMsg') && 0; } return black(on); }, settle: () => settle(), into: D => nightIn(D), home: () => nightOut(),
+    // ينفع نبدأ دلوقتي؟ لو لأ بترجع السبب
+    why: () => {
+      const f = profile.g === 'f', ev = evNow && !evData.done && evNow.type;
+      if (!inGame || drive.active || place !== 'home') return place === 'night' ? 'إنت جوه الليلة فعلًا' : 'ليلة الرعب في البيت بس، ارجعوا البيت الأول 🏠';
+      if (fireApi && fireApi.on()) return 'في حريقة! اطفوها الأول'; if ((thief && thief.active()) || ev === 'thief') return 'في حرامي في البيت! خلصوا منه الأول';
+      if (guests && guests.info() && ['ring', 'in', 'leave'].includes(guests.info().st)) return 'عندكم ضيوف، استنوا لما يمشوا'; if (fun && (fun.horror || (fun.hs && fun.hs.busy))) return 'في لعبة شغالة، خلصوها الأول';
+      if (kitchen && kitchen.potOn()) return 'في حلة على النار، خلصوا الطبخ الأول'; if (lift && lift.on) return f ? 'انزلي الأول' : 'نزّلها الأول';
+      if (me.carry || (babyApi && babyApi.info && babyApi.info.holder === net.uid)) return `${f ? 'حطي' : 'حط'} ${esc((babyApi && babyApi.info && babyApi.info.name) || 'النونة')} في السرير الأول`; if (lifeApi && lifeApi.atWorkOf && lifeApi.atWorkOf(net.uid)) return 'إنت في الشغل دلوقتي';
+      if (build && build.active) return 'اقفلوا تعديل البيت الأول'; if (me._bathDr || state.bath || (toiletApi && toiletApi.busy())) return `${f ? 'خلصي' : 'خلص'} الحمام الأول`; if (busy || garage.on || (story && story.busy && story.busy())) return `${f ? 'خلصي' : 'خلص'} اللي في إيدك الأول`;
+      return '';
+    },
+  };
+}
 // رجعتوا البيت: صور وأشكال الخروجة والشوارع بتتشال من ذاكرة كارت الشاشة (بترجع لوحدها لو روحتوا تاني)، عشان الآيفون ميقفلش الصفحة (نسخة 164)
 let freeT = 0;
 function freePlaces() {
@@ -3112,6 +3161,7 @@ let gfxLowN = 0, lag30 = false;
 // الضل بيترسم من الأول بس وهو باين: بالليل وفي الضلمة مفيش شمس، فكان بيتحسب على الفاضي (نسخة 164)
 let shadowOff = lite ? 1 : 0;
 function needShadow() {
+  if (place === 'night') { sun.shadow.intensity = 1; return dests.night.shadow(++shadowN); }   // ضل الكشاف (flash.js)
   sun.shadow.intensity = shadowOff ? 0 : 1;
   if (shadowOff || dests[place]?.noShadow || sun.intensity < .02) return false;
   return (++shadowN % (isMobile && (fps.cap !== 30 || lag30) ? 2 : 1)) === 0;   // على 30 الضل كل لقطة: نفس الشغل في الثانية، ومن غير ما يتأخر عن الجسم. إلا لو الموبايل مش ملاحق الـ30 نفسها
@@ -3134,6 +3184,7 @@ function stepName(x, z) {
     if (z >= 0) return x >= 0 ? 'stTile' : 'stWood';
     return x < -1 ? 'stWood' : x < 3 ? 'stTile' : 'stCarpet';
   }
+  if (dests[place]?.step) return dests[place].step(x, z);
   if (place === 'beach') return dests.beach?.inWater && dests.beach.inWater(x, z) ? 'splash' : 'stSand';
   return 'stHard';
 }

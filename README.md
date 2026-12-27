@@ -38,6 +38,7 @@ node tools/release.mjs --check # لازم يقول ✓
 - Carrying her (`js/lift.js`, `js/liftpose.js`, v200): original movement made in code for this game
 - Guests holding the child (`js/kidguest.js`, v208): original movement made in code for this game
 - Kitchen cutting board, knife, vegetables and how they are cut (v195): original, made in code for this game
+- Sink, plates, sponge and foam, washer, soap, clothes on the line, pegs, folding table, watering can and flower beds, and how each chore works (v212): original, made in code for this game
 - Cinema films (v157), streamed from their official YouTube channels: Spring, Big Buck Bunny, Sintel, Charge, Wing It!, Sprite Fright © Blender Foundation / Blender Studio (CC BY, studio.blender.org). The posters in the game are our own drawings
 - Firebase JS SDK 10.12.2 in `vendor/firebase` (Apache License 2.0, © Google LLC)
 - Sounds: real recordings (CC0 / public domain, plus Oculus Audio Pack 01 by Oculus VR, LLC under CC BY 4.0). Full list in `sounds/CREDITS.md`

@@ -150,7 +150,7 @@ export function initReal(ctx) {
         if (hb) { frame(c); hand(c, 'R', null, null, m === 'eat' ? .45 : .7); inPalm(c, 'R', o, hb); o.quaternion.copy(yawQ(c)); }
         continue;
       }
-      if (ctx.skip && ctx.skip(c)) continue;   // بيعمل الشغلانة بجد: إيديه بتتحرك من chore.js (نسخة 210)
+      if (ctx.skip && ctx.skip(c)) continue;   // بيعمل الشغلانة بجد: إيديه بتتحرك من chore.js (نسخة 212)
       if (!canIK(c) || !frame(c)) continue;
       // المواعين: طبق في الشمال فوق الحوض والإسفنجة بتلف عليه
       if (m === 'dishes' && near(c, I('ksink'), 1.3)) {

@@ -1305,6 +1305,7 @@ function useItem(item, action, again = 0) {
   const special = { opengift: 'open', feedfish: 'sprinkle', wish: 'wish' }; // أكل السمك واقف بيرش (نسخة 125)
   const pose = special[kind] || kind;
   if (kind === 'watch' && !shared.tv && place === 'home') { net.setShared('tv', true); if (net.offline) setTV(true); }
+  if (chores && !selfTest && place === 'home' && chores.keyOf(kind, item.id) && state.hold && state.hold !== 'lbasket') return toast('إيدك مشغولة، سيب اللي معاك الأول ✋');
   { const k = chores && !selfTest && place === 'home' && chores.keyOf(kind, item.id), by = k && chores.busyBy(k, choreMates()); if (by) { const f = by.char.g === 'f'; toast(`${by.name || 'حبيبك'} ${f ? 'بتعملها' : 'بيعملها'} دلوقتي 😊 استنى لما ${f ? 'تخلص' : 'يخلص'}`); return; } }
   walkTo(spot.ax, spot.az, async () => {
     if (K.fr && again < 3 && (spot.py || 0) > .06 && matesHere().some(m => m.data.obj === item.id && m.char.pose && seatTaken(item, sp, m))) return useItem(item, action, again + 1);   // حد سبقني على الكرسي وأنا رايح

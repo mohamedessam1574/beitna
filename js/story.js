@@ -1,6 +1,6 @@
 // 💕 قصة حبكم: من التعارف لحد الفرح
 import * as THREE from 'three';
-import { initWedding, STEP_H, SEAT_H } from './wedding.js?v=206';
+import { initWedding, STEP_H, SEAT_H } from './wedding.js?v=207';
 
 export const STAGES = [
   { id: 'meet', name: 'التعارف', ic: '👋', goals: [

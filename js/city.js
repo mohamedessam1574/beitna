@@ -1,8 +1,8 @@
 // 🏙️ مدينة صغيرة بشوارع مصرية (نسخة 154، طلب محمد): 3 شوارع بالطول و4 بالعرض وكورنيش، بإشارات ومطبات وعبور مشاة وعمارات ومحلات.
 // كل حتة مدموجة في قطع قليلة عشان الموبايل، واللي بعيد في الضباب مبيترسمش.
 import * as THREE from 'three';
-import { facadeAtlas, shopAtlas, roadTex, paveTex, signTex } from './citytex.js?v=206';
-import { plantTrees } from './flora.js?v=206';
+import { facadeAtlas, shopAtlas, roadTex, paveTex, signTex } from './citytex.js?v=207';
+import { plantTrees } from './flora.js?v=207';
 
 export const VX = [-130, 0, 130], HZ = [0, -130, -260, -390];
 export const isMain = (ax, i) => ax === 'v' ? i === 1 : i === 3;
@@ -82,6 +82,33 @@ export function pushOut(x, z, rad, out) {
   for (const b of MEDIANS) if (x > b.x0 - rad && x < b.x1 + rad && z > b.z0 - rad && z < b.z1 + rad) test(b, .3);
   return best;
 }
+/* ---------- الأرض والحواجز بجد (نسخة 198) ---------- */
+// ارتفاع الأرض تحت عجلة نص قطرها WR: الرصيف بيترفع تحتها تدريجي زي ما العجلة بتطلعه، وميل الطلعة بيزق العربية لورا
+const STOPS = [], WR2 = .353, GO = { h: 0, gx: 0, gz: 0 };
+export function groundAt(x, z, wheel = true) {
+  GO.h = GO.gx = GO.gz = 0;
+  const step = (b, r, H) => { const R = wheel ? WR2 : 1e-4, m = wheel ? Math.sqrt(R * R - (R - H) ** 2) : 0; if (x < b.x0 - m || x > b.x1 + m || z < b.z0 - m || z > b.z1 + m) return;
+    const qx = Math.max(b.x0 + r, Math.min(b.x1 - r, x)), qz = Math.max(b.z0 + r, Math.min(b.z1 - r, z)), dx = x - qx, dz = z - qz, L = Math.hypot(dx, dz), d = L - r; let y = 0; if (d <= 0) y = H; else if (d < m) y = H - R + Math.sqrt(R * R - d * d); if (y <= GO.h) return; GO.h = y; if (d > 0) { const k = -d / Math.sqrt(R * R - d * d) / L; GO.gx = dx * k; GO.gz = dz * k; } else GO.gx = GO.gz = 0; };
+  for (const b of BLOCKS) step(b, b.r, CURB); for (const b of MEDIANS) step(b, .05, .2); for (const b of STOPS) step(b, .01, .12);
+  for (const b of BUMPS) { const q = b.ax === 'v' ? VX[b.i] : HZ[b.i], o = (b.ax === 'v' ? x : z) - q, d = (b.ax === 'v' ? z : x) - b.at; if (Math.abs(o) > HW(isMain(b.ax, b.i)) || Math.abs(d) > .9) continue; const y = .085 * (1 - (d / .9) ** 2); if (y > GO.h) { GO.h = y; GO.gx = GO.gz = 0; GO[b.ax === 'v' ? 'gz' : 'gx'] = -.17 * d / .81; } }
+  return GO;
+}
+// الحواجز: مستطيلات (عمارات وأسوار) ودواير (شجر وعواميد). المستطيل {x,z,hl(على z),hw(على x),yaw:0}
+export const RECTS = [], POSTS = [];
+const rectS = (x0, x1, z0, z1, k = 'wall') => RECTS.push({ x: (x0 + x1) / 2, z: (z0 + z1) / 2, hw: (x1 - x0) / 2, hl: (z1 - z0) / 2, yaw: 0, x0, x1, z0, z1, k });
+const post = (x, z, rad, k) => POSTS.push({ x, z, rad, k });
+(() => {
+  const w = WALK, far = 40;
+  for (const b of BLOCKS) {
+    if (b.back) { const far = b.out ? 40 : 0; rectS(b.x0 - (b.back.ax === 'v' && b.back.side < 0 ? far : 0), b.x1 + (b.back.ax === 'v' && b.back.side > 0 ? far : 0), b.z0 - (b.back.ax === 'h' ? far : 0), b.z1); continue; }
+    if (b.out === 'n') { rectS(b.x0, b.x1, b.z0 - far, HZ[3] - wH(3) - 20.5, 'rail'); continue; }
+    if (b.out === 's') { rectS(b.x0 - far, b.x1 + far, b.z0 + w, b.z1 + far); continue; }
+    const z0 = b.z0 + (b.lotZ0 ? w + 1 : b.out ? w + 4 : w), z1 = b.z1 - (b.lotZ1 ? w + 1 : b.out ? w + 4 : w); if (b.out === 'w') rectS(b.x0 - far, b.x1 - w, z0 - 4, z1 + 4); else if (b.out === 'e') rectS(b.x0 + w, b.x1 + far, z0 - 4, z1 + 4); else rectS(b.x0 + w, b.x1 - w, z0, z1);
+  }
+  for (const s of [-1, 1]) rectS(s > 0 ? 176 : -196, s > 0 ? 196 : -176, HZ[3] - wH(3) - 30, HZ[3] - wH(3) + 8, 'end');   // آخر الكورنيش
+  { const L = LOTS.gas, q = L.rect, m = (L.a + L.b) / 2, S = L.side; rectS(Math.min(L.edge + S * (L.depth - 6.4), L.edge + S * L.depth), Math.max(L.edge + S * (L.depth - 6.4), L.edge + S * L.depth), m - 13, m + 13); for (const k of [-7.5, 7.5]) rectS(L.edge + S * 9.5 - .55, L.edge + S * 9.5 + .55, m + k - 2.1, m + k + 2.1, 'pump'); }
+  for (const L of Object.values(LOTS)) if (L !== LOTS.gas) L.bays.forEach(b => { const s = Math.sin(b.yaw), c = Math.cos(b.yaw), x = b.x + s * 3.1, z = b.z + c * 3.1; const v = Math.abs(c) > .5; STOPS.push({ x0: x - (v ? .95 : .08), x1: x + (v ? .95 : .08), z0: z - (v ? .08 : .95), z1: z + (v ? .08 : .95) }); });
+})();
 export const inLot = (id, x, z, m = 0) => { const q = LOTS[id].rect; return x > q.x0 + m && x < q.x1 - m && z > q.z0 + m && z < q.z1 - m; };
 
 /* ---------- كاتب الأشكال: بيجمع كل حاجة في مصفوفات ---------- */
@@ -199,7 +226,7 @@ export function buildCity(scene, { loadGLB } = {}) {
   /* البحر والكورنيش */
   { const z = HZ[3] - wH(3) - 21, sb = new B3(); sb.quad(V(-400, -1.1, z), V(400, -1.1, z), V(400, -1.7, z - 26), V(-400, -1.7, z - 26), V(0, 1, 0), null, col('#e3cf9c')); add(sb.mesh(mC, false));
     const sea = new THREE.Mesh(new THREE.PlaneGeometry(900, 260), new THREE.MeshStandardMaterial({ color: '#1f7fa3', roughness: .18, metalness: .1 })); sea.rotation.x = -Math.PI / 2; sea.position.set(0, -1.62, z - 145); sea.receiveShadow = false; g.add(sea); CITYROAD.sea = sea;
-    const rl = new B3(), wh = col('#f1f0ea'), bl = col('#3d7ea6'); for (let x = -178; x < 178; x += 2.2) { if (x > LOTS.beach.a - 2 && x < LOTS.beach.b + 2) continue; rl.box(x, CURB, z + .4, .22, .95, .22, 0, wh); rl.box(x + 1.1, CURB + .78, z + .4, 2.2, .1, .14, 0, wh); rl.box(x + 1.1, CURB + .4, z + .4, 2.2, .06, .06, 0, bl); } add(rl.mesh(mC)); }
+    const rl = new B3(), wh = col('#f1f0ea'), bl = col('#3d7ea6'); for (let x = -178; x < 178; x += 2.2) { if (x > LOTS.beach.a - 2 && x < LOTS.beach.b + 2) continue; rl.box(x, CURB, z + .4, .22, .95, .22, 0, wh); rl.box(x + 1.1, CURB + .78, z + .4, 2.2, .1, .14, 0, wh); rl.box(x + 1.1, CURB + .4, z + .4, 2.2, .06, .06, 0, bl); } for (const s of [-1, 1]) for (let k = 0; k < 10; k++) { const zz = HZ[3] - wH(3) - .9 - k * 2.1; rl.box(s * 175.8, CURB, zz, .34, .85, 2, 0, k % 2 ? wh : col('#c43f3a')); rl.box(s * 175.8, CURB, zz, .7, .22, 2, 0, col('#cfcbc0')); } add(rl.mesh(mC)); }
 
   /* بيتكم (أول المشوار) */
   { const ch = chunkOf(), C = ch.C, x = HOME.x, z = HZ[0] + wH(0) + wk, cr = col('#f0e4cf'), br = col('#9a5b3c'); C.box(x, CURB, z + 9.5, 13, 3.4, 9, 0, cr); C.box(x, CURB + 3.4, z + 9.5, 14, .22, 10, 0, col('#e8d9bd')); C.box(x - 1.5, CURB + 3.62, z + 10, 9, 3, 8, 0, cr); C.box(x - 1.5, CURB + 6.62, z + 10, 10, .25, 9, 0, br);
@@ -220,14 +247,19 @@ export function buildCity(scene, { loadGLB } = {}) {
     const D = L.depth;
     if (id === 'cinema') { const [bx, bz] = at(D + 7, m), c = col('#c9bfae'); C.box(bx, 0, bz, v ? 14 : 34, 11, v ? 34 : 14, 0, c); for (let i = -2; i <= 2; i++) { const [cx, cz] = at(D - .25, m + i * 7); C.box(cx, 0, cz, .8, 11.2, .8, 0, col('#8a2a2f')); } facadeOn(10, m, 26, .3, 3.6, D - .06, 8); const [ax, az] = at(D - 1.1, m); C.box(ax, 4.2, az, v ? 2.4 : 24, .9, v ? 24 : 2.4, 0, col('#7a1f26'), true); sign(['سينما النجمة'], m, D - 1.2, 7.4, 13, 2.6, { bg: '#7a1f26', fg: '#ffe2a0' }); for (const k of [-11, 11]) sign(['يعرض الآن'], m + k, D - .08, 7.4, 4.2, 5.2, { bg: '#1d2a44', fg: '#f2e6c8' }); }
     if (id === 'food') { const [bx, bz] = at(D + 6, m), c = col('#d9c19a'); C.box(bx, 0, bz, v ? 12 : 30, 5.4, v ? 30 : 12, 0, c); facadeOn(12, m, 28, .5, 3.6, D - .06, 8); const [ax, az] = at(D - 1, m); C.box(ax, 4.3, az, v ? 2 : 30, .18, v ? 30 : 2, 0, col('#8a4b2f'), true); sign(['مطعم لمّة العيلة'], m, D - .1, 5.9, 12, 1.8, { bg: '#5b2f1c', fg: '#ffe8bf' }); }
-    if (id === 'fair') { wall(D, L.a, D, m - 5, 2.6, col('#3f7f9e')); wall(D, m + 5, D, L.b, 2.6, col('#3f7f9e')); for (const k of [-5.6, 5.6]) { const [x, z] = at(D, m + k); C.box(x, 0, z, 1.6, 8, 1.6, 0, col('#e0b13a')); C.cyl(x, 8, z, 1.1, .1, 1.6, 8, col('#c43f3a')); } sign(['مدينة ملاهي الفرحة'], m, D - .9, 6.6, 9.8, 1.9, { bg: '#b8332f', fg: '#fff0b8' }); // عجلة باينة من بعيد
+    if (id === 'fair') { wall(D, L.a, D, m - 5, 2.6, col('#3f7f9e')); wall(D, m + 5, D, L.b, 2.6, col('#3f7f9e')); for (const k of [-5.6, 5.6]) { const [x, z] = at(D, m + k); C.box(x, 0, z, 1.6, 8, 1.6, 0, col('#e0b13a')); C.cyl(x, 8, z, 1.1, .1, 1.6, 8, col('#c43f3a')); } { const [gx, gz] = at(D + .05, m); for (let i = 0; i < 9; i++) C.box(gx, .82, gz - 4.2 + i * 1.05, .1, .12, 1.05, 0, col(i % 2 ? '#f2f2ee' : '#c43f3a')); for (const k of [-4.5, 4.5]) C.box(gx, 0, gz + k, .3, 1.05, .3, 0, col('#2b2f33')); }   // حاجز المدخل
+      sign(['مدينة ملاهي الفرحة'], m, D - .9, 6.6, 9.8, 1.9, { bg: '#b8332f', fg: '#fff0b8' }); // عجلة باينة من بعيد
       const wg = new B3(), [wx, wz] = at(D + 16, m + 9); for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283, q0 = V(wx, 12 + Math.sin(a) * 9.5, wz + Math.cos(a) * 9.5); wg.box(q0.x, q0.y - .7, q0.z, 1.3, 1.3, 1.3, 0, col(['#3b7be0', '#d9412e', '#f2c14e', '#2f9e6a'][i % 4])); } add(wg.mesh(mC)); const ring = new THREE.Mesh(new THREE.TorusGeometry(9.5, .13, 6, 40), new THREE.MeshStandardMaterial({ color: '#e9e6dc', roughness: .5 })); ring.rotation.y = Math.PI / 2; ring.position.set(wx, 12, wz); g.add(ring); const sp = new B3(); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI, d = V(0, Math.sin(a), Math.cos(a)).multiplyScalar(9.5), n = V(1, 0, 0), t = V().crossVectors(d, n).normalize().multiplyScalar(.09), c0 = V(wx, 12, wz); sp.quad(c0.clone().sub(d).sub(t), c0.clone().add(d).sub(t), c0.clone().add(d).add(t), c0.clone().sub(d).add(t), n, null, col('#e9e6dc')); sp.quad(c0.clone().sub(d).add(t), c0.clone().add(d).add(t), c0.clone().add(d).sub(t), c0.clone().sub(d).sub(t), n.clone().negate(), null, col('#e9e6dc')); } sp.box(wx, 0, wz - 3.4, .5, 12.6, .5, 0, col('#d8d4c8')); sp.box(wx, 0, wz + 3.4, .5, 12.6, .5, 0, col('#d8d4c8')); add(sp.mesh(mC)); }
     if (id === 'beach') { const [x0, z0] = at(D, m); C.box(x0, 0, z0 - .2, L.b - L.a, .5, .3, 0, col('#efe9da')); for (const k of [-15, -9, 9, 15]) { const [x, z] = at(D + 5 + (k % 2) * 2, m + k); C.cyl(x, -1.5, z, .05, .05, 2.7, 6, col('#eee')); C.cyl(x, 1.0, z, 1.7, .05, .7, 12, col(['#d9412e', '#3b7be0', '#f2c14e', '#2f9e6a'][(k + 15) % 4])); } sign(['شاطئ النورس'], m, D - .4, 4.2, 7.5, 1.5, { bg: '#1c6f96', fg: '#ffffff' }); for (const k of [-3.9, 3.9]) { const [x, z] = at(D - .3, m + k); C.box(x, 0, z, .22, 4.9, .22, 0, col('#f1f0ea')); } }
     // بيت الأهل (نسخة 187): عمارة سكنية بمدخل ومحل وساحة صغيرة قدامها
     if (id === 'inm' || id === 'inf') { const [bx, bz] = at(D + .1, m); building(ch, bx, bz, L.b - L.a - 1, 12, ry, id === 'inm' ? 6 : 7, id === 'inm' ? 4117 : 5231); const [ax, az] = at(D - .9, m); C.box(ax, 3.4, az, v ? 1.8 : 4.4, .16, v ? 4.4 : 1.8, 0, col('#e8dcc0'), true); for (const k of [-1.9, 1.9]) { const [x, z] = at(D - .25, m + k); C.box(x, 0, z, .34, 3.5, .34, 0, col('#d8c49a')); } sign([id === 'inm' ? 'عمارة الياسمين' : 'عمارة الفل'], m, D - 1.82, 3.62, 4.2, .72, { bg: '#2f4a3f', fg: '#ffe8bf' }); }
     if (id === 'gas') { // البنزينة: مظلة وطلمبات ومحل
       const [cx, cz] = at(9.5, m); C.box(cx, 5, cz, v ? 11 : 24, .7, v ? 24 : 11, 0, col('#e9ebec'), true); C.box(cx, 5.12, cz, v ? 11.1 : 24.1, .28, v ? 24.1 : 11.1, 0, col('#1f7a4a')); for (const k of [-7.5, 7.5]) { const [x, z] = at(9.5, m + k); C.box(x, 0, z, .45, 5, .45, 0, col('#dfe2e3')); C.box(x, 0, z, 1.2, .18, v ? 4.2 : 1.2, 0, col('#c9c6bc')); for (const s of [-1.1, 1.1]) { const px = v ? x : x + s, pz = v ? z + s : z; C.box(px, .18, pz, .62, 1.75, .82, 0, col('#1f7a4a')); C.box(px, 1.2, pz, .66, .5, .6, 0, col('#dfe6e8')); C.box(px, .5, pz, .7, .2, .2, 0, col('#22262a')); } }
-      const [sx, sz] = at(D - 3.2, m); C.box(sx, 0, sz, v ? 6 : 26, 3.8, v ? 26 : 6, 0, col('#e6dfd0')); facadeOn(10, m, 22, .3, 2.7, D - 6.25, 7); sign(['بنزينة الطريق'], m, 3.85, 5.36, 9, .62, { bg: '#1f7a4a', fg: '#ffffff', border: false }); L.pumps = [-7.5, 7.5].map(k => { const [x, z] = at(9.5, m + k); return { x, z }; }); }
+      const [sx, sz] = at(D - 3.2, m); C.box(sx, 0, sz, v ? 6 : 26, 3.8, v ? 26 : 6, 0, col('#e6dfd0')); facadeOn(10, m, 22, .3, 2.7, D - 6.25, 7); sign(['بنزينة الطريق'], m, 3.85, 5.36, 9, .62, { bg: '#1f7a4a', fg: '#ffffff', border: false }); { // ورشة سمكرة ودوكو في طرف المحل (نسخة 200)
+        const wa = m + 9.2, d0 = D - 6.46, q = (d, a, y, w, h, t, c) => { const [x, z] = at(d, a); C.box(x, y, z, v ? t : w, h, v ? w : t, 0, col(c)); }; q(d0, wa, 0, 4.4, 2.75, .06, '#1a1c20'); for (const k of [-2.3, 2.3]) q(d0 - .06, wa + k, 0, .24, 2.9, .24, '#c98a25'); q(d0 - .06, wa, 2.75, 4.9, .3, .3, '#c98a25'); q(d0 - .1, wa, 2.52, 4.4, .26, .12, '#8d9298');
+        for (let i = 0; i < 3; i++) { q(d0 - .05, wa - 1.2, .75 + i * .55, 1.7, .05, .1, '#8a6a44'); for (let k = 0; k < 5; k++) q(d0 - .08, wa - 1.9 + k * .33, .8 + i * .55, .16, .16 + ((i * 5 + k * 3) % 4) * .06, .1, ['#a8332b', '#2f5f9e', '#c98a25', '#dfe3e4', '#3f7f4e'][(i * 2 + k) % 5]); } q(d0 - .08, wa + 1.1, .3, .9, 1.0, .1, '#a8332b'); for (let k = 0; k < 4; k++) q(d0 - .15, wa + 1.1, .36 + k * .23, .8, .03, .04, '#dfe3e4');
+        for (const [a, n] of [[2.95, 4], [3.6, 3]]) { const [x, z] = at(d0 - .5, wa + a); for (let i = 0; i < n; i++) C.cyl(x, i * .21, z, .32, .32, .19, 14, col(i % 2 ? '#232427' : '#1b1c1e')); }
+        sign(['ورشة الأسطى حمادة · سمكرة ودوكو'], wa, d0 - .28, 3.32, 4.9, .55, { bg: '#1d3f6e', fg: '#ffe08a', border: false }); const [sx, sz] = at(d0 - 3.6, wa), [mx, mz] = at(d0 - .9, wa - 3); L.shop = { x: sx, z: sz, mx, mz, yaw: v ? -S * Math.PI / 2 : 0 }; } L.pumps = [-7.5, 7.5].map(k => { const [x, z] = at(9.5, m + k); return { x, z }; }); }
     flush(ch);
   }
   add(mk.mesh(mkM, false));
@@ -235,10 +267,10 @@ export function buildCity(scene, { loadGLB } = {}) {
   /* أعمدة النور والشجر والحاجات اللي في الشارع */
   const lamps = [], trees = [], fur = new B3();
   for (const s of segs) { const M = isMain(s.ax, s.i), h = HW(M), P = (a, o) => s.ax === 'v' ? [VX[s.i] + o, a] : [a, HZ[s.i] + o], clear = (a, o) => { const [x, z] = P(a, o); return !Object.keys(LOTS).some(id => { const q = LOTS[id].rect; return x > q.x0 - 1 && x < q.x1 + 1 && z > q.z0 - 1 && z < q.z1 + 1; }) && !(s.ax === 'h' && s.i === 0 && o > 0 && Math.abs(a - HOME.x) < 8); };
-    if (M) for (let a = s.a + 14, k = 0; a < s.b - 10; a += 13, k++) { const [x, z] = P(a, 0); if (k % 2) trees.push({ kind: 'palm', x, y: .2, z, s: .85 + r() * .2, ry: r() * 6 }); else lamps.push({ x, z, y: .2, ry: s.ax === 'v' ? 0 : Math.PI / 2, dbl: 1 }); }
-    for (const sd of [-1, 1]) { let k = 0; for (let a = s.a + 8 + (sd > 0 ? 6 : 0); a < s.b - 7; a += 12.5, k++) { if (!clear(a, sd * (h + .8))) continue; const [x, z] = P(a, sd * (h + .75)); if (!M && k % 2 === 0) lamps.push({ x, z, y: CURB, ry: s.ax === 'v' ? (sd > 0 ? -Math.PI / 2 : Math.PI / 2) : (sd > 0 ? Math.PI : 0) }); else trees.push({ kind: r() < .7 ? 'ficus' : 'oak', x, y: CURB, z, s: .95 + r() * .35, ry: r() * 6 }); if (r() < .3) { const [bx, bz] = P(a + 3, sd * (h + .8)); fur.cyl(bx, CURB, bz, .2, .24, .8, 10, col('#3f5f46')); } if (r() < .22) { const [bx, bz] = P(a + 5.5, sd * (h + 1)), ry = s.ax === 'v' ? Math.PI / 2 : 0; fur.box(bx, CURB + .38, bz, 1.5, .06, .42, ry, col('#7a5334')); for (const q of [-.6, .6]) fur.box(bx + (s.ax === 'v' ? 0 : q), CURB, bz + (s.ax === 'v' ? q : 0), .07, .38, .36, ry, col('#2d2f33')); } } } }
+    if (M) for (let a = s.a + 14, k = 0; a < s.b - 10; a += 13, k++) { const [x, z] = P(a, 0); if (k % 2) trees.push({ kind: 'palm', x, y: .2, z, s: .85 + r() * .2, ry: r() * 6 }); else lamps.push({ x, z, y: .2, ry: s.ax === 'v' ? 0 : Math.PI / 2, dbl: 1 }); post(x, z, k % 2 ? .24 : .17, k % 2 ? 'tree' : 'pole'); }
+    for (const sd of [-1, 1]) { let k = 0; for (let a = s.a + 8 + (sd > 0 ? 6 : 0); a < s.b - 7; a += 12.5, k++) { if (!clear(a, sd * (h + .8))) continue; const [x, z] = P(a, sd * (h + .75)); if (!M && k % 2 === 0) lamps.push({ x, z, y: CURB, ry: s.ax === 'v' ? (sd > 0 ? -Math.PI / 2 : Math.PI / 2) : (sd > 0 ? Math.PI : 0) }); else trees.push({ kind: r() < .7 ? 'ficus' : 'oak', x, y: CURB, z, s: .95 + r() * .35, ry: r() * 6 }); post(x, z, !M && k % 2 === 0 ? .15 : .2, !M && k % 2 === 0 ? 'pole' : 'tree'); if (r() < .3) { const [bx, bz] = P(a + 3, sd * (h + .8)); fur.cyl(bx, CURB, bz, .2, .24, .8, 10, col('#3f5f46')); post(bx, bz, .23, 'bin'); } if (r() < .22) { const [bx, bz] = P(a + 5.5, sd * (h + 1)), ry = s.ax === 'v' ? Math.PI / 2 : 0; { const v = s.ax === 'v'; rectS(bx - (v ? .2 : .75), bx + (v ? .2 : .75), bz - (v ? .75 : .2), bz + (v ? .75 : .2), 'bench'); } fur.box(bx, CURB + .38, bz, 1.5, .06, .42, ry, col('#7a5334')); for (const q of [-.6, .6]) fur.box(bx + (s.ax === 'v' ? 0 : q), CURB, bz + (s.ax === 'v' ? q : 0), .07, .38, .36, ry, col('#2d2f33')); } } } }
   // كشك
-  for (const [x, z, ry] of [[-13, -140.5, 0], [12.4, -270, Math.PI / 2], [-60, -10, 0]]) { fur.box(x, CURB, z, 2.6, 2.3, 1.9, ry, col('#2f6f9e')); fur.box(x, CURB + 2.3, z, 3.4, .1, 2.7, ry, col('#e8e2d2')); }
+  for (const [x, z, ry] of [[-13, -140.5, 0], [12.4, -270, Math.PI / 2], [-60, -10, 0]]) { fur.box(x, CURB, z, 2.6, 2.3, 1.9, ry, col('#2f6f9e')); { const a = ry ? .95 : 1.3, b = ry ? 1.3 : .95; rectS(x - a, x + a, z - b, z + b, 'kiosk'); } fur.box(x, CURB + 2.3, z, 3.4, .1, 2.7, ry, col('#e8e2d2')); }
   add(fur.mesh(mC)); plantTrees(trees, g);
   // عمود النور
   const lp = new B3(), dk = col('#5a6066'), lg = new B3(); lp.cyl(0, 0, 0, .11, .06, 7.4, 8, dk); lp.box(0, 0, 0, .34, .5, .34, 0, dk); lp.box(0, 7.3, .85, .07, .07, 1.8, 0, dk); lp.box(0, 7.22, 1.8, .24, .12, .7, 0, dk); lg.box(0, 7.18, 1.8, .2, .04, .6, 0, W1, true);
@@ -255,7 +287,7 @@ export function buildCity(scene, { loadGLB } = {}) {
     const hc = ax === 'v' ? wH(j) : wV(i), h = ax === 'v' ? wV(i) : wH(j), rx = -dz, rz = dx, fx = VX[i] + dx * (hc + .9), fz = HZ[j] + dz * (hc + .9);
     // لو مفيش شارع بعد التقاطع العمود بيبقى على الرصيف اللي قدام
     const px = fx + rx * (h + .7), pz = fz + rz * (h + .7), arm = isMain(ax, ax === 'v' ? i : j) ? 5.2 : 4.6, hx = px - rx * arm, hz = pz - rz * arm, ry = Math.atan2(-dx, -dz);
-    sp.cyl(px, CURB, pz, .1, .08, 5.9, 8, dk); sp.box((px + hx) / 2, 5.7, (pz + hz) / 2, arm, .1, .1, ax === 'v' ? 0 : Math.PI / 2, dk);
+    sp.cyl(px, CURB, pz, .1, .08, 5.9, 8, dk); post(px, pz, .13, 'pole'); sp.box((px + hx) / 2, 5.7, (pz + hz) / 2, arm, .1, .1, ax === 'v' ? 0 : Math.PI / 2, dk);
     for (const [cx, cy, cz] of [[hx, 5.05, hz], [px, 2.7, pz]]) { sp.box(cx - dx * .05, cy, cz - dz * .05, .42, 1.2, .3, ry, blk); for (let q = 0; q < 3; q++) heads.push({ x: cx - dx * .22, y: cy + .98 - q * .38, z: cz - dz * .22, i, j, ax, q, ry }); }
   }
   add(sp.mesh(mC)); const HM = Im(new THREE.CircleGeometry(.145, 16), new THREE.MeshBasicMaterial({ toneMapped: false }), heads.length); HM.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(heads.length * 3), 3); heads.forEach((h, k) => { const m = new THREE.Matrix4().makeRotationY(h.ry); m.setPosition(h.x, h.y, h.z); HM.setMatrixAt(k, m); }); HM.computeBoundingSphere();
@@ -265,6 +297,6 @@ export function buildCity(scene, { loadGLB } = {}) {
   // يافطات أسامي الشوارع
   const NAMES = { v: ['شارع الورد', 'شارع التحرير', 'شارع الجامعة'], h: ['شارع بيتنا', 'شارع السوق', 'شارع النيل', 'كورنيش البحر'] };
   function night(n) { U.value = n ? 1 : 0; headM.emissiveIntensity = n ? 3 : 0; pools.visible = !!n; signs.forEach(m => { m.emissiveIntensity = n ? .85 : 0; }); }
-  return (CITY = { g, night, signals, NAMES, segs, mats: { mF, mS, mC, road: CITYROAD.mat, sea: CITYROAD.sea } });
+  return (CITY = { g, night, signals, lampsAt: all.map(l => [l.x + Math.sin(l.ry) * 1.8, l.z + Math.cos(l.ry) * 1.8]), sigsAt: heads.map(h => [h.x, h.z, h.y, Math.sin(h.ry), Math.cos(h.ry)]), sigC: HM.instanceColor, mP, mkM, NAMES, segs, mats: { mF, mS, mC, road: CITYROAD.mat, sea: CITYROAD.sea } });
 }
 const CITYROAD = {}, signs = [];

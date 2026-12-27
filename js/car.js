@@ -152,6 +152,17 @@ function tailTex() {
 }
 /* ---------- العجلة ---------- */
 let _wheelC = {};
+// جنوط الجراج: 1 نجمة عريضة، 2 عشر شُعب، 3 شبكة، 4 توربين
+const _rimC = {};
+export function rimGeo(R, W, st = 0) {
+  if (!st) return wheelGeo(R, W).rim; const key = R + ',' + W + ',' + st; if (_rimC[key]) return _rimC[key];
+  const r = R * .68, h = W / 2, lathe = pts => { const g = new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), 40); g.rotateZ(-Math.PI / 2); return g; };
+  const parts = [lathe([[r * .93, -h * .8], [r, -h * .84], [r * 1.01, -h * .7], [r * .9, -h * .4], [r * .88, h * .3], [r * .95, h * .72], [r * 1.01, h * .86], [r * .985, h * .9], [r * .94, h * .78], [r * .9, h * .55]].reverse())];
+  const spoke = (a, tw, w0, w1, th = .03, x0 = .5, x1 = .22, r0 = .08, r1 = .94) => { const g = new THREE.BoxGeometry(th, 1, 1, 1, 6, 1), p = g.attributes.position; for (let k = 0; k < p.count; k++) { const y = p.getY(k) + .5, q = r * (r0 + (r1 - r0) * y), b = tw * y, z = p.getZ(k) * (w0 + (w1 - w0) * y); p.setXYZ(k, p.getX(k) + h * (x0 + x1 * y * y), Math.cos(b) * q - Math.sin(b) * z, Math.sin(b) * q + Math.cos(b) * z); } g.rotateX(a); g.computeVertexNormals(); parts.push(g); };
+  const T = Math.PI * 2; if (st === 1) for (let i = 0; i < 5; i++) spoke(i / 5 * T, 0, .13, .075, .036); else if (st === 2) for (let i = 0; i < 10; i++) spoke(i / 10 * T, 0, .03, .024, .026); else if (st === 3) for (let i = 0; i < 12; i++) { spoke(i / 12 * T, .42, .016, .014, .02); spoke(i / 12 * T, -.42, .016, .014, .02, .47); } else for (let i = 0; i < 9; i++) spoke(i / 9 * T, .55, .04, .085, .016, .42, .3);
+  parts.push(cylG(r * .2, r * .24, .05, 20, h * .56, 0, 0, 0, 0, -Math.PI / 2)); for (let i = 0; i < 5; i++) parts.push(cylG(.008, .008, .03, 6, h * .56, Math.cos(i * 1.2566 + .3) * r * .16, Math.sin(i * 1.2566 + .3) * r * .16, 0, 0, -Math.PI / 2));
+  return (_rimC[key] = join(parts));
+}
 export function wheelGeo(R, W, lod = 0) {
   const key = R + ',' + W + ',' + lod; if (_wheelC[key]) return _wheelC[key];
   const seg = lod === 2 ? 10 : lod ? 18 : 40, r = R * .68, h = W / 2;
@@ -368,7 +379,7 @@ const orient = (g, cz = 0) => { // الوش لبرّه دايماً
 export function buildCar({ style = 'sedan', color = '#8f1d22', plate = 7, detail = true } = {}) {
   const P = STYLES[style], B = bodyParts(P, detail ? 0 : 1), M = carMats(), root = new THREE.Group(), body = new THREE.Group(); root.add(body); body.scale.setScalar(CAR_K);
   const paint = paintMat(color), mats = { ...M, paint, mirror: new THREE.MeshStandardMaterial({ color: '#9fb0bc', roughness: .03, metalness: 1 }) };
-  const lamps = { hl: M.headBase(), tl: M.tailBase(), il: M.indBase(), ir: M.indBase() }; lamps.hr = lamps.hl; lamps.tr = lamps.tl;
+  const lamps = { hl: M.headBase(), tl: M.tailBase(), il: M.indBase(), ir: M.indBase() }; lamps.hr = detail ? lamps.hl.clone() : lamps.hl; lamps.tr = detail ? lamps.tl.clone() : lamps.tl;   // كل فانوس لوحده عشان لو واحد اتكسر
   const pt = plateTex(plate); mats.plateF = mats.plateR = new THREE.MeshStandardMaterial({ map: pt, roughness: .35 });
   // الأبواب: كل باب مجموعة لوحدها ومفصلتها عند حرفها القدامي
   const doors = {}, [d0, d1, d2] = P.doors;
@@ -377,7 +388,7 @@ export function buildCar({ style = 'sedan', color = '#8f1d22', plate = 7, detail
   for (const x of B.list) {
     const mat = x.lamp ? lamps[x.lamp] : mats[x.k]; let g = x.g; if (['paint', 'glass', 'head', 'tail', 'ind', 'grille'].includes(x.k)) orient(g);
     const D = x.door && doors[x.door]; if (D) { g = g.clone(); g.translate(-D.off.x, -D.off.y, -D.off.z); }
-    put((x.door || 'b') + '|' + (x.lamp ? 'L' + (x.lamp[0] === 'i' ? x.lamp : x.lamp[0]) : x.k === 'mirror' ? 'mir' + x.mir : x.k) + (x.win ? '|' + x.win : ''), g, mat, D ? D.g : body, { k: x.k, win: x.win, mir: x.mir });
+    put((x.door || 'b') + '|' + (x.lamp ? 'L' + (x.lamp[0] === 'i' || detail ? x.lamp : x.lamp[0]) : x.k === 'mirror' ? 'mir' + x.mir : x.k) + (x.win ? '|' + x.win : ''), g, mat, D ? D.g : body, { k: x.k, win: x.win, mir: x.mir });
   }
   // كسوة الأبواب من جوه
   for (const [n, a, b] of [['f', d0 - .01, d1 + .01], ['r', d1 - .01, d2 + .01]]) for (const s of ['l', 'r']) {
@@ -392,11 +403,11 @@ export function buildCar({ style = 'sedan', color = '#8f1d22', plate = 7, detail
   const meshes = {}; buckets.forEach((b, key) => { const m = new THREE.Mesh(join(b.list), b.mat); m.name = key; const op = b.extra.k !== 'glass'; m.castShadow = op && !/\|i|liner|card/.test(key); m.receiveShadow = op; if (!op) m.renderOrder = 5; b.parent.add(m); meshes[key] = m; });
   // العجل
   const W = wheelGeo(P.wr, P.ww), wheels = [];
-  for (const [z, st] of [[P.zf, 1], [P.zr, 0]]) for (const s of [1, -1]) { const h = new THREE.Group(), sp = new THREE.Group(); h.position.set(s * (B.X(z, P.wr) - P.ww / 2 - .012), P.wr, z); const flip = new THREE.Group(); flip.rotation.y = s > 0 ? 0 : Math.PI; flip.add(sp); for (const [k, m] of [['tire', M.tire], ['rim', M.rim]]) { const w = new THREE.Mesh(W[k], m); w.castShadow = k === 'tire'; w.receiveShadow = true; sp.add(w); } const d = new THREE.Mesh(W.disc, M.disc); flip.add(d); h.add(flip); body.add(h); wheels.push({ h, sp, st, s }); }
+  for (const [z, st] of [[P.zf, 1], [P.zr, 0]]) for (const s of [1, -1]) { const h = new THREE.Group(), sp = new THREE.Group(); h.position.set(s * (B.X(z, P.wr) - P.ww / 2 - .012), P.wr, z); const flip = new THREE.Group(); flip.rotation.y = s > 0 ? 0 : Math.PI; flip.add(sp); for (const [k, m] of [['tire', M.tire], ['rim', M.rim]]) { const w = new THREE.Mesh(W[k], m); w.castShadow = k === 'tire'; w.receiveShadow = true; sp.add(w); } const d = new THREE.Mesh(W.disc, M.disc); flip.add(d); h.add(flip); body.add(h); wheels.push({ h, sp, st, s, rim: sp.children[1] }); }
   const car = { root, body, P, B, doors, meshes, wheels, lamps, paint, R: P.wr * CAR_K, seat: seatOf(P), K: CAR_K, spin: 0 };
   if (detail) cabin(car, M);
   /* تحريك العربية */
-  car.setLights = ({ head = 0, brake = 0, park = 0, left = 0, right = 0, rev = 0 } = {}) => { lamps.hl.emissiveIntensity = head ? 2.6 : park ? .5 : 0; lamps.tl.emissiveIntensity = brake ? 3.2 : head || park ? .8 : 0; lamps.il.emissiveIntensity = left ? 3 : 0; lamps.ir.emissiveIntensity = right ? 3 : 0; };
+  car.setLights = ({ head = 0, brake = 0, park = 0, left = 0, right = 0, rev = 0 } = {}) => { const B = car.broke | 0, h = head ? 2.6 : park ? .5 : 0, t = brake ? 3.2 : head || park ? .8 : 0; lamps.tl.emissiveIntensity = B & 4 ? 0 : t; lamps.tr.emissiveIntensity = B & 8 ? 0 : t; lamps.hl.emissiveIntensity = B & 1 ? 0 : h; lamps.hr.emissiveIntensity = B & 2 ? 0 : h; lamps.il.emissiveIntensity = left ? 3 : 0; lamps.ir.emissiveIntensity = right ? 3 : 0; };
   car.roll = (dist, steer = 0) => { car.spin += dist / car.R; for (const w of wheels) { w.sp.rotation.x = w.s * car.spin; if (w.st) w.h.rotation.y = steer; } };
   car.door = (id, open) => { doors[id].to = open; };
   car.tick = dt => { for (const d of Object.values(doors)) if (d.k !== d.to) { const v = dt * 1.9; d.k += clamp(d.to - d.k, -v, v); d.g.rotation.y = -d.sg * sm(d.k) * 1.12; } };

@@ -1,0 +1,29 @@
+new webkit 13s both in
+new webkit 19s open a {"fps":11,"p95":389,"max":2987,"over50":38,"js":51.4}
+new webkit 19s open b {"fps":10.2,"p95":543,"max":3332,"over50":22,"js":38.7}
+new webkit 27s home without her a {"fps":56.8,"p95":25,"max":146,"over50":1,"js":6.3}
+new webkit 27s home without her b {"fps":57.3,"p95":26,"max":41,"over50":0,"js":5.9}
+new webkit 27s CON a THREE.PropertyBinding: No target node found for track: Bip01_Footsteps.position.
+new webkit 27s CON a THREE.PropertyBinding: No target node found for track: Bip01_Footsteps.quaternion.
+new webkit 27s CON b THREE.PropertyBinding: No target node found for track: Bip01_Footsteps.position.
+new webkit 27s CON b THREE.PropertyBinding: No target node found for track: Bip01_Footsteps.quaternion.
+new webkit 34s - a {"fps":35.6,"p95":84,"max":435,"over50":19,"js":11.4}
+new webkit 34s - b {"fps":36.1,"p95":114,"max":404,"over50":20,"js":9.9}
+new webkit 41s dish a {"fps":52.3,"p95":36,"max":147,"over50":9,"js":6.9}
+new webkit 41s dish b {"fps":52.8,"p95":34,"max":133,"over50":6,"js":6.2}
+new webkit 41s dish ["dishes","dishes",["dishes"]]
+new webkit 41s CON a THREE.PropertyBinding: No target node found for track: Bip01_Footsteps.position.
+new webkit 41s CON a THREE.PropertyBinding: No target node found for track: Bip01_Footsteps.quaternion.
+new webkit 41s CON b THREE.PropertyBinding: No target node found for track: Bip01_Footsteps.position.
+new webkit 41s CON b THREE.PropertyBinding: No target node found for track: Bip01_Footsteps.quaternion.
+new webkit 42s - a {"fps":53.9,"p95":31,"max":78,"over50":2,"js":6.8}
+new webkit 42s - b {"fps":53.5,"p95":32,"max":70,"over50":2,"js":6.7}
+new webkit 51s wash a {"fps":54,"p95":31,"max":120,"over50":5,"js":6.3}
+new webkit 52s wash b {"fps":55.5,"p95":28,"max":111,"over50":5,"js":6.4}
+new webkit 52s wash ["laundry","laundry",["wash"]]
+new webkit 53s - a {"fps":57.4,"p95":31,"max":36,"over50":0,"js":6.3}
+new webkit 53s - b {"fps":57.5,"p95":28,"max":47,"over50":0,"js":5.7}
+new webkit 64s line a {"fps":53.9,"p95":30,"max":148,"over50":7,"js":6.1}
+new webkit 64s line b {"fps":55.7,"p95":29,"max":90,"over50":5,"js":5.8}
+new webkit 64s line ["hang","hang",["line"]]
+new webkit 64s END

@@ -1,0 +1,17 @@
+name: kg
+on: { push: { branches: [wip-kidgrun] } }
+permissions: { contents: write }
+jobs:
+  mac:
+    strategy: { fail-fast: false, matrix: { include: [ { os: macos-15, out: kidgw, e: webkit }, { os: macos-14, out: kidgx, e: webkit } ] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p out; git clone -q --depth 1 -b wip-kidg "https://github.com/$GITHUB_REPOSITORY" game
+          npm i --silent; npx playwright install --with-deps ${{ matrix.e }} > /dev/null 2>&1
+          LAT=60 node srv.mjs 9100 $PWD/game & sleep 2; ${{ matrix.os == 'ubuntu-latest' && 'xvfb-run -a' || '' }} node kg.mjs ${{ matrix.e }} 9100 2>&1 | tee out/log.txt
+      - if: always()
+        run: bash publish.sh ${{ matrix.out }}
+        env: { GH_TOKEN: "${{ github.token }}" }

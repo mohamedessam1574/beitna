@@ -3,7 +3,7 @@ on: { push: { branches: [wip-driveperf] } }
 permissions: { contents: write }
 jobs:
   mac:
-    strategy: { fail-fast: false, matrix: { include: [ { os: macos-15, out: dvp, e: webkit } ] } }
+    strategy: { fail-fast: false, matrix: { include: [ { os: ubuntu-24.04, out: dvq, e: webkit }, { os: macos-15, out: dvp, e: webkit } ] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
@@ -13,7 +13,7 @@ jobs:
           while read tag ref; do git -C repo worktree add -f ../games/$tag $ref; done < refs.txt
           npm i --silent; npx playwright install --with-deps webkit > /dev/null 2>&1
           P=9100; for t in a b c; do P=$((P+1)); LAT=60 node srv.mjs $P $PWD/games/$t & done; sleep 2
-          set +e; ( for r in 1 2 3; do node pf.mjs webkit 9101 a$r; node pf.mjs webkit 9102 b$r; node pf.mjs webkit 9103 c$r; done ) 2>&1 | tee out/pf.log
+          set +e; ( node wk.mjs webkit 9103 c; [ ${{ matrix.out }} = dvq ] && exit 0; for r in 1 2 3; do node pf.mjs webkit 9101 a$r; node pf.mjs webkit 9102 b$r; node pf.mjs webkit 9103 c$r; done ) 2>&1 | tee out/pf.log
       - if: always()
         run: bash publish.sh ${{ matrix.out }}
         env: { GH_TOKEN: "${{ github.token }}" }

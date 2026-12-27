@@ -320,7 +320,7 @@ export function initGuests(ctx) {
       walkTo(g, x, z, () => { if (g.phase !== 'entering') return; if (sp) { c.setPose('sit', sp); sfx('sitSoft', { at: c.pos, vol: .6 }); } g.phase = 'seated'; });
     }, 1400 + g.i * 900);
   }
-  // الضيف بيقوم من مكانه لحاجة (يشيل إيلين، يرجّعها، يقعد على الكنبة بيها) والموبايلين بينفذوا نفس الأمر (نسخة 198)
+  // الضيف بيقوم من مكانه لحاجة (يشيل إيلين، يرجّعها، يقعد على الكنبة بيها) والموبايلين بينفذوا نفس الأمر (نسخة 204)
   function order(gi, m) { m = { ...m, t: now() }; const u = { ['gc/' + gi]: m }; if (m.p === 'seat') u['seats/' + gi] = [m.it, m.sp]; net.update('visit', u); if (G[gi]) { if (m.p === 'seat') (V.seats ||= {})[gi] = [m.it, m.sp]; run(G[gi], m); } }
   function run(g, m) {
     if (!m || g.phase === 'gone' || g.phase === 'leaving' || (g.cmd && g.cmd.t >= m.t)) return; g.cmd = m; g.arr = 0; const c = g.char, sit = m.p === 'seat', it = sit && world.items[m.it], sp = it && it.spots[m.sp]; if (sit && !sp) { g.arr = 1; return; }

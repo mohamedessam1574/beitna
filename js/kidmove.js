@@ -157,7 +157,7 @@ export class KidBody {
   // متشال قاعد على دراع اللي شايله ووشه ليه: ركبه حوالين جنبه وإيد على كتفه
   onHip(P) { const h = this.h, M = this.L, u = M.lu + M.ll, t = this.t, zz = this.mode === 'sleep' || this.shy; P.pp.set(0, 0, 0); P.pq.copy(E(.05)); P.cq.copy(E(zz ? .30 : .10, 0, Math.sin(t * .8) * .02)); P.hq.copy(E(zz ? .45 : -.02, zz ? .5 : 0, zz ? .25 : 0)); for (let i = 0; i < 2; i++) { const s = i ? -1 : 1, l = P.l[i], sw = Math.sin(t * 1.6 + i * 2) * .015; l.t.set(s * u * .34, -u * .50 + sw * h, u * .34); l.p.set(s * .9, .5, .6); l.f.set(s * .2, -.3, 1); l.n.set(0, 1, .2); l.o = .2; } this.armsUp(P, 'lap'); const a = P.a[0]; a.t.set(M.sw * .7, M.sh * 1.02, .19 * h); a.p.set(1, -.6, 0); a.c = .3; const b = P.a[1]; if (!zz) b.t.set(-M.sw * .6, M.sh * .66, .20 * h); else { b.t.set(-M.sw * .9, M.sh * .9, .17 * h); } return P; }
 
-  // قاعدة على حجر حد بالجنب (نسخة 198): الصغيرة رجليها مفرودة على رجله، والأكبر رجليها نازلة من الناحية التانية
+  // قاعدة على حجر حد بالجنب (نسخة 204): الصغيرة رجليها مفرودة على رجله، والأكبر رجليها نازلة من الناحية التانية
   onLap(P) {
     const zz = this.mode === 'sleep', cry = this.arms === 'eyes'; this.sitting(P, { arms: this.arms || 'lap', legs: this.h > .86 ? 'hang' : 'close', lean: zz ? -.18 : cry ? .10 : 0 });
     if (this.h > .86) for (const l of P.l) l.t.addScaledVector(V(0, .28, 1), this.L.ll * .34);   // رجليها قدام رجل اللي شايلها، مش جواها
@@ -216,7 +216,7 @@ export class KidBody {
       const s = q.S[q.i]; s[0](P); q.t += dt; feel = s[2]; if (!C) C = this.cur = new Pose().copy(P); if (!q.from) q.from = new Pose().copy(C); C.copy(q.from).mix(P, ss(q.t / Math.min(s[1], .8)));
       if (q.t >= s[1]) { q.i++; q.t = 0; q.from.copy(C); if (q.i >= q.S.length) { this.seq = null; q.done && q.done(); } }
     } else { const r = this.target(P, dt); if (!C || this.snap) { C = this.cur = new Pose().copy(P); this.snap = false; } else C.mix(P, 1 - Math.exp(-dt * r)); }
-    if (this.pelv) this.root.position.copy(this.pelv).sub(_v1.copy(C.pp).applyQuaternion(this.root.quaternion));   // مكان وسطها محدد (متشالة عند ضيف، نسخة 198)
+    if (this.pelv) this.root.position.copy(this.pelv).sub(_v1.copy(C.pp).applyQuaternion(this.root.quaternion));   // مكان وسطها محدد (متشالة عند ضيف، نسخة 204)
     this.lookAt(C, dt); this.solve(C); this.clips(dt); this.fk(C, dt); this.doFace(dt, feel);
     this.blob.visible = !this.inCrib && !this.held && p.y < .3; const lie = this.mode === 'lie' || this.mode === 'sleep' || this.mode === 'crawl' || this.mode === 'sit'; this.blob.scale.set(this.h * .42, this.h * (lie ? .75 : .42), 1); this.blob.position.y = .012 / this.root.scale.y;
     this.doBlanket();

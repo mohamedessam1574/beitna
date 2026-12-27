@@ -1265,7 +1265,7 @@ function useItem(item, action, again = 0) {
     sp = d[1] < d[0] ? 1 : 0;
   }
   if (!K.fr && action.id === 'nap' && item.spots[2]) sp = 2; // النوم على الكنبة بالطول في النص
-  if (!K.fr && place === 'home' && ['sofa', 'armchair', 'table'].includes(item.id)) {   // ضيف قاعد هنا (أو إيلين جنبه): المكان اللي جنبه، ولو مفيش بنقول (نسخة 198)
+  if (!K.fr && place === 'home' && ['sofa', 'armchair', 'table'].includes(item.id)) {   // ضيف قاعد هنا (أو إيلين جنبه): المكان اللي جنبه، ولو مفيش بنقول (نسخة 204)
     const n = sp === 2 && item.id === 'sofa' ? [0, 1] : [sp]; if (n.some(i => sitterAt(item.id, i))) {
       const o = sp === 2 && item.id === 'sofa' ? -1 : (item.id === 'sofa' ? [0, 1] : item.spots.map((_, i) => i)).find(i => !sitterAt(item.id, i) && !(p && partnerHere() && p.data.obj === item.id && seatTaken(item, i, p))) ?? -1;
       if (o < 0) { toast(`${n.map(i => sitterAt(item.id, i)).find(Boolean)} هنا دلوقتي 😅`); return; } sp = o;

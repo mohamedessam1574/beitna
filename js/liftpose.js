@@ -1,7 +1,7 @@
 // 🤵👰 شكل الشيلة نفسها (نسخة 200): الولد بيوطّي، إيد تحت ركبها وإيد ورا ضهرها، وهي دراعها حوالين رقبته.
 // كل المسافات بتتحسب من وش جسم كل شخصية، فمحدش بيدخل في التاني مهما كان الموديل أو اللبس.
 import * as THREE from 'three';
-import { B, surface } from './body.js?v=202';
+import { B, surface } from './body.js?v=204';
 
 const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0);
 const clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp;

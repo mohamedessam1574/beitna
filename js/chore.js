@@ -8,12 +8,13 @@ import { initWash } from './wash.js?v=212';
 import { initLine } from './line.js?v=212';
 import { initFold } from './fold.js?v=212';
 import { initWater } from './water.js?v=212';
+import { initBbq } from './bbq.js?v=212';
 
 export function initChores(ctx) {
   const { world, sfx } = ctx;
   const lib = { ...ctx, W: (o, x, y, z) => o.localToWorld(V(x, y, z)) };
-  const MOD = { dishes: () => initDish(lib), wash: () => initWash(lib), line: () => initLine(lib), fold: () => initFold(lib), water: () => initWater(lib) };
-  const KEY = { 'dishes:ksink': 'dishes', 'laundry:washer': 'wash', 'hang:clothes': 'line', 'gather:clothes': 'line', 'fold:ftable': 'fold', 'water:flowers': 'water', 'water:plant1': 'water' }, MODE = { dishes: ['dishes'], wash: ['laundry'], line: ['hang', 'gather'], fold: ['fold'], water: ['water'] };
+  const MOD = { dishes: () => initDish(lib), wash: () => initWash(lib), line: () => initLine(lib), fold: () => initFold(lib), water: () => initWater(lib), bbq: () => initBbq(lib) };
+  const KEY = { 'dishes:ksink': 'dishes', 'laundry:washer': 'wash', 'hang:clothes': 'line', 'gather:clothes': 'line', 'fold:ftable': 'fold', 'water:flowers': 'water', 'water:plant1': 'water', 'bbq:bbq': 'bbq' }, MODE = { dishes: ['dishes'], wash: ['laundry'], line: ['hang', 'gather'], fold: ['fold'], water: ['water'], bbq: ['bbq'] };
   const mods = {}, mod = k => mods[k] || (mods[k] = MOD[k]());
   let sess = null;
   const keyOf = (kind, id) => KEY[kind + ':' + id];

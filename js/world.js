@@ -5,6 +5,7 @@ import { sinkTop } from './sink.js?v=212';
 import { makeLine, foldTable } from './cloth.js?v=212';
 import { washerObj } from './wash.js?v=212';
 import { flowerBed } from './garden.js?v=212';
+import { bbqObj } from './bbq.js?v=212';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -906,12 +907,8 @@ function placeShopItem0(world, id) {
     add(g, -11, 3, Math.PI / 2, [2.0, 1.2], { id: 'swing', name: 'المرجيحة 🪢', actions: [{ id: 'swing', label: 'اتمرجح' }], spots: [{ ax: 0, az: 1.2, px: 0, pz: 0, py: .45 }] });
   }
   if (id === 'bbq') {
-    const g = new THREE.Group();
-    [[-.3, -.15], [.3, -.15], [-.3, .15], [.3, .15]].forEach(([x, z]) => box(g, .04, .7, .04, M('#333'), x, 0, z));
-    box(g, .8, .25, .45, M('#1e1e1e', { roughness: .4 }), 0, .7, 0);
-    for (let i = 0; i < 7; i++) box(g, .76, .015, .015, M('#888', { metalness: .8 }), 0, .96, -.18 + i * .06);
-    [[-.2, '#8b3a1a'], [0, '#a0451f'], [.2, '#8b3a1a']].forEach(([x, c]) => { const k = cyl(g, .05, .05, .22, M(c), x, .98, 0, 8); k.rotation.z = Math.PI / 2; k.position.y = 1.0; });
-    add(g, 5, -8.6, 0, [.8, .45], { id: 'bbq', name: 'الشواية 🍖', actions: [{ id: 'bbq', label: 'اشوي 🔥' }], spots: [{ az: .8, ry: 0 }] });
+    const g = bbqObj(new THREE.Group(), { M, box });
+    add(g, 5, -8.6, 0, [1.34, .5], { id: 'bbq', name: 'الشواية 🍖', actions: [{ id: 'bbq', label: 'اشوي 🔥' }], spots: [{ az: .68, ry: 0 }] });
     world.items.bbq.spots[0].ry = Math.PI; // يبص على الشواية
   }
   if (id === 'fountain') {

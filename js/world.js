@@ -2,6 +2,9 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as T from './textures.js?v=210';
 import { sinkTop } from './sink.js?v=210';
+import { makeLine, foldTable } from './cloth.js?v=210';
+import { washerObj } from './wash.js?v=210';
+import { flowerBed } from './garden.js?v=210';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -261,14 +264,7 @@ const F = {
   },
   washer() {
     const g = new THREE.Group();
-    box(g, .62, .85, .6, M('#f3f3f3', { roughness: .3 }), 0, 0, 0);
-    // باب الغسالة بيتفتح (نسخة 125، طلب محمد)
-    mesh(new THREE.CircleGeometry(.16, 24), M('#2a3036', { roughness: .4 }), g, 0, .42, .302, false);
-    const dp = new THREE.Group(); dp.userData.mv = 1; dp.position.set(-.2, 0, .31); g.add(dp);
-    mesh(new THREE.TorusGeometry(.18, .03, 8, 24), M('#b0b0b0', { metalness: .6 }), dp, .2, .42, 0);
-    const gl = mesh(new THREE.CircleGeometry(.17, 24), M('#4b6b80', { roughness: .1 }), dp, .2, .42, -.005);
-    box(g, .5, .08, .01, M('#ddd'), 0, .72, .305);
-    g.userData.drum = gl; g.userData.doors = [{ p: dp, open: -1.6 }];
+    washerObj(g, { M, mesh, box });   // نسخة 212: من جوه وبدرج وزرار
     return g;
   },
   crib() {
@@ -379,21 +375,7 @@ const F = {
     [[0, .3, 0, .4], [.3, .25, .1, .3], [-.3, .25, -.05, .32]].forEach(([x, y, z, r]) => mesh(new THREE.IcosahedronGeometry(r * s, 1), m, g, x * s, y * s, z * s));
     return g;
   },
-  flowerBed(w = 3, d = 1.1) {
-    const g = new THREE.Group();
-    box(g, w, .2, d, M('#9b6b47'), 0, 0, 0);
-    box(g, w - .12, .03, d - .12, M('#5b3b26'), 0, .19, 0);
-    const cols = ['#e74c3c', '#f1c40f', '#ff79a8', '#ffffff', '#9b59b6', '#ff9f43'];
-    const heads = [];
-    for (let i = 0; i < 26; i++) {
-      const x = (Math.random() - .5) * (w - .3), z = (Math.random() - .5) * (d - .3);
-      cyl(g, .01, .01, .25, M('#3e7d32'), x, .2, z, 4);
-      heads.push(sph(g, .06, M(cols[i % cols.length]), x, .48, z));
-      sph(g, .025, M('#f8d26a'), x, .53, z);
-    }
-    g.userData.heads = heads;
-    return g;
-  },
+  flowerBed(w = 3, d = 1.1, seed = 0) { return flowerBed(w, d, seed, { M, box }); },
   guitar() {
     const g = new THREE.Group(), w = M('#c0703a', { roughness: .4 });
     const b1 = sph(g, .2, w, 0, .25, 0); b1.scale.z = .35; const b2 = sph(g, .15, w, 0, .5, 0); b2.scale.z = .35;
@@ -426,10 +408,7 @@ const F = {
     return g;
   },
   clothesline() {
-    const g = new THREE.Group(), m = M('#888');
-    [-1.6, 1.6].forEach(x => { cyl(g, .04, .04, 1.8, m, x, 0, 0, 8); box(g, .05, .05, .8, m, x, 1.78, 0); });
-    [-.3, .3].forEach(z => box(g, 3.2, .01, .01, M('#ddd'), 0, 1.78, z));
-    g.userData.wear = [['#e74c3c', -1], ['#3498db', -.3], ['#f1c40f', .5], ['#ffffff', 1.1]].map(([c, x]) => box(g, .45, .55, .02, M(c, { side: THREE.DoubleSide }), x, 1.22, .3));
+    const g = new THREE.Group(); makeLine(g, { M, mesh, box });
     return g;
   },
   window(w = 1.2, h = 1.1) {
@@ -744,7 +723,7 @@ export function buildWorld(scene, grid) {
   add(F.flowerBed(3, 1.1), 1.8, 9.2, 0, [3, 1.1], {
     id: 'flowers', name: 'الورد 🌷', actions: [{ id: 'water', label: 'اسقي الورد' }], spots: [{ az: .82 }],
   });
-  add(F.flowerBed(2, .9), -8.5, 9.5, 0, [2, .9]);
+  add(F.flowerBed(2, .9, 4), -8.5, 9.5, 0, [2, .9]);
   add(F.bench(), 5.2, 10.5, Math.PI, [1.6, .55], {
     id: 'bench', name: 'الدكة 🌳', actions: [{ id: 'sit', label: 'اقعد' }],
     spots: [{ ax: -.4, az: .75, px: -.4, pz: -.02, py: .47 }, { ax: .4, az: .75, px: .4, pz: -.02, py: .47 }],
@@ -762,6 +741,7 @@ export function buildWorld(scene, grid) {
   }
   add(F.mailbox(), -2.3, 15.7, 0, [.3, .45], { id: 'mailbox', name: 'صندوق البريد 📬', actions: [{ id: 'soon2', label: 'الجوابات جاية في التحديث الجاي 💌', disabled: true }], spots: [{ az: -.7, ry: Math.PI }] });
   add(F.clothesline(), 0, -8.6, 0, [3.3, .8], { id: 'clothes', name: 'حبل الغسيل 👕', actions: [{ id: 'gather', label: 'لمّ الغسيل 🧺' }], spots: [{ az: 1.0, ry: Math.PI }] });
+  add(foldTable({ M, box }), 2.35, -8.3, 0, [.92, .58], { id: 'ftable', name: 'ترابيزة التطبيق 👕', actions: [{ id: 'fold', label: 'طبّق الغسيل' }], spots: [{ az: .66, pz: .56, ry: Math.PI }] });
 
   // عداد الكهربا (بيتصلح وقت ما النور يقطع)
   const fuse = new THREE.Group();
@@ -828,7 +808,7 @@ export function buildWorld(scene, grid) {
       // قبل كده كانت بتندمج مع باقي الحاجة، فالضلفة كانت بتلف فاضية والباب اللي بيبان عمره ما اتفتح (نسخة 150)
       const mv = []; ch.traverse(o => { if (o !== ch && o.userData.mv) mv.push(o); });
       const inMv = o => { for (; o && o !== ch; o = o.parent) if (o.userData.mv) return true; return false; };
-      mv.forEach(g => { const l = []; g.traverse(o => { if (o.isMesh) l.push(o); }); if (l.length > 1) mergeInto(g, l, true); });
+      mv.forEach(g => { if (g.userData.noBatch) return; const l = []; g.traverse(o => { if (o.isMesh) l.push(o); }); if (l.length > 1) mergeInto(g, l, true); });
       const meshes = []; ch.traverse(o => { if (o.isMesh && !inMv(o)) meshes.push(o); });
       if (meshes.length > 1) mergeInto(ch, meshes, true);
     });

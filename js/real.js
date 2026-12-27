@@ -66,7 +66,7 @@ export function initReal(ctx) {
     for (const a of APP) {
       const it = I(a.id), doors = it && it.obj && it.obj.userData.doors; if (!doors) continue;
       if (a.ward && a === APP.find(q => q.ward) && ctx.hsOn && ctx.hsOn()) continue; // الاستغماية بتفتح الدولاب بنفسها
-      const want = now < a.until || cs.some(c => a.modes.includes(c.mode) && near(c, it, a.d) && !(a.id === 'fridge' && c.mode !== 'take' && c._frT > 1.1));
+      const fd = it.obj.userData.doorF, want = fd !== undefined ? fd > .5 : now < a.until || cs.some(c => a.modes.includes(c.mode) && near(c, it, a.d) && !(a.id === 'fridge' && c.mode !== 'take' && c._frT > 1.1));
       const was = a.k; a.doors = doors;
       if (a.k !== (want ? 1 : 0) && LEN[a.id] && touching(a, want ? 1 : -1)) { if ((a.held = (a.held || 0) + dt) < 3) continue; } else a.held = 0;   // حد في سكة الضلفة: بتستناه (نسخة 176)
       a.k += Math.max(-dt * 2.6, Math.min(dt * 3.2, (want ? 1 : 0) - a.k));

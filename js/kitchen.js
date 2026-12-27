@@ -1,5 +1,6 @@
 // 🍳 المطبخ بجد: تطبخ بخطوات (التلاجة ← الرخامة ← البوتاجاز)، الأكل يستوي بوقت وممكن يتحرق،
 // تغرفه في طبق وتشيله في إيدك، وتأكّل حبيبك بالمعلقة. وكمان شاي وقهوة، غطا لو نام، وببرونة للنونة.
+import { basket } from './cloth.js?v=210';
 import { phTag, phFill } from './albumph.js?v=210';
 import { K } from './kind.js?v=210';
 import * as THREE from 'three';
@@ -504,6 +505,7 @@ export function initKitchen(ctx) {
   };
   const shad = g => { g.traverse(o => { if (o.isMesh) o.castShadow = true; }); return g; };
   function makeProp(h) {
+    if (h.t === 'lbasket') return basket(1);   // سبت الغسيل (نسخة 212)
     const g = new THREE.Group(), white = mat('#f7f5f0', { roughness: .3 });
     if (h.t === 'plate' || h.t === 'empty') {
       const p = new THREE.Mesh(G.plate, white); g.add(p);
@@ -670,7 +672,7 @@ export function initKitchen(ctx) {
   const TWO = {
     plate: { fw: .36, dn: .46, r: .115, y: -.004, in: .35, side: .25, pu: 1, g: .3 }, empty: { fw: .36, dn: .46, r: .115, y: -.004, in: .35, side: .25, pu: 1, g: .3 },
     ingr: { fw: .34, dn: .46, r: .1, y: .0, in: .3, side: 1, pu: .7, g: .3 }, chop: { fw: .34, dn: .46, r: .1, y: .0, in: .3, side: 1, pu: .7, g: .3 },
-    box: { fw: .38, dn: .52, r: .185, y: .06, in: .05, side: 1, pu: .15, g: .12 }, bag: { fw: .35, dn: .52, r: .15, y: .03, in: .5, side: 1, pu: .3, g: .25 },
+    lbasket: { fw: .37, dn: .50, r: .275, y: .235, in: .15, side: 1, pu: .1, g: .7 }, box: { fw: .38, dn: .52, r: .185, y: .06, in: .05, side: 1, pu: .15, g: .12 }, bag: { fw: .35, dn: .52, r: .15, y: .03, in: .5, side: 1, pu: .3, g: .25 },
     pad: { fw: .32, dn: .5, r: .068, y: 0, in: .35, side: 1, pu: .35, up: .1, g: .5 }, choco: { fw: .34, dn: .46, r: .1, y: 0, in: .2, side: .6, pu: .8, g: .35 }, teddy: { fw: .32, dn: .52, r: .085, y: .1, in: .3, side: 1, pu: .1, g: .25 },
   };
   // معلقة خشب في الإيد اليمين وانت بتقلّب الحلة (بدل ما الإيد تلف فاضية)

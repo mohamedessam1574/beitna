@@ -801,7 +801,7 @@ function enter(code, isNew) {
     doors.listen();
     real = initReal({ world, scene, sfx, skip: c => !!(chores && chores.owns(c)), chars: () => [me, ...[...others.values()].map(o => o.char), ...(guests && guests.walkers ? guests.walkers() : []), ...(lifeApi ? lifeApi.walkers() : []), ...(dailyApi ? dailyApi.walkers() : [])], hsOn: () => !!(fun && fun.hs && fun.hs.dbg().propsOn) });
     outing = initOuting({ scene, me: () => me, place: () => place, dests: () => dests, chars: () => [{ c: me, obj: state.obj }, ...[...others.values()].filter(o => o.data?.on && (o.data.place || 'home') === place).map(o => ({ c: o.char, obj: o.data.obj }))] });
-    chores = initChores({ world, sfx, light: cutLight, loopOn, loopOff, store, toast, viewH: () => viewH, prep: o => warm.later(o), me: () => me, publish, flyEmoji, now: () => net.now(), setShared: (k, v) => { net.setShared(k, v); }, house: on => dailyApi && dailyApi.sinkShow && dailyApi.sinkShow(on), dirty: () => dailyApi && dailyApi.sinkCount ? dailyApi.sinkCount() : 5 });
+    chores = initChores({ clothesUp: () => clothesUp(), setClothes: v => setClothes(v), world, sfx, light: cutLight, loopOn, loopOff, store, toast, viewH: () => viewH, prep: o => warm.later(o), me: () => me, publish, flyEmoji, now: () => net.now(), setShared: (k, v) => { net.setShared(k, v); }, house: on => dailyApi && dailyApi.sinkShow && dailyApi.sinkShow(on), dirty: () => dailyApi && dailyApi.sinkCount ? dailyApi.sinkCount() : 5 });
     for (const k in shared) chores.shared(k, shared[k]);
     real2 = initReal2({ world, scene, mobile: isMobile, chars: () => [me, ...[...others.values()].map(o => o.char), ...(guests && guests.walkers ? guests.walkers() : []), ...(lifeApi ? lifeApi.walkers() : []), ...(dailyApi ? dailyApi.walkers() : [])], doors: () => doors, cupOf: c => kitchen && kitchen.cupOf ? kitchen.cupOf(c) : null, raining: () => (place === 'home' && !!rain) || !!window.__forceRain, inside: (x, z) => insideHouse(x, z), night: () => (window.__curtNight ?? isNight) });
     setGate((x, z, p) => place === 'home' && (doors.blocks(x, z) || doors.hits(x, z, p, true)));
@@ -1091,7 +1091,7 @@ function applyRemote(o, d) {
 }
 
 /* ============ أفعال ============ */
-const EMO = { sprinkle: '🐟', count: '🙈', feedb: '🍼', rock: '💤', bathe: '🛁', change: '🧷', sing: '🎵', watch: '', nap: '💤', sleep: '💤', lie: '😌', dine: '🍽️', eat: '😋', drink: '🥤', cook: '🍳', dishes: '🧽', wash: '🪥', laundry: '🧺', water: '💧', shower: '🚿', toilet: '🚽', wcstand: '🚽', wcbolt: '🔒', handwash: '🧼', handdry: '🧺', dance: '🎶', hug: '🤗', hand: '🤝', laugh: '😂', wave: '👋', wish: '🪙', guitar: '🎶', swing: '🥰', bbq: '🔥', fix: '🔧', clean: '🧹', pet: '🥰', feed: '🐟', open: '🎁', drive: '🚗', take: '🧊', chop: '🔪', brew: '🍵', feedp: '🥄', give: '🤲', slow: '', push: '🪢', shampoo: '🧴', rinse: '🚿', selfscrub: '🧽', scrub: '🧽', hairwash: '🧴', soak: '🛁', fill: '🚰', brush: '🪥', dry: '💨', towdry: '🧺', dryp: '💨', towp: '🧺', robe: '🧥', switch: '💡' };
+const EMO = { sprinkle: '🐟', count: '🙈', feedb: '🍼', rock: '💤', bathe: '🛁', change: '🧷', sing: '🎵', watch: '', nap: '💤', sleep: '💤', lie: '😌', dine: '🍽️', eat: '😋', drink: '🥤', cook: '🍳', dishes: '🧽', wash: '🪥', laundry: '🧺', hang: '👕', gather: '🧺', fold: '👚', water: '💧', shower: '🚿', toilet: '🚽', wcstand: '🚽', wcbolt: '🔒', handwash: '🧼', handdry: '🧺', dance: '🎶', hug: '🤗', hand: '🤝', laugh: '😂', wave: '👋', wish: '🪙', guitar: '🎶', swing: '🥰', bbq: '🔥', fix: '🔧', clean: '🧹', pet: '🥰', feed: '🐟', open: '🎁', drive: '🚗', take: '🧊', chop: '🔪', brew: '🍵', feedp: '🥄', give: '🤲', slow: '', push: '🪢', shampoo: '🧴', rinse: '🚿', selfscrub: '🧽', scrub: '🧽', hairwash: '🧴', soak: '🛁', fill: '🚰', brush: '🪥', dry: '💨', towdry: '🧺', dryp: '💨', towp: '🧺', robe: '🧥', switch: '💡' };
 const actEmoji = a => EMO[a] || '';
 const TIMED = { sprinkle: 3, eat: 5, drink: 4, wash: 5, shower: 7, toilet: 5, hi5: 1.8, clap: 3, wave: 2.5, laugh: 3, hug: 13.8, guitar: 7, fix: 3, clean: 1.6, pet: 3, feed: 3, open: 1.5, wish: 2.4, kick: .85 };
 const SAY = { eat: 'يا سلام على الأكل 😋', shower: 'آآه انتعشت 🚿', guitar: 'عزفتلك أحلى لحن 🎶', pet: 'بتخرخر 😻' };
@@ -1146,7 +1146,7 @@ function spaceClash(dt) {
   } else { const y = me.targetYaw ?? me.yaw; me.walk([[x, z], to], () => { me.targetYaw = y; me.mode = 'idle'; publish({}); }); publish({ path: [[x, z], to] }); }
 }
 // محدش يدخل في حد: أي اتنين في المكان (apart.js). اللمس المقصود بينك وبين حبيبك مستثنى
-const APLAIN = new Set(['idle', 'walk', 'eat', 'drink', 'take', 'open', 'clean', 'cook', 'chop', 'brew', 'dishes', 'water', 'wash', 'brush', 'laundry', 'switch', 'wave', 'laugh', 'dance', 'sprinkle', 'bbq', 'fix', 'fill', 'robe', 'scared', 'wet', 'sit', 'watch', 'dine', 'guitar', 'toilet', 'feedb', 'rock', 'sing', 'count', 'wish', 'kick', 'crawl']);
+const APLAIN = new Set(['idle', 'walk', 'eat', 'drink', 'take', 'open', 'clean', 'cook', 'chop', 'brew', 'dishes', 'water', 'wash', 'brush', 'laundry', 'hang', 'gather', 'fold', 'switch', 'wave', 'laugh', 'dance', 'sprinkle', 'bbq', 'fix', 'fill', 'robe', 'scared', 'wet', 'sit', 'watch', 'dine', 'guitar', 'toilet', 'feedb', 'rock', 'sing', 'count', 'wish', 'kick', 'crawl']);
 const gaze = initGaze({ place: () => place, camDist: c => camera.position.distanceTo(c.root.position), skip: () => preview, tv: () => place === 'home' && shared.tv && world.items.tv && !(thief && thief.tvGone()) ? (gzTv.x = world.items.tv.x, gzTv.z = world.items.tv.z, gzTv) : null }), gzTv = { x: 0, y: 1.15, z: 0 };
 const apart = initApart({
   me: () => me, skip: () => preview, place: () => place, grid: () => grid, on: () => inGame && place !== 'road' && !drive.active,
@@ -1258,7 +1258,12 @@ function useItem(item, action, again = 0) {
   if (action.fx) return fireApi && fireApi.act(action.id, item);
   if (action.th) return thief && thief.act(action.id, item);
   if (action.id === 'garage') { garage && garage.open(); return; }
-  if (action.id === 'gather') { if (evNow && evNow.type === 'rain' && !evData.done) return gatherClothes(true); if (!clothesUp()) return toast('الغسيل متلمّ خلاص 🧺 اغسلوا في الغسالة وهينتشر تاني'); return gatherClothes(false); }
+  if (action.id === 'gather') { if (evNow && evNow.type === 'rain' && !evData.done) return gatherClothes(true); if (!clothesUp()) return toast('الغسيل متلمّ خلاص 🧺 اغسلوا في الغسالة وانشروه تاني'); if (!chores) return gatherClothes(false); }
+  if (chores && place === 'home') {
+    if (action.id === 'laundry' && item.id === 'washer') { const s = chores.wash(); if (s === 'run') return toast(`الغسالة لسه بتلف 🧺 فاضل ${chores.washLeft()} ثانية`); if (s === 'done') return washOut(item); if (s === 'out') return toast('الغسيل المبلول في السبت، انشره على الحبل الأول 👕'); }
+    if (action.id === 'water' && !chores.wetReady(item.id)) return toast(item.id === 'flowers' ? 'الورد لسه شارب والأرض مبلولة 💧 كمان شوية' : 'الزرعة لسه شاربة 💧 كمان شوية');
+    if (action.id === 'fold' && !chores.foldReady()) return toast('مفيش هدوم على الترابيزة، لمّ الغسيل من على الحبل الأول 🧺');
+  }
   if (item.id === 'baby') return babyApi.act(action.id);
   if (item.id === 'crib') return babyApi.crib(action.id);
   if (action.id === 'tvToggle') {
@@ -1305,10 +1310,11 @@ function useItem(item, action, again = 0) {
     if (!K.fr && again < 3 && (LOWPOSE.has(pose) || (spot.py || 0) > .06) && lostSpot(item, sp)) { goIdle(); return useItem(item, action, again + 1); }
     me.setPose(pose, spot);
     me.tag.emo.textContent = actEmoji(pose);
+    if (kind === 'hang' && state.hold === 'lbasket') publish({ hold: null });
     const chore = chores && !selfTest && place === 'home' ? chores.keyOf(kind, item.id) : null;
-    publish({ act: pose, obj: item.id, sp, ...(chore ? { chr: chores.first(chore) } : {}) });
+    publish({ act: pose, obj: item.id, sp, ...(chore ? { chr: chores.first(chore, kind, item.id) } : {}) });
     if (kind === 'laundry' && fireApi && fireApi.used) fireApi.used(item, { id: 'laundry' });   // الغسالة القديمة بتسخن مع كتر الغسيل (نسخة 146)
-    if (chore) { await runMini(kind, item.id, chore); if (me.mode === pose) goIdle(); return; }
+    if (chore) { const r = await runMini(kind, item.id, chore); if (me.mode === pose) goIdle(); if (kind === 'gather' && r && !r.quit && chores.foldReady()) useItem(world.items.ftable, { id: 'fold' }); return; }
     if (MINI[kind]) { await runMini(kind, item.id); goIdle(); if (kind === 'laundry') setClothes(true); return; }
     if (kind === 'fix') return startTimed('fix', fixPower);
     if (kind === 'opengift') return startTimed('open', openGift);
@@ -1326,12 +1332,16 @@ async function runMini(kind, itemId, chore) {
   busy = true;
   const r = await (chore ? chores.start(chore) : playMini(MINI[kind]));
   busy = false;
-  if (r.quit) { if (r.part && kind === 'dishes') completeByAct('dish1', itemId); return; }
+  if (r.quit) { if (r.part && kind === 'dishes') completeByAct('dish1', itemId); return r; }
   const s = r.stars;
+  if (kind === 'laundry' && chore) { reward({ xp: 5 }); return r; }   // المكافأة لما يتنشر
+  if (kind === 'gather') { reward({ xp: 5 }); return r; }
+  if (kind === 'hang') { kind = 'laundry'; itemId = 'washer'; }
   if (kind === 'dishes' && s > 0 && dailyApi) dailyApi.did('dishes');
   const done = await completeByAct(kind, itemId, s > 0);
   reward({ coins: 5 + s * 8, xp: 8 + s * 6 }, s ? `${'⭐'.repeat(s)} +${5 + s * 8} ج` : null);
   if (!done && s === 0) toast('المرة الجاية هتعملها أحسن 💪');
+  return r;
 }
 
 function emote(e) {
@@ -1909,8 +1919,17 @@ function animRain(dt) {
 // لمّ الغسيل: كان بيفضل واقف للأبد لأن 'laundry' ملهاش وقت (اتصلّح في نسخة 91)
 const clothesWear = () => world.items.clothes?.obj?.userData.wear || [];
 const clothesUp = () => clothesWear().some(m => m.visible);
-function showClothes(on) { clothesWear().forEach(m => (m.visible = on)); }
+function showClothes(on) { if (chores) return chores.showClothes(on); clothesWear().forEach(m => (m.visible = on)); }
 function setClothes(on) { showClothes(on); net && net.setShared('clothes', on); }
+// الغسالة خلصت: بيطلّع السبت وياخده بإيده للحبل وينشر (نسخة 212)
+function washOut(item) {
+  if (state.hold) return toast('إيدك مشغولة، خلّص اللي معاك الأول ✋');
+  const s = item.spots[0]; walkTo(s.ax, s.az, () => {
+    me.setPose('take', s); publish({ act: 'take', obj: 'washer' }); sfx('drawer', { at: { x: item.x, z: item.z } }); setTimeout(() => {
+      if (me.mode !== 'take') return; if (chores.wash() !== 'done') return goIdle(); net.setShared('wash', { s: 'out', t: net.now(), c: 1 }); sfx('cloth2'); goIdle(); publish({ hold: 'lbasket' }); useItem(world.items.clothes, { id: 'hang' });
+    }, 1100);
+  }, { act: 'take', obj: 'washer' });
+}
 function gatherClothes(storm) {
   const it = world.items.clothes, s = it.spots[0];
   walkTo(s.ax, s.az, () => {
@@ -2873,6 +2892,7 @@ function tap(x, y, touch) {
 function showMenu(item, x, y) {
   sfx('pop');
   try { navigator.vibrate && navigator.vibrate(10); } catch { }
+  if (chores && place === 'home') chores.menu(item);
   const m = $('menu');
   const acts = item.actions[0]?.id === 'buytv' ? item.actions : [...(fireApi ? fireApi.menu(item) : item.actions), ...(dailyApi && place === 'home' ? dailyApi.menu(item) : []), ...(lifeApi && place === 'home' ? lifeApi.menu(item) : [])];   // اللي اتحرق ليه تصليح، والحوض بيملا جردل وقت الحريقة (نسخة 138)
   m.innerHTML = `<h4>${esc(item.name)}</h4>` + acts.map((a, i) => `<button data-i="${i}" ${canDo(item, a) ? '' : 'disabled'}>${esc(a.id === 'fix' && (!powerOut || billCut) ? 'العداد شغال تمام ✅' : a.label)}</button>`).join('');
@@ -2990,7 +3010,7 @@ function showCode(of) {
 // بتقرّب وتبعد وتلف لوحدها على حسب الوضع، ولو حرّكتها بإيدك بتسيبك شوية
 let userCamT = 0;
 controls.addEventListener('start', () => { userCamT = 7; });
-const CLOSE = new Set(['sprinkle', 'slow', 'push', 'take', 'chop', 'brew', 'feedp', 'give', 'sit', 'watch', 'dine', 'sleep', 'lie', 'nap', 'toilet', 'guitar', 'cook', 'dishes', 'wash', 'laundry', 'eat', 'drink', 'water', 'shower', 'feedb', 'rock', 'clean', 'pet', 'feed', 'bathe', 'change', 'sing', 'hug', 'fix', 'open', 'swing', 'drive', 'wet', 'slip', 'scared', 'shampoo', 'rinse', 'selfscrub', 'scrub', 'hairwash', 'soak', 'brush', 'dry', 'towdry', 'dryp', 'towp', 'fill', 'robe']);
+const CLOSE = new Set(['sprinkle', 'slow', 'push', 'take', 'chop', 'brew', 'feedp', 'give', 'sit', 'watch', 'dine', 'sleep', 'lie', 'nap', 'toilet', 'guitar', 'cook', 'dishes', 'wash', 'laundry', 'hang', 'gather', 'fold', 'eat', 'drink', 'water', 'shower', 'feedb', 'rock', 'clean', 'pet', 'feed', 'bathe', 'change', 'sing', 'hug', 'fix', 'open', 'swing', 'drive', 'wet', 'slip', 'scared', 'shampoo', 'rinse', 'selfscrub', 'scrub', 'hairwash', 'soak', 'brush', 'dry', 'towdry', 'dryp', 'towp', 'fill', 'robe']);
 const camOff = new THREE.Vector3(), camWant = new THREE.Vector3(), tgtWant = new THREE.Vector3();
 function autoCam(dt) {
   userCamT -= dt;

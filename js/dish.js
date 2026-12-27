@@ -46,9 +46,9 @@ export function initDish(ctx) {
       Object.assign(s.uniforms, u);
       s.vertexShader = 'attribute vec3 aU; varying vec3 vU; uniform sampler2D uM; uniform float uH;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvU = aU; float fo = texture2D(uM, aU.xy).g * aU.z; transformed += normal * fo * .0055 * (.55 + .45 * sin(aU.x*61.) * sin(aU.y*53.));');
       s.fragmentShader = `varying vec3 vU; uniform sampler2D uM; uniform vec3 g1, g2; uniform vec2 uS; uniform float uT, uN;\n${GLSL}\n` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-vec4 mk = texture2D(uM, vU.xy) * vU.z; vec2 cp = vU.xy * uS; float n1 = cN(cp*210.+uN), n2 = cN(cp*620.+uN), gr = smoothstep(.06, .42, mk.r + (n1-.5)*.22*step(.02,mk.r));
-vec3 gc = mix(g1, g2, cN(cp*70.+uN*3.)) * (.72 + .5*n2);
-float bb = cB(cp*230.) , b2 = cB(cp*105.+4.), fh = max(bb*.8, b2), fa = smoothstep(.1, .5, mk.g + (n1-.5)*.34 + (fh-.35)*.16);
+vec4 mk = texture2D(uM, vU.xy) * vU.z; vec2 cp = vU.xy * uS; float n1 = cN(cp*210.+uN), n2 = mk.r > .02 ? cN(cp*620.+uN) : .5, gr = smoothstep(.06, .42, mk.r + (n1-.5)*.22*step(.02,mk.r));
+vec3 gc = mix(g1, g2, mk.r > .02 ? cN(cp*70.+uN*3.) : .5) * (.72 + .5*n2);
+float bb = 0., b2 = 0.; if (mk.g > .02) { bb = cB(cp*230.); b2 = cB(cp*105.+4.); } float fh = max(bb*.8, b2), fa = smoothstep(.1, .5, mk.g + (n1-.5)*.34 + (fh-.35)*.16);
 diffuseColor.rgb = mix(diffuseColor.rgb, gc, gr*.95);
 diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.95,.98,1.), mix(vec3(.9,.86,.78), gc, .42), smoothstep(.05,.6,mk.r)) * (.9 + .16*fh), fa*(.80+.17*n1+.1*fh));`)
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(mix(roughnessFactor, .62, gr), roughnessFactor*.35, mk.b*(1.-gr)); roughnessFactor = mix(roughnessFactor, .38, fa);')
@@ -161,7 +161,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.95,.98,1.), mix(vec3(.9,.86,.
       }
       if (C.Q.dirty) flush(C.Q);
     }
-    if (ctx.light) { ctx.light.intensity = 1.05; ctx.light.position.copy(G.localToWorld(_a.set(.1, 1.5, .3))); }
+    if (ctx.light) { ctx.light.intensity = .85; ctx.light.position.copy(G.localToWorld(_a.set(.1, 1.5, .3))); }
     water(dt); bubbles(dt);
     // الإسفنجة: ورا الصباع، ولو الإيد مرتاحة بتستنى جنب الطبق
     B.rub = Math.max(0, (B.rub || 0) - dt); if (B.ph === 'scrub' && C) { if (B.hit && !B.air) { surf(B.hit[0], B.hit[1], B.spT); norm(_n); B.spT.addScaledVector(_n, .003); } else if (B.air) B.spT.copy(B.air); else { surf(.8, .8, B.spT); norm(_n); B.spT.addScaledVector(_n, .05); } } else B.spT.set(SINK.x - .04, SINK.top + .008, -.115);
@@ -256,7 +256,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.95,.98,1.), mix(vec3(.9,.86,.
   /* ================= اللي بره ================= */
   return Object.assign(M, {
     obj: () => G, lift: 16, down, move, up, tick, pose, follow, shared, warm: build,
-    cam: port => { const e = B && B.endT ? sm((performance.now() - B.endT) / 900) : 0, r = B && B.ph === 'rinse' ? 1 : 0; return { t: V((port ? -.34 : -.12) * e, 1.03 + .015 * r - .03 * e, .06 - (port ? .045 : .075) * r), d: .54 + .06 * e, p: (port ? 50 : 52) * Math.PI / 180 - .06 * r, w: .158 + .07 * e, h: .150 + .06 * e }; },
+    cam: port => { const e = B && B.endT ? sm((performance.now() - B.endT) / 900) : 0, r = B && B.ph === 'rinse' ? 1 : 0; return { t: V((port ? -.42 : -.12) * e, 1.03 + .015 * r - .03 * e, .06 - (port ? .045 : .075) * r), d: .54 + .06 * e, p: (port ? 50 : 52) * Math.PI / 180 - .06 * r, w: .158 + .07 * e, h: .150 + .06 * e }; },
     first: () => { const n = ctx.dirty ? ctx.dirty() : 5; M.L = listOf(n); M.seed = 1296 + Math.floor(Math.random() * 40000); return enc(M.L, M.seed, 0, ''); },
     open(c) { if (!build()) return false; who = c; if (!M.L) M.first(); begin(M.L, M.seed, 0); M.L = null; return true; },
     close(r) { const n = B ? B.done.length : 0, k = B ? B.done.join('') : ''; loopOff('chDish'); drop(); who = null; dn = null; if (G) { G.visible = false; stream.off(); drops.clear(); bubL.forEach(b => { b.t = 0; }); } const lv = obj() && obj().userData.lever; if (lv) lv.rotation.z = 0; ctx.house && ctx.house(true); if (r) { if (n) ctx.setShared('rack', { t: ctx.now(), k }); rackS = n ? k : rackS; } drawRack(rackS); M.sess = null; if (ctx.light) ctx.light.intensity = 0; },

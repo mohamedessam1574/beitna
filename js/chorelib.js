@@ -8,6 +8,9 @@ export const tex = (w, h, f) => { const c = document.createElement('canvas'); c.
 // رقم من 0 لـ 1 في حرف واحد (64 درجة)
 const AB = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_', IX = Object.fromEntries([...AB].map((c, i) => [c, i]));
 export const enc1 = x => AB[Math.round(cl(x, 0, 1) * 63)], dec1 = c => (IX[c] ?? 0) / 63;
+// مكان في الفراغ (من -2 لـ 2 متر) في 6 حروف
+const e2 = x => { const n = Math.round(cl(x / 4 + .5, 0, 1) * 4095); return AB[n >> 6] + AB[n & 63]; }, d2 = s => ((IX[s[0]] << 6 | IX[s[1]]) / 4095 - .5) * 4;
+export const enc3 = v => e2(v.x) + e2(v.y) + e2(v.z), dec3 = (s, o) => o.set(d2(s.slice(0, 2)), d2(s.slice(2, 4)), d2(s.slice(4, 6)));
 // نويز صغير للشيدر
 export const GLSL = `float cH(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float cN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(cH(i),cH(i+vec2(1,0)),f.x),mix(cH(i+vec2(0,1)),cH(i+vec2(1,1)),f.x),f.y);}

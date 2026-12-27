@@ -1,7 +1,7 @@
 // 💑 حاجات بتعملوها مع بعض بشكل حقيقي: إيد في إيد، حضن، رقصة سلو، قعدة لازقين على الكنبة،
 // تزقّ حبيبك على المرجيحة، وتناموا على النجيلة تتفرجوا على النجوم. كل ده متزامن أونلاين.
 import * as THREE from 'three';
-import { initKiss } from './kiss.js?v=201';
+import { initKiss } from './kiss.js?v=202';
 
 const LYING = ['sleep', 'lie', 'nap'];
 const SLOW_R = .2, SLOW_W = .32;

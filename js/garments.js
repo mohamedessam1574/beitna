@@ -2,7 +2,7 @@
 // فستان خروج، عباية. كل قطعة متفصّلة على جسم الشخصية نفسها (نفس العضم) فبتتحرك معاها في المشي والقعدة،
 // والجيبة الطويلة نازلة لحد الرجلين وبتمشي مع متوسط الرجلين عشان متتقطعش زي البنطلون.
 import * as THREE from 'three';
-import { bodyOf, infoOf, rigid } from './wear.js?v=199';
+import { bodyOf, infoOf, rigid } from './wear.js?v=200';
 
 const _v = new THREE.Vector3(), _c = new THREE.Color(), _o = new THREE.Vector3();
 const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -89,7 +89,7 @@ function skirt(I, bix, o) {
     const pf = (o.pf ?? .035) + fl;
     rows.push({ t, h, cl: t < -.08 ? hip.cl : s.cl, cf: t < -.08 ? hip.cf : s.cf, a: a + pf, b: b + pf * .92 });
   }
-  const V = NR * (NS + 1), P = new Float32Array(V * 3), CL = new Float32Array(V * 3), UV = new Float32Array(V * 2), SI = new Uint16Array(V * 4), SW = new Float32Array(V * 4), ind = [];
+  const V = NR * (NS + 1), P = new Float32Array(V * 3), GA = new Float32Array(V * 3), CL = new Float32Array(V * 3), UV = new Float32Array(V * 2), SI = new Uint16Array(V * 4), SW = new Float32Array(V * 4), ind = [];
   const p = new THREE.Vector3(), split = o.split ?? .45, legMax = o.legW ?? .85;
   for (let r = 0; r < NR; r++) {
     const R = rows[r];
@@ -99,6 +99,10 @@ function skirt(I, bix, o) {
       const wv = 1 + (o.folds || 0) * R.h * Math.sin(th * 9 + rnd(s) * .6);
       p.copy(I.P).addScaledVector(I.up, R.t * I.H).addScaledVector(I.side, (R.cl + R.a * wv * sn) * I.H).addScaledVector(I.fwd, (R.cf + R.b * wv * cs) * I.H);
       P.set([p.x, p.y, p.z], k * 3);
+      // نفس القماش ملموم على الرجلين: لما تكون متشالة (lift.js)
+      const dn = Math.max(0, Math.min(1, -R.t / Math.max(.2, -I.tFoot))), a1 = hip.a * (1 - .12 * dn) + .05 + .04 * (1 - dn), b1 = hip.b * (1 - .3 * dn * dn) + .045 + .05 * (1 - dn), gk = sstep(.1, .6, -R.t / Math.max(.2, -I.tFoot));
+      p.copy(I.P).addScaledVector(I.up, R.t * I.H).addScaledVector(I.side, (R.cl + (R.a + (Math.min(R.a, a1) - R.a) * gk) * wv * sn) * I.H).addScaledVector(I.fwd, (R.cf + (R.b + (Math.min(R.b, b1) - R.b) * gk) * wv * cs) * I.H);
+      GA.set([p.x, p.y, p.z], k * 3);
       UV.set([s / NS * (o.uvx || 4), R.h * (o.uvy || 3)], k * 2);
       _c.set(o.col(R.h, th, R.t)).multiplyScalar(.95 + rnd(k) * .05 - (o.folds ? .05 * Math.max(0, Math.sin(th * 9)) * R.h : 0)); CL.set([_c.r, _c.g, _c.b], k * 3);
       const legK = legMax - .35 * Math.max(0, -cs), wLeg = sstep(.04, .3, -R.t) * legK;   // القماش بيمشي مع الفخد من أول الورك، زي الجلد اللي تحته (نسخة 151)
@@ -111,7 +115,7 @@ function skirt(I, bix, o) {
       if (r < NR - 1 && s < NS) { const a = k, b = k + 1, c = k + NS + 1, d = k + NS + 2; ind.push(a, c, b, b, c, d); }
     }
   }
-  const sg = new THREE.BufferGeometry(); sg.userData.hem = o.t1;
+  const sg = new THREE.BufferGeometry(); sg.userData.hem = o.t1; sg.userData.gather = GA;
   sg.setAttribute('position', new THREE.BufferAttribute(P, 3));
   sg.setAttribute('uv', new THREE.BufferAttribute(UV, 2));
   sg.setAttribute('color', new THREE.BufferAttribute(CL, 3));

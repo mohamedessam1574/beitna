@@ -1,6 +1,7 @@
 // سواقة حقيقية: شارع واسع بأربع حارات وفيه لفّات، دركسيون حقيقي، وعربيات رايحة وجاية
 import * as THREE from 'three';
 import { steerHTML, initSteer, steerStep } from './steer.js?v=199';
+import { initLook, lookBtn, lookStep } from './carcam.js?v=199';
 import { parse, pack, dent } from './cardmg.js?v=199';
 import { newCar, stepCar, lockAt, touch, bump, springs, plant, WB, ZF, ZR, TW } from './carphys.js?v=199';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -189,7 +190,7 @@ export function initDrive(ctx) {
   let hud = null;
   function showHud(driver) {
     hud = document.createElement('div'); hud.className = 'drv';
-    hud.innerHTML = `${driver ? steerHTML() : ''}<button class="drv-x" data-quit>✕</button><button class="drv-cam" data-cam>🎥</button>${driver ? '<button class="drv-cam drv-sm" data-steer>↔</button>' : ''}
+    hud.innerHTML = `<div class="drv-look"></div>${driver ? steerHTML() : ''}<button class="drv-cam drv-bk" data-back aria-label="بص وراك"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9M7.5 16.5L12 21l4.5-4.5M5.5 9a7 7 0 0113 0"/></svg></button><button class="drv-x" data-quit>✕</button><button class="drv-cam" data-cam>🎥</button>${driver ? '<button class="drv-cam drv-sm" data-steer>↔</button>' : ''}
       <div class="drv-top"><div class="drv-spd"><b>0</b><small>كم/س · <i class="drv-gr" style="font-style:normal;font-weight:800;direction:ltr;display:inline-block">D1</i></small></div><div class="drv-prog"><i></i><span class="drv-dest"></span></div></div>
       ${driver ? `
       <button data-k="horn" class="drv-horn">📯</button><button data-k="hand" class="drv-hand" aria-label="فرامل إيد"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="5.6"/><path d="M4.6 6a9.4 9.4 0 000 12M19.4 6a9.4 9.4 0 010 12M12 9.2v3.4M12 14.9v.1"/></svg></button><div class="drv-ped"><button data-k="brake" class="brake">فرامل</button><button data-k="gas" class="gas">بنزين</button></div>` : `<div class="drv-pass">${ctx.icon} قاعد جنب السواق 😎</div>`}`;
@@ -202,6 +203,7 @@ export function initDrive(ctx) {
       const off = () => { st && (st.in[k] = false); b.classList.remove('on'); };
       b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('pointerleave', off);
     });
+    initLook(hud.querySelector('.drv-look'), () => st); lookBtn(hud.querySelector('[data-back]'), () => st);
     // نفس دركسيون المشاوير (js/steer.js)
     if (driver) { hud.sw = initSteer(hud, () => st); hud.querySelector('[data-steer]').onclick = () => ctx.toast(hud.sw.toggle() ? 'بقى زراير يمين وشمال' : 'بقى دركسيون بالصباع', 1300); }
   }
@@ -313,8 +315,8 @@ export function initDrive(ctx) {
     } else {
       // ورا العربية على طول، وبتلحق اللفة بنعومة وبتبص ناحية ما انت رايح
       const v = Math.max(0, st.v); st.cz = (st.cz || 0) + (clamp(st.acc * .11, -.9, .6) - (st.cz || 0)) * Math.min(1, dt * 3); const back = (st.cam === 2 ? 13 : innerWidth < innerHeight ? 7 : 6.3) + v * .05 + st.cz, h = st.cam === 2 ? 6.5 : 2.5, dr = v > 4 ? clamp(Math.atan2(st.b.w, v), -.5, .5) * .6 : 0;
-      st.cy = st.cy === undefined ? st.yaw : st.cy + wrap(st.yaw + dr - st.cy) * Math.min(1, dt * 4.2); const gx = Math.sin(st.cy), gz = Math.cos(st.cy);
-      camera.position.set(st.x - gx * back, h + st.bob * .5, st.z - gz * back); look.set(st.x + gx * 7, .95, st.z + gz * 7);
+      st.cy = st.cy === undefined ? st.yaw : st.cy + wrap(st.yaw + dr - st.cy) * Math.min(1, dt * 4.2); const [oy, op] = lookStep(st, dt, Math.abs(st.v)), sw = Math.min(1, Math.abs(oy) / 1.1), z = st.zm || 1, D = Math.hypot(back, h - .9) * z, e = clamp(Math.atan2(h - .9, back) + op, .02, 1.25), gx = Math.sin(st.cy + oy), gz = Math.cos(st.cy + oy), bk = D * Math.cos(e), hh = .9 + D * Math.sin(e), la = 7 * (1 - sw * .92);
+      camera.position.set(st.x - gx * bk, hh + st.bob * .5, st.z - gz * bk); look.set(st.x + gx * la, .95, st.z + gz * la);
     }
     if (st.shake > 0) { camera.position.x += (Math.random() - .5) * st.shake * .14; camera.position.y += (Math.random() - .5) * st.shake * .12; }
     camera.lookAt(look);

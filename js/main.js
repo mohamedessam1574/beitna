@@ -1,61 +1,61 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { roomEnv } from './env.js?v=197';
-import { initWarm } from './warm.js?v=197';
-import { Grid } from './path.js?v=197';
-import { buildWorld, updateWalls, SHOP, placeShopItem } from './world.js?v=197';
-import { initCat } from './cat.js?v=197';
-import { initDog } from './dog.js?v=197';
-import { SKIN, HAIR, SHIRT, PANTS, setGate } from './character.js?v=197';
-import { Avatar as Character, OUTFITS, MODELS, thumbOf, loadProp, loadGLB, onGLB, SLEEP, FACE } from './avatar.js?v=197';
-import { skinFace } from './face.js?v=197';
-import { createNet, online, LocalNet } from './net.js?v=197';
-import { initDoors } from './doors.js?v=197';
-import { initReal } from './real.js?v=197';
-import { initReal2 } from './real2.js?v=197';
-import { initOuting } from './outing.js?v=197';
-import { initWeather } from './weather.js?v=197';
-import { sfx, isMusic, setMusic, isSfx, setSfx, setOcclusion, setListener, loopOn, loopOff, loopSet, tickAudio } from './audio.js?v=197';
-import { initVoice } from './voice.js?v=197';
-import { initLive, liveKit } from './live.js?v=197';
-import { playMini } from './minigames.js?v=197';
-import { initHunger } from './hunger.js?v=197';
-import { initDaily } from './daily.js?v=197';
-import { initVersus } from './versus.js?v=197';
-import { initBaby } from './baby.js?v=197';
-import { initInhome } from './inhome.js?v=197';
-import { buildDests, PLACES, MYG } from './dest.js?v=197';
-import { initDrive } from './drive.js?v=197';
-import { initPrank } from './prank.js?v=197';
-import { initBuild } from './build.js?v=197';
-import { initFun } from './fun.js?v=197';
-import { initStory } from './story.js?v=197';
-import { initKitchen } from './kitchen.js?v=197';
-import { initCouple } from './couple.js?v=197';
-import { initPillow } from './pillow.js?v=197';
-import { initGuests } from './guests.js?v=197';
-import { dockTop } from './doorstack.js?v=197';
-import { initTV } from './tv.js?v=197';
-import { initBath } from './bath.js?v=197';
-import { initRooms } from './rooms.js?v=197';
-import { initThief } from './thief.js?v=197';
-import { initFire } from './fire.js?v=197';
-import { initApart } from './apart.js?v=197';
-import { initGaze } from './gaze.js?v=197';
-import { initSleep } from './sleep.js?v=197';
-import { K, CAP, NAMES as HOUSE_N, readKind, saveKind, kindOf, fits, kt } from './kind.js?v=197';
-import { initShop } from './shop.js?v=197';
-import { initPics } from './pics.js?v=197';
-import { initPulse } from './pulse.js?v=197';
-import { initSpeed } from './speed.js?v=197';
-import { initFps } from './fps.js?v=197';
-import { initLife as initLife142 } from './life.js?v=197';
-import { initGfx } from './gfx.js?v=197';
-import { initToilet } from './toilet.js?v=197';
-import { VLight, initLights } from './lights.js?v=197';
-import { initBatch } from './batch.js?v=197';
-import { initHomes } from './homes.js?v=197';
-import { initLink } from './link.js?v=197';
+import { roomEnv } from './env.js?v=198';
+import { initWarm } from './warm.js?v=198';
+import { Grid } from './path.js?v=198';
+import { buildWorld, updateWalls, SHOP, placeShopItem } from './world.js?v=198';
+import { initCat } from './cat.js?v=198';
+import { initDog } from './dog.js?v=198';
+import { SKIN, HAIR, SHIRT, PANTS, setGate } from './character.js?v=198';
+import { Avatar as Character, OUTFITS, MODELS, thumbOf, loadProp, loadGLB, onGLB, SLEEP, FACE } from './avatar.js?v=198';
+import { skinFace } from './face.js?v=198';
+import { createNet, online, LocalNet } from './net.js?v=198';
+import { initDoors } from './doors.js?v=198';
+import { initReal } from './real.js?v=198';
+import { initReal2 } from './real2.js?v=198';
+import { initOuting } from './outing.js?v=198';
+import { initWeather } from './weather.js?v=198';
+import { sfx, isMusic, setMusic, isSfx, setSfx, setOcclusion, setListener, loopOn, loopOff, loopSet, tickAudio } from './audio.js?v=198';
+import { initVoice } from './voice.js?v=198';
+import { initLive, liveKit } from './live.js?v=198';
+import { playMini } from './minigames.js?v=198';
+import { initHunger } from './hunger.js?v=198';
+import { initDaily } from './daily.js?v=198';
+import { initVersus } from './versus.js?v=198';
+import { initBaby } from './baby.js?v=198';
+import { initInhome } from './inhome.js?v=198';
+import { buildDests, PLACES, MYG } from './dest.js?v=198';
+import { initDrive } from './drive.js?v=198';
+import { initPrank } from './prank.js?v=198';
+import { initBuild } from './build.js?v=198';
+import { initFun } from './fun.js?v=198';
+import { initStory } from './story.js?v=198';
+import { initKitchen } from './kitchen.js?v=198';
+import { initCouple } from './couple.js?v=198';
+import { initPillow } from './pillow.js?v=198';
+import { initGuests } from './guests.js?v=198';
+import { dockTop } from './doorstack.js?v=198';
+import { initTV } from './tv.js?v=198';
+import { initBath } from './bath.js?v=198';
+import { initRooms } from './rooms.js?v=198';
+import { initThief } from './thief.js?v=198';
+import { initFire } from './fire.js?v=198';
+import { initApart } from './apart.js?v=198';
+import { initGaze } from './gaze.js?v=198';
+import { initSleep } from './sleep.js?v=198';
+import { K, CAP, NAMES as HOUSE_N, readKind, saveKind, kindOf, fits, kt } from './kind.js?v=198';
+import { initShop } from './shop.js?v=198';
+import { initPics } from './pics.js?v=198';
+import { initPulse } from './pulse.js?v=198';
+import { initSpeed } from './speed.js?v=198';
+import { initFps } from './fps.js?v=198';
+import { initLife as initLife142 } from './life.js?v=198';
+import { initGfx } from './gfx.js?v=198';
+import { initToilet } from './toilet.js?v=198';
+import { VLight, initLights } from './lights.js?v=198';
+import { initBatch } from './batch.js?v=198';
+import { initHomes } from './homes.js?v=198';
+import { initLink } from './link.js?v=198';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -230,7 +230,7 @@ let bounce = 0; const hemi0 = { i: 0, c: new THREE.Color() }, hemiW = new THREE.
 const setBounce = () => { if (place !== 'home') return; hemi.intensity = hemi0.i + bounce * .42; hemi.color.copy(hemi0.c).lerp(hemiW, bounce * .75); };
 function applyGfx(q, soft) {
   gfx.apply(q, { sun, soft, setDprMax: m => { if (params.get('dpr') && params.has('local')) m = +params.get('dpr'); DPR_MAX = m; if (!lite && Math.abs(dpr - m) > .01) { dpr = m; renderer.setPixelRatio(dpr); typeof resize === 'function' && resize(); } } });
-  const b = document.getElementById('btnGfx'); if (b) b.textContent = gfx.isHigh() ? '🖼️ عالية' : '🖼️ عادية';
+  const b = document.getElementById('btnGfx'); if (b) b.querySelector('em').textContent = gfx.isHigh() ? 'عالية' : 'عادية';
 }
 applyGfx(gfx.q);
 const fireLight = lights.point(new VLight('#ff7a1a', 0, 6)); scene.add(fireLight);
@@ -480,7 +480,7 @@ function askKind() {
 async function setKind(kind) {
   K.fr = !!kind; K.t = kind || ''; if (!kind) return;
   $('lobbyMsg').textContent = 'بنرتّب الأوض… 🛏️';
-  const G = await (window.__lazy ? window.__lazy('group') : import('./group.js?v=197'));
+  const G = await (window.__lazy ? window.__lazy('group') : import('./group.js?v=198'));
   K.api = await G.open({ net, world, kind, profile, $ });
 }
 // بيت بنات بس وإنت ولد؟ أو البيت كامل؟
@@ -669,11 +669,11 @@ function enter(code, isNew) {
     joying: () => joyWas, isNight: () => isNight, isBusy: () => busy, sitAt, tvOn: () => { if (!shared.tv) { net.setShared('tv', true); if (net.offline) setTV(true); } },
     hugStarted: () => { startTimed('hug'); completeTask('hug'); story && story.count('hug'); },
   });
-  if (params.has('sleeptest') && params.has('local')) setTimeout(() => import('./sleeptest.js?v=197').then(m => m.run({ sleep: sleepApi, setOutfit: o => { profile.look.outfit = o; delete profile.look.prev; me.setLook(profile.look); }, world, me: () => me, state: () => state, useItem, others, Character, makeTag, scene, goIdle })), 2500);
-  if (params.has('weartest') && params.has('local')) setTimeout(() => import('./weartest.js?v=197').then(m => m.run({ THREE, world, me: () => me, state: () => state, useItem, others, Character, makeTag, scene, walkTo, now: () => net.now(), bathDbg: () => bath.dbg() })), 2500);
-  if (params.has('fixtest') && params.has('local')) setTimeout(() => import('./fixtest.js?v=197').then(m => m.run({ THREE, world, bath, me: () => me, state: () => state, useItem, others, scene, walkTo, now: () => net.now(), bathDbg: () => bath.dbg() })), 2500);
-  if (params.has('bathtest') && params.has('local')) setTimeout(() => import('./bathtest.js?v=197').then(m => m.run({ bath, rooms, world, me: () => me, state: () => state, useItem, others, Character, makeTag, scene, params, walkTo, now: () => net.now(), bathDbg: () => bath.dbg() })), 2500);
-  if (selfTest) setTimeout(() => import('./selftest.js?v=197').then(m => m.run({ kitchen, couple, world, me: () => me, state: () => state, useItem, $, others, Character, makeTag, scene, emote, partner })), 1500);
+  if (params.has('sleeptest') && params.has('local')) setTimeout(() => import('./sleeptest.js?v=198').then(m => m.run({ sleep: sleepApi, setOutfit: o => { profile.look.outfit = o; delete profile.look.prev; me.setLook(profile.look); }, world, me: () => me, state: () => state, useItem, others, Character, makeTag, scene, goIdle })), 2500);
+  if (params.has('weartest') && params.has('local')) setTimeout(() => import('./weartest.js?v=198').then(m => m.run({ THREE, world, me: () => me, state: () => state, useItem, others, Character, makeTag, scene, walkTo, now: () => net.now(), bathDbg: () => bath.dbg() })), 2500);
+  if (params.has('fixtest') && params.has('local')) setTimeout(() => import('./fixtest.js?v=198').then(m => m.run({ THREE, world, bath, me: () => me, state: () => state, useItem, others, scene, walkTo, now: () => net.now(), bathDbg: () => bath.dbg() })), 2500);
+  if (params.has('bathtest') && params.has('local')) setTimeout(() => import('./bathtest.js?v=198').then(m => m.run({ bath, rooms, world, me: () => me, state: () => state, useItem, others, Character, makeTag, scene, params, walkTo, now: () => net.now(), bathDbg: () => bath.dbg() })), 2500);
+  if (selfTest) setTimeout(() => import('./selftest.js?v=198').then(m => m.run({ kitchen, couple, world, me: () => me, state: () => state, useItem, $, others, Character, makeTag, scene, emote, partner })), 1500);
   kitchen = initKitchen({
     scene, net, world, $, toast, sfx, loopOn, loopOff, esc, reward, completeTask, completeByAct, walkTo, publish, goIdle, cancelTimed, flyEmoji, bubble, openPanel, today,
     playMini: selfTest ? async () => ({ stars: 2 }) : playMini, fast: selfTest, store, viewH: () => viewH, cutLight, prep: o => warm.later(o),
@@ -688,7 +688,7 @@ function enter(code, isNew) {
     sfx, publish, goIdle, toast, inGame: () => inGame, busy: () => busy,
     loveDrop: n => net.tx('eco', cur => cur ? { ...cur, love: Math.max(0, (cur.love || 0) - n) } : undefined),
   });
-  if (params.has('hungertest') && params.has('local')) setTimeout(() => import('./hungertest.js?v=197').then(m => m.run({ hunger: hungerApi, kitchen, net, me: () => me, emote, useItem, world, $ })), 2500);
+  if (params.has('hungertest') && params.has('local')) setTimeout(() => import('./hungertest.js?v=198').then(m => m.run({ hunger: hungerApi, kitchen, net, me: () => me, emote, useItem, world, $ })), 2500);
   bath = initBath({
     scene, net, world, $, toast, sfx, loopOn, loopOff, esc, reward, completeByAct, walkTo, publish, goIdle, flyEmoji, bubble, today,
     me: () => me, state: () => state, partnerHere, mates: matesHere, mateBy, others: () => others, allChars: () => [me, ...[...others.values()].map(o => o.char)].filter(Boolean),
@@ -699,12 +699,12 @@ function enter(code, isNew) {
     me: () => me, others: () => others, home: () => place === 'home' && inGame && !(drive.active) && !(shop && shop.psOn()), powerOut: () => powerOut || !!(thief && thief.tvGone()),
     inside: (x, z) => insideHouse(x, z), sfxOn: () => isSfx(), night: () => isNight,
     muffle: (x, z, tx, tz) => doors ? doors.muffle(x, z, tx, tz) * (doors.roomOf(x, z) !== doors.roomOf(tx, tz) ? .7 : 1) : 1,
-    uiBusy: () => !$('chat').classList.contains('hide') || !$('panel').classList.contains('hide') || !$('modal').classList.contains('hide'),
+    uiBusy: () => !$('setSheet').classList.contains('hide') || !$('chat').classList.contains('hide') || !$('panel').classList.contains('hide') || !$('modal').classList.contains('hide'),
     setOn: on => { net.setShared('tv', on); if (net.offline) setTV(on); },
   });
-  if (params.has('seatprobe') && params.has('local')) import('./seatprobe.js?v=197').then(m => m.run({ world, me: () => me, useItem, goIdle }));
+  if (params.has('seatprobe') && params.has('local')) import('./seatprobe.js?v=198').then(m => m.run({ world, me: () => me, useItem, goIdle }));
   if (params.has('perftest') && params.has('local')) setTimeout(() => import('./perftest.js?v=' + Date.now()).then(m => m.run({ me: () => me, net, tv: () => tvApi, ver: VER })), 500);
-  if (params.has('tvtest') && params.has('local')) setTimeout(() => import('./tvtest.js?v=197').then(m => m.run({ tv: tvApi, world, me: () => me, useItem, goIdle, shared, evNow: () => evNow, evData: () => evData, $ })), 2500);
+  if (params.has('tvtest') && params.has('local')) setTimeout(() => import('./tvtest.js?v=198').then(m => m.run({ tv: tvApi, world, me: () => me, useItem, goIdle, shared, evNow: () => evNow, evData: () => evData, $ })), 2500);
   rooms = initRooms({ spot: lights.spot,
     scene, net, world, toast, sfx, walkTo, publish, goIdle, me: () => me, place: () => place, isNight: () => isNight, inGame: () => inGame,
     onLight: () => { poolT = 0; updateSky(); }, hasOutfit: k => !!(shop && shop.hasOutfit(k)), power: () => powerOut || forceDark ? 0 : 1,
@@ -720,7 +720,7 @@ function enter(code, isNew) {
   if (K.fr) {
     K.api.start({ sleepCtx, initSleep, toast, sfx, walkTo, publish, goIdle, cancelTimed, startTimed, completeTask, flyEmoji, me: () => me, partnerHere, mates: matesHere, mateBy, grid: () => grid,
       scene, camera, controls, reward, modal, openPanel, bubble, loopOn, loopOff, store, esc, black: on => black(on), setBusy: x => (busy = x), setDark: on => { forceDark = on; updateSky(); }, place: () => place, myName: () => profile.name, myG: () => profile.g, hs: () => fun.hs, roomOf: (x, z) => doors.roomOf(x, z),
-      oldGames: () => versus && versus.open(), cap30: () => fps.cap === 30, putConsole: () => { placeShopItem(world, 'ps'); const p = world.items.ps; if (p) { p.name = 'جهاز الألعاب 🎮'; p.actions = [{ id: 'ps', label: 'العبوا ⚽🏎️' }]; } }, lazy: k => window.__lazy ? window.__lazy(k) : k === 'console' ? import('./console.js?v=197') : k === 'style' ? import('./style.js?v=197') : k === 'party' ? import('./party.js?v=197') : import('./games.js?v=197'), renderer, input: () => venueCtx.input(), skinFace, OUTFITS, look: () => profile.look, saveSty: s => { if (s) profile.look.sty = s; else delete profile.look.sty; store.set('profile', profile); publish({}); },
+      oldGames: () => versus && versus.open(), cap30: () => fps.cap === 30, putConsole: () => { placeShopItem(world, 'ps'); const p = world.items.ps; if (p) { p.name = 'جهاز الألعاب 🎮'; p.actions = [{ id: 'ps', label: 'العبوا ⚽🏎️' }]; } }, lazy: k => window.__lazy ? window.__lazy(k) : k === 'console' ? import('./console.js?v=198') : k === 'style' ? import('./style.js?v=198') : k === 'party' ? import('./party.js?v=198') : import('./games.js?v=198'), renderer, input: () => venueCtx.input(), skinFace, OUTFITS, look: () => profile.look, saveSty: s => { if (s) profile.look.sty = s; else delete profile.look.sty; store.set('profile', profile); publish({}); },
       sit: (id, sp) => { const it = world.items[id], s = it && it.spots[sp]; if (!s) return false; cancelTimed(); me.clearPose(); me.path = []; me.onArrive = null; me.place(s.ax, s.az, me.yaw); me.setPose('sit', s); publish({ act: 'sit', obj: id, sp, face: null, hold: 'pad' }); return true; }, resync: u => { const o = others.get(u); if (o && o.data?.on) { o.warp = 1; applyRemote(o, o.data); } } });
     sleepApi = K.api.sleep;
   } else sleepApi = initSleep(sleepCtx);
@@ -809,10 +809,10 @@ function enter(code, isNew) {
   });
   // للتجربة بس: ?local&evt=fire&fz=bed بتولّع حريقة في المكان ده على طول
   if (params.get('evt') === 'fire' && params.has('local')) setTimeout(() => fireApi._test.ignite(params.get('fz') || 'kitchen', 'test', null, params.has('oil')), 2500);
-  if (params.has('firetest') && params.has('local')) setTimeout(() => import('./firetest.js?v=197').then(m => m.run({ fire: fireApi, me: () => me, net, evData: () => evData, evNow: () => evNow, world, $ })), 2500);
-  if (params.has('firetest2') && params.has('local')) setTimeout(() => import('./firetest2.js?v=197').then(m => m.run({ fire: fireApi, me: () => me, net, evData: () => evData, evNow: () => evNow, world, $ })), 2500);
-  if (params.has('firetest3') && params.has('local')) setTimeout(() => import('./firetest3.js?v=197').then(m => m.run({ fire: fireApi, me: () => me, net, world, $ })), 2500);
-  if (params.has('thieftest') && params.has('local')) setTimeout(() => import('./thieftest.js?v=197').then(m => m.run({ thief, me: () => me, net, evData: () => evData, evNow: () => evNow, world, $, params, banner: () => $('banner').textContent })), 2500);
+  if (params.has('firetest') && params.has('local')) setTimeout(() => import('./firetest.js?v=198').then(m => m.run({ fire: fireApi, me: () => me, net, evData: () => evData, evNow: () => evNow, world, $ })), 2500);
+  if (params.has('firetest2') && params.has('local')) setTimeout(() => import('./firetest2.js?v=198').then(m => m.run({ fire: fireApi, me: () => me, net, evData: () => evData, evNow: () => evNow, world, $ })), 2500);
+  if (params.has('firetest3') && params.has('local')) setTimeout(() => import('./firetest3.js?v=198').then(m => m.run({ fire: fireApi, me: () => me, net, world, $ })), 2500);
+  if (params.has('thieftest') && params.has('local')) setTimeout(() => import('./thieftest.js?v=198').then(m => m.run({ thief, me: () => me, net, evData: () => evData, evNow: () => evNow, world, $, params, banner: () => $('banner').textContent })), 2500);
   if (build && build.active) build.exit();
   build = initBuild({ scene, camera, controls, world, net, $, toast, sfx, canvas, onPlaced: () => story && story.flag('decor') });
   build.listen();
@@ -1418,7 +1418,7 @@ function updateStats() {
   $('stCoins').querySelector('b').textContent = eco.coins;
   $('stLevel').querySelector('b').textContent = L.l;
   $('stLevel').querySelector('.bar i').style.width = (L.cur / L.need * 100) + '%';
-  $('stLove').querySelector('b').textContent = Math.round(eco.love || 0) + '%';
+  $('stLove').querySelector('b').textContent = Math.round(eco.love || 0) + '%'; $('stLove').querySelector('.bar i').style.width = Math.min(100, eco.love || 0) + '%';
 }
 function levelUp(l) {
   sfx('level');
@@ -1492,12 +1492,13 @@ function onVersusResult(type, winner, bot) {
 function updateTasksUI() {
   const left = todays.filter(k => !doneMap[k]).length;
   $('tasksBadge').textContent = left; $('tasksBadge').classList.toggle('hide', !left);
+  $('usBadge').textContent = left; $('usBadge').classList.toggle('hide', !left);
   $('moreBadge').textContent = left; $('moreBadge').classList.toggle('hide', !left);
   if (!$('panel').classList.contains('hide') && $('panel').dataset.kind === 'tasks') openTasks();
 }
 function openPanel(kind, title, html) {
   $('panel').dataset.kind = kind; $('panelTitle').textContent = title; $('panelBody').onclick = null; $('panelBody').innerHTML = html;
-  $('panel').classList.remove('hide'); $('chat').classList.add('hide'); $('emotes').classList.add('hide');
+  sheets(); $('panel').classList.remove('hide');
 }
 $('panelClose').onclick = () => { $('panel').classList.add('hide'); sfx('click'); };
 function openTasks() {
@@ -2038,7 +2039,7 @@ function settle(max = 7000) {
 let warmed = false;
 function warmTrip() { if (warmed) return; warmed = true; tripMod().then(() => trip.warm && trip.warm()).catch(() => { warmed = false; }); }
 function tripMod() {
-  return tripP ||= import('./trip.js?v=197').then(m => {
+  return tripP ||= import('./trip.js?v=198').then(m => {
     trip = m.initTrip({ spot: lights.spot,
       scene, camera, controls, net, renderer, sfx, loopOn, loopOff, toast, engine: carEngine, loadGLB, sun, hemi, moon, resize, isMobile,
       isNight: () => isNight, sunDir: () => sunDir, me: () => me, seatChars: rideChars, gfxHigh: () => gfx.isHigh(), pay: buyTreat,
@@ -2150,7 +2151,7 @@ async function waitRide(dest) {
   });
 }
 // 🎟️ أماكن الخروجات الجديدة (نسخة 156): كل مكان بيتحمّل لوحده وانتو في الطريق
-const VENUES = { cinema: () => import('./cinema.js?v=197'), fair: () => import('./fair.js?v=197'), beach: () => import('./beach.js?v=197'), food: () => import('./rest.js?v=197'), inm: () => import('./inlaw.js?v=197'), inf: () => import('./inlawf.js?v=197') }, venueP = {};
+const VENUES = { cinema: () => import('./cinema.js?v=198'), fair: () => import('./fair.js?v=198'), beach: () => import('./beach.js?v=198'), food: () => import('./rest.js?v=198'), inm: () => import('./inlaw.js?v=198'), inf: () => import('./inlawf.js?v=198') }, venueP = {};
 function ensureVenue(p) {
   if (!VENUES[p] || dests[p]) return Promise.resolve();
   return venueP[p] ||= VENUES[p]().then(m => { dests[p] = m.build(venueCtx); }).catch(e => { console.warn('venue', e); venueP[p] = null; throw e; });
@@ -2178,7 +2179,7 @@ function leavePlace() { if (!dests[place]?.leave) return; dests[place].leave(); 
 function enterPlace(p) {
   if (VENUES[p] && !dests[p]) { black(true); ensureVenue(p).then(() => { enterPlace(p); black(false); }, () => { black(false); toast('المكان مفتحش من ضعف النت، جرّب تاني', 3500); enterPlace('home'); }); return; }
   leavePlace(); place = p;
-  $('hud').classList.remove('hide');
+  $('hud').classList.remove('hide'); sheets('chat');
   world.root.visible = p === 'home'; if (world.aoGroup) world.aoGroup.visible = p === 'home';
   Object.entries(dests).forEach(([k, d]) => (d.group.visible = k === p));
   grid = p === 'home' ? homeGrid : dests[p].grid;
@@ -2186,7 +2187,7 @@ function enterPlace(p) {
   me.clearPose(); me.path = []; { const i = K.fr ? K.api.slotOf(net.uid) : 0, q = K.fr ? [(i % 2 ? 1 : -1) * (.5 + (i >> 1) * .85), (i >> 1) * .35] : [profile.g === 'f' ? .6 : -.6, 0]; let x = sp[0] + q[0], z = sp[1] + q[1]; if (K.fr && !grid.freeAt(x, z)) [x, z] = grid.nearestFree(x, z, 2) || sp; me.place(x, z, Math.PI); } me.mode = 'idle'; me.tag.emo.textContent = '';
   if (catApi) catApi.setVisible(p === 'home'); if (dogApi) dogApi.setVisible(p === 'home');
   babyApi && babyApi.setVisible && babyApi.setVisible(p === 'home');
-  $('btnHome').classList.toggle('hide', p === 'home'); $('btnCode').classList.toggle('hide', p !== 'home');
+  $('btnHome').classList.toggle('hide', p === 'home');
   $('banner').classList.add('hide');
   controls.target.set(me.pos.x, 0, me.pos.z); camera.position.set(me.pos.x + 4, 9, me.pos.z + 9); if (dests[p]?.enter) camera.position.set(me.pos.x + .8, dests[p].ent ? dests[p].ent[0] : dests[p].indoor ? 3.5 : 2.3, me.pos.z + (dests[p].ent ? dests[p].ent[1] : dests[p].indoor ? 6.2 : 7.2));
   updateSky(); gfx.sky.visible = !dests[p]?.indoor; stars.visible = !dests[p]?.indoor; dests[p]?.enter && dests[p].enter();
@@ -2398,7 +2399,7 @@ $('chatForm').onsubmit = e => {
   net.chat(t.slice(0, 300), profile.name); $('chatInput').value = ''; sendTyping(false); sfx('msgOut'); story && story.count('chat');
 };
 $('btnChat').onclick = () => {
-  $('chat').classList.toggle('hide'); $('emotes').classList.add('hide'); $('panel').classList.add('hide'); sfx('click');
+  sheets('chat'); $('chat').classList.toggle('hide'); sfx('click');
   unread = 0; $('chatBadge').classList.add('hide');
   if (!$('chat').classList.contains('hide')) { const l = $('chatLog'); l.scrollTop = l.scrollHeight; if (!isMobile) $('chatInput').focus(); }
 };
@@ -2433,8 +2434,25 @@ function leavePose(was) {
   if (STANDY(was)) kitchen && kitchen.cancel && kitchen.cancel();
   if (was === 'slow') couple && couple.endSlow && couple.endSlow();
 }
-$('btnEmotes').onclick = () => { $('moreSheet').classList.add('hide'); $('emotes').classList.toggle('hide'); $('chat').classList.add('hide'); $('panel').classList.add('hide'); sfx('click'); };
-$('emotes').onclick = e => { const b = e.target.closest('button'); if (b) emote(b.dataset.e); };
+// نسخة 198: مفيش غير حاجة واحدة مفتوحة على الشاشة في نفس الوقت
+function sheets(but) { for (const id of ['moreSheet', 'emotes', 'chat', 'panel', 'setSheet', 'statSheet']) if (id !== but) $(id).classList.add('hide'); }
+// 💞: أكتر 4 حركات بتستخدموها على الموبايل ده، والباقي ورا «المزيد». وإنت بترقص أو ماسك إيده «بطّل» بيبقى واحد منهم
+const EMO0 = ['hug', 'hand', 'dance', 'kiss', 'hi5', 'wave', 'laugh'];
+function emoShort() {
+  const box = $('emotes'); let m = box.querySelector('[data-more]');
+  if (!m) { m = document.createElement('button'); m.type = 'button'; m.dataset.more = 1; m.innerHTML = '➕<span>المزيد</span>'; box.appendChild(m); }
+  const n = store.get('emo', {}) || {}, w = e => { const i = EMO0.indexOf(e); return (n[e] || 0) * 100 - (i < 0 ? 20 : i); };
+  const L = [...box.querySelectorAll('[data-e]')], on = followHand || (me && ['dance', 'slow', 'clap', 'laugh'].includes(me.mode));
+  const top = L.map(b => b.dataset.e).filter(e => e !== 'stop').sort((a, b) => w(b) - w(a)).slice(0, on ? 3 : 4); if (on) top.push('stop');
+  L.forEach(b => b.classList.toggle('xt', !top.includes(b.dataset.e))); box.classList.remove('all');
+}
+$('btnEmotes').onclick = () => { sheets('emotes'); emoShort(); $('emotes').classList.toggle('hide'); sfx('click'); };
+$('emotes').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.more) { sfx('click'); $('emotes').classList.add('all'); return; }
+  const k = b.dataset.e; if (k !== 'stop') { const n = store.get('emo', {}) || {}; n[k] = (n[k] || 0) + 1; if (n[k] > 60) for (const q in n) n[q] = Math.round(n[q] / 2); store.set('emo', n); }
+  emote(k);
+};
 let follow = true, headUp = 0, tagOver = -999;
 $('btnFollow').onclick = () => { follow = !follow; $('btnFollow').classList.toggle('on', follow); toast(follow ? 'الكاميرا بتمشي وراك 🎯' : 'الكاميرا حرة، حرّكها بصباعك'); sfx('click'); };
 $('btnCode').onclick = () => { showCode(); sfx('click'); };
@@ -2443,8 +2461,22 @@ $('btnTasks').onclick = () => { sfx('click'); $('panel').classList.contains('hid
 $('btnShop').onclick = () => { sfx('click'); $('panel').classList.contains('hide') || $('panel').dataset.kind !== 'shop' ? openShop() : $('panel').classList.add('hide'); };
 $('btnAlbum').onclick = () => { sfx('click'); kitchen && ($('panel').classList.contains('hide') || $('panel').dataset.kind !== 'album' ? kitchen.albumPanel() : $('panel').classList.add('hide')); };
 $('btnBaby').onclick = () => { sfx('click'); $('panel').classList.contains('hide') || $('panel').dataset.kind !== 'baby' ? babyApi?.panel() : $('panel').classList.add('hide'); };
-$('btnMore').onclick = () => { sfx('click'); $('moreSheet').classList.toggle('hide'); $('emotes').classList.add('hide'); $('chat').classList.add('hide'); };
-$('moreSheet').addEventListener('click', e => { if (e.target.closest('button')) $('moreSheet').classList.add('hide'); }, true);
+// ✨: الأقسام الأربعة الأول، ودوسة على القسم تفتح اللي جواه في نفس المكان
+const moreSec = k => { const M = $('moreSheet'); M.dataset.sec = k || ''; M.querySelectorAll('.mitems').forEach(x => x.classList.toggle('on', x.dataset.of === k)); M.querySelector('.mhead b').textContent = k ? M.querySelector(`button[data-sec="${k}"] b`).textContent : ''; };
+$('btnMore').onclick = () => {
+  sfx('click'); sheets('moreSheet'); moreSec('');
+  $('moreSheet').querySelectorAll('[data-sec]').forEach(b => { b.querySelector('small').textContent = [...$('moreSheet').querySelectorAll(`[data-of="${b.dataset.sec}"] button:not(.hide) span`)].map(x => x.textContent).join('، '); });
+  $('moreSheet').classList.toggle('hide');
+};
+$('moreSheet').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.sec || b.id === 'moreBack') { e.stopPropagation(); sfx('click'); moreSec(b.dataset.sec || ''); return; }
+  $('moreSheet').classList.add('hide');
+}, true);
+{ const L = ['moreSheet', 'emotes', 'setSheet', 'panel'].map($), O = new MutationObserver(() => document.body.classList.toggle('menu-on', L.some(e => !e.classList.contains('hide')))); L.forEach(e => O.observe(e, { attributes: true, attributeFilter: ['class'] })); }   // الريموت وشرايط اللي في إيدك بيستنوا لحد ما القايمة تتقفل
+$('btnSettings').onclick = () => { sfx('click'); sheets(); $('setSheet').classList.remove('hide'); };
+$('setClose').onclick = () => { sfx('click'); $('setSheet').classList.add('hide'); };
+$('setVer').textContent = 'نسخة ' + (window.__VER || '');
 $('btnFace').onclick = () => {
   sfx('click'); const has = store.get('face', null);
   modal(`<div style="text-align:center"><div style="font-size:50px">📸</div><h3 style="margin:4px 0">صورة وشّك</h3>
@@ -2455,7 +2487,7 @@ $('btnFace').onclick = () => {
 };
 $('btnStory').onclick = () => { sfx('click'); if (!story) return; $('panel').classList.contains('hide') || $('panel').dataset.kind !== 'story' ? story.panel() : $('panel').classList.add('hide'); };
 $('btnBuild').onclick = () => {
-  sfx('click'); $('panel').classList.add('hide'); $('chat').classList.add('hide'); $('emotes').classList.add('hide');
+  sfx('click'); sheets();
   if (place !== 'home') { toast('ارجع البيت الأول عشان تعدّل فيه 🏠'); return; }
   build && (build.active ? build.exit() : build.enter());
 };
@@ -2465,7 +2497,7 @@ $('btnTrip').onclick = () => { sfx('click'); $('panel').classList.contains('hide
 { const T = document.querySelector('#hud .top'), f = () => { if (T.offsetHeight) document.documentElement.style.setProperty('--topH', T.offsetHeight + 'px'); }; if (window.ResizeObserver) new ResizeObserver(f).observe(T); addEventListener('resize', f); f(); }
 $('btnHome').onclick = () => { sfx('door'); goHome(); };
 $('btnGames').onclick = () => { sfx('pop'); $('panel').classList.add('hide'); if (hungerApi && hungerApi.block()) return; if (K.fr && K.api?.hub) return K.api.hub.menu(); versus && versus.open(); };
-const soundIcon = () => { $('btnSound').textContent = isSfx() ? '🔊' : '🔇'; };
+const soundIcon = () => { $('btnSound').firstChild.data = isSfx() ? '🔊 ' : '🔇 '; $('btnSound').classList.toggle('on', isSfx()); };
 $('btnSound').onclick = () => {
   if (isSfx()) { setSfx(false); toast('الصوت اتقفل 🔇'); }
   else { setSfx(true); toast('الصوت رجع 🔊'); sfx('pop'); }
@@ -2483,13 +2515,12 @@ $('btnGfx').onclick = () => {
   const hi = gfx.isHigh();
   modal(`<h3 style="margin:0">جودة الصورة</h3>
     <button class="btn ${hi ? 'primary' : ''}" id="gqH">عالية: صورة أوضح</button><button class="btn ${hi ? '' : 'primary'}" id="gqN">عادية: أخف على الموبايل والبطارية</button>
-    ${fps.html()}
-    <button class="btn" id="gqS">سرعة اللعبة على موبايلي</button>`);
+    ${fps.html()}`);
   fps.bind($('modal'), () => { sfx('click'); fpsN = fpsT = lowN = 0; lag30 = false; });
   $('gqH').onclick = () => { sfx('click'); $('modal').classList.add('hide'); if (!gfx.isHigh()) setGfxQ('high'); };
   $('gqN').onclick = () => { sfx('click'); $('modal').classList.add('hide'); if (gfx.isHigh()) setGfxQ('normal'); };
-  $('gqS').onclick = async () => { sfx('click'); modal(await speed.html(p => p === 'home' ? 'البيت' : p === 'trip' ? 'العربية' : PLACES[p]?.name || p)); };
 };
+$('btnSpeed').onclick = async () => { sfx('click'); modal(await speed.html(p => p === 'home' ? 'البيت' : p === 'trip' ? 'العربية' : PLACES[p]?.name || p)); };
 applyGfx(gfx.q);
 
 /* ============ الأسماء والفقاعات فوق الراس ============ */
@@ -2596,8 +2627,13 @@ function setPos(el, vis, x, y) {
 const LYING_M = new Set(['sleep', 'lie', 'nap']);
 let hudT = 0, hudBottom = 0;
 // دوسة على أي رقم فوق تشرح معناه (نسخة 96)
-const STAT_HELP = { stCoins: '💵 فلوسكم بالجنيه (جوه اللعبة بس): بتكسبوها من المهام والألعاب والشغل وبتشتروا بيها من المحل', stLevel: '⭐ اللفل: بيعلى بالخبرة من أي حاجة بتعملوها، وكل لفل بيفتح حاجات جديدة', stLove: '❤️ الحب بينكم: بيعلى لما تعملوا حاجات مع بعض', stFood: '🍽️ الشبع: كلوا واشربوا عشان ميقلّش', stClean: '🧼 النضافة: بتقل مع الوقت والشغل، خدوا شاور أو حمام عشان تعلى', partner: '🟢 حبيبك أونلاين ولا لأ دلوقتي' };
-document.querySelector('#hud .stats')?.addEventListener('click', e => { const p = e.target.closest('.st'); if (p && STAT_HELP[p.id]) { toast(STAT_HELP[p.id], 3200); hudT = 0; } });
+const STAT_HELP = { stCoins: '💵 فلوسكم بالجنيه (جوه اللعبة بس): بتكسبوها من المهام والألعاب والشغل وبتشتروا بيها من المحل', stLevel: '⭐ اللفل: بيعلى بالخبرة من أي حاجة بتعملوها، وكل لفل بيفتح حاجات جديدة', stLove: '❤️ الحب بينكم: بيعلى لما تعملوا حاجات مع بعض', ssFood: '🍽️ الشبع: كلوا واشربوا عشان ميقلّش', ssClean: '🧼 النضافة: بتقل مع الوقت والشغل، خدوا شاور أو حمام عشان تعلى', stFood: '🍽️ الشبع: كلوا واشربوا عشان ميقلّش', stClean: '🧼 النضافة: بتقل مع الوقت والشغل، خدوا شاور أو حمام عشان تعلى', partner: '🟢 حبيبك أونلاين ولا لأ دلوقتي' };
+document.querySelector('#hud .stats')?.addEventListener('click', e => { const p = e.target.closest('.st'); if (p && p.id === 'partner' && !others.size && place === 'home') { sfx('click'); return showCode(); } if (p && p.id !== 'stCoins' && STAT_HELP[p.id]) { toast(STAT_HELP[p.id], 3200); hudT = 0; } });
+// دوسة على الفلوس: باقي الأرقام (اللفل والحب والشبع والنضافة)، ودوسة على أي سطر تشرحه (نسخة 198)
+function statSync() { for (const [a, b] of [['ssFood', 'stFood'], ['ssClean', 'stClean']]) { const s = $(b), n = s ? s.querySelector('b').textContent : '', r = $(a); r.classList.toggle('hide', !s); r.querySelector('b').textContent = n; r.querySelector('.bar i').style.width = n + '%'; r.classList.toggle('low', !!s && s.classList.contains('low')); } }
+$('stCoins').onclick = () => { sfx('click'); sheets('statSheet'); statSync(); $('stHelp').textContent = STAT_HELP.stCoins; $('statSheet').classList.toggle('hide'); };
+$('statSheet').onclick = e => { const p = e.target.closest('.srow'); if (p) { sfx('click'); $('stHelp').textContent = STAT_HELP[p.id]; } };
+setInterval(() => { if (!$('statSheet').classList.contains('hide')) statSync(); }, 1000);
 // القعدة على الكنبة والفوتيه: الضهر بيرجع لورا على المسند بدل ما يبقى قاعد على الطرف (نسخة 95)
 const _sl = new THREE.Vector3(), _sd = new THREE.Vector3(), _sf = new THREE.Vector3(), _slr = new THREE.Raycaster();
 function seatLean(c) {
@@ -2714,7 +2750,7 @@ function flyEmoji(ch, e) {
 /* ============ الضغط على الشاشة ============ */
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 let down = null;
-canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; hideMenu(); $('moreSheet').classList.add('hide'); });
+canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; hideMenu(); $('moreSheet').classList.add('hide'); $('statSheet').classList.add('hide'); });
 canvas.addEventListener('pointerup', e => {
   if (!down || !inGame) return;
   const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y), dt = performance.now() - down.t;
@@ -2984,7 +3020,7 @@ function adaptQuality(rawDt) {
   // لو الموبايل مش مستحمل العالية (بطيئة أوي حتى بعد ما الدقة نزلت)، بنرجّعها عادية لوحدها مرة واحدة، إلا لو انت اللي اخترتها
   if (gfx.isHigh() && !store.get('gfx', null) && !params.get('gfx') && inGame) {
     if (rate < (slow ? 18 : 24) && dpr <= 1.25) gfxLowN++; else gfxLowN = 0;
-    if (gfxLowN >= 3) { gfxLowN = 0; store.set('gfxAuto', 'normal'); applyGfx('normal', true); speed.gfx('auto'); toast('خلّيت جودة الصورة عادية عشان اللعبة تفضل سريعة على موبايلك 🖼️ تقدر ترجّعها عالية من فوق', 4500); }
+    if (gfxLowN >= 3) { gfxLowN = 0; store.set('gfxAuto', 'normal'); applyGfx('normal', true); speed.gfx('auto'); toast('خلّيت جودة الصورة عادية عشان اللعبة تفضل سريعة على موبايلك 🖼️ تقدر ترجّعها عالية من الإعدادات', 4500); }
   }
 }
 let gfxLowN = 0, lag30 = false;

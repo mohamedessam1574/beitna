@@ -2,7 +2,7 @@
 // الضيوف بيتكلموا بالعامية المصرية، بيقعدوا في الصالة، تعملهم شاي أو تقدّملهم أكل من اللي طبختوه،
 // وبيعلّقوا على نضافة البيت والأكل، وكل ضيف بيمشي بانطباع حلو أو وحش. كله متزامن أونلاين.
 import * as THREE from 'three';
-import { dock } from './doorstack.js?v=207';
+import { dock } from './doorstack.js?v=208';
 
 const PORCH = [[-4.35, 7.65], [-3.6, 7.85]];
 const STREET = [-4, 17.2];
@@ -212,6 +212,7 @@ export function initGuests(ctx) {
     if (f) m += 16 + (f.q || 0) * 4;
     const a = V.ask && V.ask[gi];
     if (a) { if ((a.d || 0) >= 2 && !s) m -= 8; if ((a.f || 0) >= 2 && !f) m -= 6; }
+    if (V.kidh && V.kidh[gi]) m += 10;   // شال إيلين
     const h = (V.hit && V.hit[gi]) || 0;
     m += h * (g.k.startsWith('friend') ? 3 : -7);
     return Math.max(0, Math.min(100, Math.round(m)));
@@ -284,7 +285,7 @@ export function initGuests(ctx) {
         if (now() - V.t < 9000) { c.place(STREET[0] + i * .6, STREET[1], Math.PI); walkTo(g, px, pz, () => c.face(-4, 5)); }
         else { c.place(px, pz, Math.PI); }
         g.phase = 'porch';
-      } else if (V.st === 'in') { seatNow(g); }
+      } else if (V.st === 'in') { const m = V.gc && V.gc[i]; if (m && m.p === 'go') { g.cmd = m; g.arr = 1; c.place(m.x, m.z, Math.atan2((m.fx ?? m.x) - m.x, (m.fz ?? m.z + 1) - m.z)); g.phase = 'up'; } else { g.cmd = m || null; g.arr = 1; seatNow(g); } }
       else if (V.st === 'leave') { c.place(PORCH[i][0], PORCH[i][1] + 2, 0); g.phase = 'gone'; c.root.visible = false; }
     });
   }
@@ -319,6 +320,27 @@ export function initGuests(ctx) {
       walkTo(g, x, z, () => { if (g.phase !== 'entering') return; if (sp) { c.setPose('sit', sp); sfx('sitSoft', { at: c.pos, vol: .6 }); } g.phase = 'seated'; });
     }, 1400 + g.i * 900);
   }
+  // الضيف بيقوم من مكانه لحاجة (يشيل إيلين، يرجّعها، يقعد على الكنبة بيها) والموبايلين بينفذوا نفس الأمر (نسخة 208)
+  function order(gi, m) { m = { ...m, t: now() }; const u = { ['gc/' + gi]: m }; if (m.p === 'seat') u['seats/' + gi] = [m.it, m.sp]; net.update('visit', u); if (G[gi]) { if (m.p === 'seat') (V.seats ||= {})[gi] = [m.it, m.sp]; run(G[gi], m); } }
+  function run(g, m) {
+    if (!m || g.phase === 'gone' || g.phase === 'leaving' || (g.cmd && g.cmd.t >= m.t)) return; g.cmd = m; g.arr = 0; const c = g.char, sit = m.p === 'seat', it = sit && world.items[m.it], sp = it && it.spots[m.sp]; if (sit && !sp) { g.arr = 1; return; }
+    const x = sit ? sp.ax : m.x, z = sit ? sp.az : m.z, fin = () => { if (g.cmd !== m) return; g.arr = now(); if (sit) { c.setPose('sit', sp); g.phase = 'seated'; sfx('sitSoft', { at: c.pos, vol: .5 }); } else { c.mode = 'idle'; g.phase = 'up'; if (m.fx !== undefined && Math.hypot(m.fx - c.pos.x, m.fz - c.pos.z) > .05) c.face(m.fx, m.fz); } };
+    const was = !!c.pose; c.clearPose(); c.path = []; c.mode = 'idle'; g.phase = 'up'; if (now() - m.t > 15000) { c.place(x, z); c._ease = null; return fin(); }
+    if (!sit && Math.hypot(c.pos.x - x, c.pos.z - z) < .12) return void setTimeout(fin, was ? 900 : 60);
+    setTimeout(() => { if (g.cmd === m && g.phase === 'up') walkTo(g, x, z, fin); }, was ? 800 : 30);
+  }
+  // كرسي فاضي للضيف: الأقرب، والكنبة أحسن لو هتقعد جنبه (beside)
+  function seatFree(id, sp) {
+    const it = world.items[id]; if (!it || !it.spots[sp]) return false; let ok = true; const hit = (o, s, a) => { if (o === id && ((s || 0) === sp || (id === 'sofa' && (a === 'nap' || (s || 0) >= 2)))) ok = false; };
+    const d = st(); if (d && d.act) hit(d.obj, d.sp, d.act); ctx.others().forEach(o => o.data?.on && o.data.act && hit(o.data.obj, o.data.sp, o.data.act)); return ok;
+  }
+  function freeSeat(H, beside) {
+    const gi = G.findIndex(g => g && g.char === H), L = []; const mine = (id, sp) => V.g.some((_, j) => j !== gi && V.seats && V.seats[j] && V.seats[j][0] === id && V.seats[j][1] === sp);
+    for (const [id, sp] of [['sofa', 0], ['sofa', 1], ['armchair', 0], ['table', 0], ['table', 1], ['table', 2], ['table', 3]]) { if (!seatFree(id, sp) || mine(id, sp)) continue; const s = world.items[id].spots[sp], o = id === 'sofa' ? 1 - sp : undefined, bs = o !== undefined && seatFree('sofa', o) && !mine('sofa', o) ? o : undefined; if (!ctx.grid().freeAt(s.ax, s.az) && !ctx.grid().nearestFree(s.ax, s.az, .5)) continue; L.push([id, sp, bs, Math.hypot(s.ax - H.pos.x, s.az - H.pos.z) + (id === 'table' ? 6 : id === 'armchair' ? 1.5 : 0) - (beside && bs !== undefined ? 20 : 0)]); }
+    return L.sort((a, b) => a[3] - b[3])[0] || null;
+  }
+  const eating = gi => { const s = V && V.srv && V.srv[gi], f = V && V.food && V.food[gi]; return !!((f && now() - f.t < 32000) || (s && now() - s.t < 45000)); };
+  const kid = () => ctx.kid && ctx.kid();
   function goOut(g) {
     const c = g.char;
     g.phase = 'leaving';
@@ -383,10 +405,12 @@ export function initGuests(ctx) {
       if (!g) return;
       const d = g.def, a = [];
       if (V.st === 'ring') a.push(A('open', 'افتح الباب 🚪'));
-      else if (V.st === 'in' && g.phase === 'seated') {
+      else if (V.st === 'in' && (g.phase === 'seated' || g.phase === 'up')) {
+        const K = kid(), hs = !!(K && K.coo(g.i));   // إيلين في إيده دلوقتي
+        if (K) for (const k of K.acts(g.i)) a.push(A(k.id, k.label, k.disabled ? { disabled: true } : {}));
         if (!(V.gr && V.gr[g.i])) a.push(A('greet', `رحّب ب${d.n} 👋`));
-        if (h && h.t === 'cup') a.push(A('drink', `قدّم ال${DRINKS[h.d]?.n} ${DRINKS[h.d]?.ic}`));
-        if (h && h.t === 'plate') a.push(A('food', `قدّم ${h.d ? 'الأكل' : ''} 🍽️`));
+        if (h && h.t === 'cup' && !hs) a.push(A('drink', `قدّم ال${DRINKS[h.d]?.n} ${DRINKS[h.d]?.ic}`));
+        if (h && h.t === 'plate' && !hs) a.push(A('food', `قدّم ${h.d ? 'الأكل' : ''} 🍽️`));
         if (!(V.srv && V.srv[g.i]) && !(h && h.t === 'cup')) a.push(A('hint', `${d.n} ${d.g === 'f' ? 'عايزة' : 'عايز'} ${DRINKS[d.dr].n} ${DRINKS[d.dr].ic} (اعمله من البوتاجاز)`, { disabled: true }));
         if (((V.talk && V.talk[g.i]) || 0) < 3) a.push(A('talk', `اقعد اتكلم ${d.g === 'f' ? 'معاها' : 'معاه'} 💬`));
       } else a.push(A('wait', V.st === 'leave' ? 'ماشيين… 👋' : 'داخلين… 🚶', { disabled: true }));
@@ -402,6 +426,7 @@ export function initGuests(ctx) {
     const gi = item && item.id && item.id.startsWith('guest') ? +item.id.slice(5) : null;
     if (id === 'open') return openDoor(tok);
     if (gi === null || !G[gi]) return;
+    if (id[0] === 'k' && kid()) return kid().act(id, gi);
     if (id === 'greet') return greet(gi, tok);
     if (id === 'talk') return talk(gi, tok);
     if (id === 'drink') return serveDrink(gi, tok);
@@ -438,6 +463,7 @@ export function initGuests(ctx) {
   }
   function front(g) {
     const c = g.char, y = c.yaw;
+    if (!c.pose) { const m = me(), a = Math.atan2(m.pos.x - c.pos.x, m.pos.z - c.pos.z); for (const k of [0, .5, -.5, 1, -1, 1.6, -1.6, 2.4, -2.4, 3.1]) { const x = c.pos.x + Math.sin(a + k) * .68, z = c.pos.z + Math.cos(a + k) * .68; if (ctx.grid().freeAt(x, z)) return [x, z]; } }   // واقف: من الناحية اللي جاي منها
     const cands = [[c.pos.x + Math.sin(y) * .75, c.pos.z + Math.cos(y) * .75], [c.pos.x + Math.cos(y) * .7, c.pos.z - Math.sin(y) * .7], [c.pos.x - Math.cos(y) * .7, c.pos.z + Math.sin(y) * .7]];
     for (const p of cands) if (ctx.grid().freeAt(p[0], p[1])) return p;
     return ctx.grid().nearestFree(c.pos.x, c.pos.z, 2) || [c.pos.x, c.pos.z + 1];
@@ -546,6 +572,7 @@ export function initGuests(ctx) {
         return;
       }
       for (let gi = 0; gi < V.g.length; gi++) {
+        if (kid() && kid().coo(gi)) continue;   // وإيلين في حضنه مبيطلبش حاجة
         const a = (V.ask && V.ask[gi]) || {}, srv = V.srv && V.srv[gi], food = V.food && V.food[gi];
         if (!srv && !a.d && s > 42 + gi * 8) { await net.set(`visit/ask/${gi}/d`, 1); post(gi, line(gi, 'ask1')); return; }
         if (!srv && a.d === 1 && s > 125 + gi * 10) { await net.set(`visit/ask/${gi}/d`, 2); post(gi, line(gi, 'ask2')); return; }
@@ -556,12 +583,12 @@ export function initGuests(ctx) {
       if (s > 20 && t - (ev.chat || 0) > (22 + Math.random() * 14) * 1000) {
         await mark('chat');
         if (V.g.length > 1 && Math.random() < .3) { const p = pick(PAIRS); post(0, p[0]); setTimeout(() => post(1, p[1]), 3200); }
-        else { const gi = Math.floor(Math.random() * V.g.length); post(gi, chatLine(gi)); }
+        else { const gi = Math.floor(Math.random() * V.g.length); if (!(kid() && kid().coo(gi))) post(gi, chatLine(gi)); }
         return;
       }
       // وقت المشي
       const allSrv = V.g.every((d, gi) => (V.srv && V.srv[gi]) && (!d.hun || (V.food && V.food[gi])));
-      if ((s > 170 && allSrv) || s > 380) await leave();
+      if (((s > 170 && allSrv) || s > 380) && !(kid() && kid().bye())) await leave();   // إيلين بترجعلكم قبل ما يمشي
       return;
     }
     if (V.st === 'leave' && t - (V.tOut || t) > 32000 * Math.max(SPD, .5)) {
@@ -636,7 +663,7 @@ export function initGuests(ctx) {
     const home = ctx.place() === 'home' && ctx.inGame();
     const h = parse(st().hold);
     const ring = V && V.st === 'ring' && home;
-    const serve = !ring && home && V && V.st === 'in' && h && (h.t === 'cup' || (h.t === 'plate' && !h.b)) ? G.filter(g => g && g.phase === 'seated' && !(h.t === 'cup' ? V.srv && V.srv[g.i] : V.food && V.food[g.i])) : [];
+    const serve = !ring && home && V && V.st === 'in' && h && (h.t === 'cup' || (h.t === 'plate' && !h.b)) ? G.filter(g => g && g.phase === 'seated' && !(kid() && kid().coo(g.i)) && !(h.t === 'cup' ? V.srv && V.srv[g.i] : V.food && V.food[g.i])) : [];
     const sig = ring ? 'r' + V.id : serve.length ? 's' + h.t + serve.map(g => g.i).join() : '';
     if (sig === barSig) return; barSig = sig;
     if (!sig) { bar.classList.add('hide'); bar.classList.remove('ring'); dock(bar, false); return; }
@@ -687,7 +714,7 @@ export function initGuests(ctx) {
       const on = sc.vis;
       if (g.tag.el._d !== (on ? '' : 'none')) { g.tag.el._d = on ? '' : 'none'; g.tag.el.style.display = g.tag.el._d; }
       if (on) g.tag.el.style.transform = `translate3d(${Math.round(sc.x)}px, ${Math.round(sc.y)}px, 0) translate(-50%,-100%)`;
-      const ic = V && V.st === 'in' && g.phase === 'seated' ? (hold ? (hold.startsWith('cup') ? DRINKS[s.d].ic : '😋') : moodIc(mood(g.i))) : V && V.st === 'ring' ? '🔔' : '';
+      const ic = V && V.st === 'in' && (g.phase === 'seated' || g.phase === 'up') ? (hold ? (hold.startsWith('cup') ? DRINKS[s.d].ic : '😋') : moodIc(mood(g.i))) : V && V.st === 'ring' ? '🔔' : '';
       if (g.tag.emo.textContent !== ic) g.tag.emo.textContent = ic;
     });
   }
@@ -699,6 +726,7 @@ export function initGuests(ctx) {
     if (!V) { lastSt = null; ensureChars(); return; }
     ensureChars();
     if (lastSt === 'ring' && V.st === 'in') G.forEach(g => g && goIn(g));
+    else if (V.st === 'in' && V.gc) G.forEach(g => g && g.phase !== 'entering' && run(g, V.gc[g.i]));
     if (lastSt === 'in' && V.st === 'leave') G.forEach(g => g && goOut(g));
     if (lastSt === 'ring' && V.st === 'leave') G.forEach(g => g && goOut(g));
     lastSt = V.st;
@@ -714,6 +742,10 @@ export function initGuests(ctx) {
     walkers: () => G.filter(g => g && g.char.root.visible).map(g => g.char),
     chars: () => G.filter(g => g && g.phase === 'seated' && g.char.root.visible).map(g => ({ i: g.i, char: g.char, name: g.def.n, g: g.def.g })),
     guestHitFx, onGuestHit,
+    // لإيلين (kidguest.js)
+    ready: () => raw !== undefined, char: i => (G[i] && G[i].char) || null, post, postMe, amHost, eating, order, freeSeat, seatFree: (id, sp) => !!V && seatFree(id, sp) && !V.g.some((_, j) => V.seats && V.seats[j] && V.seats[j][0] === id && V.seats[j][1] === sp && G[j] && G[j].phase === 'seated'),
+    go: (gi, then) => goGuest(gi, ++flow, then), arrived: i => !!(G[i] && G[i].arr), standing: i => !!(G[i] && G[i].phase === 'up'), idleFor: i => now() - Math.max(G[i]?.cmd?.t || 0, G[i]?.arr || 0) - (G[i]?.cmd?.w || 0), seat: i => G[i] ? seatSpot(G[i]) : null, seated: i => G[i]?.phase === 'seated',
+    sitter: (id, sp) => { if (!V || V.st !== 'in') return null; const g = G.find(g => g && g.phase !== 'gone' && g.phase !== 'up' && V.seats && V.seats[g.i] && V.seats[g.i][0] === id && V.seats[g.i][1] === sp); return g ? g.def : null; },
     info: () => V,
     momIn: k => !!(V && ['ring', 'in', 'leave'].includes(V.st) && (V.g || []).some(d => k ? d.k === k : d.k === 'momM' || d.k === 'momF')),
   };

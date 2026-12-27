@@ -1,7 +1,7 @@
 // 🚼 حركة الطفل زي الحقيقة (نسخة 186): كل وضعية متحسوبة بمقاس جسمه في السن ده، والإيدين والرجلين بيلزقوا في الأرض أو الكنبة فعلًا.
 // التقليب، القعدة، الحبو، الوقوف سنّد، المشي المتطوّح، الوقعة والقومة. ومن سن سنتين ونص بيمشي زي الكبار (نفس حركاتهم على مقاسه).
 import * as THREE from 'three';
-import { KidMesh, loadKid, monthsOf, heightOf } from './kidmesh.js?v=207';
+import { KidMesh, loadKid, monthsOf, heightOf } from './kidmesh.js?v=208';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion(), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, ss = t => { t = clamp(t); return t * t * (3 - 2 * t); }, TAU = Math.PI * 2;
 const angLerp = (a, b, k) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return a + d * k; };
@@ -155,7 +155,19 @@ export class KidBody {
   // متشال نايم في الحضن (رضيع)
   cradled_(P) { const hs = this.heldSide || 1; this.lying(P, .42 * hs, { arms: 'none' }); P.pp.y = 0; const h = this.h, M = this.L, u = M.lu + M.ll; P.hq.copy(P.cq).multiply(E(.12, .30 * hs, 0)); this.local(P, P.l, l => { const s = P.l.indexOf(l) ? -1 : 1, k = Math.sin(this.t * 1.3 + s) * .02; l.t.set(s * .045 * h, -u * (.52 + k), u * .34); l.p.set(s * .3, .3, 1); l.f.set(0, -.3, 1); l.n.set(0, 1, .3); l.o = 0; }); P.a.forEach((a, i) => { const s = i ? -1 : 1; a.t.set(s * .05 * h, M.sh * .72 + Math.sin(this.t * .9 + i) * .012 * h, .15 * h).applyQuaternion(P.cq).add(P.pp); a.p.set(s, -.5, -.2).applyQuaternion(P.cq); a.o = 0; a.c = .7; }); return P; }
   // متشال قاعد على دراع اللي شايله ووشه ليه: ركبه حوالين جنبه وإيد على كتفه
-  onHip(P) { const h = this.h, M = this.L, u = M.lu + M.ll, t = this.t, zz = this.mode === 'sleep'; P.pp.set(0, 0, 0); P.pq.copy(E(.05)); P.cq.copy(E(zz ? .30 : .10, 0, Math.sin(t * .8) * .02)); P.hq.copy(E(zz ? .45 : -.02, zz ? .5 : 0, zz ? .25 : 0)); for (let i = 0; i < 2; i++) { const s = i ? -1 : 1, l = P.l[i], sw = Math.sin(t * 1.6 + i * 2) * .015; l.t.set(s * u * .34, -u * .50 + sw * h, u * .34); l.p.set(s * .9, .5, .6); l.f.set(s * .2, -.3, 1); l.n.set(0, 1, .2); l.o = .2; } this.armsUp(P, 'lap'); const a = P.a[0]; a.t.set(M.sw * .7, M.sh * 1.02, .19 * h); a.p.set(1, -.6, 0); a.c = .3; const b = P.a[1]; if (!zz) b.t.set(-M.sw * .6, M.sh * .66, .20 * h); else { b.t.set(-M.sw * .9, M.sh * .9, .17 * h); } return P; }
+  onHip(P) { const h = this.h, M = this.L, u = M.lu + M.ll, t = this.t, zz = this.mode === 'sleep' || this.shy; P.pp.set(0, 0, 0); P.pq.copy(E(.05)); P.cq.copy(E(zz ? .30 : .10, 0, Math.sin(t * .8) * .02)); P.hq.copy(E(zz ? .45 : -.02, zz ? .5 : 0, zz ? .25 : 0)); for (let i = 0; i < 2; i++) { const s = i ? -1 : 1, l = P.l[i], sw = Math.sin(t * 1.6 + i * 2) * .015; l.t.set(s * u * .34, -u * .50 + sw * h, u * .34); l.p.set(s * .9, .5, .6); l.f.set(s * .2, -.3, 1); l.n.set(0, 1, .2); l.o = .2; } this.armsUp(P, 'lap'); const a = P.a[0]; a.t.set(M.sw * .7, M.sh * 1.02, .19 * h); a.p.set(1, -.6, 0); a.c = .3; const b = P.a[1]; if (!zz) b.t.set(-M.sw * .6, M.sh * .66, .20 * h); else { b.t.set(-M.sw * .9, M.sh * .9, .17 * h); } return P; }
+
+  // قاعدة على حجر حد بالجنب (نسخة 208): الصغيرة رجليها مفرودة على رجله، والأكبر رجليها نازلة من الناحية التانية
+  onLap(P) {
+    const zz = this.mode === 'sleep', cry = this.arms === 'eyes'; this.sitting(P, { arms: this.arms || 'lap', legs: this.h > .86 ? 'hang' : 'close', lean: zz ? -.18 : cry ? .10 : 0 });
+    if (this.h > .86) for (const l of P.l) l.t.addScaledVector(V(0, .28, 1), this.L.ll * .34);   // رجليها قدام رجل اللي شايلها، مش جواها
+    if (zz) P.hq.copy(P.cq).multiply(E(.30, -.45, -.25)); else if (this.shy) P.hq.copy(P.cq).multiply(E(.34, .55, .10)); else P.hq.copy(P.cq).multiply(E(-.10 + Math.sin(this.t * .6) * .06, -.34 + Math.sin(this.t * .43) * .3, 0)); return P;
+  }
+  // مرفوعة في الهوا من تحت باطها، أو لسه واقفة/قاعدة على الأرض (stand)
+  hanging(P) {
+    if (this.stand === 2) return this.sitting(P, { arms: this.arms || 'reach' }); if (this.stand) { this.standing(P, { arms: this.arms || 'reach' }); return P; }
+    const h = this.h, M = this.L, u = M.lu + M.ll, t = this.t; P.pp.set(0, 0, 0); P.pq.copy(E(.04)); P.cq.copy(E(.06)); P.hq.copy(E(-.04)); for (let i = 0; i < 2; i++) { const s = i ? -1 : 1, l = P.l[i]; l.t.set(s * M.hw * 1.05, -u * .90 + Math.sin(t * 2.1 + i * 2) * .012 * h, .10 * h + Math.sin(t * 1.7 + i * 2.6) * .025 * h); l.p.set(s * .25, .1, 1); l.f.set(s * .1, -.45, 1); l.n.set(0, 1, .3); l.o = .5; } this.armsUp(P, this.arms || 'reach'); return P;
+  }
 
   get guard() { return interp(this.months, [11, 12.5, 15, 20, 28], [1, 1, .75, .35, 0]); }
 
@@ -180,11 +192,11 @@ export class KidBody {
   target(P, dt) {
     const m = this.months, md = this.mode, mv = this.spd > .05 && !this.held, S = this.sl; let rate = 7;
     if (this.rl) { const r = this.rl; r.t += dt; const k = ss(r.t / r.d); this.roll = lerp(r.a, r.b, k); if (r.t >= r.d) this.rl = null; }
-    if (this.held) { rate = 6; this.cradled ? this.cradled_(P) : this.onHip(P); return rate; }
+    if (this.held) { rate = 6; this.cradled ? this.cradled_(P) : this.lap ? this.onLap(P) : this.lifted ? this.hanging(P) : this.onHip(P); return rate; }
     if (md === 'sleep' || md === 'nap') { if ((S.t -= dt) <= 0) { S.t = 24 + Math.random() * 30; S.roll = Math.abs(S.roll) > .5 ? 0 : (Math.random() < .5 ? 1 : -1) * 1.45; S.head = (Math.random() - .5) * 1.1; } this.roll += (S.roll - this.roll) * (1 - Math.exp(-dt * 1.3)); this.lying(P, this.roll, { arms: Math.abs(S.roll) < .5 ? 'up' : 'none', head: S.head || .4, flip: this.flip || 0 }); this.twitch(P, dt); return 2.4; }
     if (md === 'lie') { const p = clamp((Math.abs(this.roll) - 2.4) / .7) * clamp((m - 2.5) / 2.5); this.lying(P, this.roll, { kick: 1 - clamp(Math.abs(this.roll) / 1.2) * .7, arms: this.toy ? 'play' : Math.sin(this.t * .13) > .2 ? 'play' : 'up', prop: p, head: Math.sin(this.t * .5) * .4 * (1 - clamp(Math.abs(this.roll))), flip: this.flip || 0 }); return this.rl ? 9 : 5; }
     if (md === 'crawl') { if (mv || this.still < .5) { this.crawling(P); return 12; } this.sitting(P, { arms: this.arms || 'lap' }); return 5; }
-    if (md === 'seat') { this.sitting(P, { arms: this.arms || 'lap', legs: 'hang', lean: this.recline ? -this.recline : 0 }); return 6; }   // كرسي الأكل أو عربية الأطفال
+    if (md === 'seat') { this.sitting(P, { arms: this.arms || 'lap', legs: 'hang', lean: this.recline ? -this.recline : 0 }); if (this.kick) for (const l of P.l) l.t.addScaledVector(V(0, .18, 1), this.L.ll * .30); return 6; }   // كرسي الأكل أو عربية الأطفال
     if (md === 'sit' || md === 'sitread') { this.sitting(P, { arms: this.arms || 'lap', lean: this.legs ? .38 : 0, legs: this.inSkirt ? 'close' : this.legs || (m > 30 ? 'ring' : 'v') }); return 5; }
     if (md === 'cry' && m < 60) { this.sitting(P, { arms: 'eyes', lean: .08 }); return 5; }
     if (mv) { this.walking(P); return 16; }
@@ -204,6 +216,7 @@ export class KidBody {
       const s = q.S[q.i]; s[0](P); q.t += dt; feel = s[2]; if (!C) C = this.cur = new Pose().copy(P); if (!q.from) q.from = new Pose().copy(C); C.copy(q.from).mix(P, ss(q.t / Math.min(s[1], .8)));
       if (q.t >= s[1]) { q.i++; q.t = 0; q.from.copy(C); if (q.i >= q.S.length) { this.seq = null; q.done && q.done(); } }
     } else { const r = this.target(P, dt); if (!C || this.snap) { C = this.cur = new Pose().copy(P); this.snap = false; } else C.mix(P, 1 - Math.exp(-dt * r)); }
+    if (this.pelv) this.root.position.copy(this.pelv).sub(_v1.copy(C.pp).applyQuaternion(this.root.quaternion));   // مكان وسطها محدد (متشالة عند ضيف، نسخة 204)
     this.lookAt(C, dt); this.solve(C); this.clips(dt); this.fk(C, dt); this.doFace(dt, feel);
     this.blob.visible = !this.inCrib && !this.held && p.y < .3; const lie = this.mode === 'lie' || this.mode === 'sleep' || this.mode === 'crawl' || this.mode === 'sit'; this.blob.scale.set(this.h * .42, this.h * (lie ? .75 : .42), 1); this.blob.position.y = .012 / this.root.scale.y;
     this.doBlanket();
@@ -229,11 +242,11 @@ export class KidBody {
     for (let i = 0; i < 2; i++) {
       const s = SD[i], a = C.a[i], l = C.l[i], R = this.R[i], M = this.L, sg = i ? -1 : 1;
       // الكتف بيترفع شوية مع الإيد
-      const hh = this.hold[i]; if (hh) a.t.lerp(_v1.copy(hh).sub(this.root.position).applyAxisAngle(AY, -this.yaw).multiplyScalar(1 / this.root.scale.x), .95);
+      const hh = this.hold[i], hd = hh && this.holdD && this.holdD[i], wl = v => V().copy(v).applyAxisAngle(AY, -this.yaw); if (hd) a.p.lerp(wl(hd.p), hd.k); if (hh) a.t.lerp(_v1.copy(hh).sub(this.root.position).applyAxisAngle(AY, -this.yaw).multiplyScalar(1 / this.root.scale.x), .95);
       const sh0 = _v2.subVectors(a.t, at(s + 'UpperArm')).applyQuaternion(Q().copy(C.cq).invert()); const el = clamp(sh0.y / (M.au + M.al), -.6, 1); D[bi[s + 'Clavicle']].copy(C.cq).multiply(E(0, 0, sg * Math.max(0, el + .15) * .38));
       const S = at(s + 'UpperArm'); this.ik(D[bi[s + 'UpperArm']], D[bi[s + 'Forearm']], S, a.t, M.au, M.al, a.p, R.au, R.al, R.ab, R.ah);
-      const Hq = D[bi[s + 'Hand']].copy(D[bi[s + 'Forearm']]); if (a.o > .01 && !hh) { turn(R.hf, R.hn, a.f, a.n, _q3); Hq.slerp(_q3, a.o); }
-      const ax = V().crossVectors(R.hf, R.hn).normalize(), c = hh ? .8 : a.c; D[bi[s + 'Finger1']].copy(Hq).multiply(Q().setFromAxisAngle(ax, c * 1.25)); D[bi[s + 'Finger11']].copy(Hq).multiply(Q().setFromAxisAngle(ax, c * 2.5)); D[bi[s + 'Finger0']].copy(Hq).multiply(Q().setFromAxisAngle(ax, c * .5)); D[bi[s + 'Finger01']].copy(Hq).multiply(Q().setFromAxisAngle(ax, c * 1.0));
+      const Hq = D[bi[s + 'Hand']].copy(D[bi[s + 'Forearm']]); if (a.o > .01 && !hh) { turn(R.hf, R.hn, a.f, a.n, _q3); Hq.slerp(_q3, a.o); } if (hd) { turn(R.hf, R.hn, wl(hd.f), wl(hd.n), _q3); Hq.slerp(_q3, .9 * hd.k); }
+      const ax = V().crossVectors(R.hf, R.hn).normalize(), c = hd ? hd.c : hh ? .8 : a.c; D[bi[s + 'Finger1']].copy(Hq).multiply(Q().setFromAxisAngle(ax, c * 1.25)); D[bi[s + 'Finger11']].copy(Hq).multiply(Q().setFromAxisAngle(ax, c * 2.5)); D[bi[s + 'Finger0']].copy(Hq).multiply(Q().setFromAxisAngle(ax, c * .5)); D[bi[s + 'Finger01']].copy(Hq).multiply(Q().setFromAxisAngle(ax, c * 1.0));
       const Hp = at(s + 'Thigh'); this.ik(D[bi[s + 'Thigh']], D[bi[s + 'Calf']], Hp, l.t, M.lu, M.ll, l.p, R.lu, R.ll, R.lb, R.lh);
       const Fq = D[bi[s + 'Foot']].copy(D[bi[s + 'Calf']]); if (l.o > .01) { turn(R.ff, AY, l.f, l.n, _q3); Fq.slerp(_q3, l.o); } else Fq.multiply(Q().setFromAxisAngle(AX, .35)); D[bi[s + 'Toe0']].copy(Fq);
     }
@@ -242,8 +255,8 @@ export class KidBody {
   // الجيبة: وش وضهر بيتحركوا مع الفخدين، فوهي قاعدة بتتفرد على حجرها ومبتدخلش في رجلها
   skirt(dt) {
     const { D, k } = this, bi = k.M.bi, iq = Q().copy(D[bi.Pelvis]).invert(); let f = -9, b = 9, sp = 0; for (let i = 0; i < 2; i++) { const d = _v1.copy(this.R[i].lu).applyQuaternion(D[bi[SD[i] + 'Thigh']]).applyQuaternion(iq), a = Math.atan2(d.z, Math.max(.02, -d.y)); f = Math.max(f, a); b = Math.min(b, a); sp = Math.max(sp, Math.abs(d.x)); }
-    const sit = clamp((b - .5) / .6), T = [Math.max(.02, f + .06 + .08 * sit), sit ? lerp(b, -1.15, sit) : Math.min(.0, b - .04)]; this.sk = this.sk || [...T]; for (let i = 0; i < 2; i++) this.sk[i] += (T[i] - this.sk[i]) * (1 - Math.exp(-dt * 16));
-    D[bi.SkF].copy(D[bi.Pelvis]).multiply(Q().setFromAxisAngle(AX, -this.sk[0])); D[bi.SkB].copy(D[bi.Pelvis]).multiply(Q().setFromAxisAngle(AX, -this.sk[1])); const w = 1 + clamp(sp - .25) * 1.1 + .10 * sit; k.bones[bi.SkF].scale.set(w, 1 + .55 * sit, 1 - .34 * sit); k.bones[bi.SkB].scale.set(lerp(1, w, .6), 1, 1);
+    const sit = this.held && (this.hip || this.lifted) ? 0 : clamp((b - .5) / .6), T = [Math.max(.02, f + .06 + .08 * sit), sit ? lerp(b, -1.15, sit) : Math.min(.0, b - .04)]; this.sk = this.sk || [...T]; for (let i = 0; i < 2; i++) this.sk[i] += (T[i] - this.sk[i]) * (1 - Math.exp(-dt * 16));
+    D[bi.SkF].copy(D[bi.Pelvis]).multiply(Q().setFromAxisAngle(AX, -this.sk[0])); D[bi.SkB].copy(D[bi.Pelvis]).multiply(Q().setFromAxisAngle(AX, -this.sk[1])); const w = 1 + clamp(sp - .25) * 1.1 + .10 * sit; k.bones[bi.SkF].scale.set(w, 1 + .55 * sit, 1 - .34 * sit); k.bones[bi.SkB].scale.set(lerp(1, w, this.held && this.hip ? .95 : .6), 1, 1);
   }
   fk(C, dt) { const { D, P, k } = this, bi = k.M.bi, J = k.joints; this.skirt(dt); k.M.bones.forEach((n, i) => { if (n === 'Pelvis') { P[i].copy(this.pp); return; } const p = PAR[n], j = bi[p]; P[i].subVectors(J[n], J[p]).applyQuaternion(D[j]).add(P[j]); }); k.applyPose(D, P, this.gaze); const br = Math.sin(this.t * TAU * (this.mode === 'sleep' ? .42 : .62)), b = k.bones; b[bi.Spine1].scale.set(1 + br * .010, 1, 1 + br * .022); b[bi.Spine2].scale.set(1 + br * .006, 1, 1 + br * .012); }
 
@@ -263,7 +276,7 @@ export class KidBody {
   }
   clips(dt) {
     const m = this.months, md = this.mode, mv = this.spd > .05; let n = null, k = clamp((m - 24) / 9);
-    if (k > 0 && !this.seq && !this.held && this.cg) n = mv ? 'walk' : { idle: 'idle', wave: 'wave', laugh: 'laugh', dance: 'dance' }[md] || null;
+    if (k > 0 && !this.seq && !this.held && !this.hugging && this.cg) n = mv ? 'walk' : { idle: 'idle', wave: 'wave', laugh: 'laugh', dance: 'dance' }[md] || null;
     this.clipW += ((n ? k : 0) - this.clipW) * (1 - Math.exp(-dt * 8)); if (this.clipW < .01) return; if (!this.aux) { this.mkAux(); if (!this.aux) return; }
     const X = this.aux; if (n && X.name !== n && X.clips[n]) { const a = X.mx.clipAction(X.clips[n]); a.reset().play(); if (X.act) X.act.crossFadeTo(a, .3, false); X.act = a; X.name = n; }
     if (X.name === 'walk') X.act.timeScale = clamp(this.spd / (1.28 * this.L.hip / X.hip * 1), .5, 2.2); else if (X.act) X.act.timeScale = 1;

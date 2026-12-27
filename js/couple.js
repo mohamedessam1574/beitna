@@ -18,7 +18,7 @@ export function initCouple(ctx) {
   const vf = (g, m, f) => g === 'f' ? f : m;
   const mem = (key, text) => net.tx('album/' + key, cur => cur ? undefined : { text, t: now() }).then(r => r && r.committed && toast('📸 اتسجلت في ألبومكم', 2200));
   const duo = initDuo({ net });
-  let co = {}, hand = null, handT = 0, pubT = 0, hugT = 0, hugEnd = 0, hugHeart = 0, hugDone = false, slowEnd = 0, songT = 0, pushT = 0, starT = 20, starsSeen = 0, barSig = '';
+  let co = {}, hand = null, handT = 0, pubT = 0, hugT = 0, hugEnd = 0, hugHeart = 0, hugDone = false, slowEnd = 0, pushT = 0, starT = 20, starsSeen = 0, barSig = '';
 
   /* ---------- أدوات ---------- */
   const V = () => new THREE.Vector3();
@@ -175,7 +175,7 @@ export function initCouple(ctx) {
     net.set('couple/slow', { a: uid(), b: p.uid, ga: ctx.myG(), gb: p.data.g, cx: +cx.toFixed(2), cz: +cz.toFixed(2), a0: +a0.toFixed(3), v: nextV('slow', 3), t0 });
     net.event(p.uid, { type: 'slow', name: ctx.myName() });
     goSlow({ a: uid(), b: p.uid, cx, cz, a0, t0 });
-    toast('🎶 رقصة سلو… ', 2000);
+    toast('💃 رقصة سلو… ', 2000);
   }
   const slowPos = (s, who, t) => {
     const th = s.a0, k = who === s.a ? 1 : -1;
@@ -183,7 +183,7 @@ export function initCouple(ctx) {
   };
   function goSlow(s) {
     const P = slowPos(s, uid(), s.t0);
-    ctx.walkTo(P.x, P.z, () => { const m = me(); m.act('slow'); m.tag.emo.textContent = ''; ctx.publish({ act: 'slow', obj: null }); slowEnd = 0; songT = 0; }, { act: 'slow' });
+    ctx.walkTo(P.x, P.z, () => { const m = me(); m.act('slow'); m.tag.emo.textContent = ''; ctx.publish({ act: 'slow', obj: null }); slowEnd = 0; }, { act: 'slow' });
   }
   function slowTick(dt) {
     const s = co.slow, m = me(), p = partner();
@@ -193,7 +193,7 @@ export function initCouple(ctx) {
     if (p.data.act !== 'slow' && now() > s.t0 + 4000) { if ((slowEnd += dt) > 1.5) { ctx.goIdle(); net.set('couple/slow', null); return; } } else slowEnd = 0;
     const P = slowPos(s, uid(), now()), k = Math.min(1, dt * 4);
     m.pos.x += (P.x - m.pos.x) * k; m.pos.z += (P.z - m.pos.z) * k; m.targetYaw = P.yaw;
-    if ((songT -= dt) <= 0) { songT = 8.5; sfx('guitar', { at: { x: s.cx, z: s.cz }, vol: .8, far: 20 }); }
+    // نغمة الجيتار اتشالت (طلب محمد): الرقصة ساكتة، وأي مزيكا تبقى اللي هما مشغّلينها
     if (now() - s.t0 > 20000 && !s.mem) { s.mem = 1; mem(`slow_${day()}`, `رقصنا سلو في الصالة 💃🕺❤️`); }
   }
 

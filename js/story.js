@@ -315,7 +315,7 @@ const seats = new THREE.Group(); g.add(seats);
     }
     if (k === 'dance') {
       wd.dance();
-      sfx('guitar'); toast('💃 الرقصة السلو 🕺❤️', 3000);
+      toast('💃 الرقصة السلو 🕺❤️', 3000);
       ctx.flyEmoji(me, '💕');
     }
     if (k === 'cake') {

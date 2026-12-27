@@ -481,7 +481,7 @@ export function initHealth(ctx) {
       const e = drawHold(c, dt), g = play(c, dt, { mine: c === me() }), fd = !e && !g ? fedFace(c) : null, md = ctx.moodFace ? ctx.moodFace(c, u) : {};
       // دماغه بتقع وهو قاعد لو مش قادر خالص
       c._doze = !!(h && h.e < 9 && SEAT.has(c.mode) && c.mode !== 'toilet' && !g); if (c._doze && c.lean) { frame(c); const n = .28 + Math.max(0, Math.sin(c.t * .7)) * .16; c.lean('Bip01_Head', _f, n); }
-      if (near2 < 260) face(c, { tired: T, pale: i ? .25 + sv * .75 : T > .8 ? .2 : 0, nose: i && i.k === 'cold' ? .35 + sv * .65 : 0, hot: i && i.k === 'cold' ? clamp((sv - .45) * 2, 0, 1) : 0, lid: i ? .12 + sv * .2 : 0, sad: i ? .25 + sv * .35 : 0, shut: c._doze, ...md, ...(fd || {}), ...(e || {}), ...(g || {}) }, dt);
+      if (near2 < 260 || c._fxd) face(c, { tired: T, pale: i ? .25 + sv * .75 : T > .8 ? .2 : 0, nose: i && i.k === 'cold' ? .35 + sv * .65 : 0, hot: i && i.k === 'cold' ? clamp((sv - .45) * 2, 0, 1) : 0, lid: i ? .12 + sv * .2 : 0, sad: i ? .25 + sv * .35 : 0, shut: c._doze, ...md, ...(fd || {}), ...(e || {}), ...(g || {}) }, dt);
     }
     propsEnd(live);
     V.update(dt, t);

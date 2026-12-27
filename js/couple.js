@@ -2,9 +2,10 @@
 // تزقّ حبيبك على المرجيحة، وتناموا على النجيلة تتفرجوا على النجوم. كل ده متزامن أونلاين.
 import * as THREE from 'three';
 import { initKiss } from './kiss.js?v=202';
+import { initDuo, HUG } from './duo.js?v=202';
 
 const LYING = ['sleep', 'lie', 'nap'];
-const SLOW_R = .2, SLOW_W = .32;
+const SLOW_R = .36;
 
 export function initCouple(ctx) {
   const { scene, net, world, toast, sfx, esc } = ctx;
@@ -16,6 +17,7 @@ export function initCouple(ctx) {
   const pron = g => g === 'f' ? 'ها' : 'ه';
   const vf = (g, m, f) => g === 'f' ? f : m;
   const mem = (key, text) => net.tx('album/' + key, cur => cur ? undefined : { text, t: now() }).then(r => r && r.committed && toast('📸 اتسجلت في ألبومكم', 2200));
+  const duo = initDuo({ net });
   let co = {}, hand = null, handT = 0, pubT = 0, hugT = 0, hugEnd = 0, hugHeart = 0, hugDone = false, slowEnd = 0, songT = 0, pushT = 0, starT = 20, starsSeen = 0, barSig = '';
 
   /* ---------- أدوات ---------- */
@@ -41,14 +43,21 @@ export function initCouple(ctx) {
     if (hand || st().hand) return letGo(true);
     if (!p) { toast(net.offline ? 'محتاج حبيبك يكون أونلاين 💔' : 'حبيبك مش هنا دلوقتي 💔'); return; }
     if (dist(me(), p.char) > 6) { toast('قرّب من حبيبك الأول 🚶'); return; }
+    if (ctx.cold && ctx.cold()) return;
     if (p.char.pose) { toast(`${p.data.name} ${vf(p.data.g, 'قاعد', 'قاعدة')} دلوقتي 🪑`); return; }
-    startHand(p, true);
+    // بيمشيلها لحد جنبها (أو قدامها) وبعدين يمد إيده، مش بيمسكها من مكانه (نسخة 202)
+    const pc = p.char, m = me(), G = ctx.grid(), v = nextV('hand', 3), lx = Math.cos(pc.yaw), lz = -Math.sin(pc.yaw), sg = (m.pos.x - pc.pos.x) * lx + (m.pos.z - pc.pos.z) * lz >= 0 ? 1 : -1;
+    if (pc.mode === 'walk') return startHand(p, true, v === 1 ? 0 : v, sg);
+    const sp = v === 1 ? [[0, .6]] : [[sg * .47, 0], [-sg * .47, 0]], hit = sp.map(([a, b]) => ({ x: pc.pos.x + lx * a - lz * b, z: pc.pos.z + lz * a + lx * b, sg: a > 0 ? 1 : -1, f: b > 0 })).find(o => G.freeAt(o.x, o.z)), yaw = pc.yaw;
+    if (!hit) return startHand(p, true, v === 1 ? 0 : v, sg);
+    ctx.walkTo(hit.x, hit.z, () => { const q = partner(); if (!q || q.uid !== p.uid || q.char.pose || dist(me(), q.char) > 1.4) return; me().targetYaw = hit.f ? yaw + Math.PI : yaw; startHand(q, true, v, hit.sg); });
   }
-  function startHand(p, mine) {
+  function startHand(p, mine, v = 0, sg = 0) {
     const pc = p.char, m = me();
     const r = _a.set(Math.cos(pc.yaw), 0, -Math.sin(pc.yaw));
     hand = { uid: p.uid, side: (m.pos.x - pc.pos.x) * r.x + (m.pos.z - pc.pos.z) * r.z >= 0 ? 1 : -1 };
-    handT = 0;
+    handT = 0; if (mine) { hand.v = v; hand.face = v === 1; net.set('couple/hand', { a: uid(), b: p.uid, v, s: sg || 1, t0: now() }); }
+    else hand.fresh = 1;
     ctx.cancelTimed(); m.clearPose(); m.path = []; m.onArrive = null;
     if (mine) { ctx.publish({ hand: p.uid, act: null, obj: null }); net.event(p.uid, { type: 'hand', name: ctx.myName(), g: ctx.myG() }); toast('ماسك إيد ' + p.data.name + ' 🤝 امشوا مع بعض بالجويستيك'); }
     else { m.mode = 'idle'; m.tag.emo.textContent = ''; ctx.publish({ act: null, obj: null, face: null }); }   // كان بيفضل عند حبيبه بيرقص سلو أو حاضن وهو ماشي (نسخة 166)
@@ -56,7 +65,7 @@ export function initCouple(ctx) {
   }
   function letGo(say) {
     const was = !!(hand || st().hand);
-    hand = null;
+    hand = null; if (co.hand && (co.hand.a === uid() || co.hand.b === uid())) net.set('couple/hand', null);
     if (st().hand) ctx.publish({ hand: null });
     if (was && say) toast('سبتوا إيد بعض 🤝');
     if (me().mode === 'hand') me().mode = 'idle';
@@ -72,22 +81,29 @@ export function initCouple(ctx) {
     if (!holding) { if (hand && !(p && hand.uid === p.uid)) letGo(false); if (!st().hand) hand = null; if (m.mode === 'hand' && !st().hand && !trailing) { m.mode = 'idle'; ctx.publish({}); } if (trailing) { if (m.mode === 'hand') m.mode = 'idle'; settle(); } return; }
     if (!hand) { const pc = p.char, r = _a.set(Math.cos(pc.yaw), 0, -Math.sin(pc.yaw)); hand = { uid: p.uid, side: (m.pos.x - pc.pos.x) * r.x + (m.pos.z - pc.pos.z) * r.z >= 0 ? 1 : -1 }; }
     handT += dt;
+    const HR = co.hand; if (HR && hand.t0 !== HR.t0 && (HR.a === uid() && HR.b === p.uid || HR.b === uid() && HR.a === p.uid)) { hand.t0 = HR.t0; hand.v = HR.v | 0; hand.face = hand.v === 1; if (HR.b === uid()) hand.side = -HR.s; }
+    if (hand.face && (ctx.joying() || p.char.mode === 'walk' && handT > 1.2 || m.mode === 'walk' && m.path && m.path.length)) { hand.face = false; const c = p.char; hand.side = (m.pos.x - c.pos.x) * Math.cos(c.yaw) - (m.pos.z - c.pos.z) * Math.sin(c.yaw) >= 0 ? 1 : -1; }
     if (handT > 25 && !hand.mem) { hand.mem = 1; mem(`hand_${day()}`, `اتمشّينا إيد في إيد 🤝❤️`); }
     const pc = p.char;
     if (pc.pose || m.pose || ctx.joying() || (m.path && m.path.length)) { trailing = false; return; }   // لو انت اللي بتمشي، حبيبك هو اللي هيمشي وراك
+    if (hand.face) { trailing = false; if (['idle', 'walk', 'hand'].includes(m.mode)) { m.mode = 'hand'; if (dist(m, pc) > .2) m.targetYaw = m.yaw + Math.atan2(Math.sin(Math.atan2(pc.pos.x - m.pos.x, pc.pos.z - m.pos.z) - m.yaw), Math.cos(Math.atan2(pc.pos.x - m.pos.x, pc.pos.z - m.pos.z) - m.yaw)); } return; }
     // اللي مسك الإيد بيقف، والتاني بييجي جنبه. قبل كده الاتنين كانوا بيمشوا ورا بعض في مكانهم (نسخة 166)
     const mine = st().hand === p.uid && !(p.data.hand === uid() && p.uid < uid()), lead = (p.data.joy && p.data.jv) || (pc.path && pc.path.length);
     if (mine && !lead) { if (m.mode === 'walk' && trailing) { trailing = false; ctx.publish({}); m.mode = 'hand'; } if (m.mode === 'idle') m.mode = 'hand'; return; }
     if (dist(m, pc) > 5) { letGo(true); return; }
+    // اللي ماشي جنبه بياخد نفس خطوته في نفس اللحظة، من غير ما يتأخر عنه خطوة ورا
+    { const L = hand.lp, x = pc.pos.x, z = pc.pos.z, near = dist(m, pc) < 1; if (L && near && pc.mode === 'walk') { const lx = x - L.x, lz = z - L.z; if (Math.hypot(lx, lz) < .2) { m.pos.x += lx; m.pos.z += lz; } } hand.lp = { x, z }; }
     const r = _a.set(Math.cos(pc.yaw), 0, -Math.sin(pc.yaw));
-    let tx = pc.pos.x + r.x * .44 * hand.side, tz = pc.pos.z + r.z * .44 * hand.side;
-    if (!ctx.grid().freeAt(tx, tz)) { tx = pc.pos.x - Math.sin(pc.yaw) * .45; tz = pc.pos.z - Math.cos(pc.yaw) * .45; if (!ctx.grid().freeAt(tx, tz)) return; }
+    const gap = hand.v === 2 ? .41 : .46, fw = [Math.sin(pc.yaw), Math.cos(pc.yaw)]; let tx, tz, okS = false;
+    // جنبه، ولو الناحية دي فيها حاجة (باب أو كنبة) يبقى وراه بخطوة وإيده ممدودة ليه، مش من جواه
+    for (const [a, b] of [[gap, 0], [.34, -.34], [.1, -.5]]) { tx = pc.pos.x + r.x * a * hand.side + fw[0] * b; tz = pc.pos.z + r.z * a * hand.side + fw[1] * b; if (ctx.grid().freeAt(tx, tz)) { okS = true; break; } }
+    if (!okS) { if (pc.mode === 'walk') { m.mode = 'walk'; m.targetYaw = pc.yaw; trailing = true; } else if (trailing) { trailing = false; m.mode = 'hand'; ctx.publish({}); } return; }
     const dx = tx - m.pos.x, dz = tz - m.pos.z, d = Math.hypot(dx, dz);
     const moving = pc.mode === 'walk';
-    if (d > .04) {
+    if (d > .04 || moving) {
       const v = Math.min(3.4, d * 5), s = Math.min(d, v * dt);
-      m.pos.x += dx / d * s; m.pos.z += dz / d * s;
-      m.mode = v > .45 ? 'walk' : 'hand'; trailing = true;
+      if (d > 1e-4) { m.pos.x += dx / d * s; m.pos.z += dz / d * s; }
+      m.mode = moving || v > .45 ? 'walk' : 'hand'; trailing = true;
       m.targetYaw = moving || d > .3 ? (moving ? pc.yaw : Math.atan2(dx, dz)) : pc.yaw;
       if ((pubT -= dt) <= 0) { pubT = .2; ctx.publish({ joy: true }); }
     } else if (m.mode === 'walk' || m.mode === 'idle' || m.mode === 'hand') {
@@ -100,19 +116,37 @@ export function initCouple(ctx) {
   function hug() {
     const p = partner();
     if (!p) { toast(net.offline ? 'محتاج حبيبك يكون أونلاين 💔' : 'حبيبك مش هنا دلوقتي 💔'); return; }
+    if (ctx.cold && ctx.cold()) return;
     letGo(false);
-    const pc = p.char, pp = pc.pose ? { x: pc.pose.backX, z: pc.pose.backZ } : { x: pc.pos.x, z: pc.pos.z };
-    const m = me(), dx = m.pos.x - pp.x, dz = m.pos.z - pp.z, L = Math.hypot(dx, dz) || 1;
-    // بنقف قريب أوي، ومايلين شوية عشان الراسين ميخبطوش في بعض
-    let tx = pp.x + dx / L * .36 + dz / L * .09, tz = pp.z + dz / L * .36 - dx / L * .09;
-    if (!ctx.grid().freeAt(tx, tz)) { tx = pp.x + dx / L * .4; tz = pp.z + dz / L * .4; }
-    ctx.walkTo(tx, tz, () => {
-      m.face(pp.x, pp.z); m.act('hug'); m.tag.emo.textContent = '🤗'; sfx('hug');
-      ctx.publish({ act: 'hug', face: [pp.x, pp.z] });
+    const pc = p.char, up = !!pc.pose, pp = up ? { x: pc.pose.backX, z: pc.pose.backZ } : { x: pc.pos.x, z: pc.pos.z };
+    // بيقرّب لحد خطوة منها، وهي بتلف وتبصله وهو جاي، وبعدين الاتنين يدخلوا في الحضن سوا (نسخة 202)
+    const S = meetSpot(pp, .82); come(p, 'hug');
+    ctx.walkTo(S.x, S.z, () => {
+      const m = me(), q = partner(); if (!q || q.uid !== p.uid) { net.set('couple/duo', null); return; }
+      const P = q.char.pose ? pp : { x: q.char.pos.x, z: q.char.pos.z }, dx = m.pos.x - P.x, dz = m.pos.z - P.z, L = Math.hypot(dx, dz) || 1;
+      m.face(P.x, P.z); m.act('hug'); m.tag.emo.textContent = ''; sfx('hug');
+      const low = lowOf(m, ctx.myG(), q.char, q.data.g, true) === m ? 'a' : 'b';
+      net.set('couple/duo', { k: 'hug', v: nextV('hug', 3), s: Math.random() < .5 ? 1 : -1, a: uid(), b: p.uid, lo: low, x: +(P.x + dx / L * .26).toFixed(3), z: +(P.z + dz / L * .26).toFixed(3), th: +Math.atan2(dx, dz).toFixed(3), L: +Math.min(1.1, Math.max(.6, L)).toFixed(2), t0: now() + (up ? 1100 : 250) });
+      ctx.publish({ act: 'hug', face: [P.x, P.z] });
       net.event(p.uid, { type: 'hug', x: m.pos.x, z: m.pos.z, name: ctx.myName() });
-      hugT = 0; hugHeart = .4; hugDone = false; ctx.hugStarted();
+      hugT = 0; hugHeart = 1.6; hugDone = false; ctx.hugStarted();
     });
   }
+  // لسه زعلانة: يمد إيده فتزقّها وتدّيه كتفها. والكلمة الحلوة هي اللي بتصالح (mood.js)
+  function refuse() {
+    const p = partner(); if (!p || p.char.pose || !FREE.has(p.char.mode) || co.duo && now() - (co.duo.t0 || co.duo.t || 0) < 4500) return; letGo(false);
+    const pc = p.char, S = meetSpot({ x: pc.pos.x, z: pc.pos.z }, .68);
+    ctx.walkTo(S.x, S.z, () => { const q = partner(); if (!q || q.uid !== p.uid || q.char.pose || dist(me(), q.char) > 1.1) return; me().face(q.char.pos.x, q.char.pos.z); net.set('couple/duo', { k: 'no', s: Math.random() < .5 ? 1 : -1, a: uid(), b: p.uid, t0: now() + 300 }); });
+  }
+  const FREE = new Set(['idle', 'hand']);
+  // مكان على بعد r منها من الناحية اللي أنا جاي منها، ولو مش فاضي أقرب ناحية فاضية
+  function meetSpot(pp, r) {
+    const m = me(), a0 = Math.atan2(m.pos.x - pp.x, m.pos.z - pp.z), G = ctx.grid();
+    for (const a of [0, .4, -.4, .8, -.8, 1.3, -1.3, 1.9, -1.9, 2.6, -2.6, 3.1]) { const x = pp.x + Math.sin(a0 + a) * r, z = pp.z + Math.cos(a0 + a) * r; if (G.freeAt(x, z) && G.freeAt(pp.x + Math.sin(a0 + a) * r * .5, pp.z + Math.cos(a0 + a) * r * .5)) return { x, z }; }
+    return { x: pp.x + Math.sin(a0) * r, z: pp.z + Math.cos(a0) * r };
+  }
+  const come = (p, k) => net.set('couple/duo', { k, st: 'come', a: uid(), b: p.uid, t: now() });
+  const lastV = {}; const nextV = (k, n) => { let v = Math.floor(Math.random() * n); if (v === lastV[k]) v = (v + 1) % n; lastV[k] = v; return window.__duoV ?? v; };
   function hugTick(dt) {
     const m = me();
     if (m.mode !== 'hug') { hugT = 0; return; }
@@ -133,17 +167,18 @@ export function initCouple(ctx) {
     if (ctx.place() !== 'home') { toast('الرقصة السلو في البيت 🏠'); return; }
     const m = me(), pc = p.char;
     if (dist(m, pc) > 8) { toast('قرّب من حبيبك الأول 🚶'); return; }
+    if (!at && ctx.cold && ctx.cold()) return;
     letGo(false);
     let cx = (m.pos.x + pc.pos.x) / 2, cz = (m.pos.z + pc.pos.z) / 2; if (at && at.x !== undefined && at.z !== undefined) { cx = at.x; cz = at.z; }
     if (!ctx.grid().rectFree || !ctx.grid().freeAt(cx, cz)) { const f = ctx.grid().nearestFree(cx, cz, 3); if (f) [cx, cz] = f; }
     const a0 = Math.atan2(m.pos.x - cx, m.pos.z - cz), t0 = now() + 3000;
-    net.set('couple/slow', { a: uid(), b: p.uid, ga: ctx.myG(), gb: p.data.g, cx: +cx.toFixed(2), cz: +cz.toFixed(2), a0: +a0.toFixed(3), t0 });
+    net.set('couple/slow', { a: uid(), b: p.uid, ga: ctx.myG(), gb: p.data.g, cx: +cx.toFixed(2), cz: +cz.toFixed(2), a0: +a0.toFixed(3), v: nextV('slow', 3), t0 });
     net.event(p.uid, { type: 'slow', name: ctx.myName() });
     goSlow({ a: uid(), b: p.uid, cx, cz, a0, t0 });
     toast('🎶 رقصة سلو… ', 2000);
   }
   const slowPos = (s, who, t) => {
-    const th = s.a0 + SLOW_W * Math.max(0, t - s.t0) / 1000, k = who === s.a ? 1 : -1;
+    const th = s.a0, k = who === s.a ? 1 : -1;
     return { x: s.cx + Math.sin(th) * SLOW_R * k, z: s.cz + Math.cos(th) * SLOW_R * k, yaw: who === s.a ? th + Math.PI : th };
   };
   function goSlow(s) {
@@ -231,9 +266,9 @@ export function initCouple(ctx) {
     if (ev.type === 'hand') { const p = partner(); if (p) startHand(p, false); toast(`${ev.name} مسك إيدك 🤝`); sfx('pop'); return true; }
     if (ev.type === 'hug') {
       letGo(false); ctx.cancelTimed(); m.clearPose(); m.path = [];
-      m.face(ev.x, ev.z); m.act('hug'); m.tag.emo.textContent = '🤗'; sfx('hug');
+      m.face(ev.x, ev.z); m.act('hug'); m.tag.emo.textContent = ''; sfx('hug');
       ctx.publish({ act: 'hug', obj: null, face: [ev.x, ev.z] }); ctx.hugStarted();
-      hugT = 0; hugHeart = .4; hugDone = true;
+      hugT = 0; hugHeart = 1.6; hugDone = true;
       toast(`${ev.name} حضنك 🤗`);
       return true;
     }
@@ -327,6 +362,26 @@ export function initCouple(ctx) {
     const to = V().subVectors(ub, ua).setY(0).normalize();
     a.grab(sa, T, feet, V().copy(to).add(V(0, .3, 0)), V(0, 1, 0), .55); b.grab(sb, T, feet, V().copy(to).negate().add(V(0, -.3, 0)), V(0, 1, 0), .55);
   }
+  // سجل الحركة المشتركة: كل موبايل بيحسب الجسمين سوا من نفس الوقت
+  let duoOn = null;
+  function duoTick(m, pc, p, dt) {
+    const R = co.duo, mine = R && (R.a === uid() && R.b === p.uid || R.b === uid() && R.a === p.uid);
+    if (mine && R.st === 'come') {   // هو جاي: اللي مستني بيلف ويبصله
+      const w = R.b === uid() ? m : pc, o = w === m ? pc : m; if (now() - R.t < 9000 && w.mode === 'idle' && !w.pose && !(w.path && w.path.length) && !(w === m && ctx.joying())) { w.targetYaw = w.yaw + Math.max(-.5, Math.min(.5, Math.atan2(Math.sin(Math.atan2(o.pos.x - w.pos.x, o.pos.z - w.pos.z) - w.yaw), Math.cos(Math.atan2(o.pos.x - w.pos.x, o.pos.z - w.pos.z) - w.yaw)))); }
+      return false;
+    }
+    const s = co.slow; if (s && m.mode === 'slow' && pc.mode === 'slow' && now() >= s.t0 && (s.a === uid() && s.b === p.uid || s.b === uid() && s.a === p.uid)) {
+      if (!duoOn || duoOn.k !== 'slow') { if (duoOn) { duo.end(m); duo.end(pc); } duoOn = { k: 'slow', act: 'slow', t0: s.t0 }; }
+      const lo = s.ga !== s.gb ? (s.ga === 'm' ? 'a' : 'b') : 'a', A = s.a === uid() ? m : pc; return duo.play({ ...s, k: 'slow', lo }, A, A === m ? pc : m, dt);
+    }
+    const act = mine && { hug: 'hug', no: 'idle' }[R.k], live = act && m.mode === act && !p.data.joy && now() >= R.t0 && now() - R.t0 < 6e5;
+    if (!live) { if (duoOn) { duo.end(m); duo.end(pc); if (duoOn.k !== 'slow') { if (co.duo && co.duo.t0 === duoOn.t0) net.set('couple/duo', null); if (m.mode === duoOn.act) ctx.goIdle(); } duoOn = null; } duo.fade(m, dt); duo.fade(pc, dt); return false; }
+    duoOn = { ...R, act }; if (pc.mode !== act && R.k !== 'no') { pc.clearPose(); pc.path = []; pc.mode = act; }
+    const A = R.a === uid() ? m : pc, B = A === m ? pc : m; duo.play(R, A, B, dt);
+    if (R.k === 'hug' && now() - R.t0 > (HUG.end + HUG.out) * 1000) { duoOn.done = 1; if (R.a === uid()) net.set('couple/duo', null); ctx.goIdle(); }
+    if (R.k === 'no' && now() - R.t0 > 4100 && R.a === uid()) net.set('couple/duo', null);
+    return true;
+  }
   // بعد ما الحركات تتحسب كل فريم: نظبط الإيدين والأجسام
   function post(dt, t) {
     const m = me(); if (!m) return;
@@ -341,10 +396,12 @@ export function initCouple(ctx) {
       pc.pos.x += (P.x - pc.pos.x) * k; pc.pos.z += (P.z - pc.pos.z) * k; pc.targetYaw = P.yaw; pc.mode = 'slow';
     }
     if (!ok(m) || !ok(pc)) return;
+    if (duoTick(m, pc, p, dt)) return;
     const d = dist(m, pc);
     const holding = st().hand === p.uid || p.data.hand === uid();
     try {
-      if (holding && d < 1.0 && !m.pose && !pc.pose) holdHands(m, pc);
+      const hh = holding && d < 1.0 && !m.pose && !pc.pose; if (duo.hands(m, pc, dt, { on: hh, v: hand ? hand.v | 0 : 0, first: st().hand === p.uid ? m : pc, fol: ctx.myG() !== p.data.g ? (p.data.g === 'f' ? pc : m) : (uid() < p.uid ? pc : m) })) return;
+      if (hh) holdHands(m, pc);
       else if (m.mode === 'hug' && pc.mode === 'hug' && d < .75) {
         const low = lowOf(m, ctx.myG(), pc, p.data.g, m === me());
         hugIK(m, pc, low === m); hugIK(pc, m, low === pc);
@@ -399,5 +456,5 @@ export function initCouple(ctx) {
   }
   const endSlow = () => { if (co.slow && (co.slow.a === uid() || co.slow.b === uid())) net.set('couple/slow', null); };
   const kiss = initKiss({ ...ctx, letGo });   // بوسة بجد (نسخة 201)
-  return { act, post, onEvent, kiss, hug, slow, endSlow, toggleHand, letGo, mateActions, swingAmp, get holding() { return !!(hand || st().hand); } };
+  return { act, post, onEvent, kiss, hug, slow, refuse, endSlow, toggleHand, letGo, mateActions, swingAmp, get holding() { return !!(hand || st().hand); } };
 }

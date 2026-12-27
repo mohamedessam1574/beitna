@@ -122,7 +122,7 @@ export function initMood(ctx) {
     if (w === 'sorry') toast('الاعتذار وصل. حاجة حلوة منك دلوقتي هتصفّيها: وردة، كوباية سخنة، أو أكلة', 4200);
   }
   function menu(item) { return item.id === 'flowers' && !st().hold ? [A('m:pick', 'اقطف وردة 🌹')] : []; }
-  function block(it, a) { if (!it || it.id !== 'mate' || !COLD.has(a.id) || !cold()) return false; const p = mate(), g = p.data.g; toast(`${p.data.name} لسه ${vf(g, 'زعلان', 'زعلانة')}. ابدأ بكلمة حلوة الأول`, 2800); return true; }
+  function block(it, a) { if (!it || it.id !== 'mate' || !COLD.has(a.id) || !cold()) return false; const p = mate(), g = p.data.g; toast(`${p.data.name} لسه ${vf(g, 'زعلان', 'زعلانة')}. ابدأ بكلمة حلوة الأول`, 2800); if (a.id !== 'cuddle' && ctx.refuse) ctx.refuse(); return true; }
 
   /* ================= الشكل ================= */
   const V3 = () => new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), _f = V3(), _l = V3(), _p = V3(), _q = V3(), ease = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };

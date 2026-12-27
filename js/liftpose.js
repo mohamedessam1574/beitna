@@ -7,7 +7,7 @@ const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion(), UP = new 
 const clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp;
 export const S01 = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
 export const GAP = .52, BACK = .27, LOW = .42;   // واقف بعيد عنها قد إيه وهو بيوطّي، وناحية ضهرها قد إيه (عشان الدراعين يعدّوا من وراها)
-const REC = .76, THIGH = 2.02, SHIN = .5;   // ميل ضهرها، وفخدها، وساقها وهي متشالة (راديان من الوقفة)
+const REC = .45, TL = .18, CV = .13, THIGH = 2.02, SHIN = .5;   // ميل ضهرها لورا، وميلها على صدره (الجسم كله، وكل فقرة)، وفخدها، وساقها وهي متشالة (راديان من الوقفة)
 
 const _pq = Q(), _iq = Q(), _m = new THREE.Matrix4(), _t1 = V(), _t2 = V(), _t3 = V();
 // بنلف عضمة بلفة في الدنيا
@@ -42,12 +42,15 @@ export function liftPose(a, b, p) {
   const F = V().copy(f0).applyAxisAngle(UP, p.tw), L = V().set(F.z, 0, -F.x), h = V().copy(L).multiplyScalar(-hs);
   const rec = lerp(REC * S01(k), p.recT ?? 1.5, p.flat || 0) + (p.kick ? Math.sin(t * 9) * .02 * p.kick : 0), roll = -.06 * k * (1 - (p.flat || 0));
   const u = V().copy(UP).multiplyScalar(Math.cos(rec)).addScaledVector(h, Math.sin(rec)), n0 = V().copy(UP).multiplyScalar(Math.sin(rec)).addScaledVector(h, -Math.cos(rec));
-  const n = V().copy(n0).multiplyScalar(Math.cos(roll)).addScaledVector(F, -Math.sin(roll)), lt = V().crossVectors(u, n);
+  const n = V().copy(n0).multiplyScalar(Math.cos(roll)).addScaledVector(F, -Math.sin(roll)), toA = V().copy(L).negate(), hug = S01((k - .35) / .65) * (1 - (p.flat || 0));
+  // وزنها نازل على صدره: بتميل عليه مش بعيد عنه
+  u.applyAxisAngle(toA, TL * hug); n.applyAxisAngle(toA, TL * hug); const lt = V().crossVectors(u, n);
   // الجسم كله
   b.yaw = b.targetYaw = Math.atan2(-h.x, -h.z); b.root.rotation.y = b.yaw;
   b.body.position.set(0, 0, 0); b.body.quaternion.identity(); b.root.position.set(p.x, p.y || 0, p.z); b.root.updateMatrixWorld(true);
   const pel0 = wp(b, 'Pelvis');
   _m.makeBasis(lt, u, n); const bq = Q().setFromRotationMatrix(_m); b.root.getWorldQuaternion(_pq).invert(); b.body.quaternion.copy(_pq.multiply(bq)); b.root.updateMatrixWorld(true);
+  rotA(b, 'Spine1', toA, CV * hug); rotA(b, 'Spine2', toA, CV * hug);
   // قد إيه لقدام: ضهرها وجنبها لازقين في صدره من غير ما يدخلوا
   const o = V().copy(a.root.position); if (a.nud) { o.x += a.nud.x; o.z += a.nud.z; } if (p.off) { o.x += p.off[0]; o.z += p.off[1]; } const dot = v => (v.x - o.x) * F.x + (v.z - o.z) * F.z; let dA = 0, dB = 0; const pel1 = wp(b, 'Pelvis');
   for (const s of ['Spine', 'Spine1', 'Spine2']) for (const e of [.2, .8]) { const q = surface(a, s, e, F, _t1); if (q) dA = Math.max(dA, dot(q)); }
@@ -74,9 +77,10 @@ export function liftPose(a, b, p) {
   }
   /* ---------- الراسين (قبل الدراعات: الكتاف متعلقة في الرقبة في الهيكل ده) ---------- */
   const lay = k * (1 - fl), nod = (p.look || 0);
-  const toA = V().copy(L).negate(), upH = V().crossVectors(h, UP); rotA(b, 'Neck', toA, .2 * lay); rotA(b, 'Head', toA, .22 * lay); rotA(b, 'Neck', upH, .12 * lay); rotA(b, 'Head', upH, .12 * lay);   // بتميل على كتفه
+  const upH = V().crossVectors(h, UP), face = hs * (.12 + .5 * nod) * lay; rotA(b, 'Neck', toA, .2 * lay); rotA(b, 'Head', toA, .2 * lay); const rest = .08 * (1 - nod) * lay; rotA(b, 'Neck', upH, .2 * lay + rest); rotA(b, 'Head', upH, .2 * lay + rest);   // راسها على كتفه
+  rotA(b, 'Neck', u, face * .4); rotA(b, 'Head', u, face * .6);   // وبتلف وشها تبص له
   b._hdT = b.t;
-  rotA(a, 'Neck', UP, -hs * .22 * nod * k); rotA(a, 'Head', UP, -hs * .3 * nod * k); rotA(a, 'Head', axis, .24 * nod * k - tired * .12); a._hdT = a.t;
+  rotA(a, 'Neck', UP, -hs * .36 * nod * k); rotA(a, 'Head', UP, -hs * .5 * nod * k); rotA(a, 'Head', axis, .24 * nod * k - tired * .12); a._hdT = a.t;
   /* ---------- دراعاته ---------- */
   const sB = hs === 1 ? 'R' : 'L', sK = hs === 1 ? 'L' : 'R', r = p.r;
   if (r > .001) {
@@ -104,10 +108,10 @@ export function liftPose(a, b, p) {
     back(b, nearS, ARMB, q0, 1 - nk);
     // البعيد على صدره، وساعة الهزار بيخبط على كتفه
     q0 = save(b, farS, ARMB);
-    const dC = V().copy(F).addScaledVector(h, .3).normalize(), PC = surface(a, 'Spine2', .4, dC, V(), .03) || N, hit = p.hit || 0;
+    const dC = V().copy(F).addScaledVector(h, -.3).normalize(), PC = surface(a, 'Spine2', .5, dC, V(), .01) || N, hit = p.hit || 0;
     if (hit > 0) { const w = Math.abs(Math.sin(t * 8.5)); PC.addScaledVector(F, .16 * w * hit).addScaledVector(UP, .12 * w * hit); }
     const wf = nk * S01((k - .4) / .5); if (wf < 1) { const h0 = wp(b, `${farS}_Hand`), a = Math.sin(Math.PI * wf); PC.lerp(h0, 1 - wf).addScaledVector(F, .12 * a).addScaledVector(n, .2 * a); }   // الإيد بتعدّي من فوق جسمها مش من جوّاه
-    b.grab(farS, PC, V().copy(h).multiplyScalar(-.9).addScaledVector(UP, .4), V().copy(F).negate().addScaledVector(UP, -hit * .5), V().copy(F).multiplyScalar(.8).addScaledVector(UP, .3).addScaledVector(h, .2).normalize(), .16 + hit * .75);
+    b.grab(farS, PC, V().copy(h).multiplyScalar(-.9).addScaledVector(UP, .4), V().copy(F).negate().addScaledVector(UP, -hit * .5), V().copy(F).addScaledVector(UP, -.3 + hit * .5).addScaledVector(h, .15).normalize(), .16 + hit * .75);
     back(b, farS, ARMB, q0, 1 - S01(wf * 3.5));
   }
   b.blob.visible = false; if (k > .5) a.blob.scale.setScalar(1.45); else a.blob.scale.setScalar(1);

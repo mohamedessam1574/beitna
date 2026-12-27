@@ -2,8 +2,8 @@
 // رضيعة نايمة في حضنه، وأكبر شوية على جنبه أو على حجره، ولو كبرت خالص بتحضنه وتقعد جنبه. يهزّها ويلاعبها ويبوس راسها، وهي بتتعود عليه زيارة بعد زيارة.
 // مين شايلها حقيقة واحدة متسجلة (baby/holder + baby/gh) والحركة كلها على الساعة المشتركة، فالموبايلين شايفين نفس اللحظة. ولو أي حاجة قطعت بترجع لوحدها.
 import * as THREE from 'three';
-import { sfx } from './audio.js?v=204';
-import { fitSeat } from './avatar.js?v=204';
+import { sfx } from './audio.js?v=205';
+import { fitSeat } from './avatar.js?v=205';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, sm = t => { t = clamp(t); return t * t * (3 - 2 * t); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), PI = Math.PI;
 const UP = V(0, 1, 0), DN = V(0, -1, 0), pick = a => a[Math.random() * a.length | 0];
@@ -126,7 +126,7 @@ export function initKidGuest(ctx, B) {
     const hy = B.stage() === 'crawl' ? c.bum || c.h * .09 : c.L ? c.L.hip : c.h * .5; if (h.ph === 'lift' && h.x !== undefined && (Math.hypot(T.p.x - h.x, T.p.z - h.z) > .8 || age(h) > .7)) T = { p: V(h.x, B.floor(h.x, h.z) + hy, h.z), yaw: h.yw || 0, pitch: 0 };
     R = { t: h.t, ph: h.ph, T0: T, late: age(h) > .7 }; stl = null;
   }
-  function set(c, T) { c.pelv = c._pv || (c._pv = V()); c.pelv.copy(T.p); c.yaw = c.targetYaw = T.yaw; c.root.rotation.set(T.pitch || 0, T.yaw, 0, 'YXZ'); c.pinned = true; }
+  function set(c, T) { c.pelv = c._pv || (c._pv = V()); c.pelv.copy(T.p); c.yaw = c.targetYaw = T.yaw; c.root.rotation.set(T.pitch || 0, T.yaw, 0, 'YXZ'); c.pinned = true; if (c.cur) c.root.position.copy(c.pelv).sub(_a.copy(c.cur.pp).applyQuaternion(c.root.quaternion)); }
   const styleOf = (H, c, m, nap) => (m < 6.5 || (nap && m < 15)) ? 'cradle' : H.pose && !H._ease && (H.mode === 'sit' || H.mode === 'watch') ? 'lap' : 'hip';
   const place = (H, c, st) => st === 'cradle' ? cradle(H, c, -1) : st === 'lap' ? lap(H, c, sideFree(H)) : hip(H, c);
   // لو في حد قاعد على شماله: رجليها تنزل من الناحية التانية
@@ -151,6 +151,7 @@ export function initKidGuest(ctx, B) {
     const hd = c.headPos(_d.clone()), d = toC(H, c); let look = .20;
     if (act === 'kiss') { const e = sm(Math.min((u - .6) / 1.1, (3.6 - u) / .9)); if (e > 0) kiss(H, hd, d, e, c); look = lerp(.2, 0, e); if (u > 1.9 && kissN !== k + h.t) { kissN = k + h.t; sfx('kiss', { at: H.pos, vol: .5 }); } }
     H.lean('Bip01_Head', d, look * (nap ? 1.2 : 1) + (act === 'play' ? Math.sin(t * 5) * .06 * w : 0));
+    if (st !== 'cradle' || act === 'kiss') faceOff(H, c, hd, d);
     arms(H, Q, 1);
     if (act === 'play' && st !== 'cradle') {   // بيزغزغها: صوابعه على بطنها
       const M = c.L, s = st === 'lap' && T.sd > 0 ? 'L' : 'R', P = loc(Q, Math.sin(t * 9) * .018, M.sh * .42 + Math.cos(t * 7) * .015, .115 * c.h + .012), n = V(-Math.sin(Q.yaw), 0, -Math.cos(Q.yaw)); if (st === 'lap') reach(H, s, { P, f: l.clone().multiplyScalar(-T.sd).addScaledVector(UP, .35), n, o: V(0, -.6, 0).addScaledVector(l, .9 * T.sd), g: .25 + Math.sin(t * 13) * .15 }, w);
@@ -162,6 +163,8 @@ export function initKidGuest(ctx, B) {
     if (cry && !nap && (cryT -= dt) <= 0) { cryT = 4.6; sfx('cry', { at: H.pos, vol: .75 }); }
     if (act === 'play' && !cry && f !== 'shy' && u > 1.4 && fxN !== k + h.t) { fxN = k + h.t; sfx(m < 10 ? 'giggle' : 'kidLaugh', { at: H.pos, vol: .8, rate: 1.1 }); }
   }
+  // وش الشايل ميدخلش في راسها: الشفايف والمناخير بيقفوا على شعرها بالظبط
+  function faceOff(H, c, hd, d) { const r = clamp(.047 + c.h * .064, .07, .102); for (let k = 0; k < 3; k++) { H.root.updateMatrixWorld(true); let n = 0; for (const b of ['MUpperLip', 'MNose', 'MMiddleEyebrow']) { const q = H.model.getObjectByName('Bip01_' + b); if (q) n = Math.max(n, r - q.getWorldPosition(V()).distanceTo(hd)); } const br = H.model.getObjectByName('Bip01_MMiddleEyebrow'), lp = H.model.getObjectByName('Bip01_MUpperLip'); if (br && lp) { const B0 = br.getWorldPosition(V()), h0 = bp(H, 'Head', V()), C = h0.clone().lerp(B0, .35).addScaledVector(B0.clone().sub(lp.getWorldPosition(V())).normalize(), .04); n = Math.max(n, r + (H.g === 'f' ? .108 : .102) - C.distanceTo(hd)); } if (n < .002) return; const a = clamp(n / .42, 0, .35); H.lean('Bip01_Spine1', d, -a * .8); H.lean('Bip01_Head', d, -a * .35); } }
   function kiss(H, hd, d, e, c) { const h0 = bp(H, 'Head'), gap = Math.hypot(hd.x - h0.x, hd.z - h0.z), a = clamp(Math.atan2(gap, Math.max(.12, h0.y - hd.y)) * (c.cradled ? .46 : .55), .15, .75); H.lean('Bip01_Spine1', d, a * .62 * e); H.lean('Bip01_Head', d, a * .85 * e); }
 
   // وهو موطّي: راسه متدخلش في راسها، فبيسند ضهره لورا على قد اللازم

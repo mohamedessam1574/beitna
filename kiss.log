@@ -1,0 +1,66 @@
+c1 webkit long info Apple GPU | true | 2 | 428x926 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15
+c1 webkit long a before {"n":286,"fps":55.7,"p50":17,"p95":26,"max":52,"js":6.3,"links":0}
+c1 webkit long b before {"n":282,"fps":55.6,"p50":17,"p95":27,"max":83,"js":6.8,"links":0}
+c1 webkit long a hold {"n":229,"fps":56,"p50":17,"p95":29,"max":49,"js":7.3,"links":0}
+c1 webkit long b hold {"n":225,"fps":55.4,"p50":17,"p95":28,"max":46,"js":7.8,"links":0}
+c1 webkit long bar "محمد عايز يبوسك 😘\nقرّبي\nمش دلوقتي" "مستني رارا…\nإلغاء"
+c1 webkit long 1near clock gap 0.000 0.91
+c1 webkit long 2kiss clock gap -0.001 1.99
+c1 webkit long 3long clock gap 0.000 6.02
+c1 webkit long ui "✕\n\n💋"
+c1 webkit long 4fore clock gap 0.000 7.59
+c1 webkit long a kiss {"n":475,"fps":48.9,"p50":17,"p95":38,"max":138,"js":7.9,"links":0}
+c1 webkit long b kiss {"n":482,"fps":49.4,"p50":17,"p95":38,"max":115,"js":8.1,"links":0}
+c1 webkit long 5after clock gap - null
+c1 webkit long a {"on":false,"mode":"idle","ui":false,"kissing":false,"dist":0,"errs":null}
+c1 webkit long b {"on":false,"mode":"carried","ui":false,"kissing":false,"dist":0,"errs":null}
+c1 webkit long held after [ true, true ]
+c1 webkit long 6down clock gap - null
+c1 webkit long album ["kiss1\":{\"text\":\"أول بوسة بجد بين محمد ورارا 💋\",\"t\":1798375339870}},\"eco\":{\"coins\":0,\"xp\":",false]
+c2 webkit tap info Apple GPU | true | 2 | 428x926 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15
+c2 webkit tap a before {"n":300,"fps":58.5,"p50":17,"p95":23,"max":47,"js":4.8,"links":0}
+c2 webkit tap b before {"n":297,"fps":58.8,"p50":17,"p95":21,"max":36,"js":4.9,"links":0}
+c2 webkit tap a hold {"n":193,"fps":47.1,"p50":17,"p95":37,"max":112,"js":8,"links":0}
+c2 webkit tap b hold {"n":187,"fps":45.5,"p50":18,"p95":46,"max":98,"js":8.4,"links":0}
+c2 webkit tap bar "رارا عايزة تبوسك 😘\nقرّب\nمش دلوقتي" "مستني محمد…\nإلغاء"
+c2 webkit tap 1near clock gap -0.001 0.82
+c2 webkit tap 2kiss clock gap 0.000 1.94
+c2 webkit tap 4fore clock gap -0.001 3.96
+c2 webkit tap a kiss {"n":294,"fps":49,"p50":17,"p95":38,"max":102,"js":8.6,"links":0}
+c2 webkit tap b kiss {"n":299,"fps":48.8,"p50":17,"p95":37,"max":99,"js":9.2,"links":0}
+c2 webkit tap 5after clock gap - null
+c2 webkit tap a {"on":false,"mode":"idle","ui":false,"kissing":false,"dist":0,"errs":null}
+c2 webkit tap b {"on":false,"mode":"carried","ui":false,"kissing":false,"dist":0,"errs":null}
+c2 webkit tap held after [ true, true ]
+c2 webkit tap 6down clock gap - null
+c2 webkit tap album ["kiss1\":{\"text\":\"أول بوسة بجد بين محمد ورارا 💋\",\"t\":1798375339870}},\"eco\":{\"coins\":0,\"xp\":",false]
+c3 webkit tap info Apple GPU | true | 2 | 428x926 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15
+c3 webkit tap a before {"n":225,"fps":44.3,"p50":17,"p95":48,"max":183,"js":7.2,"links":0}
+c3 webkit tap b before {"n":209,"fps":41.5,"p50":19,"p95":52,"max":183,"js":8,"links":0}
+c3 webkit tap a hold {"n":205,"fps":50.2,"p50":17,"p95":36,"max":78,"js":8.5,"links":0}
+c3 webkit tap b hold {"n":195,"fps":47.8,"p50":17,"p95":38,"max":88,"js":9,"links":0}
+c3 webkit tap bar "محمد عايز يبوسك 😘\nقرّبي\nمش دلوقتي" "مستني رارا…\nإلغاء"
+c3 webkit tap 1near clock gap -0.002 0.81
+c3 webkit tap 2kiss clock gap -0.002 1.97
+c3 webkit tap 4fore clock gap -0.002 3.90
+c3 webkit tap a kiss {"n":271,"fps":45.4,"p50":17,"p95":49,"max":117,"js":9.1,"links":0}
+c3 webkit tap b kiss {"n":269,"fps":44.3,"p50":18,"p95":49,"max":117,"js":9.2,"links":0}
+c3 webkit tap 5after clock gap - null
+c3 webkit tap a {"on":false,"mode":"idle","ui":false,"kissing":false,"dist":0,"errs":null}
+c3 webkit tap b {"on":false,"mode":"carried","ui":false,"kissing":false,"dist":0,"errs":null}
+c3 webkit tap held after [ true, true ]
+c3 webkit tap 6down clock gap - null
+c3 webkit tap album ["kiss1\":{\"text\":\"أول بوسة بجد بين محمد ورارا 💋\",\"t\":1798375339870}},\"eco\":{\"coins\":0,\"xp\":",false]
+k1 webkit tap info Apple GPU | true | 2 | 428x926 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15
+k1 webkit tap a before {"n":283,"fps":55.4,"p50":17,"p95":28,"max":63,"js":6.3,"links":0}
+k1 webkit tap b before {"n":269,"fps":53.4,"p50":17,"p95":32,"max":62,"js":7.3,"links":0}
+k1 webkit tap bar "محمد عايز يبوسك 😘\nقرّبي\nمش دلوقتي" "مستني رارا…\nإلغاء"
+k1 webkit tap 1near clock gap -0.001 0.77
+k1 webkit tap 2kiss clock gap 0.013 1.93
+k1 webkit tap 4fore clock gap -0.004 3.90
+k1 webkit tap a kiss {"n":335,"fps":55.5,"p50":17,"p95":27,"max":73,"js":7.2,"links":0}
+k1 webkit tap b kiss {"n":331,"fps":55,"p50":17,"p95":27,"max":71,"js":7.8,"links":0}
+k1 webkit tap 5after clock gap - null
+k1 webkit tap a {"on":false,"mode":"idle","ui":false,"kissing":false,"dist":0.6,"errs":null}
+k1 webkit tap b {"on":false,"mode":"idle","ui":false,"kissing":false,"dist":0.6,"errs":null}
+k1 webkit tap album ["kiss1\":{\"text\":\"أول بوسة بجد بين محمد ورارا 💋\",\"t\":1798375339870}},\"eco\":{\"coins\":0,\"xp\":",false]

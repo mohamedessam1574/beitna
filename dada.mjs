@@ -1,0 +1,25 @@
+// two players at home with the nanny at work. node dada.mjs ENG PORT TAG
+import fs from 'fs';import * as pw from 'playwright';const [,,eng,port,tag]=process.argv,NEW=tag==='new';const sl=ms=>new Promise(r=>setTimeout(r,ms));
+const b=await pw[eng].launch({headless:true,args:eng==='chromium'?['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist','--mute-audio','--headless=new']:[]});
+const T0=Date.now(),log=(...a)=>console.log(tag,eng,((Date.now()-T0)/1000).toFixed(0)+'s',...a);fs.mkdirSync('out',{recursive:true});
+async function player(uid,g,name,model,code){const cx=await b.newContext({viewport:{width:390,height:780},deviceScaleFactor:uid==='a'?3:1,isMobile:true,hasTouch:true});const p=await cx.newPage();p.uid=uid;p.on('pageerror',e=>log('ERR',uid,String(e.stack||e).slice(0,300)));p.on('console',m=>/maid|baby|warn/i.test(m.type()+m.text())&&m.type()!=='log'&&!/meteo|WebGL|GL Driver|preload/i.test(m.text())&&log('CON',uid,m.text().slice(0,200)));
+ await p.addInitScript(fs.readFileSync('hook.js','utf8'));await p.addInitScript(fs.readFileSync('rec.js','utf8'));
+ await p.addInitScript(([g,name,model,gfx])=>{const n=new Date(),q=+new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',hour:'numeric',hourCycle:'h23'}).format(n)+n.getUTCMinutes()/60;window.__maidNow=()=>(window.__g&&__g.net&&__g.net.now?__g.net.now():Date.now())+((window.__H||11.2)-q)*3600e3;if(!localStorage.getItem('_i')){localStorage.setItem('_i',1);localStorage.setItem('beitna_profile',JSON.stringify({name,g,look:{model,outfit:'home'}}));localStorage.setItem('beitna_gfx',JSON.stringify(gfx));}},[g,name,model,uid==='a'?'high':'low']);
+ await p.goto(`http://127.0.0.1:${port}/index.html?local&uid=${uid}&rig&hour=11&noerr&fixdpr`,{waitUntil:'domcontentloaded'});await p.waitForFunction('window.__started',null,{timeout:240000});await sl(1500);
+ await p.evaluate(c=>{if(c){document.querySelector('#joinCode').value=c;document.querySelector('#btnJoin').click();}else document.querySelector('#btnCreate').click();},code||'');
+ await p.waitForFunction(()=>window.__g&&(typeof __g.me==='function'?__g.me():__g.me)?.model,null,{timeout:240000});p.code=await p.evaluate(()=>{setInterval(()=>{const m=document.querySelector('#modal');if(!m.classList.contains('hide'))m.classList.add('hide')},300);return document.querySelector('#hudCode').textContent;});return p;}
+const pct=(a,q)=>a.length?a[Math.min(a.length-1,Math.floor(a.length*q))]:0;
+const rep=async l=>{for(const p of [A,B]){if(p.isClosed())continue;const F=(await p.evaluate(()=>__h.take())).slice(1),g=F.map(x=>x[1]).sort((a,b)=>a-b);if(!g.length)continue;const T=g.reduce((a,b)=>a+b,0);log(l,p.uid,JSON.stringify({fps:+(g.length/T*1000).toFixed(1),p95:Math.round(pct(g,.95)),max:Math.round(g.at(-1)),over50:g.filter(x=>x>55).length,js:+(F.reduce((a,x)=>a+x[2],0)/F.length).toFixed(1)}));}};
+const ev=(p,c)=>p.evaluate(c=>(0,eval)('(async()=>{'+c+'})()').then(r=>r===undefined?null:r),c).catch(e=>log('EV',p.uid,c.slice(0,60),String(e).slice(0,200)));
+const LM=`const L=__g.api.life.maid;`;const cam=(p,k)=>ev(p,`${LM}const c=L.char();if(!c)return;__g.setFollow(false);const q=c.pos;__g.controls.minDistance=.05;__g.controls.target.set(q.x,.95,q.z);__g.camera.position.set(q.x+${k[0]},${k[1]},q.z+${k[2]});__g.controls.update();`);
+const shot=async(p,n,k=[1.6,2.1,2.2])=>{await cam(p,k);await sl(150);await p.screenshot({path:`out/${tag}_${eng}_${n}${p.uid}.jpg`,type:'jpeg',quality:72}).catch(()=>{});};
+let A,B;A=await player('a','m','محمد','rb_m_1');B=await player('b','f','رارا','rb_f_1',A.code);log('both in');await sl(6000);await rep('open');await sl(8000);await rep('home without her');
+await ev(A,`await __g.net.set('maid',{id:'mm1',until:Date.now()+5*864e5,plan:'month'});await __g.net.set('daily/house',{...__g.api.daily.house.state(),r:{liv:60,kit:50,bed:10,bath:10,baby:10},p:2,b:4});`);
+await sl(4000);await ev(A,`${LM}for(let i=0;i<40&&!L.char();i++)await new Promise(r=>setTimeout(r,250));L._t.lock();await new Promise(r=>setTimeout(r,800));const c=L.char();c.path=[];await L._t.step({hold:null,w:{}});`);
+const go=async(it,n,s,ks)=>{for(const p of [A,B])await cam(p,[1.4,2,1.6]);await ev(A,`${LM}const i=__g.world.items['${it}'],q=i.spots[0],c=L.char();c.path=[];c.clearPose();c.mode='idle';c.place(q.ax,q.az,q.ry??Math.PI);await L._t.step({x:q.ax,z:q.az,ry:q.ry??Math.atan2(i.x-q.ax,i.z-q.az),hold:null,w:{},${s}});`);await sl(1500);await rep('-');for(let i=0;i<ks.length;i++){await sl(1500);await shot(i%2?B:A,n+i,ks[i]);}await rep(n);log(n,await ev(B,`${LM}const c=L.char();return JSON.stringify([c.mode,c.pose&&c.pose.kind,Object.keys(__g.chores._t.watching)])`));};
+await ev(A,`${LM}L._t.lock();`);if(NEW){
+await go('ksink','dish',`act:'cdish',L:'pcp',sd:4000,i:0,dur:9`,[[1.2,1.7,.7],[-1.1,1.7,.8],[1.2,1.7,.7],[-1.1,1.7,.8]]);
+await go('washer','wash',`act:'cwash',sd:300,dur:14.5`,[[1.2,1.4,.8],[-1.2,1.4,.8],[1.2,1.4,.8],[-1.2,1.4,.8],[1.2,1.4,.8]]);
+await ev(A,`await __g.net.setShared('clothes',false);`);
+await go('clothes','line',`act:'cline',dur:22.4`,[[1.9,1.7,.5],[-1.9,1.7,.5],[1.9,1.7,.5],[-1.9,1.7,.5],[1.9,1.7,-1.6],[-1.9,1.7,.5]]);}
+await b.close();log('END');

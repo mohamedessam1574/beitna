@@ -1,0 +1,26 @@
+// two players at home with the nanny at work. node dada.mjs ENG PORT TAG
+import fs from 'fs';import * as pw from 'playwright';const [,,eng,port,tag]=process.argv,NEW=tag==='new';const sl=ms=>new Promise(r=>setTimeout(r,ms));
+const b=await pw[eng].launch({headless:true,args:eng==='chromium'?['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist','--mute-audio','--headless=new']:[]});
+const T0=Date.now(),log=(...a)=>console.log(tag,eng,((Date.now()-T0)/1000).toFixed(0)+'s',...a);fs.mkdirSync('out',{recursive:true});
+async function player(uid,g,name,model,code){const cx=await b.newContext({viewport:{width:390,height:780},deviceScaleFactor:uid==='a'?3:1,isMobile:true,hasTouch:true});const p=await cx.newPage();p.uid=uid;p.on('pageerror',e=>log('ERR',uid,String(e.stack||e).slice(0,300)));p.on('console',m=>/maid|baby|warn/i.test(m.type()+m.text())&&m.type()!=='log'&&!/meteo|WebGL|GL Driver|preload/i.test(m.text())&&log('CON',uid,m.text().slice(0,200)));
+ await p.addInitScript(fs.readFileSync('hook.js','utf8'));await p.addInitScript(fs.readFileSync('rec.js','utf8'));
+ await p.addInitScript(([g,name,model,gfx])=>{const n=new Date(),q=+new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',hour:'numeric',hourCycle:'h23'}).format(n)+n.getUTCMinutes()/60;window.__maidNow=()=>(window.__g&&__g.net&&__g.net.now?__g.net.now():Date.now())+((window.__H||11.2)-q)*3600e3;if(!localStorage.getItem('_i')){localStorage.setItem('_i',1);localStorage.setItem('beitna_profile',JSON.stringify({name,g,look:{model,outfit:'home'}}));localStorage.setItem('beitna_gfx',JSON.stringify(gfx));}},[g,name,model,uid==='a'?'high':'low']);
+ await p.goto(`http://127.0.0.1:${port}/index.html?local&uid=${uid}&rig&hour=11&noerr&fixdpr`,{waitUntil:'domcontentloaded'});await p.waitForFunction('window.__started',null,{timeout:240000});await sl(1500);
+ await p.evaluate(c=>{if(c){document.querySelector('#joinCode').value=c;document.querySelector('#btnJoin').click();}else document.querySelector('#btnCreate').click();},code||'');
+ await p.waitForFunction(()=>window.__g&&(typeof __g.me==='function'?__g.me():__g.me)?.model,null,{timeout:240000});p.code=await p.evaluate(()=>{setInterval(()=>{const m=document.querySelector('#modal');if(!m.classList.contains('hide'))m.classList.add('hide')},300);return document.querySelector('#hudCode').textContent;});return p;}
+const pct=(a,q)=>a.length?a[Math.min(a.length-1,Math.floor(a.length*q))]:0;
+const rep=async l=>{for(const p of [A,B]){if(p.isClosed())continue;const F=(await p.evaluate(()=>__h.take())).slice(1),g=F.map(x=>x[1]).sort((a,b)=>a-b);if(!g.length)continue;const T=g.reduce((a,b)=>a+b,0);log(l,p.uid,JSON.stringify({fps:+(g.length/T*1000).toFixed(1),p95:Math.round(pct(g,.95)),max:Math.round(g.at(-1)),over50:g.filter(x=>x>55).length,js:+(F.reduce((a,x)=>a+x[2],0)/F.length).toFixed(1)}));}};
+const ev=(p,c)=>p.evaluate(c=>(0,eval)('(async()=>{'+c+'})()').then(r=>r===undefined?null:r),c).catch(e=>log('EV',p.uid,c.slice(0,60),String(e).slice(0,200)));
+const LM=`const L=__g.api.life.maid;`;const cam=(p,k)=>ev(p,`${LM}const c=L.char();if(!c)return;__g.setFollow(false);const q=c.pos;__g.controls.minDistance=.05;__g.controls.target.set(q.x,.95,q.z);__g.camera.position.set(q.x+${k[0]},${k[1]},q.z+${k[2]});__g.controls.update();`);
+const shot=async(p,n,k=[1.6,2.1,2.2])=>{await cam(p,k);await sl(150);await p.screenshot({path:`out/${tag}_${eng}_${n}${p.uid}.jpg`,type:'jpeg',quality:72}).catch(()=>{});};
+let A,B;A=await player('a','m','محمد','rb_m_1');B=await player('b','f','رارا','rb_f_1',A.code);log('both in');await sl(6000);await rep('open');await sl(8000);await rep('home without her');
+await ev(A,`await __g.net.set('maid',{id:'mm1',until:Date.now()+5*864e5,plan:'month'});await __g.net.set('daily/house',{...__g.api.daily.house.state(),r:{liv:60,kit:50,bed:10,bath:10,baby:10},p:2,b:4});`);
+for(let i=0;i<8;i++){await sl(5000);if(NEW&&i>1&&i<6)await shot(A,'arr'+i);}await rep('she arrives');
+for(let i=0;i<9;i++){await sl(6000);await shot(i%2?B:A,'w'+i);if(i%3===2)await rep('she works '+i);}
+const st=async()=>{for(const p of [A,B])log('at',p.uid,await ev(p,`${LM}const c=L.char(),d=L.dbg();return JSON.stringify([c&&c.pos.x.toFixed(2),c&&c.pos.z.toFixed(2),d.AI&&d.AI.act,d.AI&&d.AI.hold,d.host,(d.plan||[])[1]])`));};await st();
+if(NEW){await ev(A,`${LM}L._t.lock();await new Promise(r=>setTimeout(r,800));const c=L.char();c.path=[];await L._t.step({hold:null,w:{}});`);
+ const pose=async(n,s,x,z,ry)=>{await ev(A,`${LM}await L._t.step(${JSON.stringify({x,z,ry,...s})});`);await sl(2600);await shot(A,n);await shot(B,n,[-1.6,2,2.2]);};
+ await pose('iron',{act:'iron',dur:11,w:{board:[-.62,4.35,0],bk:[-1.06,3.6],left:2,done:1}},-1.06,4.35,1.57);await pose('pray1',{act:'pray',n4:4,dur:121,w:{rug:[-5,1.5,-.768]},hold:null},-4.71,1.2,-.768);await sl(12300);await shot(A,'pray2',[1.9,1.6,.8]);await shot(B,'pray2',[1.9,1.6,.8]);await rep('praying');
+ await ev(A,`${LM}await L._t.step({hold:null,w:{}});await __g.net.update('baby',{});L._t.lock(false);L.talk('m:thanks');`);await sl(5000);await shot(B,'thanks');await st();
+ await A.close();await sl(9000);log('after a left',await ev(B,`${LM}const d=L.dbg();return JSON.stringify([d.host,d.AI.by,d.AI.act,!!d.AI.path])`));await sl(6000);await shot(B,'alone');await rep('b alone');}
+await b.close();log('END');

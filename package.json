@@ -1,0 +1,1 @@
+{"name":"kissrun","private":true,"type":"module","dependencies":{"playwright":"^1.49.0","ws":"^8.18.0"}}

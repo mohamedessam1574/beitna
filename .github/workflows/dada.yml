@@ -1,0 +1,19 @@
+name: dada
+on: { push: { branches: [wip-dadarun] } }
+permissions: { contents: write }
+jobs:
+  mac:
+    strategy: { fail-fast: false, matrix: { include: [ { os: macos-15, out: dadaw, e: webkit }, { os: macos-15, out: dadac, e: chromium } ] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p out games; git clone -q --depth 20 --no-single-branch "https://github.com/$GITHUB_REPOSITORY" repo
+          while read tag ref; do git -C repo worktree add -f ../games/$tag $ref; done < refs.txt
+          npm i --silent; npx playwright install ${{ matrix.e }} > /dev/null 2>&1
+          LAT=60 node srv.mjs 9101 $PWD/games/new & LAT=60 node srv.mjs 9102 $PWD/games/base & sleep 2
+          e=${{ matrix.e }}; { node dada.mjs $e 9101 new || true; } 2>&1 | tee out/dada.log
+      - if: always()
+        run: bash publish.sh ${{ matrix.out }}
+        env: { GH_TOKEN: "${{ github.token }}" }

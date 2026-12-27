@@ -2,8 +2,8 @@
 // رضيعة نايمة في حضنه، وأكبر شوية على جنبه أو على حجره، ولو كبرت خالص بتحضنه وتقعد جنبه. يهزّها ويلاعبها ويبوس راسها، وهي بتتعود عليه زيارة بعد زيارة.
 // مين شايلها حقيقة واحدة متسجلة (baby/holder + baby/gh) والحركة كلها على الساعة المشتركة، فالموبايلين شايفين نفس اللحظة. ولو أي حاجة قطعت بترجع لوحدها.
 import * as THREE from 'three';
-import { sfx } from './audio.js?v=198';
-import { fitSeat } from './avatar.js?v=198';
+import { sfx } from './audio.js?v=201';
+import { fitSeat } from './avatar.js?v=201';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, sm = t => { t = clamp(t); return t * t * (3 - 2 * t); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), PI = Math.PI;
 const UP = V(0, 1, 0), DN = V(0, -1, 0), pick = a => a[Math.random() * a.length | 0];
@@ -259,7 +259,7 @@ export function initKidGuest(ctx, B) {
     if (!small()) return b().bed || nap() ? [] : [{ id: 'khug', label: `خلّي ${K} ${fem() ? 'تحضن' : 'يحضن'} ${d.n} 🤗` }];
     return [{ id: 'kgive', label: b().holder === net.uid ? `إدّيل${f ? 'ها' : 'ه'} ${K} ${f ? 'ت' : 'ي'}شيل${fem() ? 'ها' : 'ه'} 🤱` : `خلّي${f ? 'ها تشيل' : 'ه يشيل'} ${K} 🤱` }];
   }
-  function act(id, i, tk) { if (id === 'kgive') return b().holder === net.uid ? give(i) : big3() || canPick() ? fetch1(i) : bring(i); if (id === 'kback') return take(); if (id === 'khug') return hug(i); }
+  function act(id, i) { if (paired()) return ctx.toast('لما تخلّصوا اللي في إيدكم 😅'); if (id === 'kgive') return b().holder === net.uid ? give(i) : big3() || canPick() ? fetch1(i) : bring(i); if (id === 'kback') return take(); if (id === 'khug') return hug(i); }
   const big3 = () => B.big(), canPick = () => !b().bed && !b().seat && B.stage() !== 'infant' && !nap();
   // نتقابل واقفين وش في وش: الضيف القاعد بيقوم لها، وأنا أقف قصاده على بُعد دراع
   const GAP = .84;
@@ -295,7 +295,7 @@ export function initKidGuest(ctx, B) {
   const life0 = () => { const h = B.life().hand; if (h) ctx.toast('سيب إيدها الأول'); return !!h; };
   // «هات إيلين»: من الضيف ليا
   function take(then) {
-    if (!on()) return; const i = gh().i, g = G(), H = chr(i), k = ++tok; if (ctx.held && ctx.held()) return ctx.toast('فضّي إيدك الأول 😅'); if (doing()) { setTimeout(() => k === tok && take(then), 700); return; }
+    if (!on()) return; if (paired()) return ctx.toast('لما تخلّصوا اللي في إيدكم 😅'); const i = gh().i, g = G(), H = chr(i), k = ++tok; if (ctx.held && ctx.held()) return ctx.toast('فضّي إيدك الأول 😅'); if (doing()) { setTimeout(() => k === tok && take(then), 700); return; }
     if (ret) ret = null; meet(i, k, on, async () => {
       meSay('take', i); await wait(450); if (k !== tok || !on()) return; if (B.big()) return putBy(i, ctx.me(), then);
       upd({ holder: net.uid, bed: null, gh: rec(i, 'back', { r: gh().r }) }); ctx.goIdle(); setTimeout(() => G() && ok(gh()) && say(i, 'give'), 700); if (then) setTimeout(() => k === tok && b().holder === net.uid && then(), TK * 1000 + 250);
@@ -317,7 +317,8 @@ export function initKidGuest(ctx, B) {
 
   /* ---------------- المضيف بيكمّل: يقعد بيها، يرجّعها، يمشي من غيرها ---------------- */
   const homePeople = () => { const o = [[net.uid, ctx.me(), ctx.state && ctx.state()]]; for (const u of ctx.onlineUids()) if (u !== 'maid') { const p = ctx.partner(); if (p && p.uid === u) o.push([u, p.char, p.data]); } return o.filter(([, c, d]) => c && c.model && c.root.visible && (!d || !d.place || d.place === 'home')); };
-  const canTake = ([, c, d]) => !c.pose && ['idle', 'walk'].includes(c.mode) && !(d && d.hold) && !c.lifted2 && !c.noKid;
+  const paired = () => !!(ctx.paired && ctx.paired());   // شايل حبيبته أو متشالة أو في بوسة: مش فاضيين
+  const canTake = ([, c, d]) => !c.pose && ['idle', 'walk'].includes(c.mode) && !(d && d.hold) && !paired();
   let up0 = 0, saidN = {};
   async function brain() {
     const v = info(), g = G(); if (!g || !ready()) return;

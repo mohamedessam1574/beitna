@@ -14,7 +14,7 @@ export function skinFace(c) {
   let head = null; m.traverse(o => { if (o.isSkinnedMesh && /_head$/.test(o.material && o.material.name || '')) head = o; });
   const bones = {};
   m.traverse(o => { if (o.isBone && /Head$|Eye|Mouth|Lip|Jaw|Cheek|brow|Nose/i.test(o.name)) bones[o.name.replace('Bip01_', '')] = o; });
-  const F = c._fc = { model: m, bones, rest: {}, last: {}, U: null, blinkT: 1 + Math.random() * 4, blink: 0, cur: { lid: 0, sad: 0, smile: 0, jaw: 0, squint: 0, mad: 0 }, tint: { tired: 0, pale: 0, nose: 0, hot: 0 } };
+  const F = c._fc = { model: m, bones, rest: {}, last: {}, U: null, blinkT: 1 + Math.random() * 4, blink: 0, cur: { lid: 0, sad: 0, smile: 0, jaw: 0, squint: 0, mad: 0, kiss: 0 }, tint: { tired: 0, pale: 0, nose: 0, hot: 0 } };
   if (!head) return F;
   const sk = head.skeleton, at = n => { const i = sk.bones.findIndex(b => b.name === B(n)); return i < 0 ? null : new THREE.Vector3().applyMatrix4(_m.copy(sk.boneInverses[i]).invert()); };
   const hi = sk.bones.findIndex(b => b.name === B('Head')), eL = at('LEye'), eR = at('REye'), no = at('MNose'), cL = at('LCheek'), cR = at('RCheek'), jaw = at('MJaw');
@@ -100,19 +100,20 @@ export function face(c, e, dt) {
   if (F.blink > 0) F.blink = Math.max(0, F.blink - dt / F.bd);
   const bl = F.blink > 0 ? Math.sin(F.blink * Math.PI) : 0;
   const lid = SLEEPY.has(c.mode) || e.shut ? 1 : Math.min(.62, tired * .42 + (e.lid || 0));
-  C.lid += (lid - C.lid) * k; C.jaw += ((e.jaw || 0) - C.jaw) * Math.min(1, dt * 9); C.smile += ((e.smile || 0) - C.smile) * k; C.sad += ((e.sad || 0) - C.sad) * k; C.mad += ((e.mad || 0) - C.mad) * k;
+  C.lid += (lid - C.lid) * k; C.jaw += ((e.jaw || 0) - C.jaw) * Math.min(1, dt * 9); C.smile += ((e.smile || 0) - C.smile) * k; C.sad += ((e.sad || 0) - C.sad) * k; C.mad += ((e.mad || 0) - C.mad) * k; C.kiss += ((e.kiss || 0) - C.kiss) * k;
   // قفلة النوم كاملة على كل وش، والجفن قدام العين نفسها (في وش منهم العين كانت بتطلع من الجفن وهو مقفول)
-  const as = c.modelName === 'rb_m_2', Z = 1 + (as ? .02 : .18) * Math.max(0, C.lid - .62) / .38, L = Math.max(C.lid * Z, bl, C.jaw * (e.wide ? .12 : .55)), S = C.sad, J = C.jaw, M = C.smile, A = C.mad, u = c.g === 'f' ? .92 : 1;
+  const as = c.modelName === 'rb_m_2', Z = 1 + (as ? .02 : .18) * Math.max(0, C.lid - .62) / .38, L = Math.max(C.lid * Z, bl, C.jaw * (e.wide ? .12 : .55)), S = C.sad, J = C.jaw, M = C.smile, A = C.mad, K = C.kiss, u = c.g === 'f' ? .92 : 1;
   for (const s of ['L', 'R']) {
     const z = s === 'L' ? 1 : -1;
     off(F, s + 'EyeBlinkTop', -.0125 * u * L + .001 * A, (as ? .004 : .002) * L, 0);
     off(F, s + 'EyeBlinkBottom', .0022 * u * L + .0016 * Math.max(0, M), 0, 0);
     off(F, s + 'InnerEyebrow', (.0062 * S - .0052 * A - .0015 * tired) * u, 0, (-.0012 * S - .0022 * A) * z);
     off(F, s + 'OuterEyebrow', (-.0042 * S + .0022 * A - .002 * tired) * u, 0, 0);
-    off(F, s + 'MouthCorner', (.0062 * M - .0052 * S - .009 * J) * u, (-.0022 * M) * u, (.0042 * M - .0018 * S - .003 * J) * z);
+    off(F, s + 'MouthCorner', (.0062 * M - .0052 * S - .009 * J) * u, (-.0022 * M + .0026 * K) * u, (.0042 * M - .0018 * S - .003 * J - .0045 * K) * z);
     off(F, s + 'Cheek', .0036 * Math.max(0, M) * u, .001 * M, 0);
   }
   off(F, 'MMiddleEyebrow', (.0042 * S - .0045 * A) * u, 0, 0);
+  if (K > .002 || F.kz) { F.kz = K > .002; off(F, 'MUpperLip', .0006 * K, .003 * K, 0); off(F, 'MBottomLip', 0, .003 * K, 0); }   // الشفايف بتتقدم سنة في البوسة (kiss.js)
   rot(F, 'MJaw', .3 * J);
   T.tired += (tired - T.tired) * kt; T.pale += ((e.pale || 0) - T.pale) * kt; T.nose += ((e.nose || 0) - T.nose) * kt; T.hot += ((e.hot || 0) - T.hot) * kt;
   if (F.U) F.U.uFt.value.set(T.tired, T.pale, T.nose, T.hot);

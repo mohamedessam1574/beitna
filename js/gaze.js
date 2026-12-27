@@ -1,7 +1,7 @@
 // 👀 البص (نسخة 189): اللي قاعد كان بيفضل باصص في الأرض طول الوقت، حتى قدام التلفزيون أو وهو بيكلّم حد.
 // دلوقتي الراس والرقبة بيبصوا للتلفزيون أو للي قدامه بهدوء، ومن غير هدف بيبص قدامه. أي حركة تانية بتحرّك الراس بنفسها ليها الأولوية.
 import * as THREE from 'three';
-import { eachBody } from './bodies.js?v=198';
+import { eachBody } from './bodies.js?v=201';
 
 const SIT = new Set(['sit', 'watch', 'dine']), clamp = THREE.MathUtils.clamp;
 const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion();
@@ -71,7 +71,10 @@ export function initGaze(ctx) {
       if (ctx.camDist(c) > 22) { s.ok = 0; s.k = 0; continue; }
       c.root.updateMatrixWorld(true); const B = c.body, h = headOf(c); if (!h) continue;
       h.getWorldPosition(h1); s.hip.getWorldPosition(P1); up.copy(h1).sub(P1).normalize(); const rp = c.root.position;
-      if (s.ok && !s.k) {   // نطة: الراس أو ميل الجسم اتغيّروا فجأة وهو مش منقول لمكان بعيد
+      if (s.ok && c._blend) { s.k = 1; s.d = c._blend; for (let i = 0; i < s.b.length; i++) s.fq[i].copy(s.q[i]); s.fp.copy(s.p); s.fW.copy(s.W); s.ffy = s.fy; }   // نقلة طالبة تبقى ناعمة (الشيلة)
+      c._blend = 0;
+      if (c._hold) s.k = 0;   // متشالة أو شايل: مكانهم مع بعض بالظبط، من غير تنعيم لواحد فيهم لوحده
+      if (s.ok && !s.k && !c._hold) {   // نطة: الراس أو ميل الجسم اتغيّروا فجأة وهو مش منقول لمكان بعيد
         const D = h1.distanceTo(s.hd), tilt = up.angleTo(s.up);
         if (D < 2.3 && (tilt > .5 || (D > .3 && Math.abs(h1.y - s.hd.y) > .22) || (s.md !== c.mode && !c._ease && D > (c.mode === 'walk' || s.md === 'walk' ? .45 : .18))) && c.mode !== 'slip' && c.mode !== 'ride' && c.mode !== 'drive') { s.k = 1; s.d = c.path && c.path.length ? .55 : tilt > .9 ? 1 : tilt > .5 ? .5 : .4; for (let i = 0; i < s.b.length; i++) s.fq[i].copy(s.q[i]); s.fp.copy(s.p); s.fW.copy(s.W); s.ffy = s.fy; }
       }

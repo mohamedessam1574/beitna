@@ -373,6 +373,14 @@ button{touch-action:manipulation}
 .holdbar button:first-child{background:var(--pri);color:#fff}
 body.building .holdbar{display:none!important}
 .st.low{background:rgba(214,64,64,.82)}
+/* الشيلة (نسخة 200): شريط صغير عنده، وزرار واحد على جنب الشاشة عندها بيتملي وهي دايسة 3 ثواني */
+.liftbar{z-index:12;width:max-content}.liftbar div{flex-wrap:nowrap}.liftbar button{white-space:nowrap}
+.liftbtn{--p:0;position:fixed;top:44%;right:calc(env(safe-area-inset-right) + 10px);z-index:12;width:54px;height:54px;padding:0;border:0;border-radius:50%;background:rgba(20,26,36,.55);color:#fff;font:800 12.5px Cairo,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;box-shadow:0 4px 14px rgba(0,0,0,.25);animation:pop .2s ease-out}
+.liftbtn i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#ff7a9c calc(var(--p)*360deg),rgba(255,255,255,.28) 0)}
+.liftbtn i::after{content:"";position:absolute;inset:4px;border-radius:50%;background:rgba(28,34,46,.94)}
+.liftbtn span{position:relative;pointer-events:none}
+.liftbtn.on{transform:scale(1.08)}
+body.building .liftbtn{display:none!important}
 .coupbar{bottom:calc(env(safe-area-inset-bottom) + 290px);z-index:12}
 /* 📺 التلفزيون (نسخة 91): الفيديو ورا الـ canvas والشاشة بتتخرم */
 #tvbox{position:fixed;left:0;top:0;width:480px;height:270px;transform-origin:0 0;pointer-events:none;background:#000;will-change:transform}
@@ -981,3 +989,7 @@ html body #extPutBtn,html body #callFireBtn{right:calc(env(safe-area-inset-right
 }
 @media (max-width:345px) and (orientation:portrait){.sheet{grid-template-columns:repeat(5,52px)}}
 body.menu-on #tvRemote,body.menu-on .holdbar:not(.slim),body.menu-on .standbtn,body.menu-on .wedbar,body.menu-on .funbar,body.menu-on .coupbar{visibility:hidden}
+/* تنبيه الباب ميغطيش على ورقة الأرقام ولا على عنوان القايمة بالعرض */
+body.stat-on #doorstack{visibility:hidden}
+@media (min-aspect-ratio:13/10) and (max-height:520px){body.menu-on #doorstack{right:calc(env(safe-area-inset-right) + 460px);justify-content:flex-end}}
+@media (min-aspect-ratio:13/10) and (max-height:520px) and (max-width:720px){body.menu-on #doorstack{visibility:hidden}}

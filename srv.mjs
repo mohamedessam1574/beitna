@@ -4,7 +4,7 @@ const require=createRequire(import.meta.url);const {WebSocketServer}=require('ws
 const [,,PORT,ROOT]=process.argv;const LAT=+(process.env.LAT||40);
 const T={js:'text/javascript',html:'text/html',css:'text/css',json:'application/json',glb:'model/gltf-binary',png:'image/png',jpg:'image/jpeg',webp:'image/webp',svg:'image/svg+xml',m4a:'audio/mp4',mp3:'audio/mpeg',wasm:'application/wasm'};
 const S=http.createServer((q,r)=>{const u=new URL(q.url,'http://x');let p=decodeURIComponent(u.pathname);if(p.endsWith('/'))p+='index.html';
- let f=p==='/__fakefb.js'?'/home/claude/tools/fakefb.js':path.join(ROOT,p);
+ let f=p==='/__fakefb.js'?path.join(path.dirname(new URL(import.meta.url).pathname),'fakefb.js'):path.join(ROOT,p);
  if(p==='/__db'){r.setHeader('content-type','application/json');return r.end(JSON.stringify({db,stats}));}
  if(p==='/__reset'){db={};stats={};return r.end('ok');}
  fs.readFile(f,(e,b)=>{if(e){r.statusCode=404;return r.end();}

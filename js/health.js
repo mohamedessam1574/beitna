@@ -3,9 +3,9 @@
 // العلاج في البيت: ترمومتر ودوا من درج الصيدلية، شوربة، نوم وغطا، والتاني يقدر يعمل كل ده. لو زاد الدكتور بييجي.
 // كل المرض خفيف وبيخف دايمًا، والشخصية بترتاح وانتو برّه اللعبة. الحسابات في sim.js.
 import * as THREE from 'three';
-import { face } from './face.js?v=201';
-import { initVisitor, inHand } from './visitor.js?v=201';
-import { stepHealth, careFor, newHealth, tiredOf, tempOf, hash, cairo, clamp, ILL, CARE, MED_GAP, NEIGHBOR } from './sim.js?v=201';
+import { face } from './face.js?v=202';
+import { initVisitor, inHand } from './visitor.js?v=202';
+import { stepHealth, careFor, newHealth, tiredOf, tempOf, hash, cairo, clamp, ILL, CARE, MED_GAP, NEIGHBOR } from './sim.js?v=202';
 
 const FEE = 60, DOC = 'د. سامح';
 const MINE = new Set(['thermo', 'med']);
@@ -481,7 +481,7 @@ export function initHealth(ctx) {
       const e = drawHold(c, dt), g = play(c, dt, { mine: c === me() }), fd = !e && !g ? fedFace(c) : null, md = ctx.moodFace ? ctx.moodFace(c, u) : {};
       // دماغه بتقع وهو قاعد لو مش قادر خالص
       c._doze = !!(h && h.e < 9 && SEAT.has(c.mode) && c.mode !== 'toilet' && !g); if (c._doze && c.lean) { frame(c); const n = .28 + Math.max(0, Math.sin(c.t * .7)) * .16; c.lean('Bip01_Head', _f, n); }
-      if (near2 < 260) face(c, { tired: T, pale: i ? .25 + sv * .75 : T > .8 ? .2 : 0, nose: i && i.k === 'cold' ? .35 + sv * .65 : 0, hot: i && i.k === 'cold' ? clamp((sv - .45) * 2, 0, 1) : 0, lid: i ? .12 + sv * .2 : 0, sad: i ? .25 + sv * .35 : 0, shut: c._doze, ...md, ...(fd || {}), ...(e || {}), ...(g || {}) }, dt);
+      if (near2 < 260 || c._fxd) face(c, { tired: T, pale: i ? .25 + sv * .75 : T > .8 ? .2 : 0, nose: i && i.k === 'cold' ? .35 + sv * .65 : 0, hot: i && i.k === 'cold' ? clamp((sv - .45) * 2, 0, 1) : 0, lid: i ? .12 + sv * .2 : 0, sad: i ? .25 + sv * .35 : 0, shut: c._doze, ...md, ...(fd || {}), ...(e || {}), ...(g || {}) }, dt);
     }
     propsEnd(live);
     V.update(dt, t);

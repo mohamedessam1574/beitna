@@ -9,8 +9,8 @@
 // - أكل السمك وانت واقف بترش بصوابعك، وغسيل الوش بمية نازلة من الحنفية
 // - النوم على الكنبة: مخدة تحت راسك، ركبة متنية ودراعات مرتاحة، والكوتشي مقلوع جنب الكنبة
 import * as THREE from 'three';
-import { eachBody } from './bodies.js?v=212';
-import { initNap } from './nap.js?v=212';
+import { eachBody } from './bodies.js?v=213';
+import { initNap } from './nap.js?v=213';
 
 export function initReal(ctx) {
   const { world, scene, sfx } = ctx;
@@ -66,7 +66,7 @@ export function initReal(ctx) {
     for (const a of APP) {
       const it = I(a.id), doors = it && it.obj && it.obj.userData.doors; if (!doors) continue;
       if (a.ward && a === APP.find(q => q.ward) && ctx.hsOn && ctx.hsOn()) continue; // الاستغماية بتفتح الدولاب بنفسها
-      const want = now < a.until || cs.some(c => a.modes.includes(c.mode) && near(c, it, a.d) && !(a.id === 'fridge' && c.mode !== 'take' && c._frT > 1.1));
+      const fd = it.obj.userData.doorF, want = fd !== undefined ? fd > .5 : now < a.until || cs.some(c => a.modes.includes(c.mode) && near(c, it, a.d) && !(a.id === 'fridge' && c.mode !== 'take' && c._frT > 1.1));
       const was = a.k; a.doors = doors;
       if (a.k !== (want ? 1 : 0) && LEN[a.id] && touching(a, want ? 1 : -1)) { if ((a.held = (a.held || 0) + dt) < 3) continue; } else a.held = 0;   // حد في سكة الضلفة: بتستناه (نسخة 176)
       a.k += Math.max(-dt * 2.6, Math.min(dt * 3.2, (want ? 1 : 0) - a.k));
@@ -150,6 +150,7 @@ export function initReal(ctx) {
         if (hb) { frame(c); hand(c, 'R', null, null, m === 'eat' ? .45 : .7); inPalm(c, 'R', o, hb); o.quaternion.copy(yawQ(c)); }
         continue;
       }
+      if (ctx.skip && ctx.skip(c)) continue;   // بيعمل الشغلانة بجد: إيديه بتتحرك من chore.js (نسخة 213)
       if (!canIK(c) || !frame(c)) continue;
       // المواعين: طبق في الشمال فوق الحوض والإسفنجة بتلف عليه
       if (m === 'dishes' && near(c, I('ksink'), 1.3)) {
@@ -257,8 +258,8 @@ export function initReal(ctx) {
     // حنفية المطبخ بتنزل مية وانت بتغسل المواعين
     const ks = I('ksink');
     if (ks && ks.obj) {
-      if (!kstream) { kstream = new THREE.Mesh(new THREE.CylinderGeometry(.008, .012, .26, 8), M('#bfe8ff', { transparent: true, opacity: .55, roughness: .05 })); kstream.castShadow = false; kstream.position.set(0, 1.05, -.02); ks.obj.add(kstream); }
-      kstream.visible = cs.some(c => c.mode === 'dishes' && near(c, ks, 1.3));
+      if (!kstream) { kstream = new THREE.Mesh(new THREE.CylinderGeometry(.008, .011, .45, 8), M('#bfe8ff', { transparent: true, opacity: .55, roughness: .05 })); kstream.castShadow = false; kstream.position.set(0, .965, -.03); ks.obj.add(kstream); }
+      kstream.visible = cs.some(c => c.mode === 'dishes' && !(ctx.skip && ctx.skip(c)) && near(c, ks, 1.3));
       if (kstream.visible) kstream.scale.x = kstream.scale.z = .85 + Math.random() * .3;
     }
     const it = I('bsink'); if (!it || !it.obj) return;

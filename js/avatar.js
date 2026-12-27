@@ -3,9 +3,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character, gateStep } from './character.js?v=212';
-import { dressGar } from './garments.js?v=212';
-import { clearArm, clearIdleArms, seatFeet, sitDown, standUp, risePose, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface, stride } from './body.js?v=212';
+import { Character, gateStep } from './character.js?v=213';
+import { dressGar } from './garments.js?v=213';
+import { clearArm, clearIdleArms, seatFeet, sitDown, standUp, risePose, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface, stride } from './body.js?v=213';
 
 // شخصيات واقعية (Quaternius Universal Base Characters - CC0) + الكرتونية القديمة
 export const MODELS = {
@@ -601,7 +601,7 @@ export class Avatar extends Character {
     let mode = this.mode;
     // النوم على الكنبة: بيقعد الأول وبعدين يتمدد (نسخة 189)
     if (this._nap) { if (mode !== 'nap' || !this.pose) this._nap = null; else if (!this._ease && (this._nap.t += dt) > .25) { this.root.position.copy(this._nap.p); this._nap = null; } else mode = 'sit'; }
-    let clip = CLIP[mode] || 'idle';
+    let clip = this.clipAs || CLIP[mode] || 'idle';
     if (this.real && REALX[mode] && this.clips[REALX[mode]]) clip = REALX[mode];
     if (mode === 'dance' && this.rb) {
       if (this._lm !== 'dance' || !this.danceClip) { const opts = ['dance', 'dance2', 'dance3'].filter(c => this.clips[c]); this.danceClip = opts[(Math.random() * opts.length) | 0]; }

@@ -1,7 +1,7 @@
 // أماكن الخروجات: البحر، السينما، المطعم، الملاهي
 import * as THREE from 'three';
-import { Grid } from './path.js?v=212';
-import * as T from './textures.js?v=212';
+import { Grid } from './path.js?v=213';
+import * as T from './textures.js?v=213';
 
 export const MYG = { g: 'm' };   // بيت ماما بتاعته هو بيت حماتها هي (نسخة 187)
 export const PLACES = {

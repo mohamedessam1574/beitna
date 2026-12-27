@@ -38,6 +38,7 @@ node tools/release.mjs --check # لازم يقول ✓
 - Carrying her (`js/lift.js`, `js/liftpose.js`, v200): original movement made in code for this game
 - Guests holding the child (`js/kidguest.js`, v208): original movement made in code for this game
 - Kitchen cutting board, knife, vegetables and how they are cut (v195): original, made in code for this game
+- Sink, plates, sponge and foam, washer, soap, clothes on the line, pegs, folding table, watering can and flower beds, grill, coals and meat, and how each chore works (v213): original, made in code for this game
 - Cinema films (v157), streamed from their official YouTube channels: Spring, Big Buck Bunny, Sintel, Charge, Wing It!, Sprite Fright © Blender Foundation / Blender Studio (CC BY, studio.blender.org). The posters in the game are our own drawings
 - Firebase JS SDK 10.12.2 in `vendor/firebase` (Apache License 2.0, © Google LLC)
 - The horror night (`js/night*.js`, `js/flash.js`): the story, the old wing, the props and the 37 sounds `sounds/n_*.m4a` are original, made in code for this game. The woman and the people in the old photos (`textures/nt_*.webp`) are modified from the same Microsoft Rocketbox avatars (MIT License, © Microsoft)

@@ -1,10 +1,12 @@
 // 🍳 المطبخ بجد: تطبخ بخطوات (التلاجة ← الرخامة ← البوتاجاز)، الأكل يستوي بوقت وممكن يتحرق،
 // تغرفه في طبق وتشيله في إيدك، وتأكّل حبيبك بالمعلقة. وكمان شاي وقهوة، غطا لو نام، وببرونة للنونة.
-import { phTag, phFill } from './albumph.js?v=212';
-import { K } from './kind.js?v=212';
+import { basket } from './cloth.js?v=213';
+import { phTag, phFill } from './albumph.js?v=213';
+import { K } from './kind.js?v=213';
 import * as THREE from 'three';
-import { initCare, FEED, GIVE, COVER } from './care.js?v=212';
-import { initChop } from './chop.js?v=212';
+import { initCare, FEED, GIVE, COVER } from './care.js?v=213';
+import { initChop } from './chop.js?v=213';
+import { grillPlate } from './bbq.js?v=213';
 
 export const DISHES = {
   eggs: { n: 'بيض مقلي', ic: '🍳', ing: ['🥚', '🧈'], chop: false, cook: 30, h: 30, food: '#f4d25a', bits: ['#ffffff', '#f0a92a'], raw: ['#f3ead8', '#f7e07a'] },
@@ -12,6 +14,7 @@ export const DISHES = {
   pasta: { n: 'مكرونة بالصلصة', ic: '🍝', ing: ['🍝', '🍅', '🧅'], chop: true, cook: 60, h: 42, food: '#d4502a', bits: ['#f2c46b', '#b83a1e'], raw: ['#f0d08a', '#e2432b', '#e9dcc4'] },
   molokhia: { n: 'ملوخية بالفراخ', ic: '🥬', ing: ['🥬', '🍗', '🧄'], chop: true, cook: 75, h: 48, food: '#3d6b26', bits: ['#c98a4a', '#2e5a1c'], raw: ['#4f8a2e', '#e3b07c', '#f1ece0'] },
   soup: { n: 'شوربة خضار', ic: '🍲', ing: ['🥔', '🧅', '🧂'], chop: true, cook: 50, h: 28, food: '#d9a441', bits: ['#6da544', '#e07b2e'], raw: ['#c9a06a', '#e9dcc4', '#f1ece0'], bowl: 1 },
+  grill: { n: 'مشويات', ic: '🍖', micro: 1, ing: ['🥩'], chop: false, cook: 60, h: 55, food: '#7a4326', bits: ['#5a2f18', '#8a5230'], raw: ['#b0463f'] },   // من شواية الجنينة بس (نسخة 213)
   koshary: { n: 'كشري', ic: '🍛', ing: ['🍚', '🍝', '🧅', '🍅'], chop: true, cook: 90, h: 55, food: '#a8662f', bits: ['#7a3e1a', '#d9b98a', '#c0392b'], raw: ['#f1ece0', '#f0d08a', '#e9dcc4', '#e2432b'] },
 };
 const DRINKS = { tea: { n: 'شاي', ic: '🍵', t: 7, h: 6 }, coffee: { n: 'قهوة', ic: '☕', t: 8, h: 6 } };
@@ -504,6 +507,7 @@ export function initKitchen(ctx) {
   };
   const shad = g => { g.traverse(o => { if (o.isMesh) o.castShadow = true; }); return g; };
   function makeProp(h) {
+    if (h.t === 'lbasket') return basket(1);   // سبت الغسيل (نسخة 213)
     const g = new THREE.Group(), white = mat('#f7f5f0', { roughness: .3 });
     if (h.t === 'plate' || h.t === 'empty') {
       const p = new THREE.Mesh(G.plate, white); g.add(p);
@@ -516,6 +520,7 @@ export function initKitchen(ctx) {
           d.bits.forEach((c, i) => { for (let j = 0; j < 3; j++) { const b = new THREE.Mesh(G.bit, mat(c, { roughness: .6 })), a = i * 1.9 + j * 2.2; b.scale.set(.7, .35, .7); b.position.set(Math.cos(a) * .055, .059, Math.sin(a) * .055); g.add(b); } });
           return shad(g);
         }
+        if (h.d === 'grill') { g.clear(); const k = grillPlate(); k.children[0].userData.keep = 1; g.add(new THREE.Mesh(G.plate, white), k); g.userData.bits = k.children.slice(1); return shad(g); }
         const mo = new THREE.Mesh(G.mound, mat(d.food, { roughness: .7 })); mo.scale.set(1, .42, 1); mo.position.y = .012; g.add(mo); g.userData.mound = mo;
         d.bits.forEach((c, i) => { for (let j = 0; j < 2; j++) { const b = new THREE.Mesh(G.bit, mat(c, { roughness: .7 })); const a = i * 2.1 + j * 3.3; b.position.set(Math.cos(a) * .05, .045, Math.sin(a) * .05); mo.add(b); b.scale.set(1, 2.3, 1); } });
       }
@@ -670,7 +675,7 @@ export function initKitchen(ctx) {
   const TWO = {
     plate: { fw: .36, dn: .46, r: .115, y: -.004, in: .35, side: .25, pu: 1, g: .3 }, empty: { fw: .36, dn: .46, r: .115, y: -.004, in: .35, side: .25, pu: 1, g: .3 },
     ingr: { fw: .34, dn: .46, r: .1, y: .0, in: .3, side: 1, pu: .7, g: .3 }, chop: { fw: .34, dn: .46, r: .1, y: .0, in: .3, side: 1, pu: .7, g: .3 },
-    box: { fw: .38, dn: .52, r: .185, y: .06, in: .05, side: 1, pu: .15, g: .12 }, bag: { fw: .35, dn: .52, r: .15, y: .03, in: .5, side: 1, pu: .3, g: .25 },
+    lbasket: { fw: .37, dn: .50, r: .275, y: .235, in: .15, side: 1, pu: .1, g: .7 }, box: { fw: .38, dn: .52, r: .185, y: .06, in: .05, side: 1, pu: .15, g: .12 }, bag: { fw: .35, dn: .52, r: .15, y: .03, in: .5, side: 1, pu: .3, g: .25 },
     pad: { fw: .32, dn: .5, r: .068, y: 0, in: .35, side: 1, pu: .35, up: .1, g: .5 }, choco: { fw: .34, dn: .46, r: .1, y: 0, in: .2, side: .6, pu: .8, g: .35 }, teddy: { fw: .32, dn: .52, r: .085, y: .1, in: .3, side: 1, pu: .1, g: .25 },
   };
   // معلقة خشب في الإيد اليمين وانت بتقلّب الحلة (بدل ما الإيد تلف فاضية)
@@ -708,6 +713,7 @@ export function initKitchen(ctx) {
       if (e) { endPour(e); scene.remove(e.obj); e.spoon && scene.remove(e.spoon); }
       e = { key, obj: makeProp(h), spoon: null }; scene.add(e.obj); props.set(c, e);
     }
+    const bt = e.obj.userData.bits; if (bt) bt.forEach((m, i) => { m.visible = i >= Math.round(h.b * bt.length / BITES); });
     const mo = e.obj.userData.mound; if (mo) { const k = Math.max(.25, 1 - h.b / BITES); mo.scale.set(k, .42 * k, k); }
     const feeding = c.mode === 'feedp' || ((c.mode === 'eat' || c._eats) && BOTH.has(h.t));
     const B = bonesOf(c), yaw = c.yaw;

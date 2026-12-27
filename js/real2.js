@@ -120,7 +120,7 @@ export function initReal2(ctx) {
     }
     // الشواية: دخان طالع وهي شغالة
     const bbq = I('bbq');
-    if (bbq && bbq.obj && bbq.obj.visible !== false && cs.some(c => c.mode === 'bbq' && Math.hypot(c.pos.x - bbq.x, c.pos.z - bbq.z) < 1.6)) {
+    if (bbq && bbq.obj && bbq.obj.visible !== false && !bbq.obj.userData.busy && cs.some(c => c.mode === 'bbq' && Math.hypot(c.pos.x - bbq.x, c.pos.z - bbq.z) < 1.6)) {
       bbq.obj.localToWorld(_a.set((Math.random() - .5) * .5, 1.05, 0)); tick('bbq', dt, 7, _a, 'smoke'); n++;
     }
     for (const p of puffs) {

@@ -1,9 +1,9 @@
 // سواقة حقيقية: شارع واسع بأربع حارات وفيه لفّات، دركسيون حقيقي، وعربيات رايحة وجاية
 import * as THREE from 'three';
-import { steerHTML, initSteer, steerStep } from './steer.js?v=212';
-import { initLook, lookBtn, lookStep } from './carcam.js?v=212';
-import { parse, pack, dent } from './cardmg.js?v=212';
-import { newCar, stepCar, lockAt, touch, bump, springs, plant, WB, ZF, ZR, TW } from './carphys.js?v=212';
+import { steerHTML, initSteer, steerStep } from './steer.js?v=213';
+import { initLook, lookBtn, lookStep } from './carcam.js?v=213';
+import { parse, pack, dent } from './cardmg.js?v=213';
+import { newCar, stepCar, lockAt, touch, bump, springs, plant, WB, ZF, ZR, TW } from './carphys.js?v=213';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const ROAD_LEN = 1100;           // طول المشوار بالمتر

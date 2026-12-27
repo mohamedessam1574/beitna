@@ -1,6 +1,7 @@
 // 💑 حاجات بتعملوها مع بعض بشكل حقيقي: إيد في إيد، حضن، رقصة سلو، قعدة لازقين على الكنبة،
 // تزقّ حبيبك على المرجيحة، وتناموا على النجيلة تتفرجوا على النجوم. كل ده متزامن أونلاين.
 import * as THREE from 'three';
+import { initKiss } from './kiss.js?v=202';
 
 const LYING = ['sleep', 'lie', 'nap'];
 const SLOW_R = .2, SLOW_W = .32;
@@ -385,16 +386,18 @@ export function initCouple(ctx) {
   function mateActions(p) {
     const a = [], g = p.data.g;
     if (p.char.mode === 'swing') a.push({ id: 'push', c: 1, label: `زقّ${pron(g)} على المرجيحة 🪢` });
-    if (!p.char.pose && p.char.mode !== 'swing') a.push({ id: 'hug', c: 1, label: `احضن${pron(g)} 🤗` }, { id: 'hand', c: 1, label: st().hand ? 'سيب الإيد ✋' : `امسك إيد${pron(g)} 🤝` }, { id: 'slow', c: 1, label: 'ارقصوا سلو 💃🕺' });
+    if (!p.char.pose && p.char.mode !== 'swing') a.push({ id: 'hug', c: 1, label: `احضن${pron(g)} 🤗` }, { id: 'kiss', c: 1, label: `بوس${pron(g)} 💋` }, { id: 'hand', c: 1, label: st().hand ? 'سيب الإيد ✋' : `امسك إيد${pron(g)} 🤝` }, { id: 'slow', c: 1, label: 'ارقصوا سلو 💃🕺' });
     return a;
   }
   function act(id, item) {
     if (id === 'push') return startPush();
     if (id === 'hug') return hug();
+    if (id === 'kiss') return kiss.ask() || toast('حبيبك مش هنا دلوقتي 💔');
     if (id === 'hand') return toggleHand();
     if (id === 'slow') return slow();
     if (id === 'cuddle') return cuddle(item);
   }
   const endSlow = () => { if (co.slow && (co.slow.a === uid() || co.slow.b === uid())) net.set('couple/slow', null); };
-  return { act, post, onEvent, hug, slow, endSlow, toggleHand, letGo, mateActions, swingAmp, get holding() { return !!(hand || st().hand); } };
+  const kiss = initKiss({ ...ctx, letGo });   // بوسة بجد (نسخة 201)
+  return { act, post, onEvent, kiss, hug, slow, endSlow, toggleHand, letGo, mateActions, swingAmp, get holding() { return !!(hand || st().hand); } };
 }

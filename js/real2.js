@@ -68,7 +68,7 @@ export function initReal2(ctx) {
       if (!d.pivot || !((a > .01 || soon) && a < .9) || (!moving && !d._grab && !soon)) { d._grab = null; continue; }
       // مين اللي بيفتح؟ أقرب واحد ماشي ناحية الباب
       let who = null, wd = 1.5;
-      for (const c of cs) { if (!canIK(c)) continue; const dd = Math.hypot(c.pos.x - d.cx, c.pos.z - d.z); if (dd < wd && (c.mode === 'walk' || c.mode === 'idle')) { wd = dd; who = c; } }
+      for (const c of cs) { if (!canIK(c) || c._lft) continue; const dd = Math.hypot(c.pos.x - d.cx, c.pos.z - d.z); if (dd < wd && (c.mode === 'walk' || c.mode === 'idle')) { wd = dd; who = c; } }
       if (!who || !frame(who)) { d._grab = null; continue; }
       d._grab = who;
       const s = who.pos.z > d.z ? 1 : -1, pw = d.w - .06;

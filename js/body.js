@@ -54,7 +54,8 @@ function measureFeet(c) {
     // بنشيل لفة القدم لبرّه عشان نحطها احنا
     const q = f.getWorldQuaternion(Q()).premultiply(rq), toe = B(c, `${s}_Toe0`), d = toe ? toe.getWorldPosition(V()).sub(f.getWorldPosition(V())).applyQuaternion(rq) : V().set(0, 0, 1);
     q.premultiply(Q().setFromAxisAngle(UP, -Math.atan2(d.x, d.z)));
-    out[s] = { q, h: f.getWorldPosition(V()).y - ry };
+    const at = f.getWorldPosition(V()).sub(c.model.getWorldPosition(V())).applyQuaternion(rq);
+    out[s] = { q, h: f.getWorldPosition(V()).y - ry, x: at.x, z: at.z };
   }
   mix.stopAllAction(); mix.uncacheRoot(c.model);
   return (feetCache[key] = out);
@@ -278,6 +279,20 @@ export function floorFeet(c, floor = c.root.position.y) {
     const H = B(c, `${s}_Thigh`).getWorldPosition(_H); _A.y = floor + F[s].h;
     _pl.copy(_fw).addScaledVector(UP, .8).normalize();
     c.legIK(s, _A.clone(), _pl.clone()); flatFoot(c, s, 0);
+  }
+}
+
+// (نسخة 198) الوقفة العادية: القدم مكانها فين لما يبقى واقف في مكانه. وplantFeet بتثبّت القدمين مهما الجسم اتحرك فوقهم:
+// لو الجسم وطي الركب بتتني، ولو علي بيقف على طراطيف صوابعه. T[s] = {x, z, y: رفعة القدم وهي بتخطي}
+export function footSpot(c, s, out) { const F = feet(c), p = c.root.position, cs = Math.cos(c.yaw), sn = Math.sin(c.yaw), x = F ? F[s].x : s === 'L' ? .1 : -.1, z = F ? F[s].z : 0; return out.set(p.x + x * cs + z * sn, 0, p.z - x * sn + z * cs); }
+export function plantFeet(c, T, floor = 0) {
+  const F = feet(c); if (!F || !c.legIK) return; c.root.updateMatrixWorld(true); dirs(c);
+  for (const s of ['L', 'R']) {
+    const sg = s === 'L' ? 1 : -1, H = B(c, `${s}_Thigh`).getWorldPosition(_H), K = B(c, `${s}_Calf`).getWorldPosition(_K), f = B(c, `${s}_Foot`), toe = B(c, `${s}_Toe0`), A = f.getWorldPosition(_A), R = H.distanceTo(K) + K.distanceTo(A) - .003, ft = toe ? Math.max(.1, toe.getWorldPosition(_ft).distanceTo(A)) : .15;
+    const x = T[s].x, z = T[s].z, h = Math.hypot(H.x - x, H.z - z), y0 = floor + F[s].h + T[s].y, up = clamp(H.y - Math.sqrt(Math.max(.01, R * R - h * h)) - y0, 0, .12), tip = Math.asin(clamp(up / ft, 0, .8));
+    _ft.set(x, y0 + up, z).addScaledVector(_fw, ft * (1 - Math.cos(tip)) * .8);
+    _pl.copy(_fw).addScaledVector(UP, .2).addScaledVector(_lf, sg * .1).normalize(); c.legIK(s, _ft.clone(), _pl.clone()); flatFoot(c, s, sg * .1, 1, tip);
+    if (toe && tip > .01) { _q1.setFromAxisAngle(_x.copy(_lf), -tip); toe.parent.getWorldQuaternion(_q3); toe.quaternion.premultiply(_q1.premultiply(_q2.copy(_q3).invert()).multiply(_q3)); toe.updateMatrixWorld(true); }
   }
 }
 

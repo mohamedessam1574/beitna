@@ -3,9 +3,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character, gateStep } from './character.js?v=199';
-import { dressGar } from './garments.js?v=199';
-import { clearArm, clearIdleArms, seatFeet, sitDown, standUp, risePose, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface, stride } from './body.js?v=199';
+import { Character, gateStep } from './character.js?v=202';
+import { dressGar } from './garments.js?v=202';
+import { clearArm, clearIdleArms, seatFeet, sitDown, standUp, risePose, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface, stride } from './body.js?v=202';
 
 // شخصيات واقعية (Quaternius Universal Base Characters - CC0) + الكرتونية القديمة
 export const MODELS = {
@@ -97,7 +97,10 @@ const CLOTH_REF = { rb_m_1: [.307, .169, .337], rb_m_2: [.14, .357, .303], rb_m_
 // خصل الشعر شرايح مسطّحة: لمبة ورا الراس كانت بتلمع عليها أبيض صرف في الضلمة (نسخة 190). لمعة الشعر خفيفة ومن غير حرف منوّر
 // ووش الخصلة دايمًا ناحية الكاميرا، عشان النور اللي ورا ميبانش عليها من قدام
 export const hairLit = f => f.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n if (dot(normal, vViewPosition) < 0.) normal = -normal;').replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n material.specularColor *= .45; material.specularF90 = .05;');
-export function matteHair(mt) { if (mt.userData.matte) return mt; mt.userData.matte = 1; mt.onBeforeCompile = sh => { sh.fragmentShader = hairLit(sh.fragmentShader); }; mt.customProgramCacheKey = () => 'hair190'; mt.needsUpdate = true; return mt; }
+export function matteHair(mt) { if (mt.userData.matte) return mt; mt.userData.matte = 1; const H = mt.userData.sway = { uHr: { value: new THREE.Vector3() }, uHh: { value: new THREE.Vector3() } };   // الشعر الطويل بيتدلّى ويتهز وهي متشالة (lift.js)، وصفر في أي وقت تاني
+  mt.onBeforeCompile = sh => { Object.assign(sh.uniforms, H); sh.fragmentShader = hairLit(sh.fragmentShader);
+    sh.vertexShader = 'uniform vec3 uHr; uniform vec3 uHh;\n' + sh.vertexShader.replace('#include <skinning_vertex>', `#include <skinning_vertex>
+      if (uHr.y != 0.0) { mat3 hM = mat3(modelMatrix); float hw = smoothstep(.15, .42, distance((modelMatrix * vec4(transformed, 1.)).xyz, uHh)); transformed += transpose(hM) * uHr * (hw / dot(hM[0], hM[0])); }`); }; mt.customProgramCacheKey = () => 'hair200'; mt.needsUpdate = true; return mt; }
 const clothMasks = {};
 const clothMaskOf = n => clothMasks[n] || (clothMasks[n] = (() => { const t = texL.load(`models/${n}_cloth.png?v=2`); t.flipY = false; t.colorSpace = THREE.NoColorSpace; return t; })());
 function dressRb(ch, m, name) {

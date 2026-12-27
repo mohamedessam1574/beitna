@@ -101,7 +101,7 @@ export function initKidGuest(ctx, B) {
   // مين شايلها: ضيف، أو لسه بينزّلها
   function holder() { const h = gh(); if (on()) return chr(h.i); if (h && h.ph === 'put' && !b().holder && doing()) return chr(h.i); return null; }
   const charBy = u => ctx.charOf(u), vars = i => info().g[i], fem = () => b().g === 'f';
-  const nmP = u => u === net.uid ? ctx.myName() : ctx.partner()?.data?.name || '';
+  const nmP = u => u === net.uid ? ctx.myName() : ctx.partner()?.data?.name || 'حبيبك';
   function fmt(s, i, u) {
     const d = vars(i), gf = d.g === 'f', pg = (u && u !== net.uid ? ctx.partner()?.data?.g : ctx.myG()) === 'f', T = TITLE[d.k] || '';
     return s.replace(/\[([^|\]]*)\|?([^\]]*)\]/g, (_, a, c) => (fem() ? a : c)).replace(/<([^|]*)\|([^>]*)>/g, (_, a, c) => (gf ? a : c)).replace(/\(([^|)]*)\|([^)]*)\)/g, (_, a, c) => (pg ? a : c)).replace(/\{K\}/g, B.name()).replace(/\{T\}/g, T).replace(/\{M\}/g, d.M || 'العريس').replace(/\{F\}/g, d.F || 'العروسة').replace(/\{Q\}/g, pg ? 'ماما' : 'بابا').replace(/\{S\}/g, shortOf(i));

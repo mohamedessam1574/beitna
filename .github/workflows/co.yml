@@ -5,7 +5,7 @@ jobs:
   mac:
     strategy: { fail-fast: false, matrix: { include: [ { os: macos-15, out: co15w, e: webkit }, { os: macos-15, out: co15c, e: chromium } ] } }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 40
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - run: |
@@ -14,7 +14,7 @@ jobs:
           npm i --silent; npx playwright install webkit chromium > /dev/null 2>&1
           sysctl -n machdep.cpu.brand_string hw.ncpu
           P=9100; for t in v196 new; do P=$((P+1)); LAT=60 node srv.mjs $P $PWD/games/$t & done; sleep 2
-          e=${{ matrix.e }}; for h in 15 21; do HOUR=$h node co.mjs $e 9102 new$h duo || true; done 2>&1 | tee out/co.log
+          e=${{ matrix.e }}; for h in 15 21 14 13; do HOUR=$h node co.mjs $e 9102 new$h duo || true; done 2>&1 | tee out/co.log
       - if: always()
         run: bash publish.sh ${{ matrix.out }}
         env: { GH_TOKEN: "${{ github.token }}" }

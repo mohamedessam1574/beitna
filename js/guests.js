@@ -320,7 +320,7 @@ export function initGuests(ctx) {
       walkTo(g, x, z, () => { if (g.phase !== 'entering') return; if (sp) { c.setPose('sit', sp); sfx('sitSoft', { at: c.pos, vol: .6 }); } g.phase = 'seated'; });
     }, 1400 + g.i * 900);
   }
-  // الضيف بيقوم من مكانه لحاجة (يشيل إيلين، يرجّعها، يقعد على الكنبة بيها) والموبايلين بينفذوا نفس الأمر (نسخة 204)
+  // الضيف بيقوم من مكانه لحاجة (يشيل إيلين، يرجّعها، يقعد على الكنبة بيها) والموبايلين بينفذوا نفس الأمر (نسخة 205)
   function order(gi, m) { m = { ...m, t: now() }; const u = { ['gc/' + gi]: m }; if (m.p === 'seat') u['seats/' + gi] = [m.it, m.sp]; net.update('visit', u); if (G[gi]) { if (m.p === 'seat') (V.seats ||= {})[gi] = [m.it, m.sp]; run(G[gi], m); } }
   function run(g, m) {
     if (!m || g.phase === 'gone' || g.phase === 'leaving' || (g.cmd && g.cmd.t >= m.t)) return; g.cmd = m; g.arr = 0; const c = g.char, sit = m.p === 'seat', it = sit && world.items[m.it], sp = it && it.spots[m.sp]; if (sit && !sp) { g.arr = 1; return; }
@@ -744,7 +744,7 @@ export function initGuests(ctx) {
     guestHitFx, onGuestHit,
     // لإيلين (kidguest.js)
     ready: () => raw !== undefined, char: i => (G[i] && G[i].char) || null, post, postMe, amHost, eating, order, freeSeat, seatFree: (id, sp) => !!V && seatFree(id, sp) && !V.g.some((_, j) => V.seats && V.seats[j] && V.seats[j][0] === id && V.seats[j][1] === sp && G[j] && G[j].phase === 'seated'),
-    go: (gi, then) => goGuest(gi, ++flow, then), arrived: i => !!(G[i] && G[i].arr), standing: i => !!(G[i] && G[i].phase === 'up'), cmdT: i => G[i]?.cmd?.t || 0, seat: i => G[i] ? seatSpot(G[i]) : null, seated: i => G[i]?.phase === 'seated',
+    go: (gi, then) => goGuest(gi, ++flow, then), arrived: i => !!(G[i] && G[i].arr), standing: i => !!(G[i] && G[i].phase === 'up'), idleFor: i => now() - Math.max(G[i]?.cmd?.t || 0, G[i]?.arr || 0) - (G[i]?.cmd?.w || 0), seat: i => G[i] ? seatSpot(G[i]) : null, seated: i => G[i]?.phase === 'seated',
     sitter: (id, sp) => { if (!V || V.st !== 'in') return null; const g = G.find(g => g && g.phase !== 'gone' && g.phase !== 'up' && V.seats && V.seats[g.i] && V.seats[g.i][0] === id && V.seats[g.i][1] === sp); return g ? g.def : null; },
     info: () => V,
     momIn: k => !!(V && ['ring', 'in', 'leave'].includes(V.st) && (V.g || []).some(d => k ? d.k === k : d.k === 'momM' || d.k === 'momF')),

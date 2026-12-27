@@ -1,4 +1,4 @@
-// 🤱 الضيوف بيشيلوا إيلين بجد (نسخة 204، طلب محمد): الضيف يفتح إيديه ويقول «هاتها»، وتتسلّم من إيد لإيد، أو يوطّي ويشيلها من الأرض.
+// 🤱 الضيوف بيشيلوا إيلين بجد (نسخة 205، طلب محمد): الضيف يفتح إيديه ويقول «هاتها»، وتتسلّم من إيد لإيد، أو يوطّي ويشيلها من الأرض.
 // رضيعة نايمة في حضنه، وأكبر شوية على جنبه أو على حجره، ولو كبرت خالص بتحضنه وتقعد جنبه. يهزّها ويلاعبها ويبوس راسها، وهي بتتعود عليه زيارة بعد زيارة.
 // مين شايلها حقيقة واحدة متسجلة (baby/holder + baby/gh) والحركة كلها على الساعة المشتركة، فالموبايلين شايفين نفس اللحظة. ولو أي حاجة قطعت بترجع لوحدها.
 import * as THREE from 'three';
@@ -290,11 +290,12 @@ export function initKidGuest(ctx, B) {
   function bring(i) { if (!handFree()) return ctx.toast('فضّي إيدك الأول 😅'); const k = ++tok; B.goTo(async () => { if (k !== tok || idx() !== null) return; await upd({ holder: net.uid, bed: null, seat: null }); await wait(500); if (k === tok) give(i); }); }
   // في الأرض: الضيف بيقوم لحد عندها ويوطّي يشيلها
   async function fetch1(i, again = 0) {
-    const g = G(), H = chr(i), L = B.life(), k = ++tok; if (!H || life0()) return; if (!again) say(i, 'come'); const X0 = L.L.x, Z0 = L.L.z; L.publish([{ a: B.stage() === 'crawl' ? 'sit' : 'do', m: 'up', d: 14, arms: 'up', f: react(i) === 'love' ? 'laugh' : 'smile' }]);
-    const a = Math.atan2(H.pos.x - L.L.x, H.pos.z - L.L.z); let p = null; for (const q of [0, .5, -.5, 1, -1, 1.6, -1.6, 2.3, -2.3, 3.1]) { const D = .50 + B.char().h * .09, x = L.L.x + Math.sin(a + q) * D, z = L.L.z + Math.cos(a + q) * D; if (grid.freeAt(x, z)) { p = [x, z]; break; } } if (!p) { L.toPerson(H); return ctx.toast(`${B.name()} في حتة ضيقة، شيل${fem() ? 'ها' : 'ه'} إنت وإدّي${fem() ? 'ها' : 'ه'}ل${vars(i).g === 'f' ? 'ها' : 'ه'} 😅`); }
+    const g = G(), H = chr(i), L = B.life(), k = ++tok; if (!H || life0()) return; if (!again) say(i, 'come'); const X0 = L.L.x, Z0 = L.L.z, stay = () => L.publish([{ a: B.stage() === 'crawl' ? 'sit' : 'do', m: 'up', d: 14, arms: 'up', f: react(i) === 'love' ? 'laugh' : 'smile' }]); stay();
+    const more = () => again < 5 ? fetch1(i, again + 1) : ctx.toast(`${vars(i).g === 'f' ? 'مش عارفة توصل' : 'مش عارف يوصل'} ل${B.name()} 😅 شيل${fem() ? 'ها' : 'ه'} إنت وإدّي${fem() ? 'ها' : 'ه'}ل${vars(i).g === 'f' ? 'ها' : 'ه'}`);
+    const a = Math.atan2(H.pos.x - L.L.x, H.pos.z - L.L.z); let p = null; const Q = [0, .5, -.5, 1, -1, 1.6, -1.6, 2.3, -2.3, 3.1], q0 = again * 3 % 10; for (const q of [...Q.slice(q0), ...Q.slice(0, q0)]) { const D = .50 + B.char().h * .09, x = L.L.x + Math.sin(a + q) * D, z = L.L.z + Math.cos(a + q) * D; if (grid.freeAt(x, z)) { p = [x, z]; break; } } if (!p) { L.toPerson(H); return ctx.toast(`${B.name()} في حتة ضيقة، شيل${fem() ? 'ها' : 'ه'} إنت وإدّي${fem() ? 'ها' : 'ه'}ل${vars(i).g === 'f' ? 'ها' : 'ه'} 😅`); }
     g.order(i, { p: 'go', x: +p[0].toFixed(2), z: +p[1].toFixed(2), fx: +L.L.x.toFixed(2), fz: +L.L.z.toFixed(2) });
-    for (let n = 0; n < 90; n++) { await wait(150); if (k !== tok || idx() !== null || (b().holder && b().holder !== null) || !ok({ v: info()?.id, i })) return; if (Math.hypot(L.L.x - X0, L.L.z - Z0) > .3) return again < 4 ? fetch1(i, again + 1) : undefined; if (g.arrived(i)) break; if (n === 89) return; }
-    if (Math.hypot(H.pos.x - L.L.x, H.pos.z - L.L.z) > .8 || b().bed) return; await wait(250); if (b().holder) return;
+    for (let n = 0; n < 160; n++) { await wait(150); if (n % 60 === 59) stay(); if (k !== tok || idx() !== null || (b().holder && b().holder !== null) || !ok({ v: info()?.id, i })) return; if (Math.hypot(L.L.x - X0, L.L.z - Z0) > .3) return more(); if (g.arrived(i)) break; if (n === 159) return more(); }
+    if (b().bed) return; if (Math.hypot(H.pos.x - L.L.x, H.pos.z - L.L.z) > .8) return more(); await wait(250); if (k !== tok || b().holder) return;
     upd({ holder: 'guest' + i, bed: null, seat: null, gh: rec(i, 'lift', { x: +L.L.x.toFixed(3), z: +L.L.z.toFixed(3), yw: +wrap(B.char().yaw).toFixed(2) }) }); setTimeout(() => on() && say(i, 'got'), 2300); gift(i);
   }
   const life0 = () => { const h = B.life().hand; if (h) ctx.toast('سيب إيدها الأول'); return !!h; };
@@ -315,7 +316,7 @@ export function initKidGuest(ctx, B) {
   async function hug(i) {
     const g = G(), H = chr(i), L = B.life(), k = ++tok; if (!H || life0() || b().holder) return; const s = g.seat(i); let x0, z0, ry; if (s) { x0 = s.ax; z0 = s.az; ry = s.ry; } else { x0 = H.pos.x; z0 = H.pos.z; ry = H.yaw; }
     say(i, fem() ? 'hug' : 'hugm'); let d = null; for (const q of [0, .5, -.5, 1, -1, 1.6, -1.6]) { const x = x0 + Math.sin(ry + q) * .5, z = z0 + Math.cos(ry + q) * .5; if (grid.freeAt(x, z)) { d = [x, z]; break; } } if (!d) d = grid.nearestFree(x0, z0, 1.5) || [x0, z0];
-    const gx = +d[0].toFixed(2), gz = +d[1].toFixed(2), come = () => L.publish([{ a: 'go', x: gx, z: gz, run: 1 }, { a: 'idle', d: 9 }]), coming = () => { const p = L.L.plan; return !!(p && p.s && p.s.some(q => q.a === 'go' && q.x === gx && q.z === gz)); }; come(); g.order(i, { p: 'go', x: +x0.toFixed(2), z: +z0.toFixed(2), fx: +d[0].toFixed(2), fz: +d[1].toFixed(2) });
+    const gx = +d[0].toFixed(2), gz = +d[1].toFixed(2), come = () => L.publish([{ a: 'go', x: gx, z: gz, run: 1 }, { a: 'idle', d: 9 }]), coming = () => { const p = L.L.plan; return !!(p && p.s && p.s.some(q => q.a === 'go' && q.x === gx && q.z === gz)); }; come(); g.order(i, { p: 'go', x: +x0.toFixed(2), z: +z0.toFixed(2), fx: +d[0].toFixed(2), fz: +d[1].toFixed(2), w: 9000 });
     for (let n = 0; n < 100; n++) { await wait(150); if (k !== tok || b().holder || !ok({ v: info()?.id, i })) return; if (g.arrived(i) && Math.hypot(L.L.x - d[0], L.L.z - d[1]) < .18) break; if (n % 10 === 9 && !coming() && Math.hypot(L.L.x - d[0], L.L.z - d[1]) > .18) come(); if (n === 99) return; }
     upd({ gh: rec(i, 'hug', { r: 'love', x: +d[0].toFixed(2), z: +d[1].toFixed(2) }) }); gift(i);
   }
@@ -340,7 +341,7 @@ export function initKidGuest(ctx, B) {
       const n = lowNeed(); let why = v.bye ? 'bye' : h.r === 'cry' && T > 17 ? 'new' : n.v < 28 && T > 9 && !nap() ? n.k : null; if (ret && ret.t0 !== h.t) ret = null; if (why && !ret) { ret = { t0: h.t, why, n: 0, at: 0 }; say(i, 'b_' + why); if (why === 'new') learn(i); }
       if (ret) return giveBack(i, H, h);
       // واقف بيها: يمشي يقعد على الكنبة
-      if (!H.pose && !H._ease && H.mode === 'idle' && T > 3 && now() - g.cmdT(i) > 8500) { const s = g.freeSeat(H, 0); if (s) g.order(i, { p: 'seat', it: s[0], sp: s[1] }); }
+      if (!H.pose && !H._ease && H.mode === 'idle' && T > 3 && g.idleFor(i) > 8500) { const s = g.freeSeat(H, 0); if (s) g.order(i, { p: 'seat', it: s[0], sp: s[1] }); }
       // كلمتين لها
       if (!nap() && now() - (v.ev?.coo || 0) > 13000 + (h.t % 5000) && T > 3) { net.set('visit/ev/coo', now()); const f = feel(h); say(i, f === 'cry' ? 'cry' : f === 'shy' ? 'shy' : Math.floor(T / 7) % 6 === 1 ? 'play' : 'coo'); }
       return;
@@ -350,7 +351,7 @@ export function initKidGuest(ctx, B) {
     // بعد الحضن: الضيف يقعد، ولو في مكان جنبه تقعد معاه
     if (h && ok(h) && h.ph === 'hug' && t > HUG && t < HUG + 20 && !saidN['h' + h.t]) { saidN['h' + h.t] = 1; const i = h.i, H = chr(i), s = g.freeSeat(H, 1); if (s && s[2] !== undefined && !b().bed && !b().holder) { g.order(i, { p: 'seat', it: s[0], sp: s[1] }); const it = world.items[s[0]], q = it.spots[s[2]]; B.life().publish([{ a: 'go', x: +q.ax.toFixed(2), z: +q.az.toFixed(2) }, { a: 'idle', d: 12 }]); const id = v.id; for (let n = 0; n < 80; n++) { await wait(150); if (info()?.id !== id || b().holder || !g.seatFree(s[0], s[2])) return; if (Math.hypot(B.life().L.x - q.ax, B.life().L.z - q.az) < .2) break; if (n === 79) return; } const sd = Math.sign((it.spots[s[1]].px - q.px) * Math.cos(q.ry) - (it.spots[s[1]].pz - q.pz) * Math.sin(q.ry)); upd({ gh: { ...rec(i, 'beside', { it: s[0], sp: s[2], sd, r: 'love' }) } }); setTimeout(() => ok(gh()) && say(i, 'beside'), 2500); learn(i); } else { const s1 = g.freeSeat(H, 0); s1 && g.order(i, { p: 'seat', it: s1[0], sp: s1[1] }); learn(i); } return; }
     // ضيف واقف ومعاهوش حاجة: يرجع يقعد
-    for (let i = 0; i < v.g.length; i++) { const H = chr(i); if (H && !H.pose && !H._ease && H.mode === 'idle' && g.standing(i) && now() - g.cmdT(i) > (h && ok(h) && h.i === i && (h.ph === 'back' || h.ph === 'put') ? 3500 : 9000) && !(h && h.i === i && t < DUR[h.ph] + 1.2)) { const s = g.freeSeat(H, 0); if (s) { g.order(i, { p: 'seat', it: s[0], sp: s[1] }); return; } } }
+    for (let i = 0; i < v.g.length; i++) { const H = chr(i); if (H && !H.pose && !H._ease && H.mode === 'idle' && g.standing(i) && g.idleFor(i) > (h && ok(h) && h.i === i && (h.ph === 'back' || h.ph === 'put') ? 3500 : 9000) && !(h && h.i === i && t < DUR[h.ph] + 1.2)) { const s = g.freeSeat(H, 0); if (s) { g.order(i, { p: 'seat', it: s[0], sp: s[1] }); return; } } }
     // الطلب: مرة واحدة لكل ضيف في الزيارة
     const s = (now() - v.tIn) / 1000; if (s > 24 && s < 330 && b().stage === 'baby' && B.shown() && small() && !nap() && !b().seat && b().holder !== 'maid' && lowNeed().v > 40 && !v.bye) for (let i = 0; i < v.g.length; i++) if (!(v.ask && v.ask[i] && v.ask[i].k) && !(v.kidh && v.kidh[i]) && !g.eating(i) && s > 24 + i * 45 && now() - (v.ev?.chat || 0) > 5000) { await net.set(`visit/ask/${i}/k`, now()); say(i, 'ask'); return; }
   }

@@ -35,6 +35,7 @@ node tools/release.mjs --check # لازم يقول ✓
 - Fairground rides, coaster track, booths and fair music (v159): original, made in code for this game
 - The big coaster, its tunnel and crypt, the skeleton, the stone textures (`textures/crypt*.webp`, `models/skel.bin`) and its sounds (v197): original, made in code for this game
 - Carrying her (`js/lift.js`, `js/liftpose.js`, v200): original movement made in code for this game
+- Guests holding the child (`js/kidguest.js`, v205): original movement made in code for this game
 - Kitchen cutting board, knife, vegetables and how they are cut (v195): original, made in code for this game
 - Cinema films (v157), streamed from their official YouTube channels: Spring, Big Buck Bunny, Sintel, Charge, Wing It!, Sprite Fright © Blender Foundation / Blender Studio (CC BY, studio.blender.org). The posters in the game are our own drawings
 - Firebase JS SDK 10.12.2 in `vendor/firebase` (Apache License 2.0, © Google LLC)

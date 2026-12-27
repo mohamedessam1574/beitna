@@ -1,10 +1,10 @@
 // 🏠 حاجات الحياة اللي اتضافت في نسخة 142: الشغل والمرتب، الخدامة، وخناقة الهزار.
 // الملف ده بيربطهم بباقي اللعبة (القوايم، الأحداث، الفريم) عشان main.js يفضل خفيف.
 import * as THREE from 'three';
-import { initWork } from './work.js?v=210';
-import { initMaid } from './maid.js?v=210';
-import { initFight } from './fight.js?v=210';
-import { DISHES } from './kitchen.js?v=210';
+import { initWork } from './work.js?v=211';
+import { initMaid } from './maid.js?v=211';
+import { initFight } from './fight.js?v=211';
+import { DISHES } from './kitchen.js?v=211';
 
 export function initLife(ctx) {
   const { net } = ctx;
@@ -20,7 +20,7 @@ export function initLife(ctx) {
     ...ctx,
     kiss,
     lifeOf: c => { for (const o of ctx.others().values()) if (o.char === c) return o.data?.life || null; return null; },
-    pickDish: () => { const S = ctx.shop(); const ks = Object.keys(DISHES).filter(k => S && !S.missing(k).length); return ks.length ? ks[(Math.random() * ks.length) | 0] : null; },
+    pickDish: pref => { const S = ctx.shop(); const ks = Object.keys(DISHES).filter(k => S && !S.missing(k).length); if (pref && ks.includes(pref)) return pref; return ks.length ? ks[(Math.random() * ks.length) | 0] : null; },
     tableBusy: () => false,
     serveDish: async (dish, name) => {
       const S = ctx.shop(); if (!S || !(await S.use(dish))) return false;
@@ -65,7 +65,7 @@ export function initLife(ctx) {
     }
   }
   return {
-    menu, act, update, onEvent: ev => work.onEvent(ev), mateActions: p => fight.mateActions(p),
+    menu, act, update, onEvent: ev => work.onEvent(ev), chat: (u, t) => { try { maid.chat(u, t); } catch (e) { console.warn('maid chat', e); } }, mateActions: p => fight.mateActions(p),
     atWorkOf: u => work.atWorkOf(u), atWork: () => work.atWork(), walkers: () => maid.walkers(), maidChar: () => maid.char(), maidHere: () => maid.present(),
     work, maid, fight,
   };

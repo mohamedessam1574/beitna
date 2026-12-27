@@ -2,8 +2,8 @@
 // وكل كام يوم حنفية بتنقّط أو التلاجة بتقف. المقشة والمساحة والشنطة في ركن المطبخ، والزبالة بتطلع بإيدك لصندوق الشارع،
 // والحنفية بتتصلّح بالمفتاح، أو الأسطى حسن ييجي يشتغل قدامك. الحساب في sim.js والحالة في daily/house.
 import * as THREE from 'three';
-import { HOUSE, newHouse, stepHouse, didHouse, tidyOf, cairo, clamp, hash } from './sim.js?v=210';
-import { initVisitor, inHand } from './visitor.js?v=210';
+import { HOUSE, newHouse, stepHouse, didHouse, tidyOf, cairo, clamp, hash } from './sim.js?v=211';
+import { initVisitor, inHand } from './visitor.js?v=211';
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const FIXER = 'الأسطى حسن', CORNER = [3.36, .34], BIN = [4.12, .36], STREET = [-.75, 15.75];
@@ -95,6 +95,7 @@ export function initHouse(ctx) {
   const pole = s => V3().copy(_l).multiplyScalar(s === 'L' ? 1 : -1).add(V3().set(0, -1, 0)).normalize();
   const props = new Map();
   function prop(c, k) { let P = props.get(c); if (!P) props.set(c, P = {}); let o = P[k]; if (!o) { o = P[k] = make[k](); scene.add(o); } o.visible = true; o.userData.on = 1; return o; }
+  let mh = null;   // اللي في إيد دادة سعاد دلوقتي (maid.js)
   const holdOf = c => c === me() ? st().hold : (() => { for (const o of ctx.others().values()) if (o.char === c) return o.data && o.data.hold; return null; })();
   function puffs(at) { const p = V.puff && V.puff.find(q => q.t > 1.4); if (!p) return; p.t = 0; p.o.position.copy(at).add(_d.set((Math.random() - .5) * .25, .04, (Math.random() - .5) * .25)); p.v.set((Math.random() - .5) * .35, .12 + Math.random() * .16, (Math.random() - .5) * .35); }
   // المقشة أو المساحة بالإيدين والطرف رايح جاي على الأرض
@@ -261,8 +262,13 @@ export function initHouse(ctx) {
   function look(dt, t) {
     const h = cur(), home = ctx.place() === 'home';
     for (const r in V.dust) { const D = V.dust[r], v = h.r[r]; if (show[r] < 0) show[r] = v; else show[r] += clamp(v - show[r], -dt * 14, dt * 14); const q = show[r], k = clamp((q - 14) / 76, 0, 1); D.m.visible = home && k > .01; if (D.m.visible) D.m.material.opacity = Math.pow(k, .8) * .95; const n = q < 22 ? 0 : Math.round(clamp((q - 22) / 66, 0, 1) * D.n); if (D.im.count !== n) D.im.count = n; D.im.visible = home && n > 0; }
+<<<<<<< /tmp/tmp.5uNn8KRY33/me
     V.plates.forEach((o, i) => (o.visible = i < h.p)); V.cups.forEach((o, i) => (o.visible = h.p > [1, 4, 5][i])); const b = h.b; V.fill.position.y = .1 + Math.min(1, b / HOUSE.bin) * .39; V.fill.visible = b > .2; V.extra.visible = b >= 6; V.fall.visible = b >= HOUSE.bin + .5;
     for (const k in V.corner) V.corner[k].visible = ![...ctx.allChars()].some(c => holdOf(c) === k);
+=======
+    V.plates.forEach((o, i) => (o.visible = i < h.p)); V.cups.forEach((o, i) => (o.visible = h.p > [1, 4, 6][i])); const b = h.b; V.fill.position.y = .1 + Math.min(1, b / HOUSE.bin) * .39; V.fill.visible = b > .2; V.extra.visible = b >= 6; V.fall.visible = b >= HOUSE.bin + .5;
+    for (const k in V.corner) V.corner[k].visible = mh !== k && ![...ctx.allChars()].some(c => holdOf(c) === k);
+>>>>>>> /tmp/tmp.5uNn8KRY33/th
     const lw = performance.now() < (V.lidW || 0) || [...ctx.others().values()].some(o => o.data && o.data.hold === 'trash' && Math.hypot(o.char.pos.x - STREET[0], o.char.pos.z - STREET[1]) < 1.1); V.lid.rotation.x += ((lw ? -1.5 : 0) - V.lid.rotation.x) * Math.min(1, dt * 6);
     V.fly.forEach((f, i) => { f.visible = home && b >= HOUSE.bin + .5; if (f.visible) { const a = t * (2.6 + i * .7) + i * 2; f.position.set(BIN[0] + Math.cos(a) * (.16 + Math.sin(t * 3.1 + i) * .06), .72 + Math.sin(a * 1.7 + i) * .1, BIN[1] + .08 + Math.sin(a) * .15); } });
     for (const id in V.sinkDrip) {
@@ -279,7 +285,12 @@ export function initHouse(ctx) {
     for (const [c, P] of props) for (const k in P) { const o = P[k]; if (!o.userData.on || !c.root.visible) o.visible = false; o.userData.on = 0; }
   }
   return {
+<<<<<<< /tmp/tmp.5uNn8KRY33/me
     menu, act, onEvent, update, did, sinkShow: on => { if (V.dirty) V.dirty.visible = on; }, walkers: () => W.walkers(), ownProp: t => !!TOOL[t], leak: () => H && H.lk ? 1 + (H.lk.sv || 0) : 0, tidy: () => tidyOf(H), state: cur,
+=======
+    maid: { hold: k => { mh = k; }, draw: (c, dt, h, mode) => built && drawChar(c, dt, h, mode), prop: (c, k) => { if (!built) return null; frame(c); return prop(c, k); }, lid: () => { V.lidW = performance.now() + 2600; }, ROOMS, built: () => built },
+    menu, act, onEvent, update, did, walkers: () => W.walkers(), ownProp: t => !!TOOL[t], leak: () => H && H.lk ? 1 + (H.lk.sv || 0) : 0, tidy: () => tidyOf(H), state: cur,
+>>>>>>> /tmp/tmp.5uNn8KRY33/th
     block: (it, a) => { if (H && H.fr && it && it.id === 'fridge' && (a.id === 'eat' || a.id === 'drink')) { toast('التلاجة مش بتبرّد، الحاجة سخنت 🧊', 2600); return true; } return false; }, fridgeOff: () => !!(H && H.fr),
     fixer: W, _t: { set: o => { H = { ...cur(), ...o }; for (const k in o) if (o[k] === null) delete H[k]; net.set('daily/house', H); }, get: cur, callFixer, ROOMS, clean: r => clean(r, ++flow), tick, show, V },
   };

@@ -3,9 +3,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character, gateStep } from './character.js?v=210';
-import { dressGar } from './garments.js?v=210';
-import { clearArm, clearIdleArms, seatFeet, sitDown, standUp, risePose, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface, stride } from './body.js?v=210';
+import { Character, gateStep } from './character.js?v=211';
+import { dressGar } from './garments.js?v=211';
+import { clearArm, clearIdleArms, seatFeet, sitDown, standUp, risePose, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface, stride } from './body.js?v=211';
 
 // شخصيات واقعية (Quaternius Universal Base Characters - CC0) + الكرتونية القديمة
 export const MODELS = {
@@ -13,7 +13,7 @@ export const MODELS = {
   f: ['rb_f_1', 'rb_f_2', 'rb_f_3', 'rb_f_4', 'rb_f_5'],
 };
 // 👵👴 الحموات (نسخة 187): أربع شخصيات كبار في السن، مش بتظهر في اختيار الشخصية. الموديل نفسه من غير حركات، والحركات مستلفة من شخصيات اللعبة (نفس العضم)
-export const ELDERS = { rb_f_mm: .945, rb_f_mf: .925, rb_m_dm: .975, rb_m_df: .955 };
+export const ELDERS = { rb_f_mm: .945, rb_f_mf: .925, rb_m_dm: .975, rb_m_df: .955, rb_f_ma: .93 };
 export const thumbOf = name => 'icons/' + name.replace('mini_male_', 'm_').replace('mini_female_', 'f_') + '.png';
 const isReal = n => n && (n.startsWith('real_') || n.startsWith('rb_'));
 const isRb = n => n && n.startsWith('rb_');
@@ -622,7 +622,7 @@ export class Avatar extends Character {
     let str = 0;
     if (this.rb && dt > 0) {
       const P = this.root.position, o = this._wp || (this._wp = { x: P.x, z: P.z, v: 2.1 }), d = Math.hypot(P.x - o.x, P.z - o.z);
-      if (mode === 'walk') { if (d < .6) o.v += (THREE.MathUtils.clamp(d / dt, .6, 3.6) - o.v) * Math.min(1, dt * 7); str = 1 + .2 * THREE.MathUtils.clamp((o.v - .9) / 1.1, 0, 1.25); }
+      if (mode === 'walk') { if (d < .6) o.v += (THREE.MathUtils.clamp(d / dt, .6, 3.6) - o.v) * Math.min(1, dt * 7); str = 1 + .2 * THREE.MathUtils.clamp((o.v - .9) / 1.1, 0, 1.25); str *= this.strideMul || 1; }   // strideMul: خطوة أقصر (دادة سعاد)
       else o.v = 1.8;
       o.x = P.x; o.z = P.z;
     }
@@ -666,7 +666,7 @@ export class Avatar extends Character {
     if (mode === 'scared') { const h = Math.max(0, 1 - this._mt / .5); B.position.y = Math.abs(Math.sin(this._mt * 9)) * .2 * h; B.rotation.z = Math.sin(this.t * 25) * (.012 + .05 * h); if (this.rb && !this.noFx) this.fright(); }
     if (mode === 'wet') { B.rotation.z = Math.sin(this.t * 40) * .014; if (this.rb && !this.noFx) this.shiver(); }
     if (mode === 'slip') { if (this.rb) this.slipFall(); else B.position.y = .05; }
-    if (str > 1 && mode === 'walk' && !this._halt) { B.position.y -= .03 * (str - 1); stride(this, str); }
+    if (str && str !== 1 && mode === 'walk' && !this._halt) { B.position.y -= .03 * (str - 1); stride(this, str); }
     if (this._ease && this._ease.up) {
       const e = this._ease, P = this.root.position;
       if (this.pose || LYING.has(mode) || mode === 'slip' || Math.hypot(P.x - e.wx, P.z - e.wz) > 2.4 || (!SEATED.has(mode) && !standUp(this, e, dt))) this._ease = null;

@@ -3,7 +3,7 @@
 // والصلح بيبدأ باعتذار ليه معنى وبعده حاجة حلوة منك: وردة من الجنينة، حاجة سخنة، أكلة، أو تشيل عنه شغل البيت.
 // كل موبايل بيحسب مود صاحبه بس (daily/m/<uid>)، والغياب عمره ما بيزعّل حد.
 import * as THREE from 'three';
-import { MOOD, newMood, feel, stepMood, upset, sooth, moodTarget, cairo, clamp, hash } from './sim.js?v=210';
+import { MOOD, newMood, feel, stepMood, upset, sooth, moodTarget, cairo, clamp, hash } from './sim.js?v=211';
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const FREE = new Set(['idle', 'walk', 'hand']), LYING = new Set(['sleep', 'lie', 'nap']), STAND = new Set(['idle']);
@@ -80,6 +80,7 @@ export function initMood(ctx) {
     if (ev.type === 'hug' && mine && mine.z && mine.z.sv > 26) { const m = me(); if (FREE.has(m.mode)) { m.path = []; m.mode = 'idle'; } speak(pick(['لسه… مش دلوقتي', 'كلّمني الأول وبعدين نحضن'])); return true; }
     if (ev.type !== 'dl') return false; const g = ev.g, n = ev.name;
     if (ev.k === 'upset') { toast(`${n} ${vf(g, 'زعل', 'زعلت')} منك: ${WHY2[ev.w] || ''}. دوس علي${pron(g)} واعتذر`, 5000); return true; }
+    if (ev.k === 'mcalm') { if (mine && mine.z) { mine = { ...mine, z: { ...mine.z, sv: Math.max(8, mine.z.sv * .72) } }; save(true); } return true; }   // دادة سعاد هدّته شوية (نسخة 211)
     if (ev.k === 'peace') { peaceT = performance.now(); toast(`${n} ${vf(g, 'صفي', 'صفيت')} لك 💛`, 3000); if (mine) { mine = { ...mine, v: clamp(mine.v + 14, -100, 100) }; save(true); } return true; }
     if (ev.k === 'sorry') {
       const m = me(); if (FREE.has(m.mode)) { m.path = []; m.mode = 'idle'; if (!mine || !mine.z) { m.face(ev.x, ev.z); ctx.publish({ act: null, face: [ev.x, ev.z] }); } } if (!mine || !mine.z) return true;
@@ -203,6 +204,7 @@ export function initMood(ctx) {
     for (const c of ctx.allChars()) { if (!c.root.visible) { const r = roses.get(c); if (r) r.visible = false; continue; } const u = ctx.uidOf(c); pose(c, u && zOf(u), dt); }
   }
   return {
+    zOf, wish: u => { const z = zOf(u); return z && z.w || null; },
     act, menu, mateActions, onEvent, block, update, cold: () => { if (!cold()) return false; block({ id: 'mate' }, { id: 'hug' }); return true; }, face: faceOf, chore, good, ownProp: t => t === 'rose',
     _t: { get: () => mine, set: o => { mine = { ...mine, ...o }; for (const k in o) if (o[k] === null) delete mine[k]; save(true); }, setP: (u, o) => { R[u] = { ...newMood(now()), ...o }; }, hurt, tick, watch, cold, why: () => why, load: () => load },
   };

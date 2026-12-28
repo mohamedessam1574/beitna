@@ -1,0 +1,45 @@
+up 9301 /home/runner/work/beitna/beitna/games/new
+webkit 1 33s FPS home before a {"n":8,"med":884,"p95":1312,"p99":1312,"max":1312,"over100":8,"geo":651,"tex":71,"prog":52,"calls":73,"tri":120396}
+webkit 1 33s FPS home before b {"n":15,"med":524,"p95":1599,"p99":1599,"max":1599,"over100":15,"geo":613,"tex":76,"prog":44,"calls":257,"tri":81047}
+webkit 1 44s in the night
+webkit 1 65s FPS 01 a {"n":67,"med":462,"p95":1469,"p99":2498,"max":2498,"over100":54,"geo":1030,"tex":96,"prog":56,"calls":80,"tri":141406}
+webkit 1 65s FPS 01 b {"n":62,"med":451,"p95":1261,"p99":2819,"max":2819,"over100":55,"geo":1038,"tex":98,"prog":56,"calls":81,"tri":124321}
+webkit 1 65s ch1 knock
+webkit 1 78s FPS 02 a {"n":22,"med":600,"p95":826,"p99":1143,"max":1143,"over100":22,"geo":1039,"tex":107,"prog":59,"calls":90,"tri":154755}
+webkit 1 78s FPS 02 b {"n":19,"med":646,"p95":1416,"p99":1416,"max":1416,"over100":19,"geo":1053,"tex":109,"prog":59,"calls":110,"tri":132694}
+webkit 1 100s power cut
+webkit 1 148s table 17s
+webkit 1 151s FPS 03 a {"n":112,"med":637,"p95":846,"p99":885,"max":907,"over100":112,"geo":1056,"tex":103,"prog":59,"calls":133,"tri":137432}
+webkit 1 151s FPS 03 b {"n":119,"med":592,"p95":747,"p99":860,"max":860,"over100":119,"geo":1068,"tex":105,"prog":59,"calls":86,"tri":117243}
+webkit 1 216s door opens
+webkit 1 221s FPS 04 a {"n":89,"med":740,"p95":1024,"p99":1249,"max":1249,"over100":89,"geo":1060,"tex":104,"prog":59,"calls":109,"tri":139455}
+webkit 1 222s FPS 04 b {"n":75,"med":871,"p95":1420,"p99":3034,"max":3034,"over100":75,"geo":1077,"tex":106,"prog":59,"calls":118,"tri":132046}
+webkit 1 280s ch2 {"ch":2,"st":0,"caps":0,"cap":[],"docs":["note","lock","ticket"]}
+webkit 1 280s FPS 05 a {"n":50,"med":1149,"p95":1499,"p99":1699,"max":1699,"over100":50,"geo":1060,"tex":104,"prog":59,"calls":94,"tri":136296}
+webkit 1 280s FPS 05 b {"n":57,"med":1066,"p95":1194,"p99":1253,"max":1253,"over100":57,"geo":1077,"tex":106,"prog":59,"calls":95,"tri":130155}
+webkit 1 288s l1
+webkit 1 301s FPS 06 a {"n":27,"med":719,"p95":890,"p99":943,"max":943,"over100":27,"geo":1060,"tex":104,"prog":59,"calls":101,"tri":128428}
+webkit 1 301s FPS 06 b {"n":33,"med":625,"p95":833,"p99":963,"max":963,"over100":33,"geo":1077,"tex":106,"prog":59,"calls":94,"tri":130231}
+webkit 1 312s ok trk
+webkit 1 312s l2
+webkit 1 323s l3
+webkit 1 338s FPS 07 a {"n":44,"med":749,"p95":1131,"p99":1284,"max":1284,"over100":44,"geo":1061,"tex":106,"prog":59,"calls":100,"tri":157336}
+webkit 1 338s FPS 07 b {"n":54,"med":700,"p95":995,"p99":1218,"max":1218,"over100":54,"geo":1077,"tex":106,"prog":59,"calls":102,"tri":131151}
+webkit 1 346s nosel mir got null when false ok shw
+webkit 1 373s ok mir norun shw held=false cur=true sel=unhide cap=null hk=0 pg=false when=false
+webkit 1 387s l4 {"ch":2,"st":0,"caps":0,"cap":[],"mir":1,"docs":["note","lock","ticket","l1","l2","clk","l3","l4"]}
+webkit 1 393s   retry behind nosel behind got unhide when false
+webkit 1 402s   retry behind nosel behind got unhide when false
+webkit 1 410s   retry behind nosel behind got unhide when false
+webkit 1 417s   retry behind nosel behind got unhide when false
+webkit 1 425s   retry behind nosel behind got unhide when false
+webkit 1 432s   retry behind nosel behind got unhide when false
+webkit 1 440s   retry behind nosel behind got unhide when false
+webkit 1 447s   retry behind nosel behind got unhide when false
+webkit 1 455s   retry behind nosel behind got unhide when false
+webkit 1 456s FAIL step behind {"ch":2,"st":0,"W":["walk",5.4,-1.2],"docs":"note,lock,ticket,l1,l2,clk,l3,l4","me":[5.9,-5.1],"sel":"unhide","say":"محمد لقى ورقة. افتحي الدفتر وشوفي النص بتاعك","goal":"في حاجة ورا صورة الفرح","fl":{"by":"a","on":1},"bat":0.654,"pg":false,"hide":"sh","capt":null,"stuck":false}
+webkit 1 457s FPS fail a {"n":154,"med":693,"p95":1142,"p99":1598,"max":1784,"over100":154,"geo":1062,"tex":109,"prog":59,"calls":90,"tri":127832}
+webkit 1 457s FPS fail b {"n":179,"med":673,"p95":761,"p99":1027,"max":1166,"over100":179,"geo":1077,"tex":106,"prog":59,"calls":87,"tri":132093}
+webkit 1 460s errs a []
+webkit 1 460s errs b []
+webkit 1 460s DONE

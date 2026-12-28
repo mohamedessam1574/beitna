@@ -1,0 +1,19 @@
+name: link
+on: { push: { branches: [wip-link] } }
+permissions: { contents: read }
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash ci/ios-build.sh iphonesimulator /tmp/sim/Beitna.app
+      - run: bash ci/link-ios.sh /tmp/sim/Beitna.app 2>&1 </dev/null
+      - uses: actions/upload-artifact@v4
+        with: { name: ios, path: out }
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash ci/android-build.sh /tmp/debug.apk "" debug && mkdir -p out && timeout 900 bash ci/link-and.sh /tmp/debug.apk out 2>&1 </dev/null

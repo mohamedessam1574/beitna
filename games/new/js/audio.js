@@ -48,11 +48,10 @@ async function wake() {
   for (const d of [0, 200, 500, 1000, 1800, 3000]) {
     if (d) await sleep(d); if (id !== wk || document.hidden) return;
     if (await ticking()) { sick = 0; return; }
-    if (id !== wk || document.hidden) return; const c = ctx;
+    if (id !== wk || document.hidden) return; const c = ctx; if (d > 200) sick = 1;   // محاولتين ومفيش: اللمسة الجاية تعمل محرّك جديد
     if (c.state === 'running') await soon(c.suspend(), 300);   // بيقول شغال ووقته واقف: نقفله ونفتحه
     if (c === ctx && !document.hidden) await soon(c.resume(), 400);
   }
-  if (id === wk && !await ticking()) sick = 1;
 }
 function rebuild() {
   const old = ctx; if (!build()) { ctx = old; return; } gone = sick = 0; wk++;

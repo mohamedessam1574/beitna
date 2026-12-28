@@ -2,8 +2,8 @@
 // والبطانية قماش بيتفرد عليها ويتشدّ لحد كتفها، والزقّة على المرجيحة بتمشي مع حركة المرجيحة نفسها.
 // السجل couple/care فيه مين ومين وإمتى بدأ، فالموبايلين بيرسموا نفس اللحظة. الأرقام (الشبع والحب) لسه في kitchen.js.
 import * as THREE from 'three';
-import { UP, clamp, S, mix, curve, angd, fwd, left, at, turn, spine, hips, head, look, arm, place, onBody, faceSet } from './duorig.js?v=231';
-import { initDuo } from './duo.js?v=231';
+import { UP, clamp, S, mix, curve, angd, fwd, left, at, turn, spine, hips, head, look, arm, place, onBody, faceSet } from './duorig.js?v=232';
+import { initDuo } from './duo.js?v=232';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), sin = Math.sin, cos = Math.cos, PI = Math.PI;
 const mul = (a, k) => V().copy(a).multiplyScalar(k), n = v => v.normalize();
@@ -55,18 +55,18 @@ export function initCare(ctx) {
     faceSet(A, { smile: 1.15 - .9 * blow, kiss: .85 * blow, jaw: .25 * op * (1 - blow) + .02, lid: .12, sad: 0, mad: 0 });   // اللي بيأكّل بيفتح بُقه معاها من غير ما ياخد باله
     // الطبق على كفه الشمال وبيقرّبه تحت المعلقة عشان متنقطش
     const wa = S(t / .35);
-    arm(A, 'L', C.clone().addScaledVector(UP, -.012), n(mul(F, .8).addScaledVector(l, -.6)), UP, n(mul(l, .7).addScaledVector(F, -.25).addScaledVector(UP, -.5)), .2, wa);
+    arm(A, 'L', C.clone().addScaledVector(UP, -.034), n(mul(F, .8).addScaledVector(l, -.6)), UP, n(mul(l, .7).addScaledVector(F, -.25).addScaledVector(UP, -.5)), .06, wa);
     const sc = S(uu / .12) * (1 - S((uu - .42) / .16)), rest = C.clone().addScaledVector(l, -.1).addScaledVector(F, -.02).add(V(0, .115 - .035 * sc * Math.abs(sin(uu * 7)), 0)).addScaledVector(F, .025 * sc * sin(uu * 9));
     const d0 = n(V(0, -.8, 0).addScaledVector(l, .5).addScaledVector(F, .3)), to = n(M.clone().sub(at(A, 'R_UpperArm')).setY(0)).addScaledVector(UP, .02).normalize();
     const h = rest.clone(), d = d0.clone();
     if (blow > 0) { const mA = mouth(A), dd = n(mul(l, .75).addScaledVector(F, .25)); h.lerp(mA.clone().addScaledVector(F, .1).addScaledVector(dd, -.15).addScaledVector(UP, -.035), blow); d.lerp(dd, blow).normalize(); }
-    if (rc > 0) { const q = M.clone().addScaledVector(to, -.158).addScaledVector(UP, -.012 + .02 * curve(uu, [[tin, 0], [tin + .16, 1], [tin + .3, 0]])); if (plane) { const w = sin(rc * PI); q.addScaledVector(l, .07 * w * sin(t * 8)).addScaledVector(UP, .05 * w * cos(t * 6.5)); } h.lerp(q, rc); h.y += .05 * sin(rc * PI); d.lerp(to, rc).normalize(); }
+    if (rc > 0) { const q = M.clone().addScaledVector(to, r.h === 'fries' ? -.092 : -.158).addScaledVector(UP, -.012 + .02 * curve(uu, [[tin, 0], [tin + .16, 1], [tin + .3, 0]])); if (plane) { const w = sin(rc * PI); q.addScaledVector(l, .07 * w * sin(t * 8)).addScaledVector(UP, .05 * w * cos(t * 6.5)); } h.lerp(q, rc); h.y += .05 * sin(rc * PI); d.lerp(to, rc).normalize(); }
     const fin0 = mul(l, .75).addScaledVector(F, .5), fin = n(fin0.addScaledVector(d, -fin0.dot(d) * .4)), pR = n(mul(l, -.7).addScaledVector(F, -.2).addScaledVector(UP, -.55 + .25 * rc));
     if (wipe > 0) {   // بيمسح جنب بُقها بصباعه، والمعلقة سايبها في الطبق
       const lb = left(B), Fb = fwd(B), sg = lb.dot(l) > 0 ? -1 : 1, W = at(B, 'Head').addScaledVector(Fb, .075).addScaledVector(lb, sg * (.075 + .008 * sin(t * 7))).addScaledVector(UP, -.02);
       arm(A, 'R', h.clone().lerp(W, wipe), n(mul(UP, .8).addScaledVector(F, .45)), n(mul(lb, -sg).addScaledVector(F, .25)), pR, mix(.72, .22, wipe), wa);
     } else arm(A, 'R', h, fin, n(V(0, -.6, 0).addScaledVector(F, -.5)), pR, .72, wa);
-    A._spoon = { d, rest: wipe > .02 ? C.clone().addScaledVector(l, -.045).addScaledVector(UP, .035) : null, rd: n(mul(l, .85).addScaledVector(F, .35).addScaledVector(UP, -.12)), plate: C };
+    A._spoon = { mor: !last && uu > .34 && uu < tin + .02, d, rest: wipe > .02 ? C.clone().addScaledVector(l, -.045).addScaledVector(UP, .035) : null, rd: n(mul(l, .85).addScaledVector(F, .35).addScaledVector(UP, -.12)), plate: C };
     // إيديها: كف تحت دقنها، أو على معصمه، أو مضمومة قدام صدرها
     const Fb = fwd(B), lb = left(B), nB = neck(B), hs = curve(uu, [[tin - .75, 0], [tin - .3, 1], [tin + .25, 1], [tin + .75, 0]]) * (last ? 0 : 1);
     if (v === 1) { const as = lb.dot(l) > 0 ? 'R' : 'L', g1 = as === 'L' ? 1 : -1, wr = at(A, 'R_Hand').addScaledVector(UP, -.03).addScaledVector(lb, g1 * .02); arm(B, as, wr, n(V().copy(UP).addScaledVector(lb, -g1 * .6).addScaledVector(Fb, .3)), n(V().copy(Fb).addScaledVector(lb, -g1 * .5).addScaledVector(UP, .3)), n(mul(lb, g1).addScaledVector(UP, -.9)), .5, hs); }

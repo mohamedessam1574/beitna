@@ -1,20 +1,21 @@
 // 🧽 شغل البيت بجد (نسخة 213): مواعين، وغسيل، وسقي، وشواية. كل شغلانة ملف لوحدها، وهنا المشترك بينهم: الكاميرا من عينيك، والصباع، والشاشة،
 // والإرسال لحبيبك. بنبعت اللي إيدك عملته بس (نص قصير)، وكل موبايل بيعمل نفس الشغلانة عنده بنفس الحساب، فالاتنين شايفين نفس الحاجة.
 import * as THREE from 'three';
-import { ckCss } from './ckcss.js?v=231';
-import { V, cl, sm, unhold, EYE } from './chorelib.js?v=231';
-import { initDish } from './dish.js?v=231';
-import { initWash } from './wash.js?v=231';
-import { initLine } from './line.js?v=231';
-import { initFold } from './fold.js?v=231';
-import { initWater } from './water.js?v=231';
-import { initBbq } from './bbq.js?v=231';
+import { ckCss } from './ckcss.js?v=232';
+import { V, cl, sm, unhold, EYE } from './chorelib.js?v=232';
+import { initDish } from './dish.js?v=232';
+import { initWash } from './wash.js?v=232';
+import { initLine } from './line.js?v=232';
+import { initFold } from './fold.js?v=232';
+import { initWater } from './water.js?v=232';
+import { initBbq } from './bbq.js?v=232';
+import { initCook } from './cook.js?v=232';
 
 export function initChores(ctx) {
   const { world, sfx } = ctx;
   const lib = { ...ctx, W: (o, x, y, z) => o.localToWorld(V(x, y, z)) };
-  const MOD = { dishes: () => initDish(lib), wash: () => initWash(lib), line: () => initLine(lib), fold: () => initFold(lib), water: () => initWater(lib), bbq: () => initBbq(lib) };
-  const KEY = { 'dishes:ksink': 'dishes', 'laundry:washer': 'wash', 'hang:clothes': 'line', 'gather:clothes': 'line', 'fold:ftable': 'fold', 'water:flowers': 'water', 'water:plant1': 'water', 'bbq:bbq': 'bbq' }, MODE = { dishes: ['dishes'], wash: ['laundry'], line: ['hang', 'gather'], fold: ['fold'], water: ['water'], bbq: ['bbq'] };
+  const MOD = { dishes: () => initDish(lib), wash: () => initWash(lib), line: () => initLine(lib), fold: () => initFold(lib), water: () => initWater(lib), bbq: () => initBbq(lib), cook: () => initCook(lib) };
+  const KEY = { 'dishes:ksink': 'dishes', 'laundry:washer': 'wash', 'hang:clothes': 'line', 'gather:clothes': 'line', 'fold:ftable': 'fold', 'water:flowers': 'water', 'water:plant1': 'water', 'bbq:bbq': 'bbq' }, MODE = { dishes: ['dishes'], wash: ['laundry'], line: ['hang', 'gather'], fold: ['fold'], water: ['water'], bbq: ['bbq'], cook: ['cook'] };
   const mods = {}, mod = k => mods[k] || (mods[k] = MOD[k]());
   let sess = null;
   const keyOf = (kind, id) => KEY[kind + ':' + id];
@@ -72,6 +73,7 @@ export function initChores(ctx) {
 
   /* ================= شاشتي ================= */
   function start(k) {
+    if (sess && sess.quit) sess.quit();   // شغلانة لسه مفتوحة بتتقفل الأول، عشان الكلام ميبقاش فوق بعضه
     const M = mod(k); if (!M.open(ctx.me(), k)) return Promise.resolve({ stars: 2 });
     return new Promise(res => {
       ckCss(); C.on = 0; C.dt = 0; let over = 0, dirty = true, pubT = 0, warnT = 0, dn = null;
@@ -87,10 +89,10 @@ export function initChores(ctx) {
       $('.ck-x').onclick = () => { sfx('click'); close({ stars: 0, quit: true }); };
       const key = e => { if (!over && M.key && M.key(e)) e.preventDefault(); }; addEventListener('keydown', key);
       sess = {
-        k, sent(now) { dirty = true; if (now) pubT = 0; }, buzz,
+        quit: () => close({ stars: 0, quit: true }), k, sent(now) { dirty = true; if (now) pubT = 0; }, buzz,
         say(t, gap = 700) { if (performance.now() - warnT < gap) return; warnT = performance.now(); put(say, t); say.classList.remove('on'); void say.offsetWidth; say.classList.add('on'); },
         frame(dt) {
-          C.dt += dt; if (!MODE[k].includes(ctx.me().mode) || !ctx.me().pose) return close({ stars: 0, quit: true });
+          C.dt += dt; if (ctx.burning && ctx.burning()) return close({ stars: 0, quit: true }); if (!MODE[k].includes(ctx.me().mode) || !ctx.me().pose) return close({ stars: 0, quit: true });
           put(title, M.title()); const f = Math.round(cl(M.prog(), 0, 1) * 100); if (bar._v !== f) { bar._v = f; bar.style.transform = `scaleX(${f / 100})`; } put(hint, over ? '' : M.hint());
           if ((pubT -= dt) <= 0 && dirty) { dirty = false; pubT = .28; ctx.publish({ chr: k + '|' + M.enc() }); }
         },
@@ -111,6 +113,7 @@ export function initChores(ctx) {
     if (it.id === 'ftable') it.actions = [{ id: 'fold', label: mod('fold').ready() ? 'طبّق الغسيل 👚' : 'طبّق الغسيل (لمّه من على الحبل الأول)' }];
   }
   return {
+    cook: () => mod('cook'),
     update, camera, start, keyOf, busyBy, on: () => !!sess, menu, wash: () => mod('wash').state(), washLeft: () => mod('wash').left(), foldReady: () => mod('fold').ready(), wetReady: id => mod('water').ready(id), showClothes: v => mod('line').show(v),
     first: (k, kind, id) => { const M = mod(k); M.mode = kind; M.id = id; return k + '|' + (M.first ? M.first() : ''); },
     owns: c => (sess && c === ctx.me()) || Object.values(watching).some(w => w.c === c), warm: k => { const M = mod(k); M.warm && M.warm(); },

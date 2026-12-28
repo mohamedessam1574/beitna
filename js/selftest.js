@@ -20,7 +20,7 @@ export async function run(c) {
     c.kitchen.act('plate');
     await until(() => H().startsWith('plate:eggs'), 20000, 'plated'); log('✓ plated', H());
     await btn('eat');
-    await until(() => H() === 'empty', 20000, 'ate'); log('✓ ate, hunger', Math.round(c.kitchen.hunger()));
+    await until(() => (H() || '').startsWith('empty'), 20000, 'ate'); log('✓ ate, hunger', Math.round(c.kitchen.hunger()));
     await btn('sink');
     await until(() => H() === '-', 20000, 'washed'); log('✓ washed plate');
     // 2) شاي
@@ -61,7 +61,7 @@ export async function run(c) {
     await until(() => c.world.items.mate.actions.some(a => a.id === 'feed'), 3000, 'feed action');
     await btn('feed');
     await until(() => c.me().mode === 'feedp', 20000, 'feeding'); log('✓ feeding pose');
-    await until(() => H() === 'empty', 20000, 'fed'); log('✓ fed partner');
+    await until(() => (H() || '').startsWith('empty'), 20000, 'fed'); log('✓ fed partner');
     await btn('drop');
     c.kitchen.act('coffee'); await until(() => H() === 'cup:coffee', 20000, 'coffee'); await btn('give');
     await until(() => H() === '-', 20000, 'gave'); log('✓ gave coffee');

@@ -1,12 +1,13 @@
 import * as THREE from 'three';
-import { mkTank, mkFountain } from './wish.js?v=231';
+import { mkTank, mkFountain } from './wish.js?v=232';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as T from './textures.js?v=231';
-import { sinkTop } from './sink.js?v=231';
-import { makeLine, foldTable } from './cloth.js?v=231';
-import { washerObj } from './wash.js?v=231';
-import { flowerBed } from './garden.js?v=231';
-import { bbqObj } from './bbq.js?v=231';
+import * as T from './textures.js?v=232';
+import { sinkTop } from './sink.js?v=232';
+import { hobTop, HOB } from './hob.js?v=232';
+import { makeLine, foldTable } from './cloth.js?v=232';
+import { washerObj } from './wash.js?v=232';
+import { flowerBed } from './garden.js?v=232';
+import { bbqObj } from './bbq.js?v=232';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -158,10 +159,9 @@ const F = {
       box(k, .11, .022, .016, M('#2b2b2b'), 0, -.011, 0); k.rotation.x = Math.PI / 2;
     }
     if (kind === 'stove') {
-      box(g, .62, .02, .55, M('#111', { roughness: .2 }), 0, .91, 0);
-      [[-.15, -.12], [.15, -.12], [-.15, .13], [.15, .13]].forEach(([x, z]) => cyl(g, .08, .08, .01, M('#444'), x, .93, z, 16));
+      hobTop(g, w, { box, M, mesh });
       box(g, .6, .4, .01, M('#222', { roughness: .2 }), 0, .25, .32);
-      const pot = cyl(g, .11, .1, .14, M('#b0b6bb', { metalness: .7, roughness: .3 }), -.15, .94, .13, 16);   // على العين اللي قدام عشان الإيد توصلها من غير ما تتمط
+      const pot = cyl(g, .11, .1, .14, M('#c3c8cc', { metalness: .55, roughness: .24 }), HOB.main[0], HOB.grate, HOB.main[1], 16); pot.userData.mv = pot.userData.noBatch = 1;   // على العين اللي قدام عشان الإيد توصلها من غير ما تتمط
       g.userData.pot = pot;
     }
     return g;
@@ -955,7 +955,7 @@ function placeShopItem0(world, id) {
   }
   if (id === 'car' && world.loadProp) {
     const g = new THREE.Group();
-import('./car.js?v=231').then(m => { const c = world.myCar = m.buildCar({ color: '#8f1d22' }); g.add(c.root); world.dressCar && world.dressCar(); world.lookCar && world.lookCar(); c.root.traverse(o => { if (o.isMesh) { o.userData.item = 'car'; world.pickables.push(o); } }); });   // عربيتكم الحقيقية (نسخة 154)
+import('./car.js?v=232').then(m => { const c = world.myCar = m.buildCar({ color: '#8f1d22' }); g.add(c.root); world.dressCar && world.dressCar(); world.lookCar && world.lookCar(); c.root.traverse(o => { if (o.isMesh) { o.userData.item = 'car'; world.pickables.push(o); } }); });   // عربيتكم الحقيقية (نسخة 154)
     box(g, 1.7, .02, 3.6, M('#333'), 0, 0, 0, false).visible = false;
     add(g, 12.3, 12.8, Math.PI, [2.1, 4.9], { id: 'car', name: 'العربية 🚗', actions: [{ id: 'drive', label: 'اركب 🚗' }, { id: 'garage', label: 'الجراج' }], spots: [{ ax: 1.4, az: 0, px: .4, pz: -.1, py: .3, ry: 0 }] });
     return;

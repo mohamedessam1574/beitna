@@ -1,12 +1,15 @@
 // 🍳 المطبخ بجد: تطبخ بخطوات (التلاجة ← الرخامة ← البوتاجاز)، الأكل يستوي بوقت وممكن يتحرق،
 // تغرفه في طبق وتشيله في إيدك، وتأكّل حبيبك بالمعلقة. وكمان شاي وقهوة، غطا لو نام، وببرونة للنونة.
-import { basket } from './cloth.js?v=231';
-import { phTag, phFill } from './albumph.js?v=231';
-import { K } from './kind.js?v=231';
+import { basket } from './cloth.js?v=232';
+import { phTag, phFill } from './albumph.js?v=232';
+import { K } from './kind.js?v=232';
 import * as THREE from 'three';
-import { initCare, FEED, GIVE, COVER } from './care.js?v=231';
-import { initChop } from './chop.js?v=231';
-import { grillPlate } from './bbq.js?v=231';
+import { initCare, FEED, GIVE, COVER } from './care.js?v=232';
+import { initChop } from './chop.js?v=232';
+import { grillPlate } from './bbq.js?v=232';
+import { fresh, pack, unpack, forecast, step, offAt, burnt } from './recipe.js?v=232';
+import { plated, emptyPlate, eatSpoon, rawBowl } from './ware.js?v=232';
+import { initDine, NB, PER, SLOT } from './dine.js?v=232';
 
 export const DISHES = {
   eggs: { n: 'بيض مقلي', ic: '🍳', ing: ['🥚', '🧈'], chop: false, cook: 30, h: 30, food: '#f4d25a', bits: ['#ffffff', '#f0a92a'], raw: ['#f3ead8', '#f7e07a'] },
@@ -57,9 +60,11 @@ export function initKitchen(ctx) {
   setInterval(updatePill, 10000);
 
   /* =================== حالة الحلة =================== */
-  const potState = () => !pot ? null : now() < pot.ready ? 'cooking' : now() < pot.burn ? 'ready' : 'burnt';
+  const potState = () => !pot ? null : now() >= pot.burn ? 'burnt' : now() < pot.ready ? 'cooking' : 'ready';
+  const cook = () => { const c = ctx.chores && ctx.chores(); return c ? c.cook() : null; };
+  const cooker = () => { const c = ctx.chores && ctx.chores(); return c && c.busyBy('cook', ctx.mateChores()); };   // حد واقف على البوتاجاز دلوقتي
   const secsLeft = () => pot ? Math.max(0, Math.ceil((pot.ready - now()) / 1000)) : 0;
-  const parse = h => { if (!h) return null; const [t, d, q, b] = h.split(':'); return { t, d, q: +q || 0, b: +b || 0 }; };
+  const parse = h => { if (!h) return null; const [t, d, q, b, g] = h.split(':'); return { t, d, q: +q || 0, b: +b || 0, g: g ? +g : 1 }; };
   const hold = () => parse(st().hold);
   const setHold = h => ctx.publish({ hold: h || null });
   const pron = g => g === 'f' ? 'ها' : 'ه';
@@ -88,9 +93,7 @@ export function initKitchen(ctx) {
       const a = [];
       if (h && (h.t === 'ingr' || h.t === 'chop')) a.push(A('potput', `حط ال${DISHES[h.d]?.n || 'أكل'} على النار 🔥`));
       if (!ps) a.push(A('cook', 'اطبخ أكلة 🍳'));
-      else if (ps === 'cooking') { const d = DISHES[pot.dish]; a.push(A('wait', `${d.ic} ${d.n} بيستوى… فاضل ${secsLeft()} ثانية ⏳`, { disabled: true }), A('stir', 'قلّب 🥄')); }
-      else if (ps === 'ready') { const d = DISHES[pot.dish]; a.push(A('plate', `اغرف ال${d.n} في طبق 🍽️`), A('stir', 'قلّب 🥄 (يستحمل شوية كمان)')); }
-      else a.push(A('trash', 'ارمي الأكل المحروق 🗑️'));
+      else { const d = DISHES[pot.dish], by = cooker(), nm = `ال${d.n}`; if (by) a.push(A('wait', `${by.name || 'حبيبك'} على البوتاجاز دلوقتي 🍳`, { disabled: true })); else if (ps === 'burnt') a.push(A('trash', 'ارمي الأكل المحروق 🗑️')); else if (ps === 'ready') a.push(A(ctx.fast ? 'plate' : 'stir', `${nm} استوت، اغرفها 🍽️`)); else { const l = pot.ready - now() < 9e5 ? ` · فاضل ${secsLeft()} ث` : ''; a.push(A('stir', l ? `${d.ic} شوف ${nm}${l}` : `كمّل ${nm} ${d.ic}`)); } }
       I.stove.actions = [...a, ...drinks];
     }
     if (I.kcounter) I.kcounter.actions = h && h.t === 'ingr' ? [A('chop', 'قطّع المكونات 🔪')] : [A('cook', 'اطبخ أكلة 🍳')];
@@ -141,7 +144,11 @@ export function initKitchen(ctx) {
       then && then(sp);
     }, { act: pose, obj: itemId, sp: 0 });
   }
+  // ألوان الأكل والبوتاجاز بتتجهّز في الخلفية أول ما حد يفكر يطبخ، فالطبق ميبانش ناقص أول مرة (نسخة 232)
+  let wf = null; const warmFood = () => { if (wf || ctx.fast || !ctx.prep) return; wf = ['eggs', 'molokhia', 'koshary'].map(d => plated(d, {})); wf.push(rawBowl('molokhia', false), rawBowl('eggs', false), eatSpoon('koshary'), eatSpoon('eggs')); wf.forEach(o => ctx.prep(o)); const c = cook(); c && c.warm && c.warm(); };
+  const foodNear = () => pot || table || [hold(), ...[...ctx.others().values()].map(o => o.data?.on ? parse(o.data.hold) : null)].some(h => h && ['ingr', 'chop', 'plate'].includes(h.t));
   function openRecipes() {
+    warmFood();
     const ps = potState();
     if (ps === 'burnt') return toast('في أكل محروق على النار، ارميه الأول 🗑️');
     if (ps) return toast(`في ${DISHES[pot.dish].n} على النار لسه ${DISHES[pot.dish].ic}`);
@@ -187,6 +194,38 @@ export function initKitchen(ctx) {
   }
   function potPut(k, q, tok) {
     const d = DISHES[k]; if (!d) return;
+    if (ctx.burning && ctx.burning()) return toast('طفّوا الحريقة الأول 🔥');
+    if (potState()) { toast('الحلة مشغولة دلوقتي ⏳'); return; }
+    if (ctx.fast || !cook()) return potFast(k, q, tok);
+    goPose('stove', 'cook', async () => {
+      const S = fresh(k, q), t0 = now(), F = 4e9, r = await net.tx('kitchen/pot', cur => cur ? undefined : { dish: k, by: uid(), name: myName(), g: myG(), start: t0, ready: t0 + F, burn: t0 + F, q, st: 0, s: pack(S), t0 });
+      if (!alive(tok, 'cook')) return; if (!r.committed) { toast('في حد سبقك وحط حاجة على النار 😅'); ctx.goIdle(); return; }
+      setHold(null); ctx.story && ctx.story.count && ctx.story.count('cook'); session(S, tok);
+    });
+  }
+  // الوقفة على البوتاجاز: من أول لفّة المفتاح لحد الغرف
+  let lastSave = null;
+  const potSaved = S => { if (!pot) return; const t = now(), f = forecast(S), x = { ready: t + Math.round(f.ready * 1000), burn: t + Math.round(f.burn * 1000), s: pack(S), t0: t }; lastSave = x.s; net.update('kitchen/pot', x); };
+  async function session(S, tok) {
+    const C = ctx.chores(), M = C.cook(); M.arg = { S }; lastSave = ''; ctx.publish({ chr: C.first('cook', 'cook', 'stove') }); ctx.setBusy(true); const r = await C.start('cook'); ctx.setBusy(false); if (me().mode === 'cook') ctx.goIdle(); lastSave = null;
+    if (r.served) {
+      const k = S.k, d = DISHES[k]; await net.set('kitchen/pot', null); setHold(`plate:${k}:${r.q}:0:${(r.g ?? 1).toFixed(1)}`); if (ctx.did) { ctx.did('plate'); ctx.did('cook'); }
+      ctx.reward({ coins: 25 + r.q * 5, xp: 25 }, `${d.ic} ال${d.n} في الطبق! +${25 + r.q * 5} ج`); ctx.completeTask('cook');
+      setTimeout(() => toast(K.fr ? 'حطه على السفرة عشان تاكلوا، أو كُله انت 🍽️' : mate() ? 'روح لحبيبك ودوس عليه عشان تأكّله 🥄❤️ أو حطه على السفرة' : 'كُله انت، أو حطه على السفرة 🍽️', 3500), 1800); return;
+    }
+    const n = r.S || M.state(); if (!n) return;
+    if (n.i === 0 && !Object.keys(n.f).length && !n.oil && !n.wat) { await net.set('kitchen/pot', null); setHold(DISHES[n.k].chop ? `chop:${n.k}:${n.q}` : 'ingr:' + n.k); return toast('المكونات في إيدك، كمّل وقت ما تحب 🍳', 2300); }
+    lastSave = ''; potSaved(n); lastSave = null; const f = forecast(n);
+    if (burnt(n)) toast('الأكل اتحرق 💨 ارميه من على البوتاجاز', 3000); else if (n.a > .5) toast(f.ready < 9e4 && f.ready > 0 ? `سبتها على النار، هتستوي بعد ${Math.ceil(f.ready)} ثانية. متتأخرش عشان متتحرقش 🔥` : 'النار والعة على الأكل، متسيبهاش كتير 🔥', 3500);
+  }
+  function resume(tok) {
+    if (!pot) return; const by = cooker(); if (by) return toast(`${by.name || 'حبيبك'} على البوتاجاز دلوقتي 🍳`);
+    goPose('stove', 'cook', async () => { await wait(350); if (!alive(tok, 'cook')) return; if (!pot || potState() === 'burnt' || cooker()) return ctx.goIdle(); const S = cook().state() || unpack(pot.s) || legacy(); session(S, tok); });
+  }
+  // أكل اتحط من نسخة قديمة: كأنه وصل لآخره
+  const legacy = () => { const S = fresh(pot.dish, pot.q || 2); S.i = offAt(S.k); S.a = 1.9; S.T = 1; S.sa = .8; S.oil = 1; RAW(S); return S; }, RAW = S => { const L = { eggs: ['egg'], fries: ['potato'], pasta: ['onion', 'tomato', 'pasta'], molokhia: ['chicken', 'leaf'], soup: ['onion', 'potato'], koshary: ['rice'] }[S.k] || []; L.forEach(k => { S.f[k] = [1, 1, 0]; }); if (S.k === 'eggs') S.eg = 2; if (['molokhia', 'soup'].includes(S.k)) S.wat = S.w0 = .8; if (S.k === 'pasta') { S.w0 = 1; S.wat = .2; } };
+  function potFast(k, q, tok) {
+    const d = DISHES[k]; if (!d) return;
     if (potState()) { toast('الحلة مشغولة دلوقتي ⏳'); return; }
     goPose('stove', 'cook', async () => {
       sfx('switch', { at: at('stove'), vol: .5 });
@@ -201,7 +240,7 @@ export function initKitchen(ctx) {
     });
   }
   function stir(tok) {
-    if (!pot || potState() === 'burnt') return;
+    if (!pot || potState() === 'burnt') return; if (!ctx.fast && cook()) return resume(tok);
     goPose('stove', 'cook', async () => {
       await wait(2600); if (!alive(tok, 'cook')) return;
       let added = false;
@@ -211,6 +250,7 @@ export function initKitchen(ctx) {
     });
   }
   function plateUp(tok) {
+    if (!ctx.fast && cook()) return resume(tok);
     if (potState() !== 'ready') return toast(potState() === 'cooking' ? `لسه ${secsLeft()} ثانية ⏳` : 'مفيش أكل جاهز');
     const h = hold(); if (h) return toast('إيدك مشغولة، خلّص اللي معاك الأول ✋');
     goPose('stove', 'cook', async () => {
@@ -231,7 +271,7 @@ export function initKitchen(ctx) {
   function trash(tok) {
     goPose('stove', 'cook', async () => {
       await wait(1500); if (!alive(tok, 'cook')) return;
-      await net.tx('kitchen/pot', cur => cur && now() >= cur.burn ? null : undefined);
+      await net.tx('kitchen/pot', cur => cur && now() >= cur.burn ? null : undefined); setTimeout(() => !pot && toast('اطفي النار دايماً قبل ما تسيب البوتاجاز 🔥', 2500), 2600);
       sfx('squash', { at: at('stove'), vol: .5 });
       ctx.goIdle(); toast('رميت المحروق 🗑️ المرة الجاية خلّي بالك 😅');
     });
@@ -286,30 +326,42 @@ export function initKitchen(ctx) {
       me().face(tb.x, tb.z); me().act('give'); ctx.publish({ act: 'give', obj: null, face: [tb.x, tb.z] });
       sfx('cutlery', { at: { x: tb.x, z: tb.z } });
       await wait(1200); if (!alive(tok, 'give')) return;
-      const r = await net.tx('kitchen/table', cur => cur ? undefined : { dish: h.d, by: uid(), name: myName(), g: myG(), q: h.q, n: K.fr ? 6 : 2, t: now() });
+      const r = await net.tx('kitchen/table', cur => cur ? undefined : { dish: h.d, by: uid(), name: myName(), g: myG(), q: h.q, n: K.fr ? 6 : 2, gr: h.g || 1, t: now() });
       ctx.goIdle();
       if (!r.committed) return toast('السفرة عليها أكل 🍽️');
       setHold(null);
       toast('الأكل على السفرة 🍽️ اقعدوا اتغدّوا سوا!', 3000);
     });
   }
-  // لما تقعد على السفرة وعليها أكل بتاكل منه
+  // لما تقعد على السفرة وعليها أكل: الطبق قدامك وبتاكل منه لقمة لقمة لحد ما يخلص (نسخة 232)
+  const setDn = v => ctx.publish({ dn: v || null });
   function onDine() {
-    const tok = ++flow;
+    const tok = ++flow, P = ctx.fast ? 260 : PER * 1000, step = ctx.fast ? 300 : 2300;
     setTimeout(async () => {
       if (!alive(tok, 'dine') || !table) return;
-      let got = null;
-      const r = await net.tx('kitchen/table', cur => { if (!cur || !(cur.n > 0)) return undefined; got = cur; return cur.n > 1 ? { ...cur, n: cur.n - 1, ...(K.fr ? { e: { ...(cur.e || {}), ['s' + (st().sp || 0)]: 1 } } : {}) } : null; });
+      let got = null; const seat = 's' + (st().sp || 0);
+      const r = await net.tx('kitchen/table', cur => { if (!cur || !(cur.n > 0)) return undefined; got = cur; return cur.n > 1 ? { ...cur, n: cur.n - 1, ...(K.fr ? { e: { ...(cur.e || {}), [seat]: 1 } } : {}) } : null; });
       if (!r.committed || !got) return;
-      const d = DISHES[got.dish];
-      addFood(uid(), d.h + (got.q || 0) * 3);
-      ctx.ate && ctx.ate(got.dish, { by: got.by === uid() ? null : got.name, old: now() - (got.t || 0) > 8 * 3600e3 });
-      ctx.flyEmoji(me(), '😋');
-      toast(`يا سلام على ال${d.n} ${d.ic} تسلم إيد ${got.by === uid() ? 'نفسك 😄' : got.name}`, 3000);
-      ctx.reward({ xp: 10, love: got.by === uid() ? 0 : 2 });
-      const p = mate();
-      if (p && p.data.act === 'dine') mem(`table_${day()}_${got.dish}`, `${got.name} ${vf(got.g, 'عمل', 'عملت')} ${d.n} واتغدّينا سوا على السفرة 🍽️❤️`);
-    }, 7000 * SP);
+      const d = DISHES[got.dish], base = `${got.dish}:${got.gr || 1}:${got.q || 0}:`; let b = 0;
+      const back = () => {   // قام قبل ما يخلص: لو لسه في الأول الطبق بيفضل على السفرة، وإلا شبع على قد اللي أكله
+        if (st().dn) setDn(null); if (b <= 2) return net.tx('kitchen/table', cur => cur ? (cur.dish === got.dish ? { ...cur, n: cur.n + 1, ...(K.fr && cur.e ? { e: Object.fromEntries(Object.entries(cur.e).filter(([k]) => k !== seat)) } : {}) } : undefined) : { ...got, n: 1 });
+        addFood(uid(), Math.round((d.h + (got.q || 0) * 3) * (b - 1) / NB));
+      };
+      if (!alive(tok, 'dine')) return back();
+      setDn(base + 0);
+      const bite = () => {
+        if (!alive(tok, 'dine')) return back();
+        b++; setDn(base + b); if (b <= NB) return setTimeout(bite, P);
+        addFood(uid(), d.h + (got.q || 0) * 3);
+        ctx.ate && ctx.ate(got.dish, { by: got.by === uid() ? null : got.name, old: now() - (got.t || 0) > 8 * 3600e3 });
+        ctx.flyEmoji(me(), '😋');
+        toast(`يا سلام على ال${d.n} ${d.ic} تسلم إيد ${got.by === uid() ? 'نفسك 😄' : got.name}`, 3000);
+        ctx.reward({ xp: 10, love: got.by === uid() ? 0 : 2 });
+        const p = mate();
+        if (p && p.data.act === 'dine') mem(`table_${day()}_${got.dish}`, `${got.name} ${vf(got.g, 'عمل', 'عملت')} ${d.n} واتغدّينا سوا على السفرة 🍽️❤️`);
+      };
+      setTimeout(bite, ctx.fast ? 50 : 900);
+    }, step);
   }
   function eatSelf() {
     const h = hold(); if (!h || h.t !== 'plate') return;
@@ -319,17 +371,19 @@ export function initKitchen(ctx) {
     m.tag.emo.textContent = '😋';
     ctx.publish({ act: SEAT.includes(m.mode) ? st().act : 'eat', obj: SEAT.includes(m.mode) ? st().obj : null });
     let b = h.b;
+    // كل دورة معلقة ثانيتين (m.t): بتغرف وهي تحت، وبتوصل البُق في النص
     const bite = () => {
       if (tok !== flow) return;
-      b++; sfx('cutlery', { at: m.pos }); setTimeout(() => sfx('crunch', { at: m.pos }), 500);
-      if (b < BITES) { setHold(`plate:${h.d}:${h.q}:${b}`); setTimeout(bite, 1700); return; }
-      setHold('empty');
-      addFood(uid(), d.h + h.q * 3); ctx.ate && ctx.ate(h.d, {});
-      if (m.mode === 'eat') ctx.goIdle();
-      ctx.bubble(m, `يا سلام على ال${d.n} 😋`);
-      setTimeout(() => toast('الطبق فاضي، ودّيه الحوض 🧽', 2500), 1500);
+      b += .5; sfx(h.d === 'fries' ? 'stGrass' : 'cutlery', { at: m.pos, vol: .6 }); setTimeout(() => tok === flow && sfx('crunch', { at: m.pos }), 850 * SP);
+      if (b < BITES) { setHold(`plate:${h.d}:${h.q}:${b}:${h.g}`); setTimeout(bite, 2000 * SP); return; }
+      setHold(`plate:${h.d}:${h.q}:${BITES - .02}:${h.g}`);
+      setTimeout(() => { if (tok !== flow) return; setHold('empty:' + h.d);
+        addFood(uid(), d.h + h.q * 3); ctx.ate && ctx.ate(h.d, {});
+        if (m.mode === 'eat') ctx.goIdle();
+        ctx.bubble(m, `يا سلام على ال${d.n} 😋`);
+        setTimeout(() => toast('الطبق فاضي، ودّيه الحوض 🧽', 2500), 1500); }, 1100 * SP);
     };
-    setTimeout(bite, 900);
+    setTimeout(bite, ctx.fast ? 100 : ((1.75 - (m.t || 0) % 2 + 2) % 2) * 1000);
   }
   function drinkSelf(k, from) {
     const dr = DRINKS[k]; if (!dr) return;
@@ -368,7 +422,7 @@ export function initKitchen(ctx) {
       const m = me();
       m.face(pc.pos.x, pc.pos.z); m.act('feedp'); m.tag.emo.textContent = '🥄';
       ctx.publish({ act: 'feedp', obj: null, face: [pc.pos.x, pc.pos.z] });
-      const cv = window.__careV ?? Math.floor(Math.random() * 3), nb = BITES - h.b, per = FEED.per(cv) * 1000, t0 = performance.now() + 120;
+      const cv = window.__careV ?? Math.floor(Math.random() * 3), nb = Math.ceil(BITES - h.b), per = FEED.per(cv) * 1000, t0 = performance.now() + 120;
       net.event(p.uid, { type: 'feedme', dish: h.d, name: myName(), g: myG(), x: m.pos.x, z: m.pos.z, n: nb, v: cv });
       care.start('feed', { a: uid(), b: p.uid, x: m.pos.x, z: m.pos.z, n: nb, h: h.d, v: cv });
       let b = h.b;
@@ -378,8 +432,8 @@ export function initKitchen(ctx) {
         b++; sfx('crunch', { at: pc.pos });
         if (b < BITES) setTimeout(() => alive(tok, 'feedp') && sfx('cutlery', { at: m.pos }), per * .55);
         ctx.flyEmoji(pc, b % 2 ? '❤️' : '😋');
-        if (b < BITES) { setHold(`plate:${h.d}:${h.q}:${b}`); setTimeout(bite, per); return; }
-        setHold('empty');
+        if (b < BITES) { setHold(`plate:${h.d}:${h.q}:${b}:${h.g}`); setTimeout(bite, per); return; }
+        setHold('empty:' + h.d);
         addFood(p.uid, d.h + h.q * 3 + 5);
         setTimeout(() => { if (alive(tok, 'feedp')) ctx.goIdle(); }, Math.max(0, t0 + care.len({ k: 'feed', v: cv, n: nb }) * 1000 - performance.now()));
         ctx.reward({ love: 4, xp: 15 }, `${p.data.name} ${vf(p.data.g, 'شبع', 'شبعت')} من إيدك 🥄❤️`);
@@ -506,24 +560,17 @@ export function initKitchen(ctx) {
     spoonH: new THREE.BoxGeometry(.012, .006, .12), spoonB: new THREE.SphereGeometry(.02, 8, 6), smear: new THREE.CircleGeometry(.07, 12),
   };
   const shad = g => { g.traverse(o => { if (o.isMesh) o.castShadow = true; }); return g; };
+  const REAL = new Set(['eggs', 'fries', 'pasta', 'molokhia', 'soup', 'koshary']), kill = e => { scene.remove(e.obj); e.obj.userData.dispose && e.obj.userData.dispose(); if (e.spoon) { scene.remove(e.spoon); e.spoon.userData.dispose && e.spoon.userData.dispose(); } };
   function makeProp(h) {
     if (h.t === 'lbasket') return basket(1);   // سبت الغسيل (نسخة 213)
     const g = new THREE.Group(), white = mat('#f7f5f0', { roughness: .3 });
-    if (h.t === 'plate' || h.t === 'empty') {
-      const p = new THREE.Mesh(G.plate, white); g.add(p);
-      if (h.t === 'empty') { const s = new THREE.Mesh(G.smear, mat('#c9a07a', { roughness: .8 })); s.rotation.x = -Math.PI / 2; s.position.y = .012; g.add(s); }
-      else {
-        const d = DISHES[h.d] || DISHES.pasta;
-        if (d.bowl) {   // الشوربة في طبق غويط مش كومة
-          const bw = new THREE.Mesh(G.soup, white); bw.position.y = .032; g.add(bw);
-          const lq = new THREE.Mesh(G.liq, mat(d.food, { roughness: .18 })); lq.rotation.x = -Math.PI / 2; lq.position.y = .058; g.add(lq);
-          d.bits.forEach((c, i) => { for (let j = 0; j < 3; j++) { const b = new THREE.Mesh(G.bit, mat(c, { roughness: .6 })), a = i * 1.9 + j * 2.2; b.scale.set(.7, .35, .7); b.position.set(Math.cos(a) * .055, .059, Math.sin(a) * .055); g.add(b); } });
-          return shad(g);
-        }
-        if (h.d === 'grill') { g.clear(); const k = grillPlate(); k.children[0].userData.keep = 1; g.add(new THREE.Mesh(G.plate, white), k); g.userData.bits = k.children.slice(1); return shad(g); }
-        const mo = new THREE.Mesh(G.mound, mat(d.food, { roughness: .7 })); mo.scale.set(1, .42, 1); mo.position.y = .012; g.add(mo); g.userData.mound = mo;
-        d.bits.forEach((c, i) => { for (let j = 0; j < 2; j++) { const b = new THREE.Mesh(G.bit, mat(c, { roughness: .7 })); const a = i * 2.1 + j * 3.3; b.position.set(Math.cos(a) * .05, .045, Math.sin(a) * .05); mo.add(b); b.scale.set(1, 2.3, 1); } });
-      }
+    if (h.t === 'empty') return emptyPlate(h.d || '');
+    if ((h.t === 'ingr' || h.t === 'chop') && REAL.has(h.d)) return rawBowl(h.d, h.t === 'chop', board.whole);
+    if (h.t === 'plate' && REAL.has(h.d)) { const p = plated(h.d, { g: h.g || 1 }); p.userData.eat = 1; return p; }
+    if (h.t === 'plate') {
+      g.add(new THREE.Mesh(G.plate, white));
+      if (h.d === 'grill') { const k = grillPlate(); k.children[0].userData.keep = 1; g.add(k); g.userData.bits = k.children.slice(1); return shad(g); }
+      const d = DISHES[h.d] || DISHES.pasta, mo = new THREE.Mesh(G.mound, mat(d.food, { roughness: .7 })); mo.scale.set(1, .42, 1); mo.position.y = .012; g.add(mo); g.userData.mound = mo;
     } else if (h.t === 'ingr' || h.t === 'chop') {
       const d = DISHES[h.d] || DISHES.pasta;
       g.add(new THREE.Mesh(G.bowl, mat('#d9d3c7', { roughness: .4 })));
@@ -583,6 +630,7 @@ export function initKitchen(ctx) {
   const WORK = new Set(['chop', 'cook', 'brew', 'take']);
   // الإيدين بتمسك الحاجة فعلاً (الحركات الجاهزة مفيهاش شيل، فبنحرّك الدراعين بنفسنا)
   function arms(c, h) {
+    { const C = ctx.chores && ctx.chores(); if (C && C.owns(c)) return true; }
     if (!c.armIK || !c.rb || !c.model || !c.root.visible || LYING.includes(c.mode) || c.mode === 'walk' && !h && !c.carry) return false;
     if (!neckOf(c)) return false;
     _f.set(Math.sin(c.yaw), 0, Math.cos(c.yaw)); _l.set(Math.cos(c.yaw), 0, -Math.sin(c.yaw));
@@ -607,19 +655,19 @@ export function initKitchen(ctx) {
     if (m === 'feedp' || ((m === 'eat' || c._eats) && BOTH.has(h.t))) {
       // الطبق على كف الشمال، والمعلقة رايحة جاية من الطبق للبُق (طرف المعلقة هو اللي بيوصل، مش الإيد)
       const C = front(_c, .3, .1, .5);
-      c.grab('L', _pl.copy(C).add(_t2.set(0, -.012, 0)), _d1.copy(_f).multiplyScalar(.8).addScaledVector(_l, -.6), _t2.set(0, 1, 0), pole('L'), .2); h._c = C.clone();
+      c.grab('L', _pl.copy(C).add(_t2.set(0, -.034, 0)), _d1.copy(_f).multiplyScalar(.8).addScaledVector(_l, -.6), _t2.set(0, 1, 0), pole('L'), .06); h._c = C.clone();
       const who = m === 'feedp' ? near(c) : c, mo = who && mouthOf(who, _t);
       const s = Math.pow(Math.max(0, Math.sin(t * Math.PI)), .7), from = _pr.copy(C).addScaledVector(_l, -.09).addScaledVector(_f, -.02).add(_t2.set(0, .11, 0));
       const dir = _d2.set(0, -.75, 0).addScaledVector(_l, .55).addScaledVector(_f, .3).normalize();   // فوق الطبق المعلقة نازلة
       if (mo) {
         const to = m === 'feedp' ? V3().subVectors(mo, from).setY(0).normalize() : V3().copy(_f).multiplyScalar(-.75).addScaledVector(_l, .65).normalize();
-        from.lerp(V3().copy(mo).addScaledVector(to, -.15).add(_t2.set(0, -.015, 0)), s); dir.lerp(to, s).normalize();
+        from.lerp(V3().copy(mo).addScaledVector(to, h.d === 'fries' ? -.085 : -.15).add(_t2.set(0, -.015, 0)), s); dir.lerp(to, s).normalize();
       }
       const fin = V3().copy(_l).multiplyScalar(.75).addScaledVector(_f, .5).addScaledVector(dir, -V3().copy(_l).multiplyScalar(.75).addScaledVector(_f, .5).dot(dir) * .4);
       c.grab('R', from, fin, _t2.set(0, -.6, 0).addScaledVector(_f, -.5), pole('R'), .72); h._dir = dir.clone();
       return true;
     }
-    const w = TWO[h.t] || (h.t === 'gift' && TWO[h.d]);
+    const w = (h.t === 'plate' && DEEP.has(h.d) || h.t === 'ingr' || h.t === 'chop') ? TWO.chop : TWO[h.t] || (h.t === 'gift' && TWO[h.d]);
     if (w) {
       // حاجة بالإيدين: كل كف على جنبها بالظبط، والصوابع تحتها
       const C = front(_c, w.fw + (m === 'give' ? .14 : 0), 0, w.dn - (m === 'give' ? .06 : 0));
@@ -672,9 +720,10 @@ export function initKitchen(ctx) {
   function chopIdle() { if (veg && !veg.userData.on && veg.visible) { veg.visible = false; const kn = world.items.kcounter?.obj?.userData.knife; if (kn && knifeHome) { kn.position.copy(knifeHome.p); kn.quaternion.copy(knifeHome.q); } } if (veg) veg.userData.on = 0; }
   const V3 = () => new THREE.Vector3(), _d1 = V3(), _d2 = V3();
   // نص عرض الحاجة، ومكانها قدام الجسم، وميل الكف: side ناحية بعض، pu لفوق
+  const DEEP = new Set(['molokhia', 'soup']);
   const TWO = {
-    plate: { fw: .36, dn: .46, r: .115, y: -.004, in: .35, side: .25, pu: 1, g: .3 }, empty: { fw: .36, dn: .46, r: .115, y: -.004, in: .35, side: .25, pu: 1, g: .3 },
-    ingr: { fw: .34, dn: .46, r: .1, y: .0, in: .3, side: 1, pu: .7, g: .3 }, chop: { fw: .34, dn: .46, r: .1, y: .0, in: .3, side: 1, pu: .7, g: .3 },
+    plate: { fw: .35, dn: .45, r: .100, y: -.036, in: .30, side: .28, pu: 1, g: .08 }, empty: { fw: .35, dn: .45, r: .100, y: -.036, in: .30, side: .28, pu: 1, g: .08 },
+    ingr: { fw: .34, dn: .46, r: .057, y: -.024, in: .30, side: .4, pu: 1, g: .05 }, chop: { fw: .34, dn: .46, r: .057, y: -.024, in: .30, side: .4, pu: 1, g: .05 },
     lbasket: { fw: .37, dn: .50, r: .275, y: .235, in: .15, side: 1, pu: .1, g: .7 }, box: { fw: .38, dn: .52, r: .185, y: .06, in: .05, side: 1, pu: .15, g: .12 }, bag: { fw: .35, dn: .52, r: .15, y: .03, in: .5, side: 1, pu: .3, g: .25 },
     pad: { fw: .32, dn: .5, r: .068, y: 0, in: .35, side: 1, pu: .35, up: .1, g: .5 }, choco: { fw: .34, dn: .46, r: .1, y: 0, in: .2, side: .6, pu: .8, g: .35 }, teddy: { fw: .32, dn: .52, r: .085, y: .1, in: .3, side: 1, pu: .1, g: .25 },
   };
@@ -701,18 +750,19 @@ export function initKitchen(ctx) {
     if (h && ctx.ownProp && ctx.ownProp(h.t)) h = null;   // ترمومتر ودوا: بيترسموا في daily.js (نسخة 154)
     if (h && board.owner() === c) h = null;   // المكونات على اللوح مش في الإيد
     let e = props.get(c);
-    const key = h ? `${h.t}:${h.d || ''}` : '';
+    const key = h ? `${h.t}:${h.d || ''}${h.t === 'plate' ? h.g : ''}` : '';
     if (c._care === 'give' || c._care === 'cover') h = null;   // بيترسموا في care.js
     if (c._care) { if (h && c._spoon) { h._c = c._spoon.plate; h._dir = c._spoon.d; } } else try { arms(c, h); } catch (err) { if (!armErr) { armErr = 1; console.error("arms", err); } }
-    stirSpoon(c, !h && c.mode === 'cook' && !c._gk && c.root.visible && !!world.pot);
+    stirSpoon(c, !h && c.mode === 'cook' && !c._gk && c.root.visible && !!world.pot && !(ctx.chores && ctx.chores() && ctx.chores().owns(c)));
     if (!h || !c.root.visible) {
-      if (e) { endPour(e); scene.remove(e.obj); e.spoon && scene.remove(e.spoon); props.delete(c); }
+      if (e) { endPour(e); kill(e); props.delete(c); }
       return;
     }
     if (!e || e.key !== key) {
-      if (e) { endPour(e); scene.remove(e.obj); e.spoon && scene.remove(e.spoon); }
-      e = { key, obj: makeProp(h), spoon: null }; scene.add(e.obj); props.set(c, e);
+      if (e) { endPour(e); kill(e); }
+      e = { key, obj: makeProp(h), spoon: null }; if (ctx.prep && ['plate', 'ingr', 'chop'].includes(h.t)) ctx.prep(e.obj); scene.add(e.obj); props.set(c, e);
     }
+    if (e.obj.userData.eat) e.obj.userData.set(1, 1 - h.b / BITES);
     const bt = e.obj.userData.bits; if (bt) bt.forEach((m, i) => { m.visible = i >= Math.round(h.b * bt.length / BITES); });
     const mo = e.obj.userData.mound; if (mo) { const k = Math.max(.25, 1 - h.b / BITES); mo.scale.set(k, .42 * k, k); }
     const feeding = c.mode === 'feedp' || ((c.mode === 'eat' || c._eats) && BOTH.has(h.t));
@@ -729,14 +779,14 @@ export function initKitchen(ctx) {
     e.obj.position.copy(_c);
     if (h._pour) pour(c, e, h._pour, fx, fz); else if (e.fly) endPour(e);
     // المعلقة في الإيد اليمين وانت بتأكّل
-    if (feeding && B && !e.spoon) { e.spoon = shad(makeSpoon()); scene.add(e.spoon); }
+    if (feeding && B && !e.spoon) { e.spoon = eatSpoon(h.d, h.g); scene.add(e.spoon); }
     if (e.spoon) {
-      if (!feeding || !B) { scene.remove(e.spoon); e.spoon = null; }
+      if (!feeding || !B) { scene.remove(e.spoon); e.spoon.userData.dispose(); e.spoon = null; }
       else {
         if (!(c.palm && c.palm('R', e.spoon.position))) B.R.getWorldPosition(e.spoon.position);
         const sp = c._spoon && c._spoon.rest; if (sp) e.spoon.position.copy(sp);
         const d = sp ? c._spoon.rd : h._dir || _a.set(fx, 0, fz); e.spoon.position.addScaledVector(d, .02);
-        _sm.lookAt(d, _sz, Math.abs(d.y) > .95 ? _a.set(fx, 0, fz) : _up); e.spoon.quaternion.setFromRotationMatrix(_sm);
+        _sm.lookAt(d, _sz, Math.abs(d.y) > .95 ? _a.set(fx, 0, fz) : _up); e.spoon.quaternion.setFromRotationMatrix(_sm); const mr = h.t === 'plate' && (c._care && c._spoon ? !!c._spoon.mor : ((c.t || 0) % 2 < .5 || (c.t || 0) % 2 > 1.72)); e.spoon.userData.mor(mr); if (e.spoon.userData.hand) e.spoon.visible = mr;
       }
     }
   }
@@ -752,24 +802,8 @@ export function initKitchen(ctx) {
   const care = initCare({ net, scene, makeProp, plaid, charOf: u => u === uid() ? me() : ctx.others().get(u)?.char || null, allChars: ctx.allChars });
 
   /* =================== البخار والنار تحت الحلة =================== */
-  const puffTex = (() => {
-    const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d');
-    const gr = x.createRadialGradient(32, 32, 2, 32, 32, 30); gr.addColorStop(0, 'rgba(255,255,255,.85)'); gr.addColorStop(.5, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
-    x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(cv);
-  })();
-  const puffs = Array.from({ length: ctx.mobile ? 9 : 14 }, () => {
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTex, transparent: true, depthWrite: false, opacity: 0, fog: false }));
-    s.visible = false; scene.add(s); return { s, life: 0, max: 1, vx: 0, vz: 0 };
-  });
-  let emitAcc = 0; const potBits = { k: '', g: null };
-  const potW = new THREE.Vector3();
-  let food = null, flame = null, kettle = null;
+  let kettle = null;
   if (world.pot) {
-    // حلة مفتوحة من فوق وليها إيدين، فالأكل اللي جواها يبان (كانت أسطوانة مقفولة، نسخة 195)
-    world.pot.geometry = new THREE.LatheGeometry([[0, -.07], [.096, -.07], [.1, -.066], [.109, .066], [.114, .069], [.113, .072], [.106, .070], [.104, .062], [.095, -.058], [0, -.062]].map(p => new THREE.Vector2(p[0], p[1])), 28);
-    for (const sg of [1, -1]) { const hd = new THREE.Mesh(new THREE.TorusGeometry(.024, .0055, 6, 12, Math.PI), mat('#2a2a2a', { roughness: .5 })); hd.rotation.set(Math.PI / 2, 0, -sg * Math.PI / 2); hd.position.set(sg * .106, .045, 0); hd.castShadow = true; world.pot.add(hd); }
-    food = new THREE.Mesh(new THREE.CircleGeometry(.1, 24), mat('#d4502a', { roughness: .7 })); food.rotation.x = -Math.PI / 2; food.position.y = .03; food.visible = false; world.pot.add(food);
-    flame = new THREE.Mesh(new THREE.TorusGeometry(.085, .013, 6, 18), new THREE.MeshBasicMaterial({ color: '#4fa3ff', transparent: true, opacity: .85 })); flame.rotation.x = -Math.PI / 2; flame.position.y = -.075; flame.visible = false; world.pot.add(flame);
     // براد الشاي على العين التانية
     const st0 = world.items.stove?.obj;
     if (st0) {
@@ -779,48 +813,14 @@ export function initKitchen(ctx) {
       const lid = new THREE.Mesh(new THREE.SphereGeometry(.05, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), km); lid.position.y = .12;
       const sp = new THREE.Mesh(new THREE.CylinderGeometry(.01, .016, .1, 8), km); sp.position.set(.085, .08, 0); sp.rotation.z = -.9;
       const hd = new THREE.Mesh(new THREE.TorusGeometry(.045, .008, 6, 12, Math.PI), mat('#222')); hd.position.y = .15;
-      kettle.add(body, lid, sp, hd); kettle.name = 'kettle'; kettle.position.set(.15, .935, .13); kettle.visible = false; st0.add(kettle); shad(kettle);
+      kettle.add(body, lid, sp, hd); kettle.name = 'kettle'; kettle.position.set(.145, .966, .06); kettle.visible = false; st0.add(kettle); shad(kettle);
     }
   }
   function updateStove(dt, t) {
     const ps = ctx.place() === 'home' ? potState() : null;
-    if (food) {
-      food.visible = !!ps;
-      // القطع اللي اتقطّعت باينة في الحلة وهي بتستوي
-      const ck = ps && ps !== 'burnt' && board.has(pot.dish) ? pot.dish + ':' + (pot.q || 0) : ''; if (ck !== potBits.k) { if (potBits.g) world.pot.remove(potBits.g); potBits.k = ck; potBits.g = ck ? board.pieces(pot.dish, pot.q || 0, 13) : null; if (potBits.g) { potBits.g.children.forEach(m => { const [a, u, b] = m.userData.k; m.position.set(a * .07, .030 + u * .008, b * .07); m.rotation.x *= .15; m.rotation.z *= .15; m.receiveShadow = true; }); world.pot.add(potBits.g); } }
-      if (potBits.g) potBits.g.rotation.y = Math.sin(t * .5) * .06;
-      if (ps) { const d = DISHES[pot.dish]; food.material = ps === 'burnt' ? mat('#2a1d14', { roughness: .9 }) : mat(d.food, { roughness: .7 }); }
-    }
-    if (flame) { flame.visible = ps === 'cooking' || ps === 'ready'; if (flame.visible) { const k = 1 + Math.sin(t * 23) * .06; flame.scale.set(k, k, 1); } }
     if (kettle) kettle.visible = ctx.place() === 'home' && ctx.allChars().some(c => c.mode === 'brew' && c.root.visible);
-    // البخار
-    if (world.pot && ps) {
-      world.pot.getWorldPosition(potW);
-      const rate = ps === 'cooking' ? 3 : ps === 'ready' ? 6 : 8;
-      emitAcc += dt * rate;
-      while (emitAcc > 1) {
-        emitAcc--;
-        const p = puffs.find(x => x.life <= 0); if (!p) break;
-        p.life = p.max = ps === 'burnt' ? 2.6 : 2;
-        p.s.position.set(potW.x + (Math.random() - .5) * .08, potW.y + .1, potW.z + (Math.random() - .5) * .08);
-        p.vx = (Math.random() - .5) * .08; p.vz = (Math.random() - .5) * .08;
-        p.s.material.color.set(ps === 'burnt' ? '#2b2b2b' : '#ffffff'); p.burnt = ps === 'burnt';
-        p.s.visible = true;
-      }
-    } else emitAcc = 0;
-    for (const p of puffs) {
-      if (p.life <= 0) continue;
-      p.life -= dt;
-      if (p.life <= 0) { p.s.visible = false; continue; }
-      const k = 1 - p.life / p.max;
-      p.s.position.x += p.vx * dt; p.s.position.z += p.vz * dt; p.s.position.y += (p.burnt ? .55 : .42) * dt;
-      p.s.scale.setScalar((p.burnt ? .25 : .14) + k * (p.burnt ? .7 : .4));
-      p.s.material.opacity = Math.sin(k * Math.PI) * (p.burnt ? .7 : .45);
-    }
     // الصوت والتنبيهات
     const it = world.items.stove;
-    if (ps && it && (ps === 'cooking' || ps === 'ready')) loopOn('k_pot', 'fry', { at: { x: it.x, z: it.z }, far: 10, vol: ps === 'ready' ? .5 : .75 });
-    else loopOff('k_pot', .5);
     if (pot && ctx.inGame()) {
       const key = pot.start;
       if (ps === 'ready' && !notified['r' + key]) { notified['r' + key] = 1; sfx('ding', { at: { x: it.x, z: it.z }, far: 30, vol: 1.2 }); toast(`ريحة ال${DISHES[pot.dish].n} مالية البيت 😋 الأكل استوى، اغرفه قبل ما يتحرق!`, 4000); }
@@ -835,12 +835,14 @@ export function initKitchen(ctx) {
   }
 
   /* =================== الأكل على السفرة =================== */
-  let tablePlates = [];
-  function drawTable() {
-    tablePlates.forEach(p => p.parent && p.parent.remove(p)); tablePlates = [];
-    const tb = world.items.table; if (!tb || !table) return;
-    const n = Math.max(0, Math.min(2, table.n || 0)), E = table.e || {};
-    (K.fr ? [[-.4, -.3], [.4, .3], [.4, -.3], [-.4, .3], [.68, 0], [-.68, -.14]].filter((_, i) => !E['s' + i]) : [[-.4, -.3], [.4, .3]].slice(0, n)).forEach(([x, z]) => { const p = makeProp({ t: 'plate', d: table.dish, b: 0 }); p.position.set(x, .795, z); tb.obj.add(p); tablePlates.push(p); });
+  const dine = initDine({ scene, world, sfx, prep: ctx.prep, busyL: c => !!c._sipping });
+  const eaters = () => { const L = []; if (ctx.place() !== 'home') return L; const m = me(); if (m && st().dn && st().obj === 'table') L.push({ c: m, dn: st().dn, sp: st().sp || 0 }); ctx.others().forEach(o => { if (o.data?.on && (o.data.place || 'home') === 'home' && o.data.dn && o.data.obj === 'table' && o.char.root.visible) L.push({ c: o.char, dn: o.data.dn, sp: o.data.sp || 0 }); }); return L; };
+  let tablePlates = [], tableSig = '';
+  function drawTable(E = eaters()) {
+    const tb = world.items.table, busy = new Set(E.map(q => q.sp)), n = table ? Math.max(0, Math.min(K.fr ? 6 : 2, table.n || 0)) : 0, gone = (table && table.e) || {};
+    const slots = !tb || !n ? [] : K.fr ? SLOT.map((_, i) => i).filter(i => !gone['s' + i] && !busy.has(i)) : [0, 1, 2].filter(i => !busy.has(i)).slice(0, n), sig = slots.length ? table.dish + (table.gr || 1) + slots : '';
+    if (sig === tableSig) return; tableSig = sig; tablePlates.forEach(p => { p.parent && p.parent.remove(p); p.userData.dispose && p.userData.dispose(); }); tablePlates = [];
+    slots.forEach(i => { const p = makeProp({ t: 'plate', d: table.dish, b: 0, g: table.gr || 1 }); p.position.set(SLOT[i][0], .795, SLOT[i][1]); p.rotation.y = SLOT[i][1] > 0 ? Math.PI : 0; ctx.prep && ctx.prep(p); tb.obj.add(p); tablePlates.push(p); });
   }
 
   /* =================== الألبوم =================== */
@@ -853,7 +855,7 @@ export function initKitchen(ctx) {
 
   /* =================== كل فريم =================== */
   function update(dt, t) {
-    if ((refreshT -= dt) <= 0) { refreshT = .5; refresh(); drawBar(); }
+    if ((refreshT -= dt) <= 0) { refreshT = .5; refresh(); drawBar(); if (!wf && foodNear()) warmFood(); }
     // لو خرجت من البيت اللي في إيدك بيفضل في البيت
     if (ctx.place() !== 'home' && st().hold) setHold(null);
     const m = me(); if (!m) return;
@@ -864,6 +866,7 @@ export function initKitchen(ctx) {
       const on = o.data?.on && o.char.root.visible;
       placeProp(o.char, on ? parse(o.data.hold) : null);
     });
+    { const E = eaters(); dine.tick(dt, E); drawTable(E); if (st().dn && (m.mode !== 'dine' || !m.pose) && !m._ease) setDn(null); }
     updateStove(dt, t);
   }
   // بعد ما النايم يتحط مكانه (sleep.js): التغطية والبطانية
@@ -883,12 +886,15 @@ export function initKitchen(ctx) {
   const ateSnack = (n = 12) => addFood(uid(), n);
 
   let needInit = false;
-  net.on('kitchen', v => { pot = (v && v.pot) || null; table = (v && v.table) || null; refresh(); drawTable(); });
+  net.on('kitchen', v => { pot = (v && v.pot) || null; table = (v && v.table) || null; refresh(); drawTable(); showPot(); });
+  // اللي على النار بيترسم من نفس الحساب عند الاتنين
+  let potSig = null;
+  function showPot() { const M = cook(); if (!M) { if (!showPot.t) showPot.t = setInterval(() => { if (cook()) { clearInterval(showPot.t); showPot(); } }, 700); return; } if (pot && !pot.s) return M.pot(pack(legacy()), 0); const k = pot ? pot.s + pot.t0 : ''; if (k === potSig) return; potSig = k; M.pot(pot ? pot.s : null, pot ? (now() - pot.t0) / 1000 : 0); }
   net.on('needs', v => {
     needs = v || {}; updatePill();
     if (!needInit && !needs[uid()]) { needInit = true; net.set('needs/' + uid(), { h: 70, t: now() }); }
   });
   net.on('album', v => { album = v || {}; if (ctx.panelKind() === 'album') albumPanel(); });
 
-  return { care, late, refresh: () => refresh(), hungerOf, potOn: () => potState() === 'cooking' || potState() === 'ready', act, onEvent, onDine, update, marks, albumPanel, hasBottle, useBottle, ateSnack, cancel: () => { flow++; }, cutCam: () => board.camera(), cut: board, hunger: () => hungerOf(uid()), hungerOf, holdProp: placeProp, cupOf: c => { const e = props.get(c); return e && e.key.startsWith('cup') ? e.obj : null; } };
+  return { potSaved, care, dine, late, refresh: () => refresh(), hungerOf, potOn: () => potState() === 'cooking' || potState() === 'ready', act, onEvent, onDine, update, marks, albumPanel, hasBottle, useBottle, ateSnack, cancel: () => { flow++; }, cutCam: () => board.camera(), cut: board, hunger: () => hungerOf(uid()), hungerOf, holdProp: placeProp, cupOf: c => { const e = props.get(c); return e && e.key.startsWith('cup') ? e.obj : null; } };
 }

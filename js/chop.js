@@ -1,8 +1,8 @@
 // 🔪 التقطيع بجد: لوح وسكينة على رخامة المطبخ، والكاميرا من عينيك على إيديك. السكينة بتقطع في المكان اللي نزلت فيه بالظبط،
 // والقطع بتقع وتفضل على اللوح، وبعدين تنزل الطبق ومنه للحلة. حبيبك بيشوف نفس الخضار بتتقطع نفس القطع: بنبعت أماكن القطع بس، وكل موبايل بيقطّعها عنده.
 import * as THREE from 'three';
-import { VEG, solid, slice, toGeo, vegMat, rng, BOARD_Y } from './cutgeo.js?v=231';
-import { ckCss } from './ckcss.js?v=231';
+import { VEG, solid, slice, toGeo, vegMat, rng, BOARD_Y } from './cutgeo.js?v=232';
+import { ckCss } from './ckcss.js?v=232';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), cl = (x, a, b) => Math.max(a, Math.min(b, x)), sm = x => { x = cl(x, 0, 1); return x * x * (3 - 2 * x); };
 const UP = V(0, 1, 0), AX = V(1, 0, 0), AZ = V(0, 0, 1), QI = new THREE.Quaternion(), rot = (a, k) => new THREE.Quaternion().setFromAxisAngle(a, k);
@@ -442,5 +442,7 @@ export function initChop(ctx) {
     }
     return g;
   }
-  return { start, update, pose, camera, pieces, has: d => !!PLAN[d], on: () => !!sess, owner: () => B && who, warm: () => { build(); return G; }, busyBy: L => L.find(o => o.char.mode === 'chop' && o.char.pose), _t: { get B() { return B; }, begin, op, strike, next, get G() { return G; }, settle, enc, Q, tick, get auto() { return auto; } } };
+  // الخضار صحيحة زي ما هي على اللوح: للطبق اللي طالع من التلاجة (نسخة 232)
+  const wg = {}; const whole = v => { build(); if (!VEG[v] || !M[v]) return null; const m = new THREE.Mesh(wg[v] || (wg[v] = toGeo(solid(v))), M[v]); m.castShadow = m.receiveShadow = true; return m; };
+  return { start, update, pose, camera, pieces, whole, has: d => !!PLAN[d], on: () => !!sess, owner: () => B && who, warm: () => { build(); return G; }, busyBy: L => L.find(o => o.char.mode === 'chop' && o.char.pose), _t: { get B() { return B; }, begin, op, strike, next, get G() { return G; }, settle, enc, Q, tick, get auto() { return auto; } } };
 }

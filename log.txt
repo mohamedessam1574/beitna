@@ -1,0 +1,39 @@
+up 9301 /Users/runner/work/beitna/beitna/games/new
+LONG chromium 36s start {"fps":9.8,"p95":250,"p99":1983,"max":4533,"o50":120,"geo":831,"tex":84,"prog":59,"calls":113,"heap":76,"nodes":1922,"w":856,"errs":""}
+LONG chromium 60s 1 home {"fps":28.6,"p95":67,"p99":83,"max":83,"o50":162,"geo":847,"tex":87,"prog":59,"calls":122,"heap":78,"nodes":1926,"w":856,"errs":""}
+LONG chromium 75s 1 garden {"fps":29.9,"p95":67,"p99":67,"max":83,"o50":88,"geo":847,"tex":87,"prog":59,"calls":152,"heap":78,"nodes":1926,"w":856,"errs":""}
+LONG chromium 86s 1 in beach {"fps":25.7,"p95":100,"p99":167,"max":550,"o50":51,"geo":887,"tex":116,"prog":70,"calls":34,"heap":101,"nodes":1982,"w":856,"errs":""}
+LONG chromium 98s 1 beach {"fps":23.7,"p95":83,"p99":100,"max":150,"o50":83,"geo":887,"tex":116,"prog":70,"calls":35,"heap":101,"nodes":1982,"w":856,"errs":""}
+LONG chromium 108s 1 in food {"fps":24.2,"p95":83,"p99":200,"max":217,"o50":61,"geo":932,"tex":143,"prog":75,"calls":36,"heap":139,"nodes":2146,"w":856,"errs":""}
+LONG chromium 120s 1 food {"fps":25.5,"p95":67,"p99":83,"max":133,"o50":56,"geo":932,"tex":143,"prog":75,"calls":36,"heap":139,"nodes":2146,"w":856,"errs":""}
+LONG chromium 129s 1 in cinema {"fps":27.1,"p95":67,"p99":83,"max":350,"o50":40,"geo":969,"tex":169,"prog":78,"calls":24,"heap":156,"nodes":2227,"w":856,"errs":""}
+LONG chromium 141s 1 cinema {"fps":29.9,"p95":67,"p99":67,"max":67,"o50":45,"geo":969,"tex":169,"prog":78,"calls":24,"heap":156,"nodes":2227,"w":856,"errs":""}
+LONG chromium 152s 1 in fair {"fps":25.7,"p95":67,"p99":450,"max":633,"o50":41,"geo":1053,"tex":199,"prog":87,"calls":52,"heap":203,"nodes":2377,"w":856,"errs":""}
+LONG chromium 164s 1 fair {"fps":31.7,"p95":67,"p99":67,"max":67,"o50":41,"geo":1053,"tex":199,"prog":87,"calls":52,"heap":203,"nodes":2377,"w":856,"errs":""}
+LONG chromium 171s 1 back {"fps":38.1,"p95":67,"p99":67,"max":167,"o50":23,"geo":863,"tex":124,"prog":87,"calls":109,"heap":203,"nodes":2408,"w":856,"errs":""}
+LONG chromium 196s 2 home {"fps":42,"p95":67,"p99":67,"max":100,"o50":73,"geo":869,"tex":124,"prog":87,"calls":132,"heap":203,"nodes":2408,"w":856,"errs":""}
+LONG chromium 211s 2 garden {"fps":42.7,"p95":50,"p99":67,"max":300,"o50":18,"geo":869,"tex":124,"prog":87,"calls":135,"heap":203,"nodes":2408,"w":856,"errs":""}
+LONG chromium 220s 2 in beach {"fps":21,"p95":100,"p99":117,"max":117,"o50":65,"geo":909,"tex":138,"prog":87,"calls":35,"heap":203,"nodes":2408,"w":856,"errs":""}
+LONG chromium 232s 2 beach {"fps":26.1,"p95":100,"p99":117,"max":133,"o50":61,"geo":909,"tex":138,"prog":87,"calls":35,"heap":203,"nodes":2408,"w":856,"errs":""}
+LONG chromium 241s 2 in food {"fps":21.8,"p95":117,"p99":133,"max":250,"o50":62,"geo":956,"tex":156,"prog":87,"calls":36,"heap":203,"nodes":2408,"w":856,"errs":""}
+LONG chromium 253s 2 food {"fps":20.3,"p95":117,"p99":133,"max":133,"o50":91,"geo":956,"tex":156,"prog":87,"calls":36,"heap":203,"nodes":2408,"w":856,"errs":""}
+LONG chromium 262s 2 in cinema {"fps":24.9,"p95":117,"p99":117,"max":133,"o50":53,"geo":993,"tex":174,"prog":87,"calls":24,"heap":204,"nodes":2408,"w":856,"errs":""}
+LONG chromium 275s 2 cinema {"fps":25.8,"p95":117,"p99":133,"max":133,"o50":51,"geo":993,"tex":174,"prog":87,"calls":24,"heap":204,"nodes":2408,"w":856,"errs":""}
+LONG chromium 284s 2 in fair {"fps":23.3,"p95":117,"p99":133,"max":450,"o50":40,"geo":1066,"tex":192,"prog":87,"calls":50,"heap":204,"nodes":2408,"w":856,"errs":""}
+LONG chromium 296s 2 fair {"fps":22.5,"p95":117,"p99":133,"max":200,"o50":58,"geo":1066,"tex":192,"prog":87,"calls":67,"heap":204,"nodes":2408,"w":856,"errs":""}
+LONG chromium 303s 2 back {"fps":46.6,"p95":50,"p99":100,"max":117,"o50":7,"geo":869,"tex":124,"prog":87,"calls":142,"heap":204,"nodes":2408,"w":856,"errs":""}
+LONG chromium 327s 3 home {"fps":37.9,"p95":50,"p99":117,"max":133,"o50":48,"geo":869,"tex":124,"prog":87,"calls":120,"heap":204,"nodes":2378,"w":856,"errs":""}
+LONG chromium 342s 3 garden {"fps":30.6,"p95":100,"p99":117,"max":167,"o50":63,"geo":875,"tex":124,"prog":87,"calls":121,"heap":204,"nodes":2378,"w":856,"errs":""}
+LONG chromium 352s 3 in beach {"fps":24.8,"p95":83,"p99":117,"max":133,"o50":35,"geo":915,"tex":138,"prog":87,"calls":37,"heap":204,"nodes":2378,"w":856,"errs":""}
+LONG chromium 364s 3 beach {"fps":23.3,"p95":117,"p99":117,"max":133,"o50":43,"geo":915,"tex":138,"prog":87,"calls":37,"heap":204,"nodes":2378,"w":856,"errs":""}
+LONG chromium 373s 3 in food {"fps":23.4,"p95":100,"p99":117,"max":133,"o50":40,"geo":962,"tex":156,"prog":87,"calls":36,"heap":204,"nodes":2378,"w":856,"errs":""}
+LONG chromium 385s 3 food {"fps":27.1,"p95":67,"p99":117,"max":117,"o50":26,"geo":962,"tex":156,"prog":87,"calls":36,"heap":204,"nodes":2378,"w":856,"errs":""}
+LONG chromium 394s 3 in cinema {"fps":25.9,"p95":100,"p99":117,"max":117,"o50":37,"geo":999,"tex":174,"prog":87,"calls":24,"heap":204,"nodes":2378,"w":856,"errs":""}
+LONG chromium 406s 3 cinema {"fps":28.6,"p95":83,"p99":117,"max":133,"o50":41,"geo":999,"tex":174,"prog":87,"calls":24,"heap":204,"nodes":2378,"w":856,"errs":""}
+LONG chromium 415s 3 in fair {"fps":28.5,"p95":100,"p99":133,"max":133,"o50":37,"geo":1072,"tex":192,"prog":87,"calls":52,"heap":204,"nodes":2378,"w":856,"errs":""}
+LONG chromium 427s 3 fair {"fps":30.6,"p95":83,"p99":117,"max":133,"o50":35,"geo":1072,"tex":192,"prog":87,"calls":52,"heap":204,"nodes":2378,"w":856,"errs":""}
+LONG chromium 434s 3 back {"fps":37.6,"p95":67,"p99":133,"max":233,"o50":19,"geo":893,"tex":133,"prog":87,"calls":132,"heap":209,"nodes":2473,"w":856,"errs":""}
+LONG chromium 434s errs a none
+LONG chromium 434s errs b none
+LONG chromium 434s ALLDONE
+kit.sh: line 5:  1568 Terminated: 15          LAT=60 node $ROOT/srv.mjs 9301 $ROOT/games/new  (wd: ~/work/beitna/beitna/kits/long)

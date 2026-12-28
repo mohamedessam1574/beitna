@@ -1,7 +1,7 @@
 // 🌷 حوض الورد (نسخة 213): زهور بأشكالها في حوض خشب وتربة حقيقية. كله رسمة واحدة: كل زهرة عارفة رقمها، والشيدر بيدبّلها أو يفردها، والتربة بتغمق مكان المية
 import * as THREE from 'three';
-import { V, rng, std, tex, GLSL } from './chorelib.js?v=228';
-import { wind } from './cloth.js?v=228';
+import { V, rng, std, tex, GLSL } from './chorelib.js?v=229';
+import { wind } from './cloth.js?v=229';
 
 const MAXP = 9;
 export function flowerBed(w, d, seed, { M, box }) {

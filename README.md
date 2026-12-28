@@ -20,12 +20,13 @@ node tools/release.mjs --check # لازم يقول ✓
 
 - العب من هنا: https://mohamedessam1574.github.io/beitna/
 - الأونلاين شغال بـ Firebase Realtime Database، والـ Rules موجودة في `database.rules.json`.
+- سياسة اللعبة (الخصوصية والقواعد والحقوق) في `js/policy.js`: لو ميزة جديدة بتحفظ حاجة على السيرفر أو بتستخدم خدمة من برّه، عدّل الكارت بتاعها.
 
 ## Credits
 - Realistic characters: Universal Base Characters & Universal Animation Library by Quaternius (CC0)
 - Realistic clothed avatars and motion-capture animations: Microsoft Rocketbox Avatar Library (MIT License, © Microsoft)
 - Glam Velvet Sofa, Sheen Chair, Diffuse Transmission Plant, Specular Silk Pouf, Glass Vase Flowers: Khronos glTF Sample Assets (CC-BY 4.0, see each model's original LICENSE)
-- Wood floor textures: three.js examples (MIT); grass texture: OpenGameArt "dark grass" (CC-BY 3.0)
+- Wood floor textures: three.js examples (MIT); grass texture: OpenGameArt "dark grass" by qubodup, Lamoot and Blender Foundation (CC-BY 3.0), resized
 - RoomEnvironment: three.js (MIT), baked into `js/envdata.js`
 - `vendor/three.module.js` (three.js r170, MIT) carries a small local change (v175): programs that are still compiling are skipped instead of blocking the frame (`renderer.asyncPrograms`). v220: the shadow map can sample its depth texture (`shadow.map.depthTexture`), skinned and instanced meshes get their own shared shadow material, materials carry their program id (`_pid`) for sorting, and lights at zero intensity skip their setup. Re-apply them if the library is updated.
 - Street people (`models/crowd_*`): lighter versions made from the same Microsoft Rocketbox avatars and animations (MIT License, © Microsoft)

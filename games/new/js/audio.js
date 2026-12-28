@@ -53,9 +53,10 @@ async function wake() {
     if (c === ctx && !document.hidden) await soon(c.resume(), 400);
   }
 }
+// نظام صوت الموبايل مشترك مع التلفزيون (يوتيوب)، فمبنلمسوش وهو شغال
 function rebuild() {
-  const old = ctx; if (!build()) { ctx = old; return; } gone = sick = 0; wk++;
-  try { const a = navigator.audioSession; if (a && !live) { const t = a.type; a.type = 'auto'; a.type = t; } } catch { }
+  const old = ctx, dead = sick; if (!build()) { ctx = old; return; } gone = sick = 0; wk++;
+  try { const a = navigator.audioSession; if (dead && a && !live && !document.querySelector('iframe[src*="youtube"]')) { const t = a.type; a.type = 'auto'; a.type = t; } } catch { }
   ctx.resume().catch(() => { }); for (const k in pend) delete pend[k];
   loops.forEach((h, k) => { h.src = h.g = null; h.dead = true; const n = { ...h, dead: false }; loops.set(k, n); loopStart(k, n); });
   setTimeout(() => { try { old.close().catch(() => { }); } catch { } }, 1200);

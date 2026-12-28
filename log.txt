@@ -1,0 +1,21 @@
+up 9301 /home/runner/work/beitna/beitna/games/new
+webkit 136s mp dish true a 191 {"n":8,"sec":96,"end":"⭐⭐⭐بيلمعوا ✨ولا نقطة دهن، وعلى الصفّاية ينشفواتمام","E":[0,0.008,0.
+webkit 136s mp dish true b 194 
+webkit 161s mp wash true a 39 [0.41999999999999993,"⭐⭐☆\n\nاشتغلت 👍\n\nالمسحوق مش مظبوط على الخط\nتمام"]
+webkit 161s mp wash true b 38 
+webkit 182s mp hang true a 33 ["16s","⭐⭐⭐\n\nمنشور زي الفل ✨\n\nكله على آخره والهوا هينشّفه\nتمام"]
+webkit 182s mp hang true b 33 
+webkit 192s mp take true a 11 ["5s","⭐⭐⭐\n\nاتلمّ في السبت 🧺\n\nالسبت على ترابيزة التطبيق\nتمام"]
+webkit 193s mp take true b 12 
+webkit 219s mp fold true a 44 ["21s","⭐⭐⭐\n\nمتطبّق بالمسطرة ✨\n\nمرصوصين فوق بعض بالظبط\nتمام"]
+webkit 219s mp fold true b 45 
+webkit 244s mp water true a 41 ["20s","⭐⭐⭐\n\nالورد فتّح ورفع راسه 🌷\n\nالأرض شربت كفايتها من غير زيادة\nتمام",0.6788439
+webkit 244s mp water true b 42 
+webkit 261s mp plant true a 19 ["11s","⭐⭐⭐\n\nالزرعة فاقت 🪴\n\nالأرض شربت كفايتها من غير زيادة\nتمام",0.7479999999999998
+webkit 261s mp plant true b 20 
+webkit 304s mp bbq true a 77 ["38s","⭐⭐⭐\n\nشوي معلمين 🔥\n\nالطبق في إيدك، حطه على السفرة أو أكّل حبيبك\nتمام",[[0.94,
+webkit 304s mp bbq true b 71 
+webkit 304s SHD water.goL -0.06/185/1 ; water.goR -0.22/185/1
+webkit 304s errs a []
+webkit 304s errs b []
+webkit 304s ALLDONE

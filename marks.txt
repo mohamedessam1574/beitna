@@ -1,0 +1,10 @@
+06:48:36.249 [new] start
+06:48:56.382 [new] home 5
+06:49:01.502 [new] back
+06:49:09.895 [new] touch
+06:49:12.172 [new] home 45
+06:49:57.252 [new] back
+06:50:04.570 [new] touch
+06:50:07.617 [new] screenoff
+06:50:17.388 [new] screenon
+06:50:26.935 [new] end

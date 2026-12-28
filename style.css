@@ -1005,3 +1005,11 @@ body.ingar #hud,body.ingar #banner,body.ingar .tag,body.ingar .joy,body.ingar .s
 #btnCam .cv,#btnCam.top .ct{display:none}#btnCam.top .cv{display:inline}
 @media (min-aspect-ratio:13/10) and (max-height:520px){.side #btnCam{right:3px;bottom:calc(100% + 8px)}}
 .mark.behind{opacity:.42}
+
+/* الطول والعرض (28 ديسمبر): كل اللي نزل بعد 199 في الاتجاهين */
+.askbar{position:fixed;left:50%;transform:translateX(-50%);width:max-content;max-width:94vw;box-sizing:border-box;bottom:calc(env(safe-area-inset-bottom) + 214px);z-index:26;background:rgba(20,26,36,.92);color:#fff;border-radius:20px;padding:12px 14px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35);font-family:Cairo,system-ui,sans-serif;direction:rtl}
+@media (orientation:landscape) and (max-height:520px){.askbar{bottom:calc(env(safe-area-inset-bottom) + 10px)}}
+body.gplay #doorstack{top:calc(env(safe-area-inset-top) + 236px)!important;justify-content:flex-end}
+@media (orientation:landscape) and (max-height:520px){body.gplay #doorstack{top:calc(env(safe-area-inset-top) + 152px)!important}}
+@media (orientation:portrait) and (max-width:400px){.tr-pdl{right:calc(env(safe-area-inset-right) + 14px);bottom:calc(env(safe-area-inset-bottom) + 222px)}}
+@media (orientation:portrait) and (max-width:345px){.tr-ind{left:calc(env(safe-area-inset-left) + 66px)}}

@@ -6,7 +6,7 @@ export function initNight(ctx) {
   const { $, toast, sfx, modal } = ctx, net = () => ctx.net;
   let M = null, run = null, busy = false, mod = null, save = null, asked = 0, waitT = 0, seen = '', un = [];
   const uid = () => net().uid || 'me', g = (m, f) => ctx.myG() === 'f' ? f : m, close = () => $('modal').classList.add('hide');
-  const load = () => mod || (mod = (window.__lazy ? window.__lazy('night') : import('./night.js?v=233')).catch(e => { mod = null; throw e; }));
+  const load = () => mod || (mod = (window.__lazy ? window.__lazy('night') : import('./night.js?v=234')).catch(e => { mod = null; throw e; }));
   const mate = () => { const p = ctx.partner(); return p && p.data?.on ? p : null; };
   const chN = ['', 'الفصل الأول: ساعة وراجع', 'الفصل التاني: الجوابات', 'الفصل التالت: العشا'];
   const best = () => Math.max(1, Math.min(3, (save && save.ch) || 1));

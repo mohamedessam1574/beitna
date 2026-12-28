@@ -3,8 +3,8 @@
 // سريعة بدوسة، أو طويلة طول ما الاتنين دايسين. وبعدها الجبهة في الجبهة. الحركة كلها محسوبة من سجل واحد في Firebase ('kiss') فبتبان زي بعض عند الاتنين.
 // الملف ده بيتشغل من couple.js، يعني في بيت الحبايب بس، وبينكم إنتو الاتنين بس.
 import * as THREE from 'three';
-import { plantFeet, footSpot } from './body.js?v=233';
-import { gather, column, again, ease, place, touchAt, curl } from './touch.js?v=233';
+import { plantFeet, footSpot } from './body.js?v=234';
+import { gather, column, again, ease, place, touchAt, curl } from './touch.js?v=234';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion();
 const UP = V(0, 1, 0), clamp = THREE.MathUtils.clamp, DEG = Math.PI / 180;
@@ -397,7 +397,7 @@ export function initKiss(ctx) {
   function css() {
     if (styled) return; styled = 1; const st = document.createElement('style'), not = ':not(canvas):not(.kz):not(#toast):not(.trfade):not(#tvbox):not(#loading):not(.netbar):not(.linkwait):not(#fpsN):not(script):not(style)';
     st.textContent = `body.kissing>${not}{visibility:hidden!important}body.kissing>${not} *{visibility:hidden!important}
-.kzask{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 214px);z-index:26;background:rgba(20,26,36,.9);color:#fff;border-radius:20px;padding:12px 14px;max-width:94vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35);font-family:Cairo,system-ui,sans-serif;animation:pop .2s ease-out;direction:rtl}.kzask.hide{display:none}.kzask b{display:block;font-size:16px;margin-bottom:9px}.kzask div{display:flex;gap:8px;justify-content:center}.kzask button{border:0;border-radius:14px;background:rgba(255,255,255,.16);color:#fff;font:800 16px Cairo,system-ui,sans-serif;padding:10px 18px;min-height:46px;min-width:112px}.kzask .y{background:var(--pri,#e2574c)}
+.kzask{position:fixed;left:50%;width:max-content;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 214px);z-index:26;background:rgba(20,26,36,.9);color:#fff;border-radius:20px;padding:12px 14px;max-width:94vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35);font-family:Cairo,system-ui,sans-serif;animation:pop .2s ease-out;direction:rtl}.kzask.hide{display:none}.kzask b{display:block;font-size:16px;margin-bottom:9px}.kzask div{display:flex;gap:8px;justify-content:center}.kzask button{border:0;border-radius:14px;background:rgba(255,255,255,.16);color:#fff;font:800 16px Cairo,system-ui,sans-serif;padding:10px 14px;min-height:46px;min-width:112px;white-space:nowrap}.kzask .y{background:var(--pri,#e2574c)}
 .kz{position:fixed;inset:0;z-index:70;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:Cairo,system-ui,sans-serif;direction:rtl;animation:kzin .6s ease-out}@keyframes kzin{from{opacity:0}}
 .kz-x{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:calc(env(safe-area-inset-left) + 14px);width:44px;height:44px;border:0;border-radius:50%;background:rgba(16,20,28,.5);color:#fff;font-size:17px}
 .kz-b{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 26px);display:grid;justify-items:center;gap:10px;transition:opacity .35s;pointer-events:none}.kz-b p{margin:0;color:#fff;font-weight:800;font-size:15px;text-shadow:0 1px 6px rgba(0,0,0,.85);padding:0 18px;text-align:center;min-height:24px}

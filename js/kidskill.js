@@ -2,10 +2,10 @@
 //   baby/sk = { k: 'ball'|'draw', by, t, x, z, yaw, D }   والأب أو الأم بيبعتوا kb = 's|رمية|وقتها|ناحية'
 //   kidart/now = خطوط الرسمة وهي بتترسم، kidart/w/{0..2} = آخر 3 رسومات على التلاجة { s, t, n }
 import * as THREE from 'three';
-import { ckCss } from './ckcss.js?v=233';
-import { sfx } from './audio.js?v=233';
-import { TOYS } from './kidplay.js?v=233';
-import { UP, S as S1, clamp, fwd, left, at, spine, head, arm, faceSet, faceOff } from './duorig.js?v=233';
+import { ckCss } from './ckcss.js?v=234';
+import { sfx } from './audio.js?v=234';
+import { TOYS } from './kidplay.js?v=234';
+import { UP, S as S1, clamp, fwd, left, at, spine, head, arm, faceSet, faceOff } from './duorig.js?v=234';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), mix = (a, b, k) => a + (b - a) * k, R = .075, PASS = 6, PW = .32, PH = .225;
 const COL = ['#e5402f', '#f2a01f', '#3aa655', '#2f7fd6', '#8b4fc0', '#5a3a24'], AREA = 1e7;
 const CSS = `.ks-b{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 14px);display:flex;gap:9px;justify-content:center;align-items:center;flex-wrap:wrap;padding:0 12px}.ks-b i{width:38px;height:38px;border-radius:50%;border:3px solid rgba(255,255,255,.35);box-sizing:border-box}.ks-b i.on{border-color:#fff;transform:scale(1.16)}.ks-b button{border:0;border-radius:22px;min-height:44px;padding:0 20px;font:800 15px Cairo,system-ui,sans-serif;background:#fff;color:#2b2320}.ks-d .ck-hint{bottom:calc(env(safe-area-inset-bottom) + 72px)}`;
@@ -139,8 +139,8 @@ export function initKidSkill(ctx, B) {
   function camera(main, dt) {
     const li = ctx.light; if (li && (lit || S)) { const w = S && !(ctx.dark && ctx.dark()) ? camW : 0; lit = w > .01 || !!S; li.intensity = w * .9; if (S) { li.distance = 4; li.position.copy(_cp).lerp(_ct, .35); li.position.y += .5; } }
     camW = clamp(camW + (S ? dt / .9 : -dt / .7), 0, 1); if (camW <= 0) { ck = 0; return null; } const c = B.char(); if (!c) return null; cam ||= new THREE.PerspectiveCamera(44, 1, .05, 220); const a = main.aspect, land = a > 1;
-    if (S) { const s = S.s, d = dirs(s), fl = floor(s.x, s.z), A = par(s); let T, P; if (s.k === 'ball') { T = V(s.x, 0, s.z).addScaledVector(d.l, land ? .12 : 0).addScaledVector(d.f, s.D * (land ? .40 : .33)).setY(fl + (land ? .36 : .30)); P = A.clone().addScaledVector(d.f, land ? .55 : .62).addScaledVector(d.l, land ? 1.0 : .95).setY(fl + (land ? 1.0 : 1.12)); } else { T = paperC(s).addScaledVector(d.f, land ? -.03 : -.03).addScaledVector(d.l, land ? 0 : -.01); P = T.clone().addScaledVector(d.f, -.05).setY(fl + (land ? .55 : .71)); } const k = ck ? 1 - Math.exp(-dt * 3.4) : 1; _ct.lerp(T, k); _cp.lerp(P, k); ck = 1; }
-    const w = S1(camW); cam.aspect = a; cam.fov = mix(main.fov, land ? 45 : 58, w); cam.position.copy(main.position).lerp(_cp, w); cam.updateProjectionMatrix(); _m.lookAt(cam.position, V(0, 0, -main.position.distanceTo(_ct)).applyQuaternion(main.quaternion).add(main.position).lerp(_ct, Math.min(1, w * 2)), UP); cam.quaternion.setFromRotationMatrix(_m); cam.updateMatrixWorld(true); cam.inside = w > .6; me().root.userData.hideTag = true; return cam;
+    if (S) { const s = S.s, d = dirs(s), fl = floor(s.x, s.z), A = par(s); let T, P; if (s.k === 'ball') { T = V(s.x, 0, s.z).addScaledVector(d.l, land ? .05 : 0).addScaledVector(d.f, s.D * (land ? .46 : .33)).setY(fl + (land ? .60 : .40)); P = A.clone().addScaledVector(d.f, land ? .5 : .62).addScaledVector(d.l, land ? 1.0 : .95).setY(fl + (land ? 1.05 : 1.12)); } else { T = paperC(s).addScaledVector(d.f, land ? -.03 : -.03).addScaledVector(d.l, land ? 0 : -.01); P = T.clone().addScaledVector(d.f, -.05).setY(fl + (land ? .55 : .71)); } const k = ck ? 1 - Math.exp(-dt * 3.4) : 1; _ct.lerp(T, k); _cp.lerp(P, k); ck = 1; }
+    const w = S1(camW); cam.aspect = a; cam.fov = mix(main.fov, land ? S && S.s.k === 'ball' ? 60 : 45 : 58, w); cam.position.copy(main.position).lerp(_cp, w); cam.updateProjectionMatrix(); _m.lookAt(cam.position, V(0, 0, -main.position.distanceTo(_ct)).applyQuaternion(main.quaternion).add(main.position).lerp(_ct, Math.min(1, w * 2)), UP); cam.quaternion.setFromRotationMatrix(_m); cam.updateMatrixWorld(true); cam.inside = w > .6; me().root.userData.hideTag = true; return cam;
   }
   return { start, on, kid, off, post, update, camera, finish, get busy() { return !!S; }, arts: () => Object.values(wall || {}).filter(Boolean).length, _t: { get S() { return S; }, roll, spot, flight } };
 }

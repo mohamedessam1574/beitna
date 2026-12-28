@@ -1,6 +1,6 @@
 // 🥘 شكل الأكل بجد (نسخة 232): كل صنف حتت حقيقية لونها بيتغيّر وهي بتستوي، ومية وزيت بيغلوا، وبيض بياضه بيجمد، وبخار. من غير أي صورة من برّه
 import * as THREE from 'three';
-import { V, cl, sm, rng, std, tex, GLSL } from './chorelib.js?v=233';
+import { V, cl, sm, rng, std, tex, GLSL } from './chorelib.js?v=234';
 
 const uT = { value: 0 }; export const foodClock = dt => { uT.value = (uT.value + dt) % 900; };
 const mv = o => { o.userData.mv = o.userData.noBatch = 1; return o; }, C = c => new THREE.Color(c), _c = new THREE.Color(), _m = new THREE.Matrix4(), _p = V(), _s = V(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _e = new THREE.Euler();

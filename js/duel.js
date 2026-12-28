@@ -1,9 +1,9 @@
 // ✊✋✌️ ألعابكم بإيديكم (نسخة 222، طلب محمد): XO بالقلم على ورقة فوق السفرة، وحجرة ورقة مقص وضربة الكف وإنتوا واقفين قصاد بعض.
 // سجل واحد في game (زي versus.js القديم)، وكل موبايل بيعمل نفس الحركة على نفس الجسم. اللعب مع الكمبيوتر فاضل في versus.js.
 import * as THREE from 'three';
-import { sfx } from './audio.js?v=233';
-import { ckCss } from './ckcss.js?v=233';
-import { UP, clamp, S as S1, mix, angd, fwd, left, at, spine, head, look, arm, faceSet, faceOff } from './duorig.js?v=233';
+import { sfx } from './audio.js?v=234';
+import { ckCss } from './ckcss.js?v=234';
+import { UP, clamp, S as S1, mix, angd, fwd, left, at, spine, head, look, arm, faceSet, faceOff } from './duorig.js?v=234';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), ZA = V(0, 0, 1), _q = new THREE.Quaternion();
 const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
@@ -38,10 +38,10 @@ export function initDuel(ctx) {
   const quit = () => net.set('game', null);
   function invite() {
     const inv = g && g.m && g.status === 'invite' && now() - g.t < 45e3 ? (g.b === uid() ? 'in' : g.a === uid() ? 'out' : '') : '', s = inv + (inv ? g.id : ''); if (s === barSig) return; barSig = s; if (!inv) { bar && (bar.style.display = 'none'); return; }
-    if (!bar) { bar = document.createElement('div'); bar.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 214px);z-index:26;background:rgba(20,26,36,.92);color:#fff;border-radius:20px;padding:12px 14px;max-width:94vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35);font-family:Cairo,system-ui,sans-serif;direction:rtl'; document.body.appendChild(bar); bar.addEventListener('click', e => { const k = e.target.dataset.k; if (!k) return; sfx('click'); if (k === 'y') accept(); else quit(); }); }
-    const B = (k, t, y) => `<button data-k="${k}" style="border:0;border-radius:14px;padding:11px 18px;font:800 16px Cairo;${y ? 'background:#f2c14e;color:#2b2320' : 'background:rgba(255,255,255,.16);color:#fff'}">${t}</button>`;
+    if (!bar) { bar = document.createElement('div'); bar.className = 'askbar'; document.body.appendChild(bar); bar.addEventListener('click', e => { const k = e.target.dataset.k; if (!k) return; sfx('click'); if (k === 'y') accept(); else quit(); }); }
+    const B = (k, t, y) => `<button data-k="${k}" style="border:0;border-radius:14px;padding:11px 18px;font:800 16px Cairo;white-space:nowrap;${y ? 'background:#f2c14e;color:#2b2320' : 'background:rgba(255,255,255,.16);color:#fff'}">${t}</button>`;
     bar.innerHTML = inv === 'in' ? `<b style="display:block;font-size:16px;margin-bottom:9px"></b><div style="display:flex;gap:8px;justify-content:center">${B('y', 'يلا', 1)}${B('n', 'مش دلوقتي')}</div>` : `<b style="display:block;font-size:16px;margin-bottom:9px"></b>${B('n', 'إلغاء')}`;
-    bar.firstChild.textContent = inv === 'in' ? `${g.an} ${Vf(g.ag, 'عايز يلاعبك', 'عايزة تلاعبك')} ${NM[g.type]} ${IC[g.type]}` : `مستني ${g.bn}…`; bar.style.display = ''; if (innerHeight < 520) bar.style.bottom = '10px'; if (inv === 'in') sfx('msgIn');
+    bar.firstChild.textContent = inv === 'in' ? `${g.an} ${Vf(g.ag, 'عايز يلاعبك', 'عايزة تلاعبك')} ${NM[g.type]} ${IC[g.type]}` : `مستني ${g.bn}…`; bar.style.display = ''; if (inv === 'in') sfx('msgIn');
   }
 
   /* ================= السجل ================= */

@@ -26,14 +26,14 @@ body.night #hud{display:block!important;z-index:31}body.night #view{touch-action
 #nt .sb b{color:#d9b36a}#nt .sb em{font-style:normal;color:#b9c4bd}
 #nt .act{position:absolute;right:calc(env(safe-area-inset-right) + 18px);bottom:calc(env(safe-area-inset-bottom) + 38px);width:104px;height:104px;border-radius:50%;background:rgba(214,190,146,.16);box-shadow:inset 0 0 0 2px rgba(231,212,176,.5);font-size:15px!important;font-weight:800!important;line-height:1.3;padding:8px;opacity:0;visibility:hidden;transition:opacity .15s;overflow:hidden}
 #nt .act.on{opacity:1;visibility:visible}#nt .act svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);pointer-events:none}#nt .act circle{fill:none;stroke:#f1d79c;stroke-width:5;stroke-dasharray:0 400}
-#nt .lt{position:absolute;right:calc(env(safe-area-inset-right) + 134px);bottom:calc(env(safe-area-inset-bottom) + 30px);width:58px;height:58px;border-radius:50%;background:rgba(20,16,14,.62);font-size:23px!important}
+#nt .ntl{position:absolute;right:calc(env(safe-area-inset-right) + 134px);bottom:calc(env(safe-area-inset-bottom) + 30px);width:58px;height:58px;border-radius:50%;background:rgba(20,16,14,.62);font-size:23px!important}
 #nt .bt{position:absolute;left:50%;bottom:-3px;width:36px;height:9px;margin-left:-18px;border:1.5px solid rgba(239,231,216,.75);border-radius:3px;padding:1px;box-sizing:border-box;direction:ltr}#nt .bt i{display:block;height:100%;background:#cfe0b0;border-radius:1px}
 #nt .br{position:absolute;right:calc(env(safe-area-inset-right) + 22px);bottom:calc(env(safe-area-inset-bottom) + 160px);width:96px;height:62px;border-radius:32px;background:rgba(150,190,205,.2);box-shadow:inset 0 0 0 2px rgba(180,215,228,.5);font-size:14px!important;font-weight:800!important;overflow:hidden}#nt .br u{position:absolute;right:0;top:0;bottom:0;width:100%;background:rgba(150,205,228,.36);transform-origin:right;z-index:-1}
 #nt .dot{position:absolute;left:0;top:0;width:9px;height:9px;margin:-5px;border-radius:50%;background:#f1e2bd;box-shadow:0 0 8px 2px rgba(241,226,189,.5);opacity:0;transition:opacity .2s}
 #nt .cr{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:rgba(255,255,255,.4)}
 #nt .sb,#nt .ob{z-index:2}#nt .pf{position:absolute;left:50%;top:36%;width:min(58vw,40vh);aspect-ratio:4/5;transform:translate(-50%,-50%);background:url(textures/nt_ph.webp?v=1) 0 0/800% 100%;box-shadow:0 0 0 9px #2a1a10,0 0 0 11px #8b6a30,0 0 90px 20px #000;opacity:0;transition:opacity 2.4s,transform 9s ease-out;z-index:1}#nt .pf.on{opacity:.92;transform:translate(-50%,-50%) scale(1.22)}
 body.night #chat{filter:brightness(.5) sepia(.35)}
-body.ntend #joy,body.ntend #nt .lt,body.ntend #nt .tr,body.ntend #nt .act,body.ntend #nt .cr,body.ntend #nt .dot{display:none!important}
+body.ntend #joy,body.ntend #nt .ntl,body.ntend #nt .tr,body.ntend #nt .act,body.ntend #nt .cr,body.ntend #nt .dot{display:none!important}
 #nt .hide{display:none!important}
 #ntp{position:fixed;inset:0;z-index:45;display:grid;place-items:center;background:rgba(4,3,3,.72);padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 14px);font-family:Cairo,system-ui,sans-serif;direction:rtl;color:#2d2115}
 #ntp .pg{position:relative;width:min(92vw,430px);max-height:100%;overflow:auto;box-sizing:border-box;padding:24px 22px 18px;border-radius:5px;background:#d9c8a0 radial-gradient(130% 100% at 20% 10%,rgba(255,244,214,.55),transparent 55%);box-shadow:0 18px 60px #000,inset 0 0 60px rgba(96,62,20,.5);font-size:18px;line-height:1.9;-webkit-overflow-scrolling:touch}
@@ -41,7 +41,8 @@ body.ntend #joy,body.ntend #nt .lt,body.ntend #nt .tr,body.ntend #nt .act,body.n
 #ntp button{font:700 16px Cairo,system-ui,sans-serif;border:0;border-radius:12px;padding:11px 16px;background:#4a2f1a;color:#f3e6c8;margin:4px 0 0 8px}#ntp .dk{background:#191412;color:#e9dfcd;box-shadow:0 18px 60px #000}#ntp .dk h4{color:#d9b36a}#ntp .dk .mut{color:#a99c86}
 #ntp .wh{display:flex;justify-content:center;gap:14px;direction:ltr;margin:8px 0 14px}#ntp .wh div{display:grid;gap:4px;text-align:center}#ntp .wh button{margin:0;padding:8px 20px;background:#3a2a1c}#ntp .wh b{display:block;box-sizing:border-box;width:auto;min-width:76px;white-space:nowrap;font-size:42px;line-height:1.2;background:#0c0907;color:#e8c988;border-radius:8px;padding:4px 16px}
 #ntp .rng{width:100%}
-@media (max-height:480px){#nt .sb{bottom:calc(env(safe-area-inset-bottom) + 26px);left:200px;right:270px;font-size:17px}#nt .ob{top:calc(env(safe-area-inset-top) + 14px);left:120px;right:130px;font-size:14px}#nt .act{width:92px;height:92px;bottom:calc(env(safe-area-inset-bottom) + 20px)}#nt .br{bottom:calc(env(safe-area-inset-bottom) + 126px)}#nt .lt{right:calc(env(safe-area-inset-right) + 122px);bottom:calc(env(safe-area-inset-bottom) + 14px)}}
+@media (max-height:480px){#nt .sb{bottom:calc(env(safe-area-inset-bottom) + 26px);left:calc(env(safe-area-inset-left) + 180px);right:calc(env(safe-area-inset-right) + 200px);font-size:17px}#nt .ob{top:calc(env(safe-area-inset-top) + 14px);left:calc(env(safe-area-inset-left) + 104px);right:calc(env(safe-area-inset-right) + 176px);font-size:14px}#nt .act{width:92px;height:92px;bottom:calc(env(safe-area-inset-bottom) + 20px)}#nt .br{bottom:calc(env(safe-area-inset-bottom) + 126px)}#nt .ntl{right:calc(env(safe-area-inset-right) + 122px);bottom:calc(env(safe-area-inset-bottom) + 14px)}}
+@media (max-height:480px) and (max-width:740px){#nt .sb{left:16px;right:138px;bottom:calc(env(safe-area-inset-bottom) + 128px);line-height:1.45}}
 `;
 
 export function makeHud(N) {
@@ -49,9 +50,9 @@ export function makeHud(N) {
   const el = document.createElement('div'); el.id = 'nt';
   el.innerHTML = `<div class="vg"></div><div class="hv"></div><div class="cr"></div><div class="dot"></div><div class="ob"></div><div class="sb"></div>
     <button class="x">✕ اخرج</button><div class="tr"><button class="ib nb">📖<i class="hide"></i></button><button class="ib ch">💬<i class="hide"></i></button><button class="ib st">⚙️</button></div>
-    <button class="lt hide">🔦<span class="bt"><i></i></span></button><button class="br hide"><u></u>اكتم نفسك</button><button class="act"><svg viewBox="0 0 104 104"><circle cx="52" cy="52" r="48"/></svg><span></span></button><div class="fd"></div>`;
+    <button class="ntl hide">🔦<span class="bt"><i></i></span></button><button class="br hide"><u></u>اكتم نفسك</button><button class="act"><svg viewBox="0 0 104 104"><circle cx="52" cy="52" r="48"/></svg><span></span></button><div class="fd"></div>`;
   document.body.appendChild(el); const q = s => el.querySelector(s);
-  const E = { vg: q('.vg'), hv: q('.hv'), dot: q('.dot'), ob: q('.ob'), sb: q('.sb'), x: q('.x'), nb: q('.nb'), ch: q('.ch'), st: q('.st'), lt: q('.lt'), bt: q('.bt i'), br: q('.br'), bu: q('.br u'), act: q('.act'), al: q('.act span'), ac: q('.act circle'), fd: q('.fd') };
+  const E = { vg: q('.vg'), hv: q('.hv'), dot: q('.dot'), ob: q('.ob'), sb: q('.sb'), x: q('.x'), nb: q('.nb'), ch: q('.ch'), st: q('.st'), lt: q('.ntl'), bt: q('.bt i'), br: q('.br'), bu: q('.br u'), act: q('.act'), al: q('.act span'), ac: q('.act circle'), fd: q('.fd') };
   let sbT = 0, obT = 0, obx = '', fk = 0, fw = 0, fs = 1, held = false, hk = 0, cur = null, lbl = '', fr = 0;
   const S = {
     el, E, css: st, holdK: () => hk,

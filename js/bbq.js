@@ -1,6 +1,6 @@
 // 🍖 الشواية بجد (نسخة 213): بتهوّي على الفحم لحد ما يولّع، وبترص اللحمة بالماشة، وتقلبها أول ما وشها يستوي، وتطلعها على العيش قبل ما تتحرق
 import * as THREE from 'three';
-import { V, cl, sm, rng, std, tex, enc1, dec1, GLSL, makeDrops, hold } from './chorelib.js?v=214';
+import { V, cl, sm, rng, std, tex, enc1, dec1, GLSL, makeDrops, hold } from './chorelib.js?v=215';
 
 const TOP = .958, PX = [-.225, -.075, .075, .225], TRAY = [.51, .962, .02], BIG = 1.16, HOT = [.86, 1.08, 1.12, .9];
 const uT = { value: 0 };
@@ -130,7 +130,7 @@ export function initBbq(ctx) {
   }
 
   function pose(c, F, dt, mine) {
-    if (!B || !G) return; const { f, D: Q, pole } = F, L = (x, y, z) => G.localToWorld(V(x, y, z)), T = []; const wq = obj().getWorldQuaternion(new THREE.Quaternion()), eye = mine && L(.06, 1.24, .70);
+    if (!B || !G) return; if (B.ph === 'end') tg.visible = !(mine && M.away()); const { f, D: Q, pole } = F, L = (x, y, z) => G.localToWorld(V(x, y, z)), T = []; const wq = obj().getWorldQuaternion(new THREE.Quaternion()), eye = mine && L(.06, 1.24, .70);
     if (fn.visible) { const q = fn.quaternion.clone().premultiply(wq), up = V(0, 1, 0).applyQuaternion(q); T.push(['R', L(fn.position.x, fn.position.y, fn.position.z).addScaledVector(up, -.055), Q(-1, .15, .25), V(0, 0, -1).applyQuaternion(q), pole('R', -.4), 1]); }
     else { const d = V(0, 0, 1).applyQuaternion(tg.quaternion).applyQuaternion(wq), sd = V(-1, 0, 0).applyQuaternion(tg.quaternion).applyQuaternion(wq); const r = B.roll * .9; T.push(['R', L(gp.x, gp.y, gp.z).addScaledVector(d, .075), d.clone().multiplyScalar(.75).add(Q(-.55, -.1, 0)), Q(-.35 + r * .3, -.9 + r * 1.1, .1), pole('R', -.35), .82]); void sd; }
     const p = B.ph === 'end' ? sm(B.t / .5) : 0; T.push(['L', L(-.34, .96 + .04 * p, .335), Q(.1, .1, 1), Q(0, -1, 0), pole('L', -.3), .35]);
@@ -139,10 +139,11 @@ export function initBbq(ctx) {
   const PH = ['fan', 'ready', 'lay', 'cook', 'end'];
   const enc = () => `${PH.indexOf(B.ph)}${enc1(B.h)}${enc1(B.fx + .5)}${B.op ? B.op.i + B.op.k + enc1(B.op.u) : '---'}` + B.P.map(w => `${w.st}${w.s}${w.j ?? 0}${enc1(w.A / 2)}${enc1(w.B / 2)}`).join('');
   return Object.assign(M, {
+    away: () => !!B && B.ph === 'end' && B.t > .45,
     enc, obj: () => G || (build(), G), down, move, up, tick, pose, warm: build,
     // الفحم بيفضل منوّر شوية وبعدين بيطفي
     idle(dt) { if (glow > 0 && obj() && obj().userData.grill) { glow = Math.max(0, glow - dt * .02); obj().userData.grill.uH.value = glow; uT.value += dt; } },
-    cam: (port, a) => ({ o: G, t: V(port ? .155 : .14, .955, .01), d: .90, p: .98, w: port ? .48 : .56, h: port ? .40 : .29, near: .2 }),
+    cam: (port, a) => ({ o: G, t: V(port ? .155 : .14, .955, .01), d: .90, p: .98, w: port ? .48 : .56, h: port ? .40 : .29 }),
     first: () => `0${enc1(.06)}${enc1(.5)}---` + PX.map(() => '00000').join(''),
     open() { if (!build()) return false; begin(); return true; },
     follow(c, s) {

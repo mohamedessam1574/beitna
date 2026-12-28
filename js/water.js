@@ -1,7 +1,7 @@
 // 🚿 السقي بجد (نسخة 213): رشاشة في إيدك بتميل والمية بتنزل من وشها، والتربة بتغمق مكان ما المية نزلت، والورد الدبلان بيرفع راسه. ولو كترت بتعمل بركة.
 import * as THREE from 'three';
-import { V, cl, sm, rng, std, enc1, dec1, enc3, dec3, makeDrops, hold } from './chorelib.js?v=214';
-import { bendGLB } from './garden.js?v=214';
+import { V, cl, sm, rng, std, enc1, dec1, enc3, dec3, makeDrops, hold } from './chorelib.js?v=215';
+import { bendGLB } from './garden.js?v=215';
 
 const FULL = .8, MANY = 1.16, HR = 3600e3;
 /* ================= الرشاشة: أصلها عند المقبض، وبوزها ناحية +z ================= */
@@ -53,7 +53,8 @@ export function initWater(ctx) {
   }
 
   function tick(dt, mine) {
-    if (!B) return; const b = bed(id), one = id !== 'flowers'; B.t += dt; B.as.lerp(B.aim, Math.min(1, dt * (mine ? 14 : 7)));
+    if (!B) return; const b = bed(id), one = id !== 'flowers'; B.t += dt; B.as.lerp(B.aim, Math.min(1, dt * (mine ? 14 : 7))); if (!one) B.as.x = cl(B.as.x, B.cx - .3, B.cx + .3);   // الإيد متسبقش الجسم: بتمشي الأول وبعدين المية توصل
+   
     if (B.t < .5 && B.ph === 'go') B.on = 0;
     // الخطوة على الجنب: ماشي مع مكان الرشاشة، ولو سبتها بتروح للي لسه عطشان
     if (mine && !one) { if (B.on) { const d = B.aim.x - B.cx; if (Math.abs(d) > .2) B.tx = cl(B.aim.x - Math.sign(d) * .12, -1.12, 1.12); } else if (B.ph === 'go' && (B.free += dt) > .45) { const w = B.P.filter(q => !q.ok).sort((a, c) => Math.abs(a.x - B.cx) - Math.abs(c.x - B.cx))[0]; if (w && Math.abs(w.x - B.cx) > .16) { const x = cl(w.x, -1.12, 1.12); if (x !== B.tx) { B.tx = x; M.sess.sent(1); } } if (w) B.aim.set(cl(B.cx + (w.x - B.cx) * .5, -1.4, 1.4), 0, w.z + .06); } }
@@ -69,6 +70,7 @@ export function initWater(ctx) {
     _e.set(pit, yaw, 0, 'YXZ'); can.quaternion.setFromEuler(_e); B.pitch = pit; B.yaw = yaw; const r0 = _b.copy(can.userData.rose).applyQuaternion(can.quaternion), gz = Math.max(.24, fz - r0.z), rx = B.as.x - r0.x; B.h = V(run * rx + (1 - run) * (B.cx + .16), (1 - run) * (gy() + (one ? .62 : .84)) + run * (y0 - r0.y), run * gz + (1 - run) * (Z0() - .30)); if (B.ph === 'end') { B.h.set(B.cx + .22, 1.04, Z0() - .2); } can.position.lerp(B.h, Math.min(1, dt * 12)); can.position.y += Math.sin(performance.now() / 300) * .0012;
     if (wet) { const o = _a.copy(can.userData.rose).applyQuaternion(can.quaternion).add(can.position), f = V(Math.sin(yaw), 0, Math.cos(yaw)), n = Math.min(24, dt * 300); B.u += n; for (; B.u > 0; B.u--) { const s = (Math.random() - .5), q = (Math.random() - .5), sp = .52 + q * .34, z = Math.random() * dt; drops.add(o.x + f.z * s * .05 + f.x * sp * z, o.y + q * .02 - z * (.1 + 5 * z), o.z - f.x * s * .05 + f.z * sp * z, f.x * sp + f.z * s * .55, -.10 + q * .35, f.z * sp - f.x * s * .55, .0024 + Math.random() * .0014, .6, gy() + .012, 0); if (Math.random() < .16) drops.add(B.as.x + s * .15, gy() + .02, B.as.z + q * .13, s * .7, .5 + Math.random() * .35, q * .7, .0028, .22, gy() + .01, 0); } }
     drops.tick(dt);
+    can.visible = !(mine && M.away());
     if (B.ph === 'end' && !one) { if (!fly.visible && B.t > .2) { fly.visible = true; } const w = B.P.reduce((a, q) => Math.abs(q.x) < Math.abs(a.x) ? q : a), k = sm(B.t / 2.4), T = performance.now() / 1000; fly.position.set(w.x + 1.5 * (1 - k) + Math.sin(T * 5) * .05 * (1 - k), gy() + b.top[B.P.indexOf(w)] + .012 + (1 - k) * .6 + Math.abs(Math.sin(T * 4)) * .1 * (1 - k), w.z + .02 + .3 * (1 - k)); fly.rotation.y = -1.9 + k * 1.4; const fl = Math.abs(Math.sin(T * (k > .98 ? 1.6 : 13))) * 1.2; fly.w[0].rotation.z = fl; fly.w[1].rotation.z = -fl; }
   }
 
@@ -76,16 +78,17 @@ export function initWater(ctx) {
     if (!B || !can) return; const { f, D: Q, pole } = F, o = world.items[id], g = G[id], L = (x, y, z) => g.localToWorld(V(x, y, z)), T = []; if (id === 'flowers') { c.root.position.x = o.x + B.cx; c.root.position.z = o.z + Z0(); if (c.pose) c.pose.backX = o.x + B.cx; }
     const h = can.position, d = V(0, 0, 1).applyQuaternion(can.quaternion).applyQuaternion(o.obj.getWorldQuaternion(_q)), dn = V(0, -1, 0).applyQuaternion(can.quaternion).applyQuaternion(_q);
     T.push(['R', L(h.x, h.y + .012, h.z).addScaledVector(d, -.03), V().copy(d).multiplyScalar(.35).add(Q(-1, 0, 0)), dn.clone(), pole('R', -.3), .95]);
-    // الشمال: بيسند قعر الرشاشة وهي مايلة، ولما تتعدل بينزل جنبه
-    B.lk = (B.lk || 0) + ((B.pit > .25 ? 1 : 0) - (B.lk || 0)) * Math.min(1, dt * 7); const lk = sm(B.lk), side = L(B.cx - .24, id === 'flowers' ? .92 : 1.0, Z0() - .06), bs = L(h.x, h.y, h.z).addScaledVector(dn, .15).add(Q(-.085, .01, 0));
+    // الشمال: بيسند قعر الرشاشة وهي مايلة، ولما تتعدل بينزل جنبه. من عينيك انت بتشيلها بإيد واحدة عشان دراعك ميغطيش الورد
+    B.lk = (B.lk || 0) + ((B.pit > .25 && !mine ? 1 : 0) - (B.lk || 0)) * Math.min(1, dt * 7); const lk = sm(B.lk), side = L(B.cx - (mine ? .42 : .24), (id === 'flowers' ? .92 : 1.0) - (mine ? .12 : 0), Z0() - (mine ? -.12 : .06)), bs = L(h.x, h.y, h.z).addScaledVector(dn, .15).add(Q(-.085, .01, 0));
     T.push(['L', side.lerp(bs, lk), Q(.05, .25, -1).lerp(V().copy(d).add(dn.clone().multiplyScalar(.35)), lk), Q(1, 0, 0), pole('L', -.5), .45]);
-    hold(c, f, T, .05, dt, mine && L(B.cx, id === 'flowers' ? 1.13 : 1.2, Z0() + .20));
+    hold(c, f, T, .05, dt, mine && L(B.cx, id === 'flowers' ? 1.0 : 1.1, Z0() + .25));
   }
   const enc = () => `${id[0]}${B.ph === 'end' ? 1 : 0}${B.on}${enc1(B.tx / 4 + .5)}${enc1(B.lv)}${enc3(B.aim)}` + B.P.map(w => enc1(w.L / 1.4)).join('');
   return Object.assign(M, {
+    away: () => !!B && B.ph === 'end' && B.t > .3 && id === 'flowers',
     enc, obj: () => { id = M.id || id; if (!G[id]) build(); return G[id]; }, down, move, up, tick, pose, warm: build, idle, ready,
     shared(k, v) { for (const q in K) if (K[q].key === k) last[q] = v && v.t; },
-    cam: (port, a) => { const one = id !== 'flowers', e = B && B.ph === 'end' && B.t > .35; return one ? { o: G[id], t: V(0, gy() + .14, .05), d: 1.2, p: .80, w: .40, h: .40, near: .2 } : e ? { o: G[id], t: V(B.cx * .3, .30, 0), d: 2.2, p: .42, w: port ? .78 : 1.3, h: .5, near: .2 } : { o: G[id], t: V(B ? B.cx : 0, gy() + .20, .08), d: 1.55, p: .80, w: .42, h: .42, near: .25 }; },
+    cam: (port, a) => { const one = id !== 'flowers', e = B && B.ph === 'end' && B.t > .35; return one ? { o: G[id], t: V(0, gy() + .14, .05), d: 1.2, p: .80, w: .40, h: .40 } : e ? { o: G[id], t: V(B.cx * .3, .30, 0), d: 2.2, p: .42, w: port ? .78 : 1.3, h: .5 } : { o: G[id], t: V(B ? B.cx : 0, gy() + .20, .08), d: 1.55, p: .80, w: .42, h: .42 }; },
     first() { id = M.id; if (!bed(id)) return ''; const b = bed(id), P = b.sp.map((p, i) => b.wet[i]); return `${id[0]}00${enc1(.5)}${enc1(1)}${enc3(V(b.sp[0][0], 0, b.sp[0][1]))}` + P.map(l => enc1(l / 1.4)).join(''); },
     open(c) { id = M.id || id; if (!build()) return false; who = c; begin(); return true; },
     follow(c, s) { const k = s[0] === 'f' ? 'flowers' : 'plant1'; who = c; if (!B || id !== k) { if (B) end(); id = M.id = k; if (!build()) return; begin(); } if (s[1] === '1' && B.ph !== 'end') { B.ph = 'end'; B.t = 0; } B.on = +s[2]; B.tx = (dec1(s[3]) - .5) * 4; if (Math.abs(B.tx) < .05) B.tx = 0; B.lv = Math.max(.01, dec1(s[4])); dec3(s.slice(5, 11), B.aim); B.P.forEach((w, i) => { w.L = dec1(s[11 + i]) * 1.4; }); },

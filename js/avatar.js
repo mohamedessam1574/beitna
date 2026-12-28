@@ -3,9 +3,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character, gateStep } from './character.js?v=214';
-import { dressGar } from './garments.js?v=214';
-import { clearArm, clearIdleArms, seatFeet, sitDown, standUp, risePose, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface, stride } from './body.js?v=214';
+import { Character, gateStep } from './character.js?v=215';
+import { dressGar } from './garments.js?v=215';
+import { clearArm, clearIdleArms, seatFeet, sitDown, standUp, risePose, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface, stride } from './body.js?v=215';
 
 // شخصيات واقعية (Quaternius Universal Base Characters - CC0) + الكرتونية القديمة
 export const MODELS = {
@@ -487,7 +487,7 @@ export class Avatar extends Character {
   armIK(side, T, pole) {
     if (!this.armTo(side, T, pole)) return false;
     (this._ikd ||= {})[side] = 1;
-    if (this.rb) clearArm(this, side, T, pole, (t, p) => this.armTo(side, t, p));
+    if (this.rb && !this._eye) clearArm(this, side, T, pole, (t, p) => this.armTo(side, t, p));
     return true;
   }
   grip(side, amt, thumb) { if (this.rb) grip(this, side, amt, thumb); }

@@ -45,10 +45,16 @@ float cw = 1. + .16*sin(position.y*19.+uT*34.) + .1*sin(position.y*41.+uT*52.+po
 
 // الإيدين على الحاجة: بيميل بجسمه القد اللي يخلي دراعه يوصل فعلاً (كل واحد وطول دراعه)، وبعدين يمسك. T: [إيد، نقطة، صوابع، كف، كوع، قفلة]
 const _s1 = V(), _w1 = V();
-// eye: من عينيك انت: بدل الميل (اللي بيجيب صدرك قدام الكاميرا) الكتف بينزل لارتفاع eye ويقرّب، ومحدش شايف جسمك غيرك
+// eye: من عينيك انت: كتافك بتقف تحت الكاميرا بالظبط برّه الصورة (EYE.v من chore.js)، والدراع بيطول سنة لو لازم يوصل، ومحدش شايف جسمك غيرك
+export const EYE = { v: null };
+const armS = (b, s, k) => { const u = b(s + '_UpperArm'), h = b(s + '_Hand'); if (u) u.scale.setScalar(k); if (h) h.scale.setScalar(1 / k); };
 export function hold(c, f, T, lean, dt, eye) {
-  const b = n => c.model.getObjectByName('Bip01_' + n), st = c._chL && c._chL.m === c.model ? c._chL : (c._chL = { m: c.model, x: 0 }), sp = b('Spine'), p0 = sp.userData.p0 || (sp.userData.p0 = sp.position.clone()); sp.position.copy(p0);
-  if (eye) { c.root.updateMatrixWorld(true); const sh = b('L_UpperArm').getWorldPosition(_s1).add(b('R_UpperArm').getWorldPosition(_w1)).multiplyScalar(.5), w = sp.getWorldPosition(_w1); w.y += Math.min(0, eye.y - sh.y); const fw = (sh.x - eye.x) * f.x + (sh.z - eye.z) * f.z; w.addScaledVector(f, st.x * .5 - fw); sp.position.copy(sp.parent.worldToLocal(w)); }
+  const b = n => c.model.getObjectByName('Bip01_' + n), st = c._chL && c._chL.m === c.model ? c._chL : (c._chL = { m: c.model, x: 0 }), sp = b('Spine'), p0 = sp.userData.p0 || (sp.userData.p0 = sp.position.clone()); sp.position.copy(p0); c._eye = eye && EYE.v ? 1 : 0;
+  if (c._eye) {
+    c.root.updateMatrixWorld(true); const sh = b('L_UpperArm').getWorldPosition(_s1).add(b('R_UpperArm').getWorldPosition(_w1)).multiplyScalar(.5), w = sp.getWorldPosition(_w1); w.sub(sh).add(EYE.v); sp.position.copy(sp.parent.worldToLocal(w)); c.root.updateMatrixWorld(true);
+    for (const t of T) { const u = b(t[0] + '_UpperArm').getWorldPosition(_s1), L = st[t[0]] || (st[t[0]] = (u.distanceTo(b(t[0] + '_Forearm').getWorldPosition(_w1)) + _w1.distanceTo(b(t[0] + '_Hand').getWorldPosition(V()))) / (b(t[0] + '_UpperArm').scale.x || 1)); t[2].normalize(); t[3].addScaledVector(t[2], -t[3].dot(t[2])).normalize(); const k = cl(u.distanceTo(_w1.copy(t[1]).addScaledVector(t[2], -.085).addScaledVector(t[3], -.03)) / (L * .97), 1, 1.8), q = 'k' + t[0]; st[q] = st[q] ? st[q] + (k - st[q]) * Math.min(1, dt * 20) : k; armS(b, t[0], Math.max(st[q], k)); }
+    for (const t of T) c.grab(...t); return;
+  }
   else { c.lean('Bip01_Spine', f, lean * .4 + st.x * .5); c.lean('Bip01_Spine1', f, lean * .6 + st.x * .5); }
   c.root.updateMatrixWorld(true); let need = -.2; for (const t of T) {
     const u = b(t[0] + '_UpperArm').getWorldPosition(_s1), L = st[t[0]] || (st[t[0]] = u.distanceTo(b(t[0] + '_Forearm').getWorldPosition(_w1)) + _w1.distanceTo(b(t[0] + '_Hand').getWorldPosition(V())));
@@ -56,4 +62,4 @@ export function hold(c, f, T, lean, dt, eye) {
   }
   st.x = cl(st.x + need * 2.2 * Math.min(1, dt * 9), 0, .5); for (const t of T) c.grab(...t);
 }
-export const unhold = c => { const sp = c && c.model && c.model.getObjectByName('Bip01_Spine'); if (sp && sp.userData.p0) sp.position.copy(sp.userData.p0); if (c) c._chL = null; };
+export const unhold = c => { const sp = c && c.model && c.model.getObjectByName('Bip01_Spine'); if (sp && sp.userData.p0) sp.position.copy(sp.userData.p0); if (c && c.model) { const b = n => c.model.getObjectByName('Bip01_' + n); armS(b, 'L', 1); armS(b, 'R', 1); } if (c) { c._chL = null; c._eye = 0; } };

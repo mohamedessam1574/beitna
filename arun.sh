@@ -11,7 +11,7 @@ adb reverse tcp:8300 tcp:8300; adb shell pm list packages | grep -i chrom
 m(){ echo "$(date -u +%T.%3N) [$1] $2" | tee -a $O/marks.txt; }
 tap(){ adb shell input tap 270 600; }
 shot(){ adb exec-out screencap -p > $O/$1.png; }
-for V in old new; do m $V start; adb shell am force-stop $ID; adb shell "am start -n $ID/.MainActivity --es url 'http://localhost:8300/tv.html?v=$V&tag=and'" >/dev/null; sleep 14; tap; sleep 5; shot $V
+for V in new; do m $V start; adb shell am force-stop $ID; adb shell "am start -n $ID/.MainActivity --es url 'http://localhost:8300/tv.html?v=$V&tag=and\&stay=1'" >/dev/null; sleep 14; tap; sleep 5; shot $V
  for S in 5 45; do m $V "home $S"; adb shell input keyevent HOME; sleep $S; m $V back; adb shell am start -n $ID/.MainActivity >/dev/null; sleep 7; shot $V-back$S; m $V touch; tap; sleep 3; done
  m $V screenoff; adb shell input keyevent 26; sleep 8; adb shell input keyevent 26; sleep 1; adb shell wm dismiss-keyguard; m $V screenon; sleep 6; tap; sleep 3
  m $V end; done

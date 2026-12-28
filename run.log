@@ -1,0 +1,72 @@
+installer: Installing at base path /
+installer: The install was successful.
+installer: The install requires restarting now.
+🍺  blackhole-2ch was successfully installed!
+[32m==>[0m [1mCaveats[0m
+[34m==>[0m [1mblackhole-2ch[0m
+You must reboot for the installation of blackhole-2ch to take effect.
+Apple Virtual Sound Device
+BlackHole 2ch
+Null Audio Device
+Apple Virtual Sound Device
+BlackHole 2ch
+Null Audio Device
+output audio device set to "BlackHole 2ch"
+BlackHole 2ch
+[34m==>[0m [1mPouring cliclick--5.1.arm64_sequoia.bottle.tar.gz[0m
+🍺  /opt/homebrew/Cellar/cliclick/5.1: 6 files, 161.2KB
+-rw-r--r--  1 runner  wheel       8 Dec 28 06:53 PkgInfo
+/tmp/sim/Beitna.app/Beitna: Mach-O 64-bit executable arm64
+/tmp/st/Steal.app/Beitna: Mach-O 64-bit executable arm64
+iOS 26.0 (26.0.1 - 23A8464) - com.apple.CoreSimulator.SimRuntime.iOS-26-0
+iOS 26.1 (26.1 - 23B86) - com.apple.CoreSimulator.SimRuntime.iOS-26-1
+iOS 26.2 (26.2 - 23C54) - com.apple.CoreSimulator.SimRuntime.iOS-26-2
+/tmp/sim/Beitna.app: replacing existing signature
+/tmp/st/Steal.app: replacing existing signature
+Finder, Simulator
+total 1640
+drwxr-xr-x   8 runner  wheel     256 Dec 28 06:55 .
+drwxrwxrwt  12 root    wheel     384 Dec 28 06:53 ..
+-rw-r--r--   1 runner  wheel    1611 Dec 28 06:51 embed.html
+drwxr-xr-x   4 runner  wheel     128 Dec 28 06:51 new
+drwxr-xr-x   3 runner  wheel      96 Dec 28 06:51 old
+-rw-r--r--   1 runner  wheel  793287 Dec 28 06:55 tone.mp4
+-rw-r--r--   1 runner  wheel    4951 Dec 28 06:51 tv.html
+drwxr-xr-x   3 runner  wheel      96 Dec 28 06:51 vendor
+06:55:30 [new app] start
+06:57:13 [new app] before mean_volume: -91.0 dB 
+06:58:02 [new app] in background 5s: mean_volume: -91.0 dB 
+06:58:18 [new app] back, no touch: mean_volume: -91.0 dB 
+06:58:26 [new app] after touch: mean_volume: -69.6 dB 
+06:59:19 [new app] in background 45s: mean_volume: -91.0 dB 
+06:59:35 [new app] back, no touch: mean_volume: -73.2 dB 
+06:59:45 [new app] after touch: mean_volume: -69.6 dB 
+06:59:50 [new appstay] start
+07:00:12 [new appstay] before mean_volume: -30.0 dB 
+07:00:26 [new appstay] in background 5s: mean_volume: -91.0 dB 
+07:00:38 [new appstay] back, no touch: mean_volume: -30.0 dB 
+07:00:45 [new appstay] after touch: mean_volume: -30.0 dB 
+07:01:35 [new appstay] in background 45s: mean_volume: -91.0 dB 
+07:01:49 [new appstay] back, no touch: mean_volume: -30.0 dB 
+07:01:56 [new appstay] after touch: mean_volume: -30.2 dB 
+07:02:00 [new safaristay] start
+07:02:27 [new safaristay] before mean_volume: -91.0 dB 
+07:02:45 [new safaristay] in background 5s: mean_volume: -91.0 dB 
+07:03:01 [new safaristay] back, no touch: mean_volume: -91.0 dB 
+07:03:11 [new safaristay] after touch: mean_volume: -30.0 dB 
+07:04:02 [new safaristay] in background 45s: mean_volume: -91.0 dB 
+07:04:16 [new safaristay] back, no touch: mean_volume: -30.0 dB 
+07:04:24 [new safaristay] after touch: mean_volume: -30.0 dB 
+07:04:28 [old appstay] start
+07:04:46 [old appstay] before mean_volume: -30.0 dB 
+07:04:59 [old appstay] in background 5s: mean_volume: -91.0 dB 
+07:05:14 [old appstay] back, no touch: mean_volume: -77.1 dB 
+07:05:22 [old appstay] after touch: mean_volume: -77.5 dB 
+07:05:29 [new safari] start
+07:05:50 [new safari] before mean_volume: -30.0 dB 
+07:06:05 [new safari] in background 5s: mean_volume: -30.0 dB 
+07:06:20 [new safari] back, no touch: mean_volume: -54.3 dB 
+07:06:30 [new safari] after touch: mean_volume: -30.0 dB 
+07:07:23 [new safari] in background 45s: mean_volume: -91.0 dB 
+07:07:39 [new safari] back, no touch: mean_volume: -30.0 dB 
+07:07:47 [new safari] after touch: mean_volume: -30.0 dB 

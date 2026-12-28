@@ -84,7 +84,8 @@ textarea.w{min-height:92px;resize:vertical;display:block}
 .x{flex:none;width:44px;height:44px;border-radius:50%;background:#f1e8dc;font-weight:700}
 .sheet h3{margin:20px 0 8px;padding-top:16px;border-top:1px solid var(--line);font-size:16px;font-weight:800}.sheet .b{margin-top:14px}
 .gl li{display:flex;gap:10px;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line);font-size:14.5px}.gl li:first-child{border:0}
-#toast{position:fixed;z-index:40;top:calc(env(safe-area-inset-top) + 12px);left:50%;transform:translate(-50%,-20px);width:max-content;max-width:calc(100% - 32px);box-shadow:0 8px 26px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.25);padding:12px 20px;border-radius:14px;background:#1d2b3a;color:#fff;font-weight:700;text-align:center;opacity:0;pointer-events:none;transition:.2s}#toast.on{opacity:1;transform:translate(-50%,0)}
+/* من الحرف للحرف ومخفية وهي فاضية: left:50% مع max-content كانت بتوسّع الصفحة على الآيفون لما الموبايل يتلف */
+#toast{position:fixed;z-index:40;top:calc(env(safe-area-inset-top) + 12px);inset-inline:16px;width:fit-content;max-width:520px;margin:0 auto;padding:12px 20px;border-radius:14px;background:#1d2b3a;color:#fff;border:1px solid rgba(255,255,255,.25);box-shadow:0 8px 26px rgba(0,0,0,.35);font-weight:700;text-align:center;pointer-events:none;display:none}#toast.on{display:block;animation:tin .2s ease-out}@keyframes tin{from{opacity:0;transform:translateY(-14px)}}
 .foot{margin-top:18px;text-align:center;font-size:13.5px;color:var(--muted)}.foot button{min-height:44px;padding:0 8px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
 
 @media (max-width:520px){header .wrap{flex-wrap:wrap;gap:0 12px;padding-top:8px;padding-bottom:10px}header h1{min-height:36px}nav{width:100%}nav button{flex:1;padding:0 6px}}

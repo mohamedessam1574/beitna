@@ -38,7 +38,7 @@ export function initWater(ctx) {
   const Z0 = () => id === 'flowers' ? .73 : .70;
   function begin() {
     if (B) end(); const b = bed(id), P = b.sp.map((p, i) => ({ x: p[0], z: p[1], L: b.wet[i], D: b.dry[i], ok: b.wet[i] >= FULL * .9, over: 0 })); const f = P.find(p => !p.ok) || P[0];
-    B = { P, ph: 'go', t: 0, on: 0, k: 0, lv: 1, aim: V(f.x, 0, f.z + .05), as: V(f.x, 0, f.z + .05), cx: id === 'flowers' ? 0 : 0, tx: f.x, err: 0, free: 0, pit: 0, rose: V(), u: 0 }; if (id === 'flowers') B.tx = cl(f.x, -1.12, 1.12); else B.tx = 0; can.visible = true; can.position.set(.12, 1.0, Z0() - .22);
+    B = { P, ph: 'go', t: 0, on: 0, k: 0, lv: 1, aim: V(f.x, 0, f.z + .05), as: V(f.x, 0, f.z + .05), cx: id === 'flowers' ? 0 : 0, tx: f.x, err: 0, free: 0, pit: 0, rose: V(), u: 0 }; if (id === 'flowers') B.tx = cl(f.x, -1.25, 1.25); else B.tx = 0; can.visible = true; can.position.set(.12, 1.0, Z0() - .22);
   }
   function end() { if (!B) return; if (B.on) ctx.loopOff('chwat', .2); B = null; can.visible = false; fly.visible = false; drops.clear(); }
 
@@ -53,11 +53,11 @@ export function initWater(ctx) {
   }
 
   function tick(dt, mine) {
-    if (!B) return; const b = bed(id), one = id !== 'flowers'; B.t += dt; B.as.lerp(B.aim, Math.min(1, dt * (mine ? 14 : 7))); if (!one) B.as.x = cl(B.as.x, B.cx - .3, B.cx + .3);   // الإيد متسبقش الجسم: بتمشي الأول وبعدين المية توصل
+    if (!B) return; const b = bed(id), one = id !== 'flowers'; B.t += dt; B.as.lerp(B.aim, Math.min(1, dt * (mine ? 14 : 7))); if (!one) B.as.x = cl(B.as.x, B.cx - .17, B.cx + .17);   // الإيد متسبقش الجسم: بتمشي الأول وبعدين المية توصل
    
     if (B.t < .5 && B.ph === 'go') B.on = 0;
     // الخطوة على الجنب: ماشي مع مكان الرشاشة، ولو سبتها بتروح للي لسه عطشان
-    if (mine && !one) { if (B.on) { const d = B.aim.x - B.cx; if (Math.abs(d) > .2) B.tx = cl(B.aim.x - Math.sign(d) * .12, -1.12, 1.12); } else if (B.ph === 'go' && (B.free += dt) > .45) { const w = B.P.filter(q => !q.ok).sort((a, c) => Math.abs(a.x - B.cx) - Math.abs(c.x - B.cx))[0]; if (w && Math.abs(w.x - B.cx) > .16) { const x = cl(w.x, -1.12, 1.12); if (x !== B.tx) { B.tx = x; M.sess.sent(1); } } if (w) B.aim.set(cl(B.cx + (w.x - B.cx) * .5, -1.4, 1.4), 0, w.z + .06); } }
+    if (mine && !one) { if (B.on) { const d = B.aim.x - B.cx; if (Math.abs(d) > .15) B.tx = cl(B.aim.x - Math.sign(d) * .12, -1.25, 1.25); } else if (B.ph === 'go' && (B.free += dt) > .45) { const w = B.P.filter(q => !q.ok).sort((a, c) => Math.abs(a.x - B.cx) - Math.abs(c.x - B.cx))[0]; if (w && Math.abs(w.x - B.cx) > .16) { const x = cl(w.x, -1.25, 1.25); if (x !== B.tx) { B.tx = x; M.sess.sent(1); } } if (w) B.aim.set(cl(B.cx + (w.x - B.cx) * .5, -1.4, 1.4), 0, w.z + .06); } }
     const v = 1.0; B.cx += cl(B.tx - B.cx, -dt * v, dt * v); B.mv = Math.abs(B.tx - B.cx) > .02;
     // الميل: بتميل واحدة واحدة، والمية بتبدأ بعد نص الميلة
     const pour = B.on && B.lv > 0 ? 1 : 0; B.pit += ((pour ? 1 : 0) - B.pit) * Math.min(1, dt * 7); const wet = B.pit > .55 && B.lv > 0; if (wet !== !!B.w) { B.w = wet; wet ? ctx.loopOn('chwat', 'faucet', { at: at(), far: 9, vol: .55 }) : ctx.loopOff('chwat', .25); }

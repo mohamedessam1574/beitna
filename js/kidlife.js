@@ -1,7 +1,7 @@
 // 👣 حياة الطفل في البيت (نسخة 186): موبايل واحد بيقرر هيعمل إيه، والاتنين بيشوفوا نفس الحاجة في نفس اللحظة.
 // خطوات المشي الحقيقية: تقليب، قعدة، حبو، سند على الكنبة، وقعة وقومة، مشي ماسك إيدكم، وبعدين لوحده.
 import * as THREE from 'three';
-import { toyFor } from './kidplay.js?v=227';
+import { toyFor } from './kidplay.js?v=228';
 
 const rnd = (a, b) => a + Math.random() * (b - a), pickW = L => { let s = L.reduce((a, b) => a + b[1], 0), k = Math.random() * s; for (const [v, w] of L) if ((k -= w) <= 0) return v; return L[0][0]; };
 const interp = (x, xs, ys) => { if (x <= xs[0]) return ys[0]; for (let i = 1; i < xs.length; i++) if (x <= xs[i]) return ys[i - 1] + (ys[i] - ys[i - 1]) * (x - xs[i - 1]) / (xs[i] - xs[i - 1]); return ys[ys.length - 1]; };
@@ -76,7 +76,7 @@ export function initKidLife(ctx, B) {
       case 'go': { if (!st.p) { st.p = route(s.x, s.z); if (!st.p) return true; } if (!toGo(c)) return false; c.mode = B.stage() === 'crawl' ? 'crawl' : 'walk'; if (move(c, st.p, speed(s.run), dt)) { L.pt = 0; return true; } return false; }
       case 'sit': if (!toSit(c)) return false; c.mode = 'sit'; c.arms = s.arms || 'lap'; if (s.f) c.feel = s.f; return (st.t += dt) > (s.d || 4);
       case 'idle': if (B.stage() === 'crawl') return step(c, { a: 'sit', d: s.d }, st, dt); if (!toGo(c)) return false; c.mode = 'idle'; return (st.t += dt) > (s.d || 3);
-      case 'do': if (B.stage() === 'crawl') return step(c, { a: 'sit', d: s.d, arms: s.m === 'dance' ? 'up' : s.m === 'laugh' ? 'clap' : s.m, f: s.f }, st, dt); if (!toGo(c)) return false; c.mode = s.m; if (s.f) c.feel = s.f; return (st.t += dt) > (s.d || 3);
+      case 'do': if (B.stage() === 'crawl') return step(c, { a: 'sit', d: s.d, arms: s.m === 'dance' ? 'up' : s.m === 'laugh' ? 'clap' : s.m, f: s.f }, st, dt); if (!toGo(c)) return false; if (s.ch) { const d = Math.hypot(s.px - L.x, s.pz - L.z); L.yaw = c.targetYaw = s.py; if (d > .9) return true; if (d > .02) { c.mode = 'walk'; const k = Math.min(1, speed() * .6 * dt / d); L.x += (s.px - L.x) * k; L.z += (s.pz - L.z) * k; return false; } c.chore = s; } c.mode = s.ch ? 'chore' : s.m; if (s.f) c.feel = s.f; return (st.t += dt) > (s.d || 3);
       case 'fall': if (!st.on) { st.on = 1; c.mode = 'idle'; c.play('fall', { cry: s.cry, wait: s.cry ? 4 : 1.8, done: () => { c.post = 'sit'; st.ok = 1; } }); B.fell && B.fell(!!s.cry); } return !!st.ok;
       case 'up': return toGo(c);
       case 'pull': { const e = { y: s.y - floor(L.x, L.z), z: s.ez }; if (!st.on) { const d = Math.hypot(s.x - L.x, s.z - L.z); if (d > .7) return true; if (d > .015) { if (!toGo(c)) return false; c.mode = B.stage() === 'crawl' ? 'crawl' : 'walk'; const k = Math.min(1, speed() * .7 * dt / d); L.x += (s.x - L.x) * k; L.z += (s.z - L.z) * k; return false; } } L.yaw = c.targetYaw = s.yaw; if (!st.on) { if (Math.abs(Math.atan2(Math.sin(c.yaw - s.yaw), Math.cos(c.yaw - s.yaw))) > .25 || c.busy) { c.mode = B.stage() === 'crawl' ? 'crawl' : 'idle'; return false; } st.on = 1; c.play('pull', { edge: e, stay: s.d, done: () => { c.post = 'sit'; st.ok = 1; } }); } return !!st.ok; }
@@ -99,7 +99,7 @@ export function initKidLife(ctx, B) {
   }
   let mySlow = false;
   function update(dt, c, hold) {
-    const me = ctx.me(); c.hold[0] = c.hold[1] = null; { const k = Math.exp(-dt * 3); L.ex *= k; L.ez *= k; } c.feel = B.feel(); c.arms = null; c.legs = null;
+    const me = ctx.me(); c.hold[0] = c.hold[1] = null; { const k = Math.exp(-dt * 3); L.ex *= k; L.ez *= k; } c.feel = B.feel(); c.arms = null; c.legs = null; c.chore = null;
     const w = handBy && (handBy === net.uid || ctx.onlineUids().includes(handBy)) ? ctx.charOf(handBy) : null, lead = !!(w && w.root.visible && !w.pose && (w.mode === 'idle' || w.mode === 'walk'));
     const slow = lead && handBy === net.uid && !hold; if (slow !== mySlow) { mySlow = slow; if (!slow) me._spk = 1; } if (slow) me._spk = Math.min(1, speed(true) * 1.1 / (me.speed || 2.1));
     if (hold || B.stage() === 'infant' || B.inBed()) { if (handBy === net.uid) dropHand(); }

@@ -19,13 +19,17 @@ export function dent(D, lx, lz, nx, nz2, j, thin) {
   return D.l & ~was;
 }
 
+// الضل بيترسم لقطة ولقطة على الموبايل، والعربية بتبقى سبقت ضلها فضهرها كان بيلمع ويضلم. فالدهان بياخد ضله من مكان العربية وقت ما الضل اترسم (نسخة 228)
+export const carLag = { value: new THREE.Vector3() };
+const LAG = s => { s.uniforms.uLag = carLag; s.vertexShader = 'uniform vec3 uLag;\n' + s.vertexShader.replace('#include <shadowmap_vertex>', '#if defined( USE_SHADOWMAP )\n worldPosition.xyz -= uLag;\n#endif\n#include <shadowmap_vertex>'); };
+export function lagMat(m) { if (m.userData.lag) return; m.userData.lag = 1; m.onBeforeCompile = LAG; m.customProgramCacheKey = () => 'lag228'; m.needsUpdate = true; }
 // بيركّب الخبط على عربية من buildCar
 export function dressCar(car) {
   const U = { uD: { value: Array.from({ length: MAX }, () => new THREE.Vector4(0, 0, 0, 1)) }, uS: { value: new Float32Array(MAX) }, uN: { value: 0 } }, M = [];
   const inv = new THREE.Matrix4(); car.body.updateMatrixWorld(true); inv.copy(car.body.matrixWorld).invert();
   for (const [key, m] of Object.entries(car.meshes)) { if (/\|i|card|liner|glass/.test(key)) continue; const D = m.parent !== car.body ? car.doors[key.split('|')[0]] : null, off = D ? D.off : { x: 0, y: 0, z: 0 }, p = m.geometry.attributes.position; M.push({ m, off, p0: p.array.slice(), n0: m.geometry.attributes.normal.array.slice(), on: 0, paint: m.material === car.paint }); if (m.material === car.paint) { const a = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { a[i * 3] = p.getX(i) + off.x; a[i * 3 + 1] = p.getY(i); a[i * 3 + 2] = p.getZ(i) + off.z; } m.geometry.setAttribute('aP', new THREE.BufferAttribute(a, 3)); } }
   // الدهان: خدوش بالطول وصاج باين وتراب مكان الخبطة
-  const pm = car.paint; pm.onBeforeCompile = s => { Object.assign(s.uniforms, U);
+  const pm = car.paint; pm.onBeforeCompile = s => { Object.assign(s.uniforms, U); LAG(s);
     s.vertexShader = 'attribute vec3 aP; varying vec3 vP;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvP = aP;');
     s.fragmentShader = `varying vec3 vP; uniform vec4 uD[${MAX}]; uniform float uS[${MAX}]; uniform int uN; float dmgA = 0., dmgB = 0.;
 float hd(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); } float ns(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hd(i), hd(i + vec2(1, 0)), f.x), mix(hd(i + vec2(0, 1)), hd(i + vec2(1, 1)), f.x), f.y); }\n` + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
@@ -33,7 +37,7 @@ if (uN > 0) { float k = 0.; for (int i = 0; i < ${MAX}; i++) { if (i >= uN) brea
   if (k > .01) { float a = vP.x + vP.z, st = ns(vec2(a * 5., vP.y * 95. + a * 7.)) * .6 + ns(vec2(a * 17., vP.y * 210.)) * .4, bl = ns(vec2(a * 9., vP.y * 13.));
     dmgA = smoothstep(.0, .10, st - (1. - k * .62)); dmgB = smoothstep(.0, .12, bl * .8 + st * .25 - (1.02 - k * .55));
     diffuseColor.rgb = mix(diffuseColor.rgb * (1. - .28 * k * bl), vec3(.60, .59, .57), dmgA * .85); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.27, .25, .24), dmgB * .9); } }`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, .62, max(dmgA, dmgB));').replace('#include <clearcoat_normal_fragment_begin>', '#include <clearcoat_normal_fragment_begin>').replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.clearcoat *= 1. - max(dmgA, dmgB);'); };
-  pm.customProgramCacheKey = () => 'paint200'; pm.needsUpdate = true;
+  pm.customProgramCacheKey = () => 'paint228'; pm.needsUpdate = true;
   // كل فانوس لوحده عشان يتكسر لوحده
   let cur = null;
   function set(D, k = 1) {

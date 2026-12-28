@@ -9,8 +9,8 @@
 // - أكل السمك وانت واقف بترش بصوابعك، وغسيل الوش بمية نازلة من الحنفية
 // - النوم على الكنبة: مخدة تحت راسك، ركبة متنية ودراعات مرتاحة، والكوتشي مقلوع جنب الكنبة
 import * as THREE from 'three';
-import { eachBody } from './bodies.js?v=227';
-import { initNap } from './nap.js?v=227';
+import { eachBody } from './bodies.js?v=228';
+import { initNap } from './nap.js?v=228';
 
 export function initReal(ctx) {
   const { world, scene, sfx } = ctx;
@@ -205,11 +205,11 @@ export function initReal(ctx) {
       // أكل السمك: واقف ورافع إيده فوق الحوض وبيرش بصوابعه
       if (m === 'sprinkle' && near(c, I('aquarium'), 1.4)) {
         const it = I('aquarium');
-        _b.set(it.x, 1.52, it.z).lerp(_t.copy(_n).setY(1.52), .1); { const sh = wpos(c, 'Bip01_R_UpperArm', _q1); if (sh && sh.distanceTo(_b) > .5) _b.sub(sh).setLength(.5).add(sh); } _b.add(_t.set(Math.sin(t * 14) * .01, Math.sin(t * 3) * .02, 0));
+        const q = c._aq; _b.set(it.x + (q ? q.x * Math.cos(it.ry || 0) : 0), 1.52, it.z - (q ? q.x * Math.sin(it.ry || 0) : 0)).lerp(_t.copy(_n).setY(1.52), .1); { const sh = wpos(c, 'Bip01_R_UpperArm', _q1); if (sh && sh.distanceTo(_b) > .5) _b.sub(sh).setLength(.5).add(sh); } _b.add(_t.set(Math.sin(t * 14) * (q && !q.on ? 0 : .01), Math.sin(t * 3) * .02, 0));
         c.armIK('R', _b, pole('R', -.2));
         hand(c, 'R', [1, .2, -.3], [.1, .6, -.8], .8);
-        const o = hold(c, 'flakes'); live.add(c); inPalm(c, 'R', o, _b); o.quaternion.copy(yawQ(c, 2.2));
-        if (dripT <= 0) drip(_a.copy(o.position).addScaledVector(_f, .05).add(_t.set(0, -.05, 0)), _t.set((Math.random() - .5) * .08, -.1, (Math.random() - .5) * .08), flakeM, 1.345, 1.6);
+        const o = hold(c, 'flakes'); live.add(c); inPalm(c, 'R', o, _b); o.quaternion.copy(yawQ(c, q && !q.on ? .5 : 2.2));
+        if (!q && dripT <= 0) drip(_a.copy(o.position).addScaledVector(_f, .05).add(_t.set(0, -.05, 0)), _t.set((Math.random() - .5) * .08, -.1, (Math.random() - .5) * .08), flakeM, 1.345, 1.6);
         continue;
       }
       // التنضيف على الأرض: فوطة في الإيد اليمين بتمسح بدواير، والشمال ساند على ركبته

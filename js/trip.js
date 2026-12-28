@@ -1,21 +1,21 @@
 // 🚗 المشوار بالعربية (نسخة 154، طلب محمد): بتركبوا وتربطوا الحزام، وبتسوقوا في شوارع حقيقية بإشارات وزحمة وناس، وبتركنوا وتنزلوا.
 // اللي سايق موبايله بيبعت مكان العربية والزحمة، واللي جنبه بيشوف نفس المشوار من مكانه.
 import * as THREE from 'three';
-import { VLight } from './lights.js?v=227';
-import { buildCar, CAR_K, carMats, trafficMats, trafficGeo, cabinGlow } from './car.js?v=227';
-import { buildCity, VX, HZ, isMain, HW, LOTS, HOME, BUMPS, laneOff, inLot, signalAt, hasSignal, CURB, groundAt, RECTS, POSTS } from './city.js?v=227';
-import { roadTex, paveTex } from './citytex.js?v=227';
-import { createTraffic, nextNode, KN } from './traffic.js?v=227';
-import { restHands } from './body.js?v=227';
-import { screenTarget, screenMat } from './mirror.js?v=227';
-import { floraTick } from './flora.js?v=227';
-import { steerHTML, initSteer, steerStep } from './steer.js?v=227';
-import { applyLook, powOf } from './garage.js?v=227';
-import { initRain, wetRoad, streaks, muAt } from './rain.js?v=227';
-import { initLook, lookBtn, lookStep } from './carcam.js?v=227';
-import { carFx, newBox, shift, manual, rev } from './carfx.js?v=227';
-import { parse, pack, worth, price, dent, dressCar } from './cardmg.js?v=227';
-import { newCar, stepCar, lockAt, touch, bump, springs, plant, WB, HL, ZF, ZR, TW } from './carphys.js?v=227';
+import { VLight } from './lights.js?v=228';
+import { buildCar, CAR_K, carMats, trafficMats, trafficGeo, cabinGlow } from './car.js?v=228';
+import { buildCity, VX, HZ, isMain, HW, LOTS, HOME, BUMPS, laneOff, inLot, signalAt, hasSignal, CURB, groundAt, RECTS, POSTS } from './city.js?v=228';
+import { roadTex, paveTex } from './citytex.js?v=228';
+import { createTraffic, nextNode, KN } from './traffic.js?v=228';
+import { restHands } from './body.js?v=228';
+import { screenTarget, screenMat } from './mirror.js?v=228';
+import { floraTick } from './flora.js?v=228';
+import { steerHTML, initSteer, steerStep } from './steer.js?v=228';
+import { applyLook, powOf } from './garage.js?v=228';
+import { initRain, wetRoad, streaks, muAt } from './rain.js?v=228';
+import { initLook, lookBtn, lookStep } from './carcam.js?v=228';
+import { carFx, newBox, shift, manual, rev } from './carfx.js?v=228';
+import { parse, pack, worth, price, dent, dressCar, carLag, lagMat } from './cardmg.js?v=228';
+import { newCar, stepCar, lockAt, touch, bump, springs, plant, WB, HL, ZF, ZR, TW } from './carphys.js?v=228';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t, sm = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
@@ -67,13 +67,14 @@ export function initTrip(ctx) {
     const pm = new THREE.PMREMGenerator(renderer), rt = pm.fromScene(s, .01); pm.dispose(); t.dispose(); s.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); return (envC[+!!night] = rt.texture);
   }
   function setEnv(night) {
-    try { envT = env(night); } catch { return; } const k = night ? .95 : 1; cabinGlow(night ? .13 : .2);
+    try { envT = env(night); } catch { return; } const k = night ? .95 : 1; cabinGlow(night ? .13 : .2); lagC.forEach((c, m) => { if (c.emissiveMap !== m.emissiveMap) c.needsUpdate = true; c.emissive.copy(m.emissive); c.emissiveMap = m.emissiveMap; c.emissiveIntensity = m.emissiveIntensity; });
     const S = new Set([...Object.values(carMats()).filter(m => m && m.isMaterial), trafficMats().m, trafficMats().glass, car.paint]); car.root.traverse(o => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial) S.add(o.material); });
     S.forEach(m => { if (!m.isMeshStandardMaterial) return; m.userData.ownEnv = 1; if (m.userData.e0 === undefined) m.userData.e0 = m.envMapIntensity; m.envMap = envT; m.envMapIntensity = m.userData.e0 * k; m.needsUpdate = true; });
   }
+  let lagP = null; const lagC = new Map();   // نسخ خامات العربية اللي بتمشي (ضلها ثابت عليها)
   function build() {
     city = buildCity(scene, ctx); traffic = createTraffic({ scene, loadGLB: ctx.loadGLB, light: ctx.isMobile });
-    car = buildCar({ color: ctx.color || '#8f1d22' }); car.root.visible = false; scene.add(car.root); car.kit = dressCar(car); fx = carFx(scene);
+    car = buildCar({ color: ctx.color || '#8f1d22' }); car.root.visible = false; scene.add(car.root); car.kit = dressCar(car); { const sh = new Set(Object.values(carMats())); lagC.clear(); car.root.traverse(o => { const m = o.isMesh && o.material; if (!m || !m.isMeshStandardMaterial || m === car.paint || m.transparent) return; if (sh.has(m)) { let c = lagC.get(m); if (!c) lagC.set(m, c = m.clone()); o.material = c; } lagMat(o.material); }); } fx = carFx(scene);
     wetRoad(city.mats.road); wx = initRain(scene, { light: ctx.isMobile }); wx.lamp = streaks(city.lampsAt, 7.2, '#ffc27a'); wx.sig = streaks(city.sigsAt, 5, city.sigC, .62); city.g.add(wx.lamp, wx.sig); wx.col = [city.mP, city.mats.mC, city.mkM].map(m => [m, m.color.clone()]);
     spot = ctx.spot(new VLight('#fff0d0', 0, 46, .62, .55, 1.3)); spot.position.set(0, .8, 2.9); spot.target.position.set(0, 0, 17); car.root.add(spot, spot.target);
     { // ضل تحت العربية على طول، عشان متبانش عايمة
@@ -348,7 +349,7 @@ export function initTrip(ctx) {
   function stop(res) {
     un.forEach(f => f && f()); un = []; if (hud) hud.remove(); hud = null; document.querySelectorAll('.vs').forEach(e => { if (e.querySelector('[data-a=go]')) e.remove(); });
     ['car_radio', 'car_skid', 'car_street'].forEach(k => ctx.loopOff(k, .3)); dryAll(); traffic.end(); city.g.visible = false; car.root.visible = false; car.bay.visible = car.under.visible = false; fx.clear(); spot.intensity = 0; dropBelts(); controls.enabled = true; camera.near = .1; ctx.resize(); headVis(null);
-    unglow(); const s0 = st.sun0, sc = ctx.sun.shadow.camera; Object.assign(sc, { left: -s0.l, right: s0.l, top: s0.l, bottom: -s0.l, far: s0.far }); sc.updateProjectionMatrix(); ctx.sun.target.position.set(0, 0, 0); ctx.sun.target.updateMatrixWorld();
+    unglow(); carLag.value.set(0, 0, 0); lagP = null; const s0 = st.sun0, sc = ctx.sun.shadow.camera; Object.assign(sc, { left: -s0.l, right: s0.l, top: s0.l, bottom: -s0.l, far: s0.far }); sc.updateProjectionMatrix(); ctx.sun.target.position.set(0, 0, 0); ctx.sun.target.updateMatrixWorld();
     ctx.seatChars().forEach(c => { if (!c) return; c.root.rotation.set(0, c.yaw, 0); c.pose = null; c._ease = null; c.seat = null; c.mode = 'idle'; c._haL = c._haR = undefined; c.root.position.y = 0; }); st = null; ctx.showCityEnv && ctx.showCityEnv(false); ctx.onArrive(res);
   }
   function quit() { if (!st) return; const r = { dest: st.dest, quit: true, fuel: st.fuel, rental: st.rental }; if (st.driver) net.update(RP, { arrived: true, quit: true }); st.phase = 'out'; stop(r); }
@@ -406,6 +407,7 @@ export function initTrip(ctx) {
     weather(dt, T, night);
     // الشمس بتمشي مع العربية
     const s = ctx.sun, D = ctx.sunDir(); s.target.position.set(st.x, 0, st.z); s.target.updateMatrixWorld(); s.position.set(st.x + D.x * 55, D.y * 55, st.z + D.z * 55);
+    { const P = car.root.position; if (renderer.shadowMap.needsUpdate || !lagP) (lagP ||= new THREE.Vector3()).copy(P); carLag.value.subVectors(P, lagP); if (carLag.value.lengthSq() > 9) carLag.value.set(0, 0, 0); }
     if (st.cam === 1 || st.cam === 2) { gauges(T); map(T); mirror(); }
     if (hud) { const k = Math.round(Math.abs(st.v) * 3.6); if (hud.k !== k) { hud.k = k; hud.querySelector('.tr-spd b').textContent = k; } const fu = st.rental ? 100 : Math.round(st.fuel); if (hud.fu !== fu) { hud.fu = fu; const i = hud.querySelector('.tr-fuel i'); i.style.width = fu + '%'; i.classList.toggle('low', fu < 15); } if (hud.sw) hud.sw.turn(st.wheel); const gn = st.gear === 'D' ? (man ? 'M' : 'D') + st.box.n : 'D'; if (hud.gn !== gn) { hud.gn = gn; const e = hud.querySelector('[data-g=D]'); if (e) e.textContent = gn; } const gk = st.gear + st.ind * bl + st.lights + (st.turnHint || ''); if (hud.gk !== gk) { hud.gk = gk; hud.querySelectorAll('[data-g]').forEach(e => e.classList.toggle('on', e.dataset.g === st.gear)); hud.querySelectorAll('[data-ind]').forEach(e => { e.classList.toggle('on', st.ind === +e.dataset.ind && !!bl); }); const L = hud.querySelector('[data-light]'); L && L.classList.toggle('on', !!st.lights); } }
     ctx.engine && (on && !pk ? ctx.engine(rev(st.box) * .95, st.gas ? 1 : 0) : 0); if (pk || !on) { ctx.loopOff('eng_lo', .3); ctx.loopOff('eng_hi', .3); }

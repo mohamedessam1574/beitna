@@ -1,11 +1,12 @@
 import * as THREE from 'three';
+import { mkTank, mkFountain } from './wish.js?v=228';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as T from './textures.js?v=227';
-import { sinkTop } from './sink.js?v=227';
-import { makeLine, foldTable } from './cloth.js?v=227';
-import { washerObj } from './wash.js?v=227';
-import { flowerBed } from './garden.js?v=227';
-import { bbqObj } from './bbq.js?v=227';
+import * as T from './textures.js?v=228';
+import { sinkTop } from './sink.js?v=228';
+import { makeLine, foldTable } from './cloth.js?v=228';
+import { washerObj } from './wash.js?v=228';
+import { flowerBed } from './garden.js?v=228';
+import { bbqObj } from './bbq.js?v=228';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -612,7 +613,7 @@ export function buildWorld(scene, grid) {
     id: 'sofa', name: 'الكنبة 🛋️', actions: [{ id: 'sit', label: 'اقعد' }, { id: 'cuddle', c: 1, label: 'اقعدوا لازقين قدام التلفزيون 🥰' }, { id: 'nap', label: 'نام شوية' }],
     spots: [{ ax: -.18, az: .95, px: -.18, pz: .05, py: .42 }, { ax: .45, az: .95, px: .45, pz: .05, py: .42 }, { ax: 0, az: .95, px: 0, pz: -.05, py: .42 }, { ax: -.06, az: .95, px: -.06, pz: .05, py: .42 }, { ax: .37, az: .95, px: .37, pz: .05, py: .42 }],
   });
-  add(F.coffeeTable(), -5.0, 3.2, Math.PI / 2, [1.2, .65]);
+  add(world.ctable = F.coffeeTable(), -5.0, 3.2, Math.PI / 2, [1.2, .65]);
   add(F.armchair(), -6.7, 5.15, Math.PI * .8, [.95, .9], {
     id: 'armchair', name: 'الفوتيه', actions: [{ id: 'sit', label: 'اقعد' }],
     spots: [{ az: .95, pz: .05, py: .44 }],
@@ -767,7 +768,7 @@ export function buildWorld(scene, grid) {
     root.remove(it.obj); delete world.items[id];
     world.pickables = world.pickables.filter(o => o.userData.item !== id);
   };
-  world.fairy = []; world.fish = []; world.drops = [];
+  world.fairy = []; world.tank = world.ftn = null;
   // تخفيف: بندمج الحتت الصغيرة جوه كل حاجة عشان الموبايل يرسم أقل
   world.optimize = () => {
     root.updateMatrixWorld(true);
@@ -881,18 +882,7 @@ function placeShopItem0(world, id) {
     add(g, -6.7, .35, 0, [.4, .3], { id: 'guitar', name: 'الجيتار 🎸', actions: [{ id: 'guitar', label: 'اعزف 🎶' }], spots: [{ az: .9, pz: .9, ry: 0 }] });
   }
   if (id === 'aquarium') {
-    const g = new THREE.Group();
-    box(g, 1.3, .75, .5, M('#2f2a28', { roughness: .5 }), 0, 0, 0);
-    const water = box(g, 1.25, .6, .45, new THREE.MeshStandardMaterial({ color: '#5ec8ff', transparent: true, opacity: .45, roughness: .05 }), 0, .75, 0, false); water.castShadow = false;
-    box(g, 1.2, .06, .4, M('#e8d39c'), 0, .76, 0);
-    [[-.4, '#3f8a3a'], [.35, '#57a64a']].forEach(([x, c]) => { const p = mesh(new THREE.ConeGeometry(.05, .4, 5), M(c), g, x, .98, -.08); });
-    [[-.64, 0], [.64, 0]].forEach(([x]) => box(g, .03, .62, .5, M('#222'), x, .75, 0));
-    ['#ff8a3d', '#ffd23f', '#ff5a8a', '#5ad1ff'].forEach((c, i) => {
-      const f = new THREE.Group();
-      const b = sph(f, .05, M(c), 0, 0, 0); b.scale.set(1.6, 1, .6);
-      const tl = mesh(new THREE.ConeGeometry(.04, .07, 4), M(c), f, -.09, 0, 0); tl.rotation.z = Math.PI / 2;
-      f.position.set(0, 1.05 + i * .06, 0); g.add(f); world.fish.push({ f, ph: i * 1.7, sp: .6 + i * .15 });
-    });
+    const g = mkTank(world);
     add(g, 2.4, 5.55, Math.PI, [1.3, .5], { id: 'aquarium', name: 'حوض السمك 🐠', actions: [{ id: 'feedfish', label: 'أكّل السمك 🐟' }], spots: [{ az: .58 }] });
   }
   if (id === 'swing') {
@@ -911,12 +901,7 @@ function placeShopItem0(world, id) {
     world.items.bbq.spots[0].ry = Math.PI; // يبص على الشواية
   }
   if (id === 'fountain') {
-    const g = new THREE.Group(), st = M('#d9d2c5');
-    const ring = mesh(new THREE.TorusGeometry(1.1, .15, 8, 28), st, g, 0, .2, 0); ring.rotation.x = Math.PI / 2;
-    cyl(g, 1.1, 1.1, .05, new THREE.MeshStandardMaterial({ color: '#5ec8ff', roughness: .05, transparent: true, opacity: .8 }), 0, .15, 0, 28);
-    cyl(g, .12, .18, 1.0, st, 0, 0, 0, 12);
-    cyl(g, .5, .2, .18, st, 0, 1.0, 0, 16);
-    for (let i = 0; i < 18; i++) { const d = sph(g, .035, new THREE.MeshStandardMaterial({ color: '#9fe3ff', transparent: true, opacity: .8 }), 0, 1.3, 0); d.castShadow = false; world.drops.push({ d, ph: i / 18, a: i * 2.4 }); }
+    const g = mkFountain(world);
     add(g, 9.5, 8.5, 0, [2.4, 2.4], { id: 'fountain', name: 'النافورة ⛲', actions: [{ id: 'wish', label: 'ارمي عملة واتمنى 🪙' }], spots: [{ az: 1.6, ry: Math.PI }] });
   }
   if (id === 'micro') {
@@ -970,7 +955,7 @@ function placeShopItem0(world, id) {
   }
   if (id === 'car' && world.loadProp) {
     const g = new THREE.Group();
-import('./car.js?v=227').then(m => { const c = world.myCar = m.buildCar({ color: '#8f1d22' }); g.add(c.root); world.dressCar && world.dressCar(); world.lookCar && world.lookCar(); c.root.traverse(o => { if (o.isMesh) { o.userData.item = 'car'; world.pickables.push(o); } }); });   // عربيتكم الحقيقية (نسخة 154)
+import('./car.js?v=228').then(m => { const c = world.myCar = m.buildCar({ color: '#8f1d22' }); g.add(c.root); world.dressCar && world.dressCar(); world.lookCar && world.lookCar(); c.root.traverse(o => { if (o.isMesh) { o.userData.item = 'car'; world.pickables.push(o); } }); });   // عربيتكم الحقيقية (نسخة 154)
     box(g, 1.7, .02, 3.6, M('#333'), 0, 0, 0, false).visible = false;
     add(g, 12.3, 12.8, Math.PI, [2.1, 4.9], { id: 'car', name: 'العربية 🚗', actions: [{ id: 'drive', label: 'اركب 🚗' }, { id: 'garage', label: 'الجراج' }], spots: [{ ax: 1.4, az: 0, px: .4, pz: -.1, py: .3, ry: 0 }] });
     return;

@@ -1,8 +1,8 @@
 // 🧺 الغسالة بجد (نسخة 213): بتحدف الهدوم في الحلة بإيدك (وفي حاجة مستخبية وسطهم لازم تطلعها)، وتقفل الباب، وتصب المسحوق لحد الخط، وتدوس تشغيل.
 // بعدها بتلف نص دقيقة عندكم انتو الاتنين، ولما تخلص بتطلّع السبت وتنشر (line.js)
 import * as THREE from 'three';
-import { V, cl, sm, rng, std, enc1, dec1, enc3, dec3, hold, makeDrops } from './chorelib.js?v=220';
-import { WEAR, basket, lump } from './cloth.js?v=220';
+import { V, cl, sm, rng, std, enc1, dec1, enc3, dec3, hold, makeDrops } from './chorelib.js?v=221';
+import { WEAR, basket, lump } from './cloth.js?v=221';
 
 const D = { y: .42, r: .172, z: .3 }, DR = { x: -.2, y: .775 }, BT = { x: .235, y: .775 }, RUN = 34;
 export function washerObj(g, { M, mesh, box }) {
@@ -42,13 +42,13 @@ export function initWash(ctx) {
     stream = new THREE.Mesh(new THREE.CylinderGeometry(.0045, .0032, 1, 8).translate(0, -.5, 0), std('#3f7fd8', .15)); G.add(stream); drops = makeDrops(G, 14, '#3f7fd8', .2); G.traverse(o => { o.userData.mv = 1; }); ctx.prep && ctx.prep(G); return true;
   }
   /* ---------- الغسالة شغالة: بتلف عند الاتنين بنفس الوقت ---------- */
-  const W = () => obj().userData.wash, left = () => run && run.s === 'run' ? RUN - (ctx.now() - run.t) / 1000 : 0, state = () => !run ? '' : run.s === 'out' ? 'out' : left() > 0 ? 'run' : 'done';
+  const W = () => obj().userData.wash, left = () => run && run.s === 'run' ? RUN - ((run.p || ctx.now()) - run.t) / 1000 : 0, state = () => !run ? '' : run.s === 'out' ? 'out' : left() > 0 ? 'run' : 'done';
   function fillDrum(ks) { inD.forEach(m => m.removeFromParent()); inD = []; const dm = W().dm; [...ks].forEach((k, i) => { const m = lump(k); m.position.set(Math.cos(i * 1.7) * .075, -.11 + (i % 2) * .05, .02 + (i - 1.5) * .05); m.rotation.set(i, i * 2, 0); m.scale.setScalar(.92); dm.add(m); inD.push(m); }); if (!suds) { suds = new THREE.Mesh(new THREE.CircleGeometry(.17, 30), std('#f4fbff', .4, 0, { transparent: true, opacity: 0, depthWrite: false, alphaMap: null })); suds.userData.mv = suds.userData.noBatch = 1; suds.position.set(0, D.y, .262); suds.renderOrder = 1; obj().add(suds); } }
   const LK = 'chWash'; let lp = 0, spin = 0, told = 0, led = '';
   function shared(k, v) { if (k !== 'wash') return; run = v && v.s && ctx.now() - v.t < 36e5 * 20 ? v : null; if (run && run.t !== told && state() !== 'run') told = run.t; if (!obj() || !obj().userData.wash) return; if (!run || run.s === 'out') { if (!B) fillDrum(''); } else if (!B && !inD.length) fillDrum(WEAR.map(w => w.k)); }
   function machine(dt) {
-    if (!obj()) return; const w = W(), s = state(), on = s === 'run'; if (on !== !!lp) { lp = on; on ? loopOn(LK, 'washer', { at: at(), far: 13 }) : loopOff(LK); if (!on) { obj().rotation.z = 0; if (suds) suds.material.opacity = 0; if (s === 'done' && told !== run.t) { told = run.t; sfx('ding', { at: at(), vol: .9 }); ctx.toast('الغسيل خلص 🧺 دوس على الغسالة عشان تطلّعه وتنشره', 3200); } } }
-    const t = s + (on ? Math.ceil(left()) : ''); if (t !== led) { led = t; const m = w.sc.material; m.emissive.set(on ? '#2fae8a' : s === 'done' ? '#e0a020' : '#1b3f3a'); }
+    if (!obj()) return; const w = W(), s = state(), on = s === 'run' && !run.p; if (on !== !!lp) { lp = on; on ? loopOn(LK, 'washer', { at: at(), far: 13 }) : loopOff(LK); if (!on) { obj().rotation.z = 0; if (suds) suds.material.opacity = 0; if (s === 'done' && told !== run.t) { told = run.t; sfx('ding', { at: at(), vol: .9 }); ctx.toast('الغسيل خلص 🧺 دوس على الغسالة عشان تطلّعه وتنشره', 3200); } } }
+    const t = s + (run && run.p ? 'p' : '') + (on ? Math.ceil(left()) : ''); if (t !== led) { led = t; const m = w.sc.material; m.emissive.set(on ? '#2fae8a' : s === 'done' ? '#e0a020' : '#1b3f3a'); }
     if (!on) return; const e = RUN - left(), fast = e > RUN - 9 ? 1 : 0, dir = Math.sin(e * .55) > 0 ? 1 : -1, tgt = fast ? 17 : dir * 4.2; spin += (tgt - spin) * Math.min(1, dt * 1.6); w.dm.rotation.z += spin * dt; const T = performance.now() / 1000; obj().rotation.z = Math.sin(T * (fast ? 62 : 24)) * (fast ? .0045 : .0016);
     inD.forEach((m, i) => { const a = -w.dm.rotation.z - 1.57 + (fast ? w.dm.rotation.z + 1.57 + i * 1.57 : Math.sin(T * 2.3 + i * 1.6) * 1.1), r = fast ? .15 : .115 + Math.sin(T * 3 + i) * .03; m.position.set(Math.cos(a) * r, Math.sin(a) * r, .02 + (i - 1.5) * .045); m.rotation.x += dt * (fast ? 0 : 2); }); if (suds) suds.material.opacity = fast ? 0 : (run.f ? .72 : .38) + Math.sin(T * 3) * .05;
   }
@@ -109,7 +109,7 @@ export function initWash(ctx) {
   const PH = ['load', 'shut', 'pour', 'btn', 'end'];
   const enc = () => `${B.seed.toString(36)}:${PH.indexOf(B.ph)}${B.c < 0 ? '-' : B.c}${B.fl ? 1 : 0}${B.pw ? 1 : 0}${B.it.map(q => q.st).join('')}:${enc3(B.hp)}${enc1(B.lv / 1.2)}`;
   return Object.assign(M, {
-    enc, obj: () => G || (build(), G), down, move, up, tick, pose, cam, warm: build, shared, machine, state, left: () => Math.max(1, Math.ceil(left())), run: () => run,
+    enc, obj: () => G || (build(), G), down, move, up, tick, pose, cam, warm: build, shared, machine, state, left: () => Math.max(1, Math.ceil(left())), run: () => run, held: () => !!(run && run.p),
     first: () => { M.seed = 40 + Math.floor(Math.random() * 1200); return M.seed.toString(36) + ':0-000000:' + enc3(V(.3, .5, .62)) + '0'; },
     open(c) { if (!build()) return false; who = c; if (!M.seed) M.first(); begin(M.seed); M.seed = 0; return true; },
     follow(c, s) { who = c; if (!build()) return; const [sd, a, h] = s.split(':'), seed = parseInt(sd, 36); if (!B || B.seed !== seed) begin(seed); const ph = PH[+a[0]]; if (ph !== B.ph) { if (ph === 'end') { B.bt = 1; fillDrum(WEAR.map(w => w.k)); } B.ph = ph; B.t = ph === 'pour' ? .3 : 0; B.door = PH.indexOf(ph) < 2 ? 1 : 0; } B.c = a[1] === '-' ? -1 : +a[1]; B.fl = +a[2]; if (+a[3] && !B.pw) { B.pw = 1; B.t = 0; } [...a.slice(4)].forEach((v, i) => { const q = B.it[i]; if (+v !== q.st) { q.st = +v; q.t = 0; q.f = lamp[q.k].position.clone(); } }); dec3(h, B.hp); B.lv = Math.max(B.lv, dec1(h[6]) * 1.2); },

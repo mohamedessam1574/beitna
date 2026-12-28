@@ -5,12 +5,12 @@
 // اللي بيحرّكها جهاز واحد بس وبيبعت خطوتها في 'maidai' (كل حركة من وقت بدايتها)، والتاني بيمشّيها نفس المشوار. ولو قفل، التاني بيكمّل:
 // شغل النهارده متسجل في maid2/day فمحدش بيعيده. الحركات في maidact.js والكلام في maidtalk.js.
 import * as THREE from 'three';
-import { didHouse, HOUSE } from './sim.js?v=220';
-import { face } from './face.js?v=220';
-import { DISHES } from './kitchen.js?v=220';
-import { initMaidAct, HOOK } from './maidact.js?v=220';
-import { initMaidTalk } from './maidtalk.js?v=220';
-import * as CH from './maidchore.js?v=220';
+import { didHouse, HOUSE } from './sim.js?v=221';
+import { face } from './face.js?v=221';
+import { DISHES } from './kitchen.js?v=221';
+import { initMaidAct, HOOK } from './maidact.js?v=221';
+import { initMaidTalk } from './maidtalk.js?v=221';
+import * as CH from './maidchore.js?v=221';
 
 const NAME = 'دادة سعاد';
 const DAY_PRICE = 80, MONTH_PRICE = 1500;
@@ -430,7 +430,7 @@ export function initMaid(ctx) {
         const act = still || work ? S.act : null, talkS = performance.now() < (ch._sayT || 0);
         if (h) { const tl = ['broom', 'mop', 'trash'].includes(S.hold) ? S.hold : null; h.hold(tl === 'trash' ? null : tl); if (tl && !['sweep', 'mop', 'dip', 'panin'].includes(act)) h.draw(ch, dt, tl, act === 'tip' ? 'idle' : ch.mode); }
         try { ACT.draw(ch, S, el, dt); } catch (e) { if (!ch._mw) { ch._mw = 1; console.warn('maid draw', e); } }
-        face(ch, { smile: TK.sad() ? 0 : talkS ? .35 : TK.glad() ? .55 : .2, sad: TK.sad() || S.g === 'cry' ? .8 : 0, lid: S.act === 'iron' || S.act === 'wipe' ? .18 : 0, tired: .12, jaw: talkS && Math.sin((ch.t || 0) * 12) > .05 ? .15 : 0 }, dt);
+        ch.ironing = S.act === 'iron'; face(ch, { smile: TK.sad() ? 0 : talkS ? .35 : TK.glad() ? .55 : .2, sad: TK.sad() || S.g === 'cry' ? .8 : 0, lid: S.act === 'iron' || S.act === 'wipe' ? .18 : 0, tired: .12, jaw: talkS && Math.sin((ch.t || 0) * 12) > .05 ? .15 : 0 }, dt);
         const cr = S.w && S.w.crash; shards.visible = !!cr; if (cr && cr.join() !== crash) { crash = cr.join(); shards.position.set(cr[0], 0, cr[1]); sfx('crash', { at: { x: cr[0], z: cr[1] } }); } if (!cr) crash = '';
       } else { ACT.hide(); shards.visible = false; h && h.hold(null); }
       if (ch.tag) {

@@ -2,11 +2,11 @@
 // الطيار بيرن الجرس وبيسلّمك الكرتونة وتفتحها بإيدك. مكونات الطبخ بتتشترى وبتخلص من التلاجة،
 // تكييف بيبرّد أو يدفّي الأوضة، ميكروويف، بلايستيشن بماتش كورة حقيقي، شاشة أكبر، وهدايا تديها لحبيبك بإيدك.
 import * as THREE from 'three';
-import { SHOP } from './world.js?v=220';
-import { OUTFITS } from './avatar.js?v=220';
-import { DISHES } from './kitchen.js?v=220';
-import { dock } from './doorstack.js?v=220';
-import { K } from './kind.js?v=220';
+import { SHOP } from './world.js?v=221';
+import { OUTFITS } from './avatar.js?v=221';
+import { DISHES } from './kitchen.js?v=221';
+import { dock } from './doorstack.js?v=221';
+import { K } from './kind.js?v=221';
 
 /* ======================= الكتالوج ======================= */
 export const CATS = [
@@ -522,7 +522,7 @@ export function initShop(ctx) {
   let mwDing = 0;
   function updateMicro(dt) {
     const it = world.items.micro; if (!it) return;
-    const on = mw && now() < mw.ready && ctx.place() === 'home';
+    const on = mw && !mw.pz && now() < mw.ready && ctx.place() === 'home';
     const lt = it.obj.userData.light;
     if (lt) { lt.material.emissiveIntensity = on ? 1.2 : 0; if (it.obj.userData.plate) it.obj.userData.plate.rotation.y += on ? dt * 2 : 0; }
     if (on) ctx.loopOn('shop_mw', 'fridge_hum', { at: { x: it.x, z: it.z }, far: 8, vol: .4, rate: 1.6 }); else ctx.loopOff('shop_mw', .2);
@@ -716,7 +716,8 @@ export function initShop(ctx) {
     }
     if (I.micro) {
       const a = [];
-      if (mw && now() < mw.ready) a.push(A('mwwait', `${DISHES[mw.dish].ic} بيسخن… ${Math.ceil((mw.ready - now()) / 1000)} ثانية ⏳`, { disabled: true }));
+      if (mw && mw.pz) a.push(A('mwwait', `${DISHES[mw.dish].ic} وقف في نصه، النور كان قاطع`, { disabled: true }));
+      else if (mw && now() < mw.ready) a.push(A('mwwait', `${DISHES[mw.dish].ic} بيسخن… ${Math.ceil((mw.ready - now()) / 1000)} ثانية ⏳`, { disabled: true }));
       else if (mw) a.push(A('mwtake', `طلّع ال${DISHES[mw.dish].n} ${DISHES[mw.dish].ic}`));
       else {
         a.push(A('mwpizza', `سخّن بيتزا فروزن 🍕 (عندك ${P().fpizza || 0})`, { disabled: !(P().fpizza > 0) }));
@@ -881,7 +882,9 @@ export function initShop(ctx) {
   net.on('shop/gifts', v => { gifts = v || {}; });
 
   return {
-    acOn, open: () => open(), ext, openTab: t => { tab = t; open(); }, act, psOn: () => !!(ps && ps.on), update, marks, onEvent, mateActions, extraProp, drawTV, hasOutfit,
+    acOn, acRaw: () => !!(ac && ac.on && now() - ac.t0 < AC_MAX && world.items.ac), acOff: () => { if (ac && ac.on) return net.set('shop/ac', { on: false, off: now(), tOff: Math.round(roomTemp() * 10) / 10, by: uid() }); },
+    microOn: () => !!(mw && !mw.pz && now() < mw.ready), microHeld: () => !!(mw && mw.pz), microPause: () => { if (mw && !mw.pz && now() < mw.ready) net.set('shop/mw', { ...mw, pz: mw.ready - now(), ready: now() + 30 * 864e5 }); }, microGo: () => { if (mw && mw.pz) { const { pz, ...r } = mw; net.set('shop/mw', { ...r, ready: now() + pz, t: now() }); } },
+    psStop: () => { if (ps && ps.on) net.tx('ps/g', cur => cur && cur.on ? { ...cur, on: false, end: now(), quit: 'power' } : undefined); }, open: () => open(), ext, openTab: t => { tab = t; open(); }, act, psOn: () => !!(ps && ps.on), update, marks, onEvent, mateActions, extraProp, drawTV, hasOutfit,
     orderSt: id => orders[id] ? orders[id].st : null,
     ringing: () => !!(ringing() && guy && guy.phase === 'door'),
     guyChar: () => guy && guy.c && guy.c.root.visible ? guy.c : null,

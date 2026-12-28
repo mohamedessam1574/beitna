@@ -12,8 +12,8 @@
 // لو مفيش حاجة متسابة مفيش حريقة. ولكل حريقة مكانها: المطبخ، السفرة، أوضة النوم، الصالة، الحمام.
 // زيت مولّع + مية = النار بتكبر (غطّي الحلة)، وحريقة الكهربا المية مبتطفيهاش غير لما تقفل السكينة.
 import * as THREE from 'three';
-import { roomOf } from './doors.js?v=220';
-import { dockTop } from './doorstack.js?v=220';
+import { roomOf } from './doors.js?v=221';
+import { dockTop } from './doorstack.js?v=221';
 
 // أماكن النار: البوتاجاز، الدولاب اللي فوقه، الرخامة، الحوض، ركنة الميكروويف، التلاجة
 const SPOTS = [
@@ -359,10 +359,10 @@ export function initFire(ctx) {
       });
     }
     if (id === 'cutpw') {
-      return ctx.walkTo(2.8, 5.45, () => {
-        if (!F) return; m.face(2.8, 6.17); m.mode = 'fix'; sfx('power', { at: { x: 2.8, z: 6.17 } }); setTimeout(() => { if (m.mode === 'fix') ctx.goIdle(); }, 1200);
-        net.set(`fire/run/${F.id}/fe/pw`, true); if (ctx.tvOn && ctx.tvOn()) ctx.setTV && ctx.setTV(false);
-        toast('قفلت سكينة الكهربا ⚡ دلوقتي الطفاية والمية يطفّوها من غير خطر', 3000); ctx.publish({});
+      // من لوحة الكهربا اللي برّه بإيده (نسخة 221): البيت كله بيضلّم بجد، والقاطع بيترفع بعد ما النار تطفي
+      return ctx.power().cut(() => {
+        if (!F) return; net.set(`fire/run/${F.id}/fe/pw`, true);
+        toast('قفلت سكينة الكهربا ⚡ دلوقتي الطفاية والمية يطفّوها من غير خطر', 3000);
       });
     }
     if (id === 'gasoff') {
@@ -919,7 +919,7 @@ export function initFire(ctx) {
   let actsSig = '';
   function acts2() {
     const f = fe();
-    const sig = JSON.stringify([f.h, f.gas, holding, bucket, !!F, used.map((_, i) => extEmpty(i)), !!f.call]);
+    const sig = JSON.stringify([f.h, f.gas, holding, bucket, !!F, used.map((_, i) => extEmpty(i)), !!f.call, !!f.pw, !!f.lid]);
     if (sig !== actsSig) { actsSig = sig; acts(); exts.forEach((e, i) => (e.g.visible = !Object.values(f.h || {}).includes(i + 1))); }
   }
   function aimSpot(m, reach = REACH) {

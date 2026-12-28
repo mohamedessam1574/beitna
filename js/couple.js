@@ -1,8 +1,8 @@
 // 💑 حاجات بتعملوها مع بعض بشكل حقيقي: إيد في إيد، حضن، رقصة سلو، قعدة لازقين على الكنبة،
 // تزقّ حبيبك على المرجيحة، وتناموا على النجيلة تتفرجوا على النجوم. كل ده متزامن أونلاين.
 import * as THREE from 'three';
-import { initKiss } from './kiss.js?v=220';
-import { initDuo, HUG } from './duo.js?v=220';
+import { initKiss } from './kiss.js?v=221';
+import { initDuo, HUG } from './duo.js?v=221';
 
 const LYING = ['sleep', 'lie', 'nap'];
 const SLOW_R = .36;
@@ -161,6 +161,13 @@ export function initCouple(ctx) {
   }
 
   /* =================== 💃 رقصة سلو =================== */
+  // مكان فاضي للّفة كلها (نسخة 221): كانوا بيرقصوا جنب الحيطة والرجل بتدخل فيها
+  function danceSpot(cx, cz) {
+    const g = ctx.grid(), m = me(), open = (x, z) => { let n = g.freeAt(x, z) ? 1 : -9; for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5; if (g.freeAt(x + Math.sin(a) * .5, z + Math.cos(a) * .5)) n++; } return n; };
+    const IN = ctx.inside(m.pos.x, m.pos.z); let best = null, bv = -1e9;
+    for (let r = 0; r <= 3.2; r += .4) for (let i = 0, N = r ? Math.round(r * 9) : 1; i < N; i++) { const x = cx + Math.sin(i / N * 6.283) * r, z = cz + Math.cos(i / N * 6.283) * r, o = open(x, z), v = o * 1.2 - r; if (v > bv && (r === 0 ? o > 0 : o > 8) && ctx.inside(x, z) === IN && g.find(m.pos.x, m.pos.z, x, z)) { bv = v; best = [x, z]; } if (o === 11 && r === 0) return [cx, cz]; }
+    return best || g.nearestFree(cx, cz, 3) || [cx, cz];
+  }
   function slow(at = null) {   // at: مكان الرقصة (الفرح)
     const p = partner();
     if (!p) { toast(net.offline ? 'محتاج حبيبك يكون أونلاين 💔' : 'حبيبك مش هنا دلوقتي 💔'); return; }
@@ -170,7 +177,7 @@ export function initCouple(ctx) {
     if (!at && ctx.cold && ctx.cold()) return;
     letGo(false);
     let cx = (m.pos.x + pc.pos.x) / 2, cz = (m.pos.z + pc.pos.z) / 2; if (at && at.x !== undefined && at.z !== undefined) { cx = at.x; cz = at.z; }
-    if (!ctx.grid().rectFree || !ctx.grid().freeAt(cx, cz)) { const f = ctx.grid().nearestFree(cx, cz, 3); if (f) [cx, cz] = f; }
+    [cx, cz] = danceSpot(cx, cz);
     const a0 = Math.atan2(m.pos.x - cx, m.pos.z - cz), t0 = now() + 3000;
     net.set('couple/slow', { a: uid(), b: p.uid, ga: ctx.myG(), gb: p.data.g, cx: +cx.toFixed(2), cz: +cz.toFixed(2), a0: +a0.toFixed(3), v: nextV('slow', 3), t0 });
     net.event(p.uid, { type: 'slow', name: ctx.myName() });

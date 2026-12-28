@@ -1,14 +1,14 @@
 // 🧽 شغل البيت بجد (نسخة 213): مواعين، وغسيل، وسقي، وشواية. كل شغلانة ملف لوحدها، وهنا المشترك بينهم: الكاميرا من عينيك، والصباع، والشاشة،
 // والإرسال لحبيبك. بنبعت اللي إيدك عملته بس (نص قصير)، وكل موبايل بيعمل نفس الشغلانة عنده بنفس الحساب، فالاتنين شايفين نفس الحاجة.
 import * as THREE from 'three';
-import { ckCss } from './ckcss.js?v=220';
-import { V, cl, sm, unhold, EYE } from './chorelib.js?v=220';
-import { initDish } from './dish.js?v=220';
-import { initWash } from './wash.js?v=220';
-import { initLine } from './line.js?v=220';
-import { initFold } from './fold.js?v=220';
-import { initWater } from './water.js?v=220';
-import { initBbq } from './bbq.js?v=220';
+import { ckCss } from './ckcss.js?v=221';
+import { V, cl, sm, unhold, EYE } from './chorelib.js?v=221';
+import { initDish } from './dish.js?v=221';
+import { initWash } from './wash.js?v=221';
+import { initLine } from './line.js?v=221';
+import { initFold } from './fold.js?v=221';
+import { initWater } from './water.js?v=221';
+import { initBbq } from './bbq.js?v=221';
 
 export function initChores(ctx) {
   const { world, sfx } = ctx;
@@ -105,7 +105,7 @@ export function initChores(ctx) {
   const busyBy = (k, others) => others.find(o => o.chr && o.chr.startsWith(k + '|') && MODE[k].includes(o.char.mode) && o.char.pose);
   // القايمة بتتغير حسب الغسيل فين دلوقتي: جوه الغسالة، في السبت، على الحبل، ولا على الترابيزة
   function menu(it) {
-    if (it.id === 'washer') { const s = mod('wash').state(); it.actions = [{ id: 'laundry', label: s === 'run' ? `الغسالة شغالة، فاضل ${mod('wash').left()} ث ⏳` : s === 'done' ? 'طلّع الغسيل وانشره 👕' : 'اغسل الهدوم 🧺' }]; }
+    if (it.id === 'washer') { const s = mod('wash').state(); it.actions = [{ id: 'laundry', label: s === 'run' && mod('wash').held() ? 'الغسالة وقفت في نص الغسلة، النور كان قاطع' : s === 'run' ? `الغسالة شغالة، فاضل ${mod('wash').left()} ث ⏳` : s === 'done' ? 'طلّع الغسيل وانشره 👕' : 'اغسل الهدوم 🧺' }]; }
     if (it.id === 'clothes') { const o = mod('wash').state() === 'out', u = ctx.clothesUp(); it.actions = [...(o ? [{ id: 'hang', label: 'انشر الغسيل 👕' }] : []), ...(u || !o ? [{ id: 'gather', label: 'لمّ الغسيل 🧺' }] : [])]; }
     if (it.id === 'flowers' || it.id === 'plant1') { const w = it.actions.find(a => a.id === 'water'), M = mod('water'); if (w) w.label = !M.ready(it.id) ? 'لسه متسقي 💧' : it.id === 'flowers' ? 'اسقي الورد 🚿' : 'اسقيها 🚿'; }
     if (it.id === 'ftable') it.actions = [{ id: 'fold', label: mod('fold').ready() ? 'طبّق الغسيل 👚' : 'طبّق الغسيل (لمّه من على الحبل الأول)' }];

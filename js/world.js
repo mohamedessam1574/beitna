@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as T from './textures.js?v=220';
-import { sinkTop } from './sink.js?v=220';
-import { makeLine, foldTable } from './cloth.js?v=220';
-import { washerObj } from './wash.js?v=220';
-import { flowerBed } from './garden.js?v=220';
-import { bbqObj } from './bbq.js?v=220';
+import * as T from './textures.js?v=221';
+import { sinkTop } from './sink.js?v=221';
+import { makeLine, foldTable } from './cloth.js?v=221';
+import { washerObj } from './wash.js?v=221';
+import { flowerBed } from './garden.js?v=221';
+import { bbqObj } from './bbq.js?v=221';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -749,7 +749,7 @@ export function buildWorld(scene, grid) {
   box(fuse, .45, .6, .14, M('#d8d8d8', { metalness: .4, roughness: .5 }), 0, 1.2, 0);
   box(fuse, .3, .2, .02, M('#1d2b3a'), 0, 1.45, .075);
   box(fuse, .06, .06, .02, M('#e2574c', { emissive: '#e2574c', emissiveIntensity: .6 }), .12, 1.32, .075);
-  add(fuse, 2.8, 6.17, 0, null, { id: 'fuse', name: 'عداد الكهربا ⚡', actions: [{ id: 'fix', label: 'صلّح الكهربا ⚡' }], spots: [{ az: .75, ry: Math.PI }] });
+  add(fuse, 2.8, 6.17, 0, null, { id: 'fuse', name: 'عداد الكهربا ⚡', actions: [], spots: [{ az: .75, ry: Math.PI }] });
   // هدية على الباب
   const gift = new THREE.Group(); gift.userData.dyn = 1;   // الغطا والشريطة بيتحركوا، فمش بتندمج
   box(gift, .55, .45, .55, M('#e2574c'), 0, 0, 0);
@@ -971,7 +971,7 @@ function placeShopItem0(world, id) {
   }
   if (id === 'car' && world.loadProp) {
     const g = new THREE.Group();
-import('./car.js?v=220').then(m => { const c = world.myCar = m.buildCar({ color: '#8f1d22' }); g.add(c.root); world.dressCar && world.dressCar(); world.lookCar && world.lookCar(); c.root.traverse(o => { if (o.isMesh) { o.userData.item = 'car'; world.pickables.push(o); } }); });   // عربيتكم الحقيقية (نسخة 154)
+import('./car.js?v=221').then(m => { const c = world.myCar = m.buildCar({ color: '#8f1d22' }); g.add(c.root); world.dressCar && world.dressCar(); world.lookCar && world.lookCar(); c.root.traverse(o => { if (o.isMesh) { o.userData.item = 'car'; world.pickables.push(o); } }); });   // عربيتكم الحقيقية (نسخة 154)
     box(g, 1.7, .02, 3.6, M('#333'), 0, 0, 0, false).visible = false;
     add(g, 12.3, 12.8, Math.PI, [2.1, 4.9], { id: 'car', name: 'العربية 🚗', actions: [{ id: 'drive', label: 'اركب 🚗' }, { id: 'garage', label: 'الجراج' }], spots: [{ ax: 1.4, az: 0, px: .4, pz: -.1, py: .3, ry: 0 }] });
     return;
@@ -1027,7 +1027,7 @@ export function updateWalls(world, cam, dt, inside) {   // inside: الكامي�
     let cut;
     if (w.ax === 'x') cut = dz > 0 ? w.pos > -5.9 : w.pos < 5.9;
     else cut = dx > 0 ? w.pos > -7.9 : w.pos < 7.9;
-    if (inside || (cut && world.wallUp && world.wallUp(w))) cut = false;   // حيطة عليها لوحة بصوركم وانت قدامها (pics.js)
+    if (inside || (cut && ((world.wallUp && world.wallUp(w)) || (world.wallUp2 && world.wallUp2(w))))) cut = false;   // حيطة عليها لوحة بصوركم وانت قدامها (pics.js)
     // لو الكاميرا من فوق خالص منقصش
     const target = cut ? CUT / H : 1;
     w.s += (target - w.s) * Math.min(1, dt * 8); if (Math.abs(target - w.s) < .002) w.s = target;

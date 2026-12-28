@@ -2,7 +2,7 @@
 // مع الإيجار. لو اتأخرت بييجي إنذار على باب البيت، ولو اتسابت بعده النور يقطع لحد ما تتدفع.
 // العدّ على أيام اللعب بس، ومفيش غياب بيعمل دين. الدفع مرة واحدة حتى لو انتو الاتنين دوستوا مع بعض (sim.js للحساب).
 import * as THREE from 'three';
-import { addUse, makeBill, billStage, cairo, clamp, BILL, USEH } from './sim.js?v=220';
+import { addUse, makeBill, billStage, cairo, clamp, BILL, USEH } from './sim.js?v=221';
 
 const MN = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 const monName = id => MN[+String(id).slice(5, 7) - 1] || '';
@@ -98,7 +98,7 @@ export function initBills(ctx) {
     box(e, .32, .1, .03, M('#e9e6dc'), 0, 1.45, .088); V.el = screen(.27, .07, '#d9d5c8', '#f3f3ee'); V.el.position.set(0, 1.45, .105); e.add(V.el);
     box(e, .3, .16, .03, M('#e9e6dc'), 0, 1.13, .083); V.disc = cyl(e, .075, .008, M('#b9bec4', { metalness: .85, roughness: .25 }), 0, 1.13, .1, 0, 28); box(V.disc, .02, .009, .012, M('#c0392b'), 0, .0005, .07);
     const gl = box(e, .26, .13, .1, new THREE.MeshStandardMaterial({ color: '#dff1ff', transparent: true, opacity: .16, roughness: .05 }), 0, 1.13, .11); gl.castShadow = false;
-    e.position.copy(F.obj.position); e.rotation.copy(F.obj.rotation); world.root.add(e); e.traverse(o => { if (o.isMesh) { o.userData.item = 'fuse'; world.pickables.push(o); } });
+    e.position.copy(F.obj.position); e.rotation.copy(F.obj.rotation); world.root.add(e); { const w = world.walls.find(q => q.ax === 'x' && q.pos === 6 && Math.abs(q.mesh.position.x - F.x) < q.mesh.geometry.parameters.width / 2); w && w.kids.push(e); } e.traverse(o => { if (o.isMesh) { o.userData.item = 'fuse'; world.pickables.push(o); } });
     // المية: عداد نحاس بعقرب على ماسورة نازلة في الأرض
     const w = new THREE.Group(), pipe = M('#8d9aa3', { metalness: .6, roughness: .35 }), brass = M('#b08a3a', { metalness: .7, roughness: .35 });
     cyl(w, .022, .5, pipe, -.2, .2, 0); cyl(w, .022, .5, pipe, .2, .2, 0); const hz = cyl(w, .022, .4, pipe, 0, .44, 0); hz.rotation.z = Math.PI / 2;
@@ -130,7 +130,7 @@ export function initBills(ctx) {
   const est = k => { const c = B && B.cur; return c ? Math.round(c[k] || 0) : 0; };
   function menu(item) {
     const D = due();
-    if (item.id === 'fuse') { const u = usage(), l = u.on.filter(x => x !== 'المية' && x !== 'الغاز' && !/حنفية/.test(x)); return [A('b:x', cut ? 'مقطوع لحد ما تدفعوا الفاتورة 🔌' : `الشهر ده: ${est('el')} ج · ${l.length ? 'شغال: ' + l.join(' و') : 'التلاجة بس شغالة'}`, { disabled: true }), ...(cut && D[0] ? [A('b:open', `ادفع فاتورة ${monName(D[0].id)} 🧾`)] : [])]; }
+    if (item.id === 'fuse' && !cut && ctx.powerOut()) return []; if (item.id === 'fuse') { const u = usage(), l = u.on.filter(x => x !== 'المية' && x !== 'الغاز' && !/حنفية/.test(x)); return [A('b:x', cut ? 'مقطوع لحد ما تدفعوا الفاتورة 🔌' : `الشهر ده: ${est('el')} ج · ${l.length ? 'شغال: ' + l.join(' و') : 'التلاجة بس شغالة'}`, { disabled: true }), ...(cut && D[0] ? [A('b:open', `ادفع فاتورة ${monName(D[0].id)} 🧾`)] : [])]; }
     if (item.id === 'mwater') return [A('b:x', `الشهر ده: ${est('w')} ج${ctx.leak && ctx.leak() ? ' · بيلف لوحده! في حنفية بتنقّط 💧' : rate.w ? ' · المية مفتوحة' : ' · واقف'}`, { disabled: true })];
     if (item.id === 'mgas') return [A('b:x', `الشهر ده: ${est('g')} ج${rate.g ? ' · في نار أو سخان شغال' : ' · واقف'}`, { disabled: true })];
     if (item.id === 'mailbox') return D.length ? D.map(b => A('b:take:' + b.id, `هات فاتورة ${monName(b.id)} (${b.sum} ج) ✉️`)) : [A('b:x', `مفيش جوابات. الفاتورة الجاية أول ${MN[cairo(now()).m % 12]}`, { disabled: true })];

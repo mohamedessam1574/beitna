@@ -2,7 +2,7 @@
 // مع الإيجار. لو اتأخرت بييجي إنذار على باب البيت، ولو اتسابت بعده النور يقطع لحد ما تتدفع.
 // العدّ على أيام اللعب بس، ومفيش غياب بيعمل دين. الدفع مرة واحدة حتى لو انتو الاتنين دوستوا مع بعض (sim.js للحساب).
 import * as THREE from 'three';
-import { addUse, makeBill, billStage, cairo, clamp, BILL, USEH } from './sim.js?v=224';
+import { addUse, makeBill, billStage, cairo, clamp, BILL, USEH } from './sim.js?v=225';
 
 const MN = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 const monName = id => MN[+String(id).slice(5, 7) - 1] || '';
@@ -133,7 +133,7 @@ export function initBills(ctx) {
     if (item.id === 'fuse' && !cut && ctx.powerOut()) return []; if (item.id === 'fuse') { const u = usage(), l = u.on.filter(x => x !== 'المية' && x !== 'الغاز' && !/حنفية/.test(x)); return [A('b:x', cut ? 'مقطوع لحد ما تدفعوا الفاتورة 🔌' : `الشهر ده: ${est('el')} ج · ${l.length ? 'شغال: ' + l.join(' و') : 'التلاجة بس شغالة'}`, { disabled: true }), ...(cut && D[0] ? [A('b:open', `ادفع فاتورة ${monName(D[0].id)} 🧾`)] : [])]; }
     if (item.id === 'mwater') return [A('b:x', `الشهر ده: ${est('w')} ج${ctx.leak && ctx.leak() ? ' · بيلف لوحده! في حنفية بتنقّط 💧' : rate.w ? ' · المية مفتوحة' : ' · واقف'}`, { disabled: true })];
     if (item.id === 'mgas') return [A('b:x', `الشهر ده: ${est('g')} ج${rate.g ? ' · في نار أو سخان شغال' : ' · واقف'}`, { disabled: true })];
-    if (item.id === 'mailbox') return D.length ? D.map(b => A('b:take:' + b.id, `هات فاتورة ${monName(b.id)} (${b.sum} ج) ✉️`)) : [A('b:x', `مفيش جوابات. الفاتورة الجاية أول ${MN[cairo(now()).m % 12]}`, { disabled: true })];
+    if (item.id === 'mailbox') return D.length ? D.map(b => A('b:take:' + b.id, `هات فاتورة ${monName(b.id)} (${b.sum} ج) ✉️`)) : [A('b:x', `الفاتورة الجاية أول ${MN[cairo(now()).m % 12]}`, { disabled: true })];
     if (item.id === 'billwarn') return D.map(b => A('b:open', `شوف فاتورة ${monName(b.id)} 🧾`));
     return [];
   }

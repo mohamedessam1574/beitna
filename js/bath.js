@@ -2,10 +2,10 @@
 // شامبو ورغوة وشطف، فوطة وشعر مبلول وأثر رجلين بيختفي، تليّفوا لبعض وتغسلوا شعر بعض،
 // بانيو برغوة وبطة صفرا، سشوار وفوطة وبُرنس، وتغسلوا سنانكم مع بعض قدام المراية.
 // كل ده متزامن أونلاين، والشكل محترم دايماً: إزاز مغبّش، فوط، ورغوة.
-import { K } from './kind.js?v=224';
+import { K } from './kind.js?v=225';
 import * as THREE from 'three';
-import { wear, wearDbg } from './wear.js?v=224';
-import { makeMirror } from './mirror.js?v=224';
+import { wear, wearDbg } from './wear.js?v=225';
+import { makeMirror } from './mirror.js?v=225';
 
 const SHOWER = ['shower', 'shampoo', 'rinse', 'selfscrub', 'scrub', 'hairwash'];
 const WETFEET = 40000, WETHAIR = 5 * 60000, TOWEL_MS = 4 * 60000, ROBE_MS = 12 * 60000;
@@ -645,7 +645,9 @@ export function initBath(ctx) {
     }
     if (I.tub) {
       const lv = tubLevel(), a = [];
-      if (!tub) a.push(A('fill', 'املا البانيو مية سخنة برغوة 🛁'), A('fillc', 'املاه مية دافية من غير رغوة 💧'));
+      const kd = ctx.kidIn && ctx.kidIn();
+      if (kd && tub && !tub.dr) a.push(A('wait', `${kd} في البانيو 🛁`, { disabled: true }));
+      else if (!tub) a.push(A('fill', 'املا البانيو مية سخنة برغوة 🛁'), A('fillc', 'املاه مية دافية من غير رغوة 💧'));
       else if (!tub.dr) { a.push(A('soak', lv < 1 ? 'انزل البانيو (لسه بيتملا) 🛁' : 'انزل البانيو 🛁')); if (lv > .3) a.push(A('duck', 'العب بالبطة 🦆')); a.push(A('drain', 'فضّي البانيو 🕳️')); }
       else a.push(A('wait', 'البانيو بيتفضّى… 🌀', { disabled: true }));
       I.tub.actions = a;
@@ -698,6 +700,7 @@ export function initBath(ctx) {
     if (id === 'shower') return enterShower(tok);
     if (id === 'tapoff') { if (shw) net.set('bath/shower', { ...shw, on: false, t: now() }); return; }
     if (id === 'fill' || id === 'fillc') return fillTub(tok, id === 'fill');
+    if (['soak', 'soakw', 'duck', 'drain'].includes(id) && ctx.kidIn && ctx.kidIn()) return toast(`${ctx.kidIn()} في البانيو دلوقتي 🛁`);
     if (id === 'soak' || id === 'soakw') return enterTub(tok);
     if (id === 'duck') return playDuck();
     if (id === 'drain') return drainTub(tok);

@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as T from './textures.js?v=224';
-import { sinkTop } from './sink.js?v=224';
-import { makeLine, foldTable } from './cloth.js?v=224';
-import { washerObj } from './wash.js?v=224';
-import { flowerBed } from './garden.js?v=224';
-import { bbqObj } from './bbq.js?v=224';
+import * as T from './textures.js?v=225';
+import { sinkTop } from './sink.js?v=225';
+import { makeLine, foldTable } from './cloth.js?v=225';
+import { washerObj } from './wash.js?v=225';
+import { flowerBed } from './garden.js?v=225';
+import { bbqObj } from './bbq.js?v=225';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -405,7 +405,6 @@ const F = {
     const g = new THREE.Group();
     cyl(g, .04, .04, 1.0, M('#5a3d26'), 0, 0, 0, 8);
     box(g, .3, .3, .45, M('#c0392b'), 0, 1.0, 0);
-    box(g, .02, .12, .08, M('#f1c40f'), .16, 1.22, -.1);
     return g;
   },
   clothesline() {
@@ -740,7 +739,7 @@ export function buildWorld(scene, grid) {
     [-.32, .32].forEach(px => { const p = mesh(new THREE.SphereGeometry(.25, 18, 10), M('#f4efe6', { roughness: .9 }), pc, px, .035, -.93); p.scale.set(1, .2, .62); });
     add(pc, -11.5, -7.5, 0, null, { id: 'picnic', name: 'بطانية النجوم 🌌', actions: [{ id: 'lie', label: 'نام واتفرج على السما 🌌' }], spots: [{ ax: -1.15, az: .62, px: -.32, pz: .62, py: .05, ry: 0 }, { ax: 1.15, az: .62, px: .32, pz: .62, py: .05, ry: 0 }] });
   }
-  add(F.mailbox(), -2.3, 15.7, 0, [.3, .45], { id: 'mailbox', name: 'صندوق البريد 📬', actions: [{ id: 'soon2', label: 'الجوابات جاية في التحديث الجاي 💌', disabled: true }], spots: [{ az: -.7, ry: Math.PI }] });
+  add(F.mailbox(), -2.3, 15.7, 0, [.3, .45], { id: 'mailbox', name: 'صندوق البريد 📬', actions: [], spots: [{ az: -.7, ry: Math.PI }] });
   add(F.clothesline(), 0, -8.6, 0, [3.3, .8], { id: 'clothes', name: 'حبل الغسيل 👕', actions: [{ id: 'gather', label: 'لمّ الغسيل 🧺' }], spots: [{ az: 1.0, ry: Math.PI }] });
   add(foldTable({ M, box }), 2.35, -8.3, 0, [.92, .58], { id: 'ftable', name: 'ترابيزة التطبيق 👕', actions: [{ id: 'fold', label: 'طبّق الغسيل' }], spots: [{ az: .66, pz: .56, ry: Math.PI }] });
 
@@ -971,7 +970,7 @@ function placeShopItem0(world, id) {
   }
   if (id === 'car' && world.loadProp) {
     const g = new THREE.Group();
-import('./car.js?v=224').then(m => { const c = world.myCar = m.buildCar({ color: '#8f1d22' }); g.add(c.root); world.dressCar && world.dressCar(); world.lookCar && world.lookCar(); c.root.traverse(o => { if (o.isMesh) { o.userData.item = 'car'; world.pickables.push(o); } }); });   // عربيتكم الحقيقية (نسخة 154)
+import('./car.js?v=225').then(m => { const c = world.myCar = m.buildCar({ color: '#8f1d22' }); g.add(c.root); world.dressCar && world.dressCar(); world.lookCar && world.lookCar(); c.root.traverse(o => { if (o.isMesh) { o.userData.item = 'car'; world.pickables.push(o); } }); });   // عربيتكم الحقيقية (نسخة 154)
     box(g, 1.7, .02, 3.6, M('#333'), 0, 0, 0, false).visible = false;
     add(g, 12.3, 12.8, Math.PI, [2.1, 4.9], { id: 'car', name: 'العربية 🚗', actions: [{ id: 'drive', label: 'اركب 🚗' }, { id: 'garage', label: 'الجراج' }], spots: [{ ax: 1.4, az: 0, px: .4, pz: -.1, py: .3, ry: 0 }] });
     return;

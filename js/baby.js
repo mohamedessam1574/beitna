@@ -1,21 +1,21 @@
 // النونة: الطلب ← الحمل ← الولادة ← الاسم ← الرعاية والكبر
 import * as THREE from 'three';
-import { sfx, musicBoxNote } from './audio.js?v=232';
-import { initLull } from './lull.js?v=232';
-import { initKidBath } from './kidbath.js?v=232';
-import { initKidSkill } from './kidskill.js?v=232';
-import { initKidChore } from './kidchore.js?v=232';
-import { initKidBike } from './kidbike.js?v=232';
-import { makeBed, BED, STORIES } from './bedtime.js?v=232';
-import { addBody } from './bodies.js?v=232';
-import { loadGLB, onGLB } from './avatar.js?v=232';
-import { KidBody } from './kidmove.js?v=232';
-import { genesOf, monthsOf, heightOf, heightCm, teethOf } from './kidmesh.js?v=232';
-import { initKidHeart } from './kidheart.js?v=232';
-import { initKidPlay } from './kidplay.js?v=232';
-import { initKidOut } from './kidout.js?v=232';
-import { initKidLife } from './kidlife.js?v=232';
-import { initKidGuest } from './kidguest.js?v=232';
+import { sfx, musicBoxNote } from './audio.js?v=233';
+import { initLull } from './lull.js?v=233';
+import { initKidBath } from './kidbath.js?v=233';
+import { initKidSkill } from './kidskill.js?v=233';
+import { initKidChore } from './kidchore.js?v=233';
+import { initKidBike } from './kidbike.js?v=233';
+import { makeBed, BED, STORIES } from './bedtime.js?v=233';
+import { addBody } from './bodies.js?v=233';
+import { loadGLB, onGLB } from './avatar.js?v=233';
+import { KidBody } from './kidmove.js?v=233';
+import { genesOf, monthsOf, heightOf, heightCm, teethOf } from './kidmesh.js?v=233';
+import { initKidHeart } from './kidheart.js?v=233';
+import { initKidPlay } from './kidplay.js?v=233';
+import { initKidOut } from './kidout.js?v=233';
+import { initKidLife } from './kidlife.js?v=233';
+import { initKidGuest } from './kidguest.js?v=233';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NAMES = { f: ['ليلى', 'مريم', 'فريدة', 'حور', 'جنى', 'ملك', 'سلمى', 'كارما'], m: ['ياسين', 'آدم', 'يوسف', 'عمر', 'مالك', 'زين', 'سليم', 'حمزة'] };

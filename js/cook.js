@@ -1,11 +1,11 @@
 // 👩‍🍳 الطبخ بجد (نسخة 232): بتلف المفتاح والشعلة تولع، وتصب، وتكسر البيض، وتفضّي اللي قطّعته، وتقلّب بالمعلقة، وترش الملح، وتغرف.
 // الحساب كله في recipe.js. هنا الشكل والإيدين والصباع. واللي على النار بيفضل يستوي قدامكم حتى لو محدش واقف عليه.
 import * as THREE from 'three';
-import { V, cl, sm, enc1, dec1, makeDrops, makeStream, hold } from './chorelib.js?v=232';
-import { HOB, KN, initHob, heatOf } from './hob.js?v=232';
-import { RECIPE, advance, fresh, unpack, pack, clone, step, boil, sizzle, smoke, wet, burnt, rate, offAt } from './recipe.js?v=232';
-import { SP, foodClock, pieces, liquid, riceBed, steam, eggMesh, geoOf, foodMat, doneCol } from './foods.js?v=232';
-import { VES, radAt, potGeo, vessel, HA, TOOL, wholeEgg, eggHalf, butterCube, plated, emptyPlate } from './ware.js?v=232';
+import { V, cl, sm, enc1, dec1, makeDrops, makeStream, hold } from './chorelib.js?v=233';
+import { HOB, KN, initHob, heatOf } from './hob.js?v=233';
+import { RECIPE, advance, fresh, unpack, pack, clone, step, boil, sizzle, smoke, wet, burnt, rate, offAt } from './recipe.js?v=233';
+import { SP, foodClock, pieces, liquid, riceBed, steam, eggMesh, geoOf, foodMat, doneCol } from './foods.js?v=233';
+import { VES, radAt, potGeo, vessel, HA, TOOL, wholeEgg, eggHalf, butterCube, plated, emptyPlate } from './ware.js?v=233';
 
 const UP = V(0, 1, 0), AZ = V(0, 0, 1), _a = V(), _b = V(), _c = V(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4(), Q0 = new THREE.Quaternion(), lerp = (a, b, k) => a + (b - a) * k, io = (t, a, b) => sm((t - a) / (b - a));
 const _a2 = V(), _b2 = V(); const [CX, CZ] = HOB.main, GY = HOB.grate, SX = HOB.side[0], SZ = HOB.side[1], PX = HOB.rest[0], PZ = HOB.rest[1], BD = .465, BZ = .07;   // BD: مكان الأطباق على الرخامة يمين البوتاجاز
@@ -225,7 +225,7 @@ export function initCook(ctx) {
     hob: dt => hob && hob.tick(dt), hobOf: () => (build(), hob),
     // الحلة اللي على النار زي ما هي في قاعدة البيانات
     pot(s, ago) { if (!build()) return; if (M.sess) return; if (!s) { if (S && !B) { load(null); reset(); quiet(); world.pot.visible = true; world.pot.position.set(CX, GY + .07, CZ); ves.pan.visible = ves.deep.visible = ves.small.visible = false; hob.turn(0, 0, 0); hob.turn(3, 0); } return; } if (B) return; const n = unpack(s); if (!n) return; advance(n, cl(ago, 0, 1500)); load(n); },
-    state: () => S, cam(port, a) { const s = S ? doing() : '', o = B && B.op ? B.op.k : s, wide = s === 'fire' || B && B.mk < .7 || ['serve', 'lift', 'side', 'cookside', 'tasha'].includes(o) || s === 'salt' && S.i > offAt(S.k) || s === 'done'; return { o: G, t: V(wide ? .005 : CX + .035, GY + (vk() === 'pot' ? .055 : .02), wide ? .02 : .075), d: .84, p: s === 'fire' || s === 'off' ? .80 : vk() === 'pot' ? 1.02 : .92, w: port ? (wide ? .262 : .205) : .30, h: port ? .30 : .235 }; },
+    state: () => S, cam(port, a) { const s = S ? doing() : '', o = B && B.op ? B.op.k : s, wide = s === 'fire' || B && B.mk < .7 || ['serve', 'lift', 'side', 'cookside', 'tasha'].includes(o) || s === 'salt' && S.i > offAt(S.k) || s === 'done'; return { o: G, t: V(wide ? .005 : CX + .035, GY + (vk() === 'pot' ? .055 : .02), port ? (wide ? .02 : .075) : s === 'fire' || s === 'off' ? .135 : wide ? .09 : .115), d: .84, p: s === 'fire' || s === 'off' ? .80 : vk() === 'pot' ? 1.02 : .92, w: port ? (wide ? .262 : .205) : .30, h: port ? .30 : .25 }; },
     first: () => { const s = M.arg && M.arg.S; return s ? pack(s) + '~-000VV0~' : ''; },
     open() { if (!build() || !M.arg || !M.arg.S) return false; load(M.arg.S); if (B) B = null; begin(); for (const i of [0, 3]) hob.turn(i, i ? (S.s && S.s[2] ? KN.hi + .7 : 0) : S.a, 1); for (const n in S.f) if (n !== 'egg') all(n).forEach(q => { if (!pc(q).M.visible && !S.f[n][2]) pc(q).settle(radAt(vk(), VES[vk()].floor + .012)); }); eggs.forEach((e, i) => { if (i < S.eg) e.S = 1; }); lastS = performance.now(); return true; },
     follow(c, s) { if (!build() || M.sess) return; const [p, h, o] = s.split('~'), n = unpack(p); if (!n) return; const was = S && S.k === n.k; if (!was) load(n); else { const v = S; S = n; void v; } if (!B) { begin(); B.fresh = 1; } who = c; B.kn = +h[1]; B.stir = +h[2]; B.pr = +h[3]; B.fx = (dec1(h[4]) - .5) * .4; B.fz = (dec1(h[5]) - .5) * .4; B.sv = +h[6] || 0; if (B.pr && step(S)[0] === 'salt') B.shk = 1; if (o) { const [k, id, nn, u] = o.split(':'), K = OPS[+k], U = dec1(u); if (!B.op || B.op.k !== K || B.op.n !== +nn || B.op.id !== id && id) { if (!B.last || B.last !== K + nn + id + S.i || U < .2) { B.op = null; run(K, { id: id || undefined, n: +nn }); B.op.t = U * DUR[K]; if (U > .6) { B.op.a = B.op.b = B.op.kk = 1; } B.last = K + nn + id + S.i; } } } hob.turn(0, S.a); },

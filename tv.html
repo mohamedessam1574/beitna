@@ -1,0 +1,25 @@
+<!doctype html><meta charset=utf8><meta name=viewport content="width=device-width"><title>tv</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#123}#w{position:fixed;inset:0}#c{position:absolute;inset:0;width:100%;height:100%;z-index:2}#tvbox{position:absolute;left:0;top:0;width:480px;height:270px;transform-origin:0 0;z-index:1}#tvbox.big{z-index:9}#tvbox iframe{border:0}.tvbigbar,.hide,#tvSearch{display:none!important}#o{position:fixed;left:8px;bottom:30px;z-index:20;color:#fff;font:15px monospace;pointer-events:none;white-space:pre-wrap}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script><div id=w><canvas id=c></canvas></div><div id=o></div>
+<script>
+const Q=new URLSearchParams(location.search),V=Q.get('v'),TAG=Q.get('tag'),REAL=Q.get('yt')==='1',GEST=Q.get('gest')==='1';const L=[];const log=(k,o={})=>{L.push([V,TAG,k,Math.round(performance.now()),o]);};
+setInterval(()=>{if(L.length){const b=JSON.stringify(L.splice(0));fetch('/log',{method:'POST',body:b,keepalive:true}).catch(()=>{});}},300);
+document.addEventListener('visibilitychange',()=>log('vis',{h:document.hidden}));for(const e of['blur','focus','touchstart','pointerup','touchend','click'])addEventListener(e,()=>log(e),true);
+addEventListener('error',e=>log('ERR',{m:e.message}));addEventListener('unhandledrejection',e=>log('REJ',{m:String(e.reason)}));
+if(!REAL)window.YT={Player:class{constructor(f,x){this.f=f;this.ev=x.events;this.s=-1;this.t=0;this.m=false;this.h=e=>{if(e.source!==f.contentWindow)return;const d=e.data;if(!d.yt)return;if(d.t!==undefined)this.t=d.t;if(d.m!==undefined)this.m=d.m;if(d.s!==undefined)this.s=d.s;if(d.yt!=='info')log('yt '+d.yt,d);
+ if(d.yt==='ready')this.ev.onReady({target:this});if(d.yt==='state')this.ev.onStateChange({data:d.s,target:this});};addEventListener('message',this.h);const u=new URL(f.src);log('frame',{q:u.searchParams.get('mute')});f.src='http://127.0.0.1:8300/embed.html?mute='+u.searchParams.get('mute')+(GEST?'&autoplay=0':'');}
+ p(c,a){this.f.contentWindow&&this.f.contentWindow.postMessage({c,a},'*');}playVideo(){this.p('playVideo');}pauseVideo(){this.p('pauseVideo');}mute(){this.p('mute');}unMute(){this.p('unMute');}isMuted(){return this.m;}setVolume(v){this.p('setVolume',v);}getPlayerState(){return this.s;}getCurrentTime(){return this.t;}seekTo(t){this.p('seekTo',t);}getVideoData(){return{};}setLoop(){}destroy(){removeEventListener('message',this.h);}loadVideoById(){}loadPlaylist(){}}};
+</script><script type=module>
+import * as THREE from 'three';const A=await import('/'+V+'/js/audio.js?v=1');const {initTV}=await import('/'+V+'/js/tv.js');
+if(GEST){// هل لمسة على اللعبة نفسها بتسمح بالصوت جوه الإطار؟
+ const f=document.createElement('iframe');f.allow='autoplay';f.src='https://x.invalid/?mute=0';f.width=300;f.height=170;document.body.append(f);f.style.cssText='position:fixed;left:20px;top:80px;z-index:5;pointer-events:none';const p=new YT.Player(f,{events:{onReady(){log('gready');setTimeout(()=>p.playVideo(),1500);},onStateChange(){}}});addEventListener('touchend',()=>{log('gtouch');p.playVideo();},true);
+}else{
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,50);camera.position.set(0,1.2,3.2);const obj=new THREE.Group(),screen=new THREE.Mesh(new THREE.PlaneGeometry(1.42,.8),new THREE.MeshBasicMaterial());screen.position.set(0,1.2,0);obj.add(screen);obj.userData.screen=screen;scene.add(obj);
+const me={pos:new THREE.Vector3(0,0,2),yaw:Math.PI,mode:'idle',root:new THREE.Group(),model:new THREE.Group(),bones:{}};const world={tv:{on:true,mat:new THREE.MeshBasicMaterial()},items:{tv:{obj,x:0,z:0}},rooms:[]};
+const tv=initTV({scene,camera,world,canvas:document.getElementById('c'),sfx(){},toast(){},net:()=>({uid:'a',setShared(){}}),home:()=>true,powerOut:()=>false,me:()=>me,others:()=>new Map(),sfxOn:()=>true,setOn(){},uiBusy:()=>true,muffle:()=>1,night:()=>false,inside:()=>true});window.__tv=tv;
+if(Q.get('ch'))tv.press(+Q.get('ch'));
+let l=performance.now(),T=0,e0=0;const fr=n=>{const d=Math.min(.1,(n-l)/1000);l=n;T+=d;try{tv.update(d,T,null);}catch(e){if(!e0++)log('UPD',{m:String(e.stack).slice(0,400)});}A.tickAudio(d);requestAnimationFrame(fr);};requestAnimationFrame(fr);
+if(TAG.startsWith('safari'))setTimeout(()=>{tv.openBig();log('big');addEventListener('message',function h(e){if(e.data.yt==='ok'&&e.data.w==='click'){removeEventListener('message',h);setTimeout(()=>{document.querySelector('[data-t=close]').click();log('small');},900);}});},2500);
+A.loopOn&&addEventListener('touchend',()=>A.loopOn('a','amb_day',{vol:.5}),{once:true});
+let k0='';setInterval(()=>{const d=tv.dbg(),k=[d.pstate,d.needTap,d.needPlay,d.vol,d.mut,d.big].join();document.getElementById('o').textContent=V+' '+TAG+'\n'+k+'\n'+(d.src||'').slice(0,40);if(k!==k0)log('tv',{k});k0=k;},300);log('ready');}
+</script>

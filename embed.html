@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf8><body style="margin:0;background:#000"><video id=v playsinline loop style="width:100%;height:100vh" src="tone.mp4"></video><script>
+// بديل ليوتيوب: صفحة من موقع تاني فيها فيديو حقيقي، وبتتكلم بنفس الطريقة
+const Q=new URLSearchParams(location.search),v=document.getElementById('v');v.muted=Q.get('mute')==='1';let st=-1;const up=(k,o={})=>parent.postMessage({yt:k,...o},'*'),info=()=>up('info',{t:v.currentTime,m:v.muted,s:st});
+const S=s=>{st=s;up('state',{s,m:v.muted});info();};v.addEventListener('playing',()=>S(1));v.addEventListener('pause',()=>S(2));v.addEventListener('waiting',()=>S(3));setInterval(info,250);
+const play=w=>v.play().then(()=>up('ok',{w}),e=>up('no',{w,e:e.name,ua:navigator.userActivation&&navigator.userActivation.isActive}));
+addEventListener('message',e=>{const {c,a}=e.data||{};if(c==='playVideo')play('msg');if(c==='pauseVideo')v.pause();if(c==='mute')v.muted=true;if(c==='unMute')v.muted=false;if(c==='setVolume')v.volume=a/100;if(c==='seekTo')v.currentTime=a%60;if(c!=='setVolume')up('cmd',{c});info();});
+document.addEventListener('visibilitychange',()=>up('vis',{h:document.hidden,p:v.paused}));document.addEventListener('click',()=>{up('click');if(v.paused)play('click');});v.addEventListener('loadeddata',()=>{up('ready');if(Q.get('autoplay')!=='0')play('auto');},{once:true});v.load();
+</script>

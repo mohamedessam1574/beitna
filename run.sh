@@ -19,7 +19,7 @@ shot(){ xcrun simctl io $D screenshot --type=jpeg $O/$1.jpg >/dev/null 2>&1; }
 front(){ [ $1 = app ] && xcrun simctl launch $D $ID >/dev/null || xcrun simctl launch $D com.apple.mobilesafari >/dev/null; }
 ffmpeg -hide_banner -loglevel error -y -f lavfi -i testsrc=s=480x270:r=15 -f lavfi -i sine=f=3000:r=44100 -t 60 -c:v libx264 -pix_fmt yuv420p -c:a aac -movflags +faststart /tmp/www/tone.mp4; ls -la /tmp/www
 one(){ # version kind extra times
- local V=$1 K=$2 TG=$2${4:-}; local U="http://localhost:8300/tv.html?v=$V&tag=$TG&$3"; m "$V $TG" start
+ local V=$1 K=$2 TG=$2${4:-}; local U="http://localhost:8300/tv.html?v=$V&tag=$TG&${3:-}"; m "$V $TG" start
  if [ $K = app ]; then xcrun simctl launch --terminate-running-process $D $ID -url "$U" >/dev/null; else xcrun simctl openurl $D "$U"; fi
  sleep 9; tap; sleep 5; m "$V $TG" "before $(lvl)"; shot $V-$TG
  for S in ${5:-5 45}; do xcrun simctl launch $D com.apple.Preferences >/dev/null; sleep $S; m "$V $TG" "in background ${S}s: $(lvl)"

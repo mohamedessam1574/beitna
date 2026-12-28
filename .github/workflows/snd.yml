@@ -7,7 +7,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - run: bash run.sh > run.log 2>&1 </dev/null; mkdir -p out; mv run.log out/; tail -80 out/run.log
+      - run: bash run.sh > run.log 2>&1 </dev/null || true; mkdir -p out; mv run.log out/; tail -80 out/run.log
       - if: always()
         run: bash ci/publish.sh snd
         env: { GH_TOKEN: "${{ github.token }}" }

@@ -1,0 +1,62 @@
+up 9301 /Users/runner/work/beitna/beitna/games/new
+new15 webkit duo info Apple GPU | true | 2 | 428x926 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15
+new15 webkit duo boarded together after 20.6 {"t":145.43300008773804,"c":1798436783,"next":1798436930.326}
+new15 webkit duo seats [{"id":"coast","sp":0,"t0":1798436930.326,"k":0,"hits":0,"solo":false,"cr":1798436930.326},{"id":"coast","sp":1,"t0":1798436930.326,"k":0,"hits":0,"solo":false,"cr":1798436930.326}]
+new15 webkit duo up true
+new15 webkit duo t 4 clock gap -0.001 "شجاعتك\n4\n0\nرارا" "شجاعتك\n0\n4\nمحمد\nارفع إيديك تاخد نقط شجاعة"
+new15 webkit duo t 12 clock gap -0.001 "شجاعتك\n12\n0\nرارا" "شجاعتك\n0\n12\nمحمد"
+new15 webkit duo b up true
+new15 webkit duo t 24 clock gap 0.000 "شجاعتك\n37\n0\nرارا" "شجاعتك\n0\n37\nمحمد"
+new15 webkit duo t 27.6 clock gap -0.002 "شجاعتك\n60\n23\nرارا" "شجاعتك\n23\n60\nمحمد"
+new15 webkit duo t 28.6 clock gap -0.001 "شجاعتك\n88\n51\nرارا" "شجاعتك\n54\n91\nمحمد"
+new15 webkit duo t 33 clock gap -0.012 "شجاعتك\n249\n212\nرارا" "شجاعتك\n212\n249\nمحمد"
+new15 webkit duo t 38.5 clock gap -0.002 "شجاعتك\n288\n251\nرارا" "شجاعتك\n252\n288\nمحمد"
+new15 webkit duo t 41.1 clock gap 0.000 "شجاعتك\n298\n261\nرارا" "شجاعتك\n261\n298\nمحمد"
+new15 webkit duo re-up a true
+new15 webkit duo t 42.5 clock gap -0.001 "شجاعتك\n338\n261\nرارا\nقلبك ميّت! +40" "شجاعتك\n261\n298\nمحمد"
+new15 webkit duo t 46.5 clock gap -0.001 "شجاعتك\n396\n261\nرارا" "شجاعتك\n261\n396\nمحمد"
+new15 webkit duo t 50 clock gap 0.000 "شجاعتك\n432\n261\nرارا" "شجاعتك\n261\n432\nمحمد"
+new15 webkit duo t 54.5 clock gap -0.001 "شجاعتك\n564\n261\nرارا" "شجاعتك\n261\n564\nمحمد"
+new15 webkit duo t 58 clock gap 0.000 "شجاعتك\n664\n261\nرارا" "شجاعتك\n261\n665\nمحمد"
+new15 webkit duo t 62 clock gap -0.001 "شجاعتك\n735\n261\nرارا" "شجاعتك\n261\n735\nمحمد"
+new15 webkit duo t 66 clock gap 0.001 "شجاعتك\n789\n261\nرارا" "شجاعتك\n261\n789\nمحمد"
+new15 webkit duo t 72 clock gap 0.000 "شجاعتك\n843\n261\nرارا" "شجاعتك\n261\n842\nمحمد"
+new15 webkit duo t 78 clock gap -0.001 "شجاعتك\n878\n261\nرارا" "شجاعتك\n261\n878\nمحمد"
+new15 webkit duo a card ["screen","إنت الأشجع\nإنت\n887\nرارا\n261\n\nالصورة اتحفظت في الألبوم.\n\nاحفظها على موبايلك\nلفة كمان\nكفاية كدا"]
+new15 webkit duo b card ["screen","محمد الأشجع\nمحمد\n886\nإنت\n261\n\nالصورة اتحفظت في الألبوم.\n\nاحفظها على موبايلك\nلفة كمان\nكفاية كدا"]
+new15 webkit duo album ["/houses/Z3JTZP/album","{\"trip_fair\":{\"text\":\"أول خروجة الملاهي 🎡\",\"t\":1798436895272},\"rmy6uwwly\":{\"text\":\"قطر الموت، رارا ومحمد\",\"t\":1798437012399,\"ph\":\"rmy6uwwly\"}}","/houses/Z3JTZP/albumph",["rmy6uwwly:83679"]]
+new15 webkit duo a all {"n":7217,"fps":48.3,"p50":17,"p95":29,"p99":63,"max":4731,"over50":88,"js":6} gaps[ms,js,links,texMB,bufMB] [[4731,1829,22,"17.3","5.0"],[1448,11,4,"0.3","0.0"],[1098,210,2,"1.2","6.9"],[1044,41,0,"0.0","0.2"],[986,519,4,"8.4","21.0"],[932,3,12,"6.4","0.0"]]
+new15 webkit duo b all {"n":7133,"fps":50.8,"p50":17,"p95":29,"p99":61,"max":1521,"over50":85,"js":6} gaps[ms,js,links,texMB,bufMB] [[1521,957,2,"4.2","2.2"],[1128,78,2,"4.2","0.2"],[905,837,5,"5.2","0.5"],[708,11,0,"0.0","0.0"],[619,615,0,"16.8","0.1"],[597,77,1,"4.2","0.5"]]
+new15 webkit duo a errs null
+new15 webkit duo b errs null
+new21 webkit duo info Apple GPU | true | 2 | 428x926 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15
+new21 webkit duo boarded together after 38.7 {"t":92.58699989318848,"c":1798437004,"next":1798437098.4}
+new21 webkit duo seats [{"id":"coast","sp":0,"t0":1798437098.4,"k":0,"hits":0,"solo":false,"cr":1798437098.4},{"id":"coast","sp":1,"t0":1798437098.4,"k":0,"hits":0,"solo":false,"cr":1798437098.4}]
+new21 webkit duo up true
+new21 webkit duo t 4 clock gap -0.002 "شجاعتك\n4\n0\nرارا" "شجاعتك\n0\n4\nمحمد\nارفع إيديك تاخد نقط شجاعة"
+new21 webkit duo t 12 clock gap 0.000 "شجاعتك\n12\n0\nرارا" "شجاعتك\n0\n12\nمحمد"
+new21 webkit duo b up true
+new21 webkit duo t 24 clock gap 0.001 "شجاعتك\n38\n0\nرارا" "شجاعتك\n0\n38\nمحمد"
+new21 webkit duo t 27.6 clock gap 0.000 "شجاعتك\n62\n25\nرارا" "شجاعتك\n25\n62\nمحمد"
+new21 webkit duo t 28.6 clock gap -0.001 "شجاعتك\n91\n53\nرارا" "شجاعتك\n54\n91\nمحمد"
+new21 webkit duo t 33 clock gap -0.001 "شجاعتك\n251\n213\nرارا" "شجاعتك\n214\n251\nمحمد"
+new21 webkit duo t 38.5 clock gap -0.001 "شجاعتك\n288\n251\nرارا" "شجاعتك\n251\n288\nمحمد"
+new21 webkit duo t 41.1 clock gap -0.002 "شجاعتك\n299\n261\nرارا" "شجاعتك\n261\n299\nمحمد"
+new21 webkit duo re-up a true
+new21 webkit duo t 42.5 clock gap 0.000 "شجاعتك\n299\n261\nرارا" "شجاعتك\n261\n299\nمحمد"
+new21 webkit duo t 46.5 clock gap -0.001 "شجاعتك\n396\n261\nرارا" "شجاعتك\n261\n396\nمحمد"
+new21 webkit duo t 50 clock gap 0.000 "شجاعتك\n433\n261\nرارا" "شجاعتك\n261\n433\nمحمد"
+new21 webkit duo t 54.5 clock gap -0.001 "شجاعتك\n563\n261\nرارا" "شجاعتك\n261\n563\nمحمد"
+new21 webkit duo t 58 clock gap 0.000 "شجاعتك\n670\n261\nرارا" "شجاعتك\n261\n671\nمحمد"
+new21 webkit duo t 62 clock gap 0.000 "شجاعتك\n734\n261\nرارا" "شجاعتك\n261\n733\nمحمد"
+new21 webkit duo t 66 clock gap -0.001 "شجاعتك\n789\n261\nرارا" "شجاعتك\n261\n788\nمحمد"
+new21 webkit duo t 72 clock gap 0.002 "شجاعتك\n844\n261\nرارا" "شجاعتك\n261\n843\nمحمد"
+new21 webkit duo t 78 clock gap -0.001 "شجاعتك\n879\n261\nرارا" "شجاعتك\n261\n878\nمحمد"
+new21 webkit duo a card ["screen","إنت الأشجع\nإنت\n887\nرارا\n261\n\nالصورة اتحفظت في الألبوم.\n\nاحفظها على موبايلك\nلفة كمان\nكفاية كدا"]
+new21 webkit duo b card ["screen","محمد الأشجع\nمحمد\n887\nإنت\n261\n\nالصورة اتحفظت في الألبوم.\n\nاحفظها على موبايلك\nلفة كمان\nكفاية كدا"]
+new21 webkit duo album ["/houses/Z3JTZP/album","{\"trip_fair\":{\"text\":\"أول خروجة الملاهي 🎡\",\"t\":1798436895272},\"rmy6uwwly\":{\"text\":\"قطر الموت، رارا ومحمد\",\"t\":1798437012399,\"ph\":\"rmy6uwwly\"}}","/houses/Z3JTZP/albumph",["rmy6uwwly:83679"],"/houses/FGU3JE/album","{\"trip_fair\":{\"text\":\"أول خروجة الملاهي 🎡\",\"t\":1798437044566},\"rmy6v0iao\":{\"text\":\"قطر الموت، محمد ورارا\",\"t\":1798437180476,\"ph\":\"rmy6v0iao\"}}","/houses/FGU3JE/albumph",["rmy6v0iao:79007"]]
+new21 webkit duo a all {"n":8403,"fps":51.5,"p50":17,"p95":29,"p99":59,"max":1000,"over50":99,"js":5.6} gaps[ms,js,links,texMB,bufMB] [[1000,977,0,"4.7","0.0"],[849,779,0,"13.7","0.0"],[668,115,2,"11.0","20.2"],[659,52,0,"0.0","0.2"],[602,7,0,"0.0","0.0"],[566,503,1,"0.0","0.9"]]
+new21 webkit duo b all {"n":8354,"fps":52.9,"p50":17,"p95":28,"p99":52,"max":1571,"over50":76,"js":5.2} gaps[ms,js,links,texMB,bufMB] [[1571,599,10,"3.7","1.0"],[1233,610,23,"23.0","4.2"],[749,14,0,"0.0","0.0"],[732,495,0,"9.4","0.3"],[604,586,0,"42.4","0.1"],[541,20,0,"0.0","0.0"]]
+new21 webkit duo a errs null
+new21 webkit duo b errs null
+kit.sh: line 5:  1627 Terminated: 15          LAT=60 node $ROOT/srv.mjs 9301 $ROOT/games/new

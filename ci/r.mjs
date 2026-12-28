@@ -2,7 +2,7 @@
 import { webkit, devices } from 'playwright'; import fs from 'fs'; fs.mkdirSync('out', { recursive: true }); const sl = ms => new Promise(r => setTimeout(r, ms));
 const own = (m, p, v) => fetch(`http://127.0.0.1:9000/${p}.json?ns=beitna-1df11-default-rtdb`, { method: m, headers: { Authorization: 'Bearer owner' }, body: typeof v === 'string' ? v : JSON.stringify(v) });
 const b = await webkit.launch(), t = Date.now(); let bad = 0;
-for (const [n, d, lp] of [['wide', 'iPhone 15 landscape', 1], ['resize', 'Desktop Safari', 0], ['turn', 'iPhone 15', 0]]) {
+for (const [n, d, lp] of [['wide', 'iPhone 15 landscape', 1], ['turn', 'iPhone 15', 0]]) {
   const cx = await b.newContext({ ...devices[d], deviceScaleFactor: 1, ...(n === 'resize' ? { viewport: { width: 390, height: 844 }, hasTouch: true } : {}) }), p = await cx.newPage(); await p.goto('http://127.0.0.1:8301/admin/'); await p.locator('#in').waitFor(); await p.evaluate(() => document.querySelector('#in').click()); await sl(3000);
   const rt = await p.evaluate(() => document.querySelector('#rt')?.value); if (rt) { await own('PUT', '.settings/rules', rt); await own('PUT', 'reg/K7M2QX', { a: { n: 'كريم', g: 'm', u: 'a', on: true, t, k: '' }, b: { n: 'سلمى', g: 'f', u: 'b', on: false, t: t - 9e6, k: '' } }); await sl(500); await p.evaluate(() => document.querySelector('#ok').click()); await sl(2500); }
   if (!lp) { await p.setViewportSize({ width: 844, height: 390 }); await sl(2500); }

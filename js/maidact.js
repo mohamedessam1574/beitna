@@ -2,7 +2,7 @@
 // والجاروف بيلم الكومة، والمساحة بتتبلّ في الجردل، والفوطة على سطح الحاجة نفسه، والمكواة ماشية على القميص والكرمشة بتروح وراها.
 // كل حركة محسوبة من وقت بدايتها على الساعة المشتركة، فالموبايلين شايفين نفس اللحظة. مين بيقرر تعمل إيه في maid.js.
 import * as THREE from 'three';
-import { basket as lineBasket } from './cloth.js?v=231';
+import { basket as lineBasket } from './cloth.js?v=232';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0), DN = V(0, -1, 0), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, sm = t => { t = clamp(t); return t * t * (3 - 2 * t); }, PI = Math.PI;
 // داخل وطالع بالراحة: من a لـ b
@@ -203,11 +203,11 @@ export function initMaidAct(ctx) {
   // على البوتاجاز: الحلة هي نفس حلة البوتاجاز
   let potHid = 0;
   function stir(c, S, t, dt) {
-    const pot = prop('pot'), sp = prop('spoon'); if (world.pot) { world.pot.getWorldPosition(pot.position); pot.position.y += .01; world.pot.visible = false; potHid = 1; } else at(c, .5, 0, .98, pot.position); const a = t * 3, cx = pot.position.x + Math.cos(a) * .05, cz = pot.position.z + Math.sin(a) * .05, y = pot.position.y;
+    const pot = prop('pot'), sp = prop('spoon'); if (world.pot) { world.pot.getWorldPosition(pot.position); pot.position.y += .01; world.pot.visible = false; world.potBusy = performance.now(); potHid = 1; } else at(c, .5, 0, .98, pot.position); const a = t * 3, cx = pot.position.x + Math.cos(a) * .05, cz = pot.position.z + Math.sin(a) * .05, y = pot.position.y;
     sp.position.set(cx, y + .02, cz); sp.rotation.set(Math.sin(a) * .3, 0, Math.cos(a) * .3); c.lean('Bip01_Head', _f, .18); upd(c);
-    // كل شوية بتدوق
-    const u = t % 9, tw = io(u, 6.2, 8.6, .6); if (tw > .02) { const H = bn(c, 'Head').addScaledVector(_f, .15); H.y += .0; const P0 = V(cx, y + .31, cz).lerp(H, tw); sp.rotation.set(0, c.yaw, 1.2 * tw); hand(c, 'R', P0, D3(.5, .3, .6), D3(.7, -.4, 0), poleOf('R'), .85); if (c.palm('R', _a)) sp.position.copy(_a).addScaledVector(UP, -.3 * (1 - tw)).addScaledVector(_l, tw * .02); } else hand(c, 'R', V(cx, y + .31, cz), D3(.6, 0, 1), D3(.7, -.7, 0), poleOf('R'), .85);
-    hand(c, 'L', pot.position.clone().addScaledVector(_l, .16).addScaledVector(UP, .05), D3(-.3, 0, 1), D3(-.8, -.5, 0), poleOf('L'), .5); if (every(c, 'fr', 2.1, dt)) play(c, 'fry', .4); if (every(c, 'fs', .5, dt)) puff(V(pot.position.x, y + .1, pot.position.z), 1, .28);
+    // الحلة الحقيقية والنار تحتها (نسخة 232): المعلقة مايلة ناحيتها وإيدها على آخرها، وكل شوية بتدوق
+    const u = t % 9, tw = io(u, 6.2, 8.6, .6); if (potHid) { pot.visible = false; world.pot.visible = true; potHid = 0; const H = bn(c, 'Head').addScaledVector(_f, .125); H.y += .005; const ax = V(0, 1, 0).addScaledVector(_f, -.50).addScaledVector(_l, -.42).normalize().lerp(V(0, .12, 0).addScaledVector(_l, -.75).addScaledVector(_f, .62).normalize(), tw).normalize(), tip = V(pot.position.x + Math.cos(a) * .035, y - .035, pot.position.z + Math.sin(a) * .035).lerp(H, tw); tip.y += Math.sin(tw * PI) * .06; sp.position.copy(tip); sp.quaternion.setFromUnitVectors(UP, ax); const gp = tip.clone().addScaledVector(ax, .262); hand(c, 'R', gp, D3(.6, 0, 1), D3(.5, -.8, -.2), poleOf('R'), .85); } else if (tw > .02) { const H = bn(c, 'Head').addScaledVector(_f, .15); H.y += .0; const P0 = V(cx, y + .31, cz).lerp(H, tw); sp.rotation.set(0, c.yaw, 1.2 * tw); hand(c, 'R', P0, D3(.5, .3, .6), D3(.7, -.4, 0), poleOf('R'), .85); if (c.palm('R', _a)) sp.position.copy(_a).addScaledVector(UP, -.3 * (1 - tw)).addScaledVector(_l, tw * .02); } else hand(c, 'R', V(cx, y + .31, cz), D3(.6, 0, 1), D3(.7, -.7, 0), poleOf('R'), .85);
+    hand(c, 'L', pot.position.clone().addScaledVector(_l, .16).addScaledVector(UP, .035), D3(-.3, 0, 1), D3(-.8, -.5, 0), poleOf('L'), .5); if (every(c, 'fr', 2.1, dt)) play(c, 'fry', .4); if (every(c, 'fs', .5, dt)) puff(V(pot.position.x, y + .1, pot.position.z), 1, .28);
   }
   function hang(c, S, t, dt) {
     const b = prop('basket'); at(c, .1, -.42, .004, b.position); b.rotation.set(0, c.yaw, 0); const u = (t % 3.4) / 3.4, dn = 1 - io(u, .28, .96, .16), pk = 1 - sm(dn * 1); c.lean('Bip01_Spine1', D3(-.55, 0, .8).normalize(), .42 * dn); upd(c);

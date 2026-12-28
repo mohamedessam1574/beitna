@@ -1,0 +1,39 @@
+up 9301 /Users/runner/work/beitna/beitna/games/new
+LONG webkit 29s start {"fps":17.4,"p95":214,"p99":640,"max":4873,"o50":60,"geo":821,"tex":82,"prog":59,"calls":130,"heap":0,"nodes":1922,"w":856,"errs":""}
+LONG webkit 54s 1 home {"fps":55.5,"p95":26,"p99":42,"max":143,"o50":11,"geo":837,"tex":85,"prog":59,"calls":139,"heap":0,"nodes":1926,"w":856,"errs":""}
+LONG webkit 69s 1 garden {"fps":56.4,"p95":27,"p99":36,"max":91,"o50":4,"geo":837,"tex":85,"prog":59,"calls":182,"heap":0,"nodes":1926,"w":856,"errs":""}
+LONG webkit 78s 1 in beach {"fps":30.8,"p95":53,"p99":353,"max":1290,"o50":16,"geo":877,"tex":114,"prog":70,"calls":35,"heap":0,"nodes":1982,"w":856,"errs":""}
+LONG webkit 90s 1 beach {"fps":59.7,"p95":19,"p99":25,"max":45,"o50":0,"geo":877,"tex":114,"prog":70,"calls":38,"heap":0,"nodes":1982,"w":856,"errs":""}
+LONG webkit 100s 1 in food {"fps":42.8,"p95":23,"p99":341,"max":728,"o50":7,"geo":924,"tex":142,"prog":75,"calls":36,"heap":0,"nodes":2146,"w":856,"errs":""}
+LONG webkit 112s 1 food {"fps":59.4,"p95":20,"p99":30,"max":41,"o50":0,"geo":924,"tex":142,"prog":75,"calls":36,"heap":0,"nodes":2146,"w":856,"errs":""}
+LONG webkit 121s 1 in cinema {"fps":52.5,"p95":22,"p99":56,"max":433,"o50":5,"geo":961,"tex":168,"prog":78,"calls":24,"heap":0,"nodes":2227,"w":856,"errs":""}
+LONG webkit 133s 1 cinema {"fps":59,"p95":18,"p99":27,"max":68,"o50":3,"geo":961,"tex":168,"prog":78,"calls":24,"heap":0,"nodes":2227,"w":856,"errs":""}
+LONG webkit 142s 1 in fair {"fps":34.8,"p95":32,"p99":294,"max":1672,"o50":10,"geo":1045,"tex":198,"prog":87,"calls":52,"heap":0,"nodes":2377,"w":856,"errs":""}
+LONG webkit 154s 1 fair {"fps":58.7,"p95":21,"p99":39,"max":57,"o50":1,"geo":1045,"tex":198,"prog":87,"calls":52,"heap":0,"nodes":2377,"w":856,"errs":""}
+LONG webkit 161s 1 back {"fps":52.9,"p95":31,"p99":60,"max":320,"o50":5,"geo":838,"tex":122,"prog":87,"calls":100,"heap":0,"nodes":2378,"w":856,"errs":""}
+LONG webkit 185s 2 home {"fps":54.8,"p95":28,"p99":44,"max":98,"o50":7,"geo":838,"tex":122,"prog":87,"calls":121,"heap":0,"nodes":2378,"w":856,"errs":""}
+LONG webkit 200s 2 garden {"fps":58.3,"p95":24,"p99":35,"max":48,"o50":0,"geo":838,"tex":122,"prog":87,"calls":168,"heap":0,"nodes":2378,"w":856,"errs":""}
+LONG webkit 209s 2 in beach {"fps":57.5,"p95":22,"p99":36,"max":106,"o50":4,"geo":878,"tex":136,"prog":87,"calls":34,"heap":0,"nodes":2378,"w":856,"errs":""}
+LONG webkit 221s 2 beach {"fps":59.8,"p95":18,"p99":20,"max":39,"o50":0,"geo":878,"tex":136,"prog":87,"calls":34,"heap":0,"nodes":2378,"w":856,"errs":""}
+LONG webkit 231s 2 in food {"fps":57.7,"p95":21,"p99":41,"max":101,"o50":3,"geo":925,"tex":154,"prog":87,"calls":36,"heap":0,"nodes":2378,"w":856,"errs":""}
+LONG webkit 243s 2 food {"fps":59.5,"p95":21,"p99":28,"max":47,"o50":0,"geo":925,"tex":154,"prog":87,"calls":36,"heap":0,"nodes":2378,"w":856,"errs":""}
+LONG webkit 252s 2 in cinema {"fps":58.3,"p95":23,"p99":36,"max":59,"o50":2,"geo":962,"tex":172,"prog":87,"calls":24,"heap":0,"nodes":2378,"w":856,"errs":""}
+LONG webkit 264s 2 cinema {"fps":59.5,"p95":20,"p99":29,"max":61,"o50":1,"geo":962,"tex":172,"prog":87,"calls":24,"heap":0,"nodes":2378,"w":856,"errs":""}
+LONG webkit 273s 2 in fair {"fps":56.1,"p95":26,"p99":45,"max":127,"o50":4,"geo":1035,"tex":190,"prog":87,"calls":52,"heap":0,"nodes":2378,"w":856,"errs":""}
+LONG webkit 285s 2 fair {"fps":60,"p95":19,"p99":23,"max":37,"o50":0,"geo":1035,"tex":190,"prog":87,"calls":52,"heap":0,"nodes":2378,"w":856,"errs":""}
+LONG webkit 292s 2 back {"fps":54.4,"p95":26,"p99":50,"max":212,"o50":3,"geo":838,"tex":122,"prog":87,"calls":99,"heap":0,"nodes":2378,"w":856,"errs":""}
+LONG webkit 316s 3 home {"fps":57.3,"p95":24,"p99":36,"max":94,"o50":5,"geo":838,"tex":122,"prog":87,"calls":103,"heap":0,"nodes":2378,"w":856,"errs":""}
+LONG webkit 331s 3 garden {"fps":58.1,"p95":23,"p99":32,"max":38,"o50":0,"geo":838,"tex":122,"prog":87,"calls":149,"heap":0,"nodes":2378,"w":856,"errs":""}
+LONG webkit 340s 3 in beach {"fps":58,"p95":21,"p99":41,"max":97,"o50":4,"geo":878,"tex":136,"prog":87,"calls":37,"heap":0,"nodes":2378,"w":856,"errs":""}
+LONG webkit 352s 3 beach {"fps":59.9,"p95":19,"p99":23,"max":43,"o50":0,"geo":878,"tex":136,"prog":87,"calls":37,"heap":0,"nodes":2378,"w":856,"errs":""}
+LONG webkit 362s 3 in food {"fps":58.3,"p95":19,"p99":23,"max":121,"o50":3,"geo":925,"tex":154,"prog":87,"calls":36,"heap":0,"nodes":2378,"w":856,"errs":""}
+LONG webkit 374s 3 food {"fps":59.7,"p95":19,"p99":25,"max":50,"o50":0,"geo":925,"tex":154,"prog":87,"calls":36,"heap":0,"nodes":2378,"w":856,"errs":""}
+LONG webkit 383s 3 in cinema {"fps":58.2,"p95":19,"p99":33,"max":115,"o50":3,"geo":962,"tex":172,"prog":87,"calls":24,"heap":0,"nodes":2378,"w":856,"errs":""}
+LONG webkit 395s 3 cinema {"fps":60,"p95":18,"p99":19,"max":20,"o50":0,"geo":962,"tex":172,"prog":87,"calls":24,"heap":0,"nodes":2378,"w":856,"errs":""}
+LONG webkit 404s 3 in fair {"fps":58.8,"p95":19,"p99":22,"max":99,"o50":3,"geo":1035,"tex":190,"prog":87,"calls":50,"heap":0,"nodes":2378,"w":856,"errs":""}
+LONG webkit 416s 3 fair {"fps":60,"p95":18,"p99":19,"max":21,"o50":0,"geo":1035,"tex":190,"prog":87,"calls":50,"heap":0,"nodes":2378,"w":856,"errs":""}
+LONG webkit 423s 3 back {"fps":50.7,"p95":30,"p99":53,"max":296,"o50":4,"geo":838,"tex":122,"prog":87,"calls":104,"heap":0,"nodes":2378,"w":856,"errs":""}
+LONG webkit 423s errs a none
+LONG webkit 423s errs b none
+LONG webkit 423s ALLDONE
+kit.sh: line 5:  1408 Terminated: 15          LAT=60 node $ROOT/srv.mjs 9301 $ROOT/games/new  (wd: ~/work/beitna/beitna/kits/long)

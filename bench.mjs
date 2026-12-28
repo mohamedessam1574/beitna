@@ -1,0 +1,16 @@
+// node bench.mjs ENG PORT TAG HOUR scene,scene : GPU ms per picture + live play numbers
+import fs from 'fs';import * as pw from 'playwright';const [,,eng,port,tag,hour,list]=process.argv;const sl=ms=>new Promise(r=>setTimeout(r,ms));fs.mkdirSync('out',{recursive:true});
+const X=process.env.EXE;const b=await pw[eng].launch({headless:true,executablePath:X||undefined,args:eng==='chromium'?(X?['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--mute-audio']:['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist','--mute-audio','--headless=new']):[]});
+setTimeout(()=>{console.log('TIMEOUT',tag,hour);process.exit(1);},+(process.env.MAX||400)*1000);
+const L=(...a)=>console.log(tag.padEnd(5),eng,'h'+hour,...a);
+const cx=await b.newContext({viewport:X?{width:120,height:200}:{width:428,height:926},deviceScaleFactor:X?1:3,isMobile:true,hasTouch:true});const p=await cx.newPage();p.on('pageerror',e=>L('PAGEERR',String(e.stack||e).slice(0,300)));
+await p.addInitScript(fs.readFileSync('rec.js','utf8'));await p.addInitScript(fs.readFileSync('scenes.js','utf8'));
+await p.addInitScript(()=>{if(!localStorage.getItem('_i')){localStorage.setItem('_i',1);localStorage.setItem('beitna_installed','true');localStorage.setItem('beitna_profile',JSON.stringify({name:'A',g:'m',look:{model:'rb_m_1',outfit:'home'}}));localStorage.setItem('beitna_gfx',JSON.stringify('high'));}});
+await p.goto(`http://127.0.0.1:${port}/index.html?local&uid=a&debug&rig&hour=${hour}&noerr&fixdpr`,{waitUntil:'domcontentloaded'});await p.waitForFunction('window.__started',null,{timeout:120000,polling:100});
+await p.evaluate(()=>document.querySelector('#btnCreate').click());await p.waitForFunction(()=>window.__g&&(typeof __g.me==='function'?__g.me():__g.me)?.model,null,{timeout:120000,polling:200});if(tag==='base')L(await p.evaluate(()=>__h.info()));
+await p.evaluate(()=>{setInterval(()=>document.querySelector('#modal').classList.add('hide'),300);const n=__g.net;n.set('owned',Object.fromEntries(['palm_in','painting','lights','guitar','cat','dog','aquarium','swing','bbq','fountain','car'].map(k=>[k,true])));n.set('eco',{coins:5000,xp:7000,love:80});n.set('baby',{stage:'child',born:Date.now()-90*864e5,g:'f',name:'x',look:{},needs:{h:80,s:80,c:80,f:80,t:Date.now()},plays:0});});await sl(6000);
+const q=(a,k)=>a.length?a[Math.min(a.length-1,Math.floor(a.length*k))]:0;const SECS=+(process.env.SECS||5);
+for(const n of list.split(',')){try{await p.evaluate(n=>SC[n].f(),n);await sl(await p.evaluate(n=>SC[n].w,n));await p.evaluate(()=>__h.take());await sl(SECS*1000);const F=await p.evaluate(()=>__h.take());const g=F.slice(1).map(x=>x[1]).sort((a,b)=>a-b),T=g.reduce((a,b)=>a+b,0),j=F.map(x=>x[2]).sort((a,b)=>a-b);
+ const G=await p.evaluate(()=>GPU());L(n.padEnd(8),`fps ${(g.length/T*1000).toFixed(1)} p95 ${q(g,.95).toFixed(1)} max ${Math.round(g.at(-1)||0)} | js p50 ${q(j,.5).toFixed(1)} p95 ${q(j,.95).toFixed(1)} | picture ms ${G.still} with-shadow ${G.shadow} calls ${G.calls} tri ${G.tri} w ${G.w}`);
+ await p.screenshot({path:`out/${tag}_${eng}_${hour}_${n}.jpg`,type:'jpeg',quality:70}).catch(()=>{});await p.evaluate(n=>SC[n].end&&SC[n].end(),n);}catch(e){L(n,'FAIL',String(e).slice(0,200));}}
+L('errs',await p.evaluate(()=>localStorage.getItem('beitna_errs')));await b.close();process.exit(0);

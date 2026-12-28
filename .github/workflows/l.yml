@@ -1,0 +1,19 @@
+name: sixtyl
+on: { push: { branches: [wip-60lx] } }
+permissions: { contents: write }
+jobs:
+  play:
+    strategy: { fail-fast: false, matrix: { include: [ { eng: webkit, k: night }, { eng: chromium, k: night2 }, { eng: webkit, k: lift }, { eng: webkit, k: chore }, { eng: webkit, k: drive } ] } }
+    runs-on: ubuntu-24.04
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p out games; git clone -q --depth 60 --no-single-branch "https://github.com/$GITHUB_REPOSITORY" repo
+          while read tag ref; do git -C repo worktree add -f ../games/$tag $ref; done < refs.txt
+          npm i --silent; npx playwright install --with-deps ${{ matrix.eng }} > /dev/null 2>&1
+          sed -i 's/--use-angle=metal/--use-angle=swiftshader/; s/--enable-gpu/--enable-unsafe-swiftshader/' kits/*/*.mjs
+          xvfb-run -a bash kit.sh ${{ matrix.k }} ${{ matrix.eng }} > out/log.txt 2>&1 & W=$!; for i in $(seq 290); do sleep 5; grep -q 'ALLDONE' out/log.txt && break; kill -0 $W 2>/dev/null || break; done; sleep 5; pkill -f srv.mjs || true; tail -50 out/log.txt
+      - if: always()
+        run: bash publish.sh 60l-${{ matrix.k }}-${{ matrix.eng }}
+        env: { GH_TOKEN: "${{ github.token }}" }

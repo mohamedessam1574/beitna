@@ -1,0 +1,18 @@
+name: wk
+on: { push: { branches: [wip-wk] } }
+permissions: { contents: write }
+jobs:
+  wk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          npm i ws playwright --no-save --no-audit --no-fund >/dev/null; npx playwright install --with-deps webkit >/dev/null 2>&1
+          (node ci/srv.mjs 8102 . > /tmp/b.log 2>&1 &); sleep 1; timeout 900 node ci/wk.mjs || true
+      - if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          mkdir -p out; cd out; git init -q -b o; git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm out
+          git push -qf https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY o:refs/heads/app-out-wk

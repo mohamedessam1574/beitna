@@ -23,8 +23,7 @@ one(){ # version kind extra times
  if [ $K = app ]; then xcrun simctl launch --terminate-running-process $D $ID -url "$U" >/dev/null; else xcrun simctl openurl $D "$U"; fi
  sleep 9; tap; sleep 5; m "$V $TG" "before $(lvl)"; shot $V-$TG
  for S in ${5:-5 45}; do xcrun simctl launch $D com.apple.Preferences >/dev/null; sleep $S; m "$V $TG" "in background ${S}s: $(lvl)"
-  front $K; sleep 5; m "$V $TG" "back, no touch: $(lvl)"; shot $V-$TG-back$S; tap; sleep 3; m "$V $TG" "after touch: $(lvl)"; done
+  front $K; sleep 8; m "$V $TG" "back, no touch: $(lvl)"; shot $V-$TG-back$S; tap; sleep 3; m "$V $TG" "after touch: $(lvl)"; done
  xcrun simctl terminate $D $ID 2>/dev/null; xcrun simctl terminate $D com.apple.mobilesafari 2>/dev/null; sleep 1; }
-one old app; one new app; one new safari gest=1 gest 5; one old safari; one new safari
-one new app yt=1 yt; one new safari yt=1 yt; one old app yt=1 yt 5
+one new app; one new app stay=1 stay; one new safari stay=1 stay; one old app stay=1 stay 5; one new safari
 exit 0

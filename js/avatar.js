@@ -487,7 +487,7 @@ export class Avatar extends Character {
   armIK(side, T, pole) {
     if (!this.armTo(side, T, pole)) return false;
     (this._ikd ||= {})[side] = 1;
-    if (this.rb) clearArm(this, side, T, pole, (t, p) => this.armTo(side, t, p));
+    if (this.rb && !this._eye) clearArm(this, side, T, pole, (t, p) => this.armTo(side, t, p));
     return true;
   }
   grip(side, amt, thumb) { if (this.rb) grip(this, side, amt, thumb); }

@@ -85,7 +85,7 @@ export function initLine(ctx) {
   const enc = () => `${B.mode[0]}${Math.min(B.n, 4)}${PH.indexOf(B.ph)}${B.c ? 1 : 0}${B.was > 0 ? 1 : 0}${enc1(B.pu || 0)}${enc3(B.hp)}` + B.P.map((w, i) => `${w.on}${enc1((w.x - slot(i)) * 2 + .5)}${e1(w.a)}${e1(w.b)}`).join('');
   return Object.assign(M, {
     enc, obj: () => G || (build(), G), down, move, up, tick, pose, warm: build, shared, show, air,
-    cam: (port, a) => ({ o: G, t: V(B ? B.cx : 0, 1.45, .30), d: .74, p: .16, w: .37, h: .37, near: .3 }),
+    cam: (port, a) => ({ o: G, t: V(B ? B.cx : 0, 1.45, .30), d: .74, p: .16, w: .37, h: .37 }),
     first: () => { const h = M.mode === 'hang'; return `${h ? 'h' : 't'}0${h ? 0 : 4}0${h && cur ? 1 : 0}0${enc3(V(...HOME))}` + LINE.slot.map((_, i) => h ? '0W..' : `1W${e1(-WEAR[i].e)}${e1(WEAR[i].e)}`).join(''); },
     open(c) { if (!build()) return false; who = c; const h = M.mode === 'hang'; begin(h ? 'hang' : 'take', h && !!cur); return true; },
     follow(c, s) { who = c; if (!build()) return; const mode = s[0] === 'h' ? 'hang' : 'take'; if (!B || B.mode !== mode) begin(mode, s[4] === '1'); B.n = +s[1]; const ph = PH[+s[2]]; if (ph !== B.ph) { B.ph = ph; B.t = 0; } B.c = +s[3]; B.pu = dec1(s[5]); dec3(s.slice(6, 12), B.hp); B.P.forEach((w, i) => { const q = s.slice(12 + i * 4, 16 + i * 4), on = +q[0], a = d1(q[2]), b = d1(q[3]); if (B.mode === 'hang' && ((w.a === null && a !== null) || (w.b === null && b !== null))) { B.pk = { u: w.a === null && a !== null ? a : b, t: 0 }; sfx('clack', { at: at(), vol: .4, rate: 1.3 }); } if (on === 2 && w.on !== 2) { w.t = 0; pop(i); } w.on = on; w.x = slot(i) + (dec1(q[1]) - .5) / 2; w.a = a; w.b = b; }); },

@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 export const SINK = { x: .27, z0: -.155, z1: .195, top: .91, bot: .735, spout: [0, 1.185, -.03], lever: [.062, .985, -.235], rack: -.445 };
 // أماكن الصفّاية: الأطباق واقفة، والكوبايات مقلوبة قدام
-export const SLOT = { plate: i => [SINK.rack - .098 + i * .04, 1.046, -.045], cup: i => [SINK.rack - .065 + i * .115, .935, .105] };
+export const SLOT = { plate: i => [SINK.rack + .102 - i * .04, 1.046, -.045], cup: i => [SINK.rack - .065 + i * .115, .935, .105] };
 export function sinkTop(g, w, { box, M, mesh }) {
   const S = SINK, body = M('#f4efe6'), top = M('#3e3a38', { roughness: .35 }), st = M('#d3d8db', { metalness: .45, roughness: .28 }), inn = M('#b9c0c5', { metalness: .35, roughness: .38, side: THREE.BackSide }), cr = M('#dfe3e6', { metalness: .5, roughness: .16 });
   // جسم الدولاب مفرّغ تحت الحوض

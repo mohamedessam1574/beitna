@@ -76,16 +76,16 @@ export function initWater(ctx) {
     if (!B || !can) return; const { f, D: Q, pole } = F, o = world.items[id], g = G[id], L = (x, y, z) => g.localToWorld(V(x, y, z)), T = []; if (id === 'flowers') { c.root.position.x = o.x + B.cx; c.root.position.z = o.z + Z0(); if (c.pose) c.pose.backX = o.x + B.cx; }
     const h = can.position, d = V(0, 0, 1).applyQuaternion(can.quaternion).applyQuaternion(o.obj.getWorldQuaternion(_q)), dn = V(0, -1, 0).applyQuaternion(can.quaternion).applyQuaternion(_q);
     T.push(['R', L(h.x, h.y + .012, h.z).addScaledVector(d, -.03), V().copy(d).multiplyScalar(.35).add(Q(-1, 0, 0)), dn.clone(), pole('R', -.3), .95]);
-    // الشمال: بيسند قعر الرشاشة وهي مايلة، ولما تتعدل بينزل جنبه
-    B.lk = (B.lk || 0) + ((B.pit > .25 ? 1 : 0) - (B.lk || 0)) * Math.min(1, dt * 7); const lk = sm(B.lk), side = L(B.cx - .24, id === 'flowers' ? .92 : 1.0, Z0() - .06), bs = L(h.x, h.y, h.z).addScaledVector(dn, .15).add(Q(-.085, .01, 0));
+    // الشمال: بيسند قعر الرشاشة وهي مايلة، ولما تتعدل بينزل جنبه. من عينيك انت بتشيلها بإيد واحدة عشان دراعك ميغطيش الورد
+    B.lk = (B.lk || 0) + ((B.pit > .25 && !mine ? 1 : 0) - (B.lk || 0)) * Math.min(1, dt * 7); const lk = sm(B.lk), side = L(B.cx - (mine ? .42 : .24), (id === 'flowers' ? .92 : 1.0) - (mine ? .12 : 0), Z0() - (mine ? -.12 : .06)), bs = L(h.x, h.y, h.z).addScaledVector(dn, .15).add(Q(-.085, .01, 0));
     T.push(['L', side.lerp(bs, lk), Q(.05, .25, -1).lerp(V().copy(d).add(dn.clone().multiplyScalar(.35)), lk), Q(1, 0, 0), pole('L', -.5), .45]);
-    hold(c, f, T, .05, dt, mine && L(B.cx, id === 'flowers' ? 1.13 : 1.2, Z0() + .20));
+    hold(c, f, T, .05, dt, mine && L(B.cx, id === 'flowers' ? 1.0 : 1.1, Z0() + .25));
   }
   const enc = () => `${id[0]}${B.ph === 'end' ? 1 : 0}${B.on}${enc1(B.tx / 4 + .5)}${enc1(B.lv)}${enc3(B.aim)}` + B.P.map(w => enc1(w.L / 1.4)).join('');
   return Object.assign(M, {
     enc, obj: () => { id = M.id || id; if (!G[id]) build(); return G[id]; }, down, move, up, tick, pose, warm: build, idle, ready,
     shared(k, v) { for (const q in K) if (K[q].key === k) last[q] = v && v.t; },
-    cam: (port, a) => { const one = id !== 'flowers', e = B && B.ph === 'end' && B.t > .35; return one ? { o: G[id], t: V(0, gy() + .14, .05), d: 1.2, p: .80, w: .40, h: .40, near: .2 } : e ? { o: G[id], t: V(B.cx * .3, .30, 0), d: 2.2, p: .42, w: port ? .78 : 1.3, h: .5, near: .2 } : { o: G[id], t: V(B ? B.cx : 0, gy() + .20, .08), d: 1.55, p: .80, w: .42, h: .42, near: .25 }; },
+    cam: (port, a) => { const one = id !== 'flowers', e = B && B.ph === 'end' && B.t > .35; return one ? { o: G[id], t: V(0, gy() + .14, .05), d: 1.2, p: .80, w: .40, h: .40 } : e ? { o: G[id], t: V(B.cx * .3, .30, 0), d: 2.2, p: .42, w: port ? .78 : 1.3, h: .5 } : { o: G[id], t: V(B ? B.cx : 0, gy() + .20, .08), d: 1.55, p: .80, w: .42, h: .42 }; },
     first() { id = M.id; if (!bed(id)) return ''; const b = bed(id), P = b.sp.map((p, i) => b.wet[i]); return `${id[0]}00${enc1(.5)}${enc1(1)}${enc3(V(b.sp[0][0], 0, b.sp[0][1]))}` + P.map(l => enc1(l / 1.4)).join(''); },
     open(c) { id = M.id || id; if (!build()) return false; who = c; begin(); return true; },
     follow(c, s) { const k = s[0] === 'f' ? 'flowers' : 'plant1'; who = c; if (!B || id !== k) { if (B) end(); id = M.id = k; if (!build()) return; begin(); } if (s[1] === '1' && B.ph !== 'end') { B.ph = 'end'; B.t = 0; } B.on = +s[2]; B.tx = (dec1(s[3]) - .5) * 4; if (Math.abs(B.tx) < .05) B.tx = 0; B.lv = Math.max(.01, dec1(s[4])); dec3(s.slice(5, 11), B.aim); B.P.forEach((w, i) => { w.L = dec1(s[11 + i]) * 1.4; }); },

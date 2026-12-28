@@ -142,7 +142,7 @@ export function initBbq(ctx) {
     enc, obj: () => G || (build(), G), down, move, up, tick, pose, warm: build,
     // الفحم بيفضل منوّر شوية وبعدين بيطفي
     idle(dt) { if (glow > 0 && obj() && obj().userData.grill) { glow = Math.max(0, glow - dt * .02); obj().userData.grill.uH.value = glow; uT.value += dt; } },
-    cam: (port, a) => ({ o: G, t: V(port ? .155 : .14, .955, .01), d: .90, p: .98, w: port ? .48 : .56, h: port ? .40 : .29, near: .2 }),
+    cam: (port, a) => ({ o: G, t: V(port ? .155 : .14, .955, .01), d: .90, p: .98, w: port ? .48 : .56, h: port ? .40 : .29 }),
     first: () => `0${enc1(.06)}${enc1(.5)}---` + PX.map(() => '00000').join(''),
     open() { if (!build()) return false; begin(); return true; },
     follow(c, s) {

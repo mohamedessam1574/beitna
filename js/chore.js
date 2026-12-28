@@ -2,7 +2,7 @@
 // والإرسال لحبيبك. بنبعت اللي إيدك عملته بس (نص قصير)، وكل موبايل بيعمل نفس الشغلانة عنده بنفس الحساب، فالاتنين شايفين نفس الحاجة.
 import * as THREE from 'three';
 import { ckCss } from './ckcss.js?v=213';
-import { V, cl, sm, unhold } from './chorelib.js?v=213';
+import { V, cl, sm, unhold, EYE } from './chorelib.js?v=213';
 import { initDish } from './dish.js?v=213';
 import { initWash } from './wash.js?v=213';
 import { initLine } from './line.js?v=213';
@@ -36,7 +36,7 @@ export function initChores(ctx) {
   const frameOf = c => { const f = V(Math.sin(c.yaw), 0, Math.cos(c.yaw)), l = V(Math.cos(c.yaw), 0, -Math.sin(c.yaw)); return { f, l, D: (r, fw, u) => V().copy(l).multiplyScalar(-r).addScaledVector(f, fw).add(V(0, u, 0)), pole: (s, u = -.35) => V().copy(l).multiplyScalar(s === 'L' ? .75 : -.75).addScaledVector(f, -.3).add(V(0, u, 0)).normalize() }; };
   function step(k, c, dt, mine) {
     const M = mod(k); if (c) c.clipAs = M.clip || 'idle'; M.tick(dt, mine);
-    if (c && c.grab && c.model && c.root.visible) try { M.pose(c, frameOf(c), dt, mine); } catch (e) { if (!step.e) { step.e = 1; console.error('chore pose', e); } }
+    EYE.v = mine ? under() : null; if (c && c.grab && c.model && c.root.visible) try { M.pose(c, frameOf(c), dt, mine); } catch (e) { if (!step.e) { step.e = 1; console.error('chore pose', e); } }
     if (mine) { head(.001); sess && sess.frame(dt); }
   }
   // من عينيك بتشوف دراعاتك بس: الصدر والشعر والياقة كانوا بييجوا قدام الكاميرا. نفس الموديل بس بمثلثات الدراعات
@@ -47,14 +47,18 @@ export function initChores(ctx) {
       if (o.isSkinnedMesh) {
         const g = o.geometry; let a = armG.get(g); if (!a) {
           const is = o.skeleton.bones.map(b => ARM.test(b.name) ? 1 : 0), I = g.attributes.skinIndex, Wt = g.attributes.skinWeight, n = I.count, k = new Uint8Array(n); for (let i = 0; i < n; i++) { let s = 0, t = 0; for (let j = 0; j < 4; j++) { const w = Wt.getComponent(i, j); t += w; if (is[I.getComponent(i, j)]) s += w; } k[i] = s > t * .5 ? 1 : 0; }
+          // اللي ماسك في الصدر نص نص (تحت الباط) بيمشي مع الدراع بس، بدل ما الكم يتشد ناحية الصدر
+          const ua = {}; o.skeleton.bones.forEach((b, i) => { const m = /_(L|R)_UpperArm$/.exec(b.name); if (m) ua[m[1]] = i; }); const I2 = I.clone(), sd = o.skeleton.bones.map(b => (ARM.exec(b.name) || [])[1]); for (let i = 0; i < n; i++) if (k[i]) { let d = null, w0 = 0; for (let j = 0; j < 4; j++) { const q = I.getComponent(i, j), w = Wt.getComponent(i, j); if (is[q] && w > w0) { w0 = w; d = sd[q]; } } for (let j = 0; j < 4; j++) if (!is[I.getComponent(i, j)]) I2.setComponent(i, j, ua[d]); }
           const ix = g.index, N = ix ? ix.count : n, L = []; for (let i = 0; i < N; i += 3) { const x = ix ? ix.getX(i) : i, y = ix ? ix.getX(i + 1) : i + 1, z = ix ? ix.getX(i + 2) : i + 2; if (k[x] && k[y] && k[z]) L.push(x, y, z); }
-          a = new THREE.BufferGeometry(); for (const q in g.attributes) a.setAttribute(q, g.attributes[q]); a.morphAttributes = g.morphAttributes; a.morphTargetsRelative = g.morphTargetsRelative; a.setIndex(L); a.boundingSphere = g.boundingSphere; a.userData = g.userData; armG.set(g, a);
+          a = new THREE.BufferGeometry(); for (const q in g.attributes) a.setAttribute(q, q === 'skinIndex' ? I2 : g.attributes[q]); a.morphAttributes = g.morphAttributes; a.morphTargetsRelative = g.morphTargetsRelative; a.setIndex(L); a.boundingSphere = g.boundingSphere; a.userData = g.userData; armG.set(g, a);
         } bare.push([o, g, o.visible]); o.geometry = a;
       } else if (o.isMesh) { let p = o.parent; while (p && !p.isBone && p !== m.model) p = p.parent; if (p && p.isBone && !ARM.test(p.name)) { bare.push([o, null, o.visible]); o.visible = false; } }
     });
   }
   function head(k) { if (k === 1) arms(0); else if (!bare) arms(1);  const m = ctx.me(), b = m && m.model && m.model.getObjectByName('Bip01_Head'); if (b) b.scale.setScalar(k); }
 
+  // الكتاف: تحت العينين، ودايماً برّه حرف الصورة اللي تحت، عشان الدراع يدخل من تحت ومتشوفش أوله
+  const under = () => { if (!C.on || !C.t) return null; const f = V().subVectors(C.t, C.p), h = Math.hypot(f.x, f.z) || 1e-4, p = Math.atan2(-f.y, h), a = Math.max(1.55, p + C.f / 2 + .28); f.y = 0; f.divideScalar(h); return V().copy(C.p).addScaledVector(f, Math.cos(a) * .30).add(V(0, -Math.sin(a) * .30, 0)); };
   /* ================= الكاميرا ================= */
   const cam = new THREE.PerspectiveCamera(50, 1, .1, 60), C = { on: 0 }, _t = V(), _p = V();
   function camera() {
@@ -62,7 +66,7 @@ export function initChores(ctx) {
     const need = Math.max(S.w / a, S.h), fov = 2 * Math.atan(Math.min(1, need / S.d)), yw = S.y || 0; _t.copy(S.t); _p.set(S.t.x + Math.sin(yw) * Math.cos(S.p) * S.d, S.t.y + Math.sin(S.p) * S.d, S.t.z + Math.cos(yw) * Math.cos(S.p) * S.d);
     o.localToWorld(_t); o.localToWorld(_p); const k = C.on ? 1 - Math.exp(-C.dt * 5) : 1; C.dt = 0;
     if (!C.on) { C.on = 1; C.t = _t.clone(); C.p = _p.clone(); C.f = fov; } else { C.t.lerp(_t, k); C.p.lerp(_p, k); C.f += (fov - C.f) * k; }
-    cam.near = S.near || .12; cam.aspect = a;   // قدام ياقة القميص، عشان متبانش
+    cam.near = S.near || .07; cam.aspect = a;   // قدام ياقة القميص، عشان متبانش
      cam.fov = C.f * 180 / Math.PI; cam.position.copy(C.p); cam.up.set(0, 1, 0); cam.lookAt(C.t); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); return cam;
   }
 

@@ -225,7 +225,7 @@ export function initHub(ctx, GAMES) {
   // أول دخول في أسبوع جديد: مين خد الكاس
   if (!ctx.duo) setTimeout(() => { const Z = rank(lastW())[0], k = 'cup_' + lastW(); if (Z && !ctx.store.get(k, 0)) { ctx.store.set(k, 1); toast(`🏆 كاس الأسبوع اللي فات راح لـ ${Z[1].n}`, 4500); } }, 9000);
   return {
-    menu, cupPanel, get run() { return run; }, get on() { return !!run || (ctx.duo && loading) || !!cele || !!(style && style.on); }, get P() { return P; }, H, week, rank,
+    menu, cupPanel, get run() { return run; }, get camOn() { return !!(run && (run.scene ? full : run.cam)) || !!zoom || !!cele || !!(style && style.on); }, get on() { return !!run || (ctx.duo && loading) || !!cele || !!(style && style.on); }, get P() { return P; }, H, week, rank,
     openStyle, dressAll, getStyle,
     tick(dt, t) {
       if (!ctx.duo && (styT -= dt) <= 0) { styT = run && run.sty ? .25 : .8; try { dressAll(); } catch (e) { if (!tick1) { tick1 = 1; console.warn('style', e); } } }

@@ -1,9 +1,9 @@
 // 🏰 قلعة الرمل (نسخة 227): تملا الجردل بالجاروف، تكبسه بإيدك، تقلبه، وترفعه بالراحة فيطلع البرج. الاتنين يقدروا يبنوا مع بعض.
 //   beachc = { n: عدد اللي خلص، q: حالة كل برج (1 سليم، 2 اتكسر)، t }      kb = 's|دور|مرحلة|a|b|c'
 import * as THREE from 'three';
-import { Kit, SOLID } from './venue.js?v=229';
-import { ckUI, ckCam } from './ckui.js?v=229';
-import { UP, S as S1, clamp, fwd, left, at, spine, head, arm, faceSet, faceOff } from './duorig.js?v=229';
+import { Kit, SOLID } from './venue.js?v=230';
+import { ckUI, ckCam } from './ckui.js?v=230';
+import { UP, S as S1, clamp, fwd, left, at, spine, head, arm, faceSet, faceOff } from './duorig.js?v=230';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), mix = (a, b, k) => a + (b - a) * k, SAND = '#c9a66c', WET = '#b8935a', D7 = Math.SQRT1_2, FLAG = 5, OLD = 6 * 3600e3;
 // الكبير في النص، وأربعة على الأركان
 const T = [[0, 0, 1.35], [-.36, .36, 1], [.36, .36, 1], [.36, -.36, 1], [-.36, -.36, 1]], NAME = ['البرج الكبير', 'برج', 'برج', 'برج', 'آخر برج', 'العلم'];

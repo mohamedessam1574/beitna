@@ -1,10 +1,10 @@
 // 🚦 زحمة حقيقية (نسخة 154): كل عربية ماشية في حارتها، بتقف في الإشارة وورا اللي قدامها وللناس اللي بتعدّي، وبتلف في التقاطعات بإشارة.
 // اللي سايق موبايله هو اللي بيحسب الزحمة ويبعتها، فالتاني بيشوف نفس العربيات في نفس الأماكن.
 import * as THREE from 'three';
-import { VX, HZ, isMain, HW, laneOff, CURB, WALK, signalAt, hasSignal, JAY, LOTS, HOME, BUMPS } from './city.js?v=229';
-import { carPool, KIND_LEN, KIND_W, CAR_K } from './car.js?v=229';
-import { createCrowd } from './crowd.js?v=229';
-import { slide, HL, HW2 } from './carphys.js?v=229';
+import { VX, HZ, isMain, HW, laneOff, CURB, WALK, signalAt, hasSignal, JAY, LOTS, HOME, BUMPS } from './city.js?v=230';
+import { carPool, KIND_LEN, KIND_W, CAR_K } from './car.js?v=230';
+import { createCrowd } from './crowd.js?v=230';
+import { slide, HL, HW2 } from './carphys.js?v=230';
 
 const MASS = [1, .9, 1.25, 1, 1.45, 1.2, .34, 7];   // وزن كل نوع على وزن عربيتنا
 

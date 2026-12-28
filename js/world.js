@@ -1,12 +1,12 @@
 import * as THREE from 'three';
-import { mkTank, mkFountain } from './wish.js?v=229';
+import { mkTank, mkFountain } from './wish.js?v=230';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as T from './textures.js?v=229';
-import { sinkTop } from './sink.js?v=229';
-import { makeLine, foldTable } from './cloth.js?v=229';
-import { washerObj } from './wash.js?v=229';
-import { flowerBed } from './garden.js?v=229';
-import { bbqObj } from './bbq.js?v=229';
+import * as T from './textures.js?v=230';
+import { sinkTop } from './sink.js?v=230';
+import { makeLine, foldTable } from './cloth.js?v=230';
+import { washerObj } from './wash.js?v=230';
+import { flowerBed } from './garden.js?v=230';
+import { bbqObj } from './bbq.js?v=230';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -430,7 +430,7 @@ export function buildWorld(scene, grid) {
 
   // الأرض والجنينة
   // الأرض لحد الأفق (نسخة 143): قبل كده كانت 90 متر بس والضباب بيغطي آخرها
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), new THREE.MeshStandardMaterial({ map: T.grass(166, 166), roughness: 1 }));
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(500, 500, 20, 20), new THREE.MeshStandardMaterial({ map: T.grass(166, 166), roughness: 1 }));
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; ground.userData.floor = true;
   root.add(ground); world.floors.push(ground);
 
@@ -462,7 +462,7 @@ export function buildWorld(scene, grid) {
   const floorRect = (x0, z0, x1, z1, tex) => {
     const w = x1 - x0, d = z1 - z0;
     const t = tex.clone(); t.needsUpdate = true; t.repeat.set(w / 3, d / 3);
-    const m = new THREE.Mesh(BG(w, .06, d), new THREE.MeshStandardMaterial({ map: t, roughness: .7 }));
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, .06, d, Math.round(w), 1, Math.round(d)), new THREE.MeshStandardMaterial({ map: t, roughness: .7 }));   // متقسمة بالمتر: المثلث الكبير كان عمقه بيغلط والكاميرا واطية (نسخة 230)
     m.position.set((x0 + x1) / 2, .03, (z0 + z1) / 2); m.receiveShadow = true; m.userData.floor = true;
     m.userData.rep = [w / 3, d / 3]; m.userData.room = world.floors.length;
     root.add(m); world.floors.push(m);
@@ -474,7 +474,7 @@ export function buildWorld(scene, grid) {
   floorRect(-8, -6, -1, 0, walnut);   // أوضة النوم
   floorRect(-1, -6, 3, 0, bath);      // الحمام
   floorRect(3, -6, 8, 0, carpet);     // أوضة النونة
-  box(root, 16.4, .05, 12.4, M('#d8d0c4'), 0, 0, 0, false); // قاعدة
+  box(root, 16.4, .03, 12.4, M('#d8d0c4'), 0, 0, 0, false); // قاعدة
   // عتبة الباب
   box(root, 1.4, .08, 1.2, M('#cfc6b8'), -4, -.066, 6.7, false);
 
@@ -522,7 +522,7 @@ export function buildWorld(scene, grid) {
   win(wr, 8, -3, Math.PI / 2);
   win(wf1, -6.4, 6, 0); win(wf2, 4.2, 6, 0); win(wf2, 1.4, 6, 0);
   // فتحة حقيقية في الحيطة ورا كل شباك (نسخة 167): كان وراه حيطة فبيبان مسدود، دلوقتي بتشوف الجنينة منه
-  world.walls.forEach(w => { if (w.holes) { w.full = w.mesh.geometry; w.open = holed(w); } });
+  world.walls.forEach(w => { w.full = w.mesh.geometry; }); world.walls.forEach(w => { w.open = holed(w, world.walls); });
   // باب البيت الحقيقي بقى في doors.js (نسخة 119). ده مكان فاضي بس عشان الكود القديم (الضيوف والحرامي) ميتكسرش
   const door = new THREE.Object3D();
   door.position.set(-3.45, 1.05, 6.55); door.rotation.y = -Math.PI / 2.3;
@@ -955,7 +955,7 @@ function placeShopItem0(world, id) {
   }
   if (id === 'car' && world.loadProp) {
     const g = new THREE.Group();
-import('./car.js?v=229').then(m => { const c = world.myCar = m.buildCar({ color: '#8f1d22' }); g.add(c.root); world.dressCar && world.dressCar(); world.lookCar && world.lookCar(); c.root.traverse(o => { if (o.isMesh) { o.userData.item = 'car'; world.pickables.push(o); } }); });   // عربيتكم الحقيقية (نسخة 154)
+import('./car.js?v=230').then(m => { const c = world.myCar = m.buildCar({ color: '#8f1d22' }); g.add(c.root); world.dressCar && world.dressCar(); world.lookCar && world.lookCar(); c.root.traverse(o => { if (o.isMesh) { o.userData.item = 'car'; world.pickables.push(o); } }); });   // عربيتكم الحقيقية (نسخة 154)
     box(g, 1.7, .02, 3.6, M('#333'), 0, 0, 0, false).visible = false;
     add(g, 12.3, 12.8, Math.PI, [2.1, 4.9], { id: 'car', name: 'العربية 🚗', actions: [{ id: 'drive', label: 'اركب 🚗' }, { id: 'garage', label: 'الجراج' }], spots: [{ ax: 1.4, az: 0, px: .4, pz: -.1, py: .3, ry: 0 }] });
     return;
@@ -990,17 +990,26 @@ export function makeCat(THREEref = THREE) {
 }
 
 // الحيطة متقسمة حتت حوالين الشبابيك، بنفس خامة الدهان ومقاسها
-function holed(w) {
+function holed(w, all) {
   const G = w.full, P = G.parameters, ax = w.ax, L = ax === 'x' ? P.width : P.depth, T = ax === 'x' ? P.depth : P.width, o = w.mesh.position, parts = [];
-  const add = (a, b, y0, y1) => { if (b - a > .001 && y1 - y0 > .001) parts.push([a, b, y0, y1]); };
-  let u = -L / 2; for (const [a, b, y0, y1] of [...w.holes].sort((p, q) => p[0] - q[0])) { add(u, a, 0, H); add(a, b, 0, y0); add(a, b, y1, H); u = b; } add(u, L / 2, 0, H);
+  const add = (a, b, y0, y1) => { if (b - a > .001 && y1 - y0 > .001) parts.push([a - .002, b + .002, y0, y1]); };   // متداخلين سنة، عشان ميبانش خط بين الحتة والتانية
+  // حيطة طرفها جوه حيطة تانية بتقف أول ما تدخلها: وش مايل أوي ورا وش تاني بسنة بيطلع خط متقطع على أي موبايل (نسخة 230). وركن البيت من برّه بيتقفل بوش من الحيطة القدامية والورانية
+  const c0 = ax === 'x' ? o.x : o.z, me_ = ax === 'x' ? o.z : o.x, OUT = ax === 'x' && Math.abs(o.z) > 5.9, e0 = Math.abs(c0 - L / 2) > 8, e1 = Math.abs(c0 + L / 2) > 8;
+  const cut = (end, sg) => { if (OUT) return end; const at = c0 + end; for (const q of all) { if (q.ax === ax) continue; const Q = q.full.parameters, m = q.mesh.position, cx = ax === 'x' ? m.x : m.z, cz = ax === 'x' ? m.z : m.x, ql = (ax === 'x' ? Q.depth : Q.width) / 2, qt = (ax === 'x' ? Q.width : Q.depth) / 2; if (Math.abs(me_ - cz) <= ql + .01 && Math.abs(at - cx) <= qt + .01) return cx - sg * (qt - .005) - c0; } return end; };
+  const A0 = cut(-L / 2, -1), B0 = cut(L / 2, 1);
+  let u = A0; for (const [a, b, y0, y1] of [...(w.holes || [])].sort((p, q) => p[0] - q[0])) { add(u, a, 0, H); add(a, b, 0, y0); add(a, b, y1, H); u = b; } add(u, B0, 0, H);
   const pos = [], nor = [], uv = [], idx = [];
-  for (const [a, b, y0, y1] of parts) {
+  // وشوش الأطراف بين الحتة والتانية متترسمش (كانت بتلمع خط رفيع في نص الحيطة)، وبتترسم بس جوه فتحة الشباك. آخر الحيطة من جوه دايمًا جوه حيطة تانية أو ورا حلق باب
+  const EN = ax === 'x' ? [0, 1] : [4, 5], put = (a, b, y0, y1, on) => {
     const g = new THREE.BoxGeometry(ax === 'x' ? b - a : T, y1 - y0, ax === 'x' ? T : b - a), m = (a + b) / 2, base = pos.length / 3; g.translate(ax === 'x' ? m : 0, (y0 + y1) / 2, ax === 'x' ? 0 : m);
     const p = g.attributes.position, n = g.attributes.normal;
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), nx = Math.abs(n.getX(i)), nz = Math.abs(n.getZ(i)), px = x + o.x, pz = z + o.z; pos.push(x, y, z); nor.push(n.getX(i), n.getY(i), n.getZ(i)); uv.push((nx > .5 ? pz : px) / 1.5, (nx > .5 || nz > .5 ? y : pz) / 1.5); }
-    for (const k of g.index.array) idx.push(base + k); g.dispose();
-  }
+    g.index.array.forEach((k, i) => { if (on((i / 6) | 0)) idx.push(base + k); }); g.dispose();
+  };
+  for (const [a, b, y0, y1] of parts) put(a, b, y0, y1, f => !EN.includes(f));
+  for (const [a, b, y0, y1] of w.holes || []) { put(a - .01, a, y0, y1, f => f === EN[0]); put(b, b + .01, y0, y1, f => f === EN[1]); }
+  if (OUT) put(-L / 2, L / 2, 0, H, f => f === EN[0] && e1 || f === EN[1] && e0);
+  else if (ax === 'z') put(A0, B0, 0, H, f => f === EN[0] && B0 === L / 2 || f === EN[1] && A0 === -L / 2);   // فتحة الصالة على المطبخ من غير حلق
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.parameters = P; return g;
 }
 

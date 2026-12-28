@@ -2,9 +2,9 @@
 // والعملة بترميها بنقرة صباعك: قوية تطير، ضعيفة تقع على الحرف، والمظبوطة تنزل المية وتفضل في القاع.
 //   kb = 'f|مكان الإيد|بيرش'   أو   'w|زاوية الوقفة|رقم|وقتها|قوة|ميل|شدّة'      aqua = { t }      ftn = 'x,z;x,z;…'
 import * as THREE from 'three';
-import { Kit, SOLID } from './venue.js?v=229';
-import { ckUI, ckCam } from './ckui.js?v=229';
-import { UP, S as S1, clamp, mix, fwd, left, at, spine, head, arm, faceSet, faceOff } from './duorig.js?v=229';
+import { Kit, SOLID } from './venue.js?v=230';
+import { ckUI, ckCam } from './ckui.js?v=230';
+import { UP, S as S1, clamp, mix, fwd, left, at, spine, head, arm, faceSet, faceOff } from './duorig.js?v=230';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), rnd = (a, b) => a + Math.random() * (b - a), AREA = 1e7;
 const M4 = new THREE.Matrix4(), QQ = new THREE.Quaternion(), EE = new THREE.Euler(0, 0, 0, 'YZX'), PP = V(), SC = V(1, 1, 1), HIDE = new THREE.Matrix4().makeScale(0, 0, 0);
 const live = m => { m.userData.noBatch = 1; m.frustumCulled = false; m.castShadow = false; return m; };

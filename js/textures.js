@@ -111,7 +111,8 @@ export function paving(rx, ry) {
 export function plaster() {
   const [c, g] = cv(256), [b, h] = cv(256);
   g.fillStyle = '#ffffff'; g.fillRect(0, 0, 256, 256); h.fillStyle = '#808080'; h.fillRect(0, 0, 256, 256);
-  for (let k = 0; k < 2200; k++) { const x = rnd(0, 256), y = rnd(0, 256), r = rnd(4, 16); g.fillStyle = `rgba(${Math.random() < .5 ? '0,0,0' : '255,250,240'},${rnd(.006, .014)})`; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+  g.fillStyle = '#f4f3f1'; g.fillRect(0, 0, 256, 256);   // (نسخة 230) كانت بقع غامقة بتبان وساخة لما الكاميرا بقت قريبة من الحيطة
+  for (let k = 0; k < 9000; k++) { g.fillStyle = `rgba(${Math.random() < .5 ? '120,110,96' : '255,255,255'},${rnd(.03, .09)})`; g.fillRect(rnd(0, 256), rnd(0, 256), rnd(1, 2.6), rnd(1, 2.6)); }
   for (let k = 0; k < 14000; k++) { const v = rnd(110, 150) | 0; h.fillStyle = `rgb(${v},${v},${v})`; h.fillRect(rnd(0, 256), rnd(0, 256), 1.2, 1.2); }
   const map = tex(c), bump = tex(b); bump.colorSpace = THREE.NoColorSpace;
   return { map, bump };

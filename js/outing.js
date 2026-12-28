@@ -71,17 +71,6 @@ export function initOuting(ctx) {
     const n = 1 - .6 * clamp((t - .6) / 3.6); p.g.userData.eat.forEach((o, i) => { o.scale.setScalar(p.g.userData.eat.length > 1 ? (i ? Math.max(.001, 1 - 1.4 * clamp((t - .6) / 2.4)) : Math.min(1, n + .25)) : n); });
   }
 
-  // قلعة الرمل: الإيدين بيطبطبوا على الرمل من الجنبين
-  function castle(c, it) {
-    const { f, l } = frame(c), K = it.obj ? it.obj.scale.x : .3, t = c.t || 0, C = V().set(it.x, 0, it.z), d = Math.hypot(C.x - c.pos.x, C.z - c.pos.z);
-    c.lean('Bip01_Spine1', f, .1); c.root.updateMatrixWorld(true);
-    for (const s of ['L', 'R']) {
-      const sg = s === 'L' ? 1 : -1, pat = Math.max(0, Math.sin(t * 5 + (sg > 0 ? 0 : Math.PI)));
-      const P = c.pos.clone().addScaledVector(f, Math.min(.62, Math.max(.5, d - .5 * K))).addScaledVector(l, sg * (.13 + pat * .06)); P.y = .1 + pat * .1;
-      c.grab(s, P, f.clone().add(V().set(0, -.45, 0)).addScaledVector(l, -sg * .2), l.clone().multiplyScalar(-sg * .7).add(DN), l.clone().multiplyScalar(sg * .8).add(UP.clone().multiplyScalar(.1)), .1);
-    }
-  }
-
   /* ---------------- المطعم ---------------- */
   const FOODS = [
     g => { const b = add(g, new THREE.SphereGeometry(.1, 18, 10, 0, 7, 0, Math.PI / 2), M('#8a5a2c')); b.scale.y = .5; for (let i = 0; i < 12; i++) add(g, new THREE.CylinderGeometry(.006, .006, .03, 5), M(i % 3 ? '#e6c98a' : '#c8371f'), Math.cos(i * 2.4) * .015 * Math.sqrt(i), .05, Math.sin(i * 2.4) * .015 * Math.sqrt(i)).rotation.set(i, 0, i * 2); },
@@ -142,7 +131,6 @@ export function initOuting(ctx) {
       const c = q.c;
       try {
         if (c.mode === 'eat' && TREAT[q.obj]) { seen.add(c); treat(c, TREAT[q.obj], dt); }
-        else if (c.mode === 'clean' && q.obj === 'b_castle') castle(c, D.items.b_castle);
         else if (meals.has(c) && D.items.r_table) meal(c, meals.get(c), D.items.r_table);
       } catch (e) { console.warn('outing', e); }
     }

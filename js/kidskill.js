@@ -2,10 +2,10 @@
 //   baby/sk = { k: 'ball'|'draw', by, t, x, z, yaw, D }   والأب أو الأم بيبعتوا kb = 's|رمية|وقتها|ناحية'
 //   kidart/now = خطوط الرسمة وهي بتترسم، kidart/w/{0..2} = آخر 3 رسومات على التلاجة { s, t, n }
 import * as THREE from 'three';
-import { ckCss } from './ckcss.js?v=226';
-import { sfx } from './audio.js?v=226';
-import { TOYS } from './kidplay.js?v=226';
-import { UP, S as S1, clamp, fwd, left, at, spine, head, arm, faceSet, faceOff } from './duorig.js?v=226';
+import { ckCss } from './ckcss.js?v=227';
+import { sfx } from './audio.js?v=227';
+import { TOYS } from './kidplay.js?v=227';
+import { UP, S as S1, clamp, fwd, left, at, spine, head, arm, faceSet, faceOff } from './duorig.js?v=227';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), mix = (a, b, k) => a + (b - a) * k, R = .075, PASS = 6, PW = .32, PH = .225;
 const COL = ['#e5402f', '#f2a01f', '#3aa655', '#2f7fd6', '#8b4fc0', '#5a3a24'], AREA = 1e7;
 const CSS = `.ks-b{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 14px);display:flex;gap:9px;justify-content:center;align-items:center;flex-wrap:wrap;padding:0 12px}.ks-b i{width:38px;height:38px;border-radius:50%;border:3px solid rgba(255,255,255,.35);box-sizing:border-box}.ks-b i.on{border-color:#fff;transform:scale(1.16)}.ks-b button{border:0;border-radius:22px;min-height:44px;padding:0 20px;font:800 15px Cairo,system-ui,sans-serif;background:#fff;color:#2b2320}.ks-d .ck-hint{bottom:calc(env(safe-area-inset-bottom) + 72px)}`;

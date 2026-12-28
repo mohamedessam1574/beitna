@@ -1,20 +1,20 @@
 // النونة: الطلب ← الحمل ← الولادة ← الاسم ← الرعاية والكبر
 import * as THREE from 'three';
-import { sfx, musicBoxNote } from './audio.js?v=226';
-import { initLull } from './lull.js?v=226';
-import { initKidBath } from './kidbath.js?v=226';
-import { initKidSkill } from './kidskill.js?v=226';
-import { initKidBike } from './kidbike.js?v=226';
-import { makeBed, BED, STORIES } from './bedtime.js?v=226';
-import { addBody } from './bodies.js?v=226';
-import { loadGLB, onGLB } from './avatar.js?v=226';
-import { KidBody } from './kidmove.js?v=226';
-import { genesOf, monthsOf, heightOf, heightCm, teethOf } from './kidmesh.js?v=226';
-import { initKidHeart } from './kidheart.js?v=226';
-import { initKidPlay } from './kidplay.js?v=226';
-import { initKidOut } from './kidout.js?v=226';
-import { initKidLife } from './kidlife.js?v=226';
-import { initKidGuest } from './kidguest.js?v=226';
+import { sfx, musicBoxNote } from './audio.js?v=227';
+import { initLull } from './lull.js?v=227';
+import { initKidBath } from './kidbath.js?v=227';
+import { initKidSkill } from './kidskill.js?v=227';
+import { initKidBike } from './kidbike.js?v=227';
+import { makeBed, BED, STORIES } from './bedtime.js?v=227';
+import { addBody } from './bodies.js?v=227';
+import { loadGLB, onGLB } from './avatar.js?v=227';
+import { KidBody } from './kidmove.js?v=227';
+import { genesOf, monthsOf, heightOf, heightCm, teethOf } from './kidmesh.js?v=227';
+import { initKidHeart } from './kidheart.js?v=227';
+import { initKidPlay } from './kidplay.js?v=227';
+import { initKidOut } from './kidout.js?v=227';
+import { initKidLife } from './kidlife.js?v=227';
+import { initKidGuest } from './kidguest.js?v=227';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NAMES = { f: ['ليلى', 'مريم', 'فريدة', 'حور', 'جنى', 'ملك', 'سلمى', 'كارما'], m: ['ياسين', 'آدم', 'يوسف', 'عمر', 'مالك', 'زين', 'سليم', 'حمزة'] };

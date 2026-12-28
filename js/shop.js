@@ -2,11 +2,11 @@
 // الطيار بيرن الجرس وبيسلّمك الكرتونة وتفتحها بإيدك. مكونات الطبخ بتتشترى وبتخلص من التلاجة،
 // تكييف بيبرّد أو يدفّي الأوضة، ميكروويف، بلايستيشن بماتش كورة حقيقي، شاشة أكبر، وهدايا تديها لحبيبك بإيدك.
 import * as THREE from 'three';
-import { SHOP } from './world.js?v=223';
-import { OUTFITS } from './avatar.js?v=223';
-import { DISHES } from './kitchen.js?v=223';
-import { dock } from './doorstack.js?v=223';
-import { K } from './kind.js?v=223';
+import { SHOP } from './world.js?v=224';
+import { OUTFITS } from './avatar.js?v=224';
+import { DISHES } from './kitchen.js?v=224';
+import { dock } from './doorstack.js?v=224';
+import { K } from './kind.js?v=224';
 
 /* ======================= الكتالوج ======================= */
 export const CATS = [
@@ -20,7 +20,7 @@ export const CATS = [
 ];
 const DEV = [
   { id: 'micro', name: 'ميكروويف', icon: '♨️', price: 350, lvl: 2, d: 'بيسخّن البيتزا الفروزن والفشار في ثواني' },
-  { id: 'ps', name: 'بلايستيشن', icon: '🎮', price: 700, lvl: 3, d: 'دراعين وماتش كورة على التلفزيون' },
+  { id: 'ps', name: 'بلايستيشن', icon: '🎮', price: 700, lvl: 3, d: 'دراعين، وماتش كورة وسباق على التلفزيون' },
   { id: 'ac', name: 'تكييف سبليت', icon: '❄️', price: 900, lvl: 3, d: 'بيبرّد الصالة في الحر ويدفّيها في البرد' },
   { id: 'tv55', name: 'شاشة 55 بوصة', icon: '📺', price: 1200, lvl: 4, d: 'تلفزيون أكبر بنفس القنوات' },
 ];
@@ -322,7 +322,6 @@ export function initShop(ctx) {
     sfx('boom'); setTimeout(() => sfx('applause'), 600);
   }
   function onEvent(ev) {
-    if (ev.type === 'psInvite') { toast(`${ev.name} ${vf(ev.g, 'عازمك', 'عازماك')} على ماتش بلايستيشن 🎮⚽ دوس على البلايستيشن اللي تحت التلفزيون`, 5000); sfx('pop'); return true; }
     if (ev.type !== 'gift') return false;
     const G = GIFTS[ev.k]; if (!G) return true;
     const m = me();
@@ -338,7 +337,9 @@ export function initShop(ctx) {
   /* ======================= شكل الحاجات في الإيد ======================= */
   const MAT = {};
   const mt = (c, o = {}) => MAT[c + JSON.stringify(o)] || (MAT[c + JSON.stringify(o)] = new THREE.MeshStandardMaterial({ color: c, roughness: .6, ...o }));
+  const psOn = () => !!(ctx.ps && ctx.ps() && ctx.ps().live());
   function extraProp(h) {
+    if (h.t === 'gp') return new THREE.Group();   // الدراع بيترسم في الإيدين الاتنين (ps.js)
     const g = new THREE.Group();
     if (h.t === 'box') {
       const b = new THREE.Mesh(new THREE.BoxGeometry(.36, .26, .3), mt('#c49a6c', { roughness: .9 })); b.position.y = .1; g.add(b);
@@ -529,178 +530,6 @@ export function initShop(ctx) {
     if (mw && now() >= mw.ready && mwDing !== mw.t && ctx.place() === 'home') { mwDing = mw.t; sfx('ding', { at: { x: it.x, z: it.z }, far: 30, vol: 1 }); setTimeout(() => sfx('ding', { at: { x: it.x, z: it.z }, far: 30, vol: 1 }), 450); if (mw.by === uid()) toast('🔔 تيييت! الميكروويف خلص', 2500); }
   }
 
-  /* ======================= البلايستيشن: ماتش كورة ======================= */
-  const PW = 200, PH = 120, GOAL = [44, 76], WIN = 3;
-  let ps = null, psUI = null, psIn = { x: 0, y: 0, k: 0 }, psLocal = null, psPubT = 0, psInT = 0, psRemote = {}, psPrev = null;
-  const psCpu = () => ps && ps.p && ps.p[1] === 'cpu';
-  const psHost = () => ps && ps.on && (psCpu() ? ps.p[0] === uid() : [ps.p[0], ps.p[1]].filter(isOn).sort()[0] === uid());
-  const psSide = () => !ps || !ps.on ? -1 : ps.p[0] === uid() ? 0 : ps.p[1] === uid() ? 1 : -1;
-  function psStart() {
-    const it = world.items.ps; if (!it) return;
-    if (ps && ps.on && now() - ps.t < 5 * 60000) {
-      if (psSide() >= 0) return showPS();
-      if (ps.p[1] === 'cpu' || ps.p[1] === null) { net.tx('ps/g', cur => cur && cur.on && (cur.p[1] === 'cpu' || !cur.p[1]) && cur.p[0] !== uid() ? { ...cur, p: [cur.p[0], uid()], n: [cur.n[0], ctx.myName()], sc: [0, 0], t: now() } : undefined).then(r => { if (r.committed) { sitDown(); toast('دخلت الماتش 🎮⚽'); } }); return; }
-      return toast('في ماتش شغال 🎮');
-    }
-    ctx.tvOn && ctx.tvOn();
-    const p = ctx.partnerHere();
-    const g = { on: true, t: now(), p: [uid(), p ? null : 'cpu'], n: [ctx.myName(), p ? p.data.name : 'الكمبيوتر'], sc: [0, 0] };
-    net.set('ps/g', g).then(() => {
-      sitDown();
-      if (p) { net.event(p.uid, { type: 'psInvite', name: ctx.myName(), g: ctx.myG() }); toast(`عزمت ${p.data.name} على ماتش 🎮 لحد ما ${vf(p.data.g, 'يدخل', 'تدخل')} هتلعب قدام الكمبيوتر`, 3500); setTimeout(() => net.tx('ps/g', cur => cur && cur.on && cur.p[1] === null ? { ...cur, p: [cur.p[0], 'cpu'] } : undefined), 25000); }
-    });
-  }
-  function sitDown() {
-    const sofa = world.items.sofa; if (!sofa) return showPS();
-    const busy = new Set(); ctx.others().forEach(o => { if (o.data?.on && o.data.obj === 'sofa') busy.add(o.data.sp || 0); });
-    const sp = busy.has(0) ? 1 : 0;
-    ctx.sitAt('sofa', sp, 'sit');
-    setTimeout(() => { ctx.publish({ hold: 'pad' }); showPS(); }, 600);
-  }
-  function showPS() {
-    if (psUI) return;
-    psUI = document.createElement('div'); psUI.className = 'psui';
-    psUI.innerHTML = `<div class="pshead"><b class="psn0"></b><span class="pssc">0 - 0</span><b class="psn1"></b><button class="psx">✕</button></div><canvas width="400" height="240"></canvas>
-      <div class="pspad"><div class="psjoy"><i></i></div><button class="pskick">⚽ شوط</button></div>`;
-    document.body.appendChild(psUI);
-    const joy = psUI.querySelector('.psjoy'), knob = joy.querySelector('i');
-    let jid = null;
-    const mv = e => { const r = joy.getBoundingClientRect(), R = r.width / 2; let dx = e.clientX - r.left - R, dy = e.clientY - r.top - R; const L = Math.hypot(dx, dy); if (L > R * .8) { dx *= R * .8 / L; dy *= R * .8 / L; } knob.style.transform = `translate(${dx}px,${dy}px)`; psIn.x = dx / (R * .8); psIn.y = dy / (R * .8); };
-    joy.addEventListener('pointerdown', e => { jid = e.pointerId; joy.setPointerCapture(jid); mv(e); });
-    joy.addEventListener('pointermove', e => { if (e.pointerId === jid) mv(e); });
-    const up = e => { if (e.pointerId !== jid) return; jid = null; psIn.x = psIn.y = 0; knob.style.transform = ''; };
-    joy.addEventListener('pointerup', up); joy.addEventListener('pointercancel', up);
-    const kick = psUI.querySelector('.pskick');
-    kick.addEventListener('pointerdown', e => { e.preventDefault(); psIn.k = now(); try { navigator.vibrate && navigator.vibrate(15); } catch { } });
-    psUI.querySelector('.psx').onclick = () => psQuit();
-    psKeys = e => { const d = e.type === 'keydown'; const k = e.code; if (k === 'ArrowLeft' || k === 'KeyA') psIn.x = d ? -1 : 0; if (k === 'ArrowRight' || k === 'KeyD') psIn.x = d ? 1 : 0; if (k === 'ArrowUp' || k === 'KeyW') psIn.y = d ? -1 : 0; if (k === 'ArrowDown' || k === 'KeyS') psIn.y = d ? 1 : 0; if (d && k === 'Space') psIn.k = now(); };
-    addEventListener('keydown', psKeys); addEventListener('keyup', psKeys);
-  }
-  let psKeys = null;
-  function hidePS() { if (!psUI) return; psUI.remove(); psUI = null; if (psKeys) { removeEventListener('keydown', psKeys); removeEventListener('keyup', psKeys); psKeys = null; } if (st().hold === 'pad') ctx.publish({ hold: null }); }
-  async function psQuit() {
-    hidePS();
-    if (ps && ps.on && psSide() >= 0) await net.tx('ps/g', cur => cur && cur.on ? { ...cur, on: false, end: now(), quit: uid() } : undefined);
-    ctx.goIdle();
-  }
-  const newSim = () => ({ b: [PW / 2, PH / 2, 0, 0], p: [[40, PH / 2, 1, 0], [PW - 40, PH / 2, -1, 0]], sc: [0, 0], kickT: [0, 0], pause: 1.2 });
-  function stepSim(S, dt, inA, inB) {
-    if (S.pause > 0) { S.pause -= dt; return null; }
-    const ins = [inA, inB];
-    for (let i = 0; i < 2; i++) {
-      const p = S.p[i], I = ins[i] || { x: 0, y: 0 };
-      const L = Math.hypot(I.x, I.y);
-      if (L > .15) { p[0] += I.x / Math.max(1, L) * 70 * dt; p[1] += I.y / Math.max(1, L) * 70 * dt; p[2] = I.x / L; p[3] = I.y / L; }
-      p[0] = Math.max(6, Math.min(PW - 6, p[0])); p[1] = Math.max(6, Math.min(PH - 6, p[1]));
-      const b = S.b, dx = b[0] - p[0], dy = b[1] - p[1], d = Math.hypot(dx, dy) || 1;
-      if (d < 9) { b[0] = p[0] + dx / d * 9; b[1] = p[1] + dy / d * 9; const v = Math.max(40, Math.hypot(b[2], b[3]) * .6); b[2] = dx / d * v + p[2] * 30; b[3] = dy / d * v + p[3] * 30; }
-      if (I.k && I.k !== S.kickT[i] && d < 15) {
-        S.kickT[i] = I.k;
-        const gx = i === 0 ? PW : 0, gy = PH / 2 + (Math.random() - .5) * 26;
-        const ax = gx - b[0], ay = gy - b[1], al = Math.hypot(ax, ay) || 1;
-        b[2] = (ax / al * .65 + p[2] * .35) * 190; b[3] = (ay / al * .65 + p[3] * .35) * 190;
-        S.kicked = (S.kicked || 0) + 1;
-      } else if (I.k) S.kickT[i] = I.k;
-    }
-    const b = S.b;
-    b[0] += b[2] * dt; b[1] += b[3] * dt;
-    const fr = Math.pow(.45, dt); b[2] *= fr; b[3] *= fr;
-    if (b[1] < 3 || b[1] > PH - 3) { b[3] = -b[3] * .8; b[1] = Math.max(3, Math.min(PH - 3, b[1])); }
-    const inGoal = b[1] > GOAL[0] && b[1] < GOAL[1];
-    if (b[0] < 3 || b[0] > PW - 3) {
-      if (inGoal) { const who = b[0] < 3 ? 1 : 0; S.sc[who]++; S.b = [PW / 2, PH / 2, 0, 0]; S.p[0][0] = 40; S.p[0][1] = PH / 2; S.p[1][0] = PW - 40; S.p[1][1] = PH / 2; S.pause = 1.5; return who; }
-      b[2] = -b[2] * .8; b[0] = Math.max(3, Math.min(PW - 3, b[0]));
-    }
-    return null;
-  }
-  function cpuIn(S) {
-    const p = S.p[1], b = S.b;
-    const tx = b[0] + 8, ty = b[1];
-    const dx = tx - p[0], dy = ty - p[1], d = Math.hypot(dx, dy) || 1;
-    const k = Math.hypot(b[0] - p[0], b[1] - p[1]) < 13 && b[0] < p[0] + 4 && Math.random() < .08 ? now() : 0;
-    return { x: dx / d * .82, y: dy / d * .82, k };
-  }
-  async function goal(who, S) {
-    sfx(who === psSide() || (psCpu() && who === 0) ? 'applause' : 'whistle', { vol: .7 });
-    const sc = S.sc.slice();
-    const done = sc[0] >= WIN || sc[1] >= WIN;
-    await net.tx('ps/g', cur => cur && cur.on ? { ...cur, sc, ...(done ? { on: false, end: now(), win: sc[0] > sc[1] ? 0 : 1 } : {}) } : undefined);
-  }
-  function drawPitch(g, w, h, S) {
-    const k = w / PW;
-    g.fillStyle = '#2f8f3e'; g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 10; i++) if (i % 2) { g.fillStyle = '#2a8538'; g.fillRect(i * w / 10, 0, w / 10, h); }
-    g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = Math.max(1, k * 1.2);
-    g.strokeRect(2 * k, 2 * k, w - 4 * k, h - 4 * k); g.beginPath(); g.moveTo(w / 2, 2 * k); g.lineTo(w / 2, h - 2 * k); g.stroke(); g.beginPath(); g.arc(w / 2, h / 2, 16 * k, 0, 7); g.stroke();
-    g.strokeRect(2 * k, 34 * k, 22 * k, 52 * k); g.strokeRect(w - 24 * k, 34 * k, 22 * k, 52 * k);
-    g.fillStyle = '#ffffff'; g.fillRect(0, GOAL[0] * k, 3 * k, (GOAL[1] - GOAL[0]) * k); g.fillRect(w - 3 * k, GOAL[0] * k, 3 * k, (GOAL[1] - GOAL[0]) * k);
-    if (!S) return;
-    const cols = ['#2f6fe0', '#e0322f'];
-    S.p.forEach((p, i) => { g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(p[0] * k + 2 * k, p[1] * k + 3 * k, 6 * k, 4 * k, 0, 0, 7); g.fill(); g.fillStyle = cols[i]; g.beginPath(); g.arc(p[0] * k, p[1] * k, 6 * k, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1.5 * k; g.stroke(); });
-    g.fillStyle = '#fff'; g.beginPath(); g.arc(S.b[0] * k, S.b[1] * k, 3.2 * k, 0, 7); g.fill(); g.strokeStyle = '#222'; g.lineWidth = .8 * k; g.stroke();
-    if (S.pause > 0 && ps && ps.on) { g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, h / 2 - 14 * k, w, 28 * k); g.fillStyle = '#fff'; g.font = `bold ${14 * k}px Cairo, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(S.sc[0] + S.sc[1] ? 'جووووون! ⚽' : 'يلا بينا ⚽', w / 2, h / 2); }
-  }
-  function updatePS(dt) {
-    if (!ps || !ps.on) { if (psUI) hidePS(); psLocal = null; return; }
-    if (now() - ps.t > 6 * 60000) { if (psHost()) net.tx('ps/g', cur => cur && cur.on ? { ...cur, on: false, end: now() } : undefined); return; }
-    const side = psSide();
-    if (psHost()) {
-      if (!psLocal || psLocal.gt !== ps.t) psLocal = { ...newSim(), gt: ps.t, sc: (ps.sc || [0, 0]).slice() };
-      const S = psLocal;
-      const mine = side === 0 ? psIn : (psRemote[ps.p[0]] || {});
-      const other = psCpu() ? cpuIn(S) : side === 1 ? psIn : (psRemote[ps.p[1]] || {});
-      const g2 = stepSim(S, dt, side === 1 ? (psRemote[ps.p[0]] || {}) : mine, side === 1 ? psIn : other);
-      if (g2 !== null) goal(g2, S);
-      if (!psCpu() && (psPubT -= dt) <= 0) { psPubT = .09; net.set('ps/s', { b: S.b.map(v => Math.round(v * 10) / 10), p: S.p.map(p => p.map(v => Math.round(v * 100) / 100)), pa: Math.max(0, Math.round(S.pause * 10) / 10), gt: ps.t }); }
-    } else if (side >= 0 && (psInT -= dt) <= 0) { psInT = .08; net.set('ps/in/' + uid(), { x: Math.round(psIn.x * 100) / 100, y: Math.round(psIn.y * 100) / 100, k: psIn.k }); }
-    if (side >= 0 && !psUI) showPS();
-    if (psUI) {
-      const S = psHost() ? psLocal : psView();
-      const c = psUI.querySelector('canvas'), g = c.getContext('2d');
-      drawPitch(g, c.width, c.height, S);
-      const sc = ps.sc || [0, 0];
-      psUI.querySelector('.pssc').textContent = `${sc[0]} - ${sc[1]}`;
-      psUI.querySelector('.psn0').textContent = (ps.n?.[0] || '') + ' 🔵'; psUI.querySelector('.psn1').textContent = '🔴 ' + (ps.n?.[1] || (ps.p[1] === null ? 'مستني…' : ''));
-    }
-  }
-  let psS = null, psSPrev = null, psST = 0;
-  function psView() {
-    if (!psS || psS.gt !== ps.t) return { ...newSim(), pause: 0 };
-    const k = Math.min(1, (performance.now() - psST) / 90);
-    const A = psSPrev && psSPrev.gt === psS.gt ? psSPrev : psS;
-    const L = (a, b) => a + (b - a) * k;
-    return { b: psS.b.map((v, i) => L(A.b[i], v)), p: psS.p.map((p, i) => p.map((v, j) => L(A.p[i][j], v))), sc: ps.sc || [0, 0], pause: psS.pa || 0 };
-  }
-  // الشاشة في البيت بتعرض الماتش وهو شغال
-  function drawTV(scr) {
-    if (!ps || !ps.on || ctx.place() !== 'home') return false;
-    const { ctx: g, canvas: c, texture } = scr;
-    const S = psHost() ? psLocal : psView();
-    drawPitch(g, c.width, c.height, S);
-    const sc = ps.sc || [0, 0];
-    g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(c.width / 2 - 40, 4, 80, 20); g.fillStyle = '#fff'; g.font = 'bold 14px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(`${sc[0]} - ${sc[1]}`, c.width / 2, 14);
-    texture.needsUpdate = true; return true;
-  }
-  function onPS(v) {
-    const was = ps; ps = v || null;
-    if (was && was.on && ps && !ps.on && ps.end && (was.p[0] === uid() || was.p[1] === uid())) {
-      const side = was.p[0] === uid() ? 0 : 1, sc = ps.sc || [0, 0];
-      hidePS();
-      if (ps.quit) toast('الماتش اتلغى 🎮');
-      else {
-        const won = ps.win === side, cpu = was.p[1] === 'cpu';
-        sfx(won ? 'win' : 'fail');
-        ctx.modal(`<div style="text-align:center"><div style="font-size:56px">${won ? '🏆' : '😅'}</div><h3 style="margin:0">${won ? 'كسبت الماتش!' : 'خسرت الماتش'}</h3><p style="color:var(--muted)">${esc(ps.n?.[0] || '')} ${sc[0]} - ${sc[1]} ${esc(ps.n?.[1] || '')}</p></div>`);
-        if (side === 0 || !cpu) ctx.reward(cpu ? { coins: won ? 20 : 5, xp: 15 } : { coins: won ? 35 : 15, xp: 25, love: 2 });
-        if (!cpu && side === 0) net.tx(`album/ps_${ctx.today()}`, cur => cur ? undefined : { text: `لعبنا ماتش بلايستيشن وخلص ${sc[0]} - ${sc[1]} لـ${ps.win === 0 ? ps.n[0] : ps.n[1]} 🎮⚽`, t: now() });
-        ctx.story && ctx.story.count && ctx.story.count('game');
-      }
-      setTimeout(() => { if (st().act === 'sit') ctx.goIdle(); }, 800);
-    }
-  }
-  net.on('ps/g', onPS);
-  net.on('ps/s', v => { if (!v) return; psSPrev = psS; psS = v; psST = performance.now(); });
-  net.on('ps/in', v => { psRemote = v || {}; });
 
   /* ======================= الشاشة الكبيرة ======================= */
   /* (الشكل نفسه في world.js placeShopItem: 'tv55') */
@@ -728,8 +557,7 @@ export function initShop(ctx) {
       I.micro.name = 'الميكروويف ♨️';
     }
     if (I.ps && !K.fr) {
-      const live = ps && ps.on;
-      I.ps.actions = [A('ps', live ? (psSide() >= 0 ? 'ارجع للماتش 🎮' : ps.p[1] === 'cpu' || !ps.p[1] ? 'ادخل الماتش 🎮⚽' : 'في ماتش شغال 🎮') : 'العب ماتش كورة 🎮⚽')];
+      I.ps.actions = [A('ps', psOn() ? 'فيه لعب شغال 🎮' : 'العبوا كورة أو سباق 🎮')];
     }
     const lb = leftBox();
     if (lb && ctx.place() === 'home') I.parcel = { id: 'parcel', dyn: true, name: 'كرتونة على الباب 📦', actions: [A('pick', 'شيل الكرتونة 📦')], spots: [], x: PORCH[0], z: PORCH[1], ry: 0 };
@@ -744,7 +572,7 @@ export function initShop(ctx) {
     if (id === 'mwcorn') return microCook('popcorn');
     if (id === 'mwtake') return microTake();
     if (id === 'shopmkt') { tab = 'mkt'; return open(); }
-    if (id === 'ps') return psStart();
+    if (id === 'ps') return ctx.ps() && ctx.ps().menu();
     if (id === 'recv') { const o = ringing(); if (o) receive(o); return; }
     if (id === 'pick') { const o = leftBox(); if (o) pickLeft(o); return; }
     if (id === 'fridge') { tab = 'mkt'; return open(true); }
@@ -855,7 +683,7 @@ export function initShop(ctx) {
     if (lb && ctx.place() === 'home') {
       if (!lastBoxMesh) { lastBoxMesh = new THREE.Group(); lastBoxMesh.add(extraProp({ t: 'box' })); lastBoxMesh.position.set(PORCH[0], 0, PORCH[1] - .35); lastBoxMesh.traverse(o => { if (o.isMesh) { o.castShadow = true; o.userData.item = 'parcel'; world.pickables.push(o); } }); scene.add(lastBoxMesh); }
     } else if (lastBoxMesh) { scene.remove(lastBoxMesh); world.pickables = world.pickables.filter(o => o.userData.item !== 'parcel'); lastBoxMesh = null; }
-    updateAC(dt); updateMicro(dt); updatePS(dt); updateRings();
+    updateAC(dt); updateMicro(dt); updateRings();
   }
   let lastBoxMesh = null;
   function marks(want) {
@@ -864,7 +692,7 @@ export function initShop(ctx) {
     if (leftBox() && world.items.parcel) want.set('parcel', '📦');
     // جرس فوق باب البيت والطيار بيرن (لو الضيوف مش حاطين جرس بالفعل)
     if (ringing() && guy && guy.phase === 'door' && !want.has('frontdoor') && world.items.door_front) want.set('door_front', '🔔');
-    if (ps && ps.on && world.items.ps) want.set('ps', '⚽');
+    if (psOn() && world.items.ps) want.set('ps', '🎮');
   }
 
   /* ======================= السيرفر ======================= */
@@ -884,12 +712,12 @@ export function initShop(ctx) {
   return {
     acOn, acRaw: () => !!(ac && ac.on && now() - ac.t0 < AC_MAX && world.items.ac), acOff: () => { if (ac && ac.on) return net.set('shop/ac', { on: false, off: now(), tOff: Math.round(roomTemp() * 10) / 10, by: uid() }); },
     microOn: () => !!(mw && !mw.pz && now() < mw.ready), microHeld: () => !!(mw && mw.pz), microPause: () => { if (mw && !mw.pz && now() < mw.ready) net.set('shop/mw', { ...mw, pz: mw.ready - now(), ready: now() + 30 * 864e5 }); }, microGo: () => { if (mw && mw.pz) { const { pz, ...r } = mw; net.set('shop/mw', { ...r, ready: now() + pz, t: now() }); } },
-    psStop: () => { if (ps && ps.on) net.tx('ps/g', cur => cur && cur.on ? { ...cur, on: false, end: now(), quit: 'power' } : undefined); }, open: () => open(), ext, openTab: t => { tab = t; open(); }, act, psOn: () => !!(ps && ps.on), update, marks, onEvent, mateActions, extraProp, drawTV, hasOutfit,
+    psStop: () => ctx.ps && ctx.ps() && ctx.ps().stop(), open: () => open(), ext, openTab: t => { tab = t; open(); }, act, psOn, update, marks, onEvent, mateActions, extraProp, hasOutfit,
     orderSt: id => orders[id] ? orders[id].st : null,
     ringing: () => !!(ringing() && guy && guy.phase === 'door'),
     guyChar: () => guy && guy.c && guy.c.root.visible ? guy.c : null,
     missing, missTxt, use, pantry: P, mkt: MKT,
     fridgeActs: () => [A('fridge', '🧊 شوف اللي في التلاجة')],
-    dbg: () => ({ orders, pantry, inv: myInv(), ac, acOn: acOn(), temp: roomTemp(), mw, ps, guy: guy && guy.phase, deal: deal(), ringing: !!ringing(), left: !!leftBox(), mine: !!myBox(), psLocal }),
+    dbg: () => ({ orders, pantry, inv: myInv(), ac, acOn: acOn(), temp: roomTemp(), mw, guy: guy && guy.phase, deal: deal(), ringing: !!ringing(), left: !!leftBox(), mine: !!myBox() }),
   };
 }

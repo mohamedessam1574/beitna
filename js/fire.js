@@ -12,8 +12,8 @@
 // لو مفيش حاجة متسابة مفيش حريقة. ولكل حريقة مكانها: المطبخ، السفرة، أوضة النوم، الصالة، الحمام.
 // زيت مولّع + مية = النار بتكبر (غطّي الحلة)، وحريقة الكهربا المية مبتطفيهاش غير لما تقفل السكينة.
 import * as THREE from 'three';
-import { roomOf } from './doors.js?v=223';
-import { dockTop } from './doorstack.js?v=223';
+import { roomOf } from './doors.js?v=224';
+import { dockTop } from './doorstack.js?v=224';
 
 // أماكن النار: البوتاجاز، الدولاب اللي فوقه، الرخامة، الحوض، ركنة الميكروويف، التلاجة
 const SPOTS = [
@@ -1310,7 +1310,7 @@ export function initFire(ctx) {
   net.on('fire/cand', v => { cand = v || {}; candLook(); });
   net.on('fire/strip', v => { strip = v || {}; stripSig = ''; });
   net.on('fire/wear', v => { wear = v || {}; });
-  net.on('ps/g', v => { ps = v || null; });
+  net.on('play', v => { ps = v && v.st === 'on' && ['ball', 'ballt', 'race'].includes(v.type) && net.now() - (v.t || 0) < 30 * 60e3 ? { on: 1 } : null; });
   net.on('shop/ac', v => { ac = v || null; });
   net.on('fire/warn', v => { warns = v || {}; showWarns(); });
   candLook();

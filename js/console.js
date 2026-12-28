@@ -100,7 +100,7 @@ function ball(H, watch) {
   const ring = new THREE.Mesh(new THREE.RingGeometry(.44, .56, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffe14a', transparent: true, opacity: .9, depthWrite: false })); ring.position.y = .03; ring.visible = false; scene.add(ring); const arrow = new THREE.Mesh(new THREE.ConeGeometry(.16, .4, 4).rotateX(Math.PI), new THREE.MeshBasicMaterial({ color: '#ffe14a', toneMapped: false })); arrow.visible = false; scene.add(arrow);
   const rr = rng(parseInt(H.P.id, 36) % 1e9); for (let i = 0; i < 8; i++) { const t = i >> 2, gk = i % 4 === 0; Q.paint(i, gk ? KEEP[t] : KIT[t][0], gk ? '#23262e' : KIT[t][1], SKIN[(rr() * 5) | 0], HAIR[(rr() * 4) | 0]); }
   // مين بيلعب بمين: اللاعيبة بيتقسموا فردي وزوجي على الفريقين
-  const who = {}; H.players().forEach(({ i: n, u }) => (who[(n % 2) * 4 + 1 + (n >> 1)] = u)); const mine = watch ? -1 : +(Object.entries(who).find(([, u]) => u === H.uid()) || [-1])[0], team = mine >= 0 ? mine >> 2 : 0, sg = team ? -1 : 1;
+  const who = {}; H.players().forEach(({ i: n, u }) => (who[H.P.type === 'ballt' ? 1 + n : (n % 2) * 4 + 1 + (n >> 1)] = u)); const mine = watch ? -1 : +(Object.entries(who).find(([, u]) => u === H.uid()) || [-1])[0], team = mine >= 0 ? mine >> 2 : 0, sg = team ? -1 : 1;
   const tags = {}; for (const s in who) { if (+s === mine) continue; const t = nameTag(H.nameOf(who[s]), (+s >> 2) ? '#c9f2cf' : '#ffd9b0'); scene.add(t); tags[s] = t; }
   const dirZ = t => (t ? 1 : -1);   // الفريق 0 بيهاجم ناحية -z
   const HOME = [[0, 16.2], [0, 2.6], [-5, 6.5], [5, 6.5]], S = { t: LEN, ph: 'kick', pt: 2.6, sc: [0, 0], g: 0, by: -1, b: { x: 0, y: .13, z: 0, vx: 0, vy: 0, vz: 0, own: -1, last: -1, cd: 0 }, P: [...Array(8)].map(() => ({ x: 0, z: 0, vx: 0, vz: 0, a: 0, k: 0, kt: 0, kd: 1, st: 0, th: 0, tx: 0, tz: 0 })) };
@@ -293,4 +293,4 @@ function race(H, watch) {
     end() { H.ctx.loopOff('gp_lo', .3); H.ctx.loopOff('gp_hi', .3); un.forEach(f => f && f()); ui.end(); dispose(scene); if (!watch) H.pad(false); },
   };
 }
-export function make(type, H, watch) { return { ball, race }[type](H, watch); }
+export function make(type, H, watch) { return { ball, ballt: ball, race }[type](H, watch); }

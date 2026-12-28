@@ -1,7 +1,7 @@
 // 📞 الحموات وانتو في البيت (نسخة 187): الراضية بتبعت أكل على الباب، والزعلانة بتتصل تعاتب، وأول مرة بتعزمكم
 import * as THREE from 'three';
-import { CALL, LINES } from './intalk.js?v=223';
-import { mine, callHer } from './inname.js?v=223';
+import { CALL, LINES } from './intalk.js?v=224';
+import { mine, callHer } from './inname.js?v=224';
 
 const DAY = 864e5, HOMES = ['m', 'f'];
 const DISH = { m: 'محشي وبطة', f: 'بشاميل وكفتة' };
@@ -37,7 +37,7 @@ export function initInhome(ctx) {
     setTimeout(() => { if (busy) end(0); }, 60000);
   }
   function tick(dt) {
-    if ((T -= dt) > 0) return; T = 5; if (!ctx.inGame() || ctx.place() !== 'home' || net.offline && !ctx.local) { return; } draw(); if (!t0) t0 = now(); if (now() - t0 < 45000 || !ctx.host() || call || busy || now() - lc < 9e5) return;
+    if ((T -= dt) > 0) return; T = 5; if (!ctx.inGame() || ctx.place() !== 'home' || net.offline && !ctx.local) { return; } draw(); if (!t0) t0 = now(); if (now() - t0 < 45000 || !ctx.host() || call || busy || (ctx.quiet && !ctx.quiet()) || now() - lc < 9e5) return;
     const day = ctx.today(), hr = ctx.hour(), force = ctx.params.get('incall');
     for (const w of HOMES) {
       if (!got[w]) continue; const r = R[w] || {}, all = ctx.people(), own = all.find(p => mine(w, p.g) && p.on) || all.find(p => p.on); if (!own || !all.some(p => mine(w, p.g))) continue; const v = r.v ?? 55, away = r.last ? now() - r.last : 0;

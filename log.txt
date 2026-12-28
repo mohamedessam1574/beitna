@@ -1,0 +1,46 @@
+up 9101 /Users/runner/work/beitna/beitna/games/base
+up 9102 /Users/runner/work/beitna/beitna/games/new
+base  webkit h21 Apple GPU | true | 3 | 428x926 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15
+base  webkit h21 home     fps 46.6 p95 42.0 max 150 | js p50 10.0 p95 16.0 | picture ms 9.17 with-shadow 9.5 calls 199 tri 205918 w 856
+base  webkit h21 near     fps 56.6 p95 29.0 max 47 | js p50 7.0 p95 12.0 | picture ms 8.17 with-shadow 10.17 calls 161 tri 160013 w 856
+base  webkit h21 kitchen  fps 56.2 p95 28.0 max 53 | js p50 7.0 p95 13.0 | picture ms 7.33 with-shadow 9.33 calls 214 tri 176648 w 856
+base  webkit h21 full     fps 48.1 p95 44.0 max 69 | js p50 8.0 p95 14.0 | picture ms 14.5 with-shadow 17 calls 175 tri 195042 w 856
+base  webkit h21 errs null
+new   webkit h21 home     fps 52.6 p95 30.0 max 110 | js p50 7.0 p95 14.0 | picture ms 11.5 with-shadow 11 calls 114 tri 233826 w 856
+new   webkit h21 near     fps 57.8 p95 27.0 max 51 | js p50 5.0 p95 10.0 | picture ms 6.83 with-shadow 6.83 calls 82 tri 155106 w 856
+new   webkit h21 kitchen  fps 59.4 p95 21.0 max 58 | js p50 5.0 p95 11.0 | picture ms 6.67 with-shadow 10.33 calls 171 tri 190284 w 856
+new   webkit h21 full     fps 60.0 p95 19.0 max 24 | js p50 5.0 p95 10.0 | picture ms 7.83 with-shadow 8.5 calls 100 tri 171960 w 856
+new   webkit h21 errs null
+new   webkit h21 fair     fps 56.4 p95 20.0 max 68 | js p50 4.0 p95 7.0 | picture ms 6.83 with-shadow 5.33 calls 52 tri 218902 w 856
+new   webkit h21 cinema   fps 47.1 p95 56.0 max 105 | js p50 3.0 p95 6.0 | picture ms 4.67 with-shadow 5 calls 23 tri 25742 w 856
+new   webkit h21 night    fps 59.1 p95 19.0 max 86 | js p50 4.0 p95 6.0 | picture ms 4.17 with-shadow 4 calls 23 tri 25742 w 856
+new   webkit h21 trip     fps 57.9 p95 25.0 max 51 | js p50 9.0 p95 15.0 | picture ms 7.67 with-shadow 10 calls 215 tri 372715 w 856
+new   webkit h21 errs null
+base  webkit h21 Apple GPU | true | 3 | 428x926 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15
+base  webkit h21 fair     fps 59.6 p95 19.0 max 61 | js p50 3.0 p95 6.0 | picture ms 7.33 with-shadow 6.33 calls 52 tri 218902 w 856
+base  webkit h21 cinema   fps 57.0 p95 19.0 max 133 | js p50 3.0 p95 6.0 | picture ms 4.5 with-shadow 4.5 calls 23 tri 25742 w 856
+base  webkit h21 night    fps 60.0 p95 19.0 max 25 | js p50 3.0 p95 6.0 | picture ms 4.33 with-shadow 4.5 calls 23 tri 25742 w 856
+base  webkit h21 trip     fps 60.0 p95 22.0 max 27 | js p50 7.0 p95 12.0 | picture ms 7.33 with-shadow 8.17 calls 224 tri 383051 w 856
+base  webkit h21 errs null
+new   webkit h21 home     fps 60.0 p95 20.0 max 27 | js p50 4.0 p95 10.0 | picture ms 6.33 with-shadow 7.17 calls 140 tri 236706 w 856
+new   webkit h21 near     fps 59.6 p95 20.0 max 25 | js p50 4.0 p95 10.0 | picture ms 6 with-shadow 6.17 calls 108 tri 183526 w 856
+new   webkit h21 kitchen  fps 60.0 p95 20.0 max 27 | js p50 5.0 p95 10.0 | picture ms 5.5 with-shadow 6.5 calls 160 tri 162116 w 856
+new   webkit h21 full     fps 58.8 p95 22.0 max 47 | js p50 5.0 p95 12.0 | picture ms 7.17 with-shadow 9 calls 145 tri 227992 w 856
+new   webkit h21 errs null
+base  webkit h21 Apple GPU | true | 3 | 428x926 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15
+base  webkit h21 home     fps 59.4 p95 21.0 max 33 | js p50 5.0 p95 7.0 | picture ms 8.83 with-shadow 10.83 calls 190 tri 205782 w 856
+base  webkit h21 near     fps 59.6 p95 19.0 max 35 | js p50 4.0 p95 8.0 | picture ms 8.67 with-shadow 10 calls 146 tri 158065 w 856
+base  webkit h21 kitchen  fps 58.6 p95 26.0 max 34 | js p50 5.0 p95 10.0 | picture ms 8.33 with-shadow 9 calls 216 tri 177388 w 856
+base  webkit h21 full     fps 56.1 p95 30.0 max 73 | js p50 6.0 p95 12.0 | picture ms 9.67 with-shadow 9.17 calls 175 tri 195078 w 856
+base  webkit h21 errs null
+base  webkit h21 Apple GPU | true | 3 | 428x926 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15
+base  webkit h21 fair     fps 60.0 p95 19.0 max 23 | js p50 3.0 p95 6.0 | picture ms 4.17 with-shadow 5.33 calls 50 tri 216646 w 856
+base  webkit h21 cinema   fps 60.0 p95 19.0 max 26 | js p50 3.0 p95 5.0 | picture ms 3.67 with-shadow 5.17 calls 23 tri 25742 w 856
+base  webkit h21 night    fps 60.0 p95 19.0 max 21 | js p50 2.0 p95 5.0 | picture ms 3.5 with-shadow 4.33 calls 23 tri 25742 w 856
+base  webkit h21 trip     fps 60.2 p95 21.0 max 24 | js p50 6.0 p95 10.0 | picture ms 6.67 with-shadow 7.83 calls 221 tri 392619 w 856
+base  webkit h21 errs null
+new   webkit h21 fair     fps 60.0 p95 19.0 max 22 | js p50 3.0 p95 7.0 | picture ms 4.5 with-shadow 4.17 calls 52 tri 218902 w 856
+new   webkit h21 cinema   fps 60.0 p95 19.0 max 20 | js p50 4.0 p95 5.0 | picture ms 3.33 with-shadow 3.33 calls 23 tri 25742 w 856
+new   webkit h21 night    fps 60.0 p95 19.0 max 21 | js p50 4.0 p95 5.0 | picture ms 3.33 with-shadow 3.33 calls 23 tri 25742 w 856
+new   webkit h21 trip     fps 58.4 p95 22.0 max 45 | js p50 6.0 p95 14.0 | picture ms 7.17 with-shadow 7.17 calls 229 tri 382573 w 856
+new   webkit h21 errs null

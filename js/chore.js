@@ -37,7 +37,7 @@ export function initChores(ctx) {
   function step(k, c, dt, mine) {
     const M = mod(k); if (c) c.clipAs = M.clip || 'idle'; M.tick(dt, mine);
     EYE.v = mine ? under() : null; if (c && c.grab && c.model && c.root.visible) try { M.pose(c, frameOf(c), dt, mine); } catch (e) { if (!step.e) { step.e = 1; console.error('chore pose', e); } }
-    if (mine) { head(.001); if (c && c.model) c.model.visible = !(M.away && M.away()); sess && sess.frame(dt); }   // away: الكاميرا رجعت لورا تتفرج على الشغل، فدراعاتك مش قدامها
+    if (mine) { head(.001); if (c && c.model) c.model.visible = !!EYE.v && !(M.away && M.away()); sess && sess.frame(dt); }   // away: الكاميرا رجعت لورا تتفرج على الشغل، فدراعاتك مش قدامها
   }
   // من عينيك بتشوف دراعاتك بس: الصدر والشعر والياقة كانوا بييجوا قدام الكاميرا. نفس الموديل بس بمثلثات الدراعات
   const ARM = /_(L|R)_(UpperArm|Forearm|Hand|Finger)/, armG = new WeakMap(); let bare = null;
@@ -58,7 +58,7 @@ export function initChores(ctx) {
   function head(k) { if (k === 1) { arms(0); const q = ctx.me(); if (q && q.model) q.model.visible = true; } else if (!bare) arms(1);  const m = ctx.me(), b = m && m.model && m.model.getObjectByName('Bip01_Head'); if (b) b.scale.setScalar(k); }
 
   // الكتاف: تحت العينين، ودايماً برّه حرف الصورة اللي تحت، عشان الدراع يدخل من تحت ومتشوفش أوله
-  const under = () => { if (!C.on || !C.t) return null; const f = V().subVectors(C.t, C.p), h = Math.hypot(f.x, f.z) || 1e-4, p = Math.atan2(-f.y, h), a = Math.max(1.55, p + C.f / 2 + .28); f.y = 0; f.divideScalar(h); return V().copy(C.p).addScaledVector(f, Math.cos(a) * .30).add(V(0, -Math.sin(a) * .30, 0)); };
+  const under = () => { if (!C.on || !C.t) return null; const f = V().subVectors(C.t, C.p), h = Math.hypot(f.x, f.z) || 1e-4, p = Math.atan2(-f.y, h), a = Math.max(1.55, p + C.f / 2 + .5); f.y = 0; f.divideScalar(h); return V().copy(C.p).addScaledVector(f, Math.cos(a) * .30).add(V(0, -Math.sin(a) * .30, 0)); };
   /* ================= الكاميرا ================= */
   const cam = new THREE.PerspectiveCamera(50, 1, .1, 60), C = { on: 0 }, _t = V(), _p = V();
   function camera() {

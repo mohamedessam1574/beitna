@@ -1,0 +1,31 @@
+set -uo pipefail
+R=$PWD; O=$R/out; mkdir -p $O /tmp/www; cp -R games/old games/new /tmp/www/; cp snd.html /tmp/www/snd.html
+node srv2.mjs 8300 /tmp/www $O/log.jsonl & sleep 1
+# كارت صوت وهمي نسجّل منه اللي طالع فعلًا من المحاكي
+(brew install --quiet blackhole-2ch switchaudio-osx ffmpeg; sudo killall coreaudiod; sleep 4; SwitchAudioSource -a; SwitchAudioSource -t output -s "BlackHole 2ch"; SwitchAudioSource -c) 2>&1 | tail -15
+(brew tap facebook/fb && brew install --quiet idb-companion; pip3 install --break-system-packages -q fb-idb) 2>&1 | tail -4
+bash ci/ios-build.sh iphonesimulator /tmp/sim/Beitna.app | tail -2
+/usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" -c "Add :NSAppTransportSecurity:NSAllowsArbitraryLoads bool true" /tmp/sim/Beitna.app/Info.plist
+rm -rf /tmp/st; SRC=Steal.swift bash ci/ios-build.sh iphonesimulator /tmp/st/Steal.app | tail -1; P=/tmp/st/Steal.app/Info.plist; mv /tmp/st/Steal.app/Beitna /tmp/st/Steal.app/Steal
+/usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier com.test.steal" -c "Set :CFBundleExecutable Steal" -c "Delete :UIApplicationSceneManifest" $P
+xcrun simctl list runtimes | grep iOS | tail -3
+D=$(xcrun simctl list devices available | grep -E 'iPhone 1[67] Pro \(' | tail -1 | grep -oE '[0-9A-F-]{36}'); ID=com.mohamedessam.beitna
+xcrun simctl boot $D; xcrun simctl bootstatus $D -b >/dev/null; for a in /tmp/sim/Beitna.app /tmp/st/Steal.app; do codesign -f -s - $a; xcrun simctl install $D $a; done
+open -a Simulator; sleep 5
+m(){ echo "$(date -u +%T) [$1] $2" | tee -a $O/marks.txt; }
+lvl(){ local d; d=$(ffmpeg -hide_banner -f avfoundation -i ":BlackHole 2ch" -t 2.5 -af volumedetect -f null - 2>&1 & p=$!; (sleep 12; kill $p 2>/dev/null) & wait $p); echo "$d" | grep -E 'mean_volume|max_volume' | sed 's/.*] //' | tr '\n' ' '; [ -z "$d" ] && echo none; }
+tap(){ idb ui tap 200 460 --udid $D 2>&1 | head -2; }
+shot(){ xcrun simctl io $D screenshot --type=jpeg $O/$1.jpg >/dev/null 2>&1; }
+front(){ [ $1 = app ] && xcrun simctl launch $D $ID >/dev/null || xcrun simctl launch $D com.apple.mobilesafari >/dev/null; }
+one(){ # version kind(app|safari)
+ local V=$1 K=$2 U="http://localhost:8300/snd.html?v=$1&tag=$2"; m "$V $K" start
+ if [ $K = app ]; then xcrun simctl launch --terminate-running-process $D $ID -url "$U" >/dev/null; else xcrun simctl openurl $D "$U"; fi
+ sleep 9; tap; sleep 4; m "$V $K" "before $(lvl)"; shot $V-$K
+ for S in "5 Preferences" "45 Preferences" "8 steal"; do set -- $S
+  if [ $2 = steal ]; then xcrun simctl launch $D com.test.steal >/dev/null; else xcrun simctl launch $D com.apple.Preferences >/dev/null; fi
+  sleep $1; m "$V $K" "in $2 $1s: $(lvl)"; [ $2 = steal ] && [ "${KILLST:-1}" = 1 ] && xcrun simctl terminate $D com.test.steal
+  front $K; sleep 5; m "$V $K" "back, no touch: $(lvl)"; tap; sleep 2; m "$V $K" "after touch: $(lvl)"; tap; sleep 3; m "$V $K" "after 2nd touch: $(lvl)"
+ done
+ xcrun simctl terminate $D $ID 2>/dev/null; xcrun simctl terminate $D com.apple.mobilesafari 2>/dev/null; sleep 1; }
+one old app; one new app; one old safari; one new safari
+exit 0

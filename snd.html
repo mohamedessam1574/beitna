@@ -1,0 +1,15 @@
+<!doctype html><meta charset=utf8><meta name=viewport content="width=device-width"><title>snd</title><body style="margin:0;background:#246;color:#fff;font:20px monospace"><div id=o style="padding:60px 20px">…</div><button id=b style="position:fixed;left:10vw;top:40vh;width:80vw;height:30vh;font-size:40px">TAP</button>
+<script>
+const Q=new URLSearchParams(location.search),V=Q.get('v'),TAG=Q.get('tag');const L=[];const log=(k,o={})=>{L.push([V,TAG,k,Math.round(performance.now()),o]);};
+setInterval(()=>{if(L.length){const b=JSON.stringify(L.splice(0));fetch('/log',{method:'POST',body:b,keepalive:true}).catch(()=>{});}},300);
+// مجسّ: كل محرّك صوت، حالته ووقته وقوة الصوت الخارج منه
+const A=[],C0=window.AudioContext;window.AudioContext=class extends C0{constructor(o){super(o);const an=this.createAnalyser();an.fftSize=2048;A.push({c:this,an,b:new Float32Array(2048)});log('newctx',{n:A.length,s:this.state});this.addEventListener('statechange',()=>log('state',{i:A.findIndex(x=>x.c===this),s:this.state}));}};
+const cn=AudioNode.prototype.connect;AudioNode.prototype.connect=function(d,...r){const a=A.find(x=>x.c.destination===d);if(a)cn.call(this,a.an);return cn.call(this,d,...r);};
+document.addEventListener('visibilitychange',()=>log('vis',{h:document.hidden}));for(const e of['pageshow','pagehide','focus','blur','touchend','click'])addEventListener(e,()=>log(e),true);
+try{navigator.audioSession.addEventListener('statechange',()=>log('as',{s:navigator.audioSession.state,t:navigator.audioSession.type}));}catch(e){}
+addEventListener('error',e=>log('ERR',{m:e.message}));addEventListener('unhandledrejection',e=>log('REJ',{m:String(e.reason)}));
+const T0={};setInterval(()=>{const o=A.map((a,i)=>{a.an.getFloatTimeDomainData(a.b);const r=Math.sqrt(a.b.reduce((s,x)=>s+x*x,0)/2048),t=a.c.currentTime,d=t-(T0[i]||0);T0[i]=t;return a.c.state.slice(0,5)+' +'+d.toFixed(2)+' rms '+r.toFixed(4);});log('t',{h:document.hidden,a:o,as:navigator.audioSession?navigator.audioSession.state+'/'+navigator.audioSession.type:0});document.getElementById('o').textContent=V+' '+o.join(' | ');},500);
+</script><script type=module>
+const m=await import('/'+V+'/js/audio.js?v=1');
+m.audioCtx();m.loopOn('a','amb_day',{vol:1.6});m.loopOn('b','radio_calm',{vol:1});let l=performance.now();setInterval(()=>{const n=performance.now();m.tickAudio((n-l)/1000);l=n;},50);setInterval(()=>m.sfx('ding'),1000);log('ready');
+</script>

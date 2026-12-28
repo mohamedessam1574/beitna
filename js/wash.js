@@ -97,7 +97,8 @@ export function initWash(ctx) {
 
   /* ================= الإيدين ================= */
   function pose(c, F, dt, mine) {
-    if (!B || !G) return; const { f, D: Q, pole } = F, L = (x, y, z) => G.localToWorld(V(x, y, z)), T = []; const rest = s => T.push([s, L(s === 'L' ? -.17 : .24, .40, .66), Q(s === 'L' ? .3 : -.3, .9, -.2), V(0, -1, 0), pole(s, -.2), .3]);
+    if (!B || !G) return; const { f, D: Q, pole } = F, L = (x, y, z) => G.localToWorld(V(x, y, z)), T = []; c.clipAs = M.clip = ['load', 'shut'].includes(B.ph) ? 'crouch' : 'idle';   // بيقعد للسبت والباب، وبيقف للمسحوق والزرار: وهو قاعد الإزازة كانت بتدخل في راسه
+    const rest = s => T.push([s, L(s === 'L' ? -.17 : .24, .40, .66), Q(s === 'L' ? .3 : -.3, .9, -.2), V(0, -1, 0), pole(s, -.2), .3]);
     if (B.ph === 'pour') { const cp = cup.position, qb = G.getWorldQuaternion(new THREE.Quaternion()).multiply(bot.quaternion);   // الإيد لافّة حوالين الإزازة نفسها، فبتميل معاها والصوابع بتفضل على وشها
       T.push(['L', L(cp.x - .024, cp.y + .032, cp.z - .004), Q(.25, 1, .12), Q(1, 0, .3), pole('L', -.3), .42]); T.push(['R', G.localToWorld(V(.022, -.012, -.004).applyQuaternion(bot.quaternion).add(bot.position)), V(-.3, 0, -1).applyQuaternion(qb), V(-1, 0, 0).applyQuaternion(qb), pole('R', -.2), .5]); }
     else if (B.ph === 'btn' || B.ph === 'end') { rest('L'); const k = B.ph === 'end' && B.t < .5 ? 0 : .10; T.push(['R', L(BT.x + .01, BT.y - .015, D.z + .115 + k), Q(-.05, 1, .05), V(0, -1, 0), pole('R', -.3), .62]); }

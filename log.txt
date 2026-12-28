@@ -1,0 +1,14 @@
+up 9301 /home/runner/work/beitna/beitna/games/new
+new webkit port info Apple GPU | true | 2 | 390x844 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15
+new webkit port drv0 {"n":20,"fps":1.2,"p50":792,"p95":1423,"p99":1423,"max":1423,"over50":20,"js":106.9}
+new webkit port pas0 {"n":23,"fps":1.4,"p50":744,"p95":801,"p99":830,"max":830,"over50":23,"js":412.5}
+new webkit port drv1 {"n":24,"fps":1.5,"p50":675,"p95":826,"p99":865,"max":865,"over50":24,"js":110.6}
+new webkit port pas1 {"n":23,"fps":1.4,"p50":705,"p95":832,"p99":871,"max":871,"over50":23,"js":410.5}
+new webkit port drv2 {"n":19,"fps":1.1,"p50":878,"p95":1204,"p99":1204,"max":1204,"over50":19,"js":661.7}
+new webkit port pas2 {"n":25,"fps":1.5,"p50":661,"p95":779,"p99":831,"max":831,"over50":25,"js":466.3}
+new webkit port drv3 {"n":20,"fps":1.2,"p50":841,"p95":1040,"p99":1040,"max":1040,"over50":20,"js":631}
+new webkit port pas3 {"n":25,"fps":1.4,"p50":710,"p95":783,"p99":806,"max":806,"over50":25,"js":582.2}
+new webkit port sync {"lag":875,"e":0.11027509387683115,"rms":0.332,"max":0.97,"n":120} end [1798437040443,-42.017474236543926,2.188111593686891,1.5827620622265035,5.447312131690121,-0.00001376838226016053,0]
+new webkit port state ["drive",0,[],"شمال بعد 40 م",21]
+new webkit port a errs null
+new webkit port b errs null

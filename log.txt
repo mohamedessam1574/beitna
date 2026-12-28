@@ -1,0 +1,26 @@
+up 9301 /home/runner/work/beitna/beitna/games/new
+webkit 17s in W4BRA4
+webkit 27s hold after EVERR const t=Date.now();while(Date.now()-t<15000){if(__Error: page.evaluate: TypeError: undefined is not an object (evaluating '__g.api.lift.dbg')
+webkit 41s lifted A EVERR const D=__g.api.lift.dbg(),o=[...__g.others.valuesError: page.evaluate: TypeError: undefined is not an object (evaluating '__g.api.lift.dbg') B EVERR const D=__g.api.lift.dbg(),o=[...__g.others.valuesError: page.evaluate: TypeError: undefined is not an object (evaluating '__g.api.lift.dbg')
+webkit 43s fps lift a 3.8 p95 323 max 911
+webkit 43s fps lift b 3.4 p95 397 max 801
+webkit 46s her joystick A EVERR const D=__g.api.lift.dbg(),o=[...__g.others.valuesError: page.evaluate: TypeError: undefined is not an object (evaluating '__g.api.lift.dbg') B EVERR const D=__g.api.lift.dbg(),o=[...__g.others.valuesError: page.evaluate: TypeError: undefined is not an object (evaluating '__g.api.lift.dbg')
+webkit 57s walk A EVERR const D=__g.api.lift.dbg(),o=[...__g.others.valuesError: page.evaluate: TypeError: undefined is not an object (evaluating '__g.api.lift.dbg') B EVERR const D=__g.api.lift.dbg(),o=[...__g.others.valuesError: page.evaluate: TypeError: undefined is not an object (evaluating '__g.api.lift.dbg')
+webkit 57s fps walk a 3.8 p95 304 max 337
+webkit 57s fps walk b 3.3 p95 386 max 669
+webkit 58s btn [775,192,"liftbtn"]
+webkit 59s after tap EVERR return __g.api.lift.on+' '+document.querySelector(Error: page.evaluate: TypeError: undefined is not an object (evaluating '__g.api.lift.on')
+webkit 62s freed EVERR const t=Date.now();while(Date.now()-t<6000){if(!__Error: page.evaluate: TypeError: undefined is not an object (evaluating '__g.api.lift.on') A EVERR const t=Date.now();while(Date.now()-t<6000){if(!__Error: page.evaluate: TypeError: undefined is not an object (evaluating '__g.api.lift.on')
+webkit 63s floor A EVERR const D=__g.api.lift.dbg(),o=[...__g.others.valuesError: page.evaluate: TypeError: undefined is not an object (evaluating '__g.api.lift.dbg') B EVERR const D=__g.api.lift.dbg(),o=[...__g.others.valuesError: page.evaluate: TypeError: undefined is not an object (evaluating '__g.api.lift.dbg')
+webkit 82s emote btn true B: false
+webkit 84s hold after EVERR const t=Date.now();while(Date.now()-t<15000){if(__Error: page.evaluate: TypeError: undefined is not an object (evaluating '__g.api.lift.dbg')
+webkit 100s bed A EVERR const D=__g.api.lift.dbg(),o=[...__g.others.valuesError: page.evaluate: TypeError: undefined is not an object (evaluating '__g.api.lift.dbg') B EVERR const D=__g.api.lift.dbg(),o=[...__g.others.valuesError: page.evaluate: TypeError: undefined is not an object (evaluating '__g.api.lift.dbg')
+webkit 104s up A EVERR const D=__g.api.lift.dbg(),o=[...__g.others.valuesError: page.evaluate: TypeError: undefined is not an object (evaluating '__g.api.lift.dbg') B EVERR const D=__g.api.lift.dbg(),o=[...__g.others.valuesError: page.evaluate: TypeError: undefined is not an object (evaluating '__g.api.lift.dbg')
+webkit 127s hold after EVERR const t=Date.now();while(Date.now()-t<15000){if(__Error: page.evaluate: TypeError: undefined is not an object (evaluating '__g.api.lift.dbg')
+webkit 130s sofa A EVERR const D=__g.api.lift.dbg(),o=[...__g.others.valuesError: page.evaluate: TypeError: undefined is not an object (evaluating '__g.api.lift.dbg') B EVERR const D=__g.api.lift.dbg(),o=[...__g.others.valuesError: page.evaluate: TypeError: undefined is not an object (evaluating '__g.api.lift.dbg')
+webkit 149s hold after EVERR const t=Date.now();while(Date.now()-t<15000){if(__Error: page.evaluate: TypeError: undefined is not an object (evaluating '__g.api.lift.dbg')
+webkit 149s fps all a 3.8 p95 323 max 392
+webkit 150s fps all b 3.2 p95 404 max 561
+webkit 150s he left -> free after EVERR const t=Date.now();while(Date.now()-t<15000){if(!_Error: page.evaluate: TypeError: undefined is not an object (evaluating '__g.api.lift.on')
+webkit 151s B carried -1.59
+webkit 152s errs []

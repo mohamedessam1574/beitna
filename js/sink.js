@@ -10,7 +10,7 @@ export function sinkTop(g, w, { box, M, mesh }) {
   const zd = S.z1 - S.z0, zm = (S.z0 + S.z1) / 2;
   box(g, w, .05, S.z0 + .33, top, 0, .86, (S.z0 - .33) / 2); box(g, w, .05, .33 - S.z1, top, 0, .86, (.33 + S.z1) / 2); for (const s of [-1, 1]) box(g, w / 2 - S.x, .05, zd, top, s * (w / 2 + S.x) / 2, .86, zm);
   // الحوض: خمس وشوش من جوه، وحرف مدوّر
-  const bs = new THREE.BoxGeometry(S.x * 2, S.top - S.bot, zd); bs.deleteAttribute('uv'); { const ix = [], a = bs.index.array; for (let i = 0; i < a.length; i++) if (i < 12 || i >= 18) ix.push(a[i]); bs.setIndex(ix); bs.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(bs.attributes.position.count * 2), 2)); } mesh(bs, inn, g, 0, (S.top + S.bot) / 2, zm).castShadow = false;
+  const bs = new THREE.BoxGeometry(S.x * 2 - .005, S.top - S.bot, zd - .005); bs.deleteAttribute('uv'); { const ix = [], a = bs.index.array; for (let i = 0; i < a.length; i++) if (i < 12 || i >= 18) ix.push(a[i]); bs.setIndex(ix); bs.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(bs.attributes.position.count * 2), 2)); } mesh(bs, inn, g, 0, (S.top + S.bot) / 2, zm).castShadow = false;
   const rim = (l, x, z, ry) => { const m = mesh(new THREE.CylinderGeometry(.007, .007, l, 8).rotateZ(Math.PI / 2), st, g, x, S.top + .001, z); m.rotation.y = ry; }; rim(S.x * 2 + .012, 0, S.z0, 0); rim(S.x * 2 + .012, 0, S.z1, 0); rim(zd + .012, -S.x, zm, Math.PI / 2); rim(zd + .012, S.x, zm, Math.PI / 2);
   mesh(new THREE.CylinderGeometry(.034, .034, .004, 22), st, g, 0, S.bot + .003, zm - .03); mesh(new THREE.CylinderGeometry(.02, .02, .0045, 16), M('#3a3f43', { roughness: .5 }), g, 0, S.bot + .0036, zm - .03);
   // الحنفية

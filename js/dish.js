@@ -255,6 +255,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.95,.98,1.), mix(vec3(.9,.86,.
 
   /* ================= اللي بره ================= */
   return Object.assign(M, {
+    away: () => !!B && !!B.endT && performance.now() - B.endT > 250,
     obj: () => G, lift: 16, down, move, up, tick, pose, follow, shared, warm: build,
     cam: port => { const e = B && B.endT ? sm((performance.now() - B.endT) / 900) : 0, r = B && B.ph === 'rinse' ? 1 : 0; return { t: V((port ? -.42 : -.12) * e, 1.03 + .015 * r - .03 * e, .06 - (port ? .045 : .075) * r), d: .54 + .06 * e, p: (port ? 50 : 52) * Math.PI / 180 - .06 * r, w: .158 + .07 * e, h: .150 + .06 * e }; },
     first: () => { const n = ctx.dirty ? ctx.dirty() : 5; M.L = listOf(n); M.seed = 1296 + Math.floor(Math.random() * 40000); return enc(M.L, M.seed, 0, ''); },

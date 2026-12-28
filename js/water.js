@@ -69,6 +69,7 @@ export function initWater(ctx) {
     _e.set(pit, yaw, 0, 'YXZ'); can.quaternion.setFromEuler(_e); B.pitch = pit; B.yaw = yaw; const r0 = _b.copy(can.userData.rose).applyQuaternion(can.quaternion), gz = Math.max(.24, fz - r0.z), rx = B.as.x - r0.x; B.h = V(run * rx + (1 - run) * (B.cx + .16), (1 - run) * (gy() + (one ? .62 : .84)) + run * (y0 - r0.y), run * gz + (1 - run) * (Z0() - .30)); if (B.ph === 'end') { B.h.set(B.cx + .22, 1.04, Z0() - .2); } can.position.lerp(B.h, Math.min(1, dt * 12)); can.position.y += Math.sin(performance.now() / 300) * .0012;
     if (wet) { const o = _a.copy(can.userData.rose).applyQuaternion(can.quaternion).add(can.position), f = V(Math.sin(yaw), 0, Math.cos(yaw)), n = Math.min(24, dt * 300); B.u += n; for (; B.u > 0; B.u--) { const s = (Math.random() - .5), q = (Math.random() - .5), sp = .52 + q * .34, z = Math.random() * dt; drops.add(o.x + f.z * s * .05 + f.x * sp * z, o.y + q * .02 - z * (.1 + 5 * z), o.z - f.x * s * .05 + f.z * sp * z, f.x * sp + f.z * s * .55, -.10 + q * .35, f.z * sp - f.x * s * .55, .0024 + Math.random() * .0014, .6, gy() + .012, 0); if (Math.random() < .16) drops.add(B.as.x + s * .15, gy() + .02, B.as.z + q * .13, s * .7, .5 + Math.random() * .35, q * .7, .0028, .22, gy() + .01, 0); } }
     drops.tick(dt);
+    can.visible = !(mine && M.away());
     if (B.ph === 'end' && !one) { if (!fly.visible && B.t > .2) { fly.visible = true; } const w = B.P.reduce((a, q) => Math.abs(q.x) < Math.abs(a.x) ? q : a), k = sm(B.t / 2.4), T = performance.now() / 1000; fly.position.set(w.x + 1.5 * (1 - k) + Math.sin(T * 5) * .05 * (1 - k), gy() + b.top[B.P.indexOf(w)] + .012 + (1 - k) * .6 + Math.abs(Math.sin(T * 4)) * .1 * (1 - k), w.z + .02 + .3 * (1 - k)); fly.rotation.y = -1.9 + k * 1.4; const fl = Math.abs(Math.sin(T * (k > .98 ? 1.6 : 13))) * 1.2; fly.w[0].rotation.z = fl; fly.w[1].rotation.z = -fl; }
   }
 
@@ -83,6 +84,7 @@ export function initWater(ctx) {
   }
   const enc = () => `${id[0]}${B.ph === 'end' ? 1 : 0}${B.on}${enc1(B.tx / 4 + .5)}${enc1(B.lv)}${enc3(B.aim)}` + B.P.map(w => enc1(w.L / 1.4)).join('');
   return Object.assign(M, {
+    away: () => !!B && B.ph === 'end' && B.t > .3 && id === 'flowers',
     enc, obj: () => { id = M.id || id; if (!G[id]) build(); return G[id]; }, down, move, up, tick, pose, warm: build, idle, ready,
     shared(k, v) { for (const q in K) if (K[q].key === k) last[q] = v && v.t; },
     cam: (port, a) => { const one = id !== 'flowers', e = B && B.ph === 'end' && B.t > .35; return one ? { o: G[id], t: V(0, gy() + .14, .05), d: 1.2, p: .80, w: .40, h: .40 } : e ? { o: G[id], t: V(B.cx * .3, .30, 0), d: 2.2, p: .42, w: port ? .78 : 1.3, h: .5 } : { o: G[id], t: V(B ? B.cx : 0, gy() + .20, .08), d: 1.55, p: .80, w: .42, h: .42 }; },

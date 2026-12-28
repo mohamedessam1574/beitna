@@ -2,21 +2,142 @@
   "rules": {
     ".read": false,
     ".write": false,
+    "ctl": {
+      ".read": "auth != null",
+      ".write": "auth != null && auth.uid === 'ADMIN_UID'"
+    },
+    "stop": {
+      ".read": "auth != null && auth.uid === 'ADMIN_UID'",
+      ".write": "auth != null && auth.uid === 'ADMIN_UID'",
+      "u": {
+        "$aid": {
+          ".read": "auth != null && auth.uid === $aid"
+        }
+      },
+      "h": {
+        "$code": {
+          ".read": "auth != null"
+        }
+      }
+    },
+    "door": {
+      ".read": "auth != null && auth.uid === 'ADMIN_UID'",
+      ".write": "auth != null && auth.uid === 'ADMIN_UID'",
+      "$code": {
+        ".read": "auth != null"
+      }
+    },
+    "gift": {
+      ".read": "auth != null && auth.uid === 'ADMIN_UID'",
+      ".write": "auth != null && auth.uid === 'ADMIN_UID'",
+      "$code": {
+        ".read": "auth != null && root.child('houses').child($code).child('members').child(auth.uid).exists()",
+        "$id": {
+          "by": {
+            ".write": "auth != null && root.child('houses').child($code).child('members').child(auth.uid).exists() && !data.exists() && data.parent().child('c').exists()",
+            ".validate": "newData.isString() && newData.val().length <= 64"
+          },
+          "got": {
+            ".write": "auth != null && root.child('houses').child($code).child('members').child(auth.uid).exists() && !data.exists() && data.parent().child('by').exists()",
+            ".validate": "newData.val() === true"
+          }
+        }
+      }
+    },
+    "reg": {
+      ".read": "auth != null && auth.uid === 'ADMIN_UID'",
+      ".write": "auth != null && auth.uid === 'ADMIN_UID'",
+      "$code": {
+        "$aid": {
+          ".write": "auth != null && auth.uid === $aid && newData.exists() && root.child('houses').child($code).child('members').child(auth.uid).exists()",
+          ".validate": "newData.hasChildren(['n', 'u', 't'])",
+          "n": {
+            ".validate": "newData.isString() && newData.val().length <= 24"
+          },
+          "g": {
+            ".validate": "newData.val() === 'm' || newData.val() === 'f'"
+          },
+          "u": {
+            ".validate": "newData.isString() && newData.val().length <= 64"
+          },
+          "on": {
+            ".validate": "newData.isBoolean()"
+          },
+          "t": {
+            ".validate": "newData.val() === now"
+          },
+          "k": {
+            ".validate": "newData.isString() && newData.val().length <= 1"
+          },
+          "$x": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "day": {
+      ".read": "auth != null && auth.uid === 'ADMIN_UID'",
+      ".write": "auth != null && auth.uid === 'ADMIN_UID'",
+      "$d": {
+        ".write": "auth != null && newData.isNumber() && ((!data.exists() && newData.val() === 1) || (data.isNumber() && newData.val() === data.val() + 1))",
+        ".validate": "$d.matches(/^20[0-9][0-9]-[01][0-9]-[0-3][0-9]$/)"
+      }
+    },
     "houses": {
       "$code": {
-        ".read": "auth != null && data.child('members').child(auth.uid).exists()",
-        ".write": "auth != null && data.child('members').child(auth.uid).exists()",
+        ".read": "auth != null && data.child('members').child(auth.uid).exists() && ($code.beginsWith('v_') || (root.child('ctl/game/off').val() !== true && !(root.child('stop/u').child(auth.uid).child('until').isNumber() && root.child('stop/u').child(auth.uid).child('until').val() > now) && !(root.child('stop/h').child($code).child('until').isNumber() && root.child('stop/h').child($code).child('until').val() > now)))",
+        ".write": "auth != null && data.child('members').child(auth.uid).exists() && ($code.beginsWith('v_') || (root.child('ctl/game/off').val() !== true && !(root.child('stop/u').child(auth.uid).child('until').isNumber() && root.child('stop/u').child(auth.uid).child('until').val() > now) && !(root.child('stop/h').child($code).child('until').isNumber() && root.child('stop/h').child($code).child('until').val() > now)))",
         "meta": {
-          ".write": "auth != null && !data.exists()"
+          ".write": "auth != null && !data.exists() && ($code.beginsWith('v_') || (root.child('ctl/game/off').val() !== true && !(root.child('stop/u').child(auth.uid).child('until').isNumber() && root.child('stop/u').child(auth.uid).child('until').val() > now) && !(root.child('stop/h').child($code).child('until').isNumber() && root.child('stop/h').child($code).child('until').val() > now))) && ($code.beginsWith('v_') || root.child('ctl/off/new').val() !== true)"
         },
         "members": {
           "$uid": {
-            ".write": "auth != null && auth.uid === $uid && (data.parent().parent().child('meta').exists() || newData.parent().parent().child('meta').exists())"
+            ".write": "auth != null && auth.uid === $uid && (data.parent().parent().child('meta').exists() || newData.parent().parent().child('meta').exists()) && ($code.beginsWith('v_') || (root.child('ctl/game/off').val() !== true && !(root.child('stop/u').child(auth.uid).child('until').isNumber() && root.child('stop/u').child(auth.uid).child('until').val() > now) && !(root.child('stop/h').child($code).child('until').isNumber() && root.child('stop/h').child($code).child('until').val() > now))) && (data.exists() || root.child('door').child($code).val() !== true)"
+          }
+        },
+        "players": {
+          "$p": {
+            "on": {
+              ".write": "auth != null && newData.val() === false && data.val() === true && root.child('houses').child($code).child('members').child(auth.uid).exists()"
+            }
           }
         },
         "chat": {
           "$m": {
             ".validate": "newData.hasChildren(['uid', 'text']) && newData.child('text').isString() && newData.child('text').val().length <= 300"
+          }
+        },
+        "shared": {
+          "tv": {
+            ".validate": "newData.val() !== true || root.child('ctl/off/tv').val() !== true"
+          }
+        },
+        "night": {
+          "m": {
+            ".validate": "root.child('ctl/off/night').val() !== true || (newData.child('st').val() !== 'ask' && (newData.child('st').val() !== 'on' || newData.child('id').val() === data.child('id').val()))"
+          }
+        },
+        "outing": {
+          ".validate": "root.child('ctl/off/trip').val() !== true || newData.child('id').val() === data.child('id').val()"
+        },
+        "game": {
+          ".validate": "root.child('ctl/off/game').val() !== true || newData.child('id').val() === data.child('id').val()"
+        },
+        "play": {
+          ".validate": "root.child('ctl/off/game').val() !== true || newData.child('id').val() === data.child('id').val()"
+        },
+        "mic": {
+          "$u": {
+            "on": {
+              ".validate": "newData.val() !== 1 || root.child('ctl/off/mic').val() !== true"
+            }
+          }
+        },
+        "gm": {
+          "$u": {
+            "on": {
+              ".validate": "newData.val() !== 1 || root.child('ctl/off/mic').val() !== true"
+            }
           }
         }
       }

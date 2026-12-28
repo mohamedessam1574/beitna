@@ -1,5 +1,5 @@
 // الأونلاين: Firebase Realtime Database + وضع تجربة من غير نت
-import { firebaseConfig } from './config.js?v=235';
+import { firebaseConfig } from './config.js?v=236';
 
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const online = !!firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith('PASTE');
@@ -94,7 +94,7 @@ const timed = D => {
 class FireNet {
   async init(note) {
     shortAuth();
-    const { app: { initializeApp }, auth, db } = await import('./fb.js?v=235');
+    const { app: { initializeApp }, auth, db } = await import('./fb.js?v=236');
     this.D = timed(db);
     const app = initializeApp(firebaseConfig);
     // ?fresh = هوية جديدة مؤقتة (للتجربة من نفس الجهاز كلاعب تاني)
@@ -223,14 +223,15 @@ class FireNet {
   update(path, obj) { return this.D.update(this.r(path), obj); }
   // (نسخة 179) لو النت قطع والعملية في السكة، المكتبة بتقول «فشلت» مع إن السيرفر ممكن يكون نفّذها. فبنعيدها، والسيرفر نفسه بيقولنا اتنفذت قبل كده ولا لأ:
   // الفلوس بعلامة مكتوبة معاها (op)، والباقي بمقارنة القيمة. فمفيش فلوس بتضيع ولا بتتخصم مرتين
-  async tx(path, fn) {
+  // fix: علامة ثابتة (هدية من لوحة التحكم): لو نفس العلامة اتكتبت قبل كده مبتتنفذش تاني
+  async tx(path, fn, fix) {
     const eco = path === 'eco';
     if (eco && this.down && isPay(fn)) { this.no(); return { committed: false, off: true }; }
-    const id = eco ? Math.random().toString(36).slice(2, 8) : '', u = this.uid;
+    const id = eco ? fix || Math.random().toString(36).slice(2, 8) : '', u = this.uid;
     let out = null, tried = null, again = false, mine = false;
     const run = cur => {
       mine = false;
-      if (again && (id ? ((cur && cur.op && cur.op[u]) || '').split(' ').includes(id) : canon(cur) === tried)) { mine = true; return undefined; }
+      if ((again || fix) && (id ? ((cur && cur.op && cur.op[u]) || '').split(' ').includes(id) : canon(cur) === tried)) { mine = true; return undefined; }
       const ops = cur && cur.op, nv = fn(cur); if (nv === undefined) return undefined;
       const v = id && nv ? { ...nv, op: { ...(ops || {}), [u]: [id, ...((ops && ops[u]) || '').split(' ').filter(Boolean)].slice(0, 6).join(' ') } } : nv;
       out = canon(v); return v;
@@ -254,6 +255,15 @@ class FireNet {
   // المايك اللايف: f(true/false) لما النت يوصل أو يقطع، و bye(path) بتخلي السيرفر يمسح المكان ده لو الموبايل اختفى
   onLink(f) { return this.D.onValue(this.D.ref(this.db, '.info/connected'), s => f(s.val() === true)); }
   bye(path) { this.D.onDisconnect(this.r(path)).remove(); }
-  setShared(k, v) { this.D.set(this.r(`shared/${k}`), v); }
+  // لوحة التحكم (gate.js): حاجات برّه البيت. er بيتنده لو القواعد مانعة أو لسه القديمة
+  t(p) { return this.D.ref(this.db, p); }
+  top(p, cb, er) { return this.D.onValue(this.t(p), s => cb(s.val()), er); }
+  topSet(p, v) { return this.D.set(this.t(p), v); }
+  topUpdate(p, v) { return this.D.update(this.t(p), v); }
+  topTx(p, fn) { return this.D.runTransaction(this.t(p), fn).then(r => ({ committed: r.committed })); }
+  topBye(p, v) { this.D.onDisconnect(this.t(p)).update(v).catch(() => { }); }
+  stamp() { return this.D.serverTimestamp(); }
+  plus1() { return this.D.increment(1); }
+  setShared(k, v) { this.D.set(this.r(`shared/${k}`), v).catch(e => console.warn('shared', k, e && e.code)); }
   onShared(f) { const g = sharedChanges(f); this.D.onValue(this.r('shared'), s => g(s.val())); }
 }

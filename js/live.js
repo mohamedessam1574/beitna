@@ -5,7 +5,7 @@
 // لو الشبكتين مش راضيين يوصلوا لبعض (بيحصل على نت الموبايل): الصوت بيعدي متشفّر من بيت اللعبة نفسه، في 4 خانات بتتكتب فوق بعضها
 //   micair/{uid}/{0..3} وبتتمسح أول ما الكلام يسكت. مفيش أي تسجيل، والسيرفر مش معاه المفتاح.
 // المايك عمره ما بيفتح لوحده: بيفتح بالزرار بس، وبيتقفل بجد (مش كتم) لما تدوس تاني.
-import { audioCtx, liveMode, duck, sfx, onAudioNew } from './audio.js?v=235';
+import { audioCtx, liveMode, duck, sfx, onAudioNew } from './audio.js?v=236';
 
 const STUN = ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'];
 // Open Relay (metered.ca): وسيط مجاني عام للشبكات الصعبة، وكلمة السر دي منشورة عندهم للكل. الصوت بيعدي منه متشفّر
@@ -218,7 +218,7 @@ export function initLive(x) {
   }
   const gate = () => { if (mine.track) mine.track.enabled = !held && !document.hidden; };
   async function openMic() {
-    if (asking || mine.on) return;
+    if (asking || mine.on) return; if (x.blocked && x.blocked()) return;
     if (net().offline) return x.toast('المايك بيشتغل لما تبقوا أونلاين انتو الاتنين', 3000);
     if (!navigator.mediaDevices?.getUserMedia || !window.RTCPeerConnection) return x.toast('المتصفح ده مش بيدعم المايك 😕 افتح اللعبة من كروم أو سفاري', 4000);
     if (x.recBusy()) return x.toast('خلّص الرسالة الصوتية الأول 🎤', 2500);

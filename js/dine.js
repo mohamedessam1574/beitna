@@ -1,8 +1,8 @@
 // 🍽️ الأكل على السفرة لقمة لقمة (نسخة 232، طلب محمد): الطبق قدامك، والمعلقة بتغرف من الأكل نفسه وتوصل لبُقك، والطبق بينقص مع كل لقمة.
 // كل واحد بينشر dn: 'الأكلة:استواها:نجومها:رقم اللقمة'، واللقمة بتتلعب عند الاتنين من لحظة ما الرقم يتغيّر.
 import * as THREE from 'three';
-import { fwd, left, at, arm, faceSet, faceOff } from './duorig.js?v=235';
-import { plated, emptyPlate, eatSpoon } from './ware.js?v=235';
+import { fwd, left, at, arm, faceSet, faceOff } from './duorig.js?v=236';
+import { plated, emptyPlate, eatSpoon } from './ware.js?v=236';
 
 export const NB = 8, PER = 2.7;
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), sm = t => { t = cl(t); return t * t * (3 - 2 * t); }, io = (t, a, b) => sm((t - a) / (b - a)), UP = V(0, 1, 0);

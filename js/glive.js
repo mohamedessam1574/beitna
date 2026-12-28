@@ -147,7 +147,7 @@ export function initGLive(x) {
     gate(); meter(stream); for (const L of LS.values()) if (L.C && L.C.tx) putMic(L.C); airOff(); audioCtx();
   }
   async function openMic() {
-    if (asking || mine.on) return;
+    if (asking || mine.on) return; if (x.blocked && x.blocked()) return;
     if (net().offline) return x.toast('المايك بيشتغل لما تبقوا أونلاين مع بعض', 3000);
     if (!navigator.mediaDevices?.getUserMedia || !window.RTCPeerConnection) return x.toast('المتصفح ده مش بيدعم المايك 😕 افتح اللعبة من كروم أو سفاري', 4000);
     if (x.recBusy()) return x.toast('خلّص الرسالة الصوتية الأول 🎤', 2500);

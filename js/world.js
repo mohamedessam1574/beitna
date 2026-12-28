@@ -1,13 +1,13 @@
 import * as THREE from 'three';
-import { mkTank, mkFountain } from './wish.js?v=235';
+import { mkTank, mkFountain } from './wish.js?v=236';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as T from './textures.js?v=235';
-import { sinkTop } from './sink.js?v=235';
-import { hobTop, HOB } from './hob.js?v=235';
-import { makeLine, foldTable } from './cloth.js?v=235';
-import { washerObj } from './wash.js?v=235';
-import { flowerBed } from './garden.js?v=235';
-import { bbqObj } from './bbq.js?v=235';
+import * as T from './textures.js?v=236';
+import { sinkTop } from './sink.js?v=236';
+import { hobTop, HOB } from './hob.js?v=236';
+import { makeLine, foldTable } from './cloth.js?v=236';
+import { washerObj } from './wash.js?v=236';
+import { flowerBed } from './garden.js?v=236';
+import { bbqObj } from './bbq.js?v=236';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -955,7 +955,7 @@ function placeShopItem0(world, id) {
   }
   if (id === 'car' && world.loadProp) {
     const g = new THREE.Group();
-import('./car.js?v=235').then(m => { const c = world.myCar = m.buildCar({ color: '#8f1d22' }); g.add(c.root); world.dressCar && world.dressCar(); world.lookCar && world.lookCar(); c.root.traverse(o => { if (o.isMesh) { o.userData.item = 'car'; world.pickables.push(o); } }); });   // عربيتكم الحقيقية (نسخة 154)
+import('./car.js?v=236').then(m => { const c = world.myCar = m.buildCar({ color: '#8f1d22' }); g.add(c.root); world.dressCar && world.dressCar(); world.lookCar && world.lookCar(); c.root.traverse(o => { if (o.isMesh) { o.userData.item = 'car'; world.pickables.push(o); } }); });   // عربيتكم الحقيقية (نسخة 154)
     box(g, 1.7, .02, 3.6, M('#333'), 0, 0, 0, false).visible = false;
     add(g, 12.3, 12.8, Math.PI, [2.1, 4.9], { id: 'car', name: 'العربية 🚗', actions: [{ id: 'drive', label: 'اركب 🚗' }, { id: 'garage', label: 'الجراج' }], spots: [{ ax: 1.4, az: 0, px: .4, pz: -.1, py: .3, ry: 0 }] });
     return;

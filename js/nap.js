@@ -2,7 +2,7 @@
 // مكان القعدة وشكلها (مستقيمة أو ملفوفة) بيتقاسوا من الكنبة نفسها، فالجسم بيمشي مع لفتها ومفيش رجل بتطلع برّه.
 // والجزمة اللي بتتقلع بشكل جزمة ولون جزمته هو، نفسها جنب الكنبة وجنب السرير.
 import * as THREE from 'three';
-import { risePose } from './body.js?v=235';
+import { risePose } from './body.js?v=236';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0), DOWN = V(0, -1, 0);
 const sm = k => k * k * (3 - 2 * k), mix = (a, b, k) => a + (b - a) * k, clamp = THREE.MathUtils.clamp;

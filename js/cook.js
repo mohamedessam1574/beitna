@@ -1,11 +1,11 @@
 // 👩‍🍳 الطبخ بجد (نسخة 232): بتلف المفتاح والشعلة تولع، وتصب، وتكسر البيض، وتفضّي اللي قطّعته، وتقلّب بالمعلقة، وترش الملح، وتغرف.
 // الحساب كله في recipe.js. هنا الشكل والإيدين والصباع. واللي على النار بيفضل يستوي قدامكم حتى لو محدش واقف عليه.
 import * as THREE from 'three';
-import { V, cl, sm, enc1, dec1, makeDrops, makeStream, hold } from './chorelib.js?v=235';
-import { HOB, KN, initHob, heatOf } from './hob.js?v=235';
-import { RECIPE, advance, fresh, unpack, pack, clone, step, boil, sizzle, smoke, wet, burnt, rate, offAt } from './recipe.js?v=235';
-import { SP, foodClock, pieces, liquid, riceBed, steam, eggMesh, geoOf, foodMat, doneCol } from './foods.js?v=235';
-import { VES, radAt, potGeo, vessel, HA, TOOL, wholeEgg, eggHalf, butterCube, plated, emptyPlate } from './ware.js?v=235';
+import { V, cl, sm, enc1, dec1, makeDrops, makeStream, hold } from './chorelib.js?v=236';
+import { HOB, KN, initHob, heatOf } from './hob.js?v=236';
+import { RECIPE, advance, fresh, unpack, pack, clone, step, boil, sizzle, smoke, wet, burnt, rate, offAt } from './recipe.js?v=236';
+import { SP, foodClock, pieces, liquid, riceBed, steam, eggMesh, geoOf, foodMat, doneCol } from './foods.js?v=236';
+import { VES, radAt, potGeo, vessel, HA, TOOL, wholeEgg, eggHalf, butterCube, plated, emptyPlate } from './ware.js?v=236';
 
 const UP = V(0, 1, 0), AZ = V(0, 0, 1), _a = V(), _b = V(), _c = V(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4(), Q0 = new THREE.Quaternion(), lerp = (a, b, k) => a + (b - a) * k, io = (t, a, b) => sm((t - a) / (b - a));
 const _a2 = V(), _b2 = V(); const [CX, CZ] = HOB.main, GY = HOB.grate, SX = HOB.side[0], SZ = HOB.side[1], PX = HOB.rest[0], PZ = HOB.rest[1], BD = .465, BZ = .07;   // BD: مكان الأطباق على الرخامة يمين البوتاجاز

@@ -1,0 +1,24 @@
+dish 9 852x393 ok dishes
+dish P 0 393x852 ok dishes
+dish S 0 568x320 ok dishes
+ball 18 852x393 ok kneel
+ball P 0 393x852 ok kneel
+ball S 0 568x320 ok kneel
+tale 13 852x393 ok sit
+tale P 0 393x852 ok sit
+tale S 0 568x320 ok sit
+drive 11 852x393 ok sit
+drive P 0 393x852 ok sit
+drive S 0 568x320 ok sit
+race 14 852x393 ok sit
+race P 0 393x852 ok sit
+race S 0 568x320 ok sit
+letter -1 852x393 ok idle
+letter P -1 393x852 ok idle
+letter S -1 568x320 ok idle
+letter ERR page.evaluate: TypeError: null is not an object (evaluating 'document.querySelector('.lt [data-x]').click')
+nmenu 852x393 ok idle
+night L 852x393 ok idle
+night P 393x852 ok idle
+night S 568x320 UNDER .x«✕ اخرج» under #ntp«الفصل الأولساعة وراجع» idle
+errs null

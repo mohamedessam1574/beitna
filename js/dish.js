@@ -2,8 +2,8 @@
 // وبعدين الحنفية: بتحرّك الطبق تحت المية والرغوة بتجري لتحت، وبيقف على الصفّاية ينقّط.
 // الوساخة والرغوة صورة صغيرة لكل طبق (وساخة، رغوة، بلل)، وكل دعكة = حرفين. حبيبك بيوصله الحروف وبيدعك نفس الدعك عنده.
 import * as THREE from 'three';
-import { V, cl, sm, rng, std, tex, enc1, dec1, GLSL, makeDrops, makeStream, hold } from './chorelib.js?v=215';
-import { SINK, SLOT } from './sink.js?v=215';
+import { V, cl, sm, rng, std, tex, enc1, dec1, GLSL, makeDrops, makeStream, hold } from './chorelib.js?v=216';
+import { SINK, SLOT } from './sink.js?v=216';
 
 const N = 128, AX = V(1, 0, 0), UP = V(0, 1, 0), AZ = V(0, 0, 1), rot = (a, k) => new THREE.Quaternion().setFromAxisAngle(a, k), mulq = (...q) => q.reduce((a, b) => a.multiply(b), new THREE.Quaternion());
 // r: نص القطر، s: قد إيه اللطخ ناشفة، g: لونين الوساخة
@@ -113,7 +113,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.95,.98,1.), mix(vec3(.9,.86,.
     L.forEach((k, j) => { const g = body(k); G.add(g); B.all.push(g); if (j < i) { onRack(g, k, j, L); B.done.push(k); } else wait(g, k, j); });
     take();
   }
-  function wait(g, k, j) { const D = KIND[k]; let n = 0; for (let q = B.L.length - 1; q > j; q--) if (!KIND[B.L[q]].h) n++; g.quaternion.copy(rot(UP, j * 1.3)); if (D.h) { g.position.set(j % 2 ? .335 : .345, .912 + D.r, .235 - (j > 2 ? .12 : 0)); g.quaternion.copy(rot(UP, .5 + j)); } else g.position.set(.452, .916 + n * .019, .0); }
+  function wait(g, k, j) { const D = KIND[k]; let n = 0; for (let q = B.L.length - 1; q > j; q--) if (!KIND[B.L[q]].h) n++; g.quaternion.copy(rot(UP, k === 't' ? .6 : j * 1.3)); if (D.h) { g.position.set(j % 2 ? .335 : .345, .912 + D.r, .235 - (j > 2 ? .12 : 0)); g.quaternion.copy(rot(UP, .5 + j)); } else g.position.set(.452, .916 + n * .019, .0); }
   const poseOf = (P, Q, ph) => { const k = B.cur && B.cur.k, cup = k && KIND[k].h, r = ph === 'rinse'; P.copy(r ? RINSE : SCRUB); if (cup) { if (!r) P.y += .02; else P.y = 1.065; if (r) { P.x += B.off.x; P.z = SINK.spout[2]; } Q.copy(rot(AX, B.ang)); return; } const t = r ? TR : TS; if (r) P.add(V(B.off.x, -Math.sin(t) * B.off.y, Math.cos(t) * B.off.y)); Q.copy(rot(AX, t)); };
   function take() {
     B.ops = ''; if (B.i >= B.L.length) { B.ph = 'end'; B.t = 0; return; } const k = B.L[B.i], g = B.all[B.i], Q = dirt(k, B.seed + B.i * 7); g.userData.m.userData.u.uM.value = Q.t; g.userData.m.userData.u.uN.value = (B.seed + B.i) % 17;
@@ -239,18 +239,22 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.95,.98,1.), mix(vec3(.9,.86,.
   function pose(c, F, dt, mine) { const T = []; if (B && G) { hands(T, F, dt); hold(c, F.f, T, .42, dt, mine && G.localToWorld(V(0, 1.36, .47))); } }
   function hands(T, F, dt) {
     const { f, l, D, pole } = F, W = (x, y, z) => G.localToWorld(V(x, y, z)), C = B.cur, k = C && C.k, HS = B.hs || (B.hs = {}), rin = B.ph === 'rinse' || (B.ph === 'tap' && B.t >= .42);
-    const H = (s, key, P, fi, pa, po, g) => { const h = HS[s] || (HS[s] = { key, k: 1 }); fi.normalize(); pa.normalize(); if (h.key !== key) { h.key = key; h.k = 0; h.f0 = h.f; h.a0 = h.a; h.P0 = h.P; h.g0 = h.g; } h.k = Math.min(1, h.k + dt / .24); if (h.k < 1 && h.P0) { const e = sm(h.k); P = h.P0.clone().lerp(P, e); fi = h.f0.clone().lerp(fi, e); pa = h.a0.clone().lerp(pa, e); g = h.g0 + (g - h.g0) * e; } h.P = P.clone(); h.f = fi.clone(); h.a = pa.clone(); h.g = g; T.push([s, P, fi, pa, po, g]); };
+    const H = (s, key, P, fi, pa, po, g) => { const h = HS[s] || (HS[s] = { key, k: 1 }); fi.normalize(); pa.normalize(); if (h.key !== key) { h.key = key; h.k = 0; h.f0 = h.f; h.a0 = h.a; h.P0 = h.P; h.g0 = h.g; } h.k = Math.min(1, h.k + dt / .24); if (h.k < 1 && h.P0) { const e = sm(h.k); P = h.P0.clone().lerp(P, e); fi = h.f0.clone().lerp(fi, e); const fl = h.a0.dot(pa) < -.3 ? Math.sin(e * Math.PI) : 0; pa = h.a0.clone().lerp(pa, e); if (fl) pa.addScaledVector(D(s === 'L' ? 1 : -1, 0, 0), fl); g = h.g0 + (g - h.g0) * e; } h.P = P.clone(); h.f = fi.clone(); h.a = pa.clone(); h.g = g; T.push([s, P, fi, pa, po, g]); };
     const rest = s => { const q = s === 'L' ? -1 : 1; H(s, 'rest', W(.2 * q, .955, .19), D(-.3 * q, .8, -.4), V(0, -1, 0), pole(s), .3); };
     // اليمين: الإسفنجة، أو إيد الحنفية، أو ماسكة الطبق معاك
-    if (B.ph === 'tap' && B.t < .42) H('R', 'lever', W(SINK.lever[0] + .01, SINK.lever[1] + .055, SINK.lever[2] + .015), D(-.2, .9, -.1), D(-.9, 0, -.3), pole('R'), .5);
+    const get = B.ph === 'get' && C, flat = get && !KIND[k].h && k !== 't';
+    if (flat) { /* اليمين هي اللي بتجيب الطبق من الرصّة: تحت */ } else if (get) H('R', 'side', W(.30, .965, .36), D(-.2, .9, -.2), V(0, -1, 0), pole('R'), .3);
+    else if (B.ph === 'tap' && B.t < .42) H('R', 'lever', W(SINK.lever[0] + .01, SINK.lever[1] + .055, SINK.lever[2] + .015), D(-.2, .9, -.1), D(-.9, 0, -.3), pole('R'), .5);
     else if (!C || B.ph === 'put' || B.ph === 'end') rest('R');
     else if (!rin) { norm(_n); const n = _n.clone().transformDirection(G.matrixWorld); H('R', 'sp', W(B.sp.x, B.sp.y, B.sp.z).addScaledVector(n, .03).addScaledVector(l, -.012), D(-.55, .75, -.25), n.clone().negate(), pole('R'), .28); }
     if (!C) return rest('L');
-    const g = C.g, L = (x, y, z) => G.localToWorld(V(x, y, z).applyQuaternion(g.quaternion).add(g.position)), R = (x, y, z) => V(x, y, z).applyQuaternion(g.quaternion).transformDirection(G.matrixWorld), K = KIND[k], both = q => q ? ['L', 'R'] : ['L'];
+    const g = C.g, gq = flat ? new THREE.Quaternion().setFromUnitVectors(UP, V(0, 1, 0).applyQuaternion(g.quaternion)) : g.quaternion, L = (x, y, z) => G.localToWorld(V(x, y, z).applyQuaternion(gq).add(g.position)), R = (x, y, z) => V(x, y, z).applyQuaternion(gq).transformDirection(G.matrixWorld), K = KIND[k], both = q => q ? ['L', 'R'] : ['L'];
     if (K.h) { if (B.ph === 'put') return H('L', 'pm', L(-K.h * .5 - .004, -.008, .016), D(.3, .8, -.4), R(1, 0, 0), pole('L', -.3), .42); for (const s of both(rin)) { const q = s === 'L' ? 1 : -1; H(s, 'mug', W(g.position.x - q * (K.h * .5 + .004), g.position.y - .008, g.position.z + .016), D(.22 * q, .95, -.12), D(q, -.1, .1), pole(s, -.3), .42); } return; }
     if (B.ph === 'put') return k === 't' ? H('L', 'pan', L(-.225, .036, 0), D(.75, .5, -.2), D(.1, .2, 1), pole('L', -.3), .95) : H('L', 'pl', L(-Math.sin(1.1) * K.r * (.92 + .42 * sm(B.t / .3)), -(k === 'b' ? .022 : .016), Math.cos(1.1) * K.r * (.84 + .40 * sm(B.t / .3))), R(.74, k === 'b' ? -.34 : -.2, -.62), R(0, 1, 0), pole('L', -.3), -.1);
     // الكف تحت الطبق والصوابع مفرودة على ضهره، والإبهام على الحرف
-    for (const s of both(rin)) { if (k === 't' && s === 'L') { H('L', 'pan', L(-.225, .036, 0), D(.75, .5, -.2), D(.1, .2, 1), pole('L', -.3), .95); continue; } const q = s === 'L' ? -1 : 1, d = (k === 'b' ? .022 : k === 't' ? .012 : .016) + (rin ? .006 : 0); H(s, 'pl', L(q * Math.sin(1.1) * K.r * .92, -d, Math.cos(1.1) * K.r * .84), R(-q * .74, k === 'b' ? -.34 : -.2, -.62), R(0, 1, 0), pole(s, -.3), -.1); }
+    // من الرصّة لحد الحوض: اليمين شايلاه من حرفه القريب، والشمال مستنية كفّها لفوق لحد ما يوصل لها
+    const wl = flat && B.t < .36; if (wl) H('L', 'wait', W(-.235, .985, .19), D(.55, .8, 0), V(0, 1, 0), pole('L', -.3), .1);
+    for (const s of flat ? (wl ? ['R'] : ['L', 'R']) : both(rin)) { if (k === 't' && s === 'L') { H('L', 'pan', L(-.225, .036, 0), D(.75, .5, -.2), D(.1, .2, 1), pole('L', -.3), .95); continue; } const q = s === 'L' ? -1 : 1, d = (k === 'b' ? .022 : k === 't' ? .012 : .016) + (rin ? .006 : 0); H(s, 'pl', L(q * Math.sin(1.1) * K.r * .92, -d, Math.cos(1.1) * K.r * .84), R(-q * .74, k === 'b' ? -.34 : -.2, -.62), R(0, 1, 0), pole(s, -.3), -.1); }
   }
 
   /* ================= اللي بره ================= */

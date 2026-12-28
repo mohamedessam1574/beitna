@@ -1,14 +1,14 @@
 // 🧽 شغل البيت بجد (نسخة 213): مواعين، وغسيل، وسقي، وشواية. كل شغلانة ملف لوحدها، وهنا المشترك بينهم: الكاميرا من عينيك، والصباع، والشاشة،
 // والإرسال لحبيبك. بنبعت اللي إيدك عملته بس (نص قصير)، وكل موبايل بيعمل نفس الشغلانة عنده بنفس الحساب، فالاتنين شايفين نفس الحاجة.
 import * as THREE from 'three';
-import { ckCss } from './ckcss.js?v=215';
-import { V, cl, sm, unhold, EYE } from './chorelib.js?v=215';
-import { initDish } from './dish.js?v=215';
-import { initWash } from './wash.js?v=215';
-import { initLine } from './line.js?v=215';
-import { initFold } from './fold.js?v=215';
-import { initWater } from './water.js?v=215';
-import { initBbq } from './bbq.js?v=215';
+import { ckCss } from './ckcss.js?v=216';
+import { V, cl, sm, unhold, EYE } from './chorelib.js?v=216';
+import { initDish } from './dish.js?v=216';
+import { initWash } from './wash.js?v=216';
+import { initLine } from './line.js?v=216';
+import { initFold } from './fold.js?v=216';
+import { initWater } from './water.js?v=216';
+import { initBbq } from './bbq.js?v=216';
 
 export function initChores(ctx) {
   const { world, sfx } = ctx;

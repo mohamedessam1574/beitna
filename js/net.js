@@ -263,6 +263,7 @@ class FireNet {
   topTx(p, fn) { return this.D.runTransaction(this.t(p), fn).then(r => ({ committed: r.committed })); }
   topBye(p, v) { this.D.onDisconnect(this.t(p)).update(v).catch(() => { }); }
   stamp() { return this.D.serverTimestamp(); }
+  plus1() { return this.D.increment(1); }
   setShared(k, v) { this.D.set(this.r(`shared/${k}`), v).catch(e => console.warn('shared', k, e && e.code)); }
   onShared(f) { const g = sharedChanges(f); this.D.onValue(this.r('shared'), s => g(s.val())); }
 }

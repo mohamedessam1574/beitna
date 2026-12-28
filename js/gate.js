@@ -1,6 +1,6 @@
 // 🚪 بوابة اللعبة (طلب محمد: «برنامج خارجي اشوف مين اللي دخل اللعبه… واقدر اقفلها مؤقتا»). اللوحة نفسها في admin/، وده اللي بيخلّي اللعبة تسمع كلامها:
 //   ctl/game {off, msg} اللعبة مقفولة · ctl/off/{ميزة} ميزة مقفولة · ctl/ann إعلان · stop/u و stop/h لاعب أو بيت واقف · door باب بيت مقفول على اللي فيه · gift هدية فلوس
-//   وبيكتب reg/{كود}/{جهاز} (الاسم، وفاتح دلوقتي ولا لأ، وآخر مرة) و day/{يوم}/{جهاز}. مفيش شات ولا صور ولا صوت هنا
+//   وبيكتب reg/{كود}/{جهاز} (الاسم، وفاتح دلوقتي ولا لأ، وآخر مرة) و day/{يوم} = عدد بس، من غير أسامي. السياسة فيها «آخر مرة فتحت فيها» بس، فممنوع نسجّل هنا أيام لعب حد
 // المنع الحقيقي في database.rules.json على السيرفر، والشاشات هنا عشان اللاعب يفهم. لو المكان ده مش موجود أو القواعد قديمة، اللعبة بتفتح عادي كأنه مش موجود
 const FOREVER = 4e12;
 const SVG = `<svg viewBox="0 0 180 112" aria-hidden="true"><g fill="#fff"><circle cx="22" cy="24" r="1.4"/><circle cx="46" cy="10" r="1"/><circle cx="132" cy="8" r="1.2"/><circle cx="168" cy="40" r="1.1"/></g><path d="M152 12a11 11 0 1 0 9 17 9 9 0 0 1-9-17z" fill="#ffe2ae"/><path d="M0 106q28-9 56-5t70 0 54 4v7H0z" fill="#16222e"/><path d="M52 55h76v49H52z" fill="#fffaf3"/><path d="M44 58 90 21l46 37-5 5-41-33-41 33z" fill="#e2574c"/><g class="gw"><rect x="60" y="67" width="18" height="17" rx="2"/><rect x="102" y="67" width="18" height="17" rx="2"/></g><path d="M69 67v17M60 75.500h18M111 67v17M102 75.500h18" stroke="#8a97a3" stroke-width="1.6"/><path d="M82 104V80a8 8 0 0 1 16 0v24z" fill="#7b4f2f"/><circle cx="94.500" cy="93" r="1.300" fill="#ffd79a"/></svg>`;
@@ -70,26 +70,26 @@ export function initGate({ store, toast, sfx, profile, inGame, quiet, reload, jo
     const a = ctl.ann; if (!a || !a.id || typeof a.text !== 'string' || !a.text || (a.until && a.until < now()) || a.id === annId || store.get('annSeen', '') === a.id || why()) return;
     annId = a.id; note('📢 إعلان من بيتنا', a.text.slice(0, 300), () => store.set('annSeen', a.id));
   }
-  // الهدية بتتضاف مرة واحدة مهما كان كام حد جوه: أول واحد بيحجزها (by)، والفلوس بعلامة ثابتة (net.tx op) فلو قطع في النص بيكمّل من غير تكرار
+  // الهدية بتتضاف مرة واحدة مهما كان كام حد جوه: أول موبايل بيحجزها (by = رقم عشوائي، مش اسم حد)، والفلوس بعلامة ثابتة (net.tx op) فلو قطع في النص بيكمّل من غير تكرار
   const busy = new Set();
   async function gifts(v) {
     const seen = store.get('giftSeen', []) || [];
     for (const [id, g] of Object.entries(v || {})) {
       if (!g || !(g.c > 0)) continue;
-      if (g.got) { if (!seen.includes(id) && !busy.has('n' + id) && now() - g.got < 7 * 864e5) { busy.add('n' + id); note(`🎁 هدية لبيتكم: ${Math.round(g.c)} ج`, typeof g.m === 'string' && g.m ? g.m.slice(0, 200) : 'مبروك عليكم', () => store.set('giftSeen', [...(store.get('giftSeen', []) || []), id].slice(-40))); } continue; }
+      if (g.got) { if (!seen.includes(id) && !busy.has('n' + id) && now() - (g.t || 0) < 7 * 864e5) { busy.add('n' + id); note(`🎁 هدية لبيتكم: ${Math.round(g.c)} ج`, typeof g.m === 'string' && g.m ? g.m.slice(0, 200) : 'مبروك عليكم', () => store.set('giftSeen', [...(store.get('giftSeen', []) || []), id].slice(-40))); } continue; }
       if (busy.has(id)) continue; busy.add(id);
       try {
-        const c = code, me = net.uid; if (!g.by && !(await net.topTx(`gift/${c}/${id}/by`, x => x ? undefined : me)).committed) continue; if (g.by && g.by !== me) continue;
+        const c = code, keys = store.get('giftKeys', {}) || {}, me = keys[id] || (keys[id] = Math.random().toString(36).slice(2, 12)); store.set('giftKeys', keys); if (!g.by && !(await net.topTx(`gift/${c}/${id}/by`, x => x ? undefined : me)).committed) continue; if (g.by && g.by !== me) continue;
         const r = await net.tx('eco', e => ({ ...(e || { xp: 0, love: 0 }), coins: ((e && e.coins) || 0) + Math.round(g.c) }), 'g' + id); if (!r.committed) { busy.delete(id); continue; }
-        await net.topSet(`gift/${c}/${id}/got`, net.stamp()); coinFly(g.c);
+        await net.topSet(`gift/${c}/${id}/got`, true); delete keys[id]; store.set('giftKeys', keys); coinFly(g.c);
       } catch (e) { busy.delete(id); console.warn('gift', e && (e.code || e.message)); }
     }
   }
 
-  /* ---------- مين جوه: الاسم وآخر مرة بس ---------- */
+  /* ---------- مين جوه: الاسم، وفاتح دلوقتي ولا لأ، وآخر مرة بس ---------- */
   function presence(kind) {
     const me = net.aid || net.uid, p = `reg/${code}/${me}`, uid = net.uid, stay = on => net.topUpdate(p, { on, t: net.stamp() }).catch(() => { });
-    const here = () => { if (document.hidden || going || net.out || net.left) return; net.topUpdate(p, { n: String(profile().name || 'لاعب').slice(0, 24), g: profile().g === 'f' ? 'f' : 'm', u: uid, k: kind || '', on: true, t: net.stamp() }).catch(() => { }); const d = cairoDay(now()); if (store.get('day', '') !== d) { store.set('day', d); net.topSet(`day/${d}/${me}`, uid).catch(() => { }); } };
+    const here = () => { if (document.hidden || going || net.out || net.left) return; net.topUpdate(p, { n: String(profile().name || 'لاعب').slice(0, 24), g: profile().g === 'f' ? 'f' : 'm', u: uid, k: kind || '', on: true, t: net.stamp() }).catch(() => { }); const d = cairoDay(now()); if (store.get('day', '') !== d) { store.set('day', d); net.topSet(`day/${d}`, net.plus1()).catch(() => { }); } };
     net.onLink(up => { if (up) { try { net.topBye(p, { on: false, t: net.stamp() }); } catch { } here(); } });
     setInterval(here, 120000); document.addEventListener('visibilitychange', () => { if (document.hidden) stay(false); else here(); });
   }

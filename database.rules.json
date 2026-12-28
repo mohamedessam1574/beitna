@@ -39,7 +39,7 @@
           },
           "got": {
             ".write": "auth != null && root.child('houses').child($code).child('members').child(auth.uid).exists() && !data.exists() && data.parent().child('by').exists()",
-            ".validate": "newData.val() === now"
+            ".validate": "newData.val() === true"
           }
         }
       }
@@ -69,9 +69,6 @@
           "k": {
             ".validate": "newData.isString() && newData.val().length <= 1"
           },
-          "w": {
-            ".validate": "newData.isString() && newData.val().length <= 8"
-          },
           "$x": {
             ".validate": false
           }
@@ -82,10 +79,8 @@
       ".read": "auth != null && auth.uid === 'ADMIN_UID'",
       ".write": "auth != null && auth.uid === 'ADMIN_UID'",
       "$d": {
-        "$aid": {
-          ".write": "auth != null && auth.uid === $aid && !data.exists()",
-          ".validate": "$d.matches(/^20[0-9][0-9]-[01][0-9]-[0-3][0-9]$/) && newData.isString() && newData.val().length <= 64"
-        }
+        ".write": "auth != null && newData.isNumber() && ((!data.exists() && newData.val() === 1) || (data.isNumber() && newData.val() === data.val() + 1))",
+        ".validate": "$d.matches(/^20[0-9][0-9]-[01][0-9]-[0-3][0-9]$/)"
       }
     },
     "houses": {

@@ -94,7 +94,7 @@ function people() {
   const up = {}, f = x => { while ((up[x] ??= x) !== x) x = up[x]; return x; }, j = (a, b) => { up[f(a)] = f(b); };
   for (const rs of Object.values(S.reg)) for (const [aid, r] of Object.entries(rs || {})) if (r && r.u) j(aid, r.u);
   const count = l => new Set(l.map(f)).size, all = Object.values(S.reg).flatMap(rs => Object.entries(rs || {}));
-  return { all: count(all.map(x => x[0])), on: count(all.filter(x => x[1] && isOn(x[1])).map(x => x[0])), day: d => { const e = Object.entries(S.day[d] || {}); e.forEach(([a, u]) => typeof u === 'string' && j(a, u)); return count(e.map(x => x[0])); } };
+  return { all: count(all.map(x => x[0])), on: count(all.filter(x => x[1] && isOn(x[1])).map(x => x[0])), day: d => typeof S.day[d] === 'number' ? S.day[d] : 0 };
 }
 
 /* ================= الشاشة ================= */
@@ -116,8 +116,8 @@ function home() {
   const dn = d => d === today ? 'النهارده' : new Date(d + 'T12:00:00Z').toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
   return `<div class="cards"><section class="c full"><div class="state"><span class="lamp ${shut ? 'off' : 'on'}">${shut ? SHUT : OPEN}</span><div><h2>${shut ? 'اللعبة مقفولة' : 'اللعبة فاتحة'}</h2><p class="sub">${shut ? `من ${esc(ago(g.t))}. محدش يقدر يدخل ولا يغيّر حاجة.` : 'أي حد معاه بيت يقدر يلعب.'}</p></div>
       <button type="button" class="b ${shut ? 'g' : 'p'}" data-k="game" data-a="${shut ? 'open' : 'shut'}">${shut ? 'افتح اللعبة' : 'اقفل اللعبة'}</button></div>${shut && g.msg ? `<p class="said">${esc(g.msg)}</p>` : ''}</section>
-    <section class="c full nums"><div><b>${P.on}</b><span>فاتحين دلوقتي</span></div><div><b>${P.day(today)}</b><span>لعبوا النهارده</span></div><div><b>${P.all}</b><span>كل اللاعبين</span></div><div><b>${Object.keys(S.reg).length}</b><span>بيوت</span></div></section>
-    <section class="c"><h2>اللاعبين كل يوم</h2><p class="dsay">${esc(dn(pick))}: ${esc(num(P.day(pick), 'لاعب واحد', 'لاعبين', 'لاعبين', 'لاعب'))}</p>
+    <section class="c full nums"><div><b>${P.on}</b><span>فاتحين دلوقتي</span></div><div><b>${P.day(today)}</b><span>موبايلات النهارده</span></div><div><b>${P.all}</b><span>كل اللاعبين</span></div><div><b>${Object.keys(S.reg).length}</b><span>بيوت</span></div></section>
+    <section class="c"><h2>كام موبايل فتح اللعبة</h2><p class="dsay">${esc(dn(pick))}: ${esc(P.day(pick) ? num(P.day(pick), 'موبايل واحد', 'موبايلين', 'موبايلات', 'موبايل') : 'ولا موبايل')}</p>
       <div class="days">${ds.map((d, i) => `<button type="button" data-k="d${d}" data-a="day" data-d="${d}" class="${d === pick ? 'on' : ''}" aria-label="${esc(dn(d))}: ${ns[i]}">${ns[i] && (d === pick || ns[i] === top && ns.indexOf(top) === i) ? `<u>${ns[i]}</u>` : ''}<i data-h="${Math.round(ns[i] / top * 100)}"></i></button>`).join('')}</div><div class="dl"><span>من أسبوعين</span><span>النهارده</span></div></section>
     <section class="c"><h2>المميزات</h2>${FEAT.map(([k, t, s]) => `<button type="button" class="sw" role="switch" aria-checked="${of[k] !== true}" data-k="f${k}" data-a="feat" data-f="${k}"><span>${t}<small>${of[k] === true ? 'مقفولة دلوقتي' : s}</small></span><i></i></button>`).join('')}</section></div>
     <p class="foot">داخل بـ <bdi>${esc(who())}</bdi> <button type="button" data-k="out" data-a="out">اخرج</button></p>`;

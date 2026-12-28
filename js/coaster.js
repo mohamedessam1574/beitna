@@ -1,7 +1,7 @@
 // 🎢 شكل قطر الموت (نسخة 197): القضبان والعواميد وبرج النزلة والنفق والسرداب. الحركة نفسها في coastpath.js، والخضّة في cryptfx.js
 import * as THREE from 'three';
-import { V, clamp, lerp, sm, rng, cv, tex, Kit, SOLID, sign, panel } from './venue.js?v=214';
-import { makeTrack, frameOf, NC, GAP, ZC, YA, YB, PLAT } from './coastpath.js?v=214';
+import { V, clamp, lerp, sm, rng, cv, tex, Kit, SOLID, sign, panel } from './venue.js?v=215';
+import { makeTrack, frameOf, NC, GAP, ZC, YA, YB, PLAT } from './coastpath.js?v=215';
 export { NC, GAP };
 
 const UP = V(0, 1, 0), RAIL = '#a51d1c', TIE = '#3b3f46', LEG = '#4a5058', LEG2 = '#5b626b', CONC = '#8d8a84';

@@ -8,6 +8,7 @@ const PI = Math.PI, H = 2.6, DH = 2.04, R = .2;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), ease = (r, dt) => 1 - Math.exp(-r * dt);
 const smooth = k => k * k * (3 - 2 * k);
 const LIE = new Set(['sleep', 'lie', 'nap']), SIT = new Set(['sit', 'watch', 'dine', 'toilet', 'guitar', 'swing', 'soak']), PAIR = new Set(['hug', 'slow', 'hand', 'dance', 'give', 'feedp', 'comfort', 'sit', 'watch']);
+export const FARS = [[.72, 'قريبة'], [1, 'عادية'], [1.3, 'بعيدة']];
 export const SPEEDS = [['calm', 'هادية', .6], ['mid', 'عادية', 1], ['fast', 'سريعة', 1.55]];
 // حاجات مفتوحة بتبص من خلالها، أو بتقف جواها: مش بتزقّ الكاميرا
 const OPEN = new Set(['clothes', 'swing', 'shower', 'picnic', 'crib', 'tub', 'bed', 'tent', 'arch', 'hammock']);
@@ -86,7 +87,7 @@ function makeRoof(world, scene) {
 export function initCam3(ctx) {
   const { camera, canvas, world, store } = ctx, S = solids(world, ctx.doors()), roof = makeRoof(world, ctx.scene);
   let pref = store.get('cam', 'back') === 'top' ? 'top' : 'back', spd = SPEEDS.find(s => s[0] === store.get('camSpd', 'mid')) || SPEEDS[1], zoom = clamp(+store.get('camZoom', 1) || 1, .62, 1.5);
-  let yaw = 0, pitch = .2, av = 0, D = 2.7, side = 0, lift = 0, py = 1.42, driving = false, held = 0, pose = '', aim = null, lost = 1, hidMe = false, squeeze = 0;
+  let yaw = 0, pitch = .2, av = 0, D = 2.7, side = 0, lift = 0, wide_ = 0, py = 1.42, driving = false, held = 0, pose = '', aim = null, lost = 1, hidMe = false, squeeze = 0;
   const P = new THREE.Vector3(), base = new THREE.Vector3(), prev = new THREE.Vector3(), vel = new THREE.Vector3(), dir = new THREE.Vector3(), rt = new THREE.Vector3(), piv = new THREE.Vector3(), t = new THREE.Vector3(), hid = new Set();
   const land = () => innerWidth > ctx.viewH(), fov = () => land() ? 47 : 60;
 
@@ -117,7 +118,7 @@ export function initCam3(ctx) {
   function frame(me, mate) {
     const m = me.mode, y = me.yaw; if (mate && !SIT.has(m) && (m === 'hand' || m === 'dance')) return { p: .2, d: 3, y: [y, y + .5, y - .5] }; if (mate && !SIT.has(m)) { const a = Math.atan2(mate.pos.x - me.pos.x, mate.pos.z - me.pos.z), l = wrap(a + PI / 2), r = wrap(a - PI / 2), n = Math.abs(wrap(l - yaw)) < Math.abs(wrap(r - yaw)); return { p: .17, d: 2.5, y: n ? [l, r] : [r, l] }; }
     if (LIE.has(m)) return { p: .62, d: 3, y: [y + PI * .75, y - PI * .75, y + PI / 2, y - PI / 2, y] };
-    if (m === 'sit' || m === 'watch') return { p: .2, d: mate ? 2.8 : 2.5, y: [y, y + .45, y - .45, y + 2.4, y - 2.4] };
+    if (m === 'sit' || m === 'watch') return { p: .24, d: mate ? 3.2 : 3, y: [y, y + .45, y - .45, y + 2.4, y - 2.4] };
     if (m === 'swing') return { p: .16, d: 3.2, y: [y + 2.3, y - 2.3, y] };
     if (SIT.has(m)) return { p: .3, d: 2.3, y: [y + 2.2, y - 2.2, y + .7, y - .7] };
     return { p: .3, d: 2.1, y: [y + .75, y - .75, y + 1.5, y - 1.5, y] };   // شغل بالإيد: من فوق الكتف بالجنب عشان الإيدين تبان
@@ -169,7 +170,7 @@ export function initCam3(ctx) {
 
     /* ---- المسافة: الحيطان والعفش ---- */
     // الكتف: النقطة بتتزق على جنب شوية، ولو الجنب ده فيه حيطة بتقرّب من الراس
-    const sh = (posed || near ? 0 : wide ? .42 : .17); rt.set(-Math.cos(yaw), 0, Math.sin(yaw));
+    const sh = (posed || near ? 0 : wide ? .5 : .3); rt.set(-Math.cos(yaw), 0, Math.sin(yaw));
     const sf = sh ? Math.min(sh, Math.max(0, S.cast(piv, rt, sh + .1) - .1)) : 0; side += (sf - side) * ease(sf < side ? 14 : 3, dt); if (side > sf + .12) side = sf + .12; piv.addScaledVector(rt, side);
     // بنبص على الجنبين قدام شوية: لو حيطة جاية، بتقرّب بالراحة قبل ما توصلها مش مرة واحدة
     const feel = (p, lv) => { let g = free(yaw, p, want, lv), o = g; for (const [a, w] of FEEL) for (const s of [1, -1]) { g = free(yaw + a * s, p, want, lv); o = Math.min(o, g + (want - g) * w); } return o; };
@@ -186,18 +187,19 @@ export function initCam3(ctx) {
     if (spn < -.02) { const g = (piv.y - .28) / -spn; f = Math.min(f, g); soft = Math.min(soft, g); }
     f = Math.max(.12, f - .02); soft = Math.max(.12, soft - .02);
     if (lost) D = f; D += (soft - D) * ease(soft < D ? 7 : 2, dt); if (D > f) D = f;
-    lost = 0;
+    const first = lost; lost = 0;
 
     /* ---- الكاميرا نفسها ---- */
     dir.set(Math.sin(yaw) * cp, -spn, Math.cos(yaw) * cp); camera.position.copy(piv).addScaledVector(dir, -D); camera.up.set(0, 1, 0); dir.set(Math.sin(yaw) * Math.cos(p), -Math.sin(p), Math.cos(yaw) * Math.cos(p)); camera.lookAt(t.copy(camera.position).add(dir));
-    const F = fov(); if (Math.abs(camera.fov - F) > .01) { camera.fov = F; } camera.aspect = innerWidth / ctx.viewH(); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    // أوضة ضيقة: العدسة بتوسع شوية بدل ما ضهره يملا الشاشة
+    const wf = posed || near ? 0 : smooth(clamp((3 - D) / 1.7, 0, 1)); wide_ = first ? wf : wide_ + (wf - wide_) * ease(3.2, dt); const F = fov() + wide_ * (wide ? 15 : 17); if (Math.abs(camera.fov - F) > .01) { camera.fov = F; } camera.aspect = innerWidth / ctx.viewH(); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
 
     S.fade(piv, camera.position);
     /* ---- اللي قدام العدسة بالظبط بيستخبى ---- */
     const C = camera.position; for (const c of ctx.chars()) { if (!c || !c.model) continue; const q = c.root.position, d = Math.hypot(q.x - C.x, q.z - C.z), lim = c === me ? .42 : .5, in_ = d < (hid.has(c) ? lim + .1 : lim) && C.y < q.y + 2.05 && !LIE.has(c.mode); if (in_) { if (c.model.visible) { c.model.visible = false; hid.add(c); } } else if (hid.has(c)) { hid.delete(c); if (!c.model._off) c.model.visible = true; } }
   }
   const UP = new THREE.Vector3(0, 1, 0), FEEL = [[.22, .4], [.5, .62], [.85, .84]];
-  const D0 = (inside, wide) => inside ? wide ? 2.75 : 2.7 : wide ? 3.3 : 3.2;
+  const D0 = (inside, wide) => inside ? wide ? 3.7 : 3.9 : wide ? 4.4 : 4.6;   // أبعد (نسخة 231): محمد عايز الأوضة اللي قدامه تبان
 
   /* ---- السقف والحيطان ---- */
   // الحيطان كاملة لو الكاميرا تحت السقف ومفيش حيطة بينها وبين اللي بتبص عليه
@@ -211,6 +213,9 @@ export function initCam3(ctx) {
   return {
     update, wants, release, snap, full, sees, setRoof, wallHit, get driving() { return driving; }, get roofOn() { return roof.G.visible; }, get dragging() { return pts.size > 0 && drag > 7; }, get pref() { return pref; }, get speed() { return spd; },
     set(v) { pref = v; store.set('cam', v); if (v === 'back') lost = 1; else release(); },
+    // البُعد: من الإعدادات، والصباعين بيغيّروه برضه
+    get far() { return FARS.reduce((a, b) => Math.abs(b[0] - zoom) < Math.abs(a[0] - zoom) ? b : a); },
+    nextFar() { const i = FARS.indexOf(this.far); zoom = FARS[(i + 1) % FARS.length][0]; store.set('camZoom', zoom); return this.far[1]; },
     nextSpeed() { spd = SPEEDS[(SPEEDS.indexOf(spd) + 1) % SPEEDS.length]; store.set('camSpd', spd[0]); return spd[1]; },
     look(x, z) { const me = ctx.me(); if (!me) return; aim = { y0: Math.atan2(x - me.pos.x, z - me.pos.z), p: .16, d: 2.7 }; held = 0; },
     _t: { S, roof, get s() { return { yaw, pitch, D, side, av, squeeze, held, pose, aim, hid: hid.size, py }; }, set yaw(v) { yaw = v; }, set pitch(v) { pitch = v; } },

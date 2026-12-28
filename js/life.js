@@ -1,10 +1,10 @@
 // 🏠 حاجات الحياة اللي اتضافت في نسخة 142: الشغل والمرتب، الخدامة، وخناقة الهزار.
 // الملف ده بيربطهم بباقي اللعبة (القوايم، الأحداث، الفريم) عشان main.js يفضل خفيف.
 import * as THREE from 'three';
-import { initWork } from './work.js?v=230';
-import { initMaid } from './maid.js?v=230';
-import { initFight } from './fight.js?v=230';
-import { DISHES } from './kitchen.js?v=230';
+import { initWork } from './work.js?v=231';
+import { initMaid } from './maid.js?v=231';
+import { initFight } from './fight.js?v=231';
+import { DISHES } from './kitchen.js?v=231';
 
 export function initLife(ctx) {
   const { net } = ctx;

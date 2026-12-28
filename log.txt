@@ -1,0 +1,41 @@
+up 9101 /Users/runner/work/beitna/beitna/game
+webkit 51s fp dish true a 43 {"n":10,"sec":19,"end":"⭐⭐⭐بيلمعوا ✨ولا نقطة دهن، وعلى الصفّاية ينشفواتمام","E":[0,0.012,0
+webkit 51s fp dish true b 42 
+webkit 66s fp wash true a 25 [0.5951399999999999,"⭐⭐☆\n\nاشتغلت 👍\n\nالموبايل اتغسل معاهم 😱\nتمام"]
+webkit 66s fp wash true b 25 
+webkit 82s fp hang true a 27 ["12s","⭐⭐⭐\n\nمنشور زي الفل ✨\n\nكله على آخره والهوا هينشّفه\nتمام"]
+webkit 82s fp hang true b 27 
+webkit 90s fp take true a 9 ["4s","⭐⭐⭐\n\nاتلمّ في السبت 🧺\n\nالسبت على ترابيزة التطبيق\nتمام"]
+webkit 90s fp take true b 10 
+webkit 107s fp fold true a 28 ["12s","⭐⭐⭐\n\nمتطبّق بالمسطرة ✨\n\nمرصوصين فوق بعض بالظبط\nتمام"]
+webkit 107s fp fold true b 28 
+webkit 128s fp water true a 39 ["17s","⭐⭐⭐\n\nالورد فتّح ورفع راسه 🌷\n\nالأرض شربت كفايتها من غير زيادة\nتمام",0.6785560
+webkit 128s fp water true b 39 
+webkit 138s fp plant true a 15 ["6s","⭐⭐⭐\n\nالزرعة فاقت 🪴\n\nالأرض شربت كفايتها من غير زيادة\nتمام",0.7409999999999968]
+webkit 138s fp plant true b 15 
+webkit 168s fp bbq true a 56 ["25s","⭐⭐⭐\n\nشوي معلمين 🔥\n\nالطبق في إيدك، حطه على السفرة أو أكّل حبيبك\nتمام",[[0.93,
+webkit 168s fp bbq true b 57 
+webkit 168s SHD water.goL -0.07/1011/1 ; water.goR -0.2/1011/1
+webkit 168s errs a []
+webkit 168s errs b []
+webkit 216s ml dish true a 49 {"n":12,"sec":22,"end":"⭐⭐⭐بيلمعوا ✨ولا نقطة دهن، وعلى الصفّاية ينشفواتمام","E":[0,0.011,0
+webkit 216s ml dish true b 49 
+webkit 230s ml wash true a 23 [0.5951400000000001,"⭐⭐⭐\n\nاشتغلت ✨\n\nنص دقيقة وتخلص، وبعدها تنشرها\nتمام"]
+webkit 230s ml wash true b 23 
+webkit 246s ml hang true a 27 ["12s","⭐⭐⭐\n\nمنشور زي الفل ✨\n\nكله على آخره والهوا هينشّفه\nتمام"]
+webkit 246s ml hang true b 27 
+webkit 254s ml take true a 9 ["4s","⭐⭐⭐\n\nاتلمّ في السبت 🧺\n\nالسبت على ترابيزة التطبيق\nتمام"]
+webkit 254s ml take true b 10 
+webkit 271s ml fold true a 28 ["12s","⭐⭐⭐\n\nمتطبّق بالمسطرة ✨\n\nمرصوصين فوق بعض بالظبط\nتمام"]
+webkit 271s ml fold true b 29 
+webkit 293s ml water true a 39 ["17s","⭐⭐⭐\n\nالورد فتّح ورفع راسه 🌷\n\nالأرض شربت كفايتها من غير زيادة\nتمام",0.6761800
+webkit 293s ml water true b 39 
+webkit 303s ml plant true a 15 ["6s","⭐⭐⭐\n\nالزرعة فاقت 🪴\n\nالأرض شربت كفايتها من غير زيادة\nتمام",0.7421899999999962]
+webkit 303s ml plant true b 15 
+webkit 333s ml bbq true a 57 ["25s","⭐⭐⭐\n\nشوي معلمين 🔥\n\nالطبق في إيدك، حطه على السفرة أو أكّل حبيبك\nتمام",[[0.93,
+webkit 333s ml bbq true b 57 
+webkit 333s SHD 
+webkit 333s errs a []
+webkit 333s errs b []
+webkit 333s ALLDONE
+END

@@ -1,0 +1,54 @@
+up 9102 /Users/runner/work/beitna/beitna/games/new
+up 9101 /Users/runner/work/beitna/beitna/games/base
+base  webkit h15 Apple GPU | true | 3 | 428x926 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15
+base  webkit h15 home     fps 54.2 p95 27.0 max 105 | js p50 9.0 p95 15.0 | picture ms 8.5 with-shadow 10.17 calls 164 tri 203334 w 856
+base  webkit h15 full     fps 47.0 p95 42.0 max 101 | js p50 9.0 p95 16.0 | picture ms 10.5 with-shadow 11.83 calls 197 tri 197720 w 856
+base  webkit h15 near     fps 48.2 p95 41.0 max 67 | js p50 9.0 p95 15.0 | picture ms 12.17 with-shadow 11.33 calls 130 tri 172615 w 856
+base  webkit h15 garden   fps 47.1 p95 40.0 max 110 | js p50 11.0 p95 17.0 | picture ms 10 with-shadow 20.83 calls 173 tri 195846 w 856
+base  webkit h15 beach    fps 60.0 p95 18.0 max 24 | js p50 3.0 p95 7.0 | picture ms 4.5 with-shadow 5.67 calls 41 tri 97246 w 856
+base  webkit h15 errs null
+new   webkit h15 home     fps 58.7 p95 23.0 max 41 | js p50 5.0 p95 12.0 | picture ms 5.5 with-shadow 6.33 calls 131 tri 236684 w 856
+new   webkit h15 full     fps 57.8 p95 25.0 max 43 | js p50 7.0 p95 14.0 | picture ms 8.5 with-shadow 10.83 calls 155 tri 253380 w 856
+new   webkit h15 near     fps 57.0 p95 27.0 max 68 | js p50 7.0 p95 13.0 | picture ms 7.5 with-shadow 9 calls 91 tri 190340 w 856
+new   webkit h15 garden   fps 54.5 p95 32.0 max 74 | js p50 7.0 p95 13.0 | picture ms 8 with-shadow 12.83 calls 121 tri 200660 w 856
+new   webkit h15 beach    fps 55.0 p95 29.0 max 81 | js p50 4.0 p95 8.0 | picture ms 6.17 with-shadow 5.67 calls 41 tri 97246 w 856
+new   webkit h15 errs null
+new   webkit h15 food     fps 60.1 p95 18.0 max 24 | js p50 3.0 p95 7.0 | picture ms 6.17 with-shadow 6 calls 37 tri 101270 w 856
+new   webkit h15 trip     fps 59.4 p95 21.0 max 31 | js p50 7.0 p95 12.0 | picture ms 6.67 with-shadow 7 calls 220 tri 381776 w 856
+new   webkit h15 rain     fps 41.9 p95 59.0 max 179 | js p50 8.0 p95 13.0 | picture ms 8 with-shadow 8.33 calls 230 tri 384313 w 856
+new   webkit h15 incar    fps 54.2 p95 28.0 max 61 | js p50 9.0 p95 18.0 | picture ms 6.83 with-shadow 7.33 calls 235 tri 419515 w 856
+new   webkit h15 race     fps 60.0 p95 18.0 max 27 | js p50 4.0 p95 7.0 | picture ms 4 with-shadow 3.67 calls 34 tri 87314 w 856
+new   webkit h15 errs null
+base  webkit h15 Apple GPU | true | 3 | 428x926 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15
+base  webkit h15 food     fps 59.8 p95 18.0 max 25 | js p50 3.0 p95 6.0 | picture ms 5.5 with-shadow 5.17 calls 41 tri 110929 w 856
+base  webkit h15 trip     fps 61.8 p95 23.0 max 33 | js p50 7.0 p95 11.0 | picture ms 9.33 with-shadow 11.67 calls 226 tri 382632 w 856
+base  webkit h15 rain     fps 59.4 p95 25.0 max 36 | js p50 8.0 p95 14.0 | picture ms 8.5 with-shadow 9.67 calls 229 tri 384245 w 856
+base  webkit h15 incar    fps 57.2 p95 25.0 max 31 | js p50 10.0 p95 18.0 | picture ms 9.67 with-shadow 11 calls 204 tri 397957 w 856
+base  webkit h15 race     fps 46.4 p95 19.0 max 519 | js p50 3.0 p95 8.0 | picture ms 3.67 with-shadow 4 calls 35 tri 87596 w 856
+base  webkit h15 errs null
+new   webkit h15 home     fps 59.4 p95 21.0 max 40 | js p50 6.0 p95 13.0 | picture ms 7.67 with-shadow 7 calls 113 tri 233792 w 856
+new   webkit h15 full     fps 59.0 p95 21.0 max 43 | js p50 7.0 p95 13.0 | picture ms 8 with-shadow 12.33 calls 119 tri 200490 w 856
+new   webkit h15 near     fps 60.0 p95 20.0 max 26 | js p50 6.0 p95 11.0 | picture ms 6.67 with-shadow 6 calls 108 tri 192964 w 856
+new   webkit h15 garden   fps 59.4 p95 21.0 max 39 | js p50 6.0 p95 13.0 | picture ms 8 with-shadow 10 calls 125 tri 202632 w 856
+new   webkit h15 beach    fps 60.0 p95 18.0 max 23 | js p50 3.0 p95 7.0 | picture ms 4.83 with-shadow 4.83 calls 43 tri 97810 w 856
+new   webkit h15 errs null
+base  webkit h15 Apple GPU | true | 3 | 428x926 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15
+base  webkit h15 home     fps 59.0 p95 23.0 max 30 | js p50 6.0 p95 11.0 | picture ms 8.33 with-shadow 7.17 calls 181 tri 206136 w 856
+base  webkit h15 full     fps 59.0 p95 22.0 max 34 | js p50 5.0 p95 9.0 | picture ms 8 with-shadow 7.17 calls 162 tri 194484 w 856
+base  webkit h15 near     fps 60.0 p95 19.0 max 28 | js p50 4.0 p95 6.0 | picture ms 8.67 with-shadow 8.67 calls 135 tri 174311 w 856
+base  webkit h15 garden   fps 57.3 p95 28.0 max 42 | js p50 7.0 p95 12.0 | picture ms 10.17 with-shadow 10.33 calls 192 tri 199526 w 856
+base  webkit h15 beach    fps 59.6 p95 19.0 max 33 | js p50 4.0 p95 7.0 | picture ms 8 with-shadow 6.5 calls 40 tri 96634 w 856
+base  webkit h15 errs null
+base  webkit h15 Apple GPU | true | 3 | 428x926 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15
+base  webkit h15 food     fps 60.0 p95 19.0 max 20 | js p50 3.0 p95 5.0 | picture ms 4.5 with-shadow 4.17 calls 42 tri 110931 w 856
+base  webkit h15 trip     fps 58.3 p95 24.0 max 42 | js p50 5.0 p95 12.0 | picture ms 9.33 with-shadow 9 calls 223 tri 391105 w 856
+base  webkit h15 rain     fps 58.6 p95 23.0 max 29 | js p50 8.0 p95 15.0 | picture ms 8.17 with-shadow 11.17 calls 227 tri 393355 w 856
+base  webkit h15 incar    fps 57.0 p95 26.0 max 37 | js p50 9.0 p95 16.0 | picture ms 6.67 with-shadow 7.67 calls 229 tri 421564 w 856
+base  webkit h15 race     fps 59.8 p95 19.0 max 30 | js p50 3.0 p95 7.0 | picture ms 3.17 with-shadow 4 calls 35 tri 87596 w 856
+base  webkit h15 errs null
+new   webkit h15 food     fps 60.0 p95 19.0 max 21 | js p50 3.0 p95 6.0 | picture ms 3.5 with-shadow 3.5 calls 37 tri 101270 w 856
+new   webkit h15 trip     fps 59.4 p95 21.0 max 34 | js p50 5.0 p95 10.0 | picture ms 5.17 with-shadow 8.33 calls 217 tri 368479 w 856
+new   webkit h15 rain     fps 59.9 p95 19.0 max 24 | js p50 5.0 p95 8.0 | picture ms 6.33 with-shadow 6.33 calls 232 tri 377001 w 856
+new   webkit h15 incar    fps 60.0 p95 21.0 max 29 | js p50 6.0 p95 12.0 | picture ms 5.17 with-shadow 6.33 calls 233 tri 426159 w 856
+new   webkit h15 race     fps 60.0 p95 19.0 max 22 | js p50 4.0 p95 6.0 | picture ms 4 with-shadow 3.67 calls 35 tri 87596 w 856
+new   webkit h15 errs null

@@ -1,7 +1,7 @@
 // 👣 حياة الطفل في البيت (نسخة 186): موبايل واحد بيقرر هيعمل إيه، والاتنين بيشوفوا نفس الحاجة في نفس اللحظة.
 // خطوات المشي الحقيقية: تقليب، قعدة، حبو، سند على الكنبة، وقعة وقومة، مشي ماسك إيدكم، وبعدين لوحده.
 import * as THREE from 'three';
-import { toyFor } from './kidplay.js?v=221';
+import { toyFor } from './kidplay.js?v=222';
 
 const rnd = (a, b) => a + Math.random() * (b - a), pickW = L => { let s = L.reduce((a, b) => a + b[1], 0), k = Math.random() * s; for (const [v, w] of L) if ((k -= w) <= 0) return v; return L[0][0]; };
 const interp = (x, xs, ys) => { if (x <= xs[0]) return ys[0]; for (let i = 1; i < xs.length; i++) if (x <= xs[i]) return ys[i - 1] + (ys[i] - ys[i - 1]) * (x - xs[i - 1]) / (xs[i] - xs[i - 1]); return ys[ys.length - 1]; };
@@ -71,6 +71,7 @@ export function initKidLife(ctx, B) {
   function toGo(c, st) { if (c.busy) return false; const p = post(c), cr = B.stage() === 'crawl'; if (cr ? p === 'crawl' : p === 'stand') return true; if (cr) { if (p === 'stand') { c.play('sit', { done: () => (c.post = 'sit') }); return false; } c.play('toCrawl', { done: () => (c.post = 'crawl') }); } else c.play('up', { done: () => (c.post = 'stand') }); return false; }
   function toSit(c) { if (c.busy) return false; const p = post(c); if (p === 'sit') return true; c.play(p === 'stand' ? 'sit' : 'toSit', { done: () => (c.post = 'sit') }); return false; }
   function step(c, s, st, dt) {
+    if (s.yw !== undefined) L.yaw = c.targetYaw = s.yw;   // بتلفّ وشها للي بيلاعبها
     switch (s.a) {
       case 'go': { if (!st.p) { st.p = route(s.x, s.z); if (!st.p) return true; } if (!toGo(c)) return false; c.mode = B.stage() === 'crawl' ? 'crawl' : 'walk'; if (move(c, st.p, speed(s.run), dt)) { L.pt = 0; return true; } return false; }
       case 'sit': if (!toSit(c)) return false; c.mode = 'sit'; c.arms = s.arms || 'lap'; if (s.f) c.feel = s.f; return (st.t += dt) > (s.d || 4);

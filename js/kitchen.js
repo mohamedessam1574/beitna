@@ -1,12 +1,12 @@
 // 🍳 المطبخ بجد: تطبخ بخطوات (التلاجة ← الرخامة ← البوتاجاز)، الأكل يستوي بوقت وممكن يتحرق،
 // تغرفه في طبق وتشيله في إيدك، وتأكّل حبيبك بالمعلقة. وكمان شاي وقهوة، غطا لو نام، وببرونة للنونة.
-import { basket } from './cloth.js?v=221';
-import { phTag, phFill } from './albumph.js?v=221';
-import { K } from './kind.js?v=221';
+import { basket } from './cloth.js?v=222';
+import { phTag, phFill } from './albumph.js?v=222';
+import { K } from './kind.js?v=222';
 import * as THREE from 'three';
-import { initCare, FEED, GIVE, COVER } from './care.js?v=221';
-import { initChop } from './chop.js?v=221';
-import { grillPlate } from './bbq.js?v=221';
+import { initCare, FEED, GIVE, COVER } from './care.js?v=222';
+import { initChop } from './chop.js?v=222';
+import { grillPlate } from './bbq.js?v=222';
 
 export const DISHES = {
   eggs: { n: 'بيض مقلي', ic: '🍳', ing: ['🥚', '🧈'], chop: false, cook: 30, h: 30, food: '#f4d25a', bits: ['#ffffff', '#f0a92a'], raw: ['#f3ead8', '#f7e07a'] },

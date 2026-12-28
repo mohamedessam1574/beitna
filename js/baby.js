@@ -1,16 +1,17 @@
 // النونة: الطلب ← الحمل ← الولادة ← الاسم ← الرعاية والكبر
 import * as THREE from 'three';
-import { sfx, musicBoxNote } from './audio.js?v=221';
-import { playMini } from './minigames.js?v=221';
-import { addBody } from './bodies.js?v=221';
-import { loadGLB, onGLB } from './avatar.js?v=221';
-import { KidBody } from './kidmove.js?v=221';
-import { genesOf, monthsOf, heightOf, heightCm, teethOf } from './kidmesh.js?v=221';
-import { initKidHeart } from './kidheart.js?v=221';
-import { initKidPlay } from './kidplay.js?v=221';
-import { initKidOut } from './kidout.js?v=221';
-import { initKidLife } from './kidlife.js?v=221';
-import { initKidGuest } from './kidguest.js?v=221';
+import { sfx, musicBoxNote } from './audio.js?v=222';
+import { initLull } from './lull.js?v=222';
+import { makeBed, BED, STORIES } from './bedtime.js?v=222';
+import { addBody } from './bodies.js?v=222';
+import { loadGLB, onGLB } from './avatar.js?v=222';
+import { KidBody } from './kidmove.js?v=222';
+import { genesOf, monthsOf, heightOf, heightCm, teethOf } from './kidmesh.js?v=222';
+import { initKidHeart } from './kidheart.js?v=222';
+import { initKidPlay } from './kidplay.js?v=222';
+import { initKidOut } from './kidout.js?v=222';
+import { initKidLife } from './kidlife.js?v=222';
+import { initKidGuest } from './kidguest.js?v=222';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NAMES = { f: ['ليلى', 'مريم', 'فريدة', 'حور', 'جنى', 'ملك', 'سلمى', 'كارما'], m: ['ياسين', 'آدم', 'يوسف', 'عمر', 'مالك', 'زين', 'سليم', 'حمزة'] };
@@ -47,6 +48,7 @@ let TEACH_GAP = 120000; // دقيقتين بين كل درس والتاني لن
 
 export function initBaby(ctx) {
   const { net, world, scene, grid } = ctx;
+  let bed = null;
   const DAY = ctx.params.has('babytest') ? 60000 : 86400000;
   const PREG = DAY / 3; // الحمل بقى 8 ساعات بس (كان 3 أيام، وبعدين 24 ساعة)
   // ميعاد الولادة: الحمل الجديد بعد 8 ساعات من بدايته، والحمل القديم (3 أيام أو 24 ساعة) بيتعدل مرة واحدة يخلص بعد 8 ساعات من دلوقتي
@@ -232,6 +234,12 @@ export function initBaby(ctx) {
   const mdNet = new Proxy(net, { get: (t, p) => p === 'update' ? (path, o) => { const q = { ...o }; if (path === 'baby') { if (q.holder === 'guest0') q.holder = 'maid'; if ('gh' in q) { q.mgh = q.gh; delete q.gh; } } return t.update(path, q); } : p === 'set' ? (path, v) => path.startsWith('visit/') ? null : t.set(path, v) : p === 'tx' ? (path, f) => path.startsWith('visit/') ? Promise.resolve({ committed: false }) : t.tx(path, f) : typeof t[p] === 'function' ? t[p].bind(t) : t[p] });
   const mg = initKidGuest({ ...ctx, net: mdNet, guests: () => mdG }, { ...kgB, b: mdB, noBrain: 1, feed: () => mdV() && mdV().feeding(), rock: () => mdV() && mdV().rocking(), wants: () => mdV() && mdV().wantsKid() });
   const kd = () => kg.doing() || mg.doing();
+  // 🌙 الهدهدة والاستغماية بالإيد (lull.js، نسخة 222)
+  const lull = initLull(ctx, { g: () => b.g, name: () => nm(), char: () => ent && ent.char, low: () => (b.needs || {}).h ?? 100, stay: c => { const k = ent && ent.char; if (k && !k.inCrib && !b.holder) life.publish(c ? [{ a: 'idle', d: 60, f: 'smile', yw: +Math.atan2(c.pos.x - k.root.position.x, c.pos.z - k.root.position.z).toFixed(2) }] : [{ a: 'idle', d: 1.5, f: 'smile' }]); }, low1: () => !!(ent && !ent.char.inCrib && !b.holder && !b.seat), mine: () => b.holder === net.uid,
+    tale: () => (b.tales || 0) % STORIES.length, told: () => { net.tx('baby/tales', c => (c || 0) + 1); bump({ s: 74, f: 10 }); net.update('baby', { napUntil: now() + 90000 }); ctx.reward({ xp: 25, love: 2 }, `${nm()} نام${b.g === 'f' ? 'ت' : ''} على الحدوتة 😴`); },
+    slept: () => { bump({ s: 74 }); net.update('baby', { napUntil: now() + 90000 }); ctx.reward({ xp: 25, love: 1 }, `${nm()} نام${b.g === 'f' ? 'ت' : ''} في حضنك 😴`); careWord(); },
+    played: async stars => { bump({ f: 20 + stars * 18 }); const p = await net.tx('baby/plays', cur => (cur || 0) + 1); if ((p.value || 0) >= 3) first('laugh', `${nm()} ضحك${b.g === 'f' ? 'ت' : ''} أول ضحكة 😆`); ctx.reward({ xp: 10 + stars * 5, love: 2 }); careWord(); heart.laugh(); },
+    quit: o => { if (o.m === 'rock' && !o.done && o.k > .1) bump({ s: Math.round(o.k * 45) }); else if (o.m === 'peek' && !o.done && o.n) bump({ f: o.n * 6 }); } });
   const chairAge = () => { const m = monthsOf(ageDays()); return m >= 6 && m < 42; };
   const lowNeed = () => { const n = b.needs || {}; return Math.min(n.h ?? 100, n.s ?? 100, n.c ?? 100, n.f ?? 100); };
   // مكان البيبي جوه السرير (بيحترم لو السرير اتحرك أو اتلف)
@@ -241,7 +249,7 @@ export function initBaby(ctx) {
     scene.remove(ent.char.root); ent.char.dispose(); ent.tag.el.remove();
     world.pickables = world.pickables.filter(o => o.userData.item !== 'baby');
     delete world.items.baby; ent = null;
-    ctx.allChars().forEach(c => (c.carry = false));
+    ctx.allChars().forEach(c => (c.carry = false)); syncBed();
   }
   const V = new THREE.Vector3();
   /* البيبي زي الحقيقة (طلب محمد): متشال في الإيدين ويتحرك معاها لو قعدت أو هزّت،
@@ -258,12 +266,15 @@ export function initBaby(ctx) {
     const sp = hbone(holder, 'Bip01_Spine'); if (!sp || !holder.armIK) return false;
     if (holder._abM !== holder.model) { holder.armBones = null; holder._abM = holder.model; }   // لو الموديل اتغير، عضم الدراع يتحسب من جديد
     holder.root.updateMatrixWorld(true); sp.getWorldPosition(_c);
-    const cy = Math.cos(holder.yaw), sy = Math.sin(holder.yaw), h = c.h, W = (lx, ly, lz, out) => out.set(_c.x + lx * cy + lz * sy, _c.y + ly, _c.z - lx * sy + lz * cy);
+    const cy = Math.cos(holder.yaw), sy = Math.sin(holder.yaw), h = c.h; let W = (lx, ly, lz, out) => out.set(_c.x + lx * cy + lz * sy, _c.y + ly, _c.z - lx * sy + lz * cy);
     // الوسط ناحية الإيد اليمين والراس على كوع الشمال، وكل ما يكبر بيبعد حاجة بسيطة عن الصدر
-    const bx = .10 - h * .26, bz = .17 + h * .125, by = .15; W(bx, by, bz, c.root.position); c.yaw = c.targetYaw = holder.yaw - Math.PI / 2; c.root.rotation.set(.16, c.yaw, 0, 'YXZ'); c.heldSide = 1; c.pinned = true;
+    const lu = lull.sw(holder), sx = lu ? lu.x : 0, W0 = W, tl = sx * .13, bx = .10 - h * .26 + sx * .035, bz = .17 + h * .125, by = .15 - Math.abs(sx) * .012; W = (lx, ly, lz, out) => W0(lx, ly - (lx - bx) * tl, lz, out); W(bx, by, bz, c.root.position); c.yaw = c.targetYaw = holder.yaw - Math.PI / 2; c.root.rotation.set(.16 + tl, c.yaw, 0, 'YXZ'); c.heldSide = 1; c.pinned = true;
     const D = (lx, ly, lz) => new THREE.Vector3(lx * cy + lz * sy, ly, -lx * sy + lz * cy), busyR = holder.mode === 'feedb', back = h * .085;
     W(bx + h * .30, by - back + .02, bz + .01, _hT); holder.grab('L', _hT.clone(), D(-.85, 0, .45), D(0, 1, -.3), D(.6, -1, -.2), .3);
-    if (!busyR) { W(bx - h * .02, by - back - .03, bz + .01, _hT); holder.grab('R', _hT.clone(), D(.85, 0, .45), D(0, 1, -.3), D(-.6, -1, -.2), .3); }
+    if (!busyR) {   // الإيد اليمين تحتها، ولما يطبطب بتطلع على بطنها وتنزل بالراحة
+      W(bx - h * .02, by - back - .03, bz + .01, _hT); const k = lu ? lu.pw : 0; if (k > 0) { const q = W(bx - h * .01, by + h * .135 + lu.pat, bz + h * .03, new THREE.Vector3()); _hT.lerp(q, k); _hT.addScaledVector(D(-.10, 0, .12), Math.sin(k * Math.PI)); }
+      holder.grab('R', _hT.clone(), D(.85, 0, .45 - .1 * k), D(0, 1 - 2 * k, -.3 * (1 - k) - .5 * Math.sin(k * Math.PI)), D(-.6, -1, -.2), .3 - .15 * k);
+    }
     return true;
   }
   // قاعد على دراع اللي شايله: على جنبه الشمال ووشه ليه، دراع تحته وإيد على ضهره
@@ -277,6 +288,16 @@ export function initBaby(ctx) {
     if (holder.mode !== 'feedb' && (holder.mode === 'idle' || holder.mode === 'walk' || holder.mode === 'rock' || holder.mode === 'sing')) { const f = D(.75, 0, .5).normalize(); W(bx - .01 + h * .02, by + h * .20, bz + h * .13 + .01, _hT); holder.grab('R', _hT.clone(), D(.86, .2, -.35), D(-.55, 0, -.85), D(-.8, -.9, .1), .3); }
     return true;
   }
+  // الشيلة اتغيرت (من على الدراع لنايمة في الحضن أو العكس): بتتنقل بالراحة بدل ما تنط
+  const HE = { k: 1, s: '', h: null, p: new THREE.Vector3(), q: new THREE.Quaternion(), p0: new THREE.Vector3(), q0: new THREE.Quaternion() }, _hq = new THREE.Quaternion(), _hi = new THREE.Quaternion(), _hv = new THREE.Vector3();
+  function easeHold(c, h, dt) {
+    const s = c.cradled ? 'c' : 'h', R = c.root; _hi.setFromAxisAngle(_Z, h.yaw); R.quaternion.setFromEuler(R.rotation); if (HE.h !== h) { HE.h = h; HE.k = 1; HE.s = s; } if (HE.s !== s) { HE.s = s; HE.k = 0; HE.p0.copy(HE.p); HE.q0.copy(HE.q); }
+    if (HE.k < 1) { HE.k = Math.min(1, HE.k + dt / .9); const w = HE.k * HE.k * (3 - 2 * HE.k); _hv.copy(HE.p0).applyQuaternion(_hi).add(h.pos).add(_bh.set(0, Math.sin(w * Math.PI) * .03, 0)); R.position.lerp(_hv, 1 - w); _hq.copy(_hi).multiply(HE.q0); R.quaternion.slerp(_hq, 1 - w); R.rotation.setFromQuaternion(R.quaternion, 'YXZ'); c.yaw = c.targetYaw = R.rotation.y; }
+    const iq = _hi.clone().invert(); HE.p.copy(R.position).sub(h.pos).applyQuaternion(iq); HE.q.copy(iq).multiply(R.quaternion);
+  }
+  // بتطلع السرير وتنزل منه بنفسها: قوس بسيط بدل ما تنط من الأرض للمخدة
+  function climb(c, dt) { const q = ent.climb; if (!q) return; q.t += dt / 1.1; if (q.t >= 1) { ent.climb = null; return; } const w = S1(q.t), R = c.root; _hv.copy(R.position); R.position.lerpVectors(q.p, _hv, w); R.position.y = (q.p.y + (_hv.y - q.p.y) * S1(q.t * 1.5)) + Math.sin(q.t * Math.PI) * .07; if (q.t < .55) c.mode = q.dn ? c.mode : 'sit'; }
+  const S1 = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
   function realBaby(c, holder, st, dt) {
     realDbg.follow = 0; realDbg.sway = 0;
     // 1) متشال: البيبي بيتبع الإيدين لو الإيدين اتحركوا عن وقفة الشيل العادية (قعدة، هدهدة...)
@@ -301,14 +322,14 @@ export function initBaby(ctx) {
     }
     // 2) الهدهدة: لو حد بيهدهد قريب منه، البيبي بيتمرجح يمين وشمال بالراحة
     const all = ctx.allChars();
-    const rocker = all.find(ch => ch.mode === 'rock' && ch.root.visible && Math.hypot(ch.pos.x - c.pos.x, ch.pos.z - c.pos.z) < 1.6);
+    const lu = holder && lull.sw(holder), rocker = !lu && all.find(ch => ch.mode === 'rock' && ch.root.visible && Math.hypot(ch.pos.x - c.pos.x, ch.pos.z - c.pos.z) < 1.6);
     if (rocker && (st === 'infant' || st === 'crawl' || holder)) {
       rockT += dt;
       const w = Math.sin(rockT * 2.4);
       swayYaw = w * .16;   // بتتحط بعد ما الشخصية تتحدّث (عشان الحركة متمسحهاش)
       c.root.position.x += Math.cos(c.yaw) * w * .035; c.root.position.z -= Math.sin(c.yaw) * w * .035;
       realDbg.sway = +w.toFixed(2);
-    } else { rockT = 0; swayYaw = 0; }
+    } else { rockT = 0; swayYaw = lu ? lu.x * .05 : 0; }
     // 3) الرضاعة: ببرونة في الإيد اليمين، مايلة على بق البيبي
     const feeder = !c.seated && all.find(ch => ch.mode === 'feedb' && ch.root.visible && Math.hypot(ch.pos.x - c.pos.x, ch.pos.z - c.pos.z) < 1.8);
     if (feeder && feeder.rb && !big(st)) {
@@ -356,9 +377,9 @@ export function initBaby(ctx) {
     if (s.vis && ent._tr !== tr) { ent._tr = tr; ent.tag.el.style.transform = tr; }
   }
   function update(dt) {
-    if (!ent) return;
+    if (!ent) return; lull.update(dt);
     const st = stageOf(), c = ent.char, m = c.months, nap = b.napUntil > now();
-    if ((ent.ageT -= dt) <= 0) { ent.ageT = DAY < 1e6 ? 1 : 20; c.setDays(ageDays()); if (b.size == null && now() - (b.born || 0) > 0) { const m0 = +monthsOf(ageDays()).toFixed(1); b.size = m0; net.tx('baby/size', cur => cur == null ? m0 : undefined); } if (c.stage !== st) { c.stage = st; c.post = null; life.stop(); } dressUp(c); if (chairAge() || b.seat) play.chairOn(); else play.chairOff(); if (c.months > 22 && !ent.clips) { ent.clips = 1; const md = b.gen ? (b.g === 'm' ? b.gen.d : b.gen.m) : ctx.me()?.look?.model; md && loadGLB(md).then(g => c.setClips(g)).catch(() => (ent && (ent.clips = 0))); } }
+    if ((ent.ageT -= dt) <= 0) { ent.ageT = DAY < 1e6 ? 1 : 20; c.setDays(ageDays()); if (b.size == null && now() - (b.born || 0) > 0) { const m0 = +monthsOf(ageDays()).toFixed(1); b.size = m0; net.tx('baby/size', cur => cur == null ? m0 : undefined); } syncBed(); if (c.stage !== st) { c.stage = st; c.post = null; life.stop(); } dressUp(c); if (chairAge() || b.seat) play.chairOn(); else play.chairOff(); if (c.months > 22 && !ent.clips) { ent.clips = 1; const md = b.gen ? (b.g === 'm' ? b.gen.d : b.gen.m) : ctx.me()?.look?.model; md && loadGLB(md).then(g => c.setClips(g)).catch(() => (ent && (ent.clips = 0))); } }
     // برّه البيت معاكم
     if (out.update(dt, c, m)) { ent.wasOut = 1; play.hide(); try { heart.update(dt); } catch (e) { console.warn('kid heart', e); } c.update(dt); tagAt(c, st, ctx.place() === 'home', b.napUntil > now()); return; }
     if (ent.wasOut) { ent.wasOut = 0; const w = ctx.me(), f = grid.nearestFree(w.pos.x + .6, w.pos.z + .3, 2) || [w.pos.x, w.pos.z]; life.put(f[0], f[1], w.yaw); c.root.visible = shown; c.snap = true; c.post = 'stand'; c.napping = false; c.sleepy = false; c.recline = 0; c.root.rotation.set(0, c.yaw, 0); c.lastP.set(1e9, 0, 0); if (stageOf() === 'crawl') c.post = 'sit'; if (!shown) return; }
@@ -367,11 +388,11 @@ export function initBaby(ctx) {
     ctx.allChars().forEach(ch => (ch.carry = ch === holder)); if (gst) gst.walkers().forEach(ch => (ch.carry = ch === holder));
     const seat = !!(b.seat && !holder && play.chair), wasSeat = c.seated; c.seated = seat;
     const wasHeld = c.held, wasCrib = c.inCrib; c.held = !!holder; c.inCrib = !holder && !seat && (st === 'infant' || !!b.bed); c.cradled = c.hip = false; c.pinned = false; c.root.rotation.x = 0;
-    if (!holder) { c.pelv = null; c.lap = c.lifted = false; c.shy = 0; c.heldSide = 1; } let free = false; if (!holder) try { free = kg.free(c, dt) || mg.free(c, dt); } catch (e) { console.warn('kid guest', e); }
+    if (!holder || !nap && !lull.rocking(holder)) c.cradleNap = 0; if (!holder) { c.pelv = null; c.lap = c.lifted = false; c.shy = 0; c.heldSide = 1; } let free = false; if (!holder) try { free = kg.free(c, dt) || mg.free(c, dt); } catch (e) { console.warn('kid guest', e); }
     if (holder) {
       c.mode = nap ? 'sleep' : 'lie'; life.update(dt, c, true); const y = holder.yaw; (c.was ||= new THREE.Vector3()).copy(c.root.position); c.root.position.set(holder.pos.x + Math.sin(y) * .3, holder.pos.y + 1.05, holder.pos.z + Math.cos(y) * .3);
       let gp = false; try { gp = kg.pose(c, holder, m, nap, dt) || mg.pose(c, holder, m, nap, dt); } catch (e) { console.warn('kid guest', e); c.pelv = null; }
-      if (gp) { } else if (holder.rb) { if (m < 6.5 || (nap && m < 15)) c.cradled = placeCradle(c, holder); else c.hip = placeHip(c, holder); } if (!gp && !c.cradled && !c.hip) c.cradled = m < 6.5; realDbg.cradle = c.cradled;
+      if (gp) { } else if (holder.rb) { lull.body(holder, dt); if (m < 6.5 || (nap && m < 15) || (lull.rocking(holder) && m < 40) || (nap && c.cradleNap)) c.cradled = placeCradle(c, holder); else c.hip = placeHip(c, holder); if (lull.rocking(holder)) c.cradleNap = 1; easeHold(c, holder, dt); } if (!gp && !c.cradled && !c.hip) c.cradled = m < 6.5; realDbg.cradle = c.cradled;
       if (!(kd()?.ph === 'put' && !b.holder)) life.put(holder.pos.x + Math.sin(y) * .5, holder.pos.z + Math.cos(y) * .5, y);
     } else if (free) {
       if (wasHeld) { c.snap = true; c.lastP.set(1e9, 0, 0); } const pl = life.L.plan; life.L.plan = null; if (pl && pl.cry) life.L.plan = null;
@@ -381,16 +402,17 @@ export function initBaby(ctx) {
     } else {
       if (wasSeat) { c.snap = true; c.post = 'stand'; c.lastP.set(1e9, 0, 0); c.root.rotation.set(0, c.yaw, 0); play.hideDish(); }
       if (wasHeld) { c.snap = true; c.roll = 0; c.flip = 0; c.post = kd()?.ph === 'put' || b.gh?.ph === 'put' && now() - b.gh.t < 4000 || b.mgh?.ph === 'put' && now() - b.mgh.t < 4000 ? (st === 'crawl' ? 'sit' : 'stand') : null; c.lastP.set(1e9, 0, 0); }
-      if (wasCrib && !c.inCrib) { const sp = world.items.crib.spots[0], f = grid.nearestFree(sp.ax, sp.az, 1.5) || [sp.ax, sp.az]; life.put(f[0], f[1], Math.PI); c.post = null; c.snap = true; }
+      if (bed && wasCrib !== undefined && wasCrib !== c.inCrib && c.root.visible && Math.hypot(c.root.position.x - world.items.crib.x, c.root.position.z - world.items.crib.z) < 1.9) ent.climb = { t: 0, p: c.root.position.clone(), dn: !c.inCrib }; if (wasCrib && !c.inCrib) { const sp = world.items.crib.spots[0], f = grid.nearestFree(sp.ax, sp.az, 1.5) || [sp.ax, sp.az]; life.put(f[0], f[1], Math.PI); c.post = null; c.snap = true; }
       life.update(dt, c, false); { const P = life.L.plan, s = P && P.s[P.i]; play.toy(c, s && s.a === 'sit' && s.toy && c.mode === 'sit' && !c.busy ? s.toy : null, P ? P.st.t || 0 : 0, dt); }
       if (c.inCrib) {
-        const crib = world.items.crib, up = c.mode === 'sit'; const [bx, bz] = cribAt(up ? .1 : c.h * .10, 0); c.root.position.set(bx, .47, bz); c.yaw = c.targetYaw = -Math.PI / 2 + (crib.ry || 0) + (up ? Math.PI / 2 : 0); c.root.rotation.y = c.yaw;
+        const crib = world.items.crib, up = c.mode === 'sit'; const [bx, bz] = cribAt(up ? .1 : bed ? Math.min(.13, .87 - .10 - c.h * .53) : c.h * .10, bed ? BED.lz : 0); c.root.position.set(bx, bed ? BED.y + .01 : .47, bz); c.tuck = !!bed && !up; if (bed) bed.G.userData.duvet.visible = bed.G.userData.fold.visible = !!ent.climb; c.yaw = c.targetYaw = -Math.PI / 2 + (crib.ry || 0) + (up ? Math.PI / 2 : 0); c.root.rotation.y = c.yaw; if (bed) climb(c, dt);
         if (b.bed && !nap && !holder) { ent.wake = (ent.wake || 0) + dt; if (ent.wake > 150 && net.uid === [net.uid, ...ctx.onlineUids()].sort()[0]) { ent.wake = 0; net.update('baby', { bed: null }); } } else ent.wake = 0;
-      } else { const L = life.L; c.root.position.set(L.x + L.ex + (c.nud ? c.nud.x : 0), life.floor(L.x, L.z), L.z + L.ez + (c.nud ? c.nud.z : 0)); }
+      } else { const L = life.L; c.root.position.set(L.x + L.ex + (c.nud ? c.nud.x : 0), life.floor(L.x, L.z), L.z + L.ez + (c.nud ? c.nud.z : 0)); c.tuck = false; if (bed) bed.G.userData.duvet.visible = bed.G.userData.fold.visible = true; if (ent.climb) climb(c, dt); }
       if ((ent.trickT -= dt) <= 0) { ent.trickT = 16 + Math.random() * 24; if (!nap && lowNeed() >= 22 && net.uid === [net.uid, ...ctx.onlineUids()].sort()[0]) doTrick(); }
     }
     ent.x = life.L.x; ent.z = life.L.z; if (c.inCrib) { ent.x = world.items.crib.x; ent.z = world.items.crib.z + .7; }
     try { heart.update(dt); } catch (e) { console.warn('kid heart', e); }
+    let who = holder; if (!holder) for (const ch of ctx.allChars()) if (lull.body(ch, dt)) who = ch; lull.kid(c, who, dt);
     try { realBaby(c, holder, st, dt); } catch (e) { console.warn('baby real', e); }
     c.update(dt);
     if (swayYaw) c.root.rotation.y += swayYaw;
@@ -416,7 +438,7 @@ export function initBaby(ctx) {
     a.push({ id: 'sing', label: 'غنّيل' + them() + ' 🎵' });
     return a;
   }
-  function goToBaby(then) {
+  function goToBaby(then, far = .55) {
     if (!ent) return;
     if (b.holder === net.uid) return then();
     if (kg.on()) return kg.take(then); if (mg.on()) return mg.take(then);   // مع ضيف: ناخدها منه الأول
@@ -424,7 +446,7 @@ export function initBaby(ctx) {
     let x = ent.x, z = ent.z;
     if ((stageOf() === 'infant' || b.bed) && !b.holder) { const sp = world.items.crib.spots[0]; x = sp.ax; z = sp.az; }
     else { if (!b.holder && !(b.napUntil > now()) && lowNeed() >= 22 && life.hand == null) life.publish([{ a: 'idle', d: 6, f: 'smile' }]);   // بتقف تستناك وانت رايحلها
-      const dx = m.pos.x - x, dz = m.pos.z - z, L = Math.hypot(dx, dz) || 1; x += dx / L * .55; z += dz / L * .55; }
+      const dx = m.pos.x - x, dz = m.pos.z - z, L = Math.hypot(dx, dz) || 1; x += dx / L * far; z += dz / L * far; }
     ctx.walkTo(x, z, () => { m.face(ent.char.root.position.x, ent.char.root.position.z); then(); });
   }
   const bump = (patch) => net.tx('baby/needs', cur => { cur = cur || { h: 50, s: 50, c: 50, f: 50, t: now() }; const o = { ...cur }; for (const k in patch) o[k] = Math.max(0, Math.min(100, (o[k] || 0) + patch[k])); return o; });
@@ -468,22 +490,29 @@ export function initBaby(ctx) {
     if (id === 'cloth') return goToBaby(() => busyAct('change', 3, () => { net.set('baby/size', +(monthsOf(ageDays()) + .1).toFixed(1)); if (ent) ent.ageT = 0; bump({ c: 10, f: 10 }); ctx.reward({ xp: 10, love: 1 }, `${nm()} ${b.g === 'f' ? 'كبرت ولبست' : 'كبر ولبس'} مقاس أكبر 👗`); }));
     if (id === 'bathe') return goToBaby(() => { sfx('splash'); busyAct('bathe', 5, () => { bump({ c: 55, f: 5 }); sfx('giggle'); ctx.reward({ xp: 12, love: 1 }, 'حمّام دافي 🛁'); careWord(); }); });
     if (id === 'sing') return goToBaby(() => { sfx('lullaby'); busyAct('sing', 4, () => { bump({ s: 10, f: 12 }); ctx.reward({ xp: 8, love: 1 }); careWord(); }); });
-    if (id === 'rock') return goToBaby(async () => {
-      if (!big(stageOf())) net.update('baby', { holder: net.uid, bed: null, seat: null });
-      ctx.setBusy(true); const r = await playMini('rock'); ctx.setBusy(false);
-      if (r.quit) return;
-      bump({ s: 20 + r.stars * 18 });
-      if (r.stars) { net.update('baby', { napUntil: now() + 90000 }); ctx.toast(`${nm()} نام${b.g === 'f' ? 'ت' : ''} 😴💤`); }
-      ctx.reward({ xp: 10 + r.stars * 5, love: 1 }); careWord();
-    });
-    if (id === 'play') return goToBaby(async () => {
-      ctx.setBusy(true); const r = await playMini('peek'); ctx.setBusy(false);
-      if (r.quit) return;
-      bump({ f: 20 + r.stars * 18 });
-      const plays = await net.tx('baby/plays', cur => (cur || 0) + 1);
-      if ((plays.value || 0) >= 3) first('laugh', `${nm()} ضحك${b.g === 'f' ? 'ت' : ''} أول ضحكة 😆`);
-      ctx.reward({ xp: 10 + r.stars * 5, love: 2 }); careWord(); heart.laugh();
-    });
+    if (id === 'rock' && big(stageOf())) return bedStory();
+    if (id === 'rock') return goToBaby(() => { if (b.napUntil > now()) return ctx.toast(`${nm()} نايم${b.g === 'f' ? 'ة' : ''} خلاص 😴`); if (!big(stageOf())) net.update('baby', { holder: net.uid, bed: null, seat: null }); lull.start('rock'); });
+    if (id === 'play') return goToBaby(() => { if (b.napUntil > now()) return ctx.toast(`${nm()} نايم${b.g === 'f' ? 'ة' : ''}، سيب${them()} لما ${b.g === 'f' ? 'تصحى' : 'يصحى'} 😴`); if (b.holder === net.uid && stageOf() !== 'infant') { net.update('baby', { holder: null, bed: null }); m.carry = false; } else if (b.holder === net.uid) return ctx.toast('حطّها في السرير الأول، عشان إيديك تبقى فاضية'.replace('حطّها', b.g === 'f' ? 'حطّها' : 'حطّه')); setTimeout(() => lull.start('peek'), 250); }, 1.06);
+  }
+  /* ---------------- سرير كبير وحدوتة (نسخة 222) ---------------- */
+  // من سن الطفل سرير القضبان بيتبدل بسرير بمخدة ولحاف، في نفس المكان اللي إنتوا حاطينه فيه
+  function syncBed() {
+    const it = world.items.crib; if (!it || !it.obj) return; const want = b.stage === 'baby' && !!ent && big(stageOf()); if (want === !!bed && (!bed || bed.g === b.g)) return;
+    const e = Object.values(world.movables).find(e => e.it === it); if (!e) return;
+    if (bed) { it.obj.remove(bed.G); world.pickables = world.pickables.filter(o => !bed.M.includes(o)); for (const o of bed.old) it.obj.add(o); bed = null; }
+    if (want) { const G = makeBed(b.g), M = [], old = [...it.obj.children]; for (const o of old) it.obj.remove(o); G.traverse(o => { if (o.isMesh) { M.push(o); o.userData.item = 'crib'; o.userData.mov = e.key; world.pickables.push(o); } }); it.obj.add(G); bed = { G, M, old, g: b.g }; }
+    e.def.spots = bed ? [{ az: .9 }, { ax: -.34, az: .92, px: -.34, pz: .20, py: .47, ry: .62 }] : [{ az: .9 }]; it.name = bed ? `سرير ${nm()} 🛏️` : 'سرير النونة 👶'; world.moveItem(e.key, e.x, e.z, e.ry); syncCrib();
+  }
+  let flowB = 0;
+  function bedStory() {
+    if (!ent || !bed) return; const m = ctx.me(), it = world.items.crib, tok = ++flowB, L = (lx, lz) => { const [x, z] = cribAt(lx, lz); return grid.nearestFree(x, z, .8) || [x, z]; };
+    if (b.napUntil > now()) return ctx.toast(`${nm()} نايم${b.g === 'f' ? 'ة' : ''} خلاص 😴`); const K = L(.42, .86); if (!b.bed) { life.publish([{ a: 'go', x: +K[0].toFixed(2), z: +K[1].toFixed(2), run: 1 }, { a: 'idle', d: 8, f: 'smile' }]); ctx.bubble(ent.char, 'احكيلي حدوتة 📖'); }
+    const W = L(-.34, 1.25); let t = 0, ar = 0; ctx.walkTo(W[0], W[1], () => { ar = 1; m.face(it.x, it.z); });
+    const iv = setInterval(() => {
+      t += .2; if (tok !== flowB || !ent || ctx.place() !== 'home' || t > 32 || (ar && m.path && m.path.length)) return clearInterval(iv); if (!ar) return;
+      const d = Math.hypot(life.L.x - K[0], life.L.z - K[1]); if (!b.bed && (d < .45 || t > 15)) net.update('baby', { bed: true, seat: null }); if (!b.bed || !ent.char.inCrib || ent.climb) return;
+      clearInterval(iv); life.publish([{ a: 'lie', r: 0, d: 150 }]); ctx.sitAt('crib', 1, 'sit'); let n = 0; const iv2 = setInterval(() => { if (tok !== flowB || ++n > 60) return clearInterval(iv2); if (m.pose && m.mode === 'sit' && ctx.state().obj === 'crib') { clearInterval(iv2); setTimeout(() => m.pose && lull.start('story'), 700); } }, 150);
+    }, 200);
   }
   /* ---------------- التعليم والمهارات ---------------- */
   const lockTxt = st => {
@@ -579,9 +608,9 @@ export function initBaby(ctx) {
   function syncCrib() {
     const crib = world.items.crib; if (!crib) return;
     if (b.stage === 'pregnant') crib.actions = [{ id: 'prep', label: 'جهّزوا أوضة النونة 🧸' }];
-    else if (b.stage === 'baby') crib.actions = [{ id: 'babymenu', label: 'شوف النونة 👶' }];
+    else if (b.stage === 'baby') crib.actions = [...(bed ? [{ id: 'story', label: `احكيل${them()} حدوتة ونيّم${them()} 📖` }] : []), { id: 'babymenu', label: bed ? `شوف ${nm()} 👧` : 'شوف النونة 👶' }];
     else crib.actions = [{ id: 'soon', label: 'النونة لسه مجتش… افتح 👶 من الزراير', disabled: true }];
-    crib.actions = [...crib.actions, mobUntil > now() ? { id: 'mobile', label: 'وقّف مزيكا المعلّقة 🔇' } : { id: 'mobile', label: 'شغّل مزيكا المعلّقة 🎶' }];
+    if (!bed) crib.actions = [...crib.actions, mobUntil > now() ? { id: 'mobile', label: 'وقّف مزيكا المعلّقة 🔇' } : { id: 'mobile', label: 'شغّل مزيكا المعلّقة 🎶' }];
   }
   /* ---------------- المعلّقة (نسخة 141، طلب محمد) ----------------
      بتلف بالراحة على طول، ولما حد يشغّلها بتلف أسرع وبتطلع مزيكا علبة موسيقى هادية لمدة 4 دقايق،
@@ -631,6 +660,7 @@ export function initBaby(ctx) {
   }
   function crib(actionId) {
     const it = world.items.crib;
+    if (actionId === 'story') return bedStory();
     if (actionId === 'babymenu') return ctx.openBabyPanel();
     if (actionId === 'mobile') return toggleMobile();
     if (actionId === 'prep') return ctx.walkTo(it.spots[0].ax, it.spots[0].az, () => { const m = ctx.me(); m.face(it.x, it.z); m.act('clean'); m.tag.emo.textContent = '🧸'; setTimeout(() => { m.mode = 'idle'; m.tag.emo.textContent = ''; pregTask('prep', 'أوضة النونة بقت تحفة 🧸 +5 ❤️', { coins: 20, xp: 25, love: 5 }); }, 3000); });
@@ -741,5 +771,5 @@ export function initBaby(ctx) {
     maidUpd: o => net.update('baby', o), maidFeed: () => bump({ h: 65, f: 6 }), maidBump: o => bump(o), maidNap: () => net.update('baby', { napUntil: now() + 90000 }),
     maidLearn: () => { const d = new Date(now()).toISOString().slice(0, 10); net.tx('baby/know/maid_سعاد', cur => cur && cur.v === d ? undefined : { n: Math.min(9, (cur?.n || 0) + 1), v: d }); }, mg,
   };
-  return { ...maid, kidMonths: () => monthsOf(ageDays()), outWith: () => out.on && !out.gm(), atGran: () => (out.gm() ? out.gm().w : null), toGran: w => out.stayAt(w), fromGran: () => out.take(), granBack: () => out.back(), granTill: () => out.gm()?.until, realDbg: () => realDbg, life, get ent() { return ent; }, update: dt => { try { updateMobile(dt); } catch (e) { console.warn('mobile', e); } (shown || (out.on || (ent && ent.wasOut))) && update(dt); }, guest: kg, goOut: alone => { if (kg.isGuest() && !(alone && ctx.onlineUids().length)) kg.drop(); if (b.holder === 'maid') net.update('baby', { holder: null }); out.leave(alone); if (ent) ent.tag.el.classList.toggle('hide', !shown && !out.on); }, outRow: () => b.stage === 'baby' && ent ? `<label style="display:flex;align-items:center;gap:8px;margin:0 2px 10px;font-weight:800"><input type="checkbox" id="tripKid" ${b.stay ? '' : 'checked'} style="width:20px;height:20px"> ${esc(nm())} ${b.g === 'f' ? 'جاية' : 'جاي'} معاكم ${monthsOf(ageDays()) < 30 ? 'بعربيته' + (b.g === 'f' ? 'ا' : '') : ''} 👶</label>` : '', outSet: v => net.set('baby/stay', v ? null : 1), out, act, crib, panel, setVisible, get stage() { return b.stage; }, get info() { return b.stage === 'baby' && ent ? { name: nm(), g: b.g, st: stageOf() } : null; } };
+  return { ...maid, lull, kidMonths: () => monthsOf(ageDays()), outWith: () => out.on && !out.gm(), atGran: () => (out.gm() ? out.gm().w : null), toGran: w => out.stayAt(w), fromGran: () => out.take(), granBack: () => out.back(), granTill: () => out.gm()?.until, realDbg: () => realDbg, life, get ent() { return ent; }, update: dt => { try { updateMobile(dt); } catch (e) { console.warn('mobile', e); } (shown || (out.on || (ent && ent.wasOut))) && update(dt); }, guest: kg, goOut: alone => { if (kg.isGuest() && !(alone && ctx.onlineUids().length)) kg.drop(); if (b.holder === 'maid') net.update('baby', { holder: null }); out.leave(alone); if (ent) ent.tag.el.classList.toggle('hide', !shown && !out.on); }, outRow: () => b.stage === 'baby' && ent ? `<label style="display:flex;align-items:center;gap:8px;margin:0 2px 10px;font-weight:800"><input type="checkbox" id="tripKid" ${b.stay ? '' : 'checked'} style="width:20px;height:20px"> ${esc(nm())} ${b.g === 'f' ? 'جاية' : 'جاي'} معاكم ${monthsOf(ageDays()) < 30 ? 'بعربيته' + (b.g === 'f' ? 'ا' : '') : ''} 👶</label>` : '', outSet: v => net.set('baby/stay', v ? null : 1), out, act, crib, panel, setVisible, get stage() { return b.stage; }, get info() { return b.stage === 'baby' && ent ? { name: nm(), g: b.g, st: stageOf() } : null; } };
 }

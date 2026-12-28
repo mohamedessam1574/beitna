@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as T from './textures.js?v=221';
-import { sinkTop } from './sink.js?v=221';
-import { makeLine, foldTable } from './cloth.js?v=221';
-import { washerObj } from './wash.js?v=221';
-import { flowerBed } from './garden.js?v=221';
-import { bbqObj } from './bbq.js?v=221';
+import * as T from './textures.js?v=222';
+import { sinkTop } from './sink.js?v=222';
+import { makeLine, foldTable } from './cloth.js?v=222';
+import { washerObj } from './wash.js?v=222';
+import { flowerBed } from './garden.js?v=222';
+import { bbqObj } from './bbq.js?v=222';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -646,7 +646,7 @@ export function buildWorld(scene, grid) {
   [[-.4, -.72, 0], [.4, -.72, 0], [-.4, .72, Math.PI], [.4, .72, Math.PI]].forEach(([dx, dz, r]) => { const c = F.chair(); c.userData.mv = 1; c.userData.z0 = dz; c.position.set(dx, 0, dz); c.rotation.y = r; dt.add(c); });
   add(dt, 3.6, 3.2, 0, [1.7, 1.9], {   // الكراسي محسوبة: محدش يعدي من وسطها (نسخة 151)
     id: 'table', name: 'السفرة', actions: [{ id: 'sit', label: 'اقعد على السفرة' }, { id: 'dine', label: 'اتغدّى' }],
-    spots: [{ ax: -1.15, az: -.85, px: -.4, pz: -.72, py: .48, ry: 0 }, { ax: 1.15, az: .85, px: .4, pz: .72, py: .48, ry: Math.PI }],   // بيدخل على الكرسي من الجنب مش من ضهره
+    spots: [{ ax: -1.15, az: -.85, px: -.4, pz: -.72, py: .48, ry: 0 }, { ax: 1.15, az: .85, px: .4, pz: .72, py: .48, ry: Math.PI }, { ax: -1.15, az: .85, px: -.4, pz: .72, py: .48, ry: Math.PI }],   // بيدخل على الكرسي من الجنب مش من ضهره
   });
   const kl = new THREE.Group(); cyl(kl, .01, .01, 1.0, M('#333'), 0, 1.6, 0, 4);
   const kshade = cyl(kl, .25, .1, .2, M('#2f2f2f'), 0, 1.45, 0, 16);
@@ -971,7 +971,7 @@ function placeShopItem0(world, id) {
   }
   if (id === 'car' && world.loadProp) {
     const g = new THREE.Group();
-import('./car.js?v=221').then(m => { const c = world.myCar = m.buildCar({ color: '#8f1d22' }); g.add(c.root); world.dressCar && world.dressCar(); world.lookCar && world.lookCar(); c.root.traverse(o => { if (o.isMesh) { o.userData.item = 'car'; world.pickables.push(o); } }); });   // عربيتكم الحقيقية (نسخة 154)
+import('./car.js?v=222').then(m => { const c = world.myCar = m.buildCar({ color: '#8f1d22' }); g.add(c.root); world.dressCar && world.dressCar(); world.lookCar && world.lookCar(); c.root.traverse(o => { if (o.isMesh) { o.userData.item = 'car'; world.pickables.push(o); } }); });   // عربيتكم الحقيقية (نسخة 154)
     box(g, 1.7, .02, 3.6, M('#333'), 0, 0, 0, false).visible = false;
     add(g, 12.3, 12.8, Math.PI, [2.1, 4.9], { id: 'car', name: 'العربية 🚗', actions: [{ id: 'drive', label: 'اركب 🚗' }, { id: 'garage', label: 'الجراج' }], spots: [{ ax: 1.4, az: 0, px: .4, pz: -.1, py: .3, ry: 0 }] });
     return;

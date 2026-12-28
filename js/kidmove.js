@@ -1,7 +1,7 @@
 // 🚼 حركة الطفل زي الحقيقة (نسخة 186): كل وضعية متحسوبة بمقاس جسمه في السن ده، والإيدين والرجلين بيلزقوا في الأرض أو الكنبة فعلًا.
 // التقليب، القعدة، الحبو، الوقوف سنّد، المشي المتطوّح، الوقعة والقومة. ومن سن سنتين ونص بيمشي زي الكبار (نفس حركاتهم على مقاسه).
 import * as THREE from 'three';
-import { KidMesh, loadKid, monthsOf, heightOf } from './kidmesh.js?v=221';
+import { KidMesh, loadKid, monthsOf, heightOf } from './kidmesh.js?v=222';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion(), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, ss = t => { t = clamp(t); return t * t * (3 - 2 * t); }, TAU = Math.PI * 2;
 const angLerp = (a, b, k) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return a + d * k; };
@@ -193,7 +193,8 @@ export class KidBody {
     const m = this.months, md = this.mode, mv = this.spd > .05 && !this.held, S = this.sl; let rate = 7;
     if (this.rl) { const r = this.rl; r.t += dt; const k = ss(r.t / r.d); this.roll = lerp(r.a, r.b, k); if (r.t >= r.d) this.rl = null; }
     if (this.held) { rate = 6; this.cradled ? this.cradled_(P) : this.lap ? this.onLap(P) : this.lifted ? this.hanging(P) : this.onHip(P); return rate; }
-    if (md === 'sleep' || md === 'nap') { if ((S.t -= dt) <= 0) { S.t = 24 + Math.random() * 30; S.roll = Math.abs(S.roll) > .5 ? 0 : (Math.random() < .5 ? 1 : -1) * 1.45; S.head = (Math.random() - .5) * 1.1; } this.roll += (S.roll - this.roll) * (1 - Math.exp(-dt * 1.3)); this.lying(P, this.roll, { arms: Math.abs(S.roll) < .5 ? 'up' : 'none', head: S.head || .4, flip: this.flip || 0 }); this.twitch(P, dt); return 2.4; }
+    if (md === 'sleep' || md === 'nap') { if ((S.t -= dt) <= 0) { S.t = 24 + Math.random() * 30; S.roll = Math.abs(S.roll) > .5 ? 0 : (Math.random() < .5 ? 1 : -1) * 1.45; S.head = (Math.random() - .5) * 1.1; } this.roll += (S.roll - this.roll) * (1 - Math.exp(-dt * 1.3)); this.lying(P, this.roll, { arms: Math.abs(S.roll) < .5 && !this.tuck ? 'up' : 'none', head: S.head || .4, flip: this.flip || 0 }); this.twitch(P, dt); return 2.4; }
+    if (md === 'lie' && this.tuck) { this.lying(P, 0, { arms: 'none', head: .55 + Math.sin(this.t * .4) * .12 }); return 3; }   // في سريرها الكبير متغطية وبتسمع
     if (md === 'lie') { const p = clamp((Math.abs(this.roll) - 2.4) / .7) * clamp((m - 2.5) / 2.5); this.lying(P, this.roll, { kick: 1 - clamp(Math.abs(this.roll) / 1.2) * .7, arms: this.toy ? 'play' : Math.sin(this.t * .13) > .2 ? 'play' : 'up', prop: p, head: Math.sin(this.t * .5) * .4 * (1 - clamp(Math.abs(this.roll))), flip: this.flip || 0 }); return this.rl ? 9 : 5; }
     if (md === 'crawl') { if (mv || this.still < .5) { this.crawling(P); return 12; } this.sitting(P, { arms: this.arms || 'lap' }); return 5; }
     if (md === 'seat') { this.sitting(P, { arms: this.arms || 'lap', legs: 'hang', lean: this.recline ? -this.recline : 0 }); if (this.kick) for (const l of P.l) l.t.addScaledVector(V(0, .18, 1), this.L.ll * .30); return 6; }   // كرسي الأكل أو عربية الأطفال
@@ -287,9 +288,9 @@ export class KidBody {
 
   /* ---------------- الوش ---------------- */
   doFace(dt, feel) {
-    const slp = this.mode === 'sleep' || this.mode === 'nap' || !!this.napping, F = this.face, f = feel || (slp ? 'sleep' : this.feel), t = this.t; let T = { smile: 0, open: 0, cry: 0, sad: 0, wow: 0, flush: 0, blink: 0 };
+    const slp = this.mode === 'sleep' || this.mode === 'nap' || !!this.napping, F = this.face, f = slp ? feel || 'sleep' : this.lf || feel || this.feel, t = this.t; let T = { smile: 0, open: 0, cry: 0, sad: 0, wow: 0, flush: 0, blink: 0 };
     if (f === 'smile' || f === 'happy') { T.smile = .8; T.open = .10; } else if (f === 'laugh') { T.smile = 1; T.open = .45 + Math.sin(t * 9) * .15; } else if (f === 'cry') { T.cry = .85 + Math.sin(t * 3.2) * .15; T.flush = 1; T.open = Math.max(0, Math.sin(t * 1.6)) * .2; } else if (f === 'sad') { T.sad = .8; T.flush = .2; } else if (f === 'wow') { T.wow = 1; T.open = .25; } else if (f === 'open') { T.open = .62; } else if (f === 'eat') { T.open = Math.max(0, Math.sin(t * 7)) * .35; } else if (f === 'talk') { T.open = Math.max(0, Math.sin(t * 13)) * .45 * (Math.sin(t * 3.1) > -.4 ? 1 : 0); T.smile = .3; } else if (!slp) T.smile = .22 + Math.sin(t * .31) * .12;
-    if (slp) { T.blink = 1; T.open = Math.sin(t * .23) > .5 ? .14 : 0; } else { this.blinkT -= dt; if (this.blinkT < .13) T.blink = 1; if (this.blinkT < 0) this.blinkT = 2 + Math.random() * 4; if (f === 'cry') T.blink = Math.max(T.blink, .35); if (this.sleepy) T.blink = Math.max(T.blink, .45 + Math.sin(t * .8) * .2); }
+    if (slp) { T.blink = 1; T.open = Math.sin(t * .23) > .5 ? .14 : 0; } else { this.blinkT -= dt; if (this.blinkT < .13) T.blink = 1; if (this.blinkT < 0) this.blinkT = 2 + Math.random() * 4; if (f === 'cry') T.blink = Math.max(T.blink, .35); if (this.sleepy) T.blink = Math.max(T.blink, .45 + Math.sin(t * .8) * .2); if (this.lidK) T.blink = Math.max(T.blink, this.lidK); }
     for (const k in T) F[k] = (F[k] || 0) + (T[k] - (F[k] || 0)) * (1 - Math.exp(-dt * (k === 'blink' ? 32 : k === 'open' ? 18 : 7))); this.k.setFace(F);
   }
 
@@ -300,9 +301,9 @@ export class KidBody {
     this.blanket = new THREE.Mesh(bg, new THREE.MeshStandardMaterial({ map: t, color: this.g === 'm' ? '#cfe6f8' : '#fbdbe6', roughness: 1, side: THREE.DoubleSide })); this.blanket.castShadow = true; this.blanket.visible = false; this.blanket.name = 'babyBlanket'; this.root.add(this.blanket);
   }
   doBlanket() {
-    const on = this.inCrib && !this.held && this.mode === 'sleep' && !!this.k; this.blanket.visible = on; if (!on || (this._bn = (this._bn || 0) + 1) % 2) return;
+    const on = this.inCrib && !this.held && (this.mode === 'sleep' || (this.tuck && this.mode === 'lie')) && !!this.k; this.blanket.visible = on; if (!on || (this._bn = (this._bn || 0) + 1) % 2) return;
     const h = this.h, bi = this.k.M.bi, B = this.k.bones, bl = []; const add = (n, r) => { const p = B[bi[n]].position; bl.push([p.x, p.y + r, p.z, r]); }; add('Spine1', .13 * h); add('Spine', .13 * h); add('Pelvis', .13 * h); const mid = (m, n, r) => { const p = B[bi[m]].position, q = B[bi[n]].position; bl.push([(p.x + q.x) / 2, (p.y + q.y) / 2 + r, (p.z + q.z) / 2, r]); }; for (const s of SD) { add(s + 'Thigh', .10 * h); mid(s + 'Thigh', s + 'Calf', .095 * h); add(s + 'Calf', .085 * h); mid(s + 'Calf', s + 'Foot', .075 * h); add(s + 'Foot', .07 * h); add(s + 'Toe0', .06 * h); }
-    const br = Math.sin(this.t * TAU * .42) * .004, a = this.blanket.geometry.attributes.position.array, b0 = this.bb, W = h * .68, L = h * .74, z0 = B[bi.Spine2].position.z, n = 17, rows = 19;
+    const br = Math.sin(this.t * TAU * .42) * .004, a = this.blanket.geometry.attributes.position.array, b0 = this.bb, W = this.tuck ? Math.min(.58, h * .68) : h * .68, L = h * .74, z0 = B[bi.Spine2].position.z, n = 17, rows = 19;
     for (let i = 0; i < a.length; i += 3) { const x = b0[i] * W, z = z0 + (b0[i + 2] + .5) * L; let y = 0; for (const [bx, by, bz, r] of bl) { const k = Math.exp(-((x - bx) ** 2 + (z - bz) ** 2) / (r * r * 2.2)); if (by * k > y) y = by * k; } a[i] = x; a[i + 1] = Math.max(.012, y + .012 + br); a[i + 2] = z; }
     const T = this._bt || (this._bt = new Float32Array(n * rows)); for (let q = 0; q < 2; q++) { for (let r = 0; r < rows; r++) for (let c = 0; c < n; c++) { let s = 0, k = 0; for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) { const R = r + y, C = c + x; if (R < 0 || C < 0 || R >= rows || C >= n) continue; s += a[(R * n + C) * 3 + 1]; k++; } T[r * n + c] = s / k; } for (let i = 0; i < n * rows; i++) a[i * 3 + 1] = Math.max(T[i], a[i * 3 + 1] * .6 + T[i] * .4); }
     this.blanket.geometry.attributes.position.needsUpdate = true; this.blanket.geometry.computeVertexNormals();

@@ -1,5 +1,5 @@
 // ألعاب ضد بعض: XO، مين أسرع، حجرة ورقة مقص (أونلاين أو ضد الكمبيوتر)
-import { sfx } from './audio.js?v=221';
+import { sfx } from './audio.js?v=222';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const TYPES = {
@@ -62,9 +62,9 @@ export function initVersus(ctx) {
   }
 
   function openMenu() {
-    const p = ctx.partner();
+    const p = ctx.partner(), hand = ctx.duel && ctx.duel() && ctx.duel().can();
     overlay(`<h3>🎮 ألعاب</h3><p class="vs-sub">${p ? `هتلعب مع <b>${esc(p.name)}</b> ❤️` : 'حبيبك مش أونلاين، هتلعب مع الكمبيوتر 🤖'}</p>
-      <div class="vs-list">${(ctx.extras || []).map((t, i) => `<button data-xt="${i}" class="hot"><span>${t.icon}</span>${t.name}</button>`).join('')}${Object.entries(TYPES).map(([k, t]) => `<button data-t="${k}"><span>${t.icon}</span>${t.name}</button>`).join('')}</div>
+      <div class="vs-list">${(ctx.extras || []).map((t, i) => `<button data-xt="${i}" class="hot"><span>${t.icon}</span>${t.name}</button>`).join('')}${Object.entries(TYPES).map(([k, t]) => `<button data-t="${k}"><span>${k === 'fast' && hand ? '🖐️' : t.icon}</span>${k === 'fast' && hand ? 'ضربة الكف' : t.name}</button>`).join('')}</div>
       <button class="btn" data-x>رجوع</button>`);
     root.querySelector('[data-x]').onclick = close;
     root.querySelectorAll('[data-t]').forEach(b => b.onclick = () => start(b.dataset.t));
@@ -72,6 +72,7 @@ export function initVersus(ctx) {
   }
 
   function start(type) {
+    if (ctx.duel && ctx.duel() && ctx.duel().can()) { close(); return ctx.duel().start(type); }   // مع بعض في البيت: بإيديكم (duel.js، نسخة 222)
     sfx('pop');
     const p = ctx.partner();
     if (!p) {
@@ -85,6 +86,7 @@ export function initVersus(ctx) {
   }
 
   function onRemote(v) {
+    if (v && v.m) { if (!bot) { g = null; close(); } return; }
     if (bot) return;
     const prev = g; g = v;
     if (!g) {

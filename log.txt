@@ -1,0 +1,27 @@
+up 9301 /Users/runner/work/beitna/beitna/games/new
+webkit 14s in 8BHT2G
+webkit 25s hold after 2959
+webkit 28s lifted A ["a",true,null,"idle","-2.48,0.00,8.86","carried","-2.48,0.00,8.86"] B ["b",true,null,"carried","-2.48,0.00,8.86","idle","-2.48,0.00,8.86"]
+webkit 28s fps lift a 48.2 p95 46 max 155
+webkit 28s fps lift b 45.2 p95 46 max 158
+webkit 29s her joystick A ["a",true,null,"idle","-2.48,0.00,8.86","carried","-2.48,0.00,8.86"] B ["b",true,null,"carried","-2.48,0.00,8.86","idle","-2.48,0.00,8.86"]
+webkit 37s walk A ["a",true,null,"idle","-4.00,0.00,6.49","carried","-4.00,0.00,6.49"] B ["b",true,null,"carried","-4.00,0.00,6.49","idle","-4.00,0.00,6.49"]
+webkit 37s fps walk a 42.4 p95 53 max 241
+webkit 37s fps walk b 41.9 p95 57 max 189
+webkit 37s btn [775,192,"liftbtn"]
+webkit 37s after tap true دوسي مطوّل 3 ثواني عشان تنزلي
+webkit 42s freed 3213 A 0
+webkit 42s floor A [null,false,null,"idle","-4.00,0.00,6.49","idle","-4.07,0.00,5.91"] B [null,false,null,"idle","-4.07,0.00,5.91","idle","-4.00,0.00,6.49"]
+webkit 59s emote btn true B: false
+webkit 62s hold after 2841
+webkit 78s bed A [null,false,null,"idle","-3.13,0.00,-4.88","lie","-4.08,0.55,-4.10"] B [null,false,null,"lie","-4.08,0.55,-4.10","idle","-3.13,0.00,-4.88"]
+webkit 81s up A [null,false,null,"idle","-3.13,0.00,-4.88","idle","-1.99,0.00,-4.13"] B [null,false,null,"idle","-1.99,0.00,-4.13","idle","-3.13,0.00,-4.88"]
+webkit 105s hold after 2763
+webkit 112s sofa A [null,false,null,"idle","-3.81,0.00,3.02","sit","-2.76,0.43,3.02"] B [null,false,null,"sit","-2.76,0.43,3.02","idle","-3.81,0.00,3.02"]
+webkit 132s hold after 2887
+webkit 133s fps all a 53.0 p95 32 max 376
+webkit 133s fps all b 52.9 p95 33 max 263
+webkit 134s he left -> free after 1029
+webkit 135s B idle -2.35
+webkit 135s errs []
+kit.sh: line 5:  1445 Terminated: 15          LAT=60 node $ROOT/srv.mjs 9301 $ROOT/games/new

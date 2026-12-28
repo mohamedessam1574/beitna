@@ -1,0 +1,17 @@
+name: ck
+on: { push: { branches: [wip-ckrun] } }
+permissions: { contents: write }
+jobs:
+  mac:
+    strategy: { fail-fast: false, matrix: { include: [ { os: macos-15, eng: webkit, out: ckw, cfg: 'fp' } ] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p out; git clone -q --depth 5 --branch wip-ck "https://github.com/$GITHUB_REPOSITORY" game
+          npm i --silent; npx playwright install ${{ matrix.eng }} > /dev/null 2>&1
+          (node srv.mjs 9101 $PWD/game & sleep 1; CFG=${{ matrix.cfg }} node rk.mjs ${{ matrix.eng }} 9101 || true; echo END) 2>&1 | tee out/log.txt & W=$!; for i in $(seq 200); do sleep 5; grep -q 'ALLDONE\|^END' out/log.txt && break; kill -0 $W 2>/dev/null || break; done; sleep 4; pkill -f srv.mjs || true
+      - if: always()
+        run: bash publish.sh ${{ matrix.out }}
+        env: { GH_TOKEN: "${{ github.token }}" }

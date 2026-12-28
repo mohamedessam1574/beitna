@@ -1,7 +1,7 @@
 // 📞 الحموات وانتو في البيت (نسخة 187): الراضية بتبعت أكل على الباب، والزعلانة بتتصل تعاتب، وأول مرة بتعزمكم
 import * as THREE from 'three';
-import { CALL, LINES } from './intalk.js?v=222';
-import { mine, callHer } from './inname.js?v=222';
+import { CALL, LINES } from './intalk.js?v=223';
+import { mine, callHer } from './inname.js?v=223';
 
 const DAY = 864e5, HOMES = ['m', 'f'];
 const DISH = { m: 'محشي وبطة', f: 'بشاميل وكفتة' };

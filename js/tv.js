@@ -2,7 +2,7 @@
 // الفيديو نفسه iframe يوتيوب رسمي ورا الـ canvas، والشاشة في اللعبة بتتخرم (شفافة) فالفيديو يبان مكانها بالظبط
 // وأي حاجة قدام التلفزيون (شخصية، حيطة) بتغطيه طبيعي.
 import * as THREE from 'three';
-import { duckNow } from './audio.js?v=222';
+import { duckNow } from './audio.js?v=223';
 
 // القنوات: بس البث الرسمي اللي القنوات نفسها منزلاه لايف على يوتيوب
 // c = رقم القناة على يوتيوب (بيجيب اللايف الحالي حتى لو البث اتعاد)، v = رقم الفيديو اللايف (احتياطي)
@@ -132,8 +132,9 @@ export function initTV(ctx) {
         onStateChange: e => {
           if (ch !== playerCh) return;
           if (e.data === 1) { pstate = 'play'; needPlay = false; songErr = 0; }
-          if (e.data === 2 && !big && !lastMut && performance.now() - unmuteAt < 3500) {          // المتصفح وقّفه عشان الصوت ← نكمّله ساكت ونطلب دوسة
-            needTap = true; try { e.target.mute(); e.target.playVideo(); } catch { } lastMut = true;
+          if (e.data === 2) { pauseAt = performance.now(); pauseBig = big; }
+          if (e.data === 2 && !back && !document.hidden && !big && !lastMut && performance.now() - unmuteAt < 3500) {          // المتصفح وقّفه عشان الصوت ← نكمّله ساكت ونطلب دوسة
+            needTap = true; autoMut = performance.now(); try { e.target.mute(); e.target.playVideo(); } catch { } lastMut = true;
           }
         },
         onError: e => skip(e.target),
@@ -221,6 +222,37 @@ export function initTV(ctx) {
       }
       if (force || vol !== lastVol) { player.setVolume(vol); lastVol = vol; }
     } catch { }
+  }
+  /* ---------- رجعت للعبة من الخلفية (نسخة 223) ----------
+     الموبايل بيوقّف الفيديو. لو كان شغال وإنت طالع بيكمّل بصوته وعلى نفس العلو، ولو الموبايل رافض الصوت من غير لمسة
+     الصورة بتفضل واقفة مكانها ويكمّل مع أول لمسة في أي حتة. عمره ما يشتغل ساكت، ولو إنت اللي موقّفه بيفضل واقف */
+  let back = null, backN = 0, pauseAt = -1e9, pauseBig = false, autoMut = -1e9;
+  const ask = (k, d) => { try { return player[k](); } catch { return d; } };
+  document.addEventListener('visibilitychange', () => {
+    backN++; if (!document.hidden) { if (back) comeBack(back, backN); return; }
+    if (back || !player || !player.playVideo || !ready || pstate !== 'play' || !world.tv.on) return;   // back لسه موجود: طلع تاني قبل ما يكمّل
+    // الآيفون بيوقّف الفيديو قبل ما الصفحة تستخبى بشوية. وإنت متقدرش توقّفه بإيدك غير في العرض الكبير
+    const now = performance.now(), st = ask('getPlayerState', -9), stop = st !== 1 && st !== 3; if (stop && now - pauseAt > (pauseBig ? 1500 : 15000)) return;
+    back = { p: player, ch, c: ask('getCurrentTime', 0), at: Date.now() - (stop ? now - pauseAt : 0), um: needTap && now - autoMut < 4000 };
+  });
+  async function comeBack(b, id) {
+    const EV = ['touchend', 'pointerup', 'click', 'keydown'], live = b.ch !== SCH && !CHANNELS[b.ch].src[srcI]?.p;
+    let quiet = 0, tapAt = -1e9, last = -1; const mine = () => id === backN && b === back, ok = () => mine() && player === b.p && !!world.tv.on;
+    const tap = () => { if (!ok()) return; tapAt = performance.now(); try { if (quiet) player.unMute(); player.playVideo(); } catch { } };
+    EV.forEach(e => addEventListener(e, tap, { capture: true, passive: true }));
+    if (b.um) { b.um = false; needTap = false; lastMut = false; try { player.unMute(); } catch { } }   // اتكتم بالغلط وهو بيقف وإنت طالع
+    for (let i = 0; ; i++) {
+      await new Promise(r => setTimeout(r, i ? 400 : 150)); if (!ok()) break;
+      if (!quiet && (!i || (i < 3 || i === 5) && ask('getPlayerState', -9) !== 1)) try { player.playVideo(); } catch { }
+      const c = ask('getCurrentTime', 0), on = ask('getPlayerState', -9) === 1 && last >= 0 && c > last + .05; last = c; if (!on) continue;
+      if (lastMut === false && ask('isMuted', false) && quiet < 3) {                     // اشتغل ساكت: نوقّفه ونستنى اللمسة
+        if (performance.now() - tapAt > 1500) { quiet++; try { player.pauseVideo(); } catch { } } continue;
+      }
+      lastVol = -1; const to = b.c + (Date.now() - b.at) / 1000;                          // اللايف: لنفس اللحظة اللي حبيبك شايفها
+      if (live && b.ch === ch && to - c > 3) try { player.seekTo(to, true); } catch { }
+      break;
+    }
+    EV.forEach(e => removeEventListener(e, tap, { capture: true })); if (mine()) back = null;
   }
   function soundTap() {
     needTap = false; unmuteAt = 0;

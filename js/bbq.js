@@ -1,6 +1,6 @@
 // 🍖 الشواية بجد (نسخة 213): بتهوّي على الفحم لحد ما يولّع، وبترص اللحمة بالماشة، وتقلبها أول ما وشها يستوي، وتطلعها على العيش قبل ما تتحرق
 import * as THREE from 'three';
-import { V, cl, sm, rng, std, tex, enc1, dec1, GLSL, makeDrops, hold } from './chorelib.js?v=222';
+import { V, cl, sm, rng, std, tex, enc1, dec1, GLSL, makeDrops, hold } from './chorelib.js?v=223';
 
 const TOP = .958, PX = [-.225, -.075, .075, .225], TRAY = [.51, .962, .02], BIG = 1.16, HOT = [.86, 1.08, 1.12, .9];
 const uT = { value: 0 };

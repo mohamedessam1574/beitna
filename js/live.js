@@ -5,7 +5,7 @@
 // لو الشبكتين مش راضيين يوصلوا لبعض (بيحصل على نت الموبايل): الصوت بيعدي متشفّر من بيت اللعبة نفسه، في 4 خانات بتتكتب فوق بعضها
 //   micair/{uid}/{0..3} وبتتمسح أول ما الكلام يسكت. مفيش أي تسجيل، والسيرفر مش معاه المفتاح.
 // المايك عمره ما بيفتح لوحده: بيفتح بالزرار بس، وبيتقفل بجد (مش كتم) لما تدوس تاني.
-import { audioCtx, liveMode, duck, sfx } from './audio.js?v=217';
+import { audioCtx, liveMode, duck, sfx, onAudioNew } from './audio.js?v=218';
 
 const STUN = ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'];
 // Open Relay (metered.ca): وسيط مجاني عام للشبكات الصعبة، وكلمة السر دي منشورة عندهم للكل. الصوت بيعدي منه متشفّر
@@ -50,8 +50,8 @@ class Out extends AudioWorkletProcessor{constructor(){super();this.N=${RATE * 3}
    if(!this.on){c[k]=0;continue;}const x=this.b[f%this.N],y=this.b[(f+1)%this.N];this.g+=((this.end?0:1)-this.g)*.02;if(this.w-f>=${FR})this.end=0;c[k]=(x+(y-x)*(this.r-f))*this.g;this.r+=st;}
   for(let j=1;j<o[0].length;j++)o[0][j].set(c);return true;}}
 registerProcessor('bt-cap',Cap);registerProcessor('bt-out',Out);`;
-let workletP = null;
-const worklet = ac => workletP ||= (ac.audioWorklet ? ac.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: 'text/javascript' }))) : Promise.reject(new Error('no-worklet'))).catch(e => { workletP = null; throw e; });
+let workletAc = null, workletP = null;
+const worklet = ac => { if (workletP && workletAc === ac) return workletP; workletAc = ac; return workletP = (ac.audioWorklet ? ac.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: 'text/javascript' }))) : Promise.reject(new Error('no-worklet'))).catch(e => { workletP = null; throw e; }); };
 
 // موبايل قديم من غير Opus في المتصفح: ضغط بسيط (IMA ADPCM) على 16 كيلو، الكلام بيفضل واضح
 const FIR = (() => { const n = 31, a = []; let s = 0; for (let i = 0; i < n; i++) { const x = i - 15, h = (x ? Math.sin(2 * Math.PI * 7000 / RATE * x) / (Math.PI * x) : 14000 / RATE) * (.54 - .46 * Math.cos(2 * Math.PI * i / (n - 1))); a.push(h); s += h; } return a.map(h => h / s); })();
@@ -238,8 +238,10 @@ export function initLive(x) {
   document.addEventListener('visibilitychange', () => {
     gate(); if (document.hidden) return;
     if (mine.on) { setTimeout(() => { const t = mine.track; if (mine.on && !document.hidden && t && (t.readyState !== 'live' || t.muted)) again(); }, 1300); }
-    nextTry = 0; hear();
+    nextTry = 0; hear(); [900, 2600].forEach(d => setTimeout(() => { if (!document.hidden && aud.srcObject && aud.paused) hear(); }, d));
   });
+  // محرّك الصوت اتعمل من جديد (رجوع من الخلفية): المايك والطريق الاحتياطي يتوصلوا بيه
+  onAudioNew(() => { P.node = null; if (A.on) airOff(); if (mine.on && mine.stream) { unmeter(); meter(mine.stream); } });
   addEventListener('online', () => { nextTry = 0; if (C && !C.ok) drop(); });
   // اتنقلت من واي فاي لنت الموبايل: منستناش المكالمة القديمة تموت لوحدها
   try { navigator.connection && navigator.connection.addEventListener('change', () => setTimeout(() => { nextTry = 0; if (C && (!C.ok || C.pc.iceConnectionState !== 'connected' && C.pc.iceConnectionState !== 'completed')) broke(C); }, 1200)); } catch { }
@@ -362,4 +364,4 @@ body.building #liveBtn{display:none}
 @keyframes lvb{from{transform:scaleY(.45)}to{transform:scaleY(1.05)}}
 `;
 // المايك الجماعي في بيت الصحاب (glive.js) بيستعمل نفس الأدوات من هنا
-export const liveKit = { iceServers, tune, worklet, filt, adEnc, adDec, can, b64, un64, rms, rnd, now, OPUS_E, OPUS_D, MIC, RATE, FR, GROUP, TEST, BTN, CSS, audioCtx, liveMode, duck, sfx };
+export const liveKit = { iceServers, tune, worklet, filt, adEnc, adDec, can, b64, un64, rms, rnd, now, OPUS_E, OPUS_D, MIC, RATE, FR, GROUP, TEST, BTN, CSS, onAudioNew, audioCtx, liveMode, duck, sfx };

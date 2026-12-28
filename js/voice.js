@@ -1,7 +1,7 @@
 // الرسايل الصوتية في الشات: تسجيل، إرسال، وتشغيل
 // كل تسجيل (آيفون أو أندرويد) بيتحوّل لنفس الـ WAV الصغير قبل ما يتبعت، فمفيش موبايل محتاج صيغة معينة.
 // التشغيل: الآيفون بعنصر <audio> من الدوسة نفسها. الأندرويد بنفس محرّك أصوات اللعبة، ولو سكت بنجرّب الطريقة التانية وبنقول السبب.
-import { audioCtx, voiceMode, recMode, sfx } from './audio.js?v=217';
+import { audioCtx, voiceMode, recMode, sfx } from './audio.js?v=218';
 
 const SR = 12000, MAX_SEC = 30, MAX_BYTES = 900000;
 // الآيفون بيكتب نوع التسجيل بمسافة وعلامات تنصيص، فبننضّف النوع ونسيب الصوت زي ما هو (نسخة 138)
@@ -141,7 +141,7 @@ export function initVoice(x) {
         const end = f => { cancelAnimationFrame(raf); clearInterval(iv); src.onended = null; try { src.stop(); } catch { } h.kill = null; f(); };
         const iv = setInterval(() => {
           const t = ac.currentTime - t0;
-          if (t >= buf.duration + .3) end(res);
+          if (t >= buf.duration + .3 || ac.state === 'closed') end(res);
           else if (t < .05 && performance.now() - w0 > 1800) end(() => rej(new Error('ctx-stuck')));      // شغال بس الوقت مش بيمشي
         }, 300);
         const tick = () => { prog((ac.currentTime - t0) / buf.duration); raf = requestAnimationFrame(tick); };
@@ -157,6 +157,8 @@ export function initVoice(x) {
         const end = f => { if (over) return; over = true; clearTimeout(w); h.kill = null; a.onerror = a.onended = a.ontimeupdate = null; try { a.pause(); } catch { } if (blobUrl) URL.revokeObjectURL(blobUrl); f(); };
         const bad = why => end(() => rej(new Error(why)));
         const w = setTimeout(() => { if (!(a.currentTime > 0)) bad('tag-stuck'); }, 4000);
+        const back = () => { if (over) return document.removeEventListener('visibilitychange', back); if (!document.hidden) setTimeout(() => { if (!over && a.paused) a.play().catch(() => end(res)); }, 500); };   // الموبايل وقّفها في الخلفية: تكمّل لما ترجع
+        document.addEventListener('visibilitychange', back);
         a.onerror = () => bad('tag-' + (a.error ? a.error.code : '?'));
         a.ontimeupdate = () => prog(a.currentTime / (a.duration && isFinite(a.duration) ? a.duration : d));
         a.onended = () => end(res); h.kill = () => end(res);

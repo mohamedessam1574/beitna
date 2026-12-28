@@ -1,8 +1,8 @@
 // 🎬 السينما (نسخة 157، طلب محمد): شباك تذاكر وبوفيه، وصالة مدرّجة بتضلم، وفيلم حقيقي كامل على الشاشة عند الاتنين في نفس اللحظة.
 // الأفلام: أفلام Blender القصيرة، برخصة حرة (CC BY)، من قنوات أصحابها الرسمية على يوتيوب. الفيديو ورا الـ canvas والشاشة مخرومة زي التلفزيون.
 import * as THREE from 'three';
-import { duckNow } from './audio.js?v=217';
-import { V, clamp, lerp, sm, rng, cv, tex, Kit, SOLID, wall, floorQ, sign, panel, loopWalk, walkTick, makeVenue, seatSpot, bpos, dirs, mouthOf } from './venue.js?v=217';
+import { duckNow } from './audio.js?v=218';
+import { V, clamp, lerp, sm, rng, cv, tex, Kit, SOLID, wall, floorQ, sign, panel, loopWalk, walkTick, makeVenue, seatSpot, bpos, dirs, mouthOf } from './venue.js?v=218';
 
 export const FILMS = [
   { v: 'WhWc3b3KhnY', d: 465, n: 'الربيع', en: 'Spring', k: 'خيال وطبيعة', y: 2019, a: ['#0d3b52', '#f0a35a'], art: 'mount' },
@@ -143,10 +143,13 @@ export function build(ctx) {
     const start = Math.max(0, Math.floor(T() - LEAD)); const fr = document.createElement('iframe'); fr.width = W; fr.height = H; fr.title = f.en; fr.allow = 'autoplay; encrypted-media; picture-in-picture'; fr.referrerPolicy = 'strict-origin-when-cross-origin'; fr.src = `https://www.youtube.com/embed/${f.v}?enablejsapi=1&autoplay=0&mute=${muted ? 1 : 0}&playsinline=1&controls=1&disablekb=1&fs=0&rel=0&iv_load_policy=3&start=${start}&origin=${encodeURIComponent(location.origin)}`; box.firstChild.appendChild(fr);
     pl = new window.YT.Player(fr, { events: { onReady: () => { ready = true; try { pl.setVolume(ctx.sfxOn() ? 90 : 0); } catch { } }, onStateChange: e => { if (e.data === 1) { pst = 'play'; } else if (e.data === 0) pst = 'end'; else if (e.data === 2 && pst === 'play') pst = 'pause'; }, onError: () => { pst = 'fail'; } } });
   }
-  let volK = 90;
+  let volK = 90, pzN = 0;
+  // رجعت من الخلفية: الموبايل بيوقّف الفيلم، فيكمّل بصوته
+  document.addEventListener('visibilitychange', () => { if (document.hidden || !pl || !ready || pst === 'end') return; volK = -1; tryT = .5; if (pst !== 'fail') pst = 'pause'; });
   function tickP(dt) {
     const f = F(), t = T() - LEAD; if (!f || !pl || !ready) return; if (t < 0) return;
-    if (pst !== 'play' && pst !== 'end') { if ((tryT -= dt) <= 0) { tryT = 2.2; if (pst === 'tried' && !muted) { muted = true; try { pl.mute(); } catch { } } try { pl.playVideo(); } catch { } if (pst === 'load' || pst === 'pause') pst = pst === 'pause' ? 'pause' : 'tried'; } return; }
+    if (pst !== 'play' && pst !== 'end') { if ((tryT -= dt) <= 0) { tryT = 2.2; if (pst === 'tried' && !muted) { muted = true; try { pl.mute(); } catch { } } try { pl.playVideo(); } catch { } if (pst === 'load') pst = 'tried'; else if (pst === 'pause' && ++pzN > 2) pst = 'tried'; } return; }
+    pzN = 0;
     const v = Math.round((ctx.sfxOn() ? 90 : 0) * duckNow()); if (v !== volK) { volK = v; try { pl.setVolume(v); } catch { } }   // بيوطى لما حد يتكلم في المايك
     if ((chkT -= dt) <= 0) { chkT = 4; try { const c = pl.getCurrentTime(); if (pst === 'play' && Math.abs(c - t) > 2.5 && t < f.d - 3) pl.seekTo(t + .4, true); } catch { } }
   }

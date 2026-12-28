@@ -20,24 +20,67 @@ let duckK = 1;
 export function duck(k) { if (k === duckK) return; const dn = k < duckK; duckK = k; if (master) master.gain.setTargetAtTime(k, ctx.currentTime, dn ? .06 : .35); }
 export const duckNow = () => duckK;
 
-function init() {
-  if (ctx) return;
-  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-  try { ctx = new AC({ latencyHint: 'interactive' }); } catch { ctx = new AC(); }
-  master = ctx.createGain(); master.gain.value = duckK;
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform || '') && navigator.maxTouchPoints > 1);
+const sleep = ms => new Promise(r => setTimeout(r, ms)), soon = (p, ms) => Promise.race([Promise.resolve(p).catch(() => { }), sleep(ms)]);
+function build() {
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+  let c; try { c = new AC({ latencyHint: 'interactive' }); } catch { try { c = new AC(); } catch { return false; } }
+  ctx = c; master = ctx.createGain(); master.gain.value = duckK;
   // ليميتر خفيف عشان لو أصوات كتير اشتغلت مع بعض متشوّشش
   const comp = ctx.createDynamicsCompressor();
   comp.threshold.value = -10; comp.knee.value = 8; comp.ratio.value = 6; comp.attack.value = .003; comp.release.value = .2;
   master.connect(comp); comp.connect(ctx.destination);
   sfxBus = ctx.createGain(); sfxBus.gain.value = sfxOn ? 1 : 0; sfxBus.connect(master);
-  preload(CORE);
+  // مكالمة أو سيري أو تطبيق تاني خد الصوت واللعبة لسه قدامك
+  c.addEventListener && c.addEventListener('statechange', () => { if (c !== ctx || document.hidden || c.state === 'running' || c.state === 'closed') return; if (c.state === 'interrupted') gone = 1; wake(); });
+  return true;
 }
-// المتصفح مش بيسمح بالصوت غير بعد أول لمسة
-['pointerdown', 'keydown', 'touchend'].forEach(ev => addEventListener(ev, () => { init(); ctx && ctx.state !== 'running' && ctx.resume().catch(() => { }); }, { passive: true }));
+function init() { if (!ctx && build()) preload(CORE); }
+
+/* ---------- رجوع الصوت بعد الخلفية (نسخة 218) ----------
+   الآيفون لما بترجع للعبة ساعات بيسيب محرّك الصوت واقف، أو بيقول إنه شغال ومفيش صوت طالع.
+   بنصحّيه ونتأكد إن وقته ماشي بجد، ولو لسه ميت بنعمل محرّك جديد من أول لمسة ونرجّع كل الأصوات المستمرة مكانها */
+let gone = 0, sick = 0, wk = 0; const fresh = new Set();
+export function onAudioNew(fn) { fresh.add(fn); }
+const ticking = async () => { const c = ctx, t = c.currentTime; await sleep(160); return c === ctx && c.state === 'running' && c.currentTime > t + .02; };
+async function wake() {
+  if (!ctx || document.hidden) return; const id = ++wk;
+  for (const d of [0, 200, 500, 1000, 1800, 3000]) {
+    if (d) await sleep(d); if (id !== wk || document.hidden) return;
+    if (await ticking()) { sick = 0; return; }
+    if (id !== wk || document.hidden) return; const c = ctx; if (d > 200) sick = 1;   // محاولتين ومفيش: اللمسة الجاية تعمل محرّك جديد
+    if (c.state === 'running') await soon(c.suspend(), 300);   // بيقول شغال ووقته واقف: نقفله ونفتحه
+    if (c === ctx && !document.hidden) await soon(c.resume(), 400);
+  }
+}
+function rebuild() {
+  const old = ctx; if (!build()) { ctx = old; return; } gone = sick = 0; wk++;
+  try { const a = navigator.audioSession; if (a && !live) { const t = a.type; a.type = 'auto'; a.type = t; } } catch { }
+  ctx.resume().catch(() => { }); for (const k in pend) delete pend[k];
+  loops.forEach((h, k) => { h.src = h.g = null; h.dead = true; const n = { ...h, dead: false }; loops.set(k, n); loopStart(k, n); });
+  setTimeout(() => { try { old.close().catch(() => { }); } catch { } }, 1200);
+  fresh.forEach(f => { try { f(ctx); } catch (e) { console.warn('audio new', e); } });
+  setTimeout(wake, 300);
+}
+// المتصفح مش بيسمح بالصوت غير بعد أول لمسة. capture عشان زرار بيوقف اللمسة ميمنعش الصوت يرجع
+const touched = e => {
+  if (!ctx) return init();
+  if (e.type !== 'pointerdown' && (sick || (IOS && gone && live !== 2))) return rebuild();
+  if (ctx.state !== 'running') { ctx.resume().catch(() => { }); setTimeout(wake, 350); }
+};
+['pointerdown', 'keydown', 'touchend', 'click'].forEach(ev => addEventListener(ev, touched, { passive: true, capture: true }));
 document.addEventListener('visibilitychange', () => {
   if (!ctx) return;
-  if (document.hidden) ctx.suspend().catch(() => { }); else ctx.resume().catch(() => { });
+  if (document.hidden) { gone = 1; wk++; ctx.suspend().catch(() => { }); } else wake();
 });
+addEventListener('pageshow', wake); addEventListener('focus', () => { if (ctx && ctx.state !== 'running') wake(); });
+try { navigator.audioSession && navigator.audioSession.addEventListener('statechange', () => { if (navigator.audioSession.state === 'active' && ctx && ctx.state !== 'running') wake(); }); } catch { }
+// كل ثانيتين: محرّك الصوت لسه ماشي؟
+let hbT = 0, hbC = -1, hbN = 0;
+function heart(dt) {
+  if ((hbT += dt) < 2 || document.hidden) return; hbT = 0; const t = ctx.currentTime, ok = ctx.state === 'running' && t !== hbC; hbC = t;
+  if (ok) hbN = 0; else if (++hbN === 1 || hbN % 5 === 0) wake();
+}
 
 /* ---------- تحميل الملفات ---------- */
 const buf = {}, pend = {};
@@ -184,16 +227,19 @@ export function loopOn(key, name, o = {}) {
   if (h && h.name === name && !h.dead) { loopSet(key, o); return; }
   if (h) loopOff(key, .25);
   h = { name, vol: o.vol ?? 1, rate: o.rate ?? 1, at: o.at || null, near: o.near ?? 1.6, far: o.far ?? 14, src: null, g: null, dead: false };
-  loops.set(key, h);
+  loops.set(key, h); loopStart(key, h, o);
+}
+function loopStart(key, h, o = {}) {
+  const name = h.name; h.from = o.from || h.from;
   load(name).then(b => {
-    if (!b || h.dead || loops.get(key) !== h) return;
+    if (!b || h.dead || h.src || loops.get(key) !== h) return;
     const src = ctx.createBufferSource(); src.buffer = b; src.loop = true;
     const body = Math.min(LEN[name] || b.duration - .2, b.duration - .15);
     src.loopStart = .1; src.loopEnd = .1 + body;
     src.playbackRate.value = h.rate;
     const g = chain(0, null); src.connect(g);
     h.src = src; h.g = g;
-    src.start(0, .1 + (typeof o.from === 'function' ? Math.max(0, o.from()) % body : Math.random() * body * .9));   // from: من نفس النقطة عند الكل
+    src.start(0, .1 + (typeof h.from === 'function' ? Math.max(0, h.from()) % body : Math.random() * body * .9));   // from: من نفس النقطة عند الكل
     LOG && LOG.push(['loop', name, key]);
     apply(h, .2);
   });
@@ -221,7 +267,7 @@ export function loopHas(key) { return loops.has(key); }
 export function loopKeys() { return [...loops.keys()]; }
 // كل شوية نحدّث علو الأصوات المستمرة حسب مكانك
 let accT = 0;
-export function tickAudio(dt) { if (!ctx || (accT += dt) < .1) return; accT = 0; loops.forEach(h => apply(h, .15)); }
+export function tickAudio(dt) { if (!ctx) return; heart(dt); if ((accT += dt) < .1) return; accT = 0; loops.forEach(h => apply(h, .15)); }
 
 /* ---------- 🎶 نوتة علبة موسيقى (معلّقة سرير النونة، نسخة 141) ----------
    نغمة صافية بتخفت بالراحة + توافقية عالية قصيرة زي سنان علبة الموسيقى، وبتطلع من مكان السرير */
@@ -242,6 +288,8 @@ export function musicBoxNote(f, o = {}) {
 /* ---------- الرسايل الصوتية لازم تتسمع حتى لو الموبايل صامت ---------- */
 // محرّك الصوت نفسه (للرسايل الصوتية): بينده من دوسة عشان المتصفح يسمح
 export function audioCtx() { init(); if (ctx && ctx.state !== 'running') ctx.resume().catch(() => { }); return ctx; }
+// للتجربة بس
+export const audioDbg = () => ({ ctx, st: ctx && ctx.state, t: ctx && ctx.currentTime, gone, sick, loops: loops.size, master });
 export function voiceMode(on) { session(on ? 'playback' : 'ambient'); }
 export function recMode(on) { session(on ? 'play-and-record' : 'ambient'); }
 

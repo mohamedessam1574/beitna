@@ -3,7 +3,7 @@
 //   gm/{uid} = { s، on، k: المفتاح العلني، d، rq: { uid: «ابدأ معايا من جديد» } }   gs/{من}/{لمين} = { sid, k, sdp, ic }
 // اللي مش قادر يوصل مباشر بيسمع متشفّر عن طريق بيت اللعبة: الصوت بيتبعت مرة واحدة للكل في ga/{uid}/{0..3} بمفتاح بيتسلّم لكل واحد لوحده في gk/{من}/{لمين}
 export function initGLive(x) {
-  const { iceServers, tune, worklet, filt, adEnc, adDec, can, b64, un64, rms, rnd, now, OPUS_E, OPUS_D, MIC, RATE, FR, GROUP, TEST, BTN, CSS, audioCtx, liveMode, duck, sfx } = x.kit;
+  const { iceServers, tune, worklet, filt, adEnc, adDec, can, b64, un64, rms, rnd, now, OPUS_E, OPUS_D, MIC, RATE, FR, GROUP, TEST, BTN, CSS, onAudioNew, audioCtx, liveMode, duck, sfx } = x.kit;
   const net = () => x.net(), me = net().uid, S = rnd() + rnd();
   const mine = { on: false, track: null, stream: null, lvl: 0, nf: .004, talk: -1e9 };
   const LS = new Map();   // uid -> وصلة مع واحد من صحابك
@@ -163,7 +163,8 @@ export function initGLive(x) {
   }
   let agT = 0;
   async function again() { if (!mine.on || asking || document.hidden || now() - agT < 2500) return; agT = now(); asking = true; try { await grab(); } catch { asking = false; closeMic(); x.toast('المايك اتقفل 🎙️ دوس عليه تاني', 3500); } asking = false; }
-  document.addEventListener('visibilitychange', () => { gate(); if (document.hidden) return; if (mine.on) setTimeout(() => { const t = mine.track; if (mine.on && !document.hidden && t && (t.readyState !== 'live' || t.muted)) again(); }, 1300); for (const L of LS.values()) { L.nextTry = 0; hear(L); } });
+  document.addEventListener('visibilitychange', () => { gate(); if (document.hidden) return; if (mine.on) setTimeout(() => { const t = mine.track; if (mine.on && !document.hidden && t && (t.readyState !== 'live' || t.muted)) again(); }, 1300); for (const L of LS.values()) { L.nextTry = 0; hear(L); } [900, 2600].forEach(d => setTimeout(() => { if (!document.hidden) for (const L of LS.values()) if (L.aud.srcObject && L.aud.paused) hear(L); }, d)); });
+  onAudioNew(() => { for (const L of LS.values()) L.P.node = null; airOff(); if (mine.on && mine.stream) { unmeter(); meter(mine.stream); } });
   const renew = () => { for (const L of LS.values()) { L.nextTry = 0; const s = L.C && L.C.pc && L.C.pc.iceConnectionState; if (L.C && (!L.C.ok || (s !== 'connected' && s !== 'completed'))) broke(L, L.C); } };
   addEventListener('online', renew); try { navigator.connection && navigator.connection.addEventListener('change', () => setTimeout(renew, 1200)); } catch { }
   addEventListener('pagehide', () => { try { mine.track && mine.track.stop(); } catch { } });

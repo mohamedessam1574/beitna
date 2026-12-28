@@ -83,7 +83,7 @@ class GameVC: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScriptMess
   }
   func open() {
     #if DEBUG_TEST
-    if let u = UserDefaults.standard.string(forKey: "url") { return web.load(URLRequest(url: URL(string: u)!)) }
+    if let u = UserDefaults.standard.string(forKey: "url") { web.load(URLRequest(url: URL(string: u)!)); return }
     #endif
     let d = UserDefaults.standard, tries = d.integer(forKey: "seedTries")
     if !d.bool(forKey: "seeded"), tries < 2, let html = try? String(contentsOf: dir.appendingPathComponent("seed.html"), encoding: .utf8) {

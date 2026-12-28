@@ -3,7 +3,7 @@ R=$PWD; O=$R/out; mkdir -p $O /tmp/www; cp -R games/old games/new /tmp/www/; cp 
 node srv2.mjs 8300 /tmp/www $O/log.jsonl & sleep 1
 # كارت صوت وهمي نسجّل منه اللي طالع فعلًا من المحاكي
 (brew install --quiet blackhole-2ch switchaudio-osx ffmpeg; sudo killall coreaudiod; sleep 4; SwitchAudioSource -a; SwitchAudioSource -t output -s "BlackHole 2ch"; SwitchAudioSource -c) 2>&1 | tail -15
-(brew tap facebook/fb && brew install --quiet idb-companion; pip3 install --break-system-packages -q fb-idb) 2>&1 | tail -4
+brew install --quiet cliclick 2>&1 | tail -2
 bash ci/ios-build.sh iphonesimulator /tmp/sim/Beitna.app | tail -2
 /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" -c "Add :NSAppTransportSecurity:NSAllowsArbitraryLoads bool true" /tmp/sim/Beitna.app/Info.plist
 rm -rf /tmp/st; SRC=Steal.swift bash ci/ios-build.sh iphonesimulator /tmp/st/Steal.app | tail -1; P=/tmp/st/Steal.app/Info.plist; mv /tmp/st/Steal.app/Beitna /tmp/st/Steal.app/Steal
@@ -11,10 +11,10 @@ rm -rf /tmp/st; SRC=Steal.swift bash ci/ios-build.sh iphonesimulator /tmp/st/Ste
 xcrun simctl list runtimes | grep iOS | tail -3
 D=$(xcrun simctl list devices available | grep -E 'iPhone 1[67] Pro \(' | tail -1 | grep -oE '[0-9A-F-]{36}'); ID=com.mohamedessam.beitna
 xcrun simctl boot $D; xcrun simctl bootstatus $D -b >/dev/null; for a in /tmp/sim/Beitna.app /tmp/st/Steal.app; do codesign -f -s - $a; xcrun simctl install $D $a; done
-open -a Simulator; sleep 5
+open -a Simulator --args -CurrentDeviceUDID $D; sleep 8; osascript -e 'tell application "System Events" to get name of every process whose visible is true'
 m(){ echo "$(date -u +%T) [$1] $2" | tee -a $O/marks.txt; }
-lvl(){ local d; d=$(ffmpeg -hide_banner -f avfoundation -i ":BlackHole 2ch" -t 2.5 -af volumedetect -f null - 2>&1 & p=$!; (sleep 12; kill $p 2>/dev/null) & wait $p); echo "$d" | grep -E 'mean_volume|max_volume' | sed 's/.*] //' | tr '\n' ' '; [ -z "$d" ] && echo none; }
-tap(){ idb ui tap 200 460 --udid $D 2>&1 | head -2; }
+lvl(){ perl -e 'alarm 9; exec @ARGV' ffmpeg -hide_banner -f avfoundation -i ":BlackHole 2ch" -t 2 -af volumedetect -f null - >/tmp/ff.log 2>&1; grep -E 'mean_volume' /tmp/ff.log | sed 's/.*] //' | tr '\n' ' '; }
+tap(){ local W; W=$(osascript -e 'tell application "Simulator" to activate' -e 'tell application "System Events" to tell process "Simulator" to get {position, size} of window 1' 2>&1); echo "win $W" >> $O/tap.txt; set -- $(echo "$W" | tr -d ',') ; cliclick c:$(( $1 + $3 / 2 )),$(( $2 + $4 * 55 / 100 )) >> $O/tap.txt 2>&1; }
 shot(){ xcrun simctl io $D screenshot --type=jpeg $O/$1.jpg >/dev/null 2>&1; }
 front(){ [ $1 = app ] && xcrun simctl launch $D $ID >/dev/null || xcrun simctl launch $D com.apple.mobilesafari >/dev/null; }
 one(){ # version kind(app|safari)

@@ -1,0 +1,33 @@
+up 9301 /home/runner/work/beitna/beitna/games/new
+chromium 2sL 22s FPS home before a {"n":4,"med":1483.2,"p95":6633.1,"p99":6633.1,"max":6633,"over100":4,"geo":619,"tex":50,"prog":40,"calls":469,"tri":117786}
+chromium 2sL 39s in the night
+chromium 2sL 67s FPS 01 a {"n":33,"med":1266.7,"p95":4283.1,"p99":4466.5,"max":4467,"over100":24,"geo":1033,"tex":91,"prog":55,"calls":72,"tri":150214}
+chromium 2sL 95s ch1 knock
+chromium 2sL 134s FPS 02 a {"n":15,"med":2666.6,"p95":5566.5,"p99":5566.5,"max":5567,"over100":12,"geo":1049,"tex":99,"prog":58,"calls":106,"tri":158314}
+chromium 2sL 151s power cut
+chromium 2sL 184s   retry sr_dres norun sr_dres held=false cur=true sel=sr_dres cap=null hk=0.4454000000000621 pg=false when=true
+chromium 2sL 210s   retry sr_dres norun sr_dres held=false cur=true sel=sr_dres cap=null hk=0.5042999999998524 pg=false when=true
+chromium 2sL 236s   retry sr_dres norun sr_dres held=false cur=true sel=sr_dres cap=null hk=0.9770999999998212 pg=false when=true
+chromium 2sL 283s   retry sr_ksink norun sr_ksink held=false cur=true sel=sr_ksink cap=null hk=0.5333333333333333 pg=false when=true
+chromium 2sL 346s table 40s
+chromium 2sL 347s FPS 03 a {"n":69,"med":2649.9,"p95":6916.3,"p99":7016.4,"max":7016,"over100":64,"geo":1059,"tex":98,"prog":58,"calls":78,"tri":115346}
+chromium 2sL 486s   retry ls_k norun ls_k held=false cur=true sel=ls_k cap=null hk=0.8571428571428573 pg=false when=true
+chromium 2sL 514s door opens
+chromium 2sL 529s FPS 04 a {"n":50,"med":2950,"p95":6483.1,"p99":6883.1,"max":6883,"over100":43,"geo":1067,"tex":100,"prog":58,"calls":136,"tri":136297}
+chromium 2sL 585s   retry coat norun coat held=false cur=true sel=coat cap=null hk=0.32968750000007274 pg=false when=1
+chromium 2sL 611s   retry coat norun coat held=false cur=true sel=coat cap=null hk=0.6421875000000727 pg=false when=1
+chromium 2sL 637s   retry coat norun coat held=false cur=true sel=coat cap=null hk=0.8363750000000436 pg=false when=1
+chromium 2sL 669s ch2 {"ch":2,"st":0,"caps":0,"cap":[],"docs":["note","lock","ticket"]}
+chromium 2sL 669s FPS 05 a {"n":24,"med":4916.4,"p95":11132.9,"p99":17499.3,"max":17499,"over100":20,"geo":1067,"tex":100,"prog":58,"calls":131,"tri":135336}
+chromium 2sL 725s   retry draw norun draw held=false cur=true sel=draw cap=null hk=0.6983333333333334 pg=false when=true
+chromium 2sL 760s   retry wedc norun wedc held=false cur=true sel=wedc cap=null hk=0.5833333333333335 pg=false when=1
+chromium 2sL 789s l1
+chromium 2sL 836s   retry lid norun lid held=false cur=true sel=lid cap=null hk=0.7419090909091757 pg=false when=true
+chromium 2sL 857s   retry trk nosel trk got null when false
+chromium 2sL 884s   retry trk norun trk held=false cur=true sel=trk cap=null hk=0.7151999999999534 pg=false when=true
+chromium 2sL 892s l2
+chromium 2sL 913s l3
+chromium 2sL 952s norun shw held=false cur=true sel=shw cap=null hk=0.6234999999999999 pg=false when=truenosel mir got null when false
+chromium 2sL 982s WATCHDOG
+chromium 2sL 982s FPS wd a {"n":91,"med":2933.2,"p95":8249.8,"p99":11332.9,"max":11333,"over100":75,"geo":1073,"tex":101,"prog":58,"calls":156,"tri":263068}
+chromium 2sL 988s norun shw held=false cur=true sel=shw cap=null hk=0.43660000000009314 pg=false when=truenosel mir got null when false

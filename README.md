@@ -27,7 +27,7 @@ node tools/release.mjs --check # لازم يقول ✓
 - Glam Velvet Sofa, Sheen Chair, Diffuse Transmission Plant, Specular Silk Pouf, Glass Vase Flowers: Khronos glTF Sample Assets (CC-BY 4.0, see each model's original LICENSE)
 - Wood floor textures: three.js examples (MIT); grass texture: OpenGameArt "dark grass" (CC-BY 3.0)
 - RoomEnvironment: three.js (MIT), baked into `js/envdata.js`
-- `vendor/three.module.js` (three.js r170, MIT) carries a small local change (v175): programs that are still compiling are skipped instead of blocking the frame (`renderer.asyncPrograms`). Re-apply it if the library is updated.
+- `vendor/three.module.js` (three.js r170, MIT) carries a small local change (v175): programs that are still compiling are skipped instead of blocking the frame (`renderer.asyncPrograms`). v220: the shadow map can sample its depth texture (`shadow.map.depthTexture`), skinned and instanced meshes get their own shared shadow material, materials carry their program id (`_pid`) for sorting, and lights at zero intensity skip their setup. Re-apply them if the library is updated.
 - Street people (`models/crowd_*`): lighter versions made from the same Microsoft Rocketbox avatars and animations (MIT License, © Microsoft)
 - The four grandparents (`models/rb_f_mm`, `rb_f_mf`, `rb_m_dm`, `rb_m_df`): modified from the same Microsoft Rocketbox avatars (MIT License, © Microsoft)
 - The nanny (`models/rb_f_ma`): modified from the same Microsoft Rocketbox avatars (MIT License, © Microsoft)

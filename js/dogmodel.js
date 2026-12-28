@@ -2,7 +2,7 @@
 // ودان واقفة، بوز طويل وفك بيتفتح (نباح ونهجان ولسان بره)، وديل كثيف بيتهز.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { loft, chainW, furMaterial, addAttrs, smooth } from './catmodel.js?v=219';
+import { loft, chainW, furMesh, addAttrs, smooth } from './catmodel.js?v=220';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const TAU = Math.PI * 2;
@@ -124,13 +124,7 @@ export function buildDog(opts = {}) {
   }
   const geo = mergeGeometries(parts.map(g => { g.deleteAttribute('normal'); g.computeVertexNormals(); return g; }));
   const skel = new THREE.Skeleton(list);
-  const meshes = [];
-  for (let l = 0; l <= SHELLS; l++) {
-    const m = new THREE.SkinnedMesh(geo, furMaterial(l / SHELLS, LEN));
-    m.material.userData.u.uGrav.value = .5;
-    m.bind(skel); m.frustumCulled = false; m.castShadow = l === 0; m.receiveShadow = l === 0; m.renderOrder = l;
-    body.add(m); meshes.push(m);
-  }
+  const meshes = [furMesh(geo, skel, SHELLS, LEN)]; meshes[0].material.userData.u.uGrav.value = .5; body.add(meshes[0]);
   // عينين، مناخير، ودان، بق ولسان
   const head = bones.head, jaw = bones.jaw;
   const eyeMat = new THREE.MeshPhysicalMaterial({ color: '#3b2412', roughness: .1, clearcoat: 1, emissive: '#7fd8ff', emissiveIntensity: 0 });
@@ -273,5 +267,5 @@ export function buildDog(opts = {}) {
     eyeMat.emissiveIntensity += (glow * .5 * (1 - st.lid) - eyeMat.emissiveIntensity) * Math.min(1, dt * 2);
   }
   function snap() { state.fast = true; for (let i = 0; i < 30; i++) update(1 / 30); state.fast = false; }
-  return { root, body, bones, state, update, snap, meshes, collar, POSES, setPose(p) { if (POSES[p]) state.pose = p; }, bark() { state.bark = .35; }, dispose() { geo.dispose(); meshes.forEach(m => m.material.dispose()); } };
+  return { root, body, bones, state, update, snap, meshes, collar, POSES, setPose(p) { if (POSES[p]) state.pose = p; }, bark() { state.bark = .35; }, dispose() { geo.dispose(); meshes.forEach(m => { m.geometry.dispose(); m.material.dispose(); }); } };
 }

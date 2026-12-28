@@ -155,21 +155,32 @@ export function addAttrs(g, colF, wF, furF) {
 }
 
 /* ---------------- مادة الفرو (طبقات) ---------------- */
-export function furMaterial(layer, len, opts = {}) {
+// (نسخة 220) كل الطبقات بتترسم في رسمة واحدة: رقم النسخة هو رقم الطبقة. وأول طبقة (الجسم نفسه) هي بس اللي بيقع عليها ضل، زي الأول
+export function furMaterial(shells, len, opts = {}) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92, metalness: 0, side: opts.side || THREE.FrontSide });
-  const U = { uLayer: { value: layer }, uLen: { value: len }, uFur: { value: furTex() }, uPuff: { value: 1 }, uGrav: { value: .35 } };
+  const U = { uShells: { value: shells }, uLen: { value: len }, uFur: { value: furTex() }, uPuff: { value: 1 }, uGrav: { value: .35 } };
   m.userData.u = U;
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute float aFur; uniform float uLayer; uniform float uLen; uniform float uPuff; uniform float uGrav; varying vec2 vFurUv; varying float vFurK;')
-      .replace('#include <skinning_vertex>', '#include <skinning_vertex>\n  float fl = uLayer * uLen * aFur * uPuff;\n  transformed += normalize(objectNormal) * fl;\n  transformed.y -= uLayer * fl * uGrav;\n  vFurUv = uv; vFurK = aFur;');
+      .replace('#include <common>', '#include <common>\nattribute float aFur; uniform float uShells; flat varying float vL; uniform float uLen; uniform float uPuff; uniform float uGrav; varying vec2 vFurUv; varying float vFurK;')
+      .replace('#include <skinning_vertex>', '#include <skinning_vertex>\n  float uLayer = float(gl_InstanceID) / uShells; vL = uLayer;\n  float fl = uLayer * uLen * aFur * uPuff;\n  transformed += normalize(objectNormal) * fl;\n  transformed.y -= uLayer * fl * uGrav;\n  vFurUv = uv; vFurK = aFur;');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform float uLayer; uniform sampler2D uFur; varying vec2 vFurUv; varying float vFurK;')
+      .replace('#include <common>', '#include <common>\nflat varying float vL; uniform sampler2D uFur; varying vec2 vFurUv; varying float vFurK;\n#define uLayer vL')
+      .replace('#include <lights_fragment_begin>', '#define receiveShadow ( rcvS && vL == 0.0 )\n#include <lights_fragment_begin>\n#undef receiveShadow').replace('#include <lights_physical_pars_fragment>', '#include <lights_physical_pars_fragment>').replace('void main() {', 'void main() {\n  bool rcvS = receiveShadow;')
       .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n  if (uLayer > 0.0) { if (vFurK < 0.02) discard; vec4 fz = texture2D(uFur, vFurUv); if (fz.r < uLayer || fz.g > 1.0 - uLayer * 0.75) discard; }')
       .replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb *= mix(0.62, 1.1, uLayer);');
   };
-  m.customProgramCacheKey = () => 'catfur' + (opts.side || 0);
+  m.customProgramCacheKey = () => 'catfur2' + (opts.side || 0);
+  return m;
+}
+
+export function furMesh(geo, skel, shells, len) {
+  const g = new THREE.InstancedBufferGeometry(); g.index = geo.index; for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.instanceCount = shells + 1;
+  const m = new THREE.SkinnedMesh(g, furMaterial(shells, len)); m.bind(skel); m.castShadow = m.receiveShadow = true;
+  m.onBeforeShadow = () => { g.instanceCount = 1; }; m.onAfterShadow = () => { g.instanceCount = shells + 1; };   // الفرو مبيرميش ضل، الجسم بس
+  // برّه الشاشة مبيترسمش. الكورة أوسع من الحيوان في أي وضع (متمدد، بينط، واقف على رجليه)
+  m.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, .3, 0), 1.6);
   return m;
 }
 
@@ -297,13 +308,7 @@ export function buildCat(opts = {}) {
 
   const geo = mergeGeometries(parts.map(g => { g.deleteAttribute('normal'); g.computeVertexNormals(); return g; }));
   const skel = new THREE.Skeleton(list);
-  const meshes = [];
-  for (let l = 0; l <= SHELLS; l++) {
-    const m = new THREE.SkinnedMesh(geo, furMaterial(l / SHELLS, LEN));
-    m.bind(skel); m.frustumCulled = false; m.castShadow = l === 0; m.receiveShadow = l === 0;
-    m.renderOrder = l;
-    body.add(m); meshes.push(m);
-  }
+  const meshes = [furMesh(geo, skel, SHELLS, LEN)]; body.add(meshes[0]);
 
   /* --------- حاجات مربوطة بالراس: عينين، جفون، ودان، مناخير، شنب، لسان --------- */
   const head = bones.head;
@@ -361,7 +366,7 @@ export function buildCat(opts = {}) {
   }
 
   /* ---------------- الحركة ---------------- */
-  const names = Object.keys(bones);
+  const names = Object.keys(bones), ZERO = [0, 0, 0];
   const cur = {}; names.forEach(n => (cur[n] = [0, 0, 0]));
   const st = { hipsY: .205, hipsZ: -.115, roll: 0, lid: 0, ears: 0, pupil: .2, puff: 1, mouth: 0, glow: 0, tongue: false };
   const tmp = {};
@@ -448,9 +453,9 @@ export function buildCat(opts = {}) {
     const P = POSES[state.pose] || POSES.stand;
     const k = 1 - Math.exp(-dt * (state.fast ? 14 : 7));
     // القيم الأساسية
-    for (const n of names) {
-      const tg = target(n) || [0, 0, 0];
-      const c = cur[n];
+    for (let j = 0; j < names.length; j++) {
+      const tg = target(names[j]) || ZERO;
+      const c = cur[names[j]];
       for (let i = 0; i < 3; i++) c[i] += (tg[i] - c[i]) * k;
     }
     st.hipsY += ((P.hipsY ?? .205) - st.hipsY) * k;
@@ -460,7 +465,7 @@ export function buildCat(opts = {}) {
     st.ears += (Math.max(P.ears ?? 0, state.earsBack ?? 0) - st.ears) * k;
     st.puff += ((state.puff ?? 1) - st.puff) * Math.min(1, dt * 5);
     // نسخ للعضم
-    for (const n of names) { const b = bones[n], c = cur[n]; b.rotation.set(c[0], c[1], c[2]); }
+    for (let j = 0; j < names.length; j++) { const b = bones[names[j]], c = cur[names[j]]; b.rotation.set(c[0], c[1], c[2]); }
     bones.hips.position.y = st.hipsY; bones.hips.position.z = st.hipsZ;
     body.rotation.z = st.roll; body.position.y = Math.abs(Math.sin(st.roll)) * .052;
     body.position.x = Math.sin(st.roll) * .1;
@@ -559,6 +564,6 @@ export function buildCat(opts = {}) {
     root, body, bones, state, update, snap, meshes, eyes, ears, tongue, POSES,
     setPose(p) { if (POSES[p]) state.pose = p; },
     meow(d = .7) { state.meowT = d; },
-    dispose() { geo.dispose(); meshes.forEach(m => m.material.dispose()); },
+    dispose() { geo.dispose(); meshes.forEach(m => { m.geometry.dispose(); m.material.dispose(); }); },
   };
 }

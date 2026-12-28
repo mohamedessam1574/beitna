@@ -2,6 +2,7 @@
 // ونور الأوض المولّعة بيبان من بعيد (هالة حوالين اللمبة وبقعة نور دافية على الأرض) من غير نور حقيقي زيادة.
 // فيه جودتين: «عالية» (الأساس) و«عادية» (أخف، قريبة من اللي كان قبل كده).
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 export function initGfx({ renderer, scene, camera, world, isMobile, store, lite, params }) {
   const pick = params.get('gfx') || store.get('gfx', null) || store.get('gfxAuto', null);
@@ -30,8 +31,8 @@ export function initGfx({ renderer, scene, camera, world, isMobile, store, lite,
           vec2 p = d.xz / (y + .12) * 1.6 + vec2(uT * .012, uT * .004);
           float f = fbm(p), cov = smoothstep(.62 - uAmt * .42, .95 - uAmt * .3, f);
           cov *= smoothstep(.015, .2, y);
-          vec3 cl = mix(uCloud, uShade, smoothstep(.55, 1., fbm(p * 1.7 + 3.)) * .8);
-          c = mix(c, cl, cov * (1. - uNight * .75));
+          if (cov > 0.) { vec3 cl = mix(uCloud, uShade, smoothstep(.55, 1., fbm(p * 1.7 + 3.)) * .8);
+          c = mix(c, cl, cov * (1. - uNight * .75)); }
         }
         gl_FragColor = vec4(c, 1.);
         #include <colorspace_fragment>
@@ -70,7 +71,7 @@ export function initGfx({ renderer, scene, camera, world, isMobile, store, lite,
   /* ============ ضلمة خفيفة جنب الحيطان وفي الأركان (من غير حساب غالي) ============ */
   const aoTex = (() => { const c = document.createElement('canvas'); c.width = 4; c.height = 64; const x = c.getContext('2d'); const g = x.createLinearGradient(0, 0, 0, 64); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(.35, 'rgba(0,0,0,.45)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 4, 64); return new THREE.CanvasTexture(c); })();
   const aoMat = new THREE.MeshBasicMaterial({ map: aoTex, transparent: true, opacity: .32, depthWrite: false, color: '#1a120a', polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-  const aoGroup = new THREE.Group(); scene.add(aoGroup);
+  const aoGroup = new THREE.Group(), aoL = []; scene.add(aoGroup);
   const inHouse = (x, z) => Math.abs(x) < 8 && Math.abs(z) < 6;
   (world.walls || []).forEach(w => {
     const p = w.mesh.position, gp = w.mesh.geometry.parameters, L = (w.ax === 'x' ? gp.width : gp.depth) - .15, W = .42;
@@ -80,9 +81,10 @@ export function initGfx({ renderer, scene, camera, world, isMobile, store, lite,
       const m = new THREE.Mesh(new THREE.PlaneGeometry(L, W), aoMat);
       m.rotation.x = -Math.PI / 2;
       if (w.ax === 'x') { if (sd < 0) m.rotation.z = Math.PI; } else m.rotation.z = sd > 0 ? Math.PI / 2 : -Math.PI / 2;
-      m.position.set(cx, .062, cz); m.renderOrder = 1; aoGroup.add(m);
+      m.position.set(cx, .062, cz); m.updateMatrix(); aoL.push(m.geometry.applyMatrix4(m.matrix));
     });
   });
+  if (aoL.length) { const m = new THREE.Mesh(mergeGeometries(aoL), aoMat); m.renderOrder = 1; aoGroup.add(m); }   // كلهم خامة واحدة وواقفين: رسمة واحدة بدل 21 (نسخة 220)
   world.aoGroup = aoGroup;
 
   /* ============ انعكاسات: البلاط والإزاز والتلاجة والمعدن ============ */

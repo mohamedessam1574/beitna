@@ -2,7 +2,7 @@
 // الفيديو نفسه iframe يوتيوب رسمي ورا الـ canvas، والشاشة في اللعبة بتتخرم (شفافة) فالفيديو يبان مكانها بالظبط
 // وأي حاجة قدام التلفزيون (شخصية، حيطة) بتغطيه طبيعي.
 import * as THREE from 'three';
-import { duckNow } from './audio.js?v=218';
+import { duckNow } from './audio.js?v=219';
 
 // القنوات: بس البث الرسمي اللي القنوات نفسها منزلاه لايف على يوتيوب
 // c = رقم القناة على يوتيوب (بيجيب اللايف الحالي حتى لو البث اتعاد)، v = رقم الفيديو اللايف (احتياطي)
@@ -132,7 +132,7 @@ export function initTV(ctx) {
         onStateChange: e => {
           if (ch !== playerCh) return;
           if (e.data === 1) { pstate = 'play'; needPlay = false; songErr = 0; }
-          if (e.data === 2 && !document.hidden && !big && !lastMut && performance.now() - unmuteAt < 3500) {          // المتصفح وقّفه عشان الصوت ← نكمّله ساكت ونطلب دوسة
+          if (e.data === 2 && !big && !lastMut && performance.now() - unmuteAt < 3500) {          // المتصفح وقّفه عشان الصوت ← نكمّله ساكت ونطلب دوسة
             needTap = true; try { e.target.mute(); e.target.playVideo(); } catch { } lastMut = true;
           }
         },
@@ -222,18 +222,6 @@ export function initTV(ctx) {
       if (force || vol !== lastVol) { player.setVolume(vol); lastVol = vol; }
     } catch { }
   }
-  // رجعت للعبة من الخلفية (نسخة 218): الموبايل بيوقّف الفيديو ومبيكملوش لوحده، فالتلفزيون كان بيفضل ساكت
-  let backN = 0;
-  document.addEventListener('visibilitychange', async () => {
-    if (document.hidden) { backN++; return; } const id = ++backN, st = () => { try { return player.getPlayerState(); } catch { return -9; } }, w = ms => new Promise(r => setTimeout(r, ms));
-    if (!player || !player.playVideo || pstate !== 'play') return; const p0 = player, ok = () => id === backN && player === p0 && !document.hidden && !!world.tv.on;
-    for (const d of [350, 700, 1300]) { await w(d); if (!ok()) return; if (st() === 1 || st() === 3) break; try { player.playVideo(); } catch { } }
-    await w(1200); if (!ok()) return;
-    if (st() === 1) { lastVol = -1; lastMut = null; applySound(true); return; }
-    needTap = !lastMut; lastMut = true; try { player.mute(); player.playVideo(); } catch { }   // المتصفح مش راضي بالصوت من غير لمسة: يشتغل ساكت ويرجع بصوته مع أول لمسة
-    const go = () => { if (!ok()) return off(); if (!needTap) return off(); needTap = false; try { player.unMute(); player.playVideo(); } catch { } lastMut = null; applySound(true); off(); };
-    const off = () => removeEventListener('touchend', go, true); addEventListener('touchend', go, true);
-  });
   function soundTap() {
     needTap = false; unmuteAt = 0;
     if (!big) setBig(true);

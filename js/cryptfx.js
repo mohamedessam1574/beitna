@@ -1,9 +1,9 @@
 // 💀 خضّة قطر الموت (نسخة 197): الهيكل العظمي، نور السرداب، الهزّة، الأصوات، الوشوش، نقط الشجاعة، وصورة النزلة
 import * as THREE from 'three';
-import { V, clamp, lerp, sm, rng, Kit, SOLID } from './venue.js?v=218';
-import { FALL, platY, frameOf, ZC, YA, YB, GAP } from './coastpath.js?v=218';
-import { HALL as H } from './coaster.js?v=218';
-import { face } from './face.js?v=218';
+import { V, clamp, lerp, sm, rng, Kit, SOLID } from './venue.js?v=219';
+import { FALL, platY, frameOf, ZC, YA, YB, GAP } from './coastpath.js?v=219';
+import { HALL as H } from './coaster.js?v=219';
+import { face } from './face.js?v=219';
 
 const TAU = Math.PI * 2, UP = V(0, 1, 0), ss = (a, b, x) => sm((x - a) / (b - a));
 

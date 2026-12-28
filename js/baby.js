@@ -1,16 +1,16 @@
 // النونة: الطلب ← الحمل ← الولادة ← الاسم ← الرعاية والكبر
 import * as THREE from 'three';
-import { sfx, musicBoxNote } from './audio.js?v=218';
-import { playMini } from './minigames.js?v=218';
-import { addBody } from './bodies.js?v=218';
-import { loadGLB, onGLB } from './avatar.js?v=218';
-import { KidBody } from './kidmove.js?v=218';
-import { genesOf, monthsOf, heightOf, heightCm, teethOf } from './kidmesh.js?v=218';
-import { initKidHeart } from './kidheart.js?v=218';
-import { initKidPlay } from './kidplay.js?v=218';
-import { initKidOut } from './kidout.js?v=218';
-import { initKidLife } from './kidlife.js?v=218';
-import { initKidGuest } from './kidguest.js?v=218';
+import { sfx, musicBoxNote } from './audio.js?v=219';
+import { playMini } from './minigames.js?v=219';
+import { addBody } from './bodies.js?v=219';
+import { loadGLB, onGLB } from './avatar.js?v=219';
+import { KidBody } from './kidmove.js?v=219';
+import { genesOf, monthsOf, heightOf, heightCm, teethOf } from './kidmesh.js?v=219';
+import { initKidHeart } from './kidheart.js?v=219';
+import { initKidPlay } from './kidplay.js?v=219';
+import { initKidOut } from './kidout.js?v=219';
+import { initKidLife } from './kidlife.js?v=219';
+import { initKidGuest } from './kidguest.js?v=219';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NAMES = { f: ['ليلى', 'مريم', 'فريدة', 'حور', 'جنى', 'ملك', 'سلمى', 'كارما'], m: ['ياسين', 'آدم', 'يوسف', 'عمر', 'مالك', 'زين', 'سليم', 'حمزة'] };

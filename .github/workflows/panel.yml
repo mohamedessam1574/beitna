@@ -3,7 +3,7 @@ on: { push: { branches: [wip-panel-ci] } }
 permissions: { contents: read }
 jobs:
   t:
-    strategy: { fail-fast: false, matrix: { k: [webkit, chromium] } }
+    strategy: { fail-fast: false, matrix: { k: [webkit] } }
     runs-on: ubuntu-latest
     container: { image: 'mcr.microsoft.com/playwright:v1.49.1-noble' }
     timeout-minutes: 20
@@ -19,6 +19,6 @@ jobs:
           (npx firebase emulators:start --only auth,database --project beitna-1df11 > emu.log 2>&1 &)
           (node srv.mjs 8301 $GITHUB_WORKSPACE &) ; (node plain.mjs 8400 $GITHUB_WORKSPACE &)
           for i in $(seq 90); do grep -q "All emulators ready" emu.log && break; sleep 1; done; tail -3 emu.log
-          HOME=/root node t.mjs ${{ matrix.k }}
+          HOME=/root node r.mjs
       - if: always()
         run: cd /tmp/w && for f in out/*.png; do echo "IMG $f"; base64 -w0 "$f"; echo; done

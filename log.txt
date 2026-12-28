@@ -1,0 +1,54 @@
+up 9102 /Users/runner/work/beitna/beitna/games/new
+up 9101 /Users/runner/work/beitna/beitna/games/base
+base  chromium h15 ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version) | true | 3 | 428x926 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.8219.4 Safari/537.36
+base  chromium h15 home     fps 34.7 p95 67.5 max 80 | js p50 4.5 p95 9.2 | picture ms 7.12 with-shadow 6.97 calls 181 tri 205448 w 856
+base  chromium h15 full     fps 28.3 p95 73.3 max 83 | js p50 4.9 p95 11.0 | picture ms 7.18 with-shadow 7.52 calls 192 tri 199322 w 856
+base  chromium h15 near     fps 32.0 p95 71.4 max 81 | js p50 4.1 p95 6.7 | picture ms 7.25 with-shadow 6.13 calls 135 tri 174239 w 856
+base  chromium h15 garden   fps 28.9 p95 69.8 max 78 | js p50 4.9 p95 11.6 | picture ms 6.7 with-shadow 6.88 calls 199 tri 200034 w 856
+base  chromium h15 beach    fps 26.2 p95 79.5 max 88 | js p50 2.2 p95 4.9 | picture ms 4.03 with-shadow 4.35 calls 39 tri 96352 w 856
+base  chromium h15 errs null
+new   chromium h15 home     fps 35.7 p95 70.8 max 81 | js p50 5.7 p95 7.1 | picture ms 5.07 with-shadow 5.9 calls 140 tri 236678 w 856
+new   chromium h15 full     fps 34.5 p95 71.7 max 83 | js p50 6.6 p95 9.2 | picture ms 6.3 with-shadow 7.72 calls 141 tri 227430 w 856
+new   chromium h15 near     fps 36.5 p95 71.5 max 83 | js p50 5.0 p95 7.6 | picture ms 5.18 with-shadow 5.38 calls 99 tri 191406 w 856
+new   chromium h15 garden   fps 32.2 p95 68.0 max 75 | js p50 6.5 p95 10.7 | picture ms 5.65 with-shadow 6.5 calls 126 tri 200588 w 856
+new   chromium h15 beach    fps 32.3 p95 65.9 max 83 | js p50 2.5 p95 6.0 | picture ms 2.7 with-shadow 5.32 calls 41 tri 97246 w 856
+new   chromium h15 errs null
+new   chromium h15 food     fps 36.6 p95 58.5 max 79 | js p50 2.2 p95 5.0 | picture ms 3.22 with-shadow 3.08 calls 37 tri 101270 w 856
+new   chromium h15 trip     fps 35.7 p95 63.5 max 79 | js p50 4.3 p95 9.2 | picture ms 5.55 with-shadow 5.17 calls 219 tri 380528 w 856
+new   chromium h15 rain     fps 35.1 p95 61.6 max 83 | js p50 4.5 p95 6.7 | picture ms 7.28 with-shadow 6.2 calls 220 tri 377737 w 856
+new   chromium h15 incar    fps 32.4 p95 65.8 max 86 | js p50 5.3 p95 10.3 | picture ms 5.5 with-shadow 5.9 calls 201 tri 397457 w 856
+new   chromium h15 race     fps 29.7 p95 82.0 max 127 | js p50 4.5 p95 6.1 | picture ms 2.82 with-shadow 2.5 calls 35 tri 87596 w 856
+new   chromium h15 errs null
+base  chromium h15 ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version) | true | 3 | 428x926 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.8219.4 Safari/537.36
+base  chromium h15 food     fps 23.2 p95 116.6 max 132 | js p50 1.8 p95 2.3 | picture ms 4.42 with-shadow 4.23 calls 41 tri 110929 w 856
+base  chromium h15 trip     fps 18.8 p95 107.3 max 114 | js p50 9.1 p95 11.9 | picture ms 7.25 with-shadow 7.38 calls 226 tri 407726 w 856
+base  chromium h15 rain     fps 19.3 p95 106.4 max 112 | js p50 8.8 p95 11.5 | picture ms 7.53 with-shadow 7.78 calls 220 tri 378796 w 856
+base  chromium h15 incar    fps 18.0 p95 112.2 max 137 | js p50 6.9 p95 14.5 | picture ms 7.22 with-shadow 7.55 calls 203 tri 396598 w 856
+base  chromium h15 race     fps 18.7 p95 127.0 max 156 | js p50 4.0 p95 6.4 | picture ms 3.77 with-shadow 3.67 calls 36 tri 87878 w 856
+base  chromium h15 errs null
+new   chromium h15 home     fps 18.3 p95 106.4 max 116 | js p50 10.8 p95 14.0 | picture ms 5.75 with-shadow 5.37 calls 139 tri 237168 w 856
+new   chromium h15 full     fps 18.4 p95 111.2 max 128 | js p50 11.3 p95 17.1 | picture ms 4.5 with-shadow 4.95 calls 120 tri 200600 w 856
+new   chromium h15 near     fps 19.4 p95 111.5 max 147 | js p50 9.6 p95 13.4 | picture ms 4.43 with-shadow 4.9 calls 108 tri 193072 w 856
+new   chromium h15 garden   fps 18.2 p95 111.6 max 160 | js p50 10.4 p95 14.8 | picture ms 4.6 with-shadow 5.07 calls 124 tri 202716 w 856
+new   chromium h15 beach    fps 21.2 p95 107.4 max 122 | js p50 5.0 p95 7.0 | picture ms 2.63 with-shadow 2.95 calls 39 tri 96352 w 856
+new   chromium h15 errs null
+base  chromium h15 ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version) | true | 3 | 428x926 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.8219.4 Safari/537.36
+base  chromium h15 home     fps 20.8 p95 105.2 max 137 | js p50 9.1 p95 12.3 | picture ms 6.53 with-shadow 6.1 calls 181 tri 205800 w 856
+base  chromium h15 full     fps 19.6 p95 107.3 max 141 | js p50 9.9 p95 12.8 | picture ms 6.83 with-shadow 6.57 calls 168 tri 196660 w 856
+base  chromium h15 near     fps 18.2 p95 106.7 max 140 | js p50 9.6 p95 12.3 | picture ms 6.9 with-shadow 6.07 calls 151 tri 176347 w 856
+base  chromium h15 garden   fps 20.5 p95 108.7 max 134 | js p50 7.5 p95 13.1 | picture ms 6.42 with-shadow 6.28 calls 177 tri 197206 w 856
+base  chromium h15 beach    fps 18.4 p95 109.3 max 136 | js p50 4.3 p95 6.2 | picture ms 3.57 with-shadow 4.02 calls 39 tri 96352 w 856
+base  chromium h15 errs null
+base  chromium h15 ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version) | true | 3 | 428x926 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.8219.4 Safari/537.36
+base  chromium h15 food     fps 18.9 p95 131.0 max 138 | js p50 4.0 p95 5.7 | picture ms 4.17 with-shadow 4.18 calls 41 tri 110929 w 856
+base  chromium h15 trip     fps 17.7 p95 111.9 max 142 | js p50 8.8 p95 11.4 | picture ms 7.35 with-shadow 7.32 calls 222 tri 398367 w 856
+base  chromium h15 rain     fps 20.0 p95 107.0 max 124 | js p50 9.6 p95 13.0 | picture ms 8.35 with-shadow 7.67 calls 236 tri 396444 w 856
+base  chromium h15 incar    fps 19.6 p95 109.0 max 122 | js p50 5.1 p95 8.2 | picture ms 7.7 with-shadow 8.32 calls 232 tri 415904 w 856
+base  chromium h15 race     fps 18.8 p95 125.6 max 151 | js p50 4.0 p95 5.1 | picture ms 3.47 with-shadow 3.67 calls 34 tri 87314 w 856
+base  chromium h15 errs null
+new   chromium h15 food     fps 15.9 p95 142.1 max 154 | js p50 4.5 p95 6.9 | picture ms 3.2 with-shadow 3.1 calls 36 tri 101268 w 856
+new   chromium h15 trip     fps 18.4 p95 106.8 max 111 | js p50 11.0 p95 13.9 | picture ms 5.32 with-shadow 4.9 calls 234 tri 385522 w 856
+new   chromium h15 rain     fps 15.4 p95 112.2 max 122 | js p50 10.5 p95 14.0 | picture ms 6.63 with-shadow 6 calls 237 tri 385431 w 856
+new   chromium h15 incar    fps 17.2 p95 111.9 max 129 | js p50 11.1 p95 17.7 | picture ms 5.07 with-shadow 5.78 calls 232 tri 433143 w 856
+new   chromium h15 race     fps 15.7 p95 138.0 max 154 | js p50 4.9 p95 6.6 | picture ms 2.68 with-shadow 2.73 calls 37 tri 88490 w 856
+new   chromium h15 errs null

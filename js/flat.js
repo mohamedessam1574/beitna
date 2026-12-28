@@ -1,7 +1,7 @@
 // 🏠 شقق الأهل (نسخة 187، طلب محمد): بيت ماما وبيت حماتك، شقة مصرية كاملة: صالون مدهّب ونيش وسفرة وتلفزيون ومطبخ وبلكونة وبسطة السلم.
 // العفش كله أشكال مدموجة بالألوان عشان الشقة كلها تترسم في قطع قليلة على الموبايل.
 import * as THREE from 'three';
-import { V, rng, cv, tex, Kit, SOLID, wall, floorQ, panel, clamp } from './venue.js?v=234';
+import { V, rng, cv, tex, Kit, SOLID, wall, floorQ, panel, clamp } from './venue.js?v=235';
 
 const PI = Math.PI, H = 3.0;
 export const X = 5.6, ZB = -4.4, ZF = 4.4, DOOR = [3.6, 4.4], ZL = 8.2;   // حدود الشقة، وباب الشقة، وآخر البسطة
@@ -204,6 +204,8 @@ export function buildFlat(ctx, d, S) {
   const rt = hit({ id: 'r_table', name: 'السفرة', actions: [{ id: 'vn', do: 'dine', label: 'اقعد على السفرة' }], x: dx, z: dz, spots: dn.spots }, [2.5, 1.1, 2.2, dx, 0, dz]); rt.obj = dn.T; rt.spots.forEach(s => (s.obj = dn.T));
   hit({ id: 'i_bal', name: 'البلكونة', actions: [{ id: 'vn', do: 'bal', label: 'اطلع البلكونة' }], x: m(.35), z: -5.3, spots: [{ ax: m(.35) - .3, az: -5.45, ry: PI }] }, [1.7, 2.2, .3, m(.35), 0, ZB - .1]);
   d.vt = (n) => { if (vM.night === n) return; vM.night = n; if (n && !vT[1]) vT[1] = view(true); vM.map = vT[n ? 1 : 0]; };
+  { const c = floorQ(-X - 1, ZF, X + 1, ZL + 1.4, H, mP, 2); c.rotation.x = PI; land.add(c); const q = { sx: 2, sy: 2 }, zb = ZL + 1.4, xb = X + 1; land.add(wall([xb, zb], [-xb, zb], 0, H, mP, q), wall([-xb, zb], [-xb, ZF], 0, H, mP, q), wall([xb, ZF], [xb, zb], 0, H, mP, q)); }   // سقف البسطة وباقي حيطانها: كاميرا الكتف بتشوفه
+  d.camSkip = [door]; { const p = m(2.15), q = m(3.15); d.camHoles = [[Math.min(p, q) + .06, Math.max(p, q) - .06, KZ - .4, KZ + .4, 2.1]]; } d.camAdd = [[0, ZL + 1.35, X + 1, .06, 0, 0, H], [DX, ZF, .6, .05, 0, 0, H, { on: () => d.doorA < .7 }]];
   Object.assign(d, { part, land, door, doorA: 0, tv, kt, prep, dt: { x: dx, z: dz, y: DT.h + .004 }, lampM: lM, S, sgn: sg, mx: m, tvSeat: seat(m(-2.40), 1.25, rT, .465, { out: .68 }), arm2: d.items.i_arm2.spots[0], bal, seatAt: seat });
   return d;
 }

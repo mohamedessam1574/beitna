@@ -1,11 +1,11 @@
 // 👵👴 زيارة الأهل (نسخة 187، طلب محمد): تخبطوا، حماتك تفتح وتسلّم، كركديه في الصالون، تساعدوا في المطبخ، سفرة، «والله لتاكل كمان»، شاي، وتروّحوا بعلبة أكل.
 // كل حاجة في عقدة واحدة (inl/m أو inl/f): أول واحد فيكم موجود هو اللي بيمشّي الزيارة، ولو خرج التاني بيكمّل من نفس النقطة، فالاتنين شايفين نفس اللحظة.
 import * as THREE from 'three';
-import { V, clamp, lerp, sm, rng, Kit, SOLID, makeVenue, bpos, dirs, mouthOf } from './venue.js?v=234';
-import { buildFlat, pot, X, ZB, ZF, DOOR, ZL } from './flat.js?v=234';
-import { STYLE } from './flats.js?v=234';
-import { LINES, ASK, DAD, fem } from './intalk.js?v=234';
-import { face } from './face.js?v=234';
+import { V, clamp, lerp, sm, rng, Kit, SOLID, makeVenue, bpos, dirs, mouthOf } from './venue.js?v=235';
+import { buildFlat, pot, X, ZB, ZF, DOOR, ZL } from './flat.js?v=235';
+import { STYLE } from './flats.js?v=235';
+import { LINES, ASK, DAD, fem } from './intalk.js?v=235';
+import { face } from './face.js?v=235';
 
 const PI = Math.PI, UP = V(0, 1, 0), DN = V(0, -1, 0), pick = a => a[Math.random() * a.length | 0];
 const COOK = 78, HELP = 16, PLATE = 34;   // مدة الأكل على النار، وكل مساعدة بتوفر قد إيه، ومدة الطبق
@@ -15,7 +15,7 @@ const css = `.inl-r{position:fixed;z-index:21;left:10px;top:calc(env(safe-area-i
 .inl-q{position:fixed;z-index:41;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:7px;padding:12px;border-radius:20px;background:rgba(20,22,30,.86);color:#fff;font-weight:800}
 .inl-q p{margin:0 4px 3px;font-size:15px;line-height:1.55}.inl-q p b{color:#ffd98a}.inl-q button{border:0;border-radius:13px;padding:11px 14px;font:800 14px inherit;font-family:inherit;color:#fff;background:rgba(255,255,255,.14);text-align:right}.inl-q button:active{background:#e8604c}.inl-q button.pri{background:#e8604c;text-align:center}`;
 const style = () => { if (document.getElementById('inlcss')) return; const s = document.createElement('style'); s.id = 'inlcss'; s.textContent = css; document.head.appendChild(s); };
-import { mine, callHer, callHim } from './inname.js?v=234';
+import { mine, callHer, callHim } from './inname.js?v=235';
 
 /* ---------- الأكل ---------- */
 const FM = {}; const fm = (r = .7) => FM[r] || (FM[r] = SOLID({ roughness: r }));
@@ -50,7 +50,7 @@ function glasses(col, n, tea) { const g = new THREE.Group(), k = new Kit(), q = 
 
 /* ---------- الزيارة ---------- */
 export function buildFor(w) { return ctx => {
-  const S = STYLE[w], sg = S.sg, d = makeVenue(ctx, 'in' + w, { bounds: [-X + .2, -5.95, X - .2, ZL], spawn: [sg * (DOOR[0] - .2), 6.7], max: 1, clips: ['idle'] }); d.indoor = true; d.ent = [2.5, 4.0]; buildFlat(ctx, d, S);
+  const S = STYLE[w], sg = S.sg, d = makeVenue(ctx, 'in' + w, { bounds: [-X + .2, -5.95, X - .2, ZL], spawn: [sg * (DOOR[0] - .2), 6.7], max: 1, clips: ['idle'] }); d.indoor = true; d.dry = [-X - 1, ZB, X + 1, ZL + 1.4]; d.ent = [2.5, 4.0]; buildFlat(ctx, d, S);
   const { net } = ctx, G = d.group, grid = d.grid, N = 'inl/' + w, L = LINES[w], now = () => net.now() / 1000, m = d.mx, DX = m(DOOR[0]), kt = d.kt, T = d.dt, my = a => sg > 0 ? a : -a;
   let VS = null, un = [], on = false, rep = null, hud = null, hk = '', qel = null, rel = null, cam = 0, used = 0, ck = 0, asked = {}, talkI = { mom: 0, dad: 0 }, seenSay = {}, brT = 0, uiT = 0, blocked = false, bye = 0, rewarded = {}, sat = 0, local = {};
   const myG = () => ctx.myG(), names = () => { const p = ctx.people(), M = p.find(x => x.g === 'm'), F = p.find(x => x.g === 'f'); return { M: M?.name || 'حبيبي', F: F?.name || 'حبيبتي' }; }, fill = t => { const n = names(); return t.replace(/\{M\}/g, n.M).replace(/\{F\}/g, n.F); };
@@ -207,7 +207,8 @@ export function buildFor(w) { return ctx => {
   function full() { const e = VS.eat[net.uid], r = (e.r || 0) + 1; meSay(pick(['شبعت والله، تسلم إيدك', 'مش قادر أتنفس', 'الحمد لله، بطني هتفرقع'].map(x => myG() === 'f' ? x.replace('قادر', 'قادرة') : x))); if (r < 2 && e.n < 3) { setTimeout(() => on && say('mom', pick(L.swear2)), 900); e.r = r; set('eat/' + net.uid + '/r', r); } else { setTimeout(() => on && say('mom', pick(L.full)), 900); set('eat/' + net.uid + '/fin', 1); e.fin = 1; if (e.n < 2) rate('full_' + net.uid, w === 'f' ? -4 : -3, `رفضت الأكل، ${who.mom()} زعلت شوية`); ctx.fed(e.n > 1 ? 70 : 50); } hk = '?'; }
 
   /* ---------- الكاميرا ---------- */
-  const cp = V(), ct = V(); d.cam = dt => { const me = ctx.me(), dine = me.mode === 'dine' && me.pose && ctx.myObj() === 'r_table'; const greet = !dine && VS && VS.st === 'in' && VS.to && now() - VS.to < 6 && now() - VS.to > .2 && me.mode === 'idle' && me.pos.z > ZF + .2 && me.pos.z < ZF + 2; if (!greet && (!dine || cam === 2)) { if (used) { used = 0; ctx.resize(); ctx.controls.target.set(me.pos.x, 0, me.pos.z); ctx.camera.position.set(me.pos.x - sg * 1.2, 2.6, me.pos.z + 4.2); } return; } const K = ctx.camera, po = innerWidth < (window.__vh || innerHeight), near = (ctx.mySp() || 0) >= 3, s = near ? 1 : -1; let A, B, fov; if (greet) { A = V(me.pos.x - sg * 1.05, 1.82, me.pos.z + 1.25); B = V(DX + sg * .08, 1.28, 3.4); fov = po ? 54 : 46; } else if (cam === 0) { A = V(T.x - sg * (po ? 3.15 : 2.8), po ? 2.45 : 2.05, T.z + (po ? 1.05 : .95)); B = V(T.x + sg * .05, .84, T.z - .04); fov = po ? 60 : 48; } else { A = V(me.pos.x - sg * .62, 1.52, T.z + s * 1.28); B = V(T.x - sg * .25, .92, T.z - s * .7); fov = po ? 62 : 50; } if (!used) { if (greet) { cp.copy(K.position); ct.copy(ctx.controls.target); ck = 1; used = 1; } else { cp.copy(A); ct.copy(B); } } const e = ck && used ? Math.min(1, dt * 3.4) : used ? .05 : 1; ck = 1; used = 1; cp.lerp(A, e); ct.lerp(B, e); K.position.copy(cp); K.lookAt(ct); if (Math.abs(K.fov - fov) > .1) { K.fov = fov; K.updateProjectionMatrix(); } };
+  let gl = 0; const cp = V(), ct = V(); d.cam = dt => { const me = ctx.me(), dine = me.mode === 'dine' && me.pose && ctx.myObj() === 'r_table'; const greet = !dine && VS && VS.st === 'in' && VS.to && now() - VS.to < 6 && now() - VS.to > .2 && me.mode === 'idle' && me.pos.z > ZF + .2 && me.pos.z < ZF + 2; if (greet && ctx.tp()) { if (gl !== VS.to) { gl = VS.to; ctx.look(DX + sg * .95, 2.2); } }   // كاميرا الكتف بتلف على الباب وهو بيتفتح
+    if ((!greet || ctx.tp()) && (!dine || cam === 2)) { if (used) { used = 0; ctx.resize(); ctx.controls.target.set(me.pos.x, 0, me.pos.z); ctx.camera.position.set(me.pos.x - sg * 1.2, 2.6, me.pos.z + 4.2); } return; } const K = ctx.camera, po = innerWidth < (window.__vh || innerHeight), near = (ctx.mySp() || 0) >= 3, s = near ? 1 : -1; let A, B, fov; if (greet) { A = V(me.pos.x - sg * 1.05, 1.82, me.pos.z + 1.25); B = V(DX + sg * .08, 1.28, 3.4); fov = po ? 54 : 46; } else if (cam === 0) { A = V(T.x - sg * (po ? 3.15 : 2.8), po ? 2.45 : 2.05, T.z + (po ? 1.05 : .95)); B = V(T.x + sg * .05, .84, T.z - .04); fov = po ? 60 : 48; } else { A = V(me.pos.x - sg * .62, 1.52, T.z + s * 1.28); B = V(T.x - sg * .25, .92, T.z - s * .7); fov = po ? 62 : 50; } if (!used) { if (greet) { cp.copy(K.position); ct.copy(ctx.controls.target); ck = 1; used = 1; } else { cp.copy(A); ct.copy(B); } } const e = ck && used ? Math.min(1, dt * 3.4) : used ? .05 : 1; ck = 1; used = 1; cp.lerp(A, e); ct.lerp(B, e); K.position.copy(cp); K.lookAt(ct); if (Math.abs(K.fov - fov) > .1) { K.fov = fov; K.updateProjectionMatrix(); } };
 
   /* ---------- كل فريم ---------- */
   const near2 = (c, z0, z1) => c.pos.z > z0 && c.pos.z < z1 && Math.abs(c.pos.x - DX) < 1.1;
@@ -217,7 +218,7 @@ export function buildFor(w) { return ctx => {
     const lp = [[T.x, 2.1, T.z, 8, nt ? 7 : 4.2], [m(-3.35), 2.2, -2.4, 8, nt ? 7 : 4.2], [m(-3.4), 2.0, 2.3, 7, nt ? 5 : 3], [kt.gx, 2.0, -2.9, 6, nt ? 5.5 : 3.6], [DX - sg * .5, 2.3, out ? 6.0 : 3.6, out ? 9 : 6, out ? 9 : 3.5], [m(-.4), 2.3, .4, 7, 2.6]]; ctx.pool.forEach((p, i) => { const q = lp[i]; if (!q) { p.intensity = 0; return; } p.position.set(q[0], q[1], q[2]); p.color.set('#ffe0b8'); p.distance = q[3]; p.decay = 1.2; p.intensity = q[4]; }); d.lampM.emissiveIntensity = nt ? 1.5 : .55;
     // الباب: بيتفتح لما هي توصل، وبعد كده لما حد يقرّب منه
     const op = st && st !== 'door' && (t - VS.to < 9 || st === 'bye' || ctx.chars().some(c => near2(c, ZF - 1.0, ZF + 1.5))); if (op && d.doorA < .02) ctx.sfx('latch', { vol: .5, at: { x: DX, z: ZF } }); d.doorA += clamp((op ? 1.72 : 0) - d.doorA, -dt * 1.9, dt * 2.4); d.door.rotation.y = sg * d.doorA; if (blocked && st && st !== 'door') { blocked = false; grid.unblockRect(DX, ZF, .9, .3, 0, .1); for (let x = -.45; x <= .45; x += .12) for (let z = -.35; z <= .35; z += .12) { const [i, j] = grid.toCell(DX + x, ZF + z); grid.block[j * grid.n + i] = 0; } }
-    d.land.visible = out || (d.doorA > .05 && ctx.camera.position.z < ZF); const ik = !out && me.pos.z < kt.KZ + .35 && me.pos.x > kt.kx0 - .2 && me.pos.x < kt.kx1 + .2; d.part.visible = !ik;
+    d.land.visible = out || (d.doorA > .05 && ctx.camera.position.z < ZF) || (ctx.tp() && ctx.camera.position.z > ZF - .1); const ik = !out && me.pos.z < kt.KZ + .35 && me.pos.x > kt.kx0 - .2 && me.pos.x < kt.kx1 + .2; d.part.visible = !ik || ctx.tp();
     d.chand && d.chand(ctx.camera.position); d.tv.draw(t, w === 'm' ? 0 : 1); 
     // المطبخ
     const cook = st === 'in', hot = st === 'door' || st === 'in'; pots.visible = st !== 'tea' && st !== 'bye'; flame.visible = hot; flame.children.forEach((f, i) => f.scale.setScalar(1 + Math.sin(tt * 17 + i * 2) * .06)); steam.forEach(s => { const u = (tt * .3 + s.ph) % 1; s.position.set(kt.gx + ((s.ph * 7 | 0) % 2 ? -.14 : .14) + Math.sin(u * 5 + s.ph * 9) * .05, 1.02 + u * .65, ZB + .24); s.scale.setScalar(.10 + u * .32); s.material.opacity = hot ? .28 * Math.sin(PI * u) : 0; }); if (hot && !out && on) ctx.loopOn('in_fry', 'fry', { at: { x: kt.gx, z: ZB }, far: 7, vol: ev.cook ? .4 : .22 }); else ctx.loopOff('in_fry', .6);

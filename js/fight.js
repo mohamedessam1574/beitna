@@ -2,7 +2,7 @@
 // وزغزغة لحد ما حد يستسلم. اللي يتضرب بيتهز ويقول «آي!» وبيقدر يرد أو يجري والتاني يجري وراه في البيت.
 // والنهاية: «خلاص استسلمت» والاتنين يضحكوا ويتحضنوا والحب يزيد. مفيش دم ولا إصابات ولا ضرب بجد.
 // الحركة نفسها بتترسم عند الاتنين من نفس السجل في Firebase ('fight')، وكل واحد بيحرّك شخصيته بس.
-import { initFunMoves, LEN, NEAR } from './duofun.js?v=234';
+import { initFunMoves, LEN, NEAR } from './duofun.js?v=235';
 
 const DUR = { push: 1, tap: 1, hair: 1, spin: 1, tickle: 30 };
 const CHASE_MAX = 25, TICKLE_MAX = 9;

@@ -1,7 +1,7 @@
 // 🧍 ناس حقيقيين في الشارع والخروجات (نسخة 154): نسخ خفيفة من شخصيات اللعبة، كل شكل بيترسم مرة واحدة لكل الناس اللي منه.
 // حركة العضم بتتحسب مرة واحدة في الأول وتتخزّن في صورة، فالموبايل بيحرّك عشرات الناس من غير تعب.
 import * as THREE from 'three';
-import { CROWDS } from './bodies.js?v=234';
+import { CROWDS } from './bodies.js?v=235';
 
 const V = () => new THREE.Vector3();
 const AN = {};
@@ -137,7 +137,7 @@ export async function createCrowd({ loadGLB, scene, names, clips = ['idle', 'wal
       for (const P of people) {
         P.t += dt * P.rate; if (P.mix < 1) P.mix = Math.min(1, P.mix + dt * 5);
         if (!P.visible) continue; const o = T[P.model]; if (!o || o.n >= max) continue;
-        if (cam) { const dx = P.x - cam.position.x, dz = P.z - cam.position.z, dy = P.y - cam.position.y, d = Math.hypot(dx, dy, dz); if (d > far || (d > 6 && dx * cf.x + dy * cf.y + dz * cf.z < -3)) continue; }
+        if (cam) { const dx = P.x - cam.position.x, dz = P.z - cam.position.z, dy = P.y - cam.position.y, d = Math.hypot(dx, dy, dz); if (d > far || Math.hypot(dx, dz) < .75 && dy > -2.2 && dy < .3 || (d > 6 && dx * cf.x + dy * cf.y + dz * cf.z < -3)) continue; }
         const C = o.b.C[P.clip] || o.b.C.idle, fr = clip => { const K = o.b.C[clip] || C; return K; };
         // المشي: طول الخطوة على قد السرعة
         const rate = P.clip === 'walk' ? (P.v || 1.2) / (P.g === 'f' ? 1.31 : 1.13) / P.scale : 1;

@@ -3,6 +3,7 @@
 // بتحسب كل لقطة مكانها من الأول (مفيش تراكم)، وبتقرّب قبل ما حيطة أو دولاب ييجوا بينها وبين اللاعب، فمبتعدّيش من حيطة.
 // الكاميرا اللي من فوق وكل كاميرات اللقطات القريبة زي ما هي: main.js بيشغّل دي بس لما محدش تاني ماسك الكاميرا.
 import * as THREE from 'three';
+import { makeBoxes } from './cambox.js?v=235';
 
 const PI = Math.PI, H = 2.6, DH = 2.04, R = .2;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), ease = (r, dt) => 1 - Math.exp(-r * dt);
@@ -15,14 +16,16 @@ const OPEN = new Set(['clothes', 'swing', 'shower', 'picnic', 'crib', 'tub', 'be
 
 /* ================= العوايق: الحيطان وفوق الأبواب والضلف والعفش العالي ================= */
 // كل عايق صندوق ممكن يبقى ملفوف: {x, z, a, b نص الطول والعرض، c, s اتجاهه، y0, y1}
-function solids(world, doors) {
-  const st = []; let mv = [], sig = '', t = 0; const B = new THREE.Box3(), seen = new WeakMap(), v = new THREE.Vector3();
+// list: صناديق خروجة (cambox.js)، بناخد القريب من اللاعب بس كل ما يتحرك متر
+function solids(world, doors, list) {
+  let st = []; const src = [], hub = { x: 1e9, z: 0, n: 0 }; let mv = [], sig = '', t = 0; const B = new THREE.Box3(), seen = new WeakMap(), v = new THREE.Vector3();
   const box = (x, z, a, b, ry, y0, y1, o) => ({ x, z, a, b, c: Math.cos(ry), s: Math.sin(ry), y0, y1, ...o });
-  for (const w of world.walls) { const P = (w.full || w.mesh.geometry).parameters, p = w.mesh.position; st.push(box(p.x, p.z, P.width / 2, P.depth / 2, 0, 0, H, { wall: 1 })); }
   const leaves = [];
+  if (!list) {
+  for (const w of world.walls) { const P = (w.full || w.mesh.geometry).parameters, p = w.mesh.position; st.push(box(p.x, p.z, P.width / 2, P.depth / 2, 0, 0, H, { wall: 1 })); }
   for (const id of ['bed', 'bath', 'baby', 'front']) { const d = doors.door(id); if (!d) continue; st.push(box(d.cx, d.z, d.w / 2, .09, 0, DH, H, { wall: 1 })); leaves.push([d, box(0, 0, d.w / 2 - .03, .035, 0, 0, DH, { leaf: 1 })]); }
   // دواليب المطبخ اللي فوق
-  st.push(box(7.76, 3.6, .17, 2.3, 0, 1.55, 2.25, {}));
+  st.push(box(7.76, 3.6, .17, 2.3, 0, 1.55, 2.25, {})); }
   function scan() {
     let k = 0; const L = [];
     for (const key in world.movables) {
@@ -33,14 +36,20 @@ function solids(world, doors) {
     }
     mv = L; return k;
   }
-  function tick(dt) {
-    if ((t -= dt) <= 0) { t = 1.5; scan(); }
+  function around(x, z) {
+    if (src.length === list.length && Math.hypot(x - hub.x, z - hub.z) < 1) return; while (src.length < list.length) { const q = list[src.length]; src.push(box(q[0], q[1], q[2], q[3], q[4], q[5], q[6], q[7])); }
+    hub.x = x; hub.z = z; st = src.filter(b => Math.abs(b.x - x) < b.a + 7 && Math.abs(b.z - z) < b.b + 7);
+  }
+  function tick(dt, x, z) {
+    if (list) { around(x, z); return; }
+    if (!list && (t -= dt) <= 0) { t = 1.5; scan(); }
     for (const [d, b] of leaves) { d.pivot.updateWorldMatrix(true, false); v.set(d.w / 2 - .03, 0, 0).applyMatrix4(d.pivot.matrixWorld); b.x = v.x; b.z = v.z; const e = d.pivot.matrixWorld.elements; b.c = e[0]; b.s = -e[2]; }
   }
   // أول خبطة على الخط من A في اتجاه D (طوله 1): المسافة، أو max لو السكة فاضية
   function cast(A, D, max, r = R, lv = false) {
     let best = max;
     const one = b => {
+      if (b.on && !b.on()) return;   // باب بيتقفل ويتفتح
       const dx = A.x - b.x, dz = A.z - b.z, px = dx * b.c - dz * b.s, pz = dx * b.s + dz * b.c, vx = D.x * b.c - D.z * b.s, vz = D.x * b.s + D.z * b.c;
       // اللاعب نفسه لازق في الحاجة: بنصغّر الهامش عشان الكاميرا متتحبسش عنده
       const gx = Math.max(0, Math.abs(px) - b.a), gz = Math.max(0, Math.abs(pz) - b.b), gy = Math.max(0, b.y0 - A.y, A.y - b.y1), g = Math.max(gx, gz, gy); if (!g) return; const q = Math.min(r, g * .85);   // أكبر فرق في محور واحد: كده النقطة نفسها عمرها ما تبقى جوه الهامش وتقفل على اللاعب فجأة
@@ -85,7 +94,11 @@ function makeRoof(world, scene) {
 /* ================= الكاميرا ================= */
 // ctx: scene, camera, canvas, world, store, me, others(), place, joy, doors, viewH, partner, carry, busy, speedK
 export function initCam3(ctx) {
-  const { camera, canvas, world, store } = ctx, S = solids(world, ctx.doors()), roof = makeRoof(world, ctx.scene);
+  const { camera, canvas, world, store } = ctx, S0 = solids(world, ctx.doors()), roof = makeRoof(world, ctx.scene);
+  // كل مكان له عوايقه وسقفه: البيت محسوب هنا، والخروجات بتقول عن نفسها في d.tp (نسخة 231)
+  const home = { S: S0, room: (x, z) => Math.abs(x) < 8.1 && Math.abs(z) < 6.1, ceil: () => H }, zones = { home }, OUTZ = { S: solids(world, null, []), room: () => false, ceil: () => 99 };
+  let Z = home, S = S0;
+  function zone() { const p = ctx.place(); let q = zones[p]; if (!q) { const d = ctx.dest(p); if (!d || !d.grid) return OUTZ; const B = makeBoxes(d.group, d.grid, d.camSkip || [], d.camLow || 0, d.camHoles || []); B.boxes.push(...(d.camAdd || [])); let cx = 1e9, cz = 0, h = 99; const ceil = (x, z) => { if (Math.hypot(x - cx, z - cz) > .3) { cx = x; cz = z; h = B.ceil(x, z); } return h; }; q = zones[p] = { S: solids(world, null, B.boxes), B, room: (x, z) => B.done && ceil(x, z) < 90, ceil }; } return q; }
   let pref = store.get('cam', 'back') === 'top' ? 'top' : 'back', spd = SPEEDS.find(s => s[0] === store.get('camSpd', 'mid')) || SPEEDS[1], zoom = clamp(+store.get('camZoom', 1) || 1, .62, 1.5);
   let yaw = 0, pitch = .2, av = 0, D = 2.7, side = 0, lift = 0, wide_ = 0, py = 1.42, driving = false, held = 0, pose = '', aim = null, lost = 1, hidMe = false, squeeze = 0;
   const P = new THREE.Vector3(), base = new THREE.Vector3(), prev = new THREE.Vector3(), vel = new THREE.Vector3(), dir = new THREE.Vector3(), rt = new THREE.Vector3(), piv = new THREE.Vector3(), t = new THREE.Vector3(), hid = new Set();
@@ -130,8 +143,8 @@ export function initCam3(ctx) {
   function show() { for (const c of hid) if (c.model && !c.model._off) c.model.visible = true; hid.clear(); }
 
   function update(dt) {
-    const me = ctx.me(); if (!me) return; S.tick(dt); driving = true;
-    const root = me.root.position, inside = Math.abs(root.x) < 8.1 && Math.abs(root.z) < 6.1, m = me.mode, wide = land();
+    const me = ctx.me(); if (!me) return; { const q = zone(); if (q !== Z) { S.solid(); Z = q; S = q.S; lost = 1; } } if (Z.B && !Z.B.done) Z.B.step(5); S.tick(dt, me.root.position.x, me.root.position.z); driving = true;
+    const root = me.root.position, inside = Z.room(root.x, root.z), HC = inside ? Z.ceil(root.x, root.z) : 99, m = me.mode, wide = land();
     /* ---- النقطة اللي بنبص عليها ---- */
     const carried = ctx.carry() && ctx.carry().role === 'b', mate = PAIR.has(m) && !me.path?.length ? ctx.partner() : null, near = mate && (!me.pose || mate.pose && SIT.has(mate.mode) || !SIT.has(m)) && Math.hypot(mate.pos.x - me.pos.x, mate.pos.z - me.pos.z) < 1.5 ? mate : null;
     if (m === 'swing') t.set(me.pos.x, 0, me.pos.z); else t.set(root.x, root.y, root.z);
@@ -150,7 +163,9 @@ export function initCam3(ctx) {
     if (pts.size) held = Math.max(held, 1.2); else held -= dt;
     const key = moving ? '' : m + (me.pose ? '|' + me.pose.x?.toFixed?.(1) + me.pos.x.toFixed(1) + me.pos.z.toFixed(1) : '') + (near ? 'p' : '');
     piv.set(base.x, base.y + py, base.z);
-    if (key !== pose) { const was = pose; pose = key; aim = null; if ((posed || near) && was !== undefined && m !== 'idle') { const f = frame(me, near); f.y0 = pick(f.y, f.p, f.d * zoom); aim = f; } }
+    if (key !== pose) { const was = pose; pose = key; aim = null; if ((posed || near) && was !== undefined && m !== 'idle') { const f = frame(me, near); f.y0 = pick(f.y, f.p, f.d * zoom); aim = f; } else if (m === 'idle' && was && was.includes('|')) aim = { p: .2, d: D0(inside, wide), y0: yaw, up: 1 }; }
+    // قام من قعدة أو نومة: الكاميرا بترجع ورا ضهره لوحدها
+    if (aim && aim.up) { aim.y0 = me.yaw; }
     let want = D0(inside, wide), wp = null;
     if (moving) {
       const h = Math.atan2(vel.x, vel.z), df = wrap(h - yaw), joy = ctx.joy(); let w = 0;
@@ -171,18 +186,19 @@ export function initCam3(ctx) {
     /* ---- المسافة: الحيطان والعفش ---- */
     // الكتف: النقطة بتتزق على جنب شوية، ولو الجنب ده فيه حيطة بتقرّب من الراس
     const sh = (posed || near ? 0 : wide ? .5 : .3); rt.set(-Math.cos(yaw), 0, Math.sin(yaw));
-    const sf = sh ? Math.min(sh, Math.max(0, S.cast(piv, rt, sh + .1) - .1)) : 0; side += (sf - side) * ease(sf < side ? 14 : 3, dt); if (side > sf + .12) side = sf + .12; piv.addScaledVector(rt, side);
+    // وبتبص قدامه خطوتين: لو داخل على باب، بتقرّب من نص ضهره قبل ما يعدّي، فالكاميرا متخبطش في حلق الباب
+    let sf = sh; if (sh) { const fw = S.cast(piv, dir.set(Math.sin(yaw), 0, Math.cos(yaw)), .8, .05); for (const a of [0, .4, .8]) if (fw >= a) { t.copy(piv).addScaledVector(dir.set(Math.sin(yaw), 0, Math.cos(yaw)), a); sf = Math.min(sf, Math.max(0, S.cast(t, rt, sh + .12) - .12)); } } side += (sf - side) * ease(sf < side ? 14 : 3, dt); if (side > sf + .12) side = sf + .12; piv.addScaledVector(rt, side);
     // بنبص على الجنبين قدام شوية: لو حيطة جاية، بتقرّب بالراحة قبل ما توصلها مش مرة واحدة
     const feel = (p, lv) => { let g = free(yaw, p, want, lv), o = g; for (const [a, w] of FEEL) for (const s of [1, -1]) { g = free(yaw + a * s, p, want, lv); o = Math.min(o, g + (want - g) * w); } return o; };
     // المكان ضيق ورا اللاعب: بتطلع فوق راسه وتبص لتحت بدل ما تلزق في ضهره
-    const f0 = free(yaw, pitch, want), up = Math.max(0, S.cast(piv, UP, .95, .05) - .16) * (posed ? .45 : 1), rise = Math.min(up, inside ? H - .32 - piv.y : 9);
+    const f0 = free(yaw, pitch, want), up = Math.max(0, S.cast(piv, UP, .95, .05) - .16) * (posed ? .45 : 1), rise = Math.min(up, inside ? HC - .32 - piv.y : 9);
     let sq = clamp((1.65 - f0) / 1.1, 0, 1); if (sq > 0) { const y0 = piv.y; piv.y += rise; if (free(yaw, pitch, want) < f0 * .8) sq = -1; piv.y = y0; }   // فوقه عتبة باب: تفضل واطية
     if (squeeze > .02) { const y0 = piv.y; piv.y += rise * smooth(squeeze); if (free(yaw, pitch, want) < f0 * .6) sq = -1; piv.y = y0; }   // العتبة قربت وهي فوق: تنزل تحتها بسرعة
     squeeze += (Math.max(0, sq) - squeeze) * ease(sq < 0 ? 16 : sq > squeeze ? 7 : 2.2, dt); piv.y += rise * smooth(squeeze);
     // السقف بيحدد ميل دراع الكاميرا، والبصّة نفسها بتميل لتحت أكتر لما تبقى فوق راسه
-    let pb = clamp(pitch, -.04, 1.12); if (inside) pb = Math.min(pb, Math.asin(clamp((H - .16 - piv.y) / Math.max(D, .35), -1, 1)));
+    let pb = clamp(pitch, -.04, 1.12); if (inside) pb = Math.min(pb, Math.asin(clamp((HC - .16 - piv.y) / Math.max(D, .35), -1, 1)));
     // التلفزيون والأرفف الواطية ورا اللاعب: الدراع بيترفع فوقهم شوية بدل ما الكاميرا تلزق في راسه
-    let lf = 0; { const hard = free(yaw, pb, want); for (const a of [0, .12, .24, .36]) { lf = a; if (free(yaw, pb + a, want, true) >= Math.min(hard, 1.7)) break; } if (inside) lf = Math.min(lf, Math.max(0, Math.asin(clamp((H - .16 - piv.y) / Math.max(D, .35), -1, 1)) - pb)); } lift += (lf - lift) * ease(lf > lift ? 6 : 2, dt); pb += lift;
+    let lf = 0; { const hard = free(yaw, pb, want); for (const a of [0, .12, .24, .36]) { lf = a; if (free(yaw, pb + a, want, true) >= Math.min(hard, 1.7)) break; } if (inside) lf = Math.min(lf, Math.max(0, Math.asin(clamp((HC - .16 - piv.y) / Math.max(D, .35), -1, 1)) - pb)); } lift += (lf - lift) * ease(lf > lift ? 6 : 2, dt); pb += lift;
     const p = clamp(pb + Math.min(0, pitch + .04) + squeeze * .62, -.55, 1.15), cp = Math.cos(pb), spn = Math.sin(pb); let f = free(yaw, pb, want), soft = Math.min(f, feel(pb), Math.max(1.3, feel(pb, true)));
     if (spn < -.02) { const g = (piv.y - .28) / -spn; f = Math.min(f, g); soft = Math.min(soft, g); }
     f = Math.max(.12, f - .02); soft = Math.max(.12, soft - .02);
@@ -205,7 +221,7 @@ export function initCam3(ctx) {
   // الحيطان كاملة لو الكاميرا تحت السقف ومفيش حيطة بينها وبين اللي بتبص عليه
   const _a = new THREE.Vector3(), _d = new THREE.Vector3();
   function full(cam, at) { const C = cam.position, out = !!at && (Math.abs(at.x) > 8.1 || Math.abs(at.z) > 6.1) && (Math.abs(C.x) > 8.3 || Math.abs(C.z) > 6.3); if (pref !== 'back' || C.y > H - .1 && !out) return false; if (!at) return true; _a.copy(at); _d.copy(cam.position).sub(at); const L = _d.length() || 1; _d.multiplyScalar(1 / L); return S.cast(_a, _d, L, .02) >= L - .05; }
-  const sees = (x, y, z) => { _a.copy(camera.position); _d.set(x, y, z).sub(_a); const L = _d.length() || 1; _d.multiplyScalar(1 / L); return S.cast(_a, _d, L, .02) >= L - .5; };
+  const sees = (x, y, z) => { if (Z !== home) return true; _a.copy(camera.position); _d.set(x, y, z).sub(_a); const L = _d.length() || 1; _d.multiplyScalar(1 / L); return S.cast(_a, _d, L, .02) >= L - .5; };
   function setRoof(on, day) { if (roof.G.visible !== on) { roof.G.visible = on; ctx.shadow(); } if (on) roof.white.emissiveIntensity = .02 + .2 * day; }
   // دوسة: أقرب حيطة على الخط، عشان محدش يدوس على حاجة ورا حيطة
   const hits = []; const wallHit = ray => { hits.length = 0; for (const w of world.walls) if (w.s > .9) w.mesh.raycast(ray, hits); let d = Infinity; for (const h of hits) if (h.distance < d) d = h.distance; return d + .1; };
@@ -218,6 +234,6 @@ export function initCam3(ctx) {
     nextFar() { const i = FARS.indexOf(this.far); zoom = FARS[(i + 1) % FARS.length][0]; store.set('camZoom', zoom); return this.far[1]; },
     nextSpeed() { spd = SPEEDS[(SPEEDS.indexOf(spd) + 1) % SPEEDS.length]; store.set('camSpd', spd[0]); return spd[1]; },
     look(x, z) { const me = ctx.me(); if (!me) return; aim = { y0: Math.atan2(x - me.pos.x, z - me.pos.z), p: .16, d: 2.7 }; held = 0; },
-    _t: { S, roof, get s() { return { yaw, pitch, D, side, av, squeeze, held, pose, aim, hid: hid.size, py }; }, set yaw(v) { yaw = v; }, set pitch(v) { pitch = v; } },
+    _t: { get S() { return S; }, get Z() { return Z; }, roof, get s() { return { yaw, pitch, D, side, av, squeeze, held, pose, aim, hid: hid.size, py }; }, set yaw(v) { yaw = v; }, set pitch(v) { pitch = v; } },
   };
 }

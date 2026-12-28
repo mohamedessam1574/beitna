@@ -1,8 +1,8 @@
 // 🎬 السينما (نسخة 157، طلب محمد): شباك تذاكر وبوفيه، وصالة مدرّجة بتضلم، وفيلم حقيقي كامل على الشاشة عند الاتنين في نفس اللحظة.
 // الأفلام: أفلام Blender القصيرة، برخصة حرة (CC BY)، من قنوات أصحابها الرسمية على يوتيوب. الفيديو ورا الـ canvas والشاشة مخرومة زي التلفزيون.
 import * as THREE from 'three';
-import { duckNow } from './audio.js?v=234';
-import { V, clamp, lerp, sm, rng, cv, tex, Kit, SOLID, wall, floorQ, sign, panel, loopWalk, walkTick, makeVenue, seatSpot, bpos, dirs, mouthOf } from './venue.js?v=234';
+import { duckNow } from './audio.js?v=235';
+import { V, clamp, lerp, sm, rng, cv, tex, Kit, SOLID, wall, floorQ, sign, panel, loopWalk, walkTick, makeVenue, seatSpot, bpos, dirs, mouthOf } from './venue.js?v=235';
 
 export const FILMS = [
   { v: 'WhWc3b3KhnY', d: 465, n: 'الربيع', en: 'Spring', k: 'خيال وطبيعة', y: 2019, a: ['#0d3b52', '#f0a35a'], art: 'mount' },
@@ -51,7 +51,8 @@ export function build(ctx) {
   const { net } = ctx, d = makeVenue(ctx, 'cinema', { bounds: [-8.6, ZS + 1.4, 8.6, 13.6], spawn: [0, 12.2], max: 14, clips: ['idle', 'walk', 'sit', 'emote-yes', 'wave', 'laugh', 'consume'] });
   const GL = new THREE.Group(), GH = new THREE.Group(); d.group.add(GL, GH); let G = GL; const M = mats(), grid = d.grid, glow = {};
   /* ============ البهو ============ */
-  const fl = m => { d.floors.push(m); G.add(m); }; fl(floorQ(-9, 4.5, 9, 14, 0, M.carpet, 2.4)); { const c = floorQ(-9, 4.5, 9, 14, 4.2, M.ceil, 1.2); c.rotation.x = Math.PI; c.position.set(0, 4.2, 9.25); G.add(c); const dk = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 2.7), new THREE.MeshBasicMaterial({ color: '#070304' })); dk.position.set(0, 1.35, 4.36); G.add(dk); }
+  d.camLow = rowY(ROWS - 1); d.camHoles = [[-.58, .58, 3.9, 4.8, 2.4]]; d.camAdd = [[0, 14.02, 4.5, .06, 0, 0, 4.2]];   // أرض القاعة نازلة، وإزاز الباب: لكاميرا الكتف
+  const fl = m => { d.floors.push(m); G.add(m); }; fl(floorQ(-9, 4.5, 9, 14, 0, M.carpet, 2.4)); { const c = floorQ(-9, 4.5, 9, 14, 4.2, M.ceil, 1.2); c.rotation.x = Math.PI; c.position.set(0, 4.2, 9.25); G.add(c); const dk = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 2.7), new THREE.MeshBasicMaterial({ color: '#070304' })); dk.position.set(0, 1.35, 4.36); G.add(dk); d.dks = [dk]; }
   G.add(wall([-9, 4.5], [-1.15, 4.5], 0, 4.2, M.wallL, { sx: 2.4, sy: 4.2 }), wall([1.15, 4.5], [9, 4.5], 0, 4.2, M.wallL, { sx: 2.4, sy: 4.2 }), wall([-1.15, 4.5], [1.15, 4.5], 2.7, 4.2, M.wallL, { sx: 2.4, sy: 4.2 }), wall([-9, 14], [-9, 4.5], 0, 4.2, M.wallL, { sx: 2.4, sy: 4.2 }), wall([9, 4.5], [9, 14], 0, 4.2, M.wallL, { sx: 2.4, sy: 4.2 }));
   grid.blockSeg(-9, 4.5, -1.05, 4.5, .25); grid.blockSeg(1.05, 4.5, 9, 4.5, .25);
   let K = new Kit(), S = new Kit(), L = new Kit();   // عادي، لامع، منوّر
@@ -93,7 +94,7 @@ export function build(ctx) {
   const lampM = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), lampM2 = lampM.clone(), KM = SOLID({ roughness: .8 }), SM = SOLID({ roughness: .28, metalness: .5 });
   G.add(K.mesh(KM), S.mesh(SM), L.mesh(lampM, false, false)); K = new Kit(); S = new Kit(); L = new Kit();
   /* ============ القاعة ============ */
-  G = GH; GH.add(floorQ(-HX, 4.5, HX, 16, 0, M.dark, 1.6)); const DK = new Kit(), doorG = new THREE.Group(); GH.add(doorG); { for (const s of [1, -1]) for (let i = 0; i < 6; i++) DK.cyl(.07, .055, 2.6, s * (1.02 - i * .075), .02, 4.28 - (i % 2) * .06, i % 2 ? '#8d1420' : '#6f0e18', 8); const dk = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 2.7), new THREE.MeshBasicMaterial({ color: '#3a2412' })); dk.position.set(0, 1.35, 4.5); dk.rotation.y = Math.PI; doorG.add(dk, DK.mesh(KM)); }
+  G = GH; GH.add(floorQ(-HX, 4.5, HX, 16, 0, M.dark, 1.6)); const DK = new Kit(), doorG = new THREE.Group(); GH.add(doorG); { for (const s of [1, -1]) for (let i = 0; i < 6; i++) DK.cyl(.07, .055, 2.6, s * (1.02 - i * .075), .02, 4.28 - (i % 2) * .06, i % 2 ? '#8d1420' : '#6f0e18', 8); const dk = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 2.7), new THREE.MeshBasicMaterial({ color: '#3a2412' })); dk.position.set(0, 1.35, 4.5); dk.rotation.y = Math.PI; doorG.add(dk, DK.mesh(KM)); d.dks.push(dk); }
   const yF = rowY(ROWS - 1); fl(floorQ(-HX, Z0 + .6, HX, 4.5, 0, M.dark, 1.6)); fl(floorQ(-HX, ZS, HX, rowZ(ROWS - 1) + .6, yF, M.dark, 1.6)); for (let k = 0; k < ROWS - 1; k++) { fl(floorQ(-HX, rowZ(k) - .6, HX, rowZ(k) + .6, rowY(k), M.dark, 1.6)); for (const s of [1, -1]) K.box(HX - .76, DY, .03, s * (HX + .76) / 2, rowY(k + 1), rowZ(k) - .6, '#3a262a'); K.box(1.52, DY / 2, .5, 0, rowY(k + 1), rowZ(k) - .85, '#4a1a22'); K.box(1.52, DY, .03, 0, rowY(k + 1), rowZ(k) - .6, '#4a1a22'); }
   const pw = { sx: 2.6, sy: 2.6 }; G.add(wall([-HX, 4.5], [-HX, ZS], yF, 5.1, M.pan, pw), wall([HX, ZS], [HX, 4.5], yF, 5.1, M.pan, pw), wall([HX, 4.38], [1.15, 4.38], 0, 5.1, M.pan, pw), wall([-1.15, 4.38], [-HX, 4.38], 0, 5.1, M.pan, pw), wall([1.15, 4.38], [-1.15, 4.38], 2.7, 5.1, M.pan, pw), wall([-HX, ZS], [HX, ZS], yF, 5.1, M.dark, pw));
   grid.blockSeg(-HX, 4.5, -HX, ZS, .3); grid.blockSeg(HX, 4.5, HX, ZS, .3);
@@ -237,7 +238,7 @@ export function build(ctx) {
     const cw = lerp(SCW / 2 + .42, .62, sm(open)); doorG.visible = ctx.camera.position.z < 4.2; front.visible = ctx.camera.position.z < 13.9; curt.forEach((m, i) => { const s = i ? -1 : 1; m.scale.x = cw; m.position.x = s * (SCW / 2 + .32 - cw / 2); });
     if (playing) tickP(dt); const show = playing && el >= LEAD && pst === 'play' && ctx.canvas.style.visibility !== 'hidden'; scr.material = show ? hole : scrM; if (!show) drawScr({ dt, t }); if (box) { box.style.visibility = show || big ? 'visible' : 'hidden'; layout(); }
     // نور القاعة ونور الشاشة على الوشوش
-    const k = 1 - dim, fl = playing ? (el < LEAD ? .55 : .55 + .28 * Math.sin(now * .9) * Math.sin(now * 2.3) + .12 * Math.sin(now * 5.1)) : .25; const hallMe = inHall ? 1 : 0; lampM2.color.setScalar(.22 + .78 * k); GL.visible = !inHall; GH.visible = !!inHall; beamM.opacity = show ? .045 + .02 * fl : 0; 
+    const k = 1 - dim, fl = playing ? (el < LEAD ? .55 : .55 + .28 * Math.sin(now * .9) * Math.sin(now * 2.3) + .12 * Math.sin(now * 5.1)) : .25; const hallMe = inHall ? 1 : 0; lampM2.color.setScalar(.22 + .78 * k); { const cz = ctx.camera.position.z, st = me && ctx.tp && ctx.tp() && (Math.abs(cz - 4.5) < 6 && (cz < 4.5) !== inHall || Math.abs(me.pos.z - 4.5) < 2.6 && Math.abs(me.pos.x) < 2.2); GL.visible = !inHall || !!st; GH.visible = !!inHall || !!st; for (const m of d.dks) m.visible = !st; } beamM.opacity = show ? .045 + .02 * fl : 0; 
     d.noShadow = !!inHall; ctx.light({ sun: inHall ? 0 : 1.5, sunP: [3, 18, 14], sunC: '#ffe2bd', hemi: inHall ? lerp(.22 + .10 * fl, .95, k) : .72, hemiC: inHall ? '#ffd9b8' : '#ffe9cf', ground: inHall ? '#4a2a22' : '#8a6a50', env: inHall ? lerp(.03, .26, k) : .3, bg: '#0a0608' });
     const LP = ctx.pool; LP.forEach((p, i) => { p.intensity = 0; }); if (inHall) { const h = .5 + .5 * Math.sin(now * .37); LP[0].position.set(0, YC, ZS + 4.2); LP[0].distance = 26; LP[0].decay = 1.1; LP[0].color.setRGB(.72 + .28 * h, .8, 1 - .25 * h); LP[0].intensity = playing ? 21 * fl : 2.5 * k; if (LP[1]) { LP[1].position.set(-3, 4.2, -1); LP[1].distance = 16; LP[1].decay = 1.4; LP[1].color.set('#ffb877'); LP[1].intensity = 12 * k; } if (LP[2]) { LP[2].position.set(3, 4.2, -5); LP[2].distance = 16; LP[2].decay = 1.4; LP[2].color.set('#ffb877'); LP[2].intensity = 12 * k; } } else { [[-5, 3.6, 9.5], [5, 3.6, 9.5], [0, 3.7, 6.5]].forEach((p, i) => { if (!LP[i]) return; LP[i].position.set(...p); LP[i].distance = 13; LP[i].decay = 1.4; LP[i].color.set('#ffd09a'); LP[i].intensity = 14; }); }
     // المقاعد بتتقلب
@@ -250,6 +251,6 @@ export function build(ctx) {
     if (playing && el > LEAD + 120 && rew !== S0.id && me && me.mode === 'watch') { rew = S0.id; ctx.reward({ xp: 25, love: ctx.partnerHere() ? 6 : 2 }, 'سهرة سينما حلوة'); }
     hudTick();
   });
-  d.height = heightAt; d.indoor = true; d.S = () => ({ S0, T: T(), pst, dim, open, muted, seats: SI.spots, occ: [...occ()] }); d.go = go; d.setCam = c => { cam = c; camK = .999; cp.set(0, 0, 0); };
+  d.height = heightAt; d.indoor = true; d.dry = [-9.2, -20, 9.2, 14.1]; d.S = () => ({ S0, T: T(), pst, dim, open, muted, seats: SI.spots, occ: [...occ()] }); d.go = go; d.setCam = c => { cam = c; camK = .999; cp.set(0, 0, 0); };
   return d;
 }

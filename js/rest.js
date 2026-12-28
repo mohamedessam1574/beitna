@@ -1,7 +1,7 @@
 // 🍽️ المطعم (نسخة 163، طلب محمد): الجرسون بييجي بالمنيو ويكتب الطلب، والأكل بيتعمل في مطبخ مفتوح وييجي على صينية ويخلص لقمة لقمة، وبعدين الحساب والبقشيش.
 // كل حاجة محسوبة من ساعة الشبكة ومن عقدة واحدة (restm)، فالاتنين بيشوفوا نفس الجرسون ونفس الأطباق في نفس اللحظة.
 import * as THREE from 'three';
-import { V, clamp, lerp, sm, rng, cv, tex, Kit, SOLID, wall, floorQ, sign, panel, loopWalk, walkTick, makeVenue, bpos, dirs, mouthOf } from './venue.js?v=234';
+import { V, clamp, lerp, sm, rng, cv, tex, Kit, SOLID, wall, floorQ, sign, panel, loopWalk, walkTick, makeVenue, bpos, dirs, mouthOf } from './venue.js?v=235';
 
 export const MENU = [   // نفس أسعار المطعم القديم، والبقشيش بمزاجكم
   { n: 'كشري', c: 15, s: 'رز وعدس ومكرونة وتقلية وصلصة' }, { n: 'بيتزا', c: 25, s: 'من الفرن البلدي قدامكم' }, { n: 'برجر', c: 25, s: 'لحمة مشوية وبطاطس' },
@@ -61,6 +61,7 @@ export function build(ctx) {
   const zellig = tex(cv(512, 256, g => { for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const s = (y % 2) * 32, k = R(); g.fillStyle = k < .3 ? '#1d5a66' : k < .6 ? '#226a76' : k < .85 ? '#2c7a84' : '#18505c'; g.fillRect(x * 64 - s + 1, y * 32 + 1, 62, 30); g.fillRect(x * 64 - s + 513, y * 32 + 1, 62, 30); g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(x * 64 - s + 3, y * 32 + 3, 58, 4); } }), 1, 1);
   const ceilT = tex(cv(256, 256, g => { g.fillStyle = '#e8dcc6'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#4c2d1b'; g.fillRect(0, 0, 256, 34); }), 1, 1);
   const mF = M(tile, { roughness: .42 }), mP = M(plaster), mW = M(wood, { roughness: .55 }), mZ = M(zellig, { roughness: .22 }), WH = 1.05;
+  d.dry = [-X - .1, ZK - .1, X + .1, Z1]; d.camAdd = [[0, Z1, X + .3, .06, 0, 0, H]];   // إزاز الواجهة: كاميرا الكتف متطلعش منه
   d.floor(floorQ(-X, ZK, X, Z1, 0, mF, .92)); { const c = floorQ(-X, ZK, X, Z1, H, M(ceilT), 2); c.rotation.x = Math.PI; G.add(c); }
   G.add(floorQ(-16, Z1, 16, Z1 + 16, -.02, new THREE.MeshStandardMaterial({ color: '#a39c90', roughness: .95 }), 2));
   const two = (a, b, o = {}) => G.add(wall(a, b, WH, H, mP, { sx: 3, sy: 3 }), wall(a, b, 0, WH, mW, { sx: 2, sy: WH })); two([-X, Z1], [-X, -3.4]); two([X, -3.4], [X, Z1]); G.add(wall([-X, ZK], [X, ZK], 0, H, mZ, { sx: 1.6, sy: .8 }), wall([-X, -3.4], [-X, ZK], 0, H, mZ, { sx: 1.6, sy: .8 }), wall([X, ZK], [X, -3.4], 0, H, mZ, { sx: 1.6, sy: .8 }));

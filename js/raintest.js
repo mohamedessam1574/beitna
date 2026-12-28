@@ -8,8 +8,8 @@ export async function run(c) {
     if (!c.rain()) c.startRain();
     await wait(800);
     const R = c.rain(), IN = (x, z) => Math.abs(x) < 8.4 && Math.abs(z) < 6.4;
-    let base = 0; for (let i = 0; i < R.n; i++) if (IN(R.p[i * 3], R.p[i * 3 + 2])) base++;
-    ok(base === 0, 'no raindrop starts over the house', base);
+    let base = 0; for (let i = 0; i < R.n; i++) if (R.a[i * 6 + 1] > -1 && IN(R.a[i * 6], R.a[i * 6 + 2])) base++;
+    ok(base === 0, 'no raindrop shown over the house', base);
     for (const [cx, cy, cz] of [[0, 14, 14], [-4, 9, 9], [6, 18, -12], [0, 25, 1]]) {
       c.camera.position.set(cx, cy, cz); await wait(400);
       const C = c.camera.position; let vis = 0, bad = 0;

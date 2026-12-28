@@ -296,5 +296,6 @@ export function initReal2(ctx) {
     try { animCurtains(dt); } catch (e) { console.warn('real2 curt', e); }
   }
   const dbg = () => ({ ...dbgS, puffs: puffs.filter(p => p.life > 0).length });
-  return { update, dbg };
+  const away = () => { for (const [c, u] of umbs) { scene.remove(u); umbs.delete(c); c._umb = false; } };   // خرجوا: الشمسية متفضلش واقفة لوحدها في المكان التاني (نسخة 235)
+  return { update, dbg, away };
 }

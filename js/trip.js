@@ -1,21 +1,21 @@
 // 🚗 المشوار بالعربية (نسخة 154، طلب محمد): بتركبوا وتربطوا الحزام، وبتسوقوا في شوارع حقيقية بإشارات وزحمة وناس، وبتركنوا وتنزلوا.
 // اللي سايق موبايله بيبعت مكان العربية والزحمة، واللي جنبه بيشوف نفس المشوار من مكانه.
 import * as THREE from 'three';
-import { VLight } from './lights.js?v=215';
-import { buildCar, CAR_K, carMats, trafficMats, trafficGeo, cabinGlow } from './car.js?v=215';
-import { buildCity, VX, HZ, isMain, HW, LOTS, HOME, BUMPS, laneOff, inLot, signalAt, hasSignal, CURB, groundAt, RECTS, POSTS } from './city.js?v=215';
-import { roadTex, paveTex } from './citytex.js?v=215';
-import { createTraffic, nextNode, KN } from './traffic.js?v=215';
-import { restHands } from './body.js?v=215';
-import { screenTarget, screenMat } from './mirror.js?v=215';
-import { floraTick } from './flora.js?v=215';
-import { steerHTML, initSteer, steerStep } from './steer.js?v=215';
-import { applyLook, powOf } from './garage.js?v=215';
-import { initRain, wetRoad, streaks, muAt } from './rain.js?v=215';
-import { initLook, lookBtn, lookStep } from './carcam.js?v=215';
-import { carFx, newBox, shift, manual, rev } from './carfx.js?v=215';
-import { parse, pack, worth, price, dent, dressCar } from './cardmg.js?v=215';
-import { newCar, stepCar, lockAt, touch, bump, springs, plant, WB, HL, ZF, ZR, TW } from './carphys.js?v=215';
+import { VLight } from './lights.js?v=216';
+import { buildCar, CAR_K, carMats, trafficMats, trafficGeo, cabinGlow } from './car.js?v=216';
+import { buildCity, VX, HZ, isMain, HW, LOTS, HOME, BUMPS, laneOff, inLot, signalAt, hasSignal, CURB, groundAt, RECTS, POSTS } from './city.js?v=216';
+import { roadTex, paveTex } from './citytex.js?v=216';
+import { createTraffic, nextNode, KN } from './traffic.js?v=216';
+import { restHands } from './body.js?v=216';
+import { screenTarget, screenMat } from './mirror.js?v=216';
+import { floraTick } from './flora.js?v=216';
+import { steerHTML, initSteer, steerStep } from './steer.js?v=216';
+import { applyLook, powOf } from './garage.js?v=216';
+import { initRain, wetRoad, streaks, muAt } from './rain.js?v=216';
+import { initLook, lookBtn, lookStep } from './carcam.js?v=216';
+import { carFx, newBox, shift, manual, rev } from './carfx.js?v=216';
+import { parse, pack, worth, price, dent, dressCar } from './cardmg.js?v=216';
+import { newCar, stepCar, lockAt, touch, bump, springs, plant, WB, HL, ZF, ZR, TW } from './carphys.js?v=216';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t, sm = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };

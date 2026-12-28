@@ -1,18 +1,20 @@
 // النونة: الطلب ← الحمل ← الولادة ← الاسم ← الرعاية والكبر
 import * as THREE from 'three';
-import { sfx, musicBoxNote } from './audio.js?v=225';
-import { initLull } from './lull.js?v=225';
-import { initKidBath } from './kidbath.js?v=225';
-import { makeBed, BED, STORIES } from './bedtime.js?v=225';
-import { addBody } from './bodies.js?v=225';
-import { loadGLB, onGLB } from './avatar.js?v=225';
-import { KidBody } from './kidmove.js?v=225';
-import { genesOf, monthsOf, heightOf, heightCm, teethOf } from './kidmesh.js?v=225';
-import { initKidHeart } from './kidheart.js?v=225';
-import { initKidPlay } from './kidplay.js?v=225';
-import { initKidOut } from './kidout.js?v=225';
-import { initKidLife } from './kidlife.js?v=225';
-import { initKidGuest } from './kidguest.js?v=225';
+import { sfx, musicBoxNote } from './audio.js?v=226';
+import { initLull } from './lull.js?v=226';
+import { initKidBath } from './kidbath.js?v=226';
+import { initKidSkill } from './kidskill.js?v=226';
+import { initKidBike } from './kidbike.js?v=226';
+import { makeBed, BED, STORIES } from './bedtime.js?v=226';
+import { addBody } from './bodies.js?v=226';
+import { loadGLB, onGLB } from './avatar.js?v=226';
+import { KidBody } from './kidmove.js?v=226';
+import { genesOf, monthsOf, heightOf, heightCm, teethOf } from './kidmesh.js?v=226';
+import { initKidHeart } from './kidheart.js?v=226';
+import { initKidPlay } from './kidplay.js?v=226';
+import { initKidOut } from './kidout.js?v=226';
+import { initKidLife } from './kidlife.js?v=226';
+import { initKidGuest } from './kidguest.js?v=226';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NAMES = { f: ['ليلى', 'مريم', 'فريدة', 'حور', 'جنى', 'ملك', 'سلمى', 'كارما'], m: ['ياسين', 'آدم', 'يوسف', 'عمر', 'مالك', 'زين', 'سليم', 'حمزة'] };
@@ -238,6 +240,14 @@ export function initBaby(ctx) {
   // 🌙 الهدهدة والاستغماية بالإيد (lull.js، نسخة 222)
   // الحمّام في البانيو بالإيد (kidbath.js، نسخة 225)
   const kbath = initKidBath(ctx, { b: () => b || {}, g: () => b.g, name: () => nm(), char: () => ent && ent.char, done: () => { bump({ c: 60, f: 14 }); ctx.reward({ xp: 20, love: 1 }, `${nm()} ${b.g === 'f' ? 'بقت نضيفة وريحتها' : 'بقى نضيف وريحته'} حلوة 🛁`); careWord(); } });
+  const kbike = initKidBike({ ...ctx, say: t => heart.speak(t, 'n') }, { b: () => b || {}, g: () => b.g, name: () => nm(), stage: stageOf, char: () => ent && ent.char, get life() { return life; }, skill: () => { const L = (b.learn || {}).bike || {}; return L.done ? 5 : L.n || 0; }, free: () => !!ent && !(b.napUntil > now()) && !b.sk && !b.tub && !kg.isGuest() && !mg.isGuest(), done: (k, t) => kskDone(k, t) });
+  const g2 = (m, f) => (b && b.g === 'f' ? f : m);
+  const kskill = initKidSkill(ctx, { b: () => b || {}, g: () => b.g, name: () => nm(), char: () => ent && ent.char, get life() { return life; }, done: (k, t) => kskDone(k, t) });
+  function kskDone(k, teach) {
+    const sk = SKILLS.find(s => s.k === k), L = (b.learn || {})[k] || {};
+    if (k === 'draw') first('art1', `أول رسمة ${nm()} على التلاجة 🖍️`); if (teach && sk && atLeast(stageOf(), sk.st) && !L.done && !(L.t && now() - L.t < TEACH_GAP)) return taught(k);
+    bump({ f: 22 }); ctx.reward({ xp: 14, love: 1 }, k === 'draw' ? `الرسمة اتعلقت على التلاجة 🖍️` : `${nm()} ${g2('مبسوط', 'مبسوطة')} ${k === 'bike' ? 'بالعجلة 🚲' : 'بالكورة ⚽'}`);
+  }
   const lull = initLull(ctx, { g: () => b.g, name: () => nm(), char: () => ent && ent.char, low: () => (b.needs || {}).h ?? 100, stay: c => { const k = ent && ent.char; if (k && !k.inCrib && !b.holder) life.publish(c ? [{ a: 'idle', d: 60, f: 'smile', yw: +Math.atan2(c.pos.x - k.root.position.x, c.pos.z - k.root.position.z).toFixed(2) }] : [{ a: 'idle', d: 1.5, f: 'smile' }]); }, low1: () => !!(ent && !ent.char.inCrib && !b.holder && !b.seat), mine: () => b.holder === net.uid,
     tale: () => (b.tales || 0) % STORIES.length, told: () => { net.tx('baby/tales', c => (c || 0) + 1); bump({ s: 74, f: 10 }); net.update('baby', { napUntil: now() + 90000 }); ctx.reward({ xp: 25, love: 2 }, `${nm()} نام${b.g === 'f' ? 'ت' : ''} على الحدوتة 😴`); },
     slept: () => { bump({ s: 74 }); net.update('baby', { napUntil: now() + 90000 }); ctx.reward({ xp: 25, love: 1 }, `${nm()} نام${b.g === 'f' ? 'ت' : ''} في حضنك 😴`); careWord(); },
@@ -380,7 +390,7 @@ export function initBaby(ctx) {
     if (s.vis && ent._tr !== tr) { ent._tr = tr; ent.tag.el.style.transform = tr; }
   }
   function update(dt) {
-    if (!ent) return; lull.update(dt); kbath.update(dt);
+    if (!ent) return; lull.update(dt); kbath.update(dt); kskill.update(dt); kbike.update(dt);
     const st = stageOf(), c = ent.char, m = c.months, nap = b.napUntil > now();
     if ((ent.ageT -= dt) <= 0) { ent.ageT = DAY < 1e6 ? 1 : 20; c.setDays(ageDays()); if (b.size == null && now() - (b.born || 0) > 0) { const m0 = +monthsOf(ageDays()).toFixed(1); b.size = m0; net.tx('baby/size', cur => cur == null ? m0 : undefined); } syncBed(); if (c.stage !== st) { c.stage = st; c.post = null; life.stop(); } dressUp(c); if (chairAge() || b.seat) play.chairOn(); else play.chairOff(); if (c.months > 22 && !ent.clips) { ent.clips = 1; const md = b.gen ? (b.g === 'm' ? b.gen.d : b.gen.m) : ctx.me()?.look?.model; md && loadGLB(md).then(g => c.setClips(g)).catch(() => (ent && (ent.clips = 0))); } }
     // برّه البيت معاكم
@@ -389,7 +399,7 @@ export function initBaby(ctx) {
     kg.tick(dt); try { kg.gestures(dt); mg.gestures(dt); } catch (e) { console.warn('kid guest', e); }
     const holder = kg.holder() || mg.holder() || (b.holder && (b.holder === net.uid || ctx.onlineUids().includes(b.holder)) ? ctx.charOf(b.holder) : null), gst = ctx.guests && ctx.guests();
     ctx.allChars().forEach(ch => (ch.carry = ch === holder)); if (gst) gst.walkers().forEach(ch => (ch.carry = ch === holder));
-    const inTub = !holder && kbath.on(); if (!inTub && c._tb) kbath.off(c);
+    const inTub = !holder && kbath.on(); if (!inTub && c._tb) kbath.off(c); const inSk = !holder && !inTub && !nap && !b.bed && !b.seat && st !== 'infant' && st !== 'crawl' && kskill.on(); if (!inSk && c._sk) kskill.off(c); const inBk = !holder && !inTub && !inSk && !nap && kbike.on(); if (!inBk && c._bk) kbike.off(c);
     const seat = !!(b.seat && !holder && !inTub && play.chair), wasSeat = c.seated; c.seated = seat;
     const wasHeld = c.held, wasCrib = c.inCrib; c.held = !!holder; c.inCrib = !holder && !seat && !inTub && (st === 'infant' || !!b.bed); c.cradled = c.hip = false; c.pinned = false; c.root.rotation.x = 0;
     if (!holder || !nap && !lull.rocking(holder)) c.cradleNap = 0; if (!holder) { c.pelv = null; c.lap = c.lifted = false; c.shy = 0; c.heldSide = 1; } let free = false; if (!holder) try { free = kg.free(c, dt) || mg.free(c, dt); } catch (e) { console.warn('kid guest', e); }
@@ -400,6 +410,10 @@ export function initBaby(ctx) {
       if (!(kd()?.ph === 'put' && !b.holder)) life.put(holder.pos.x + Math.sin(y) * .5, holder.pos.z + Math.cos(y) * .5, y);
     } else if (inTub) {
       life.update(dt, c, true); kbath.kid(c, dt); const t = world.items.tub, w = grid.nearestFree(t.x + Math.sin(t.ry || 0) * .75, t.z + Math.cos(t.ry || 0) * .75, 1.5); if (w) life.put(w[0], w[1], (t.ry || 0));
+    } else if (inSk) {
+      if (wasHeld) { c.snap = true; c.post = 'stand'; c.roll = c.flip = 0; c.lastP.set(1e9, 0, 0); } life.update(dt, c, true); play.hide(); c.root.rotation.set(0, c.yaw, 0); kskill.kid(c, dt);
+    } else if (inBk) {
+      life.update(dt, c, true); play.hide(); kbike.kid(c, dt);
     } else if (free) {
       if (wasHeld) { c.snap = true; c.lastP.set(1e9, 0, 0); } const pl = life.L.plan; life.L.plan = null; if (pl && pl.cry) life.L.plan = null;
     } else if (seat) {
@@ -418,7 +432,7 @@ export function initBaby(ctx) {
     }
     ent.x = life.L.x; ent.z = life.L.z; if (c.inCrib) { ent.x = world.items.crib.x; ent.z = world.items.crib.z + .7; }
     try { heart.update(dt); } catch (e) { console.warn('kid heart', e); }
-    let who = holder; if (!holder) for (const ch of ctx.allChars()) if (lull.body(ch, dt)) who = ch; if (!inTub) lull.kid(c, who, dt);
+    let who = holder; if (!holder) for (const ch of ctx.allChars()) if (lull.body(ch, dt)) who = ch; if (!inTub && !inSk && !inBk) lull.kid(c, who, dt);
     try { realBaby(c, holder, st, dt); } catch (e) { console.warn('baby real', e); }
     c.update(dt);
     if (swayYaw) c.root.rotation.y += swayYaw;
@@ -433,15 +447,20 @@ export function initBaby(ctx) {
     if (gt) a.push({ id: 'gback', label: `هات${them()} من ${kg.title() || mg.title() || 'الضيف'} 🤱` }); else
     if (b.seat) a.push({ id: 'unseat', label: 'نزّل' + them() + ' من الكرسي 🤲' }); else if (!big(st)) a.push(held ? { id: 'putdown', label: st === 'infant' || b.napUntil > now() ? 'حطّ' + them() + ' في السرير 🛏️' : 'نزّل' + them() + ' 🤲' } : { id: 'hold', label: 'شيل' + them() + ' 🤱' });
     if (monthsOf(ageDays()) >= 9 && monthsOf(ageDays()) < 80 && !gt && !b.bed && !(b.napUntil > now())) a.push(life.hand === net.uid ? { id: 'handoff', label: 'سيب إيد' + them() + ' ✋' } : { id: 'hand', label: 'امسك إيد' + them() + ' ومشّي' + them() + ' 🤝' });
+    if (b.bk) return kbike.acts();
     a.push({ id: 'teach', label: 'علّم' + them() + ' حاجة جديدة 📚' });
     if (SKILLS.some(sk => learned(sk.k))) a.push({ id: 'show', label: 'خلّي' + them() + (b.g === 'f' ? ' توريكم اتعلّمت' : ' يوريكم اتعلّم') + ' إيه ⭐' });
     a.push({ id: 'feed', label: st === 'infant' ? 'رضّع' + them() + ' 🍼' : atLeast(st, 'kid') ? 'اعمل' + them() + ' أكلة حلوة 🍝' : 'أكّل' + them() + ' 🥣' });
     a.push({ id: 'rock', label: big(st) ? 'نيّم' + them() + ' بحدوتة 📖' : 'هدهد' + them() + (b.g === 'f' ? ' عشان تنام' : ' عشان ينام') + ' 💤' });
-    a.push({ id: 'play', label: 'العب مع' + them() + ' 🙈' });
+    const peek = { id: 'play', label: 'العب مع' + them() + ' 🙈' }, sing = { id: 'sing', label: 'غنّيل' + them() + ' 🎵' };
+    if (atLeast(st, 'walk') && !gt && !(b.napUntil > now()) && !b.sk && !b.tub && ctx.subMenu) {   // اللعب كله في قايمة واحدة
+      const F = [{ id: 'sk:ball', label: 'كورة ⚽' }, { id: 'sk:draw', label: atLeast(st, 'child') ? 'رسم بالألوان 🖍️' : 'شخبطة بالألوان 🖍️' }, ...(atLeast(st, 'kid') ? kbike.acts() : []), { id: 'play', label: 'لعبة بخ 🙈' }, sing].map(q => ({ ...q, run: () => act(q.id) }));
+      a.push({ id: 'fun', label: 'العبوا سوا 🎈', run: () => ctx.subMenu(`العبوا مع ${nm()} 🎈`, F) });
+    } else a.push(peek);
     a.push({ id: 'bathe', label: st === 'big' ? 'خلّي' + them() + (b.g === 'f' ? ' تاخد' : ' ياخد') + ' شاور 🚿' : 'حمّي' + them() + ' 🛁' });
     if (st === 'infant' || st === 'crawl') a.push({ id: 'change', label: 'غيّرل' + them() + ' 🧷' });
     if (tight() > .5 && !(b.napUntil > now())) a.push({ id: 'cloth', label: `لبس جديد مقاس${b.g === 'f' ? 'ها' : 'ه'} 👗` });
-    a.push({ id: 'sing', label: 'غنّيل' + them() + ' 🎵' });
+    if (!a.some(q => q.id === 'fun')) a.push(sing);
     return a;
   }
   function goToBaby(then, far = .55) {
@@ -467,6 +486,8 @@ export function initBaby(ctx) {
     if (!ent && !['wish', 'prep', 'pamper'].includes(id)) return;
     const m = ctx.me();
     sfx('pop');
+    if (id.startsWith('bk:')) return kbike.act(id);
+    if (id.startsWith('sk:')) return goToBaby(() => kskill.start(id.slice(3), true));
     if (id === 'teach') return teachPanel();
     if (id === 'show') return goToBaby(() => { if (!doTrick(true)) ctx.toast('لسه متعلّم' + (b.g === 'f' ? 'تش' : 'ش') + ' حاجة، علّم' + them() + ' 📚'); });
     if (id.startsWith('teach:')) return teach(id.slice(6));
@@ -544,9 +565,15 @@ export function initBaby(ctx) {
     if (!atLeast(stageOf(), sk.st) || learned(k)) return;
     const L = (b.learn || {})[k] || {};
     if (L.t && now() - L.t < TEACH_GAP) return ctx.toast(`${nm()} محتاج${b.g === 'f' ? 'ة' : ''} يرتاح شوية، علّم${them()} تاني بعد دقيقتين ⏳`);
+    if (k === 'bike') return kbike.act('bk:on');
+    if (k === 'ball' || k === 'draw') return goToBaby(() => kskill.start(k, true));
     goToBaby(() => {
       if (!big(stageOf())) net.update('baby', { holder: net.uid, bed: null, seat: null });
-      busyAct('teach', 5, async () => {
+      busyAct('teach', 5, () => taught(k));
+    });
+  }
+  async function taught(k) {
+        const sk = SKILLS.find(s => s.k === k);
         const r = await net.tx('baby/learn/' + k, cur => {
           cur = cur || { n: 0 };
           if (cur.done || (cur.t && now() - cur.t < TEACH_GAP)) return undefined;
@@ -565,8 +592,6 @@ export function initBaby(ctx) {
           ctx.reward({ xp: 10, love: 1 }, `${sk.ic} قرّب${b.g === 'f' ? 'ت' : ''} ${b.g === 'f' ? 'تتعلمها' : 'يتعلمها'}… ${r.value.n}/${sk.n}`);
         }
         careWord();
-      });
-    });
   }
   const parentNames = () => {
     const me = ctx.myName(), p = ctx.partner()?.data?.name;
@@ -584,7 +609,7 @@ export function initBaby(ctx) {
     const k = list[(Math.random() * list.length) | 0];
     const say = t => heart.speak(t, 'n'), fly = e => ctx.flyEmoji(c, e);
     const free = !b.holder && st !== 'infant';
-    const pose = (k, secs) => { if (free && !b.bed && (force || net.uid === [net.uid, ...ctx.onlineUids()].sort()[0]) && life.hand == null) life.publish([k === 'sitread' ? { a: 'sit', d: secs, arms: 'play' } : { a: 'do', m: k, d: secs, f: k === 'laugh' || k === 'dance' ? 'laugh' : 'smile' }]); };
+    const pose = (k, secs) => { if (free && !b.bed && (force || net.uid === [net.uid, ...ctx.onlineUids()].sort()[0]) && life.hand == null) life.publish([k.startsWith('toy:') ? { a: 'sit', d: secs, arms: 'play', toy: k.slice(4), f: 'smile' } : k === 'sitread' ? { a: 'sit', d: secs, arms: 'play' } : { a: 'do', m: k, d: secs, f: k === 'laugh' || k === 'dance' ? 'laugh' : 'smile' }]); };
     const P = parentNames();
     switch (k) {
       case 'smile': say('😊'); fly('💕'); sfx('giggle'); break;
@@ -594,13 +619,13 @@ export function initBaby(ctx) {
       case 'bye': say('باي باي 👋'); pose('wave', 2); break;
       case 'names': say(Math.random() < .5 ? `يا ${P.dad}! 🗣️` : `يا ${P.mom}! 🗣️`); break;
       case 'dance': fly('🎵'); pose('dance', 4); break;
-      case 'ball': fly('⚽'); pose('laugh', 1.5); say('جووون! ⚽'); break;
+      case 'ball': pose('toy:ball', 9); say('مين يلعب معايا كورة؟'); break;
       case 'love': say('بحبكم أوي ❤️'); fly('❤️'); break;
       case 'count': say(['1، 2، 3… 🔢', '4، 5، 6، 7… 🔢', '8، 9، 10! 🎉'][(Math.random() * 3) | 0]); break;
       case 'colors': say(['ده أحمر! 🔴', 'ده أزرق! 🔵', 'ده أخضر! 🟢', 'ده أصفر! 🟡'][(Math.random() * 4) | 0]); break;
-      case 'draw': say('رسمتلكم بيتنا 🖍️🏠'); pose('clean', 3); break;
-      case 'read': say('كان يا ما كان… 📖'); pose('sitread', 5); break;
-      case 'bike': fly('🚲'); say('بصّوا من غير إيدين! 🚲'); break;
+      case 'draw': say(kskill.arts() ? 'شفتوا رسمتي اللي على التلاجة؟' : g2('عايز ارسم معاكم', 'عايزة ارسم معاكم')); pose('laugh', 2); break;
+      case 'read': say('كان يا ما كان… 📖'); pose('toy:book', 11); break;
+      case 'bike': say(g2('عايز اركب العجلة', 'عايزة اركب العجلة')); break;
       case 'help': say('أنا بساعدكم 🧹'); pose('clean', 4); break;
       case 'swim': say('عايز' + (b.g === 'f' ? 'ة' : '') + ' أروح البحر أعوم 🏊'); break;
       case 'english': say(['Hello! 👋', 'I love you ❤️', 'Good morning ☀️'][(Math.random() * 3) | 0]); break;
@@ -778,5 +803,5 @@ export function initBaby(ctx) {
     maidUpd: o => net.update('baby', o), maidFeed: () => bump({ h: 65, f: 6 }), maidBump: o => bump(o), maidNap: () => net.update('baby', { napUntil: now() + 90000 }),
     maidLearn: () => { const d = new Date(now()).toISOString().slice(0, 10); net.tx('baby/know/maid_سعاد', cur => cur && cur.v === d ? undefined : { n: Math.min(9, (cur?.n || 0) + 1), v: d }); }, mg,
   };
-  return { ...maid, lull, kbath, kbPost: dt => kbath.post(dt), kidMonths: () => monthsOf(ageDays()), outWith: () => out.on && !out.gm(), atGran: () => (out.gm() ? out.gm().w : null), toGran: w => out.stayAt(w), fromGran: () => out.take(), granBack: () => out.back(), granTill: () => out.gm()?.until, realDbg: () => realDbg, life, get ent() { return ent; }, update: dt => { try { updateMobile(dt); } catch (e) { console.warn('mobile', e); } (shown || (out.on || (ent && ent.wasOut))) && update(dt); }, guest: kg, goOut: alone => { if (kg.isGuest() && !(alone && ctx.onlineUids().length)) kg.drop(); if (b.holder === 'maid') net.update('baby', { holder: null }); out.leave(alone); if (ent) ent.tag.el.classList.toggle('hide', !shown && !out.on); }, outRow: () => b.stage === 'baby' && ent ? `<label style="display:flex;align-items:center;gap:8px;margin:0 2px 10px;font-weight:800"><input type="checkbox" id="tripKid" ${b.stay ? '' : 'checked'} style="width:20px;height:20px"> ${esc(nm())} ${b.g === 'f' ? 'جاية' : 'جاي'} معاكم ${monthsOf(ageDays()) < 30 ? 'بعربيته' + (b.g === 'f' ? 'ا' : '') : ''} 👶</label>` : '', outSet: v => net.set('baby/stay', v ? null : 1), out, act, crib, panel, setVisible, get stage() { return b.stage; }, get info() { return b.stage === 'baby' && ent ? { name: nm(), g: b.g, st: stageOf() } : null; } };
+  return { ...maid, lull, kbath, kskill, kbPost: dt => { kbath.post(dt); kskill.post(dt); kbike.post(dt); }, kbike, kidMonths: () => monthsOf(ageDays()), outWith: () => out.on && !out.gm(), atGran: () => (out.gm() ? out.gm().w : null), toGran: w => out.stayAt(w), fromGran: () => out.take(), granBack: () => out.back(), granTill: () => out.gm()?.until, realDbg: () => realDbg, life, get ent() { return ent; }, update: dt => { try { updateMobile(dt); } catch (e) { console.warn('mobile', e); } (shown || (out.on || (ent && ent.wasOut))) && update(dt); }, guest: kg, goOut: alone => { if (kg.isGuest() && !(alone && ctx.onlineUids().length)) kg.drop(); if (b.holder === 'maid') net.update('baby', { holder: null }); out.leave(alone); if (ent) ent.tag.el.classList.toggle('hide', !shown && !out.on); }, outRow: () => b.stage === 'baby' && ent ? `<label style="display:flex;align-items:center;gap:8px;margin:0 2px 10px;font-weight:800"><input type="checkbox" id="tripKid" ${b.stay ? '' : 'checked'} style="width:20px;height:20px"> ${esc(nm())} ${b.g === 'f' ? 'جاية' : 'جاي'} معاكم ${monthsOf(ageDays()) < 30 ? 'بعربيته' + (b.g === 'f' ? 'ا' : '') : ''} 👶</label>` : '', outSet: v => net.set('baby/stay', v ? null : 1), out, act, crib, panel, setVisible, get stage() { return b.stage; }, get info() { return b.stage === 'baby' && ent ? { name: nm(), g: b.g, st: stageOf() } : null; } };
 }

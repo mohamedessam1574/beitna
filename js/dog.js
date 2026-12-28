@@ -4,9 +4,9 @@
 // بيجوع ولو جعان أوي بيحرس أضعف. فسحة بالسلسلة، يجيب الكورة، يتعلم «اقعد» و«هات إيدك» بالتدريج،
 // بيجري عليكم لما تيجوا، بينبح على الضيوف والديليفري لحد ما تقوله «خلاص»، وبيجري ورا القطة لحد ما يتعودوا على بعض.
 import * as THREE from 'three';
-import { addBody } from './bodies.js?v=225';
-import { buildDog } from './dogmodel.js?v=225';
-import { petHand } from './body.js?v=225';
+import { addBody } from './bodies.js?v=226';
+import { buildDog } from './dogmodel.js?v=226';
+import { petHand } from './body.js?v=226';
 
 const HOUSE = { x: 10.3, z: 2.0, yaw: -Math.PI / 2 };       // بيت الكلب وبابه ناحية البيت
 const DOORPT = [9.25, 2.0];                                   // قدام باب بيته
@@ -205,6 +205,7 @@ export function initDog(ctx) {
     if (r.a === 'hold') return runPlan([{ k: 'pose', p: 'sit', d: 6, face: r.by, wag: .8 }], 'hold');
     if (r.a === 'pet') { setS({ pet: now() }); return runPlan([{ k: 'pose', p: 'sit', d: 4.5, face: r.by, wag: 1, lid: .6, pant: 1 }, { k: 'pose', p: 'bow', d: 1.2, face: r.by, wag: 1 }, { k: 'pose', p: 'stand', d: 1.5, face: r.by, wag: .9 }], 'petted'); }
     if (r.a === 'quiet') { quietUntil = now() + 90e3; return runPlan([{ k: 'pose', p: 'sit', d: 3, face: r.by, wag: .5, ears: .4 }, { k: 'fx', e: 'whine' }, { k: 'go', x: DOORPT[0] - .3, z: DOORPT[1] }, { k: 'pose', p: 'lie', d: 20, yaw: -Math.PI / 2 }], 'quiet'); }
+    if (r.a === 'aside') return runPlan([{ k: 'go', x: r.x, z: r.z }, { k: 'pose', p: 'lie', d: 50, face: r.by, wag: .4, pant: 1 }], 'aside');   // بيوسّع السكة وانتوا بتلعبوا
     if (r.a === 'dinner' && hungry()) return planEat();
     if (r.a === 'walk') return runPlan([{ k: 'walk', uid: r.by, d: 900 }], 'walk');
     if (r.a === 'walkend') { setS({ walked: now() }); return runPlan([{ k: 'pose', p: 'sit', d: 2, wag: 1 }, { k: 'go', x: DOORPT[0] - .3, z: DOORPT[1] }, { k: 'pose', p: 'lie', d: 15, yaw: -Math.PI / 2, pant: 1 }], 'home'); }

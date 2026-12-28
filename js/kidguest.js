@@ -2,8 +2,8 @@
 // رضيعة نايمة في حضنه، وأكبر شوية على جنبه أو على حجره، ولو كبرت خالص بتحضنه وتقعد جنبه. يهزّها ويلاعبها ويبوس راسها، وهي بتتعود عليه زيارة بعد زيارة.
 // مين شايلها حقيقة واحدة متسجلة (baby/holder + baby/gh) والحركة كلها على الساعة المشتركة، فالموبايلين شايفين نفس اللحظة. ولو أي حاجة قطعت بترجع لوحدها.
 import * as THREE from 'three';
-import { sfx } from './audio.js?v=225';
-import { fitSeat } from './avatar.js?v=225';
+import { sfx } from './audio.js?v=226';
+import { fitSeat } from './avatar.js?v=226';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, sm = t => { t = clamp(t); return t * t * (3 - 2 * t); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), PI = Math.PI;
 const UP = V(0, 1, 0), DN = V(0, -1, 0), pick = a => a[Math.random() * a.length | 0];

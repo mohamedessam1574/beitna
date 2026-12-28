@@ -1,7 +1,7 @@
 // 🚼 حركة الطفل زي الحقيقة (نسخة 186): كل وضعية متحسوبة بمقاس جسمه في السن ده، والإيدين والرجلين بيلزقوا في الأرض أو الكنبة فعلًا.
 // التقليب، القعدة، الحبو، الوقوف سنّد، المشي المتطوّح، الوقعة والقومة. ومن سن سنتين ونص بيمشي زي الكبار (نفس حركاتهم على مقاسه).
 import * as THREE from 'three';
-import { KidMesh, loadKid, monthsOf, heightOf } from './kidmesh.js?v=225';
+import { KidMesh, loadKid, monthsOf, heightOf } from './kidmesh.js?v=226';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion(), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, ss = t => { t = clamp(t); return t * t * (3 - 2 * t); }, TAU = Math.PI * 2;
 const angLerp = (a, b, k) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return a + d * k; };
@@ -197,12 +197,12 @@ export class KidBody {
     if (md === 'lie' && this.tuck) { this.lying(P, 0, { arms: 'none', head: .55 + Math.sin(this.t * .4) * .12 }); return 3; }   // في سريرها الكبير متغطية وبتسمع
     if (md === 'lie') { const p = clamp((Math.abs(this.roll) - 2.4) / .7) * clamp((m - 2.5) / 2.5); this.lying(P, this.roll, { kick: 1 - clamp(Math.abs(this.roll) / 1.2) * .7, arms: this.toy ? 'play' : Math.sin(this.t * .13) > .2 ? 'play' : 'up', prop: p, head: Math.sin(this.t * .5) * .4 * (1 - clamp(Math.abs(this.roll))), flip: this.flip || 0 }); return this.rl ? 9 : 5; }
     if (md === 'crawl') { if (mv || this.still < .5) { this.crawling(P); return 12; } this.sitting(P, { arms: this.arms || 'lap' }); return 5; }
-    if (md === 'seat') { this.sitting(P, { arms: this.arms || 'lap', legs: 'hang', lean: this.recline ? -this.recline : 0 }); if (this.kick) for (const l of P.l) l.t.addScaledVector(V(0, .18, 1), this.L.ll * .30); return 6; }   // كرسي الأكل أو عربية الأطفال
+    if (md === 'seat') { this.sitting(P, { arms: this.arms || 'lap', legs: 'hang', lean: this.recline ? -this.recline : 0 }); if (this.kick) for (const l of P.l) l.t.addScaledVector(V(0, .18, 1), this.L.ll * .30); if (this.pedal) { P.l.forEach((l, i) => { l.t.copy(this.pedal[i]); l.p.set(i ? -.2 : .2, .5, 1); l.f.set(0, -.12, 1); l.n.set(0, 1, .12); l.o = .95; }); return 26; } return 6; }   // كرسي الأكل أو عربية الأطفال
     if (md === 'sit' || md === 'sitread') { this.sitting(P, { arms: this.arms || 'lap', lean: this.legs ? .38 : 0, legs: this.inSkirt ? 'close' : this.legs || (m > 30 ? 'ring' : 'v') }); return 5; }
     if (md === 'cry' && m < 60) { this.sitting(P, { arms: 'eyes', lean: .08 }); return 5; }
     if (mv) { this.walking(P); return 16; }
     const A = { wave: 'wave', laugh: 'clap', clap: 'clap', dance: 'up', clean: 'play', cry: 'eyes', up: 'up' }[md];
-    this.standing(P, { arms: A || (this.guard > .3 ? 'guard' : 'side'), bend: md === 'dance' ? .12 + Math.max(0, Math.sin(this.t * 7)) * .25 : .06, sway: md === 'dance' ? 5 : 1 }); return 7;
+    this.standing(P, { arms: A || (this.guard > .3 ? 'guard' : 'side'), bend: md === 'dance' ? .12 + Math.max(0, Math.sin(this.t * 7)) * .25 : .06, sway: md === 'dance' ? 5 : 1 }); if (this.legO) { this.legO.forEach((o, i) => { if (o) { const l = P.l[i]; l.t.add(o); l.f.set(l.f.x, clamp(o.z * 1.6, -.6, .5), 1); } }); return 22; } return 7;
   }
   twitch(P, dt) { const S = this.sl; if (!S.tw && (S.twT -= dt) <= 0) S.tw = { i: Math.random() < .5 ? 0 : 1, k: ['mouth', 'stretch', 'kick'][Math.random() * 3 | 0], t: 0, d: 1.8 + Math.random() * 1.4 }; const w = S.tw; if (!w) return; w.t += dt; const k = Math.sin(Math.min(1, w.t / w.d) * Math.PI), h = this.h; if (w.k === 'mouth') { const a = P.a[w.i]; a.t.lerp(V(.02 * h * (w.i ? -1 : 1), this.L.sh + .11 * h, .13 * h).applyQuaternion(P.cq).add(P.pp), k * .9); } else if (w.k === 'kick') P.l[w.i].t.lerp(P.pp, -k * .12); else P.a.forEach(a => a.t.lerp(P.pp, -k * .10)); if (w.t >= w.d) { S.tw = null; S.twT = 5 + Math.random() * 9; } }
 

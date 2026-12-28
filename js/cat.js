@@ -3,9 +3,9 @@
 // بتتمطع وتلحس نفسها، بتخربش الكنبة وتوقّع الريموت من على الترابيزة، بتمشي وراك وتتمسح في رجلك وتقعد في حضنك،
 // وبتتخض وتستخبى لما الحرامي يدخل. جهاز واحد (الأصغر في الـ uid) هو اللي بيقرر، والتاني بيشوف نفس الخطة بالظبط.
 import * as THREE from 'three';
-import { addBody } from './bodies.js?v=225';
-import { buildCat } from './catmodel.js?v=225';
-import { petHand } from './body.js?v=225';
+import { addBody } from './bodies.js?v=226';
+import { buildCat } from './catmodel.js?v=226';
+import { petHand } from './body.js?v=226';
 
 export const CAT_DOOR = [-4.72, 6.88];
 const BOWL = { x: 6.0, z: 5.64 }, WATER = { x: 6.32, z: 5.64 };
@@ -321,6 +321,7 @@ export function initCat(ctx) {
       return;
     }
     if (!C.owned) return;
+    if (r.a === 'aside') { runPlan([{ k: 'go', x: r.x, z: r.z }, { k: 'pose', p: 'sit', d: 45, groom: 0 }], 'aside'); return; }
     if (r.a === 'shoo') { runPlan([{ k: 'pose', p: 'crouch', d: .5, ears: 1 }, { k: 'go', ...farPoint(C.x, C.z, 3), run: 1 }, { k: 'pose', p: 'sit', d: 3, groom: 0 }], 'shoo'); return; }
     if (r.a === 'dinner' && hungry()) { planEat(); return; }
     if (r.a === 'cleanbox') { runPlan([{ k: 'fx', e: 'trill' }, ...(needPoo() ? litterSteps() : [])], 'thanks'); return; }
@@ -753,7 +754,7 @@ export function initCat(ctx) {
   }
 
   return {
-    spawn, despawn, update, useCat, act, marks, setVisible,
+    spawn, despawn, update, useCat, act, marks, setVisible, req,
     get cat() { return C; },
     obj: () => C && { x: C.x, z: C.z, y: C.y, owned: C.owned, root: C.m.root, mixer: true, model: C.m },
     owned: () => !!(C && C.owned),

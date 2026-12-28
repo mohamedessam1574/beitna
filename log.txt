@@ -1,0 +1,32 @@
+up 9101 /Users/runner/work/beitna/beitna/game
+webkit 20s help a functionfunction
+webkit 21s help b functionfunction
+webkit 30s idle a {"fps":51.3,"p95":34,"p99":50,"max":63,"over50":2,"js":9.4}
+webkit 30s idle b {"fps":52.9,"p95":33,"p99":45,"max":55,"over50":0,"js":9.3}
+webkit 32s eggs true fire
+webkit 52s eggs fire@0 butter@1 egg@3 salt@7 cook:egg@9 off@14 serve@16 done@18 | ⭐⭐☆تسلم إيدك 🔥الطبق في إيدك، حطه على السفرة أو أكّل حبيبكتمام
+webkit 52s eggs a {"fps":51.6,"p95":33,"p99":81,"max":183,"over50":21,"js":7.1}
+webkit 52s eggs b {"fps":53.4,"p95":29,"p99":70,"max":132,"over50":16,"js":7.2}
+webkit 54s hold plate:eggs:2:0:1.1
+webkit 57s molokhia true fire
+webkit 94s molokhia fire@0 pour:wat@1 tip:chicken@4 salt@6 cook:chicken@8 tip:leaf@16 cook:leaf@18 side@21 cookside@23 tasha@26 off@29 serve@31 done@37 | ⭐⭐⭐تسلم إيدك 🔥الطبق في إيدك، حطه على السفرة أو أكّل حبيبكتمام
+webkit 94s molokhia a {"fps":56.1,"p95":25,"p99":54,"max":115,"over50":20,"js":6}
+webkit 94s molokhia b {"fps":56.4,"p95":26,"p99":41,"max":386,"over50":8,"js":6.2}
+webkit 97s hold plate:molokhia:3:0:1.2
+webkit 99s koshary true fire
+webkit 147s koshary fire@0 pour:oil@1 tip:onion@4 cook:onion@6 lift@14 side@17 pour:wat@20 tip:rice@23 salt@25 cook:rice@26 off@40 serve@41 done@47 | ⭐⭐⭐تسلم إيدك 🔥الطبق في إيدك، حطه على السفرة أو أكّل حبيبكتمام
+webkit 147s koshary a {"fps":58.1,"p95":21,"p99":41,"max":217,"over50":9,"js":5.5}
+webkit 147s koshary b {"fps":58.8,"p95":20,"p99":32,"max":200,"over50":4,"js":5.7}
+webkit 149s hold plate:koshary:3:0:1.1
+webkit 151s fries true fire
+webkit 182s fries fire@0 pour:oil@1 tip:potato@4 cook:potato@6 off@19 serve@21 salt2@27 done@28 | ⭐⭐⭐تسلم إيدك 🔥الطبق في إيدك، حطه على السفرة أو أكّل حبيبكتمام
+webkit 182s fries a {"fps":56.5,"p95":25,"p99":49,"max":136,"over50":11,"js":5.5}
+webkit 182s fries b {"fps":57.4,"p95":25,"p99":39,"max":87,"over50":4,"js":5.7}
+webkit 184s hold plate:fries:3:0:1.1
+webkit 203s dine a {"fps":57.5,"p95":24,"p99":33,"max":73,"over50":2,"js":6}
+webkit 203s dine b {"fps":56.6,"p95":28,"p99":44,"max":77,"over50":2,"js":6.4}
+webkit 203s dn koshary:1:3:5
+webkit 203s errs a []
+webkit 203s errs b []
+webkit 203s ALLDONE
+END

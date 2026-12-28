@@ -8,7 +8,7 @@ export function initWarm({ renderer, scene, camera }) {
   const nap = ms => new Promise(r => setTimeout(r, ms));
   let hard = 0;                       // ورا شاشة مغطية: من غير حد في اللقطة الواحدة
   const far = [], Q = [], seenQ = new WeakSet();
-  const has = o => (o.isMesh || o.isPoints || o.isLine || o.isSprite) && o.material;
+  const has = o => (o.isMesh || o.isPoints || o.isLine || o.isSprite) && o.material && !o.userData.caster;
   const mats = o => Array.isArray(o.material) ? o.material : [o.material];
   const TEX = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap', 'alphaMap', 'clearcoatNormalMap', 'bumpMap'];
   const fresh = m => m && !props.get(m).currentProgram;

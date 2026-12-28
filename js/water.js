@@ -53,7 +53,8 @@ export function initWater(ctx) {
   }
 
   function tick(dt, mine) {
-    if (!B) return; const b = bed(id), one = id !== 'flowers'; B.t += dt; B.as.lerp(B.aim, Math.min(1, dt * (mine ? 14 : 7)));
+    if (!B) return; const b = bed(id), one = id !== 'flowers'; B.t += dt; B.as.lerp(B.aim, Math.min(1, dt * (mine ? 14 : 7))); if (!one) B.as.x = cl(B.as.x, B.cx - .3, B.cx + .3);   // الإيد متسبقش الجسم: بتمشي الأول وبعدين المية توصل
+   
     if (B.t < .5 && B.ph === 'go') B.on = 0;
     // الخطوة على الجنب: ماشي مع مكان الرشاشة، ولو سبتها بتروح للي لسه عطشان
     if (mine && !one) { if (B.on) { const d = B.aim.x - B.cx; if (Math.abs(d) > .2) B.tx = cl(B.aim.x - Math.sign(d) * .12, -1.12, 1.12); } else if (B.ph === 'go' && (B.free += dt) > .45) { const w = B.P.filter(q => !q.ok).sort((a, c) => Math.abs(a.x - B.cx) - Math.abs(c.x - B.cx))[0]; if (w && Math.abs(w.x - B.cx) > .16) { const x = cl(w.x, -1.12, 1.12); if (x !== B.tx) { B.tx = x; M.sess.sent(1); } } if (w) B.aim.set(cl(B.cx + (w.x - B.cx) * .5, -1.4, 1.4), 0, w.z + .06); } }

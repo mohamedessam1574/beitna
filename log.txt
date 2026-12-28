@@ -1,0 +1,57 @@
+up 9301 /Users/runner/work/beitna/beitna/games/new
+webkit 1 27s FPS home before a {"n":355,"med":17,"p95":23,"p99":33,"max":45,"over100":0,"geo":671,"tex":80,"prog":56,"calls":101,"tri":149800}
+webkit 1 27s FPS home before b {"n":354,"med":17,"p95":23,"p99":30,"max":46,"over100":0,"geo":681,"tex":82,"prog":55,"calls":109,"tri":163767}
+webkit 1 29s in the night
+webkit 1 49s FPS 01 a {"n":1209,"med":17,"p95":25,"p99":49,"max":308,"over100":6,"geo":1044,"tex":100,"prog":60,"calls":79,"tri":141808}
+webkit 1 49s FPS 01 b {"n":1216,"med":17,"p95":24,"p99":45,"max":318,"over100":6,"geo":1046,"tex":100,"prog":60,"calls":74,"tri":129895}
+webkit 1 50s ch1 knock
+webkit 1 57s FPS 02 a {"n":365,"med":17,"p95":37,"p99":124,"max":285,"over100":4,"geo":1055,"tex":111,"prog":62,"calls":83,"tri":155205}
+webkit 1 57s FPS 02 b {"n":383,"med":17,"p95":49,"p99":134,"max":175,"over100":6,"geo":1061,"tex":111,"prog":62,"calls":87,"tri":137828}
+webkit 1 80s power cut
+webkit 1 93s table 2s
+webkit 1 94s FPS 03 a {"n":2092,"med":17,"p95":27,"p99":46,"max":104,"over100":1,"geo":1070,"tex":107,"prog":62,"calls":100,"tri":128718}
+webkit 1 94s FPS 03 b {"n":2110,"med":17,"p95":25,"p99":47,"max":124,"over100":3,"geo":1081,"tex":107,"prog":62,"calls":89,"tri":135771}
+webkit 1 119s door opens
+webkit 1 124s FPS 04 a {"n":1476,"med":17,"p95":32,"p99":97,"max":258,"over100":14,"geo":1076,"tex":112,"prog":62,"calls":118,"tri":148951}
+webkit 1 124s FPS 04 b {"n":1414,"med":17,"p95":37,"p99":114,"max":213,"over100":17,"geo":1088,"tex":112,"prog":62,"calls":101,"tri":136650}
+webkit 1 162s ch2 {"ch":2,"st":0,"caps":0,"cap":[],"docs":["note","lock","ticket"]}
+webkit 1 162s FPS 05 a {"n":2206,"med":17,"p95":24,"p99":35,"max":55,"over100":0,"geo":1076,"tex":112,"prog":62,"calls":100,"tri":137060}
+webkit 1 162s FPS 05 b {"n":2215,"med":17,"p95":24,"p99":36,"max":92,"over100":0,"geo":1088,"tex":112,"prog":62,"calls":91,"tri":135731}
+webkit 1 165s l1
+webkit 1 169s FPS 06 a {"n":329,"med":17,"p95":43,"p99":72,"max":87,"over100":0,"geo":1076,"tex":112,"prog":62,"calls":94,"tri":128328}
+webkit 1 169s FPS 06 b {"n":345,"med":17,"p95":44,"p99":72,"max":86,"over100":0,"geo":1088,"tex":112,"prog":62,"calls":89,"tri":135727}
+webkit 1 171s ok trk
+webkit 1 177s nosel lid got give when false
+webkit 1 177s l2
+webkit 1 180s l3
+webkit 1 186s FPS 07 a {"n":767,"med":17,"p95":43,"p99":87,"max":276,"over100":5,"geo":1077,"tex":114,"prog":62,"calls":109,"tri":154852}
+webkit 1 186s FPS 07 b {"n":777,"med":17,"p95":40,"p99":78,"max":276,"over100":4,"geo":1088,"tex":112,"prog":62,"calls":98,"tri":136727}
+webkit 1 186s ok mir ok shw
+webkit 1 189s l4 {"ch":2,"st":0,"caps":1,"cap":["b"],"mir":1,"docs":["note","lock","ticket","l1","l2","clk","l3","l4"]}
+webkit 1 192s rescue ok save
+webkit 1 216s ch3 {"ch":3,"st":0,"caps":0,"cap":[],"docs":["note","lock","ticket","l1","l2","clk","l3","l4","safia"]}
+webkit 1 216s FPS 08 a {"n":1746,"med":17,"p95":20,"p99":32,"max":122,"over100":2,"geo":1077,"tex":114,"prog":62,"calls":87,"tri":127936}
+webkit 1 216s FPS 08 b {"n":1755,"med":17,"p95":21,"p99":35,"max":204,"over100":4,"geo":1089,"tex":113,"prog":62,"calls":88,"tri":128643}
+webkit 1 220s doors
+webkit 1 227s nosel sith got null when false
+webkit 1 230s rescue ok save
+webkit 1 233s ok sith
+webkit 1 245s FPS 09 a {"n":1591,"med":17,"p95":27,"p99":50,"max":84,"over100":0,"geo":1081,"tex":115,"prog":62,"calls":100,"tri":174017}
+webkit 1 245s FPS 09 b {"n":1617,"med":17,"p95":26,"p99":47,"max":90,"over100":0,"geo":1092,"tex":114,"prog":62,"calls":107,"tri":148072}
+webkit 1 259s ok read
+webkit 1 260s ending 1 caps 1
+webkit 1 265s FPS 10 a {"n":1114,"med":17,"p95":26,"p99":35,"max":121,"over100":1,"geo":1086,"tex":115,"prog":62,"calls":107,"tri":174151}
+webkit 1 265s FPS 10 b {"n":1120,"med":17,"p95":27,"p99":40,"max":122,"over100":1,"geo":1092,"tex":114,"prog":62,"calls":98,"tri":147522}
+webkit 1 283s FPS 11 a {"n":1073,"med":17,"p95":19,"p99":23,"max":55,"over100":0,"geo":1086,"tex":115,"prog":62,"calls":96,"tri":163016}
+webkit 1 283s FPS 11 b {"n":1081,"med":17,"p95":19,"p99":24,"max":49,"over100":0,"geo":1092,"tex":114,"prog":62,"calls":89,"tri":136391}
+webkit 1 283s results ok
+webkit 1 290s FPS 12 a {"n":358,"med":17,"p95":29,"p99":51,"max":411,"over100":3,"geo":744,"tex":96,"prog":58,"calls":93,"tri":129608}
+webkit 1 290s FPS 12 b {"n":397,"med":17,"p95":26,"p99":68,"max":212,"over100":2,"geo":748,"tex":96,"prog":59,"calls":94,"tri":140613}
+webkit 1 291s after ["ready ds-on",false,50,true]
+webkit 1 291s after ["ready ds-on",false,50,true]
+webkit 1 303s FPS home after a {"n":335,"med":17,"p95":26,"p99":45,"max":56,"over100":0,"geo":744,"tex":96,"prog":58,"calls":93,"tri":129608}
+webkit 1 303s FPS home after b {"n":692,"med":17,"p95":26,"p99":44,"max":68,"over100":0,"geo":748,"tex":96,"prog":59,"calls":94,"tri":140613}
+webkit 1 303s errs a []
+webkit 1 303s errs b []
+webkit 1 303s DONE
+kit.sh: line 5:  1531 Terminated: 15          LAT=60 node $ROOT/srv.mjs 9301 $ROOT/games/new

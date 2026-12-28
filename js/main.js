@@ -71,6 +71,7 @@ import { initBatch } from './batch.js?v=235';
 import { initHomes } from './homes.js?v=235';
 import { initLink } from './link.js?v=235';
 import { initPolicy } from './policy.js?v=235';
+import { initGate } from './gate.js?v=235';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -540,7 +541,7 @@ function initLobby() {
     catch (e) { if (!e.cancel) console.error(e); $('lobbyMsg').textContent = e.cancel ? '' : 'حصلت مشكلة في الاتصال، جرّب تاني'; }
     lock(false);
   };
-  $('btnCreate').onclick = () => { if (ready()) homes && !params.has('auto') ? homes.beforeNew(create) : create(); };
+  $('btnCreate').onclick = () => { if (gate.no('new')) return; if (ready()) homes && !params.has('auto') ? homes.beforeNew(create) : create(); };
   let joining = false;   // دوستين ورا بعض (أو دوسة مع الرجوع لوحده) كانوا بيدخّلوا البيت مرتين فوق بعض
   const doJoin = async (code, typed) => { if (joining || inGame) return; joining = true; try { await doJoin1(code, typed); } finally { joining = false; } };
   const doJoin1 = async (code, typed) => {
@@ -559,8 +560,9 @@ function initLobby() {
       } catch (e) { if (!e.cancel) console.error(e); K.fr = false; K.t = ''; lock(false); $('lobbyMsg').textContent = e.cancel ? '' : 'النت بطيء شوية، جرّب تاني'; return; }
     }
     lock(false); if (inGame || trial) return;   // بدأ التجربة والدخول لسه في السكة
-    if (ok) enter(code); else $('lobbyMsg').textContent = 'الكود ده غلط أو البيت مش موجود 🤔';
+    if (ok) enter(code); else $('lobbyMsg').textContent = await gate.denied(code) || 'الكود ده غلط أو البيت مش موجود 🤔';
   };
+  lobbyJoin = c => doJoin(c);
   $('btnJoin').onclick = () => doJoin($('joinCode').value, true);
   $('btnRejoin').onclick = () => doJoin(store.get('house'));
   $('btnTrial').onclick = () => { profile.name = $('pName').value.trim() || profile.name; sfx('click'); link.askTrial(); };
@@ -586,6 +588,13 @@ async function startTrial() {
 }
 const link = initLink({ $, sfx, reload: reopen, startTrial, gender: () => profile.g,
   kick: hard => { if (net && net.kick) (hard || (net.linked && !net.meRef)) && net.kick(); else if (hard && window.__netKick) window.__netKick(); } });
+
+// لوحة التحكم (js/gate.js): اللعبة مقفولة، أو لاعب أو بيت واقف، أو ميزة مقفولة، أو إعلان، أو هدية
+let lobbyJoin = null;
+const gate = initGate({ store, toast, sfx, coinFly, reload: reopen, profile: () => profile, inGame: () => inGame && !trial, join: c => lobbyJoin && lobbyJoin(c),
+  quiet: () => place === 'night' || !$('loading').classList.contains('hide') || !$('modal').classList.contains('hide') || drive.active || (inGame && !ecoLoaded),
+  onOff: () => { if (!inGame) return; const on = tvRaw && !gate.off('tv'); if (!!shared.tv !== on) { shared.tv = on; setTV(on); } if (gate.off('mic') && liveApi && liveApi.close) liveApi.close(); } });
+let tvRaw = false;   // التلفزيون زي ما هو عند البيت، حتى لو مقفول من لوحة التحكم
 
 /* ============ لو اللعبة قفلت لوحدها ترجع تاني على طول ============ */
 // وإنت جوه البيت بنكتب "لسه شغال" كل كام ثانية. لو الصفحة اتقفلت فجأة (الموبايل قفلها) وفتحتها تاني بسرعة، بندخّلك البيت على طول
@@ -650,7 +659,8 @@ function enter(code, isNew) {
   net.onChat(onChat);
   net.onEvent(onEvent);
   try { startLive(); } catch (e) { console.warn('live', e); }
-  net.onShared((k, v) => { shared[k] = v; if (k === 'tv') { setTV(v); checkTogether(); } if (k === 'clothes') showClothes(v !== false); chores && chores.shared(k, v); tvApi && tvApi.onShared(k, v); });
+  if (!trial) gate.enter(code, K.t);
+  net.onShared((k, v) => { if (k === 'tv') { tvRaw = !!v; v = !!v && !gate.off('tv'); } shared[k] = v; if (k === 'tv') { setTV(v); checkTogether(); } if (k === 'clothes') showClothes(v !== false); chores && chores.shared(k, v); tvApi && tvApi.onShared(k, v); });
   controls.target.set(me.pos.x, 0, me.pos.z);
   if (isMobile) camera.position.set(me.pos.x + 4.5, 10, me.pos.z + 10); else camera.position.set(me.pos.x + 6, 13, me.pos.z + 13);
   if (K.fr) { delete TASKS.hug; TASKS.hi5 = { t: 'اضربوا كفّك مع بعض', ic: '🙌', r: { coins: 20, xp: 20, love: 6 } }; Object.assign(EVT.mom, { t: 'ماما جاية زيارة! نضّفوا البيت بسرعة' }); ROOM_N.baby = 'الأوضة التانية'; }
@@ -677,7 +687,7 @@ function enter(code, isNew) {
     extras: [
       { icon: '🙈', name: 'استغماية', fn: () => fun && fun.hsMenu() },
       { icon: '🏎️', name: 'سباق عربيات', fn: () => startRace() },
-      { icon: K.fr ? '👻' : '🌑', name: 'ليلة رعب', fn: () => K.fr ? fun && fun.horrorMenu() : night && night.menu() },
+      { icon: K.fr ? '👻' : '🌑', name: 'ليلة رعب', fn: () => gate.no('night') ? 0 : K.fr ? fun && fun.horrorMenu() : night && night.menu() },
     ],
     net, myName: () => profile.name,
     partner: u => { const p = u ? mateBy(u) : partner(); return p ? { uid: p.uid, name: p.data.name } : null; },
@@ -1264,6 +1274,7 @@ const ms1 = (it, m) => it.spots.length > 1 ? 'مفيش مكان فاضي هنا 
 function useItem(item, action, again = 0) {
   if (lift && (action.lft || lift.on)) return action.lft && lift.act();   // شايلها أو متشالة: مفيش أي حاجة تانية
   if (action.id === 'buytv') { sfx('pop'); return thief && thief.buyTV(); }   // شرا، مش محتاج نور ولا شبع
+  if (item.id === 'ps' && (gate.no('game') || gate.no('tv'))) return;
   if (K.fr && item.id === 'ps' && !K.api.hub?.on) return K.api.hub && K.api.hub.menu(1);
   if (HUB()?.on) return;   // في نص لعبة جماعية: مشي بس
   if (K.fr) {
@@ -1311,6 +1322,7 @@ function useItem(item, action, again = 0) {
   if (item.id === 'baby' || item.id === 'kbike') return babyApi.act(action.id);
   if (item.id === 'crib') return babyApi.crib(action.id);
   if (action.id === 'tvToggle') {
+    if (gate.no('tv')) return;
     walkTo(item.spots[0].ax, item.spots[0].az, () => { me.face(item.x, item.z); net.setShared('tv', !shared.tv); if (net.offline) setTV(!shared.tv); sfx('tvOn', { at: { x: item.x, z: item.z } }); publish({}); });
     return;
   }
@@ -1624,7 +1636,7 @@ function goTask(k) {
   $('panel').classList.add('hide');
   const T = TASKS[k];
   if (T.together && !partner() && !net.offline) toast('المهمة دي لازم تعملوها مع بعض، فحبيبك لازم يكون أونلاين ❤️', 3500);
-  if (k === 'play') return hungerApi && hungerApi.block() ? null : versus.open();
+  if (k === 'play') return gate.no('game') ? null : hungerApi && hungerApi.block() ? null : versus.open();
   if (k === 'hug' || k === 'hi5') return emote(k);
   if (k === 'dance') return emote('dance');
   const it = T.item === 'bed' && K.fr ? world.myBed() : world.items[T.item]; if (!it) return;
@@ -2027,6 +2039,7 @@ function openGift() {
 /* ============ الخروجات ============ */
 let tripUI = null, ballEnt = null, inhome = null;
 function openTrips() {
+  if (gate.no('trip')) return;
   MYG.g = profile.g;
   warmTrip();
   const p = partner();
@@ -2105,6 +2118,7 @@ function onOutingF(o, prev) {
   }
 }
 async function askTrip(dest) {
+  if (gate.no('trip')) return;
   $('panel').classList.add('hide');
   const p = partner();
   if (K.fr && p && !net.offline) return askTripF(dest);
@@ -2370,6 +2384,7 @@ function nightCtx() {
     // ينفع نبدأ دلوقتي؟ لو لأ بترجع السبب
     why: () => {
       const f = profile.g === 'f', ev = evNow && !evData.done && evNow.type;
+      if (gate.off('night')) return 'ليلة الرعب مقفولة دلوقتي، وهترجع قريب';
       if (!inGame || drive.active || place !== 'home') return place === 'night' ? 'إنت جوه الليلة فعلًا' : 'ليلة الرعب في البيت بس، ارجعوا البيت الأول 🏠';
       if (fireApi && fireApi.on()) return 'في حريقة! اطفوها الأول'; if ((thief && thief.active()) || ev === 'thief') return 'في حرامي في البيت! خلصوا منه الأول';
       if (guests && guests.info() && ['ring', 'in', 'leave'].includes(guests.info().st)) return 'عندكم ضيوف، استنوا لما يمشوا'; if (fun && (fun.horror || (fun.hs && fun.hs.busy))) return 'في لعبة شغالة، خلصوها الأول';
@@ -2463,6 +2478,7 @@ function updateTrip(dt, t) {
 /* ============ التلفزيون ============ */
 let tvT = 0;
 function setTV(on) {
+  if (gate.off('tv')) on = false;
   if (on && thief && thief.tvGone()) { on = false; toast('التلفزيون اتسرق 😢 اشتروا واحد جديد من مكانه أو من المحل'); }
   const was = world.tv.on;
   world.tv.on = on;
@@ -2544,7 +2560,7 @@ const voiceApi = initVoice({
 });
 // المايك اللايف (js/live.js): بيبدأ بعد ما تدخل البيت، والمايك نفسه بيفتح بالزرار بس
 let liveApi = null;
-const startLive = () => { liveApi = (K.fr ? K.api.glive : initLive)({ kit: liveKit, mates: () => { const l = []; for (const [uid, o] of others) if (o.data?.on) l.push({ uid, name: o.data.name, g: o.data.g }); return l; }, net: () => net, toast, store, me: () => me, recBusy: () => voiceApi.busy(), charOf: uid => uid === net.uid ? me : others.get(uid)?.char, tagOf: uid => uid === net.uid ? me?.tag : others.get(uid)?.tag,
+const startLive = () => { liveApi = (K.fr ? K.api.glive : initLive)({ kit: liveKit, mates: () => { const l = []; for (const [uid, o] of others) if (o.data?.on) l.push({ uid, name: o.data.name, g: o.data.g }); return l; }, net: () => net, toast, store, blocked: () => gate.no('mic'), me: () => me, recBusy: () => voiceApi.busy(), charOf: uid => uid === net.uid ? me : others.get(uid)?.char, tagOf: uid => uid === net.uid ? me?.tag : others.get(uid)?.tag,
   partner: () => { const p = partner(); return p ? { uid: p.uid, name: p.data.name, g: p.data.g } : null; } }); };
 $('micBtn').onclick = () => voiceApi.startRec();
 $('recSend').onclick = () => voiceApi.stopRec(true);
@@ -2681,7 +2697,7 @@ $('btnTrip').onclick = () => { sfx('click'); $('panel').classList.contains('hide
 // صف الأرقام بينزل تحت الأزرار دايمًا، حتى لو الأزرار اتقسمت صفين على شاشة ضيقة (نسخة 164)
 { const T = document.querySelector('#hud .top'), f = () => { if (T.offsetHeight) document.documentElement.style.setProperty('--topH', T.offsetHeight + 'px'); }; if (window.ResizeObserver) new ResizeObserver(f).observe(T); addEventListener('resize', f); f(); }
 $('btnHome').onclick = () => { sfx('door'); goHome(); };
-$('btnGames').onclick = () => { sfx('pop'); $('panel').classList.add('hide'); if (hungerApi && hungerApi.block()) return; if (K.fr && K.api?.hub) return K.api.hub.menu(); versus && versus.open(); };
+$('btnGames').onclick = () => { sfx('pop'); $('panel').classList.add('hide'); if (gate.no('game')) return; if (hungerApi && hungerApi.block()) return; if (K.fr && K.api?.hub) return K.api.hub.menu(); versus && versus.open(); };
 const soundIcon = () => { $('btnSound').firstChild.data = isSfx() ? '🔊 ' : '🔇 '; $('btnSound').classList.toggle('on', isSfx()); };
 $('btnSound').onclick = () => {
   if (isSfx()) { setSfx(false); toast('الصوت اتقفل 🔇'); }
@@ -3643,7 +3659,7 @@ showInstallBtns();
   if ($('ldMsg')) $('ldMsg').textContent = 'ثواني والبيت يفتح…';
   opening.then(() => { $('loading').classList.add('hide'); speed.opened(); quietT = performance.now() + 5000; });
   initPulse({ crumb: () => JSON.stringify({ v: window.__VER, pl: place, m: me && me.mode, p: me && [+me.pos.x.toFixed(1), +me.pos.z.toFixed(1)], o: state.obj, a: state.act, maid: lifeApi && lifeApi.maidHere() ? lifeApi.maidChar().mode : 0, part: curPart, ev: evNow && evNow.type, q: gfx.q, d: dpr, prog: renderer.info && renderer.info.programs && renderer.info.programs.length, on: others.size, busy }) });
-  const went = initLobby();
+  const went = initLobby(); gate.start(net);
   if (trialAsked) startTrial(); else if (!went) resumeIfCrashed();
   if (params.has('debug')) window.__g = { K, apart, garage, get me() { return me; }, get live() { return liveApi; }, world, useItem, emote, camera, controls, tap, scene, others, setTV, onPlayers, onChat, onEvent, get net() { return net; }, reward, completeTask, get todays() { return todays; }, openShop, openTasks, get versus() { return versus; }, get baby() { return babyApi; }, get prank() { return prank; }, get story() { return story; }, get fun() { return fun; }, FACE, applyMyFace, startTrip, get drive() { return drive; }, eventTick, get evNow2() { return evNow; }, enterPlace, dests, get place() { return place; }, SLEEP, playMini, get evNow() { return evNow; }, joy, buy, payAnim, get payFx() { return payFx; } };
   if (params.has('auto')) { $('pName').value = params.get('auto'); $('btnCreate').click(); }

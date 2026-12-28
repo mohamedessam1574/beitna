@@ -218,7 +218,7 @@ export function initLive(x) {
   }
   const gate = () => { if (mine.track) mine.track.enabled = !held && !document.hidden; };
   async function openMic() {
-    if (asking || mine.on) return;
+    if (asking || mine.on) return; if (x.blocked && x.blocked()) return;
     if (net().offline) return x.toast('المايك بيشتغل لما تبقوا أونلاين انتو الاتنين', 3000);
     if (!navigator.mediaDevices?.getUserMedia || !window.RTCPeerConnection) return x.toast('المتصفح ده مش بيدعم المايك 😕 افتح اللعبة من كروم أو سفاري', 4000);
     if (x.recBusy()) return x.toast('خلّص الرسالة الصوتية الأول 🎤', 2500);

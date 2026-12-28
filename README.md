@@ -20,6 +20,10 @@ node tools/release.mjs --check # لازم يقول ✓
 
 - العب من هنا: https://mohamedessam1574.github.io/beitna/
 - الأونلاين شغال بـ Firebase Realtime Database، والـ Rules موجودة في `database.rules.json`.
+- لوحة التحكم في `admin/` (https://mohamedessam1574.github.io/beitna/admin/): مين دخل، وإيقاف لاعب أو بيت، وقفل اللعبة، والمميزات، والإعلان، والهدايا. اللعبة بتسمع كلامها من `js/gate.js`، والمنع نفسه في القواعد.
+  - `database.rules.json` فيه كلمة `ADMIN_UID` مكان رقم حساب صاحب اللعبة. متتنشرش كده: اللوحة نفسها بتديك القواعد ورقمك مكتوب فيها. أي تعديل في القواعد لازم يتنشر تاني من هناك.
+  - في القواعد، مقارنة رقم مش موجود (`null > now`) بترفض كل حاجة، فلازم `isNumber()` قبلها.
+  - لو غيّرت `admin/admin.js` أو `admin.css`، زوّد رقم `?v=` في `admin/index.html`.
 - سياسة اللعبة (الخصوصية والقواعد والحقوق) في `js/policy.js`: لو ميزة جديدة بتحفظ حاجة على السيرفر أو بتستخدم خدمة من برّه، عدّل الكارت بتاعها.
 
 ## Credits

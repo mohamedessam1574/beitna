@@ -1,3 +1,3 @@
 // 👵 بيت مامتها (نسخة 188): نفس الزيارة، بشقتها وعفشها وطبعها هي
-import { buildFor } from './inlaw.js?v=238';
+import { buildFor } from './inlaw.js?v=239';
 export const build = buildFor('f');

@@ -92,7 +92,7 @@ function brain(ctx) {
         const m = getGenerativeModel(boot(), { model: name, safetySettings, systemInstruction: sys, generationConfig: { responseMimeType: 'application/json', responseSchema: schema, temperature: 1, maxOutputTokens: 900, thinkingConfig: { thinkingLevel: lvl } } }, { timeout: left });
         const r = await m.generateContent({ contents: turns }), txt = r.response.text(); if (!txt) throw Object.assign(new Error('empty'), { k: 'blocked' });
         const o = JSON.parse(txt); if (typeof o.say !== 'string' || !o.say.trim()) throw new Error('shape');
-        ctx.store.set('aiUse', { d: new Date().toDateString(), n: used() + 1 }); return o;
+        ctx.store.set('aiUse', { d: new Date().toDateString(), n: used() + 1 }); o.dbg = `${name} ${Date.now() - t0}ms`; return o;
       } catch (e) {
         last = e; const st = e && e.customErrorData && e.customErrorData.status, c = String(e && (e.code || '')) + ' ' + String(e && e.message);
         if (e.k === 'blocked' || /blocked|SAFETY|PROHIBITED/i.test(c) && !st) throw Object.assign(e, { k: 'blocked' });
@@ -106,6 +106,14 @@ function brain(ctx) {
     throw Object.assign(last || new Error('none'), { k: why() || 'net' });
   }
   return { ask, why, used };
+}
+
+// للتجربة بس (?local&aitest=momM…): شخصية من غير بيت، عشان نقرا ردودها ونظبطها
+export function sample(kind, ctx) {
+  const [k, x] = kind.split('-'), N = { maid: 'دادة سعاد', momM: 'حماتك', momF: 'حماتك', dadM: 'حماك', dadF: 'حماك', friendM: 'كريم', friendF: 'منة', neighbor: 'أم أحمد', uncle: 'خالو سعيد', kid: ctx.kidName() || 'إيلين' }; if (!WHO[k]) throw new Error('kind');
+  const say = t => ctx.ear.f && ctx.ear.f(t), guest = { come: 'تيجي تقف جنب اللاعب', sit: 'تقعد على الكنبة', leave: 'تستأذن وتمشي' };
+  return { id: 'try', kind: k, name: N[k], g: 'f', who: { ch: 6, months: +x || 50, kf: true }, hint: 'تجربة', here: () => '', facts: () => ['دي تجربة، وانت في بيتهم'], run() { }, say, me() { }, feel() { }, local: () => say('(رد جاهز)'), hold() { },
+    acts: () => k === 'maid' ? { tea: 'تعملي شاي وتجيبيهوله', cook: 'تطبخي أكلة للبيت', sweep: 'تكنسي الأرض', rest: 'تقعدي ترتاحي شوية', bye: 'تروّحي بيتك دلوقتي وتخلّصي يومك (بس لو قالك روّحي)' } : k === 'kid' ? { come: 'تجري على اللاعب وترفع إيدك', dance: 'ترقص', clap: 'تسقف وتضحك', jump: 'تتنطط', ball: 'تلعب بالكورة' } : guest };
 }
 
 /* ================= الشاشة ================= */
@@ -175,7 +183,8 @@ export function start(ctx) {
     const T = []; for (const x of [...turns, { role: 'user', x: scrub(t, names(), ctx.code()) || '…' }]) { const l = T[T.length - 1]; if (l && l.role === x.role) l.parts[0].text += '\n' + x.x; else if (l || x.role === 'user') T.push({ role: x.role, parts: [{ text: x.x }] }); }
     const who = { ...a.who }, acts = a.acts(), req = { sys: system(a, { f: f(), who, facts: [...ctx.facts(), ...a.facts()].map(x => scrub(x, names(), ctx.code())), acts }), turns: T, acts: Object.keys(acts) };
     let o = null; try { o = ctx.fake ? await window.__aiFake(req) : await B.ask(req); } catch (e) { if (!alive()) return true; if (e && e.k === 'blocked') { a.say(a.shy ? pick(a.shy) : g2(pick(SHY[a.kind] || SHY.x))); done(); return true; } console.warn('ai ask', e && (e.k || e.message)); if (ctx.params.has('aitest')) row(`[تجربة] ${e.k || ''} ${String(e.code || '')} ${String(e.message || '').slice(0, 300)}`, false, 'note'); ready(a, t); done(); return true; }
-    if (!alive()) return true; if (o.care === true) { care(); done(); return true; }
+    if (!alive()) return true; if (o.dbg && ctx.params.has('aitest')) row(`[تجربة] ${o.feel} · ${o.act} · ${o.dbg}`, false, 'note');
+    if (o.care === true) { care(); done(); return true; }
     if (a.here()) { done(); return true; }
     const say = clean(o.say), act = Object.prototype.hasOwnProperty.call(acts, o.act) ? o.act : null, fe = FE[o.feel];
     wait(false); if (fe && a.feel) a.feel(fe); a.hold && a.hold(act ? 1500 : Math.min(7000, 2600 + say.length * 45), 1, fe);

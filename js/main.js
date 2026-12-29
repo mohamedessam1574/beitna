@@ -6,6 +6,7 @@ import { initNight } from './nightgate.js?v=236';
 import { VLight as NVLight } from './lights.js?v=236';
 import { makeMirror as nvMirror } from './mirror.js?v=236';
 import { NIGHT_GAR } from './garments.js?v=236';
+import { ladyLook } from './ladylook.js?v=236';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { roomEnv } from './env.js?v=236';
 import { initWarm } from './warm.js?v=236';
@@ -2377,7 +2378,7 @@ function nightOut() {
 }
 function nightCtx() {
   return {
-    THREE, scene, camera, controls, canvas, renderer, sun, hemi, moon, world, lights, isMobile, Character, OUTFITS, GAR: NIGHT_GAR, makeMirror: nvMirror, baby: () => babyApi && babyApi.info, hungerMul: () => (hungerApi ? hungerApi.mul() : 1), VLight: NVLight, makeFlash, store, $, toast, sfx, modal, loopOn, loopOff, loopSet, addSounds, preSounds, reward, loadGLB, resize, voice: () => voiceApi,
+    THREE, scene, camera, controls, canvas, renderer, sun, hemi, moon, world, lights, isMobile, Character, OUTFITS, GAR: NIGHT_GAR, ladyLook, makeMirror: nvMirror, baby: () => babyApi && babyApi.info, hungerMul: () => (hungerApi ? hungerApi.mul() : 1), VLight: NVLight, makeFlash, store, $, toast, sfx, modal, loopOn, loopOff, loopSet, addSounds, preSounds, reward, loadGLB, resize, voice: () => voiceApi,
     get net() { return net; }, me: () => me, partner: () => partner(), others: () => others, inGame: () => inGame, place: () => place, myName: () => profile.name, myG: () => profile.g, doors: () => doors, input: () => venueCtx.input(), keys: () => keys,
     busy: v => { busy = v; }, publish: o => publish(o), goIdle: () => goIdle(), setShine: k => gfx.setShine(k), slow: () => lag30 || shadowOff, esc, unread: () => unread, openChat: () => $('btnChat').click(),
     cover: (on, t) => { if (t) { $('ldMsg') && 0; } return black(on); }, settle: () => settle(), into: D => nightIn(D), home: () => nightOut(),

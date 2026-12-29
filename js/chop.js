@@ -1,8 +1,8 @@
 // 🔪 التقطيع بجد: لوح وسكينة على رخامة المطبخ، والكاميرا من عينيك على إيديك. السكينة بتقطع في المكان اللي نزلت فيه بالظبط،
 // والقطع بتقع وتفضل على اللوح، وبعدين تنزل الطبق ومنه للحلة. حبيبك بيشوف نفس الخضار بتتقطع نفس القطع: بنبعت أماكن القطع بس، وكل موبايل بيقطّعها عنده.
 import * as THREE from 'three';
-import { VEG, solid, slice, toGeo, vegMat, rng, BOARD_Y } from './cutgeo.js?v=241';
-import { ckCss } from './ckcss.js?v=241';
+import { VEG, solid, slice, toGeo, vegMat, rng, BOARD_Y } from './cutgeo.js?v=242';
+import { ckCss } from './ckcss.js?v=242';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), cl = (x, a, b) => Math.max(a, Math.min(b, x)), sm = x => { x = cl(x, 0, 1); return x * x * (3 - 2 * x); };
 const UP = V(0, 1, 0), AX = V(1, 0, 0), AZ = V(0, 0, 1), QI = new THREE.Quaternion(), rot = (a, k) => new THREE.Quaternion().setFromAxisAngle(a, k);

@@ -1,15 +1,15 @@
 // 🧽 شغل البيت بجد (نسخة 213): مواعين، وغسيل، وسقي، وشواية. كل شغلانة ملف لوحدها، وهنا المشترك بينهم: الكاميرا من عينيك، والصباع، والشاشة،
 // والإرسال لحبيبك. بنبعت اللي إيدك عملته بس (نص قصير)، وكل موبايل بيعمل نفس الشغلانة عنده بنفس الحساب، فالاتنين شايفين نفس الحاجة.
 import * as THREE from 'three';
-import { ckCss } from './ckcss.js?v=241';
-import { V, cl, sm, unhold, EYE } from './chorelib.js?v=241';
-import { initDish } from './dish.js?v=241';
-import { initWash } from './wash.js?v=241';
-import { initLine } from './line.js?v=241';
-import { initFold } from './fold.js?v=241';
-import { initWater } from './water.js?v=241';
-import { initBbq } from './bbq.js?v=241';
-import { initCook } from './cook.js?v=241';
+import { ckCss } from './ckcss.js?v=242';
+import { V, cl, sm, unhold, EYE } from './chorelib.js?v=242';
+import { initDish } from './dish.js?v=242';
+import { initWash } from './wash.js?v=242';
+import { initLine } from './line.js?v=242';
+import { initFold } from './fold.js?v=242';
+import { initWater } from './water.js?v=242';
+import { initBbq } from './bbq.js?v=242';
+import { initCook } from './cook.js?v=242';
 
 export function initChores(ctx) {
   const { world, sfx } = ctx;

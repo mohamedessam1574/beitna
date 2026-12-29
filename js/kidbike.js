@@ -2,8 +2,8 @@
 // ولما تسيبها بتلف لوحدها شوية وترجعلك.
 //   baby/bk = { by, t, solo?: { t, x, z, a, d } }   والعجلة وهي مركونة: baby/bike = { x, z, yaw }
 import * as THREE from 'three';
-import { sfx } from './audio.js?v=236';
-import { UP, S as S1, clamp, fwd, left, at, spine, head, arm, faceSet, faceOff, angd } from './duorig.js?v=236';
+import { sfx } from './audio.js?v=237';
+import { UP, S as S1, clamp, fwd, left, at, spine, head, arm, faceSet, faceOff, angd } from './duorig.js?v=237';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), RW = .15, RR = 1.2, SP = 1.1, SOLO = 21, LEN = SP * (SOLO - 1.6);
 
 export function initKidBike(ctx, B) {

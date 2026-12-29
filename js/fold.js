@@ -1,7 +1,7 @@
 // 👚 تطبيق الغسيل بجد (نسخة 213): الهدمة مفرودة على الترابيزة، وبتمسك طرفها وتتنيه على التاني، واللي بتتنيه معووج بيفضل معووج. وفي الآخر بيترصّوا فوق بعض.
 import * as THREE from 'three';
-import { V, cl, sm, std, enc1, dec1, hold } from './chorelib.js?v=236';
-import { WEAR, TABLE, clothMap, basket } from './cloth.js?v=236';
+import { V, cl, sm, std, enc1, dec1, hold } from './chorelib.js?v=237';
+import { WEAR, TABLE, clothMap, basket } from './cloth.js?v=237';
 
 const S = .76, N = 20, TOP = TABLE.y + .002, CX = -.10, SX = .30, LAY = .0036;
 // a: محور التنية، at: مكانها (نسبة من نص المقاس)، d: الناحية اللي بتتقلب

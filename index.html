@@ -215,7 +215,7 @@
    الملف اللي نزل بيتحفظ على الموبايل، واللي بيقف بيتعاد، ولو النت واقف بتظهر رسالة وزرار بدل ما الدايرة تلف على طول.
    لو dist/ أقدم من الكود (حد نسي يشغّل tools/release.mjs) بنفتح من ملفات js/ زي الأول. */
 (function () {
-  var MAIN = 'js/main.js?v=236', CSS = 'style.css?v=236';
+  var MAIN = 'js/main.js?v=237', CSS = 'style.css?v=237';
   var CACHE = 'beitna-app-1', ASSETS = 'beitna-assets-1';
   var el = function (id) { return document.getElementById(id); };
   var ls = function (k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem('beitna_' + k)); if (v === null) localStorage.removeItem('beitna_' + k); else localStorage.setItem('beitna_' + k, JSON.stringify(v)); } catch (e) { } return null; };

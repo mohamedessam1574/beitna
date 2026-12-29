@@ -78,7 +78,7 @@ export function rideFx(ctx, CO, { cars, nose, people }) {
     cand.sort((a, b) => b[4] - a[4]); P.forEach((p, i) => { const c = cand[i]; if (!c) { p.intensity = 0; return; } p.position.copy(c[0]); p.color.set(c[1]); p.intensity = c[2] * k0; p.distance = c[3]; p.decay = 1.5; }); return true;
   }
   // برّه تحت السما: لمبة واحدة بس للي ظاهر
-  function faceLamp(Pl) { const F = AC.W.face, p = Pl[1] || Pl[0]; if (!F || !p || k0 >= .02) return; p.position.copy(F.p); p.color.set(F.c); p.intensity = F.i * (ctx.isNight() ? 1 : 1.6); p.distance = F.d; p.decay = 1.5; }
+  function faceLamp(Pl) { const F = AC.W.face, p = Pl[1] || Pl[0]; if (!F || !p || k0 >= .02) return; p.position.copy(F.p); p.color.set(F.c); p.intensity = F.i * (ctx.isNight() ? 1 : 5); p.distance = F.d; p.decay = 1.5; }
   /* ---- الهزّة ---- */
   const bump = (k, buzz = 1) => { kick = Math.max(kick, k); if (buzz && navigator.vibrate && k > .07) try { navigator.vibrate(Math.round(k * 500)); } catch { } };
   function shake(st, dt) { const t = st.t; kick = Math.max(0, kick - dt * (.16 + kick * 1.6)); const v = Math.abs(st.v); shk = kick + AC.W.sway + (v > 7 ? (v - 7) * .00125 : 0) + (st.leg === 0 && st.s > A.mark.lift0 && st.s < A.mark.lift1 ? .0045 * Math.min(1, v / 3) : 0); return shk; }

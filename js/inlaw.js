@@ -6,6 +6,7 @@ import { buildFlat, pot, X, ZB, ZF, DOOR, ZL } from './flat.js?v=236';
 import { STYLE } from './flats.js?v=236';
 import { LINES, ASK, DAD, fem } from './intalk.js?v=236';
 import { face } from './face.js?v=236';
+import { hear } from './aitalk.js?v=236';
 
 const PI = Math.PI, UP = V(0, 1, 0), DN = V(0, -1, 0), pick = a => a[Math.random() * a.length | 0];
 const COOK = 78, HELP = 16, PLATE = 34;   // مدة الأكل على النار، وكل مساعدة بتوفر قد إيه، ومدة الطبق
@@ -77,7 +78,7 @@ export function buildFor(w) { return ctx => {
   const go = (k, p) => { const cur = VS && VS.n && VS.n[k]; if (cur && cur.p === p) return; const c = { p, t: now() }; if (VS) (VS.n ||= {})[k] = c; set('n/' + k, c); order(k, c); }, at = (k, p) => C[k] && C[k].cmd && C[k].cmd.p === p && (C[k].arr || now() - C[k].cmd.t > 12);
   // الكلام: فقاعة فوق الراس عند الاتنين، والبُق بيتحرك
   const say = (k, x) => { if (x) set('say/' + k, { x: fill(x), t: net.now() }); };
-  const speak = (k, x) => { const q = C[k]; if (!q) return; q.tag.bub.textContent = x; q.tag.bub.classList.remove('hide'); clearTimeout(q.bT); q.talk = now() + Math.min(4.5, .9 + x.length * .055); q.bT = setTimeout(() => q.tag.bub.classList.add('hide'), 4200 + x.length * 45); };
+  const speak = (k, x) => { const q = C[k]; if (!q) return; hear('i_' + k, x); q.tag.bub.textContent = x; q.tag.bub.classList.remove('hide'); clearTimeout(q.bT); q.talk = now() + Math.min(4.5, .9 + x.length * .055); q.bT = setTimeout(() => q.tag.bub.classList.add('hide'), 4200 + x.length * 45); };
   const meSay = x => { ctx.bubble(ctx.me(), x); set('say/p_' + net.uid, { x, t: net.now() }); };
   function onSay(o) { for (const [k, v] of Object.entries(o || {})) { if (!v || seenSay[k] === v.t) continue; seenSay[k] = v.t; if (net.now() - v.t > 6000) continue; if (k.startsWith('p_')) { const u = k.slice(2), c = u !== net.uid && charBy(u); c && ctx.bubble(c, v.x); } else speak(k, v.x); } }
   // الرضا
@@ -149,6 +150,18 @@ export function buildFor(w) { return ctx => {
       say(k, fx(Q[0])); set('tk/' + net.uid + k, n + 1); ask(`<b>${who[k]()}:</b> ${ctx.esc(fx(Q[0]))}`, Q.slice(1).map(a => fx(a[0])), i => { const a = Q[i + 1]; meSay(fx(a[0])); doing('laugh', 1.4, () => { }); setTimeout(() => { if (!on) return; say(k, fx(a[1])); if (a[2]) rate(`tk_${net.uid}_${k}_${n}`, dad ? Math.sign(a[2]) * Math.min(1, Math.abs(a[2])) : a[2]); }, 1500); });
     }, q.c.pose ? .95 : .85);
   }
+  // شاشة الكلام (ai.js): حماتك وحماك في بيتهم. الكلام بيأثر على الرضا، بس بحدود في الزيارة الواحدة
+  let felt = 0; const NOWAT = { stove: 'واقفة على البوتاجاز بتطبخي', sink: 'بتغسلي', fridge: 'بتجيبي حاجة من التلاجة', serve: 'بتقدّمي', lay: 'بتفرشي السفرة', clear: 'بتلمّي السفرة', salon: 'قاعدة في الصالون', table: 'قاعدة على السفرة', tableD: 'قاعد على السفرة', tv: 'قاعد قدام التلفزيون' };
+  function aiAd(k) {
+    const kind = k + (w === 'm' ? 'M' : 'F'), lady = k === 'mom';
+    return {
+      id: 'i_' + k, kind, name: who[k](), g: lady ? 'f' : 'm', who: {}, here: () => on && C[k] && VS && VS.st !== 'door' && VS.st !== 'bye' ? '' : `${who[k]()} مش فاضي${lady ? 'ة' : ''} دلوقتي`,
+      facts: () => { const L = [`ده بيت${lady ? 'ك' : 'ك'}، وهما جايين زيارة`], p = C[k].cmd && NOWAT[C[k].cmd.p], v = R0(), h = Object.keys(VS.help || {}); if (p) L.push((lady ? 'انتي ' : 'انت ') + p); L.push(VS.st === 'in' ? (w === 'm' ? 'الأكل بيتعمل: محشي وبط' : 'الأكل بيتعمل: مكرونة بشاميل وكفتة') : VS.st === 'eat' ? 'كلكم على السفرة بتاكلوا' : 'خلصتوا أكل وبتشربوا الشاي'); if (lady) { L.push(v >= 70 ? 'راضية عنهم أوي' : v >= 38 ? 'راضية عنهم عادي' : 'واخدة على خاطرك منهم'); if (h.length) L.push('حد فيهم ساعدك في المطبخ النهارده'); } if (VS.gift) L.push('جايبين معاهم هدية'); if (VS.kid) L.push('طفلهم قاعد معاكي'); if (here().length > 1) L.push('الاتنين موجودين'); return L; },
+      acts: () => ({}), run: () => { }, say: x => say(k, x), me: x => meSay(x),
+      feel: async f => { if (!lady || now() - felt < 12) return; felt = now(); const v = { hurt: -3, forgive: 2, touch: 2, glad: 1 }[f] || 0, r = await net.tx(`${N}/aiq`, c => { const n = clamp((c || 0) + v, -6, 6); return n === (c || 0) ? undefined : n; }); if (r.committed) rate(null, v, v > 0 ? `كلامك عجب ${who.mom()}` : `كلامك زعّل ${who.mom()}`); },
+      local: () => setTimeout(() => on && say(k, pick(lady ? L.say : DAD[w].chat)), 200),
+    };
+  }
   const jobs = {
     salad: () => ctx.walkTo(d.prep.x - sg * .05, d.prep.z + .62, () => { ctx.me().face(d.prep.x, d.prep.z); ctx.loopOn('in_chop', 'chop', { vol: .4 }); set('job', { k: 'salad', by: net.uid, t: now() }); doing('chop', 7, () => { ctx.loopOff('in_chop', .2); done('salad', 'السلطة جاهزة'); }); }),
     set: () => ctx.walkTo(kt.sx + .55, ZB + 1.0, () => { ctx.me().face(kt.sx + .55, ZB); doing('take', 1.6, () => { const x = T.x - sg * 1.62, z = T.z + .75; ctx.walkTo(x, z, () => { ctx.me().face(T.x, T.z); ctx.sfx('cutlery', { vol: .5 }); doing('give', 2.4, () => done('set', 'السفرة اتفرشت')); }); }); }),
@@ -158,12 +171,12 @@ export function buildFor(w) { return ctx => {
   d.act = (a, it) => {
     if (a.id === 'vn') { if (a.do === 'bal') return ctx.walkTo(it.spots[0].ax + (myG() === 'f' ? .6 : 0), it.spots[0].az, () => { ctx.me().targetYaw = PI; ctx.publish({ act: null, obj: null, face: [ctx.me().pos.x, -9] }); }); if (a.do === 'sit' || a.do === 'dine') return sitOn(it.id, a.do); }
     if (a.do === 'bell' || a.do === 'knock') return ctx.walkTo(DX + sg * (a.do === 'bell' ? .28 : -.05), 5.02, () => { ctx.me().face(DX, 4); if (a.do === 'knock') doing('open', 1.1, () => { }); else doing('switch', .9, () => { }); setTimeout(() => { ctx.sfx(a.do === 'bell' ? 'doorbell' : 'knock', { vol: .9 }); net.tx(N + '/bell', c => c ? undefined : now()); }, 420); });
-    if (a.do === 'kiss') return kiss(a.k); if (a.do === 'talk') return talk(a.k); if (jobs[a.do]) return jobs[a.do]();
+    if (a.do === 'kiss') return kiss(a.k); if (a.do === 'talk') return talk(a.k); if (a.do === 'ai') return goTo(C[a.k].c, () => ctx.ai().talk(aiAd(a.k)), C[a.k].c.pose ? .95 : .85); if (jobs[a.do]) return jobs[a.do]();
     if (a.do === 'kid') return goTo(C.mom.c, () => { doing('give', 1.2, () => { set('kid', 'mom'); say('mom', pick(L.kid)); rate('kid', 3, ctx.kidBig() ? `إيلين قاعدة مع ${who.mom()}` : `${who.mom()} شالت إيلين`); }); }); if (a.do === 'unkid') return goTo(C[VS.kid].c, () => doing('take', 1.0, () => { ctx.sfx('giggle'); set('kid', null); if (ctx.kidStay()) ctx.kidTake(); })); if (a.do === 'bye') return leave();
   };
   function actions() {
     const A = (id, label, x = {}) => ({ id, do: id, label, ...x }), t = now(), st = VS?.st, kidOut = ctx.kid(), kid = VS?.kid || (ctx.kidStay() === w ? 'mom' : null); if (d.items.i_door) d.items.i_door.actions = st === 'door' ? [A('bell', 'رن الجرس'), A('knock', 'خبّط على الباب')] : [];
-    for (const k of ['mom', 'dad']) { const it = d.items['i_' + k], q = C[k]; if (!it || !q) continue; it.x = q.c.pos.x; it.z = q.c.pos.z; const L2 = []; if (st && st !== 'door') { const ks = VS.ks?.[net.uid], h = k === 'mom' ? (myG() === 'f' || mine(w, 'm') ? 'سلّم وبوس إيدها' : 'سلّم وبوس إيدها') : 'سلّم عليه'; if (!ks || ks.k !== k && !local['ks' + k]) L2.push(A('kiss', myG() === 'f' ? h.replace('سلّم وبوس', 'سلّمي وبوسي').replace('سلّم ', 'سلّمي ') : h, { k })); L2.push(A('talk', k === 'mom' ? (myG() === 'f' ? 'اتكلمي معاها' : 'اتكلم معاها') : (myG() === 'f' ? 'اتكلمي معاه' : 'اتكلم معاه'), { k })); if (k === 'mom' && kidOut && !kid) L2.push(A('kid', ctx.kidBig() ? 'خلّي إيلين تقعد معاها' : 'اديها إيلين تشيلها')); if (kid === k) L2.push(A('unkid', 'خدوا إيلين')); if (k === 'mom' && (st === 'tea' || st === 'eat')) L2.push(A('bye', 'نستأذن يا ' + (who.mom() === 'حماتك' ? 'طنط' : who.mom()))); } it.actions = L2; }
+    for (const k of ['mom', 'dad']) { const it = d.items['i_' + k], q = C[k]; if (!it || !q) continue; it.x = q.c.pos.x; it.z = q.c.pos.z; const L2 = []; if (st && st !== 'door') { const ks = VS.ks?.[net.uid], h = k === 'mom' ? (myG() === 'f' || mine(w, 'm') ? 'سلّم وبوس إيدها' : 'سلّم وبوس إيدها') : 'سلّم عليه'; if (!ks || ks.k !== k && !local['ks' + k]) L2.push(A('kiss', myG() === 'f' ? h.replace('سلّم وبوس', 'سلّمي وبوسي').replace('سلّم ', 'سلّمي ') : h, { k })); if (ctx.ai && ctx.ai() && ctx.ai().on()) L2.push(A('ai', ctx.ai().label(k === 'mom' ? 'f' : 'm'), { k })); L2.push(A('talk', k === 'mom' ? (myG() === 'f' ? 'اتكلمي معاها' : 'اتكلم معاها') : (myG() === 'f' ? 'اتكلمي معاه' : 'اتكلم معاه'), { k })); if (k === 'mom' && kidOut && !kid) L2.push(A('kid', ctx.kidBig() ? 'خلّي إيلين تقعد معاها' : 'اديها إيلين تشيلها')); if (kid === k) L2.push(A('unkid', 'خدوا إيلين')); if (k === 'mom' && (st === 'tea' || st === 'eat')) L2.push(A('bye', 'نستأذن يا ' + (who.mom() === 'حماتك' ? 'طنط' : who.mom()))); } it.actions = L2; }
     const kc = st === 'in' && flag('cook'), H = VS?.help || {}; d.items.i_prep.actions = kc && !H.salad ? [A('salad', 'اعمل السلطة')] : []; d.items.i_sink.actions = st === 'tea' && t > VS.tea + 7 && !H.dish ? [A('dish', 'اغسل المواعين')] : kc && !H.set ? [A('set', 'خد الأطباق وافرش السفرة')] : [];
   }
   { const h = (id, name, ...b) => d.item({ id, name, actions: [], x: b[3], z: b[5], spots: [] }, [d.hit(...b)]); h('i_door', 'باب الشقة', 1.1, 2.2, .3, DX, 0, ZF + .1); h('i_prep', 'ترابيزة المطبخ', 1.1, .5, .7, d.prep.x, .6, d.prep.z); h('i_sink', 'الحوض', 1.0, .7, .6, kt.sx + .1, .7, ZB + .35); }

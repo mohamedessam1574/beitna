@@ -450,6 +450,7 @@ export function initBaby(ctx) {
     if (b.seat) a.push({ id: 'unseat', label: 'نزّل' + them() + ' من الكرسي 🤲' }); else if (!big(st)) a.push(held ? { id: 'putdown', label: st === 'infant' || b.napUntil > now() ? 'حطّ' + them() + ' في السرير 🛏️' : 'نزّل' + them() + ' 🤲' } : { id: 'hold', label: 'شيل' + them() + ' 🤱' });
     if (monthsOf(ageDays()) >= 9 && monthsOf(ageDays()) < 80 && !gt && !b.bed && !(b.napUntil > now())) a.push(life.hand === net.uid ? { id: 'handoff', label: 'سيب إيد' + them() + ' ✋' } : { id: 'hand', label: 'امسك إيد' + them() + ' ومشّي' + them() + ' 🤝' });
     if (b.bk) return kbike.acts();
+    if (ctx.ai && ctx.ai() && ctx.ai().on() && !(b.napUntil > now())) a.push({ id: 'ai', label: ctx.ai().label(b.g) });
     a.push({ id: 'teach', label: 'علّم' + them() + ' حاجة جديدة 📚' });
     if (SKILLS.some(sk => learned(sk.k))) a.push({ id: 'show', label: 'خلّي' + them() + (b.g === 'f' ? ' توريكم اتعلّمت' : ' يوريكم اتعلّم') + ' إيه ⭐' });
     a.push({ id: 'feed', label: st === 'infant' ? 'رضّع' + them() + ' 🍼' : atLeast(st, 'kid') ? 'اعمل' + them() + ' أكلة حلوة 🍝' : 'أكّل' + them() + ' 🥣' });
@@ -465,6 +466,23 @@ export function initBaby(ctx) {
     if (!a.some(q => q.id === 'fun')) a.push(sing);
     return a;
   }
+  // شاشة الكلام (ai.js): كلامها على قد سنها، والصغيرة أوي بتناغي بس من غير AI
+  function aiAd() {
+    const M = () => monthsOf(ageDays()), fem = b.g === 'f', free = () => !b.holder && !b.bed && !b.seat && !b.tub && !b.sk && !b.bk && !(b.napUntil > now()) && life.hand == null && !['infant', 'crawl'].includes(stageOf()) && !kg.isGuest() && !mg.isGuest(), mode = (m, d) => life.publish([{ a: 'do', m, d, f: 'laugh' }]);
+    return {
+      id: 'kid', kind: 'kid', name: nm(), g: b.g, get who() { return { months: M(), kf: fem }; }, shy: [g2('مش فاهم، نلعب؟', 'مش فاهمة، نلعب؟'), g2('أنا عايز ألعب!', 'أنا عايزة ألعب!')],
+      hint: `(كلّم${them()}|كلّمي${them()}) عن أي حاجة: اللعب، الأكل، أو (قول|قولي) ل${them()} (ترقص|ترقص)`.replace('(ترقص|ترقص)', fem ? 'ترقص' : 'يرقص'),
+      here: () => !ent || b.stage !== 'baby' || !shown || out.on ? `${nm()} مش هنا دلوقتي` : b.napUntil > now() ? `${nm()} نايم${fem ? 'ة' : ''} 😴` : '',
+      babble: () => M() < 18,
+      facts: () => { const n = b.needs || {}, L = []; if ((n.h ?? 100) < 45) L.push('جعان' + (fem ? 'ة' : '')); if ((n.s ?? 100) < 40) L.push('نعسان' + (fem ? 'ة' : '')); if ((n.f ?? 100) < 45) L.push(fem ? 'زهقانة وعايزة تلعب' : 'زهقان وعايز يلعب'); if (b.holder === net.uid) L.push('اللاعب شايلك على دراعه'); if (b.seat) L.push('قاعد على كرسي الأكل'); const k = SKILLS.filter(s => learned(s.k)).map(s => fem ? s.f : s.m); if (k.length) L.push((fem ? 'اتعلمت ' : 'اتعلم ') + k.slice(-5).join('، ')); if (!L.length) L.push('مبسوط وبتلعب'); return L; },
+      acts: () => !free() ? {} : { come: 'تجري على اللاعب وترفع إيدك', dance: 'ترقص', clap: 'تسقف وتضحك', jump: 'تتنطط', ...(M() >= 20 ? { ball: 'تلعب بالكورة', book: 'تقعد تتفرج في كتاب' } : {}) },
+      run: k => { if (!free()) return; if (k === 'come') return life.toPerson(ctx.me(), { run: 1 }); if (k === 'ball' || k === 'book') return life.publish([{ a: 'sit', d: 10, arms: 'play', toy: k, f: 'smile' }]); mode(k === 'dance' ? 'dance' : k === 'jump' ? 'jump' : 'clap', 4.5); },
+      say: x => heart.speak(x, 'n'), me: x => { ctx.bubble(ctx.me(), x); net.set('kidme', { u: net.uid, x, t: now() }); },
+      feel: f => { if (f === 'glad' || f === 'touch' || f === 'forgive') { heart.laugh(); if (now() - (aiAd.t || 0) > 60e3) { aiAd.t = now(); bump({ f: 6 }); } } else if (f === 'hurt' && free()) life.publish([{ a: 'idle', d: 4, f: 'sad' }]); },
+      local: () => heart.say(), hold: (ms, end) => { if (!end && free()) life.publish([{ a: 'idle', d: Math.min(10, ms / 1000), f: 'smile' }]); },
+    };
+  }
+  net.on('kidme', v => { if (v && v.u !== net.uid && Math.abs(now() - (v.t || 0)) < 8000) { const c = ctx.charOf(v.u); c && ctx.bubble(c, v.x); } });
   function goToBaby(then, far = .55) {
     if (!ent) return;
     if (b.holder === net.uid) return then();
@@ -488,6 +506,7 @@ export function initBaby(ctx) {
     if (!ent && !['wish', 'prep', 'pamper'].includes(id)) return;
     const m = ctx.me();
     sfx('pop');
+    if (id === 'ai') return goToBaby(() => ctx.ai().talk(aiAd()), .7);
     if (id.startsWith('bk:')) return kbike.act(id);
     if (id.startsWith('sk:')) return goToBaby(() => kskill.start(id.slice(3), true));
     if (id === 'teach') return teachPanel();

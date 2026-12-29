@@ -110,7 +110,7 @@ function paint() {   // بنرسم اللي اتغير بس، عشان الكت�
   if (tab === 'who') $('#only').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.o === only); b.setAttribute('aria-pressed', b.dataset.o === only); });
   if (h === last) return; last = h; const f = document.activeElement && v.contains(document.activeElement) ? document.activeElement.dataset.k : null; v.innerHTML = h; if (f) v.querySelector(`[data-k="${CSS.escape(f)}"]`)?.focus({ preventScroll: true });
 }
-const FEAT = [['night', 'ليلة الرعب', 'اللي بدأوها يكمّلوا'], ['tv', 'التلفزيون', 'بيتقفل في كل البيوت على طول'], ['trip', 'الخروجات', 'اللي خرجوا يكمّلوا'], ['game', 'الألعاب والبلايستيشن', 'اللي بدأوا يكمّلوا'], ['mic', 'المايك المباشر', 'الرسايل الصوتية بتفضل شغالة'], ['new', 'عمل بيوت جديدة', 'البيوت الموجودة بتفضل تفتح']];
+const FEAT = [['night', 'ليلة الرعب', 'اللي بدأوها يكمّلوا'], ['tv', 'التلفزيون', 'بيتقفل في كل البيوت على طول'], ['trip', 'الخروجات', 'اللي خرجوا يكمّلوا'], ['game', 'الألعاب والبلايستيشن', 'اللي بدأوا يكمّلوا'], ['ai', 'كلام الشخصيات بالذكاء الاصطناعي', 'بيتقفل للكل، والكلام الجاهز شغال'], ['mic', 'المايك المباشر', 'الرسايل الصوتية بتفضل شغالة'], ['new', 'عمل بيوت جديدة', 'البيوت الموجودة بتفضل تفتح']];
 function home() {
   const g = S.ctl.game || {}, shut = g.off === true, P = people(), today = cairoDay(now()), ds = [...Array(14)].map((_, i) => cairoDay(now() - (13 - i) * DAY)), ns = ds.map(P.day), top = Math.max(...ns, 1), pick = dayOn && ds.includes(dayOn) ? dayOn : today, of = S.ctl.off || {};
   const dn = d => d === today ? 'النهارده' : new Date(d + 'T12:00:00Z').toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });

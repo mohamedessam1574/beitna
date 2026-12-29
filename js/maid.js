@@ -10,6 +10,7 @@ import { face } from './face.js?v=236';
 import { DISHES } from './kitchen.js?v=236';
 import { initMaidAct, HOOK } from './maidact.js?v=236';
 import { initMaidTalk } from './maidtalk.js?v=236';
+import { hear } from './aitalk.js?v=236';
 import * as CH from './maidchore.js?v=236';
 
 const NAME = 'دادة سعاد';
@@ -36,7 +37,7 @@ export function initMaid(ctx) {
   net.on('daily/house', v => { H = v || null; });
   net.on('kitchen/table', v => { table = v || null; });
   net.on('maidreq', v => { if (v && v.t && now() - v.t < 30000 && driving()) { take(v); net.set('maidreq', null); } });
-  const take = v => { if (v.k === 'talk') { attn = { u: v.by, till: Math.max(attn && attn.u === v.by ? attn.till : 0, now() + (v.ms || 3000)), g: v.g || null, n: Math.random() }; } else reqs.push(v); };
+  const take = v => { if (v.k === 'talk') { attn = { u: v.by, till: v.end ? now() + (v.ms || 0) : Math.max(attn && attn.u === v.by ? attn.till : 0, now() + (v.ms || 3000)), g: v.g || null, n: Math.random() }; } else { if (v.now) { hurry = true; reqs.unshift(v); } else reqs.push(v); } };
   const house = () => { const d = ctx.daily && ctx.daily(); return d && d.house && d.house.maid; };
   const ACT = initMaidAct({ ...ctx, toolOf: (c, k) => { const h = house(); return h ? h.prop(c, k) : null; } });
 
@@ -100,8 +101,8 @@ export function initMaid(ctx) {
   const present = () => !!(char && char.root.visible), kid = () => { const b = ctx.baby && ctx.baby(); return b && b.stage === 'baby' ? b.name || 'النونة' : null; };
   const near = r => { const m = ctx.me(); return !!(m && char && present() && Math.hypot(m.pos.x - char.pos.x, m.pos.z - char.pos.z) < r); };
   const post = (x, u) => { const v = { x, n: Math.random().toString(36).slice(2, 8), t: now(), ...(u ? { u } : {}) }; heard(v); net.set('maid2/say', v); };
-  function heard(v) { if (!v || v.n === saidN) return; saidN = v.n; if (Math.abs(now() - v.t) > 9000 || !atHome()) return; const c = v.u ? (v.u === uid() ? ctx.me() : ctx.others().get(v.u)?.char) : char; if (!c || (!v.u && !present())) return; ctx.bubble(c, !v.u && quiet() ? '🤫 ' + v.x : v.x); if (!v.u) c._sayT = performance.now() + Math.min(3400, 700 + v.x.length * 55); }
-  const TK = initMaidTalk(ctx, {
+  function heard(v) { if (!v || v.n === saidN) return; saidN = v.n; if (Math.abs(now() - v.t) > 9000 || !atHome()) return; const c = v.u ? (v.u === uid() ? ctx.me() : ctx.others().get(v.u)?.char) : char; if (!c || (!v.u && !present())) return; ctx.bubble(c, !v.u && quiet() ? '🤫 ' + v.x : v.x); if (!v.u) hear('maid', v.x); if (!v.u) c._sayT = performance.now() + Math.min(3400, 700 + v.x.length * 55); }
+  const TK = initMaidTalk(ctx, { aiLabel: () => ctx.ai && ctx.ai() && ctx.ai().on() ? ctx.ai().label('f') : '',
     kidActs: () => { const B = BB(); return B && B.mg && B.maidKid && B.maidKid() ? B.mg.acts(0).filter(a => !a.disabled && a.id !== 'khug').map(a => ({ id: 'm:' + a.id, label: a.label, lf: 'maid' })) : []; }, now, day: today, hour, near, kid, present, toast, praying: () => !!(AI && AI.act === 'pray' && present()),
     say: x => post(x), meSay: x => post(x, uid()), req: r => { const v = { ...r, t: now(), by: uid() }; if (driving()) take(v); else net.set('maidreq', v); },
     menu: (name, actions) => { if (!ctx.showMenu || !actions.length) return; const sc = ctx.screenOf ? ctx.screenOf(char) : null; ctx.showMenu({ id: 'maidm', name, actions }, sc && sc.vis ? sc.x : innerWidth / 2, sc && sc.vis ? sc.y + 60 : innerHeight / 2); },
@@ -111,10 +112,25 @@ export function initMaid(ctx) {
   function talk(id) {
     const k = id.slice(2), c = ensureChar(); if (k === 'x') return; if (k === 'kgive' || k === 'kback') { const v = { k: 'talk', ms: 16000, g: 'kid', t: now(), by: uid() }; if (driving()) take(v); else net.set('maidreq', v); return BB().mg.act(k, 0); } if (!present()) return toast(`${NAME} مش هنا دلوقتي`); if (AI && AI.act === 'pray') return toast(`${NAME} بتصلّي، دقايق وتخلّص 🤲`);
     if (k === 'work' || k === 'more') { const sc = ctx.screenOf ? ctx.screenOf(c) : { x: innerWidth / 2, y: innerHeight / 2 }; return ctx.showMenu({ ...world.items.maid, actions: TK.sub(k) }, sc.x, sc.y + 60); }
-    const m = ctx.me(), go = () => { m.face(c.pos.x, c.pos.z); TK.act(k); };
+    const m = ctx.me(), go = () => { m.face(c.pos.x, c.pos.z); k === 'ai' ? ctx.ai().talk(aiAd) : TK.act(k); };
     if (!near(3)) { const f = ctx.grid().nearestFree(c.pos.x, c.pos.z, 1.5); if (f && ctx.walkTo(f[0], f[1], go)) return; }
     go();
   }
+
+  // شاشة الكلام (ai.js): حالها دلوقتي، واللي تقدر تعمله بجد من شغلاناتها
+  const send = v => { v = { ...v, t: now(), by: uid() }; if (driving()) take(v); else net.set('maidreq', v); };
+  const DOING = { sweep: 'بتكنسي', mop: 'بتمسحي الأرض', iron: 'بتكوي', wipe: 'بتلمّعي التراب', cook: 'واقفة على البوتاجاز', sit: 'قاعدة ترتاحي', offer: 'بتقدّمي شاي', cdish: 'بتغسلي المواعين', cwash: 'بتشغّلي الغسالة', cline: 'بتنشري الغسيل' };
+  let felt = 0, doing = '';
+  const aiAd = {
+    id: 'maid', kind: 'maid', name: NAME, g: 'f', get who() { return { ch: (TK.data().sd || {}).ch || 0 }; },
+    hint: '(قوللها|قوليلها) أي حاجة: (تحكيلها|تحكيلها) يومك، (تهزر|تهزري) معاها، أو (تطلب|تطلبي) شاي أو أكل',
+    here: () => !present() || !atHome() ? `${NAME} مش هنا دلوقتي` : AI && AI.act === 'pray' ? `${NAME} بتصلّي، دقايق وتخلّص 🤲` : '',
+    facts: () => { const L = [], p = (H && H.p) || 0, b = (H && H.b) || 0, m = TK.mem(uid()); L.push('انتي في بيتهم بتشتغلي' + (doing ? `، وكنتي ${doing}` : '')); if (p > 0) L.push('في مواعين مش مغسولة'); if (b >= 2) L.push('الزبالة عايزة تتشال'); if (table) L.push('في أكل جاهز على السفرة'); if (TK.sad()) L.push('انتي زعلانة من حد زعّق فيكي قبل كده ولسه متصالحتيش'); else if (TK.glad()) L.push('مبسوطة النهارده عشان شكروكي'); if (quiet()) L.push('في حد نايم في البيت، فبتوطّي صوتك'); if (tired >= 2) L.push('تعبانة من الشغل شوية'); if (m.tea !== undefined) L.push(`شايه ${TK.TEA[m.tea]}`); if (m.note && !m.note.done) L.push(`طلب منك تفتكري: ${m.note.x}`); return L; },
+    acts: () => { const B = BB(), o = { tea: 'تعملي شاي وتجيبيهوله', cook: 'تطبخي أكلة للبيت', sweep: 'تكنسي الأرض', clean: 'تنضّفي المطبخ وتغسلي المواعين', wash: 'تغسلي الهدوم وتنشريها', iron: 'تكوي الهدوم', rest: 'تقعدي ترتاحي شوية', bye: 'تروّحي بيتك دلوقتي وتخلّصي يومك (بس لو قالك روّحي)' }; if (B && B.maidKid && B.maidKid()) o.baby = `تروحي تاخدي بالك من ${kid() || 'النونة'}`; return o; },
+    run: k => send({ k, u: uid(), now: 1 }), say: x => post(x), me: x => post(x, uid()), local: t => TK.local(uid(), t, 1),
+    feel: f => { if (f === 'forgive') { if (TK.mood() < -.3) TK.bump(1.8, 'ai'); return; } if (now() - felt < (f === 'hurt' ? 6e3 : 20e3)) return; felt = now(); TK.bump(f === 'hurt' ? -1.3 : f === 'touch' ? .7 : .35, 'ai'); },
+    hold: (ms, end, f) => { if (!end && AI && DOING[AI.act]) doing = DOING[AI.act]; send({ k: 'talk', ms, ...(end ? { end: 1 } : {}), g: f === 'hurt' ? 'cry' : f === 'touch' || f === 'forgive' ? 'heart' : null }); },
+  };
 
   /* ---------------- البيت دلوقتي ---------------- */
   const sleepers = () => people().filter(([, c, d]) => SLEEP.has(c.mode) || (d && SLEEP.has(d.act)));
@@ -133,6 +149,8 @@ export function initMaid(ctx) {
 
   /* ---------------- الخطوات (عند اللي بيحرّكها) ---------------- */
   let seq = 0; const c = () => ensureChar(), STOP = 'stop';
+  // طلب اتكتبلها في شاشة الكلام (hurry): بتسيب الكنس أو القعدة وتقوم تعمله، بس مش وفي إيدها حاجة أو في نص صلاة أو طلب تاني
+  let hurry = false, onReq = false; const brk = () => { if (has() && !kidJob) throw KID; if (hurry && !onReq && !kidJob && !has() && AI && !BUSYH.has(AI.hold) && !BUSYA.has(AI.act)) { hurry = false; throw KID; } };
   const chk = tk => { if (tk !== flow || !driving() || !ctx.inGame()) throw STOP; };
   async function step(s) {
     seq = Math.max(seq, AI?.n || 0) + 1;
@@ -144,13 +162,13 @@ export function initMaid(ctx) {
   const W = o => ({ ...(AI?.w || {}), ...o });
   // حد بيكلمها: بتقف، تلف عليه، وتسمعه. وبعدين تكمّل من مكان ما وقفت
   async function attend(tk) {
-    let n = null; while (attn && now() < attn.till) { chk(tk); if (has() && !kidJob) throw KID; if (n !== attn.n) { n = attn.n; const p = people().find(q => q[0] === attn.u), ry = p ? Math.atan2(p[1].pos.x - c().pos.x, p[1].pos.z - c().pos.z) : c().yaw; await step({ act: 'talk', g: attn.g, ry: r2(ry), dur: Math.max(1.5, r2((attn.till - now()) / 1000)), ...(attn.g === 'kid' ? { hold: null } : {}) }); } await wait(150); }
+    let n = null; while (attn && now() < attn.till) { chk(tk); brk(); if (n !== attn.n) { n = attn.n; const p = people().find(q => q[0] === attn.u), ry = p ? Math.atan2(p[1].pos.x - c().pos.x, p[1].pos.z - c().pos.z) : c().yaw; await step({ act: 'talk', g: attn.g, ry: r2(ry), dur: Math.max(1.5, r2((attn.till - now()) / 1000)), ...(attn.g === 'kid' ? { hold: null } : {}) }); } await wait(150); }
     attn = null;
   }
   const FIXED = new Set(['don', 'doff', 'offer', 'tip', 'pray', 'scared', 'sit', 'setup', 'cline', 'ctake']);
   async function hold(sec) {
     const tk = flow; let end = now() + sec * 1000; for (;;) {
-      await wait(150); chk(tk); if (has() && !kidJob) throw KID; const t = now(); if (t >= end) return;
+      await wait(150); chk(tk); brk(); const t = now(); if (t >= end) return;
       if (attn && t < attn.till && AI && !FIXED.has(AI.act)) { const back = { ...AI }, el = t - back.t; delete back.path; await attend(tk); const left = end - t; await step({ ...back, t: now() - el }); end = now() + left; }
     }
   }
@@ -169,7 +187,7 @@ export function initMaid(ctx) {
       if (Math.hypot(ch.pos.x - to[0], ch.pos.z - to[1]) < .12) return true; const path = findWay(ch.pos, to); if (!path) return false;
       await step({ path: path.map(q => [r2(q[0]), r2(q[1])]) }); let len = 0; for (let i = 1; i < path.length; i++) len += Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]);
       const t0 = performance.now(), lim = Math.max(15000, len / .9 * 1700); let cut = false;
-      for (;;) { await wait(120); chk(tk); if (has() && !kidJob) throw KID; if (c().mode !== 'walk') break; if (performance.now() - t0 > lim) break; if (attn && now() < attn.till) { cut = true; break; } }
+      for (;;) { await wait(120); chk(tk); brk(); if (c().mode !== 'walk') break; if (performance.now() - t0 > lim) break; if (attn && now() < attn.till) { cut = true; break; } }
       if (!cut) return Math.hypot(c().pos.x - to[0], c().pos.z - to[1]) < .6; await attend(tk);
     } return true;
   }
@@ -390,7 +408,7 @@ export function initMaid(ctx) {
       while (due()) {
         await wait(250); chk(tk);   // مهم جدًا: لو شغلانة رجعت في ساعتها (الطريق لها مقفول) اللفة دي كانت بتلف من غير ما تسيب المتصفح يعمل حاجة، فاللعبة كلها بتقف (نسخة 174)
         if (attn && now() < attn.till) { await attend(tk); await step({}); continue; }
-        const r = reqs.shift(); if (r) { if (r.k === 'bye') { await net.update('maid', { off: today() }); await leave(true); return; } if (JOB[r.k]) { const ok = await JOB[r.k](r); if (!ok && r.k !== 'cook') say('مش عارفة أعملها دلوقتي، أول ما يفضى المكان هعملها'); } continue; }
+        const r = reqs.shift(); if (r) { hurry = false; if (r.k === 'bye') { await net.update('maid', { off: today() }); await leave(true); return; } if (JOB[r.k]) { onReq = true; let ok; try { ok = await JOB[r.k](r); } finally { onReq = false; } if (!ok && r.k !== 'cook') say('مش عارفة أعملها دلوقتي، أول ما يفضى المكان هعملها'); } continue; }
         const j = plan(); if (j) { const ok = await j[2](); if (!ok) { skip[j[1]] = now() + 4 * 60e3; if (AI && (AI.act || AI.hold)) await step({ hold: null }); } if (tired >= 2 && !quiet()) await doFor('back', 3.6); continue; }
         if (Math.random() < .3) { if (!await sit(45)) await hold(6); } else await hold(5);
       }

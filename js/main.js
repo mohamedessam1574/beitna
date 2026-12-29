@@ -48,6 +48,7 @@ import { initCouple } from './couple.js?v=236';
 import { initLift } from './lift.js?v=236';
 import { initPillow } from './pillow.js?v=236';
 import { initGuests } from './guests.js?v=236';
+import { initAiTalk } from './aitalk.js?v=236';
 import { dockTop } from './doorstack.js?v=236';
 import { initTV } from './tv.js?v=236';
 import { initBath } from './bath.js?v=236';
@@ -693,7 +694,7 @@ function enter(code, isNew) {
     partner: u => { const p = u ? mateBy(u) : partner(); return p ? { uid: p.uid, name: p.data.name } : null; },
     toast, onResult: onVersusResult,
   });
-  if (!K.fr) babyApi = initBaby({
+  if (!K.fr) babyApi = initBaby({ ai: () => aiTalk,
     net, world, scene, grid, params, pets: () => [dogApi && dogApi.dog && { p: dogApi.pos(), away: (x, z) => dogApi.req('aside', { x, z }) }, catApi && catApi.obj() && { p: catApi.obj(), away: (x, z) => catApi.req('aside', { x, z }) }].filter(q => q && q.p), subMenu: (name, actions) => showMenu({ id: 'babyfun', name, actions }, ...menuXY),
     me: () => me, partner, myName: () => profile.name, myG: () => profile.g,
     onlineUids: () => [...[...others.entries()].filter(([, o]) => o.data?.on).map(([u]) => u), ...(lifeApi && lifeApi.maidHere() ? ['maid'] : [])],
@@ -790,7 +791,7 @@ function enter(code, isNew) {
     myName: () => profile.name, myG: () => profile.g, place: () => place, grid: () => grid, mobile: isMobile,
     guestChars: () => guests ? guests.chars() : [], onGuestHit: gi => guests && guests.onGuestHit(gi), guestHitFx: (gi, f) => guests && guests.guestHitFx(gi, f),
   });
-  if (!K.fr) guests = initGuests({
+  if (!K.fr) guests = initGuests({ ai: () => aiTalk,
     scene, net, world, toast, sfx, esc, walkTo, publish, goIdle, cancelTimed, flyEmoji, bubble, reward, today, makeTag, screenOf, params, Character, people,
     me: () => me, state: () => state, partnerHere, mates: matesHere, mateBy, others: () => others, myName: () => profile.name, myG: () => profile.g, place: () => place, inGame: () => inGame, grid: () => grid,
     frontOpen: ms => doors && doors.hold('front', ms),
@@ -893,7 +894,7 @@ function enter(code, isNew) {
     allChars: () => [me, ...[...others.values()].map(o => o.char)].filter(Boolean), doors: () => doors, shop: () => shop,
   });
   if (params.has('wctest') && params.has('local')) setTimeout(() => import('./wctest.js?v=' + Date.now()).then(m => m.run({ wc: toiletApi, world, me: () => me, useItem, goIdle, doors: () => doors, shop: () => shop, net, state: () => state, others, camera, controls, kitchen: () => kitchen, setFollow: v => { follow = v; } })), 2500);
-  if (!lifeApi) lifeApi = initLife142({
+  if (!lifeApi) lifeApi = initLife142({ ai: () => aiTalk,
     did: k => dailyApi && dailyApi.did(k),
     scene, net, world, toast, sfx, esc, walkTo, publish, goIdle, cancelTimed, flyEmoji, bubble, reward, modal, makeTag, payAnim, Character, screenOf,
     me: () => me, state: () => state, others: () => others, partner, partnerHere, mates: matesHere, mateBy, myName: () => profile.name, myG: () => profile.g, place: () => place, inGame: () => inGame, grid: () => grid,
@@ -2305,7 +2306,7 @@ function ensureVenue(p) {
   if (!VENUES[p] || dests[p]) return Promise.resolve();
   return venueP[p] ||= VENUES[p]().then(m => { dests[p] = m.build(venueCtx); }).catch(e => { console.warn('venue', e); venueP[p] = null; throw e; });
 }
-const venueCtx = {
+const venueCtx = { ai: () => aiTalk,
   tp: () => !!cam3 && cam3.wants(), look: (x, z) => lookAtSpot(x, z),   // كاميرا الكتف شغالة
   scene, camera, controls, canvas, isMobile, loadGLB, toast, sfx, modal, reward, resize: () => { venRest = true; resize(); }, renderer, dim: k => dim(k), shoot: cam => { freshBones(); scene.matrixWorldAutoUpdate = true; if (batch) { scene.updateMatrixWorld(true); batch.update(0); } renderer.render(scene, cam); }, settling: () => !!settling, pool: lights.pool.slice(0, lights.lamps), get net() { return net; }, me: () => me, partnerHere: () => partnerHere(),
   withPartner: () => !net.offline && !!partner(), walkTo: (...a) => walkTo(...a), publish: o => publish(o), goIdle: () => goIdle(), pay: c => buyTreat(c), sfxOn: () => isSfx(),
@@ -2607,7 +2608,14 @@ function leavePose(was) {
   if (was === 'slow') couple && couple.endSlow && couple.endSlow();
 }
 // نسخة 198: مفيش غير حاجة واحدة مفتوحة على الشاشة في نفس الوقت
-function sheets(but) { for (const id of ['moreSheet', 'emotes', 'chat', 'panel', 'setSheet', 'statSheet']) if (id !== but) $(id).classList.add('hide'); }
+// 💬 كلام الشخصيات بالـ AI (aitalk.js و ai.js، نسخة 237)
+const aiTalk = initAiTalk({
+  params, store, esc, sfx, toast, mobile: isMobile, off: () => K.fr || gate.off('ai') || !!(net && net.offline && !params.has('local')), sheets: () => { sheets(); hideMenu(); },
+  myG: () => profile.g, myName: () => profile.name || '', mateName: () => { const p = partner(); return (p && p.data && p.data.name) || ''; }, kidName: () => (babyApi && babyApi.info && babyApi.info.stage === 'baby' && babyApi.info.name) || '', code: () => (net && net.code) || '',
+  // الجو والوقت ومين في البيت: كلام عام بيساعد الشخصية ترد صح
+  facts: () => { const h = cairoHour(), p = partnerHere(); return [`الوقت: ${h < 5 ? 'نص الليل' : h < 12 ? 'الصبح' : h < 16 ? 'الضهر' : h < 19 ? 'العصر والمغرب' : 'بالليل'}، الساعة حوالي ${Math.floor(h) % 12 || 12}`, `الجو: ${rain ? 'بتمطر' : 'عادي'}`, ...(powerOut ? ['النور مقطوع في البيت'] : []), p ? `${p.data.name || 'التاني'} موجود معاكم في المكان` : `${profile.g === 'f' ? 'جوزها' : 'مراته'} مش موجود${profile.g === 'f' ? '' : 'ة'} دلوقتي`]; },
+});
+function sheets(but) { aiTalk.close(); for (const id of ['moreSheet', 'emotes', 'chat', 'panel', 'setSheet', 'statSheet']) if (id !== but) $(id).classList.add('hide'); }
 // 💞: أكتر 4 حركات بتستخدموها على الموبايل ده، والباقي ورا «المزيد». وإنت بترقص أو ماسك إيده «بطّل» بيبقى واحد منهم
 const EMO0 = ['hug', 'hand', 'dance', 'kiss', 'hi5', 'wave', 'laugh'];
 function emoShort() {
@@ -3494,7 +3502,7 @@ function frame0(ts) {
   part('pay', () => { payPost(); });
   part('kitchen', () => { kitchen && kitchen.update(dt, t); });
   part('pillow', () => { pillow && pillow.update(dt, t); });
-  part('guests', () => { guests && guests.update(dt, t); });
+  part('guests', () => { guests && guests.update(dt, t); }); aiTalk.update();
   part('inhome', () => { inhome && inhome.tick(dt); });
   part('shop', () => { shop && shop.update(dt, t); });
   part('bath', () => { bath && bath.update(dt, t); });

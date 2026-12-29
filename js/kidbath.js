@@ -2,9 +2,9 @@
 // وتصب عليها بالكوباية وهي مغمضة، وبعدين تلعبوا بالمية. الموبايل التاني بيشوف نفس الإيد ونفس الرغوة.
 //   baby/tub = { t, by }   والأب أو الأم بيبعتوا kb = 'مرحلة|رغوة الشعر|x|y|صب|طرطشة'
 import * as THREE from 'three';
-import { ckCss } from './ckcss.js?v=243';
-import { sfx, loopOn, loopOff } from './audio.js?v=243';
-import { UP, S as S1, clamp, fwd, left, at, spine, head, arm, faceSet, faceOff } from './duorig.js?v=243';
+import { ckCss } from './ckcss.js?v=244';
+import { sfx, loopOn, loopOff } from './audio.js?v=244';
+import { UP, S as S1, clamp, fwd, left, at, spine, head, arm, faceSet, faceOff } from './duorig.js?v=244';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), mix = (a, b, k) => a + (b - a) * k, FULL = 14000;
 
 export function initKidBath(ctx, B) {

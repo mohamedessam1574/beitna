@@ -42,14 +42,14 @@ const leave = () => U.signOut(auth);
 const who = () => me && (me.email || me.uid);
 
 /* ================= أول مرة: القواعد ================= */
-async function setup(note = '') {
+async function setup(note = '', again = false) {
   try { rulesText = (await (await fetch('../database.rules.json', { cache: 'no-cache' })).text()).replaceAll('ADMIN_UID', me.uid); JSON.parse(rulesText); } catch { rulesText = ''; }
-  root.innerHTML = `<div class="door"><div><h1>فاضل خطوة واحدة</h1><p>انسخ القواعد دي وانشرها في Firebase. هي اللي بتخلّي الحساب ده لوحده يتحكم في اللعبة: <bdi>${esc(who())}</bdi></p>
+  root.innerHTML = `<div class="door"><div><h1>${again ? 'فيه قواعد جديدة' : 'فاضل خطوة واحدة'}</h1><p>${again ? 'انسخها وانشرها في Firebase مكان القديمة. هي اللي بتخلّي السيرفر يرفض مسح أي بيت من غير موافقة كل اللي فيه.' : `انسخ القواعد دي وانشرها في Firebase. هي اللي بتخلّي الحساب ده لوحده يتحكم في اللعبة: <bdi>${esc(who())}</bdi>`}</p>
     ${note ? `<p class="err">${esc(note)}</p>` : ''}<ol><li>انسخ القواعد كلها.<button class="b g" id="cp" type="button">انسخ القواعد</button><textarea readonly aria-label="القواعد" id="rt"></textarea></li>
-    <li>في Firebase افتح مشروع beitna، ثم Realtime Database، ثم Rules.</li><li>امسح كل اللي هناك، والصق، ودوس Publish.</li><li>ارجع هنا ودوس «نشرتها».<button class="b p" id="ok" type="button">نشرتها</button></li></ol><button class="b t" id="out" type="button">اخرج من الحساب ده</button></div></div>`;
+    <li>في Firebase افتح مشروع beitna، ثم Realtime Database، ثم Rules.</li><li>امسح كل اللي هناك، والصق، ودوس Publish.</li><li>ارجع هنا ودوس «نشرتها».<button class="b p" id="ok" type="button">نشرتها</button></li></ol><button class="b t" id="out" type="button">${again ? 'مش دلوقتي' : 'اخرج من الحساب ده'}</button></div></div>`;
   $('#rt').value = rulesText || 'مقدرناش نجيب القواعد، افتح الصفحة تاني';
   $('#cp').disabled = !rulesText; $('#cp').onclick = async () => { try { await navigator.clipboard.writeText(rulesText); } catch { const t = $('#rt'); t.focus(); t.select(); t.setSelectionRange(0, 1e6); try { document.execCommand('copy'); } catch { return toast('حدد الكلام وانسخه بإيدك'); } } toast('اتنسخت'); };
-  $('#ok').onclick = () => { root.innerHTML = '<p class="boot">بنتأكد…</p>'; open(true); }; $('#out').onclick = leave;
+  $('#ok').onclick = () => { root.innerHTML = '<p class="boot">بنتأكد…</p>'; open(again ? 'new' : true); }; $('#out').onclick = again ? () => open() : leave;
 }
 function stranger() {
   root.innerHTML = `<div class="door"><div><h1>الحساب ده مش صاحب اللعبة</h1><p>داخل بـ <bdi>${esc(who())}</bdi>، واللوحة بتفتح بحساب صاحب اللعبة بس.</p><button class="b p" id="out" type="button">ادخل بحساب تاني</button></div></div>`; $('#out').onclick = leave;
@@ -61,10 +61,12 @@ async function open(again) {
   stop();
   try { await once('ctl'); } catch (e) { return denied(e) ? setup(again ? 'القواعد الجديدة لسه مش واصلة. اتأكد إنك دوست Publish، واستنى نص دقيقة وجرّب.' : '') : off(e); }
   try { await once('stop'); } catch (e) { return denied(e) ? stranger() : off(e); }
+  // القواعد اللي منشورة فيها مسح البيت (نسخة 237)؟ لو لأ بنقول في أول صفحة
+  oldRules = false; try { await once('houses/AAAAAA/meta/created'); } catch (e) { oldRules = denied(e); } if (oldRules && again === 'new') return setup('القواعد الجديدة لسه مش واصلة. اتأكد إنك دوست Publish، واستنى نص دقيقة وجرّب.', true);
   S = { ctl: {}, stop: {}, door: {}, gift: {}, reg: {}, day: {} }; const from = cairoDay(now() - 13 * DAY);
   const on = (k, q) => un.push(D.onValue(q || ref(k), s => { S[k] = s.val() || {}; paint(); }, e => { console.warn(k, e && e.code); toast('الوصلة وقفت، افتح الصفحة تاني'); }));
   shell(); on('ctl'); on('stop'); on('door'); on('gift'); on('reg'); on('day', D.query(ref('day'), D.orderByKey(), D.startAt(from)));
-  un.push((t => () => clearInterval(t))(setInterval(() => { if (!sheet && !document.hidden) paint(); }, 30000)));
+  setTimeout(sweep, 4000); un.push((t => () => clearInterval(t))(setInterval(() => { if (!sheet && !document.hidden) paint(); }, 30000)));
 }
 function off(e) { console.warn(e); root.innerHTML = '<div class="door"><div><h1>النت مش واصل</h1><p>اتأكد من النت وجرّب تاني.</p><button class="b p" id="re" type="button">جرّب تاني</button></div></div>'; $('#re').onclick = () => open(); }
 const stop = () => { un.forEach(f => f()); un = []; clearInterval(busyT); };
@@ -103,6 +105,11 @@ function shell() {
   root.innerHTML = `<header><div class="wrap"><h1>لوحة بيتنا</h1><nav>${TABS.map(([k, t]) => `<button type="button" data-t="${k}">${t}</button>`).join('')}</nav></div></header><main><div class="wrap" id="v"></div></main>`;
   root.querySelector('nav').onclick = e => { const b = e.target.closest('button'); if (!b) return; tab = b.dataset.t; view(); scrollTo(0, 0); }; view();
 }
+// بيت اتمسح والموبايل اللي مسحه قفل قبل ما يشيل اللي متسجل عنه هنا
+let oldRules = false; const swept = new Set();
+async function sweep() {
+  if (oldRules) return; for (const c of new Set([...Object.keys(S.reg), ...Object.keys(S.gift), ...Object.keys(S.door)])) { if (swept.has(c) || !CODE.test(c)) continue; swept.add(c); try { if (await once(`houses/${c}/meta/created`) === null) await D.update(ref('/'), { ['reg/' + c]: null, ['gift/' + c]: null, ['door/' + c]: null }); } catch (e) { swept.delete(c); return; } }
+}
 let last = '';
 function view() { last = ''; root.querySelectorAll('nav button').forEach(b => { const on = b.dataset.t === tab; b.classList.toggle('on', on); b.setAttribute('aria-current', on ? 'page' : 'false'); }); $('#v').innerHTML = tab === 'home' ? '<div id="live"></div>' : tab === 'who' ? whoHead() : sayForm(); if (tab === 'who') { const q = $('#q'); q.value = find; q.oninput = () => { find = q.value; paint(); }; $('#only').onclick = e => { const b = e.target.closest('button'); if (b) { only = b.dataset.o; paint(); } }; } if (tab === 'say') bindSay(); paint(); }
 function paint() {   // بنرسم اللي اتغير بس، عشان الكتابة والدوس ميتقطعوش
@@ -110,11 +117,11 @@ function paint() {   // بنرسم اللي اتغير بس، عشان الكت�
   if (tab === 'who') $('#only').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.o === only); b.setAttribute('aria-pressed', b.dataset.o === only); });
   if (h === last) return; last = h; const f = document.activeElement && v.contains(document.activeElement) ? document.activeElement.dataset.k : null; v.innerHTML = h; if (f) v.querySelector(`[data-k="${CSS.escape(f)}"]`)?.focus({ preventScroll: true });
 }
-const FEAT = [['night', 'ليلة الرعب', 'اللي بدأوها يكمّلوا'], ['tv', 'التلفزيون', 'بيتقفل في كل البيوت على طول'], ['trip', 'الخروجات', 'اللي خرجوا يكمّلوا'], ['game', 'الألعاب والبلايستيشن', 'اللي بدأوا يكمّلوا'], ['mic', 'المايك المباشر', 'الرسايل الصوتية بتفضل شغالة'], ['new', 'عمل بيوت جديدة', 'البيوت الموجودة بتفضل تفتح']];
+const FEAT = [['night', 'ليلة الرعب', 'اللي بدأوها يكمّلوا'], ['tv', 'التلفزيون', 'بيتقفل في كل البيوت على طول'], ['trip', 'الخروجات', 'اللي خرجوا يكمّلوا'], ['game', 'الألعاب والبلايستيشن', 'اللي بدأوا يكمّلوا'], ['ai', 'كلام الشخصيات بالذكاء الاصطناعي', 'بيتقفل للكل، والكلام الجاهز شغال'], ['mic', 'المايك المباشر', 'الرسايل الصوتية بتفضل شغالة'], ['new', 'عمل بيوت جديدة', 'البيوت الموجودة بتفضل تفتح']];
 function home() {
   const g = S.ctl.game || {}, shut = g.off === true, P = people(), today = cairoDay(now()), ds = [...Array(14)].map((_, i) => cairoDay(now() - (13 - i) * DAY)), ns = ds.map(P.day), top = Math.max(...ns, 1), pick = dayOn && ds.includes(dayOn) ? dayOn : today, of = S.ctl.off || {};
   const dn = d => d === today ? 'النهارده' : new Date(d + 'T12:00:00Z').toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
-  return `<div class="cards"><section class="c full"><div class="state"><span class="lamp ${shut ? 'off' : 'on'}">${shut ? SHUT : OPEN}</span><div><h2>${shut ? 'اللعبة مقفولة' : 'اللعبة فاتحة'}</h2><p class="sub">${shut ? `من ${esc(ago(g.t))}. محدش يقدر يدخل ولا يغيّر حاجة.` : 'أي حد معاه بيت يقدر يلعب.'}</p></div>
+  return `<div class="cards">${oldRules ? '<section class="c full"><h2>فيه قواعد جديدة لازم تنشرها</h2><p class="sub">عشان السيرفر نفسه يرفض مسح أي بيت من غير موافقة كل اللي فيه.</p><button type="button" class="b p" data-k="rules" data-a="rules">هات القواعد</button></section>' : ''}<section class="c full"><div class="state"><span class="lamp ${shut ? 'off' : 'on'}">${shut ? SHUT : OPEN}</span><div><h2>${shut ? 'اللعبة مقفولة' : 'اللعبة فاتحة'}</h2><p class="sub">${shut ? `من ${esc(ago(g.t))}. محدش يقدر يدخل ولا يغيّر حاجة.` : 'أي حد معاه بيت يقدر يلعب.'}</p></div>
       <button type="button" class="b ${shut ? 'g' : 'p'}" data-k="game" data-a="${shut ? 'open' : 'shut'}">${shut ? 'افتح اللعبة' : 'اقفل اللعبة'}</button></div>${shut && g.msg ? `<p class="said">${esc(g.msg)}</p>` : ''}</section>
     <section class="c full nums"><div><b>${P.on}</b><span>فاتحين دلوقتي</span></div><div><b>${P.day(today)}</b><span>موبايلات النهارده</span></div><div><b>${P.all}</b><span>كل اللاعبين</span></div><div><b>${Object.keys(S.reg).length}</b><span>بيوت</span></div></section>
     <section class="c"><h2>كام موبايل فتح اللعبة</h2><p class="dsay">${esc(dn(pick))}: ${esc(P.day(pick) ? num(P.day(pick), 'موبايل واحد', 'موبايلين', 'موبايلات', 'موبايل') : 'ولا موبايل')}</p>
@@ -137,7 +144,7 @@ function list() {
 root.addEventListener('click', async e => {
   const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
   if (a === 'out') return leave(); if (a === 'day') { dayOn = b.dataset.d; return paint(); }
-  if (a === 'shut') return shutSheet(); if (a === 'house') return houseSheet(shown[+b.dataset.i]); if (a === 'player') return playerSheet(shown[+b.dataset.i], shown[+b.dataset.i].ppl[+b.dataset.j]);
+  if (a === 'rules') { stop(); return setup('', true); } if (a === 'shut') return shutSheet(); if (a === 'house') return houseSheet(shown[+b.dataset.i]); if (a === 'player') return playerSheet(shown[+b.dataset.i], shown[+b.dataset.i].ppl[+b.dataset.j]);
   if (a === 'open') { b.disabled = true; await save({ 'ctl/game': null }, 'اللعبة فتحت للكل'); b.disabled = false; return; }
   if (a === 'feat') { const k = b.dataset.f, was = (S.ctl.off || {})[k] === true, t = FEAT.find(f => f[0] === k)[1]; b.disabled = true; await save({ ['ctl/off/' + k]: was ? null : true }, was ? `${t}: رجعت` : `${t}: اتقفلت للكل`); b.disabled = false; return; }
   if (a === 'unsay') { if (await save({ 'ctl/ann': null }, 'الإعلان اتشال')) view(); }

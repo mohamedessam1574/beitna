@@ -2,7 +2,8 @@
 // الضيوف بيتكلموا بالعامية المصرية، بيقعدوا في الصالة، تعملهم شاي أو تقدّملهم أكل من اللي طبختوه،
 // وبيعلّقوا على نضافة البيت والأكل، وكل ضيف بيمشي بانطباع حلو أو وحش. كله متزامن أونلاين.
 import * as THREE from 'three';
-import { dock } from './doorstack.js?v=236';
+import { dock } from './doorstack.js?v=244';
+import { hear } from './aitalk.js?v=244';
 
 const PORCH = [[-4.35, 7.65], [-3.6, 7.85]];
 const STREET = [-4, 17.2];
@@ -212,6 +213,7 @@ export function initGuests(ctx) {
     if (f) m += 16 + (f.q || 0) * 4;
     const a = V.ask && V.ask[gi];
     if (a) { if ((a.d || 0) >= 2 && !s) m -= 8; if ((a.f || 0) >= 2 && !f) m -= 6; }
+    m += (V.ai && V.ai[gi]) || 0;   // الكلام اللي اتكتبله (ai.js)
     if (V.kidh && V.kidh[gi]) m += 10;   // شال إيلين
     const h = (V.hit && V.hit[gi]) || 0;
     m += h * (g.k.startsWith('friend') ? 3 : -7);
@@ -371,7 +373,7 @@ export function initGuests(ctx) {
       const first = seenSay[k] === undefined; seenSay[k] = v.t;
       if (first && now() - v.t > 8000) continue;
       if (k.startsWith('p_')) { const u = k.slice(2); if (u !== uid()) { const o = ctx.others().get(u); o && ctx.bubble(o.char, v.x); } continue; }
-      say(+k, v.x);
+      hear('guest' + k, v.x); say(+k, v.x);
     }
   }
 
@@ -408,6 +410,7 @@ export function initGuests(ctx) {
       else if (V.st === 'in' && (g.phase === 'seated' || g.phase === 'up')) {
         const K = kid(), hs = !!(K && K.coo(g.i));   // إيلين في إيده دلوقتي
         if (K) for (const k of K.acts(g.i)) a.push(A(k.id, k.label, k.disabled ? { disabled: true } : {}));
+        if (ctx.ai && ctx.ai() && ctx.ai().on()) a.push(A('ai', ctx.ai().label(d.g)));
         if (!(V.gr && V.gr[g.i])) a.push(A('greet', `رحّب ب${d.n} 👋`));
         if (h && h.t === 'cup' && !hs) a.push(A('drink', `قدّم ال${DRINKS[h.d]?.n} ${DRINKS[h.d]?.ic}`));
         if (h && h.t === 'plate' && !hs) a.push(A('food', `قدّم ${h.d ? 'الأكل' : ''} 🍽️`));
@@ -429,6 +432,7 @@ export function initGuests(ctx) {
     if (id[0] === 'k' && kid()) return kid().act(id, gi);
     if (id === 'greet') return greet(gi, tok);
     if (id === 'talk') return talk(gi, tok);
+    if (id === 'ai') return goGuest(gi, tok, () => ctx.ai().talk(aiAd(gi)));
     if (id === 'drink') return serveDrink(gi, tok);
     if (id === 'food') return serveFood(gi, tok);
   }
@@ -537,6 +541,22 @@ export function initGuests(ctx) {
       ctx.reward({ coins: 15 + h.q * 5, xp: 15 }, `${V.g[gi].n} ${V.g[gi].g === 'f' ? 'بتاكل' : 'بياكل'} من أكلكم 🍽️`);
     });
   }
+  // شاشة الكلام (ai.js)
+  let felt = 0;
+  function aiAd(gi) {
+    const d = V.g[gi], vid = V.id, inn = () => V && V.id === vid && V.st === 'in' && G[gi] && ['seated', 'up'].includes(G[gi].phase), c = () => G[gi].char, coo = () => !!(kid() && kid().coo(gi));
+    const near = () => { const m = me(), g = ctx.grid(); for (const r of [.95, 1.2, 1.5]) for (const k of [0, .6, -.6, 1.2, -1.2, 2, -2, 3.1]) { const a = (m.yaw || 0) + k, x = m.pos.x + Math.sin(a) * r, z = m.pos.z + Math.cos(a) * r; if (g.freeAt(x, z)) return [+x.toFixed(2), +z.toFixed(2)]; } return null; };
+    return {
+      id: 'guest' + gi, kind: d.k, name: d.n, g: d.g, who: { x: d.X },
+      here: () => inn() && ctx.place() === 'home' ? '' : `${d.n} ${d.g === 'f' ? 'مشيت' : 'مشي'} خلاص`,
+      facts: () => { const f = d.g === 'f', s = V.srv && V.srv[gi], e = V.food && V.food[gi], m = mood(gi), L = [`${f ? 'انتي ضيفة' : 'انت ضيف'} عندهم في البيت، ${f ? 'وصلتي' : 'وصلت'} من ${Math.max(1, Math.round((now() - V.tIn) / 6e4))} دقيقة`]; L.push(s ? `${f ? 'شربتي' : 'شربت'} ${DRINKS[s.d].n} عندهم` : `لسه محدش قدّم${f ? 'لك' : 'لك'} حاجة تشرب${f ? 'يها' : 'ها'}، ونفس${f ? 'ك' : 'ك'} في ${DRINKS[d.dr].n}`); if (e) L.push(`${f ? 'أكلتي' : 'أكلت'} من أكلهم`); else if (d.hun) L.push('جعان' + (f ? 'ة شوية' : ' شوية')); const cl = V.clean ?? 0; L.push(cl >= 6 ? 'البيت نضيف ومترتب' : cl >= -6 ? 'البيت عادي' : 'البيت مكركب'); L.push(m >= 70 ? 'مبسوط' + (f ? 'ة' : '') + ' بالزيارة' : m >= 45 ? 'الزيارة ماشية كويس' : 'متضايق' + (f ? 'ة' : '') + ' شوية من الاستقبال'); if (V.g[1 - gi]) L.push(`قاعد معاكم ${V.g[1 - gi].n} كمان`); if (coo()) L.push('شايل' + (f ? 'ة' : '') + ' طفلهم في حضنك'); return L; },
+      acts: () => coo() ? {} : { ...(G[gi].phase === 'seated' ? { come: 'تقوم وتيجي تقف جنبه' } : { sit: 'ترجع تقعد في مكانك' }), leave: 'تستأذن وتمشي من البيت خالص (بس لو قالك امشي أو الزيارة خلصت بوضوح)' },
+      run: k => { if (!inn() || coo()) return; if (k === 'leave') return void net.set('visit/ev/go', now()); if (k === 'come') { const p = near(), m = me(); if (p) order(gi, { p: 'go', x: p[0], z: p[1], fx: +m.pos.x.toFixed(2), fz: +m.pos.z.toFixed(2) }); return; } const s = freeSeat(c(), null); if (s) order(gi, { p: 'seat', it: s[0], sp: s[1] }); },
+      say: x => post(gi, x), me: x => postMe(x),
+      feel: f => { if (now() - felt < (f === 'hurt' ? 5e3 : 15e3)) return; felt = now(); const v = { hurt: -9, forgive: 6, touch: 5, glad: 3 }[f] || 0; net.tx(`visit/ai/${gi}`, cur => Math.max(-24, Math.min(12, (cur || 0) + v))); },
+      local: t => setTimeout(() => { if (!inn()) return; const s = V.srv && V.srv[gi]; post(gi, /شكر|نورت|وحشت|اهلا|أهلا|إزيك|ازيك|عامل/.test(t) ? pick(['تسلم يا حبيبي ❤️', 'ربنا يخليكم يا ولاد 😊', 'الحمد لله، بخير طول ما انتو بخير 😊']) : /شاي|قهوة|تشرب/.test(t) && !s ? line(gi, 'ask1') : /أكل|اكل|جعان/.test(t) && !(V.food && V.food[gi]) ? line(gi, 'food1') : chatLine(gi)); }, 200),
+    };
+  }
   function chatLine(gi, r = Math.random) {
     const t = T(gi), pool = [...t.chat];
     if (ctx.baby() && t.baby) pool.push(...t.baby, ...t.baby);
@@ -586,6 +606,7 @@ export function initGuests(ctx) {
         else { const gi = Math.floor(Math.random() * V.g.length); if (!(kid() && kid().coo(gi))) post(gi, chatLine(gi)); }
         return;
       }
+      if (ev.go && t - ev.go > 3500 && !(kid() && kid().bye())) { await leave(); return; }   // استأذن بعد ما حد قاله يمشي في شاشة الكلام
       // وقت المشي
       const allSrv = V.g.every((d, gi) => (V.srv && V.srv[gi]) && (!d.hun || (V.food && V.food[gi])));
       if (((s > 170 && allSrv) || s > 380) && !(kid() && kid().bye())) await leave();   // إيلين بترجعلكم قبل ما يمشي

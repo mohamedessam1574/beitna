@@ -1,5 +1,22 @@
 [
  {
+  "v": "240",
+  "files": [
+   "dist/lib-4b3f8dd656.js",
+   "dist/fb-b202209a03.js",
+   "dist/css-1197721561.css",
+   "dist/app-71093fb66e.js",
+   "dist/group-a15bf2d1bb.js",
+   "dist/games-0fe09b5e39.js",
+   "dist/console-c5a49f53c1.js",
+   "dist/style-d2c4b12815.js",
+   "dist/party-1cfc203ad6.js",
+   "dist/night-6d0d39ef71.js",
+   "dist/pslive-90e2b18f50.js",
+   "dist/ai-afc1f699eb.js"
+  ]
+ },
+ {
   "v": "239",
   "files": [
    "dist/lib-4b3f8dd656.js",
@@ -40,22 +57,6 @@
    "dist/fb-b202209a03.js",
    "dist/css-1197721561.css",
    "dist/app-01112313a7.js",
-   "dist/group-a15bf2d1bb.js",
-   "dist/games-0fe09b5e39.js",
-   "dist/console-c5a49f53c1.js",
-   "dist/style-d2c4b12815.js",
-   "dist/party-1cfc203ad6.js",
-   "dist/night-6d0d39ef71.js",
-   "dist/pslive-90e2b18f50.js"
-  ]
- },
- {
-  "v": "236",
-  "files": [
-   "dist/lib-4b3f8dd656.js",
-   "dist/fb-b202209a03.js",
-   "dist/css-1197721561.css",
-   "dist/app-2cd1b0f7e9.js",
    "dist/group-a15bf2d1bb.js",
    "dist/games-0fe09b5e39.js",
    "dist/console-c5a49f53c1.js",

@@ -155,7 +155,7 @@ export function start(ctx) {
   function show(a) {
     if (busy && ad && ad.id !== a.id) busy = 0; ad = a; ear.id = a.id; ear.f = x => { if (!ad) return; const h = hist(), l = h[h.length - 1], n = performance.now(); if (l && !l.me && l.x === x && n - l.t < 5000) return; h.push({ x, me: 0, t: n }); if (h.length > 24) h.splice(0, h.length - 24); row(x); };
     el.setAttribute('aria-label', 'كلام مع ' + a.name); el.classList.remove('hide'); document.body.classList.add('aic-on'); sfx('pop'); a.hold && a.hold(9000);
-    ctx.store.get('aiOk', 0) ? room() : consent();
+    if (a.id === 'try') { room(); trySay(); } else ctx.store.get('aiOk', 0) ? room() : consent();
   }
   function close() { if (!ad) return; const a = ad; wait(false); el.classList.add('hide'); document.body.classList.remove('aic-on'); document.activeElement && el.contains(document.activeElement) && document.activeElement.blur(); ear.id = ear.f = null; ad = null; busy = 0; a.hold && a.hold(600, 1); }
   // الشخصية مشيت أو نامت وانتو بتتكلموا
@@ -192,6 +192,9 @@ export function start(ctx) {
   }
   // من غير AI: الكلام الجاهز بتاع الشخصية
   function ready(a, t) { try { a.local(t); } catch (e) { console.warn('ai local', e); } }
+
+  // تجربة الردود: بيبعت الجمل اللي في say ورا بعض
+  async function trySay() { for (const t of (ctx.params.get('say') || '').split('|').filter(Boolean)) { while (busy) await sleep(300); await send(t); while (busy) await sleep(300); await sleep(900); } }
 
   el.addEventListener('pointerdown', e => e.stopPropagation()); el.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') close(); });
   el.addEventListener('click', e => { if (e.target.closest('[data-x]')) { sfx('click'); close(); } else if (e.target.closest('[data-ok]')) { sfx('click'); ctx.store.set('aiOk', Date.now()); room(); } });

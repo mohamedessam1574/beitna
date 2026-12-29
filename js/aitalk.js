@@ -1,6 +1,6 @@
 // 💬 الكلام مع الشخصيات بالـ AI (نسخة 238، طلب محمد: «تتكلمها شات وترد عليك اي رد… ترد وتتفاعل ب اي حاجه اقولهالها»)
 // الملف ده صغير وجوه اللعبة: بيعرف الميزة شغالة ولا لأ، وبيوصّل كلام الشخصية للشاشة. الشاشة نفسها والـ AI في ai.js، وبينزل أول مرة حد يفتح الكلام بس
-import { firebaseConfig, aiKey, aiLive } from './config.js?v=239';
+import { firebaseConfig, aiKey, aiLive } from './config.js?v=240';
 
 // اللي الشخصية بتقوله فوق راسها بيتكتب في شاشة الكلام كمان (id = مين فاتحين معاه)
 export const ear = { id: null, f: null };
@@ -10,7 +10,7 @@ export function initAiTalk(ctx) {
   let mod = null, ui = null, upT = 0;
   const fake = () => !!(ctx.params.has('local') && ctx.params.has('aifake'));
   const on = () => ((!!aiKey && (aiLive || ctx.params.has('aitest'))) || fake()) && !ctx.off();
-  const load = () => mod || (mod = (window.__lazy ? window.__lazy('ai') : import('./ai.js?v=239')).catch(e => { mod = null; throw e; }));
+  const load = () => mod || (mod = (window.__lazy ? window.__lazy('ai') : import('./ai.js?v=240')).catch(e => { mod = null; throw e; }));
   const api = {
     on, get open() { return !!(ui && ui.on); }, id: () => ear.id,
     // زرار القايمة: «اكتبلها أي حاجة»
@@ -23,7 +23,7 @@ export function initAiTalk(ctx) {
     close: () => ui && ui.close(), update: () => { if (!ui || !ui.on) return; const n = performance.now(); if (n - upT > 600) { upT = n; ui.tick(); } },
   };
   // تجربة بس (?local&aitest=maid أو momM أو kid…): بيفتح الكلام مع أي شخصية على طول من غير بيت حقيقي، عشان نجرّب الردود
-  const tk = ctx.params.has('local') && ctx.params.get('aitest');
+  const tk = !aiLive && ctx.params.has('local') && ctx.params.get('aitest');
   if (tk && /^[a-z]/i.test(tk)) setTimeout(() => load().then(m => api.talk(m.sample(tk, { ...ctx, ear }))).catch(e => console.warn('ai', e)), 7000);
   return api;
 }

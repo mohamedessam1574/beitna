@@ -1,8 +1,8 @@
 // 🧺 الغسالة بجد (نسخة 213): بتحدف الهدوم في الحلة بإيدك (وفي حاجة مستخبية وسطهم لازم تطلعها)، وتقفل الباب، وتصب المسحوق لحد الخط، وتدوس تشغيل.
 // بعدها بتلف نص دقيقة عندكم انتو الاتنين، ولما تخلص بتطلّع السبت وتنشر (line.js)
 import * as THREE from 'three';
-import { V, cl, sm, rng, std, enc1, dec1, enc3, dec3, hold, makeDrops } from './chorelib.js?v=239';
-import { WEAR, basket, lump } from './cloth.js?v=239';
+import { V, cl, sm, rng, std, enc1, dec1, enc3, dec3, hold, makeDrops } from './chorelib.js?v=240';
+import { WEAR, basket, lump } from './cloth.js?v=240';
 
 const D = { y: .42, r: .172, z: .3 }, DR = { x: -.2, y: .775 }, BT = { x: .235, y: .775 }, RUN = 34;
 export function washerObj(g, { M, mesh, box }) {

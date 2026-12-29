@@ -71,6 +71,7 @@ const SHY = { maid: ['عيب يا (ابني|بنتي) الكلام ده، غيّ
 /* ================= Gemini ================= */
 const nextReset = () => { const p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(new Date()), v = k => +p.find(x => x.type === k).value; return Date.now() + ((24 - v('hour')) * 60 - v('minute') + 3) * 6e4; };   // الحد اليومي بيتجدد نص الليل بتوقيت كاليفورنيا
 function brain(ctx) {
+  const tm = ctx.params.has('aitest') && ctx.params.get('mdl'), only = tm ? tm.split(',').map(x => x.split(':')) : null, safe = (ctx.params.has('aitest') && ctx.params.get('safe')) || '';   // تجربة موديل بعينه
   let ai = null, dead = '';   // dead: مش هينفع الجلسة دي (الموقع مش متسجل، أو جوجل مش بتأكد الموبايل)
   const cool = ctx.store.get('aiCool', {}) || {}, gone = new Set(), hot = k => gone.has(k) || (cool[k] || 0) > Date.now();
   const chill = (k, t) => { cool[k] = t; ctx.store.set('aiCool', cool); };
@@ -84,19 +85,20 @@ function brain(ctx) {
   async function ask({ sys, turns, acts }) {
     if (why()) throw Object.assign(new Error('off'), { k: why() }); const S = Schema;
     const schema = S.object({ properties: { say: S.string(), feel: S.enumString({ enum: FEEL }), act: S.enumString({ enum: [...acts, 'none'] }), care: S.boolean() }, propertyOrdering: ['say', 'feel', 'act', 'care'] });
-    const safetySettings = ['HARM_CATEGORY_SEXUALLY_EXPLICIT', 'HARM_CATEGORY_HATE_SPEECH', 'HARM_CATEGORY_HARASSMENT', 'HARM_CATEGORY_DANGEROUS_CONTENT'].map((category, i) => ({ category, threshold: i ? 'BLOCK_MEDIUM_AND_ABOVE' : 'BLOCK_LOW_AND_ABOVE' }));
-    const t0 = Date.now(); let last = null;
-    for (const [name, lvl] of MODELS) {
+    const safetySettings = ['HARM_CATEGORY_SEXUALLY_EXPLICIT', 'HARM_CATEGORY_HATE_SPEECH', 'HARM_CATEGORY_HARASSMENT', 'HARM_CATEGORY_DANGEROUS_CONTENT'].map((category, i) => ({ category, threshold: safe || (i ? 'BLOCK_MEDIUM_AND_ABOVE' : 'BLOCK_LOW_AND_ABOVE') }));
+    const t0 = Date.now(), TR = B2.tr = []; let last = null;
+    for (const [name, lvl] of only || MODELS) {
       if (hot(name)) continue; const left = SLOW - (Date.now() - t0); if (left < 2500) break;
       try {
         const m = getGenerativeModel(boot(), { model: name, safetySettings, systemInstruction: sys, generationConfig: { responseMimeType: 'application/json', responseSchema: schema, temperature: 1, maxOutputTokens: 900, thinkingConfig: { thinkingLevel: lvl } } }, { timeout: left });
-        const r = await m.generateContent({ contents: turns }), txt = r.response.text(); if (!txt) throw Object.assign(new Error('empty'), { k: 'blocked' });
+        const r = await m.generateContent({ contents: turns }), txt = r.response.text(); if (!txt) throw new Error('empty ' + ((r.response.candidates || [])[0] || {}).finishReason);
         const o = JSON.parse(txt); if (typeof o.say !== 'string' || !o.say.trim()) throw new Error('shape');
-        ctx.store.set('aiUse', { d: new Date().toDateString(), n: used() + 1 }); o.dbg = `${name} ${Date.now() - t0}ms`; return o;
+        ctx.store.set('aiUse', { d: new Date().toDateString(), n: used() + 1 }); TR.push(`${name} ✓ ${Date.now() - t0}ms`); return o;
       } catch (e) {
-        last = e; const st = e && e.customErrorData && e.customErrorData.status, c = String(e && (e.code || '')) + ' ' + String(e && e.message);
+        last = e; const st = e && e.customErrorData && e.customErrorData.status, c = String(e && (e.code || '')) + ' ' + String(e && e.message); TR.push(`${name} ${st || ''} ${Date.now() - t0}ms ${c.replace(/https?:\S+/g, '').slice(0, 260)}`);
         if (e.k === 'blocked' || /blocked|SAFETY|PROHIBITED/i.test(c) && !st) throw Object.assign(e, { k: 'blocked' });
         console.warn('ai', name, st || '', c.slice(0, 200));
+        if (/OVERLOADED|overloaded/.test(c) || st === 503 || st === 500) { cool[name] = Date.now() + 15e3; continue; }   // زحمة عند جوجل، مش حدّنا إحنا
         if (st === 429) { chill(name, /per ?day|daily/i.test(c) ? nextReset() : Date.now() + 65e3); continue; }
         if (st === 401 || st === 403 || /app-?check|recaptcha|api-not-enabled/i.test(c)) { dead = c.slice(0, 120); throw Object.assign(e, { k: 'dead' }); }
         if (st === 400 || st === 404) { gone.add(name); continue; }
@@ -105,7 +107,7 @@ function brain(ctx) {
     }
     throw Object.assign(last || new Error('none'), { k: why() || 'net' });
   }
-  return { ask, why, used };
+  const B2 = { ask, why, used, tr: [] }; return B2;
 }
 
 // للتجربة بس (?local&aitest=momM…): شخصية من غير بيت، عشان نقرا ردودها ونظبطها
@@ -182,8 +184,9 @@ export function start(ctx) {
     // الكلام القديم لازم يبدأ باللاعب، والأدوار ورا بعض
     const T = []; for (const x of [...turns, { role: 'user', x: scrub(t, names(), ctx.code()) || '…' }]) { const l = T[T.length - 1]; if (l && l.role === x.role) l.parts[0].text += '\n' + x.x; else if (l || x.role === 'user') T.push({ role: x.role, parts: [{ text: x.x }] }); }
     const who = { ...a.who }, acts = a.acts(), req = { sys: system(a, { f: f(), who, facts: [...ctx.facts(), ...a.facts()].map(x => scrub(x, names(), ctx.code())), acts }), turns: T, acts: Object.keys(acts) };
-    let o = null; try { o = ctx.fake ? await window.__aiFake(req) : await B.ask(req); } catch (e) { if (!alive()) return true; if (e && e.k === 'blocked') { a.say(a.shy ? pick(a.shy) : g2(pick(SHY[a.kind] || SHY.x))); done(); return true; } console.warn('ai ask', e && (e.k || e.message)); if (ctx.params.has('aitest')) row(`[تجربة] ${e.k || ''} ${String(e.code || '')} ${String(e.message || '').slice(0, 300)}`, false, 'note'); ready(a, t); done(); return true; }
-    if (!alive()) return true; if (o.dbg && ctx.params.has('aitest')) row(`[تجربة] ${o.feel} · ${o.act} · ${o.dbg}`, false, 'note');
+    let o = null; const dbg = x => { if (ctx.params.has('aitest')) row(`[تجربة] ${x} · ${B.tr.join(' ‖ ')}`, false, 'note'); };
+    try { o = ctx.fake ? await window.__aiFake(req) : await B.ask(req); } catch (e) { if (!alive()) return true; if (e && e.k === 'blocked') { dbg('blocked'); a.say(a.shy ? pick(a.shy) : g2(pick(SHY[a.kind] || SHY.x))); done(); return true; } console.warn('ai ask', e && (e.k || e.message)); dbg(e && e.k); ready(a, t); done(); return true; }
+    if (!alive()) return true; dbg(`${o.feel} · ${o.act}`);
     if (o.care === true) { care(); done(); return true; }
     if (a.here()) { done(); return true; }
     const say = clean(o.say), act = Object.prototype.hasOwnProperty.call(acts, o.act) ? o.act : null, fe = FE[o.feel];

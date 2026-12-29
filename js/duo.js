@@ -1,7 +1,7 @@
 // 💞 حركاتكم مع بعض من الأول (نسخة 202، طلب محمد: «مفيش ولا حركة منهم واقعية»): الجسمين بيتحركوا كحركة واحدة من سجل واحد
 // (couple/duo) فالموبايلين بيشوفوا نفس الحركة في نفس اللحظة. كل حركة ليها كذا شكل، والوش والراس والخطوة بيتحركوا معاها.
 import * as THREE from 'three';
-import { UP, clamp, S, mix, curve, angd, fwd, left, at, turn, spine, hips, shrug, head, look, arm, Steps, place, front, onBody, armIn, faceSet, faceOff } from './duorig.js?v=240';
+import { UP, clamp, S, mix, curve, angd, fwd, left, at, turn, spine, hips, shrug, head, look, arm, Steps, place, front, onBody, armIn, faceSet, faceOff } from './duorig.js?v=241';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const HUG = { come: 1.15, end: 10.2, out: 2.0 };

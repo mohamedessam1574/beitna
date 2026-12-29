@@ -24,7 +24,8 @@
       ".read": "auth != null && auth.uid === 'ADMIN_UID'",
       ".write": "auth != null && auth.uid === 'ADMIN_UID'",
       "$code": {
-        ".read": "auth != null"
+        ".read": "auth != null",
+        ".write": "auth != null && !newData.exists() && !root.child('houses').child($code).exists()"
       }
     },
     "gift": {
@@ -32,6 +33,7 @@
       ".write": "auth != null && auth.uid === 'ADMIN_UID'",
       "$code": {
         ".read": "auth != null && root.child('houses').child($code).child('members').child(auth.uid).exists()",
+        ".write": "auth != null && !newData.exists() && !root.child('houses').child($code).exists()",
         "$id": {
           "by": {
             ".write": "auth != null && root.child('houses').child($code).child('members').child(auth.uid).exists() && !data.exists() && data.parent().child('c').exists()",
@@ -48,6 +50,7 @@
       ".read": "auth != null && auth.uid === 'ADMIN_UID'",
       ".write": "auth != null && auth.uid === 'ADMIN_UID'",
       "$code": {
+        ".write": "auth != null && !newData.exists() && !root.child('houses').child($code).exists()",
         "$aid": {
           ".write": "auth != null && auth.uid === $aid && newData.exists() && root.child('houses').child($code).child('members').child(auth.uid).exists()",
           ".validate": "newData.hasChildren(['n', 'u', 't'])",
@@ -86,47 +89,111 @@
     "houses": {
       "$code": {
         ".read": "auth != null && data.child('members').child(auth.uid).exists() && ($code.beginsWith('v_') || (root.child('ctl/game/off').val() !== true && !(root.child('stop/u').child(auth.uid).child('until').isNumber() && root.child('stop/u').child(auth.uid).child('until').val() > now) && !(root.child('stop/h').child($code).child('until').isNumber() && root.child('stop/h').child($code).child('until').val() > now)))",
-        ".write": "auth != null && data.child('members').child(auth.uid).exists() && ($code.beginsWith('v_') || (root.child('ctl/game/off').val() !== true && !(root.child('stop/u').child(auth.uid).child('until').isNumber() && root.child('stop/u').child(auth.uid).child('until').val() > now) && !(root.child('stop/h').child($code).child('until').isNumber() && root.child('stop/h').child($code).child('until').val() > now)))",
+        ".write": "auth != null && !newData.exists() && data.child('members').child(auth.uid).exists() && ($code.beginsWith('v_') || (data.child('del/go').val() === true && ($code.beginsWith('v_') || (root.child('ctl/game/off').val() !== true && !(root.child('stop/u').child(auth.uid).child('until').isNumber() && root.child('stop/u').child(auth.uid).child('until').val() > now) && !(root.child('stop/h').child($code).child('until').isNumber() && root.child('stop/h').child($code).child('until').val() > now)))))",
+        "$k": {
+          ".write": "auth != null && root.child('houses').child($code).child('members').child(auth.uid).exists() && ($code.beginsWith('v_') || (root.child('ctl/game/off').val() !== true && !(root.child('stop/u').child(auth.uid).child('until').isNumber() && root.child('stop/u').child(auth.uid).child('until').val() > now) && !(root.child('stop/h').child($code).child('until').isNumber() && root.child('stop/h').child($code).child('until').val() > now))) && !root.child('houses').child($code).child('del/go').exists()"
+        },
         "meta": {
-          ".write": "auth != null && !data.exists() && ($code.beginsWith('v_') || (root.child('ctl/game/off').val() !== true && !(root.child('stop/u').child(auth.uid).child('until').isNumber() && root.child('stop/u').child(auth.uid).child('until').val() > now) && !(root.child('stop/h').child($code).child('until').isNumber() && root.child('stop/h').child($code).child('until').val() > now))) && ($code.beginsWith('v_') || root.child('ctl/off/new').val() !== true)"
+          ".write": "auth != null && !data.exists() && ($code.beginsWith('v_') || (root.child('ctl/game/off').val() !== true && !(root.child('stop/u').child(auth.uid).child('until').isNumber() && root.child('stop/u').child(auth.uid).child('until').val() > now) && !(root.child('stop/h').child($code).child('until').isNumber() && root.child('stop/h').child($code).child('until').val() > now))) && ($code.beginsWith('v_') || root.child('ctl/off/new').val() !== true)",
+          "created": {
+            ".read": "auth != null"
+          }
         },
         "members": {
           "$uid": {
-            ".write": "auth != null && auth.uid === $uid && (data.parent().parent().child('meta').exists() || newData.parent().parent().child('meta').exists()) && ($code.beginsWith('v_') || (root.child('ctl/game/off').val() !== true && !(root.child('stop/u').child(auth.uid).child('until').isNumber() && root.child('stop/u').child(auth.uid).child('until').val() > now) && !(root.child('stop/h').child($code).child('until').isNumber() && root.child('stop/h').child($code).child('until').val() > now))) && (data.exists() || root.child('door').child($code).val() !== true)"
+            ".write": "auth != null && auth.uid === $uid && (data.parent().parent().child('meta').exists() || newData.parent().parent().child('meta').exists()) && ($code.beginsWith('v_') || (root.child('ctl/game/off').val() !== true && !(root.child('stop/u').child(auth.uid).child('until').isNumber() && root.child('stop/u').child(auth.uid).child('until').val() > now) && !(root.child('stop/h').child($code).child('until').isNumber() && root.child('stop/h').child($code).child('until').val() > now))) && !root.child('houses').child($code).child('del/go').exists() && (data.exists() || root.child('door').child($code).val() !== true)",
+            "u": {
+              ".validate": "newData.isString() && newData.val().length <= 64"
+            }
+          }
+        },
+        "who": {
+          "$p": {
+            ".write": "auth != null && root.child('houses').child($code).child('members').child(auth.uid).exists() && ($code.beginsWith('v_') || (root.child('ctl/game/off').val() !== true && !(root.child('stop/u').child(auth.uid).child('until').isNumber() && root.child('stop/u').child(auth.uid).child('until').val() > now) && !(root.child('stop/h').child($code).child('until').isNumber() && root.child('stop/h').child($code).child('until').val() > now))) && !root.child('houses').child($code).child('del/go').exists() && !data.exists() && newData.exists() && (auth.uid === $p || root.child('houses').child($code).child('members').child(auth.uid).child('u').val() === $p)",
+            ".validate": "newData.child('n').isString() && newData.child('n').val() === root.child('houses').child($code).child('players').child($p).child('name').val() && newData.child('g').val() === root.child('houses').child($code).child('players').child($p).child('g').val()"
           }
         },
         "players": {
           "$p": {
+            ".write": "auth != null && root.child('houses').child($code).child('members').child(auth.uid).exists() && ($code.beginsWith('v_') || (root.child('ctl/game/off').val() !== true && !(root.child('stop/u').child(auth.uid).child('until').isNumber() && root.child('stop/u').child(auth.uid).child('until').val() > now) && !(root.child('stop/h').child($code).child('until').isNumber() && root.child('stop/h').child($code).child('until').val() > now))) && !root.child('houses').child($code).child('del/go').exists() && ((newData.exists() && (newData.child('name').exists() || !data.child('name').exists()) && (newData.child('t').isNumber() || !data.child('t').isNumber())) || (!newData.exists() && (!data.child('name').exists() || root.child('houses').child($code).child('del/ok').child($p).val() === true)))",
+            "name": {
+              ".validate": "(data.val() === newData.val() || !data.exists() || (auth.uid === $p || root.child('houses').child($code).child('members').child(auth.uid).child('u').val() === $p))"
+            },
+            "g": {
+              ".validate": "(data.val() === newData.val() || !data.exists() || (auth.uid === $p || root.child('houses').child($code).child('members').child(auth.uid).child('u').val() === $p))"
+            },
+            "t": {
+              ".validate": "newData.isNumber() && newData.val() <= now && (!data.isNumber() || newData.val() >= data.val())"
+            },
             "on": {
               ".write": "auth != null && newData.val() === false && data.val() === true && root.child('houses').child($code).child('members').child(auth.uid).exists()"
             }
           }
         },
+        "del": {
+          ".write": "auth != null && root.child('houses').child($code).child('members').child(auth.uid).exists() && ($code.beginsWith('v_') || (root.child('ctl/game/off').val() !== true && !(root.child('stop/u').child(auth.uid).child('until').isNumber() && root.child('stop/u').child(auth.uid).child('until').val() > now) && !(root.child('stop/h').child($code).child('until').isNumber() && root.child('stop/h').child($code).child('until').val() > now))) && !root.child('houses').child($code).child('del/go').exists() && ((data.exists() && !newData.exists()) || (!data.exists() && newData.child('by').val() === auth.uid && !newData.child('ok').exists() && !newData.child('d').exists() && !newData.child('go').exists()))",
+          ".validate": "newData.hasChildren(['by', 'u', 't'])",
+          "by": {
+            ".validate": "newData.isString() && newData.val().length <= 64"
+          },
+          "u": {
+            ".validate": "newData.isString() && (auth.uid === newData.val() || root.child('houses').child($code).child('members').child(auth.uid).child('u').val() === newData.val())"
+          },
+          "n": {
+            ".validate": "newData.isString() && newData.val().length <= 24"
+          },
+          "t": {
+            ".validate": "newData.isNumber() && newData.val() <= now"
+          },
+          "d": {
+            "$aid": {
+              ".write": "auth != null && root.child('houses').child($code).child('members').child(auth.uid).exists() && ($code.beginsWith('v_') || (root.child('ctl/game/off').val() !== true && !(root.child('stop/u').child(auth.uid).child('until').isNumber() && root.child('stop/u').child(auth.uid).child('until').val() > now) && !(root.child('stop/h').child($code).child('until').isNumber() && root.child('stop/h').child($code).child('until').val() > now))) && !root.child('houses').child($code).child('del/go').exists() && auth.uid === $aid && data.parent().parent().child('by').exists() && !data.exists() && newData.isString() && (auth.uid === newData.val() || root.child('houses').child($code).child('members').child(auth.uid).child('u').val() === newData.val())"
+            }
+          },
+          "ok": {
+            "$p": {
+              ".write": "auth != null && root.child('houses').child($code).child('members').child(auth.uid).exists() && ($code.beginsWith('v_') || (root.child('ctl/game/off').val() !== true && !(root.child('stop/u').child(auth.uid).child('until').isNumber() && root.child('stop/u').child(auth.uid).child('until').val() > now) && !(root.child('stop/h').child($code).child('until').isNumber() && root.child('stop/h').child($code).child('until').val() > now))) && !root.child('houses').child($code).child('del/go').exists() && data.parent().parent().child('by').exists() && newData.val() === true && newData.parent().parent().child('d').child(auth.uid).isString() && (newData.parent().parent().child('d').child(auth.uid).val() === $p || (root.child('houses').child($code).child('who').child(newData.parent().parent().child('d').child(auth.uid).val()).child('n').val() === root.child('houses').child($code).child('players').child($p).child('name').val() && root.child('houses').child($code).child('who').child(newData.parent().parent().child('d').child(auth.uid).val()).child('g').val() === root.child('houses').child($code).child('players').child($p).child('g').val() && root.child('houses').child($code).child('players').child($p).child('t').isNumber() && root.child('houses').child($code).child('players').child($p).child('t').val() < now - 259200000))"
+            }
+          },
+          "go": {
+            ".write": "auth != null && root.child('houses').child($code).child('members').child(auth.uid).exists() && ($code.beginsWith('v_') || (root.child('ctl/game/off').val() !== true && !(root.child('stop/u').child(auth.uid).child('until').isNumber() && root.child('stop/u').child(auth.uid).child('until').val() > now) && !(root.child('stop/h').child($code).child('until').isNumber() && root.child('stop/h').child($code).child('until').val() > now))) && !root.child('houses').child($code).child('del/go').exists() && data.parent().child('by').exists() && data.parent().child('ok').exists() && newData.val() === true && !newData.parent().parent().child('players').exists()"
+          },
+          "$x": {
+            ".validate": false
+          }
+        },
         "chat": {
+          ".write": "auth != null && root.child('houses').child($code).child('members').child(auth.uid).exists() && ($code.beginsWith('v_') || (root.child('ctl/game/off').val() !== true && !(root.child('stop/u').child(auth.uid).child('until').isNumber() && root.child('stop/u').child(auth.uid).child('until').val() > now) && !(root.child('stop/h').child($code).child('until').isNumber() && root.child('stop/h').child($code).child('until').val() > now))) && !root.child('houses').child($code).child('del/go').exists()",
           "$m": {
             ".validate": "newData.hasChildren(['uid', 'text']) && newData.child('text').isString() && newData.child('text').val().length <= 300"
           }
         },
         "shared": {
+          ".write": "auth != null && root.child('houses').child($code).child('members').child(auth.uid).exists() && ($code.beginsWith('v_') || (root.child('ctl/game/off').val() !== true && !(root.child('stop/u').child(auth.uid).child('until').isNumber() && root.child('stop/u').child(auth.uid).child('until').val() > now) && !(root.child('stop/h').child($code).child('until').isNumber() && root.child('stop/h').child($code).child('until').val() > now))) && !root.child('houses').child($code).child('del/go').exists()",
           "tv": {
             ".validate": "newData.val() !== true || root.child('ctl/off/tv').val() !== true"
           }
         },
         "night": {
+          ".write": "auth != null && root.child('houses').child($code).child('members').child(auth.uid).exists() && ($code.beginsWith('v_') || (root.child('ctl/game/off').val() !== true && !(root.child('stop/u').child(auth.uid).child('until').isNumber() && root.child('stop/u').child(auth.uid).child('until').val() > now) && !(root.child('stop/h').child($code).child('until').isNumber() && root.child('stop/h').child($code).child('until').val() > now))) && !root.child('houses').child($code).child('del/go').exists()",
           "m": {
             ".validate": "root.child('ctl/off/night').val() !== true || (newData.child('st').val() !== 'ask' && (newData.child('st').val() !== 'on' || newData.child('id').val() === data.child('id').val()))"
           }
         },
         "outing": {
+          ".write": "auth != null && root.child('houses').child($code).child('members').child(auth.uid).exists() && ($code.beginsWith('v_') || (root.child('ctl/game/off').val() !== true && !(root.child('stop/u').child(auth.uid).child('until').isNumber() && root.child('stop/u').child(auth.uid).child('until').val() > now) && !(root.child('stop/h').child($code).child('until').isNumber() && root.child('stop/h').child($code).child('until').val() > now))) && !root.child('houses').child($code).child('del/go').exists()",
           ".validate": "root.child('ctl/off/trip').val() !== true || newData.child('id').val() === data.child('id').val()"
         },
         "game": {
+          ".write": "auth != null && root.child('houses').child($code).child('members').child(auth.uid).exists() && ($code.beginsWith('v_') || (root.child('ctl/game/off').val() !== true && !(root.child('stop/u').child(auth.uid).child('until').isNumber() && root.child('stop/u').child(auth.uid).child('until').val() > now) && !(root.child('stop/h').child($code).child('until').isNumber() && root.child('stop/h').child($code).child('until').val() > now))) && !root.child('houses').child($code).child('del/go').exists()",
           ".validate": "root.child('ctl/off/game').val() !== true || newData.child('id').val() === data.child('id').val()"
         },
         "play": {
+          ".write": "auth != null && root.child('houses').child($code).child('members').child(auth.uid).exists() && ($code.beginsWith('v_') || (root.child('ctl/game/off').val() !== true && !(root.child('stop/u').child(auth.uid).child('until').isNumber() && root.child('stop/u').child(auth.uid).child('until').val() > now) && !(root.child('stop/h').child($code).child('until').isNumber() && root.child('stop/h').child($code).child('until').val() > now))) && !root.child('houses').child($code).child('del/go').exists()",
           ".validate": "root.child('ctl/off/game').val() !== true || newData.child('id').val() === data.child('id').val()"
         },
         "mic": {
+          ".write": "auth != null && root.child('houses').child($code).child('members').child(auth.uid).exists() && ($code.beginsWith('v_') || (root.child('ctl/game/off').val() !== true && !(root.child('stop/u').child(auth.uid).child('until').isNumber() && root.child('stop/u').child(auth.uid).child('until').val() > now) && !(root.child('stop/h').child($code).child('until').isNumber() && root.child('stop/h').child($code).child('until').val() > now))) && !root.child('houses').child($code).child('del/go').exists()",
           "$u": {
             "on": {
               ".validate": "newData.val() !== 1 || root.child('ctl/off/mic').val() !== true"
@@ -134,6 +201,7 @@
           }
         },
         "gm": {
+          ".write": "auth != null && root.child('houses').child($code).child('members').child(auth.uid).exists() && ($code.beginsWith('v_') || (root.child('ctl/game/off').val() !== true && !(root.child('stop/u').child(auth.uid).child('until').isNumber() && root.child('stop/u').child(auth.uid).child('until').val() > now) && !(root.child('stop/h').child($code).child('until').isNumber() && root.child('stop/h').child($code).child('until').val() > now))) && !root.child('houses').child($code).child('del/go').exists()",
           "$u": {
             "on": {
               ".validate": "newData.val() !== 1 || root.child('ctl/off/mic').val() !== true"

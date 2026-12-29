@@ -1,6 +1,6 @@
-// 💬 الكلام مع الشخصيات بالـ AI (نسخة 237، طلب محمد: «تتكلمها شات وترد عليك اي رد… ترد وتتفاعل ب اي حاجه اقولهالها»)
+// 💬 الكلام مع الشخصيات بالـ AI (نسخة 238، طلب محمد: «تتكلمها شات وترد عليك اي رد… ترد وتتفاعل ب اي حاجه اقولهالها»)
 // الملف ده صغير وجوه اللعبة: بيعرف الميزة شغالة ولا لأ، وبيوصّل كلام الشخصية للشاشة. الشاشة نفسها والـ AI في ai.js، وبينزل أول مرة حد يفتح الكلام بس
-import { firebaseConfig, aiKey, aiLive } from './config.js?v=237';
+import { firebaseConfig, aiKey, aiLive } from './config.js?v=238';
 
 // اللي الشخصية بتقوله فوق راسها بيتكتب في شاشة الكلام كمان (id = مين فاتحين معاه)
 export const ear = { id: null, f: null };
@@ -10,7 +10,7 @@ export function initAiTalk(ctx) {
   let mod = null, ui = null, upT = 0;
   const fake = () => !!(ctx.params.has('local') && ctx.params.has('aifake'));
   const on = () => ((!!aiKey && (aiLive || ctx.params.has('aitest'))) || fake()) && !ctx.off();
-  const load = () => mod || (mod = (window.__lazy ? window.__lazy('ai') : import('./ai.js?v=237')).catch(e => { mod = null; throw e; }));
+  const load = () => mod || (mod = (window.__lazy ? window.__lazy('ai') : import('./ai.js?v=238')).catch(e => { mod = null; throw e; }));
   return {
     on, get open() { return !!(ui && ui.on); }, id: () => ear.id,
     // زرار القايمة: «اكتبلها أي حاجة»

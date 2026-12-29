@@ -1,5 +1,6 @@
 // بيوتنا (نسخة 177): كل بيت دخلته أو عملته بيتحفظ في قايمة على الموبايل، وتدخله بدوسة من غير كود.
-// القايمة: beitna_houses = { كود: { n: اسم انت كاتبه, i: أيقونة, w: [[اسم, m/f]…] مين فيه, l: آخر دخول, a: اتضاف إمتى, h: مخفي, e: آخر تعديل, k: نوع البيت } }
+// القايمة: beitna_houses = { كود: { n: اسم انت كاتبه, i: أيقونة, w: [[اسم, m/f]…] مين فيه, l: آخر دخول, a: اتضاف إمتى, h: مخفي, e: آخر تعديل, k: نوع البيت, x: اتمسح نهائي } }
+// x بتفضل في القايمة من غير أسامي ومبتظهرش، عشان النسخة المتشفرة أو موبايل تاني ميرجّعوش بيت اتمسح (والنسخ القديمة بتشوفه مخفي)
 // k = 'f' يعني بيت صحاب (بيتحدد بـ homes.kind(code, 'f'))، ومن غيرها بيت لاتنين. الكارت بيستحمل لحد 6 أسامي
 // الرجوع من موبايل جديد: نسخة متشفرة من القايمة على Firebase، مكانها ومفتاحها بيطلعوا من رقم وكلمة انت اللي مختارهم.
 // الرقم والكلمة والمفتاح مبيخرجوش من الموبايل، واللي على السيرفر من غيرهم حروف ملهاش معنى.
@@ -34,7 +35,8 @@ export function merge(a, b) {
   const out = {};
   for (const c of new Set([...Object.keys(a || {}), ...Object.keys(b || {})])) {
     if (!CODE.test(c)) continue;
-    const x = (a || {})[c], y = (b || {})[c]; if (!x || !y) { out[c] = { ...(x || y) }; continue; }
+    const x = (a || {})[c], y = (b || {})[c]; if ((x && x.x) || (y && y.x)) { out[c] = { x: 1, h: 1, e: Math.max((x && x.e) || 0, (y && y.e) || 0) }; continue; }
+    if (!x || !y) { out[c] = { ...(x || y) }; continue; }
     const ed = (y.e || 0) > (x.e || 0) ? y : x, vis = (y.l || 0) > (x.l || 0) ? y : x, o = { a: Math.min(x.a || Infinity, y.a || Infinity), l: vis.l || 0 };
     if (x.k || y.k) o.k = x.k || y.k;
     const w = (vis.w && vis.w.length ? vis : vis === x ? y : x).w; if (w) o.w = w;
@@ -44,7 +46,7 @@ export function merge(a, b) {
   }
   return out;
 }
-const canon = l => JSON.stringify(Object.keys(l).sort().map(c => { const x = l[c]; return [c, x.n || '', x.i || '', x.h ? 1 : 0, x.e || 0, x.l || 0, x.a || 0, x.w || [], x.k || '']; }));
+const canon = l => JSON.stringify(Object.keys(l).sort().map(c => { const x = l[c]; return [c, x.n || '', x.i || '', x.h ? 1 : 0, x.e || 0, x.l || 0, x.a || 0, x.w || [], x.k || '', x.x ? 1 : 0]; }));
 function weak(who, word) {
   const w = plain(word).replace(/\s/g, ''), p = phoneOf(who);
   if (w.length < 8) return 'الكلمة قصيرة، خليها 8 حروف أو أرقام على الأقل';
@@ -67,13 +69,14 @@ export function initHomes({ $, store, esc, modal, toast, sfx, net, profile, setP
     for (const c of old) if (c && CODE.test(c) && c !== TRY && !list[c]) { list[c] = { a: Date.now(), l: 0 }; n++; }
     if (n) put();
   }
-  const byLast = () => Object.keys(list).sort((a, b) => (list[b].l || 0) - (list[a].l || 0) || (b === store.get('house', null)) - (a === store.get('house', null)));
+  const shown = () => Object.keys(list).filter(c => !list[c].x);
+  const byLast = () => shown().sort((a, b) => (list[b].l || 0) - (list[a].l || 0) || (b === store.get('house', null)) - (a === store.get('house', null)));
   const names = w => { const n = (w || []).map(x => x[0]); return n.length > 4 ? n.slice(0, 3).join(' و') + ` و${n.length - 3} كمان` : n.join(' و'); };
   const auto = x => { const w = x.w || []; return x.k === 'f' || w.length > 2 ? (w.length > 1 ? `بيت ${w[0][0]} وصحابه` : 'بيت الصحاب') : w.length > 1 ? 'بيت ' + names(w) : 'بيتنا'; };
   function title(code) {
     const own = c => { const x = list[c]; return x.n || auto(x); };
     const t = own(code); if (list[code].n) return t;
-    const same = Object.keys(list).filter(c => own(c) === t).sort((a, b) => (list[a].a || 0) - (list[b].a || 0) || (a < b ? -1 : 1));
+    const same = shown().filter(c => own(c) === t).sort((a, b) => (list[a].a || 0) - (list[b].a || 0) || (a < b ? -1 : 1));
     return same.length > 1 ? `${t} (${same.indexOf(code) + 1})` : t;
   }
   function when(t) {
@@ -97,7 +100,7 @@ export function initHomes({ $, store, esc, modal, toast, sfx, net, profile, setP
   const safeBtn = () => real() ? `<button type="button" class="hmsafe${store.get('vault', null) && sync !== 'lost' ? ' ok' : ''}" data-safe="1">${sync === 'lost' ? '⚠️ حفظ البيوت وقف، دوس هنا' : store.get('vault', null) ? '☁️ بيوتك هترجعلك على أي موبايل ✓' : '☁️ خلّي بيوتك ترجعلك لو الموبايل اتغير'}</button>` : '';
   let box = null;   // المكان اللي القايمة مرسومة فيه في اللعبة
   function draw() {
-    const el = $('homes'), any = Object.keys(list).length > 0;
+    const el = $('homes'), any = shown().length > 0;
     if (el && !inGame()) {
       el.innerHTML = any ? `<div class="lbl hmlbl">بيوتنا<small>دوس على البيت وادخل</small></div>${cards(TOP)}${safeBtn()}` : real() ? '<button type="button" class="hmsafe" data-back="1">↩️ رجّع بيوتي القديمة</button>' : '';
       el.classList.toggle('hide', !el.innerHTML); $('btnCreate').classList.toggle('primary', !any);
@@ -120,10 +123,14 @@ export function initHomes({ $, store, esc, modal, toast, sfx, net, profile, setP
     online[code] = p.filter(d => d.on && d.name !== meN && now() - (d.t || 0) < 6 * 36e5).map(d => d.name);
     return was !== JSON.stringify([x.w, x.l]);
   }
+  // السيرفر قال صراحة إن البيت مش موجود (مش النت، ولا مقفول من لوحة التحكم)
+  const isGone = async c => { try { return !!net().gone && await within(net().gone(c), 8000); } catch { return false; } };
+  function drop(c) { list[c] = { x: 1, h: 1, e: now() }; delete online[c]; put(); later(); draw(); }
   async function look() {
     if (!real()) return;
     let ch = false;
-    await Promise.all(byLast().filter(c => !list[c].h).slice(0, 8).map(async c => { try { ch = learn(c, await within(net().peek(c, 'players'), 8000)) || ch; } catch { } }));
+    await Promise.all(byLast().filter(c => !list[c].h).slice(0, 8).map(async c => { let no = false; try { const v = await within(net().peek(c, 'players'), 8000); no = !v; ch = learn(c, v) || ch; } catch (e) { no = /denied/i.test(String(e && (e.code || e.message))); }
+      if (no && await isGone(c)) { drop(c); toast('بيت من بيوتك اتمسح نهائي، فشلناه من القايمة', 3600); } }));
     if (ch) { put(); later(); } draw();
   }
 
@@ -153,7 +160,7 @@ export function initHomes({ $, store, esc, modal, toast, sfx, net, profile, setP
   }
   function take(k, far, who) {
     const p = phoneOf(who); store.set('vault', { ...k, hint: p.slice(-2) }); sync = 'ok';
-    const n = Object.keys(far.l || {}).filter(c => !list[c]).length;
+    const n = Object.keys(far.l || {}).filter(c => !list[c] && !far.l[c].x).length;
     list = merge(list, far.l); put();
     if (!profile().name && far.p && far.p.name) setProfile(far.p);
     draw(); doSync().then(look); return n;
@@ -203,7 +210,7 @@ export function initHomes({ $, store, esc, modal, toast, sfx, net, profile, setP
     modal(`<div class="hmx"><h3>${esc(title(code))}</h3><label class="lbl" for="hmName">اسم البيت</label><input id="hmName" maxlength="24" autocomplete="off" value="${esc(x.n || '')}" placeholder="${esc(title(code))}">
       <div class="hmic">${ICONS.map(i => `<button type="button" data-i="${i}" class="${i === ic ? 'on' : ''}">${i}</button>`).join('')}</div>
       <button class="btn primary" id="hmSave">احفظ</button><button class="btn" id="hmCode">🔑 كود البيت</button><button class="btn" id="hmHide">${x.h ? 'رجّعه للقايمة' : 'شيله من القايمة'}</button><button class="btn" id="hmNo">رجوع</button>
-      ${x.h ? '' : '<p class="hmtip">لو شلته من القايمة، البيت نفسه وكل اللي فيه بيفضلوا زي ما هم، وتقدر ترجّعه من «البيوت المخفية».</p>'}</div>`);
+      ${x.h ? '' : '<p class="hmtip">لو شلته من القايمة، البيت نفسه وكل اللي فيه بيفضلوا زي ما هم، وتقدر ترجّعه من «البيوت المخفية». المسح النهائي من الإعدادات وإنت جوه البيت.</p>'}</div>`);
     $('modalClose').classList.add('hide');
     const done = () => { put(); later(); draw(); if (inGame()) panel(); else $('modal').classList.add('hide'); };
     $('modalBody').querySelector('.hmic').onclick = e => { const b = e.target.closest('button'); if (!b) return; ic = b.dataset.i; sfx('pop'); $('modalBody').querySelectorAll('.hmic button').forEach(y => y.classList.toggle('on', y === b)); };
@@ -243,11 +250,11 @@ export function initHomes({ $, store, esc, modal, toast, sfx, net, profile, setP
   $('homes').addEventListener('click', click); $('modalBody').addEventListener('click', click);
 
   return {
-    panel, kind(code, k) { const x = list[code]; if (!x || (x.k || '') === (k || '')) return; if (k) x.k = k; else delete x.k; put(); later(); draw(); },
+    panel, drop(c) { if (list[c]) drop(c); }, has: c => !!(list[c] && !list[c].x), kind(code, k) { const x = list[code]; if (!x || (x.k || '') === (k || '')) return; if (k) x.k = k; else delete x.k; put(); later(); draw(); },
     dbg: () => ({ list, online, sync }), sync: doSync,
     // شاشة البداية. بترجع true لو كنا بنبدّل بيت فبندخله على طول
     lobby() {
-      load(); draw(); $('whoBox').open = !(profile().name && Object.keys(list).length); setTimeout(() => { look(); doSync(); }, 400);
+      load(); draw(); $('whoBox').open = !(profile().name && shown().length); setTimeout(() => { look(); doSync(); }, 400);
       const g = store.get('go', null); store.set('go', null);
       if (!g || Date.now() - g.t > 5 * 6e4) return false;
       store.set('live', null); if (g.code && profile().name) setTimeout(() => join(g.code), 50);
@@ -255,16 +262,16 @@ export function initHomes({ $, store, esc, modal, toast, sfx, net, profile, setP
     },
     // عمل بيت جديد وعنده بيوت: نطمّنه الأول إن القديم مش هيروح
     beforeNew(go2) {
-      if (!Object.keys(list).length) return go2();
+      if (!shown().length) return go2();
       modal(`<div class="hmx"><h3>✨ بيت جديد</h3><p>بيبدأ من الأول بفلوس وعفش جداد. بيوتك التانية بتفضل زي ما هي في القايمة وترجعلها بدوسة.</p><button class="btn primary" id="hmYes">اعمل البيت</button><button class="btn" id="hmNo">رجوع</button></div>`);
       $('modalClose').classList.add('hide'); $('hmYes').onclick = () => { $('modal').classList.add('hide'); go2(); }; $('hmNo').onclick = () => { sfx('click'); $('modal').classList.add('hide'); };
     },
     entered(code) {
       if (!real() || !CODE.test(code) || code === TRY) return;
-      const x = list[code] ||= { a: now() }; x.l = now(); if (x.h) { delete x.h; x.e = now(); }
+      if (list[code] && list[code].x) delete list[code]; const x = list[code] ||= { a: now() }; x.l = now(); if (x.h) { delete x.h; x.e = now(); }
       if (!x.w) x.w = [[profile().name, profile().g === 'f' ? 'f' : 'm']];
       put(); later();
-      const tick = async () => { if (document.hidden) return; try { const v = await within(net().once('players'), 8000), y = list[code] ||= { a: now() }; learn(code, v); y.l = now(); put(); } catch { } };
+      const tick = async () => { if (document.hidden || net().left || (list[code] && list[code].x)) return; try { const v = await within(net().once('players'), 8000), y = list[code] ||= { a: now() }; learn(code, v); y.l = now(); put(); } catch { } };
       setTimeout(() => tick().then(later), 8000); setInterval(tick, 3 * 6e4);
     },
   };

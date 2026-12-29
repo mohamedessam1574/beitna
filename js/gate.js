@@ -3,7 +3,7 @@
 //   وبيكتب reg/{كود}/{جهاز} (الاسم، وفاتح دلوقتي ولا لأ، وآخر مرة) و day/{يوم} = عدد بس، من غير أسامي. السياسة فيها «آخر مرة فتحت فيها» بس، فممنوع نسجّل هنا أيام لعب حد
 // المنع الحقيقي في database.rules.json على السيرفر، والشاشات هنا عشان اللاعب يفهم. لو المكان ده مش موجود أو القواعد قديمة، اللعبة بتفتح عادي كأنه مش موجود
 const FOREVER = 4e12;
-const SVG = `<svg viewBox="0 0 180 112" aria-hidden="true"><g fill="#fff"><circle cx="22" cy="24" r="1.4"/><circle cx="46" cy="10" r="1"/><circle cx="132" cy="8" r="1.2"/><circle cx="168" cy="40" r="1.1"/></g><path d="M152 12a11 11 0 1 0 9 17 9 9 0 0 1-9-17z" fill="#ffe2ae"/><path d="M0 106q28-9 56-5t70 0 54 4v7H0z" fill="#16222e"/><path d="M52 55h76v49H52z" fill="#fffaf3"/><path d="M44 58 90 21l46 37-5 5-41-33-41 33z" fill="#e2574c"/><g class="gw"><rect x="60" y="67" width="18" height="17" rx="2"/><rect x="102" y="67" width="18" height="17" rx="2"/></g><path d="M69 67v17M60 75.500h18M111 67v17M102 75.500h18" stroke="#8a97a3" stroke-width="1.6"/><path d="M82 104V80a8 8 0 0 1 16 0v24z" fill="#7b4f2f"/><circle cx="94.500" cy="93" r="1.300" fill="#ffd79a"/></svg>`;
+export const SVG = `<svg viewBox="0 0 180 112" aria-hidden="true"><g fill="#fff"><circle cx="22" cy="24" r="1.4"/><circle cx="46" cy="10" r="1"/><circle cx="132" cy="8" r="1.2"/><circle cx="168" cy="40" r="1.1"/></g><path d="M152 12a11 11 0 1 0 9 17 9 9 0 0 1-9-17z" fill="#ffe2ae"/><path d="M0 106q28-9 56-5t70 0 54 4v7H0z" fill="#16222e"/><path d="M52 55h76v49H52z" fill="#fffaf3"/><path d="M44 58 90 21l46 37-5 5-41-33-41 33z" fill="#e2574c"/><g class="gw"><rect x="60" y="67" width="18" height="17" rx="2"/><rect x="102" y="67" width="18" height="17" rx="2"/></g><path d="M69 67v17M60 75.500h18M111 67v17M102 75.500h18" stroke="#8a97a3" stroke-width="1.6"/><path d="M82 104V80a8 8 0 0 1 16 0v24z" fill="#7b4f2f"/><circle cx="94.500" cy="93" r="1.300" fill="#ffd79a"/></svg>`;
 const CSS = `.gate{position:fixed;inset:0;z-index:96;display:grid;place-items:safe center;overflow-y:auto;box-sizing:border-box;padding:calc(env(safe-area-inset-top) + 20px) calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + 20px) calc(env(safe-area-inset-left) + 20px);direction:rtl;text-align:center;color:#fff;font-family:Cairo,system-ui,sans-serif;background:radial-gradient(120% 90% at 50% 0,#33506a,#1d2b3a 55%,#141c26)}
 .gate.hide{display:none}.gate-c{width:100%;max-width:380px}.gate svg{display:block;width:180px;height:auto;margin:0 auto 14px}.gate .gw{fill:#5b6b7a;transition:fill .6s}.gate.open .gw{fill:#ffb84d}
 .gate h2{margin:0;font-size:25px;font-weight:800;line-height:1.45}.gate p{margin:10px 0 0;font-size:16.5px;line-height:1.75;color:#dfe7ee}.gate .gm{padding:12px 16px;border-radius:16px;background:rgba(255,255,255,.1);color:#fff;font-weight:700;white-space:pre-wrap;overflow-wrap:anywhere}.gate .gs{font-size:14.5px}
@@ -88,9 +88,9 @@ export function initGate({ store, toast, sfx, profile, inGame, quiet, reload, jo
 
   /* ---------- مين جوه: الاسم، وفاتح دلوقتي ولا لأ، وآخر مرة بس ---------- */
   function presence(kind) {
-    const me = net.aid || net.uid, p = `reg/${code}/${me}`, uid = net.uid, stay = on => net.topUpdate(p, { on, t: net.stamp() }).catch(() => { });
+    const me = net.aid || net.uid, p = `reg/${code}/${me}`, uid = net.uid, stay = on => net.left ? 0 : net.topUpdate(p, { on, t: net.stamp() }).catch(() => { });
     const here = () => { if (document.hidden || going || net.out || net.left) return; net.topUpdate(p, { n: String(profile().name || 'لاعب').slice(0, 24), g: profile().g === 'f' ? 'f' : 'm', u: uid, k: kind || '', on: true, t: net.stamp() }).catch(() => { }); const d = cairoDay(now()); if (store.get('day', '') !== d) { store.set('day', d); net.topSet(`day/${d}`, net.plus1()).catch(() => { }); } };
-    net.onLink(up => { if (up) { try { net.topBye(p, { on: false, t: net.stamp() }); } catch { } here(); } });
+    net.onLink(up => { if (up && !net.left) { try { net.topBye(p, { on: false, t: net.stamp() }); } catch { } here(); } });
     setInterval(here, 120000); document.addEventListener('visibilitychange', () => { if (document.hidden) stay(false); else here(); });
   }
 

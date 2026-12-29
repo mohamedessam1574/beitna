@@ -174,7 +174,7 @@ export function start(ctx) {
     // الكلام القديم لازم يبدأ باللاعب، والأدوار ورا بعض
     const T = []; for (const x of [...turns, { role: 'user', x: scrub(t, names(), ctx.code()) || '…' }]) { const l = T[T.length - 1]; if (l && l.role === x.role) l.parts[0].text += '\n' + x.x; else if (l || x.role === 'user') T.push({ role: x.role, parts: [{ text: x.x }] }); }
     const who = { ...a.who }, acts = a.acts(), req = { sys: system(a, { f: f(), who, facts: [...ctx.facts(), ...a.facts()].map(x => scrub(x, names(), ctx.code())), acts }), turns: T, acts: Object.keys(acts) };
-    let o = null; try { o = ctx.fake ? await window.__aiFake(req) : await B.ask(req); } catch (e) { if (!alive()) return true; if (e && e.k === 'blocked') { a.say(a.shy ? pick(a.shy) : g2(pick(SHY[a.kind] || SHY.x))); done(); return true; } console.warn('ai ask', e && (e.k || e.message)); ready(a, t); done(); return true; }
+    let o = null; try { o = ctx.fake ? await window.__aiFake(req) : await B.ask(req); } catch (e) { if (!alive()) return true; if (e && e.k === 'blocked') { a.say(a.shy ? pick(a.shy) : g2(pick(SHY[a.kind] || SHY.x))); done(); return true; } console.warn('ai ask', e && (e.k || e.message)); if (ctx.params.has('aitest')) row(`[تجربة] ${e.k || ''} ${String(e.code || '')} ${String(e.message || '').slice(0, 300)}`, false, 'note'); ready(a, t); done(); return true; }
     if (!alive()) return true; if (o.care === true) { care(); done(); return true; }
     if (a.here()) { done(); return true; }
     const say = clean(o.say), act = Object.prototype.hasOwnProperty.call(acts, o.act) ? o.act : null, fe = FE[o.feel];

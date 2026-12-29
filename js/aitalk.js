@@ -8,8 +8,10 @@ export const hear = (id, x) => { if (ear.f && ear.id === id && x) ear.f(x); };
 
 export function initAiTalk(ctx) {
   let mod = null, ui = null, upT = 0;
+  // شرط جوجل: المجاني ممنوع يتقدّم لناس جوه أوروبا، فالميزة بتستخبى هناك
+  let eu = false; try { eu = /^(Europe\/(?!Istanbul|Moscow|Kiev|Kyiv|Minsk|Belgrade|Sarajevo|Skopje|Tirane|Podgorica|Chisinau)|Atlantic\/(Reykjavik|Canary|Madeira|Azores|Faroe)|Asia\/(Nicosia|Famagusta))/.test(Intl.DateTimeFormat().resolvedOptions().timeZone || ''); } catch (e) { }
   const fake = () => !!(ctx.params.has('local') && ctx.params.has('aifake'));
-  const on = () => ((!!aiKey && (aiLive || ctx.params.has('aitest'))) || fake()) && !ctx.off();
+  const on = () => ((!!aiKey && (aiLive || ctx.params.has('aitest')) && !eu) || fake()) && !ctx.off();
   const load = () => mod || (mod = (window.__lazy ? window.__lazy('ai') : import('./ai.js?v=243')).catch(e => { mod = null; throw e; }));
   const api = {
     on, get open() { return !!(ui && ui.on); }, id: () => ear.id,

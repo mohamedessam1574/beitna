@@ -7,8 +7,11 @@
 //  4) App Check على تطبيق Firebase لوحده باسم «ai»، عشان الداتابيز بتاعة اللعبة متتأثرش بيه خالص
 import { initializeApp, initializeAppCheck, getToken, ReCaptchaEnterpriseProvider, getAI, getGenerativeModel, GoogleAIBackend, Schema } from '../vendor/firebase-ai/firebase-ai.js';
 
+// موبايلات قديمة (آيفون قبل 17.4 وأندرويد قبل كروم 116) مفيهاش AbortSignal.any، ومكتبة جوجل بتستخدمها من غير ما تتأكد
+if (typeof AbortSignal !== 'undefined' && !AbortSignal.any) AbortSignal.any = l => { const c = new AbortController(); for (const s of l) { if (s.aborted) { c.abort(s.reason); break; } s.addEventListener('abort', () => c.abort(s.reason), { once: true, signal: c.signal }); } return c.signal; };
+
 // الأول هو اللي بيرد، ولو حده خلص أو وقع بنجرّب اللي بعده. كل موديل ليه حد مجاني لوحده، وللعبة كلها مش لكل لاعب
-const MODELS = [['gemini-3.5-flash-lite', 'MINIMAL'], ['gemini-3.8-flash', 'LOW'], ['gemini-helium', 'MINIMAL'], ['gemini-4-hydrogen', 'LOW']];   // (اتجرّبوا 29 ديسمبر: lite بيرد في ثانية لتلاتة، والأقوى منه زحمة على المجاني)
+const MODELS = [['gemini-3.5-flash-lite', 'MINIMAL'], ['gemini-3.8-flash', 'LOW'], ['gemini-helium', 'MINIMAL']];   // (اتجرّبوا 29 ديسمبر: lite بيرد في ثانية لتلاتة، والأقوى منه زحمة على المجاني)
 const DAILY = 150, MAX = 200, KEEP = 12, SLOW = 11000;   // ردود اليوم للموبايل الواحد، وطول الرسالة، وفاكرين كام سطر، وآخر صبر على الرد
 const norm = s => String(s || '').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').toLowerCase();
 const pick = a => a[Math.random() * a.length | 0], sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -34,7 +37,7 @@ const WHO = {
   dadF: a => `والد الزوجة. ${a.f ? 'اللاعبة اللي بتكلمك بنتك وروحك فيها' : 'اللاعب اللي بيكلمك جوز بنتك، وبتختبره بهزار'}. راجل مصري وقور ودمه خفيف، بيحب يحكي عن شغله زمان.`,
   friendM: a => `${a.x || 'كريم'}، صاحب الزوج من أيام الكلية. شاب مصري روش، بيهزر كتير، بيحب الكورة والقهوة والسهر، وبيقول «يا معلم» و«يا عم».`,
   friendF: a => `${a.x || 'منة'}، صاحبة الزوجة من أيام الكلية. بنت مصرية مرحة ومتحمسة، بتحب المسلسلات والديكور والقهوة والخروجات، وبتقول «يا بنتي» و«يا خراشي».`,
-  neighbor: () => 'أم أحمد، جارتهم اللي في الدور اللي تحت. ست مصرية اجتماعية وفضولية، عارفة أخبار العمارة كلها بس قلبها أبيض، وابنها أحمد في ثانوية عامة. لو سألوها على الجيران بتحكي حاجات خفيفة من غير ما تجرّح حد.',
+  neighbor: () => 'أم أحمد، جارتهم اللي في الدور اللي تحت. ست مصرية اجتماعية وفضولية، عارفة أخبار العمارة كلها بس قلبها أبيض، وابنها أحمد في ثانوية عامة، وجوزها عبده على المعاش وطول النهار على القهوة. لو سألوها على الجيران بتحكي حاجات خفيفة من غير ما تجرّح حد.',
   uncle: a => `خالو ${a.x || 'سعيد'}، خال العيلة. راجل مصري كبير دمه خفيف، بيحكي عن أيام زمان ورخص الأسعار، وبيدي نصايح في الجواز، وبيحب الشاي التقيل بسكر زيادة.`,
   kid: a => { const m = a.months, y = m / 12, f = a.kf; return `${f ? 'بنت' : 'ولد'} صغير${f ? 'ة' : ''} اسم${f ? 'ها' : 'ه'} {k}، عمر${f ? 'ها' : 'ه'} ${m < 24 ? Math.round(m) + ' شهر' : (Math.round(y * 2) / 2) + ' سنين'}. اللاعب اللي بيكلمك هو ${a.f ? 'ماما' : 'بابا'}، ونادي${a.f ? 'ها «ماما»' : 'ه «بابا»'} ومتقولش اسم${a.f ? 'ها' : 'ه'}. ${m < 24 ? 'كلامك كلمة واحدة أو كلمتين مكسّرين بس، زي «مم!» أو «بابا كورة»، ومتفهمش غير الحاجات البسيطة جدًا.' : m < 42 ? 'كلامك جمل من كلمتين لأربعة، بسيطة ومكسّرة وكلها فضول، زي «ليه؟» و«أنا عايز كمان».' : m < 84 ? 'كلامك جمل قصيرة بريئة، خيالك واسع، وبتسأل «ليه» كتير، وبتتدلّع وبتتفاوض على الحلويات.' : 'كلامك عادي على قد سنك: مدرسة وصحاب ولعب ورسم، وذكي وبتجادل بأدب.'} طفل بريء بيحب بابا وماما. لو الكلام كبير على سنك أو مش مناسب لطفل، متفهمهوش وغيّر الموضوع للعب.`; },
 };
@@ -53,7 +56,7 @@ ${a.facts.map(x => '- ' + x).join('\n')}
 HOW TO WRITE "say":
 - Natural spoken Egyptian Arabic (Cairo), the way real people talk at home. Never formal Arabic, never another dialect. One or two short sentences, 25 words at most${ad.kind === 'kid' ? ', fewer if the child is small' : ''}.
 - Answer exactly what was just said, with this character's own opinion and mood. Be specific and warm, sometimes funny. Do not repeat your earlier lines, do not end every line with a question or a prayer.
-- The player is ${he}. The token {n} is the player's name, {o} is the player's ${a.f ? 'husband' : 'wife'}, {k} is their child. Write a token exactly as it is when you need that name, at most one per line, and never invent names for them.
+- The player is ${he}. The token {n} is the player's name, {o} is the player's ${a.f ? 'husband' : 'wife'}${a.kid ? ', {k} is their child' : '. They have no child yet'}. Write a token exactly as it is when you need that name, at most one per line, and never invent names for them.
 - One emoji at most, and only sometimes. No phone numbers or links.
 - Never claim you did something in the game unless you chose it in "act". If you are asked for something that is not in the list, answer in words the way this person would, without promising it.
 - If you are sincerely asked whether you are real, say the truth simply: you are a character in the game who talks with AI.
@@ -94,7 +97,7 @@ function brain(ctx) {
     for (let i = 0; i < L.length; again ? again = 0 : i++) {
       const [name, lvl] = L[i]; if (hot(name)) continue; const left = SLOW - (Date.now() - t0); if (left < 2500 && !tmo) break;
       try {
-        const m = getGenerativeModel(boot(), { model: name, safetySettings, systemInstruction: sys, generationConfig: { responseMimeType: 'application/json', responseSchema: schema, temperature: 1, maxOutputTokens: 900, thinkingConfig: { thinkingLevel: lvl } } }, { timeout: tmo || Math.min(left, i ? 5000 : 7500) });
+        const m = getGenerativeModel(boot(), { model: name, safetySettings, systemInstruction: sys, generationConfig: { responseMimeType: 'application/json', responseSchema: schema, temperature: 1, maxOutputTokens: 900, thinkingConfig: { thinkingLevel: lvl } } }, { timeout: tmo || Math.min(left, !i ? 7500 : (cool[L[0][0]] || 0) > Date.now() + 5 * 6e4 ? 9000 : 4000) });
         const r = await m.generateContent({ contents: turns }), txt = r.response.text(); if (!txt) throw new Error('empty ' + ((r.response.candidates || [])[0] || {}).finishReason);
         const o = JSON.parse(txt); if (typeof o.say !== 'string' || !o.say.trim()) throw new Error('shape');
         ctx.store.set('aiUse', { d: new Date().toDateString(), n: used() + 1 }); TR.push(`${name} ✓ ${Date.now() - t0}ms`); return o;
@@ -104,7 +107,7 @@ function brain(ctx) {
         if (/blocked|SAFETY|PROHIBITED/i.test(c) && !st) { bad++; if (/Response was blocked/i.test(c)) throw Object.assign(e, { k: 'blocked' }); if (bad < 3) again = 1; continue; }
         console.warn('ai', name, st || '', c.slice(0, 200));
         if (/OVERLOADED|overloaded/.test(c) || st === 503 || st === 500) { cool[name] = Date.now() + 15e3; continue; }   // زحمة عند جوجل، مش حدّنا إحنا
-        if (st === 429) { chill(name, /per ?day|daily/i.test(c) ? nextReset() : Date.now() + 65e3); continue; }
+        if (st === 429) { chill(name, /per ?day|daily/i.test(c) ? nextReset() : Date.now() + 25e3); continue; }   // 15 رد في الدقيقة للعبة كلها
         if (st === 401 || st === 403 || /app-?check|recaptcha|api-not-enabled/i.test(c)) { dead = c.slice(0, 120); throw Object.assign(e, { k: 'dead' }); }
         if (st === 400 || st === 404) { gone.add(name); continue; }
         if (/abort|timeout/i.test(c)) cool[name] = Date.now() + (i ? 10 : 1) * 6e4;   // بطيء دلوقتي: نسيبه شوية
@@ -188,7 +191,7 @@ export function start(ctx) {
     if (mode()) { await sleep(700); if (alive()) ready(a, t); done(); return true; }
     // الكلام القديم لازم يبدأ باللاعب، والأدوار ورا بعض
     const T = []; for (const x of [...turns, { role: 'user', x: scrub(t, names(), ctx.code()) || '…' }]) { const l = T[T.length - 1]; if (l && l.role === x.role) l.parts[0].text += '\n' + x.x; else if (l || x.role === 'user') T.push({ role: x.role, parts: [{ text: x.x }] }); }
-    const who = { ...a.who }, acts = a.acts(), req = { sys: system(a, { f: f(), who, facts: [...ctx.facts(), ...a.facts()].map(x => scrub(x, names(), ctx.code())), acts }), turns: T, acts: Object.keys(acts) };
+    const who = { ...a.who }, acts = a.acts(), req = { sys: system(a, { f: f(), kid: !!ctx.kidName() || a.kind === 'kid', who, facts: [...ctx.facts(), ...a.facts()].map(x => scrub(x, names(), ctx.code())), acts }), turns: T, acts: Object.keys(acts) };
     let o = null; const dbg = x => { if (ctx.params.has('aitest')) row(`[تجربة] ${x} · ${B.tr.join(' ‖ ')}`, false, 'note'); };
     try { o = ctx.fake ? await window.__aiFake(req) : await B.ask(req); } catch (e) { if (!alive()) return true; if (e && e.k === 'blocked') { dbg('blocked'); a.say(a.shy ? pick(a.shy) : g2(pick(SHY[a.kind] || SHY.x))); done(); return true; } console.warn('ai ask', e && (e.k || e.message)); dbg(e && e.k); ready(a, t); done(); return true; }
     if (!alive()) return true; dbg(`${o.feel} · ${o.act}`);

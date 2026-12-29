@@ -1,7 +1,7 @@
 // 🧼 دادة سعاد على المواعين والغسالة والحبل الجداد (نسخة 214). الشغلانات دي (dish.js و wash.js و line.js) بترسم إيد أي حد من سطر قصير بيوصف اللي بيعمله دلوقتي،
 // فهنا بنطلّع السطر ده من الوقت بس: الموبايلين بيحسبوا نفس الحركة من غير ما يتبعت حاجة غير بداية الشغلانة.
-import { V, enc1, enc3, sm, cl, rng } from './chorelib.js?v=242';
-import { WEAR, LINE } from './cloth.js?v=242';
+import { V, enc1, enc3, sm, cl, rng } from './chorelib.js?v=243';
+import { WEAR, LINE } from './cloth.js?v=243';
 
 const lerp = (a, b, k) => a + (b - a) * k, io2 = (t, a, b) => sm((t - a) / (b - a));
 export const MODE = { cdish: 'dishes', cwash: 'laundry', cline: 'hang', ctake: 'gather' }, KEY = { cdish: 'dishes', cwash: 'wash', cline: 'line', ctake: 'line' }, ITEM = { cdish: 'ksink', cwash: 'washer', cline: 'clothes', ctake: 'clothes' };

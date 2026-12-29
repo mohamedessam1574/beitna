@@ -2,8 +2,8 @@
 // وبعدين الحنفية: بتحرّك الطبق تحت المية والرغوة بتجري لتحت، وبيقف على الصفّاية ينقّط.
 // الوساخة والرغوة صورة صغيرة لكل طبق (وساخة، رغوة، بلل)، وكل دعكة = حرفين. حبيبك بيوصله الحروف وبيدعك نفس الدعك عنده.
 import * as THREE from 'three';
-import { V, cl, sm, rng, std, tex, enc1, dec1, GLSL, makeDrops, makeStream, hold } from './chorelib.js?v=241';
-import { SINK, SLOT } from './sink.js?v=241';
+import { V, cl, sm, rng, std, tex, enc1, dec1, GLSL, makeDrops, makeStream, hold } from './chorelib.js?v=243';
+import { SINK, SLOT } from './sink.js?v=243';
 
 const N = 128, AX = V(1, 0, 0), UP = V(0, 1, 0), AZ = V(0, 0, 1), rot = (a, k) => new THREE.Quaternion().setFromAxisAngle(a, k), mulq = (...q) => q.reduce((a, b) => a.multiply(b), new THREE.Quaternion());
 // r: نص القطر، s: قد إيه اللطخ ناشفة، g: لونين الوساخة

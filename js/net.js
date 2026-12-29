@@ -258,6 +258,9 @@ class FireNet {
   onLink(f) { return this.D.onValue(this.D.ref(this.db, '.info/connected'), s => f(s.val() === true)); }
   bye(path) { this.D.onDisconnect(this.r(path)).remove(); }
   /* ---- مسح البيت نهائي (wipe.js) ---- */
+  // نفس الوصلة بس على بيت تاني من بيوتي من غير ما أدخله (زرار المسح في كارت البيت)
+  at(code) { const o = Object.create(this), aid = this.aid || this.uid; o.code = code; o.aid = aid; o.uid = this.saved()[code] || aid; return o; }
+  link() { return this.D.set(this.r(`members/${this.aid}/u`), this.uid); }
   // أول اسم للشخصية دي: بيتكتب مرة واحدة، فلو موجود السيرفر بيرفض وده عادي
   async wipeWho(p) { if (!p.name || await this.once('who/' + this.uid)) return; await this.D.set(this.r('who/' + this.uid), { n: p.name, g: p.g }); }
   wipeGo(ps) { return this.D.update(this.hr(this.code), { 'del/go': true, ...Object.fromEntries(ps.map(p => ['players/' + p, null])) }); }

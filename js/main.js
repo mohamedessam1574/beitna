@@ -570,7 +570,7 @@ function initLobby() {
   $('btnRejoin').onclick = () => doJoin(store.get('house'));
   $('btnTrial').onclick = () => { profile.name = $('pName').value.trim() || profile.name; sfx('click'); link.askTrial(); };
   // بيوتنا (نسخة 177): كارت لكل بيت، والتبديل بينهم، والرجوع من موبايل جديد
-  homes = initHomes({ $, store, esc, modal, toast, sfx, showCode, net: () => net, inGame: () => inGame, away: () => place !== 'home', join: doJoin, profile: () => profile,
+  homes = initHomes({ wipe: c => wipe.from(net, c), $, store, esc, modal, toast, sfx, showCode, net: () => net, inGame: () => inGame, away: () => place !== 'home', join: doJoin, profile: () => profile,
     setProfile: p => { profile.name = p.name; profile.g = p.g || profile.g; if (p.look && p.look.model) profile.look = p.look; store.set('profile', profile); $('pName').value = profile.name; markG(); buildSw(); previewLook(); } });
   return homes.lobby();
 }
@@ -598,7 +598,7 @@ const gate = initGate({ store, toast, sfx, coinFly, reload: reopen, profile: () 
   quiet: () => place === 'night' || !$('loading').classList.contains('hide') || !$('modal').classList.contains('hide') || drive.active || (inGame && !ecoLoaded),
   onOff: () => { if (!inGame) return; const on = tvRaw && !gate.off('tv'); if (!!shared.tv !== on) { shared.tv = on; setTV(on); } if (gate.off('mic') && liveApi && liveApi.close) liveApi.close(); } });
 // مسح البيت نهائي بموافقة كل اللي فيه (js/wipe.js)
-const wipe = initWipe({ $, store, esc, modal, toast, sfx, reload: reopen, profile: () => profile,
+const wipe = initWipe({ $, store, esc, modal, toast, sfx, reload: reopen, open: c => homes && homes.open(c), profile: () => profile,
   quiet: () => place === 'night' || !$('loading').classList.contains('hide') || !$('modal').classList.contains('hide') || drive.active || !ecoLoaded,
   forget: code => { homes && homes.drop(code); if (store.get('house', null) === code) store.set('house', null); try { localStorage.removeItem('beitna_pos_' + code); for (const k of ['beitna_as', 'beitna_kinds']) { const m = JSON.parse(localStorage.getItem(k) || '{}') || {}; if (code in m) { delete m[code]; localStorage.setItem(k, JSON.stringify(m)); } } } catch { } } });
 let tvRaw = false;   // التلفزيون زي ما هو عند البيت، حتى لو مقفول من لوحة التحكم

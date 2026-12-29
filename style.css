@@ -771,10 +771,11 @@ body.picking .toast{pointer-events:none;top:calc(env(safe-area-inset-top) + 12px
 .whobox[open] summary::after{content:'▴'}
 .homes.hide+.whobox summary{display:none}
 .hmx h3{margin:0 0 6px}.hmx p{margin:6px 0;color:var(--muted);font-size:15px;line-height:1.6}
-.hmx .msg{color:var(--pri2);margin:8px 0 0}.hmx .hmtip{font-size:13px;margin-top:12px}
+.hmx .btn.hmbad{background:#fde6e3;color:#a92c20}.hmx .msg{color:var(--pri2);margin:8px 0 0}.hmx .hmtip{font-size:13px;margin-top:12px}
 .hmic{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
 .hmic button{font-size:26px;min-height:52px;border:2px solid var(--line);border-radius:14px;background:#fff;padding:0}
 .hmic button.on{border-color:var(--pri);background:#fdeceb}
+@media (min-aspect-ratio:13/10) and (max-height:520px){.hmed .lbl{display:none}.hmed .hmic{grid-template-columns:repeat(8,1fr)}.hmed .hmic button{min-height:46px;font-size:23px}.hmbs{display:grid;grid-template-columns:repeat(3,1fr);gap:0 9px}.hmbs .btn{margin-top:9px}}
 #hmBox{max-height:52vh;overflow:auto;-webkit-overflow-scrolling:touch}
 .hmgo em{font-style:normal;font-size:12px;font-weight:700;color:#3b5bb5;background:#e8edfc;border-radius:999px;padding:2px 9px;flex:none}
 .hmlbl{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.hmlbl small{font-weight:600;font-size:12px;color:var(--muted)}

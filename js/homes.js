@@ -54,7 +54,7 @@ function weak(who, word) {
   return '';
 }
 
-export function initHomes({ $, store, esc, modal, toast, sfx, net, profile, setProfile, join, away, inGame, showCode }) {
+export function initHomes({ $, store, esc, modal, toast, sfx, net, profile, setProfile, join, away, inGame, showCode, wipe }) {
   let list = {}, online = {}, all = false, showHidden = false, syncT = 0, syncing = null, sync = '';
   const put = () => store.set('houses', list);
   const now = () => net() && net().now ? net().now() : Date.now();
@@ -207,16 +207,17 @@ export function initHomes({ $, store, esc, modal, toast, sfx, net, profile, setP
   /* ---- تعديل بيت ---- */
   function edit(code) {
     const x = list[code]; if (!x) return; let ic = x.i || ICONS[0];
-    modal(`<div class="hmx"><h3>${esc(title(code))}</h3><label class="lbl" for="hmName">اسم البيت</label><input id="hmName" maxlength="24" autocomplete="off" value="${esc(x.n || '')}" placeholder="${esc(title(code))}">
+    modal(`<div class="hmx hmed"><h3>${esc(title(code))}</h3><label class="lbl" for="hmName">اسم البيت</label><input id="hmName" maxlength="24" autocomplete="off" value="${esc(x.n || '')}" placeholder="${esc(title(code))}">
       <div class="hmic">${ICONS.map(i => `<button type="button" data-i="${i}" class="${i === ic ? 'on' : ''}">${i}</button>`).join('')}</div>
-      <button class="btn primary" id="hmSave">احفظ</button><button class="btn" id="hmCode">🔑 كود البيت</button><button class="btn" id="hmHide">${x.h ? 'رجّعه للقايمة' : 'شيله من القايمة'}</button><button class="btn" id="hmNo">رجوع</button>
-      ${x.h ? '' : '<p class="hmtip">لو شلته من القايمة، البيت نفسه وكل اللي فيه بيفضلوا زي ما هم، وتقدر ترجّعه من «البيوت المخفية». المسح النهائي من الإعدادات وإنت جوه البيت.</p>'}</div>`);
+      <div class="hmbs"><button class="btn primary" id="hmSave">احفظ</button><button class="btn" id="hmCode">🔑 كود البيت</button><button class="btn" id="hmHide">${x.h ? 'رجّعه للقايمة' : 'شيله من القايمة'}</button>${real() && net().at ? '<button class="btn hmbad" id="hmWipe">🗑️ امسح البيت نهائي</button>' : ''}<button class="btn" id="hmNo">رجوع</button></div>
+      <p class="hmtip">${x.h ? '' : 'لو شلته من القايمة، البيت نفسه وكل اللي فيه بيفضلوا زي ما هم، وتقدر ترجّعه من «البيوت المخفية». '}المسح النهائي بيمسحه من عند الكل ومبيرجعش، ولو معاك حد لازم يوافق الأول.</p></div>`);
     $('modalClose').classList.add('hide');
     const done = () => { put(); later(); draw(); if (inGame()) panel(); else $('modal').classList.add('hide'); };
     $('modalBody').querySelector('.hmic').onclick = e => { const b = e.target.closest('button'); if (!b) return; ic = b.dataset.i; sfx('pop'); $('modalBody').querySelectorAll('.hmic button').forEach(y => y.classList.toggle('on', y === b)); };
     $('hmSave').onclick = () => { sfx('success'); const n = $('hmName').value.trim(); if (n) x.n = n; else delete x.n; x.i = ic; x.e = now(); done(); };
     $('hmCode').onclick = () => { sfx('click'); showCode(code); };
     $('hmHide').onclick = () => { sfx('click'); if (x.h) delete x.h; else x.h = 1; x.e = now(); if (!x.h) showHidden = false; done(); toast(x.h ? 'اتشال من القايمة، والبيت نفسه محفوظ ✅' : 'رجع للقايمة ✅'); };
+    if ($('hmWipe')) $('hmWipe').onclick = () => { sfx('click'); wipe(code); };
     $('hmNo').onclick = () => { sfx('click'); if (inGame()) panel(); else $('modal').classList.add('hide'); };
   }
 
@@ -250,7 +251,7 @@ export function initHomes({ $, store, esc, modal, toast, sfx, net, profile, setP
   $('homes').addEventListener('click', click); $('modalBody').addEventListener('click', click);
 
   return {
-    panel, drop(c) { if (list[c]) drop(c); }, has: c => !!(list[c] && !list[c].x), kind(code, k) { const x = list[code]; if (!x || (x.k || '') === (k || '')) return; if (k) x.k = k; else delete x.k; put(); later(); draw(); },
+    panel, open: tapHouse, drop(c) { if (list[c]) drop(c); }, has: c => !!(list[c] && !list[c].x), kind(code, k) { const x = list[code]; if (!x || (x.k || '') === (k || '')) return; if (k) x.k = k; else delete x.k; put(); later(); draw(); },
     dbg: () => ({ list, online, sync }), sync: doSync,
     // شاشة البداية. بترجع true لو كنا بنبدّل بيت فبندخله على طول
     lobby() {

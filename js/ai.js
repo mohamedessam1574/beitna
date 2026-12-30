@@ -146,7 +146,7 @@ export function start(ctx) {
   const el = document.createElement('div'); el.className = 'chat aic hide'; el.setAttribute('role', 'dialog'); (document.getElementById('chat').parentNode).appendChild(el);
   const q = s => el.querySelector(s), f = () => ctx.myG() === 'f', g2 = t => t.replace(/\(([^|()]*)\|([^|()]*)\)/g, (_, m, w) => f() ? w : m);
   const names = () => [[ctx.myName(), 'n'], [ctx.mateName(), 'o'], [ctx.kidName(), 'k']].filter(x => x[0]).sort((a, b) => b[0].length - a[0].length);
-  const fill = t => t.replace(/\{n\}/g, ctx.myName() || '').replace(/\{o\}/g, ctx.mateName() || (f() ? 'جوزك' : 'مراتك')).replace(/\{k\}/g, ctx.kidName() || 'النونة').replace(/\{[^}]*\}?/g, '').replace(/[\u064B-\u0650\u0652]/g, '').replace(/ی/g, 'ي').replace(/ک/g, 'ك').replace(/(^|\s)يا\s+يا(?=\s)/g, '$1يا').replace(/\s+([،؟!.])/g, '$1').replace(/\s+/g, ' ');
+  const fill = t => t.replace(/\{n\}/g, ctx.myName() || '').replace(/\{o\}/g, ctx.mateName() || (f() ? 'جوزك' : 'مراتك')).replace(/\{k\}/g, ctx.kidName() || 'النونة').replace(/\{[^}]*\}?/g, '').replace(/[\u064B-\u0650\u0652]/g, '').replace(/,(?=\s|$)/g, '،').replace(/ی/g, 'ي').replace(/ک/g, 'ك').replace(/(^|\s)يا\s+يا(?=\s)/g, '$1يا').replace(/\s+([،؟!.])/g, '$1').replace(/\s+/g, ' ');
   const hist = () => { let h = H.get(ad.id); if (!h) H.set(ad.id, h = []); return h; };
   const mode = () => ctx.fake ? '' : B.why();
 

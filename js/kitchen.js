@@ -1,15 +1,15 @@
 // 🍳 المطبخ بجد: تطبخ بخطوات (التلاجة ← الرخامة ← البوتاجاز)، الأكل يستوي بوقت وممكن يتحرق،
 // تغرفه في طبق وتشيله في إيدك، وتأكّل حبيبك بالمعلقة. وكمان شاي وقهوة، غطا لو نام، وببرونة للنونة.
-import { basket } from './cloth.js?v=246';
-import { phTag, phFill } from './albumph.js?v=246';
-import { K } from './kind.js?v=246';
+import { basket } from './cloth.js?v=247';
+import { phTag, phFill } from './albumph.js?v=247';
+import { K } from './kind.js?v=247';
 import * as THREE from 'three';
-import { initCare, FEED, GIVE, COVER } from './care.js?v=246';
-import { initChop } from './chop.js?v=246';
-import { grillPlate } from './bbq.js?v=246';
-import { fresh, pack, unpack, forecast, step, offAt, burnt } from './recipe.js?v=246';
-import { plated, emptyPlate, eatSpoon, rawBowl } from './ware.js?v=246';
-import { initDine, NB, PER, SLOT } from './dine.js?v=246';
+import { initCare, FEED, GIVE, COVER } from './care.js?v=247';
+import { initChop } from './chop.js?v=247';
+import { grillPlate } from './bbq.js?v=247';
+import { fresh, pack, unpack, forecast, step, offAt, burnt } from './recipe.js?v=247';
+import { plated, emptyPlate, eatSpoon, rawBowl } from './ware.js?v=247';
+import { initDine, NB, PER, SLOT } from './dine.js?v=247';
 
 export const DISHES = {
   eggs: { n: 'بيض مقلي', ic: '🍳', ing: ['🥚', '🧈'], chop: false, cook: 30, h: 30, food: '#f4d25a', bits: ['#ffffff', '#f0a92a'], raw: ['#f3ead8', '#f7e07a'] },

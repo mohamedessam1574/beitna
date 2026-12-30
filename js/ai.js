@@ -6,7 +6,8 @@
 //  3) كلام إيذاء النفس مبيتلعبش بيه: كارت برّه الشخصية برقم مساعدة، والكلام مبيتبعتش
 //  4) App Check على تطبيق Firebase لوحده باسم «ai»، عشان الداتابيز بتاعة اللعبة متتأثرش بيه خالص
 import { initializeApp, initializeAppCheck, getToken, ReCaptchaEnterpriseProvider, getAI, getGenerativeModel, GoogleAIBackend, Schema } from '../vendor/firebase-ai/firebase-ai.js';
-import { voiceOut, voiceClip, voiceStop } from './audio.js?v=252';
+let voiceOut, voiceClip, voiceStop;   // من audio.js، بييجوا من aitalk.js عشان ميبقاش في نسختين من محرّك الصوت
+export const wire = a => ({ voiceOut, voiceClip, voiceStop } = a);
 
 // موبايلات قديمة (آيفون قبل 17.4 وأندرويد قبل كروم 116) مفيهاش AbortSignal.any، ومكتبة جوجل بتستخدمها من غير ما تتأكد
 if (typeof AbortSignal !== 'undefined' && !AbortSignal.any) AbortSignal.any = l => { const c = new AbortController(); for (const s of l) { if (s.aborted) { c.abort(s.reason); break; } s.addEventListener('abort', () => c.abort(s.reason), { once: true, signal: c.signal }); } return c.signal; };

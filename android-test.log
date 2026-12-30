@@ -1,0 +1,81 @@
+
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       Auto-selecting single ABI x86_64
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 37274 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+List of devices attached
+emulator-5554	device
+
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::loadLibrary has been called by org.conscrypt.NativeLibraryUtil in an unnamed module (file:/usr/local/lib/android/sdk/build-tools/37.0.0/lib/apksigner.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+Serving...
+All files should be loaded. Notifying the device.
+Performing Incremental Install
+Success
+Install command complete in 1662 ms
+    versionName=113.0.5672.136
+== first open
+TotalTime: 5149
+WaitTime: 5155
+retry {"code":-32000,"message":"Execution context was destroyed."}
+js {"started":true,"t":44627,"ver":"252","ua":"Mozilla/5.0 (Linux; Android 14; sdk_gphone64_x86_64 Build/UE1A.230829.050; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/113.0.5672.136 Mobile Safari/537.36 BeitnaApp/1","secure":true,"sw":true,"app":6,"assets":104,"snd":197,"w":412,"h":915,"sh":915,"safeT":"","inst":"btn install hide","mic":true,"rec":"function","rtc":"function","share":"function","gl":true,"msg":"بنوصّل بيتكم…\n\nنسخة 252","E":"icon.svg:526 models/sofa_velvet.glb?v=11:0 models/chair_sheen.glb?v=11:0 models/plant_pot.glb?v=11:0 textures/wood_d.jpg?v=1:0 textures/wood_b.jpg?v=1:0 textures/wood_r.jpg?v=1:0 textures/grass.jpg?v=1:0"}
+--------- beginning of main
+12-30 03:21:55.931  3812  3812 I BEITNA  : finish https://mohamedessam1574.github.io/beitna/__app/seed.html
+12-30 03:22:23.392  3812  4975 I BEITNA  : done:28577ms sw=true
+12-30 03:22:27.059  3812  3812 I BEITNA  : finish https://mohamedessam1574.github.io/beitna/
+12-30 03:21:20.842   143   143 I lowmemorykiller: lmkd data connection established
+12-30 03:21:29.594   533   547 I ActivityManager: Process WebViewLoader-x86_64 (pid 1001) has died: psvc PER 
+12-30 03:21:29.595   533   547 I am_proc_died: [0,1001,WebViewLoader-x86_64,-700,0]
+== second open
+js {"failed":true,"t":10345,"ver":"252","ua":"Mozilla/5.0 (Linux; Android 14; sdk_gphone64_x86_64 Build/UE1A.230829.050; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/113.0.5672.136 Mobile Safari/537.36 BeitnaApp/1","secure":true,"sw":true,"app":6,"assets":104,"snd":197,"w":412,"h":915,"sh":915,"safeT":"","inst":"btn install hide","mic":true,"rec":"function","rtc":"function","share":"function","gl":false,"msg":"حصلت مشكلة 😕\n\nالجهاز أو المتصفح ده مش بيدعم الـ 3D (WebGL). جرّب Chrome أو Safari محدّث.\n\nجرّب تاني","E":"icon.svg:0"}
+--------- beginning of main
+12-30 03:23:20.713  5684  5684 I BEITNA  : finish https://mohamedessam1574.github.io/beitna/
+12-30 03:23:36.333  5684  5684 I BEITNA  : js THREE.GLTFLoader: Couldn't load texture blob:https://mohamedessam1574.github.io/d360b8ff-acb5-4090-a889-527fd067a0fe
+12-30 03:23:36.334  5684  5684 I BEITNA  : js THREE.GLTFLoader: Couldn't load texture blob:https://mohamedessam1574.github.io/318c4dc9-8405-4e71-b948-7fb0ab2bcf69
+12-30 03:23:36.334  5684  5684 I BEITNA  : js THREE.GLTFLoader: Couldn't load texture blob:https://mohamedessam1574.github.io/32778d74-ff52-44ed-a616-9801f51bc2c3
+12-30 03:23:36.334  5684  5684 I BEITNA  : js THREE.GLTFLoader: Couldn't load texture blob:https://mohamedessam1574.github.io/c4596619-8f3b-426c-a1a2-f33c639a54a7
+12-30 03:23:36.334  5684  5684 I BEITNA  : js THREE.GLTFLoader: Couldn't load texture blob:https://mohamedessam1574.github.io/ff853be5-6943-410f-9cb4-94f8704c9721
+12-30 03:23:36.334  5684  5684 I BEITNA  : js THREE.GLTFLoader: Couldn't load texture blob:https://mohamedessam1574.github.io/b4cf145d-b4ed-437c-93fa-6dfe4a02e102
+12-30 03:23:36.334  5684  5684 I BEITNA  : js THREE.GLTFLoader: Couldn't load texture blob:https://mohamedessam1574.github.io/9c7755c1-fbba-4a2f-88e5-d3d996aad096
+12-30 03:23:36.334  5684  5684 I BEITNA  : js THREE.GLTFLoader: Couldn't load texture blob:https://mohamedessam1574.github.io/9e787d65-81dc-471b-9345-5eb0376a540a
+12-30 03:23:36.334  5684  5684 I BEITNA  : js THREE.GLTFLoader: Couldn't load texture blob:https://mohamedessam1574.github.io/f549ee97-970c-40d7-97de-5345975b93f4
+12-30 03:23:44.596  5684  5684 I BEITNA  : finish https://mohamedessam1574.github.io/beitna/
+12-30 03:23:46.058  5684  5684 I BEITNA  : js THREE.WebGLRenderer: Error creating WebGL context.
+12-30 03:23:15.613   533  1160 I am_kill : [0,3812,com.mohamedessam.beitna,0,stop com.mohamedessam.beitna due to from pid 5664]
+12-30 03:23:15.615   533  1160 I am_kill : [0,3938,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,0,isolated not needed]
+12-30 03:23:15.797   533   945 I am_proc_died: [0,3938,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,0,10]
+12-30 03:23:23.069   143   143 I lowmemorykiller: lmkd data connection established
+12-30 03:23:23.128   143   143 I lowmemorykiller: Using psi monitors for memory pressure detection
+12-30 03:23:23.128   143   143 I lowmemorykiller: Properties reinitilized
+12-30 03:23:23.131  5912  5912 I lowmemorykiller: lmkd updated properties successfully
+12-30 03:23:23.132   143   143 I lowmemorykiller: lmkd data connection dropped
+12-30 03:23:23.132   143   143 I lowmemorykiller: closing lmkd data connection
+== vox
+Success
+js {"me":true,"room":false,"lm":"{\"M\":{\"id\":\"x1\",\"until\":1799465075992,\"plan\":\"month\",\"by\":\"x\",\"off\":null},\"AI\":null,\"day\":{},\"host\":true,\"due\":true,\"busy\":false,\"reqs\":[],\"attn\":null,\"tired\":0","far":1,"farS":[2],"clip":[["vox","maid",1.33]],"audio":["running",0.63],"ver":"252","ua":"n/4.0 Chrome/113.0.5672.136 Mobile Safari/537.36 BeitnaApp/1"}
+--------- beginning of main
+12-30 03:23:49.319  6220  6220 I BEITNA  : finish https://mohamedessam1574.github.io/beitna/__app/seed.html#?local&nogl=1&hour=15&rig&noerr&sndlog&aifake
+12-30 03:24:01.738  6220  6554 I BEITNA  : done:12702ms sw=true
+12-30 03:24:19.535  6220  6220 I BEITNA  : finish https://mohamedessam1574.github.io/beitna/?local&nogl=1&hour=15&rig&noerr&sndlog&aifake
+12-30 03:24:20.253  6220  6220 I BEITNA  : js THREE.GLTFLoader: Couldn't load texture blob:https://mohamedessam1574.github.io/958dc252-8ae8-49ab-8e1f-90f9a853d84e
+12-30 03:24:20.253  6220  6220 I BEITNA  : js THREE.GLTFLoader: Couldn't load texture blob:https://mohamedessam1574.github.io/64b12792-86cf-4fbf-ac59-ddc3df2925c2
+12-30 03:24:20.253  6220  6220 I BEITNA  : js THREE.GLTFLoader: Couldn't load texture blob:https://mohamedessam1574.github.io/bf4e310e-a871-4bbf-8709-9b8a448e67b0
+12-30 03:24:20.253  6220  6220 I BEITNA  : js THREE.GLTFLoader: Couldn't load texture blob:https://mohamedessam1574.github.io/3bd699e4-9fb5-48eb-929e-22fe58b72eec
+12-30 03:24:20.253  6220  6220 I BEITNA  : js THREE.GLTFLoader: Couldn't load texture blob:https://mohamedessam1574.github.io/680151f9-5ac4-4623-a619-cd5fddf0faf0
+12-30 03:24:20.253  6220  6220 I BEITNA  : js THREE.GLTFLoader: Couldn't load texture blob:https://mohamedessam1574.github.io/eaaa1944-c00e-4322-a8a0-ac0c3af34a23
+12-30 03:24:20.253  6220  6220 I BEITNA  : js THREE.GLTFLoader: Couldn't load texture blob:https://mohamedessam1574.github.io/0f271631-c02d-453f-af48-5e256285aef3
+12-30 03:24:20.253  6220  6220 I BEITNA  : js THREE.GLTFLoader: Couldn't load texture blob:https://mohamedessam1574.github.io/4e9a1eaf-50e3-4e6a-8715-d9ac55928c30
+12-30 03:24:20.253  6220  6220 I BEITNA  : js THREE.GLTFLoader: Couldn't load texture blob:https://mohamedessam1574.github.io/b48afe7b-f4c7-4225-a1e1-547dc070564b
+12-30 03:24:26.239  6220  6220 I BEITNA  : js THREE.WebGLRenderer: Error creating WebGL context.
+12-30 03:24:31.081  6220  6220 I BEITNA  : js TypeError: Cannot read properties of undefined (reading 'programs')
+12-30 03:24:31.095  6220  6220 I BEITNA  : finish https://mohamedessam1574.github.io/beitna/?local&nogl=1&hour=15&rig&noerr&sndlog&aifake
+12-30 03:24:31.101  6220  6220 I BEITNA  : js TypeError: Cannot read properties of undefined (reading 'programs')
+12-30 03:24:31.165  6220  6220 I BEITNA  : js TypeError: Cannot read properties of undefined (reading 'programs')
+12-30 03:24:31.258  6220  6220 I BEITNA  : js TypeError: Cannot read properties of undefined (reading 'programs')
+12-30 03:24:31.290  6220  6220 I BEITNA  : js TypeError: Cannot read properties of undefined (reading 'programs')
+12-30 03:23:46.782   533   945 I am_kill : [0,5684,com.mohamedessam.beitna,0,stop com.mohamedessam.beitna due to clear data]
+12-30 03:23:46.785   533   945 I am_kill : [0,5727,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,0,isolated not needed]
+12-30 03:23:46.898   533  1962 I am_proc_died: [0,5727,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,0,10]

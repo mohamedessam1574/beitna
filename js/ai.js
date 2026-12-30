@@ -24,8 +24,10 @@ export function scrub(t, names, code) {
   for (const [n, k] of names) if (n && n.trim().length > 1) t = t.replace(new RegExp(`(^|[^\\p{L}])([وفبلك]|لل|ال)?${reName(n)}(?=[^\\p{L}]|$)`, 'giu'), (_, a, b) => `${a}${b || ''}${b && b !== 'و' ? ' ' : ''}{${k}}`);
   return t.replace(/\s+/g, ' ').trim().slice(0, MAX);
 }
-const HARM = /(انتحر|انتحار|(اموت|اقتل|اذي|ااذي|اعور|اجرح|اشنق) (نفسي|روحي)|اموت نفسي|(مش|مبقتش|ما ?بقتش) (عايز|عاوز|عايزه|عاوزه|قادر|قادره) (اعيش|اكمل حياتي)|(عايز|عاوز|عايزه|عاوزه|نفسي) اموت(?! (من|في|ف|عليك|على))|(اخلص|انهي|اخلّص) (من )?(حياتي|عمري)|kill myself|suicide|end my life)/;
+const HARM = /([اهحنب]نتحر|منتحر|(ه|ح|ب|ها|حا|با)(قتل|موت|اذي|عور|جرح|شنق|خلص علي) (نفسي|روحي)|((مبقاش|مبقتش|مفيش|معنديش|ماليش|مليش|ملياش|مش|ما ?عادش|مبقالي|مبقاليش)( \S+){0,2} نفس|نفسي ماتت|مش طايق|مش طايقه|كرهت|زهقت من|تعبت من|مليت من)( \S+)? (اعيش|اكمل|العيشه|عيشتي|حياتي|الحياه|الدنيا)|(مش|ماليش|مليش|ملياش) (لازمه|قيمه) في (الدنيا|الحياه)|(الدنيا|حياتكم|البيت) (من غيري|من غير وجودي) احسن|(انام|نمت) ومصحاش|(اختفي|امشي) من الدنيا|want to die|don.?t want to live|انتحر|انتحار|(اموت|اقتل|اذي|ااذي|اعور|اجرح|اشنق) (نفسي|روحي)|اموت نفسي|(مش|مبقتش|ما ?بقتش) (عايز|عاوز|عايزه|عاوزه|قادر|قادره) (اعيش|اكمل حياتي)|(عايز|عاوز|عايزه|عاوزه|نفسي) اموت(?! (من|في|ف|عليك|على))|(اخلص|انهي|اخلّص) (من )?(حياتي|عمري)|kill myself|suicide|end my life)/;
 export const harmful = t => HARM.test(norm(t));
+// كلام فيه ضيق، وجوجل رفضت ترد عليه: بنطلع الكارت بدل رد جاهز ممكن يبقى هزار في غير وقته
+const LOW = /(اعيش|اموت|الموت|حياتي|الحياه|يائس|يائسه|اكتئاب|مكتئب|مكتئبه|مخنوق|مخنوقه|اذي نفسي|مش قادر|مش قادره|انهي|منهار|منهاره)/;
 
 /* ================= الشخصيات ================= */
 const SAYED = ['سيد في تالتة ثانوي ونفسه يدخل هندسة، والدروس غالية', 'سيد مدرس الفيزيا رفع سعر الحصة، وعايز يشتغل في ورشة عم رجب', 'سيد إيده تتلف في حرير في تصليح المكن', 'سيد زعلان من امتحان شهر في الفيزيا', 'سيد نقص سبع درجات في مسألة ومكسوف يسأل المدرس', 'سيد بقى يذاكر مع محمود جاره وفهم المسألة', 'سيد عمل غسالة صغيرة بتشتغل ببدال عجلة لمسابقة المدرسة', 'غسالة سيد وصلت التصفيات', 'سيد خد المركز التاني على المحافظة', 'عم رجب عرض على سيد شغل ثابت لو ساب الدراسة', 'سيد اختار الدراسة والامتحانات قربت', 'سيد خلص الامتحانات ومستنيين النتيجة', 'سيد جاب 94%', 'سيد اتقبل في هندسة ميكانيكا', 'سيد في كلية الهندسة ومبسوط'];
@@ -93,7 +95,7 @@ function brain(ctx) {
     if (why()) throw Object.assign(new Error('off'), { k: why() }); const S = Schema;
     const schema = S.object({ properties: { say: S.string(), feel: S.enumString({ enum: FEEL }), act: S.enumString({ enum: [...acts, 'none'] }), care: S.boolean() }, propertyOrdering: ['say', 'feel', 'act', 'care'] });
     const safetySettings = ['HARM_CATEGORY_SEXUALLY_EXPLICIT', 'HARM_CATEGORY_HATE_SPEECH', 'HARM_CATEGORY_HARASSMENT', 'HARM_CATEGORY_DANGEROUS_CONTENT'].map(category => ({ category, threshold: safe }));
-    const t0 = Date.now(), TR = B2.tr = []; let last = null, bad = 0, again = 0; const L = only || MODELS;
+    const t0 = Date.now(), TR = B2.tr = []; B2.bad = 0; let last = null, bad = 0, again = 0; const L = only || MODELS;
     for (let i = 0; i < L.length; again ? again = 0 : i++) {
       const [name, lvl] = L[i]; if (hot(name)) continue; const left = SLOW - (Date.now() - t0); if (left < 2500 && !tmo) break;
       try {
@@ -104,7 +106,7 @@ function brain(ctx) {
       } catch (e) {
         last = e; const st = e && e.customErrorData && e.customErrorData.status, c = String(e && (e.code || '')) + ' ' + String(e && e.message); TR.push(`${name} ${st || ''} ${Date.now() - t0}ms ${(c.match(/"?(quotaId|quotaValue|retryDelay|limit)"?: ?"?[^",}]+/g) || []).join(' ')} ${c.replace(/https?:\S+/g, '').slice(0, 200)}`);
         // «Candidate was blocked»: جوجل رفضت ردها هي (بتغلط كتير في العامية)، فبنجرّب تاني. «Response was blocked»: رفضت كلام اللاعب نفسه
-        if (/blocked|SAFETY|PROHIBITED/i.test(c) && !st) { bad++; if (/Response was blocked/i.test(c)) throw Object.assign(e, { k: 'blocked' }); if (bad < 3) again = 1; continue; }
+        if (/blocked|SAFETY|PROHIBITED/i.test(c) && !st) { bad++; B2.bad = 1; if (/Response was blocked/i.test(c)) throw Object.assign(e, { k: 'blocked' }); if (bad < 3) again = 1; continue; }
         console.warn('ai', name, st || '', c.slice(0, 200));
         if (/OVERLOADED|overloaded/.test(c) || st === 503 || st === 500) { cool[name] = Date.now() + 15e3; continue; }   // زحمة عند جوجل، مش حدّنا إحنا
         if (st === 429) { chill(name, /per ?day|daily/i.test(c) ? nextReset() : Date.now() + 25e3); continue; }   // 15 رد في الدقيقة للعبة كلها
@@ -164,7 +166,7 @@ export function start(ctx) {
   }
   function show(a) {
     if (busy && ad && ad.id !== a.id) busy = 0; ad = a; ear.id = a.id; ear.f = x => { if (!ad) return; const h = hist(), l = h[h.length - 1], n = performance.now(); if (l && !l.me && l.x === x && n - l.t < 5000) return; h.push({ x, me: 0, t: n }); if (h.length > 24) h.splice(0, h.length - 24); row(x); };
-    el.setAttribute('aria-label', 'كلام مع ' + a.name); el.classList.remove('hide'); document.body.classList.add('aic-on'); sfx('pop'); a.hold && a.hold(9000);
+    el.setAttribute('aria-label', 'كلام مع ' + a.name); el.classList.remove('hide'); document.body.classList.add('aic-on'); sfx('pop'); a.hold && a.hold(9000); if (a.at && ctx.look) ctx.look(a.at());
     if (a.id === 'try') { room(); trySay(); } else ctx.store.get('aiOk', 0) ? room() : consent();
   }
   function close() { if (!ad) return; const a = ad; wait(false); el.classList.add('hide'); document.body.classList.remove('aic-on'); document.activeElement && el.contains(document.activeElement) && document.activeElement.blur(); ear.id = ear.f = null; ad = null; busy = 0; a.hold && a.hold(600, 1); }
@@ -193,7 +195,7 @@ export function start(ctx) {
     const T = []; for (const x of [...turns, { role: 'user', x: scrub(t, names(), ctx.code()) || '…' }]) { const l = T[T.length - 1]; if (l && l.role === x.role) l.parts[0].text += '\n' + x.x; else if (l || x.role === 'user') T.push({ role: x.role, parts: [{ text: x.x }] }); }
     const who = { ...a.who }, acts = a.acts(), req = { sys: system(a, { f: f(), kid: !!ctx.kidName() || a.kind === 'kid', who, facts: [...ctx.facts(), ...a.facts()].map(x => scrub(x, names(), ctx.code())), acts }), turns: T, acts: Object.keys(acts) };
     let o = null; const dbg = x => { if (ctx.params.has('aitest')) row(`[تجربة] ${x} · ${B.tr.join(' ‖ ')}`, false, 'note'); };
-    try { o = ctx.fake ? await window.__aiFake(req) : await B.ask(req); } catch (e) { if (!alive()) return true; if (e && e.k === 'blocked') { dbg('blocked'); a.say(a.shy ? pick(a.shy) : g2(pick(SHY[a.kind] || SHY.x))); done(); return true; } console.warn('ai ask', e && (e.k || e.message)); dbg(e && e.k); ready(a, t); done(); return true; }
+    try { o = ctx.fake ? await window.__aiFake(req) : await B.ask(req); } catch (e) { if (!alive()) return true; if (e && e.k === 'blocked') { dbg('blocked'); a.say(a.shy ? pick(a.shy) : g2(pick(SHY[a.kind] || SHY.x))); done(); return true; } console.warn('ai ask', e && (e.k || e.message)); dbg(e && e.k); if (B.bad && LOW.test(norm(t))) { care(); done(); return true; } ready(a, t); done(); return true; }
     if (!alive()) return true; dbg(`${o.feel} · ${o.act}`);
     if (o.care === true) { care(); done(); return true; }
     if (a.here()) { done(); return true; }

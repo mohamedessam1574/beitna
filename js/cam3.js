@@ -3,7 +3,7 @@
 // بتحسب كل لقطة مكانها من الأول (مفيش تراكم)، وبتقرّب قبل ما حيطة أو دولاب ييجوا بينها وبين اللاعب، فمبتعدّيش من حيطة.
 // الكاميرا اللي من فوق وكل كاميرات اللقطات القريبة زي ما هي: main.js بيشغّل دي بس لما محدش تاني ماسك الكاميرا.
 import * as THREE from 'three';
-import { makeBoxes } from './cambox.js?v=244';
+import { makeBoxes } from './cambox.js?v=245';
 
 const PI = Math.PI, H = 2.6, DH = 2.04, R = .2;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), ease = (r, dt) => 1 - Math.exp(-r * dt);
@@ -234,6 +234,8 @@ export function initCam3(ctx) {
     nextFar() { const i = FARS.indexOf(this.far); zoom = FARS[(i + 1) % FARS.length][0]; store.set('camZoom', zoom); return this.far[1]; },
     nextSpeed() { spd = SPEEDS[(SPEEDS.indexOf(spd) + 1) % SPEEDS.length]; store.set('camSpd', spd[0]); return spd[1]; },
     look(x, z) { const me = ctx.me(); if (!me) return; aim = { y0: Math.atan2(x - me.pos.x, z - me.pos.z), p: .16, d: 2.7 }; held = 0; },
+    // اتنين بيتكلموا: الكاميرا من جنب شوية، عشان ضهره ميغطيش اللي بيكلمه
+    two(x, z) { const me = ctx.me(); if (!me) return; const y = Math.atan2(x - me.pos.x, z - me.pos.z), s = wrap(yaw - y) < 0 ? -1 : 1, a = free(y + .62 * s, .2, 2.9) + .4 >= free(y - .62 * s, .2, 2.9) ? s : -s; aim = { y0: y + .62 * a, p: .2, d: 2.9 }; held = 0; },
     _t: { get S() { return S; }, get Z() { return Z; }, roof, get s() { return { yaw, pitch, D, side, av, squeeze, held, pose, aim, hid: hid.size, py }; }, set yaw(v) { yaw = v; }, set pitch(v) { pitch = v; } },
   };
 }

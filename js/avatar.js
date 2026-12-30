@@ -4,6 +4,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { Character, gateStep } from './character.js?v=236';
+import { skinFace } from './face.js?v=236';
+import { lookModel } from './looks.js?v=236';
 import { dressGar } from './garments.js?v=236';
 import { clearArm, clearIdleArms, seatFeet, sitDown, standUp, risePose, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface, stride } from './body.js?v=236';
 
@@ -129,9 +131,9 @@ function dressRb(ch, m, name) {
           diffuseColor.rgb = mix(diffuseColor.rgb, bt * clamp(lum / uRef.y, .55, 1.3), ck.g);
           diffuseColor.rgb = mix(diffuseColor.rgb, uShoe * clamp(lum / uRef.z, .5, 1.3), ck.b);
         }
-        if (uSock > 0.5) { float sk = texture2D(uCM, vMapUv).b; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.20, .22, .27) * (.90 + .10 * step(.5, fract(vMapUv.y * 90.0))), sk); }`).replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n material.specularColor *= .4; material.specularF90 = .06;');   // الهدوم قماش: الشمس كانت بتعمل بقع بيضا على الكم والكتف وهما حاضنين بعض
+        if (uSock > 0.5) { float sk = texture2D(uCM, vMapUv).b; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.20, .22, .27) * (.90 + .10 * step(.5, fract(vMapUv.y * 90.0))), sk); }`);
     };
-    mt.customProgramCacheKey = () => 'rbcloth2';
+    mt.customProgramCacheKey = () => 'rbcloth3';
     mt.userData.own = 1;
     o.material = mt;
   });
@@ -142,7 +144,7 @@ const cache = {}, ready = {};
 // حركات الكبار: من أي شخصية متحمّلة فعلًا من نفس النوع، وإلا الأولى
 const clipsFor = async g => { const L = MODELS[g].filter(n => ready[n]); return (await loadGLB(L[0] || MODELS[g][0])).animations; };
 export const onGLB = { f: null, show: null };   // اللي بيجهّز الموديل قبل ما يبان (warm.js)
-export const loadGLB = name => cache[name] || (cache[name] = new Promise((res, rej) => loader.load(`models/${name}.glb?v=7`, g => { noLights(g.scene); if (onGLB.f) try { onGLB.f(g); } catch { } ready[name] = 1; res(g); }, undefined, rej)));
+export const loadGLB = name => cache[name] || (cache[name] = new Promise((res, rej) => loader.load(`models/${name}.glb?v=11`, g => { noLights(g.scene); if (onGLB.f) try { onGLB.f(g); } catch { } ready[name] = 1; res(g); }, undefined, rej)));
 // موديلات جاهزة جواها لمبات من بتوع اللي عملها (يراعات جوه الزرعة، وكشاف جوه الكنبة): بنشيلها عشان كانت بتتحسب على كل نقطة في الشاشة (نسخة 164)
 function noLights(sc) { const L = []; sc.traverse(o => { if (o.isLight) L.push(o); }); L.forEach(o => o.parent && o.parent.remove(o)); }
 
@@ -328,6 +330,7 @@ export class Avatar extends Character {
     } else { m.scale.setScalar(SCALE); this.realU = null; }
     m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; if (this.root.userData.pick) o.userData.item = this.root.userData.pick; } });
     this.holder.add(m); this.model = m;
+    if (this.rb) try { skinFace(this); lookModel(m, 1); } catch (e) { console.warn('look', e); }
     this.mixer = new THREE.AnimationMixer(m);
     this.clips = {}; (clips || g.animations).forEach(c => (this.clips[c.name] = c));
     this.actions = {}; this.cur = null; this.armA = null; this._armOn = false; this.armBones = null; this._lb = null;

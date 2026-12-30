@@ -17,6 +17,7 @@ import { initDog } from './dog.js?v=236';
 import { SKIN, HAIR, SHIRT, PANTS, setGate } from './character.js?v=236';
 import { Avatar as Character, OUTFITS, MODELS, thumbOf, loadProp, loadGLB, onGLB, SLEEP, FACE } from './avatar.js?v=236';
 import { skinFace } from './face.js?v=236';
+import { hooks as fitHooks } from './outfit.js?v=236';
 import { createNet, online, LocalNet } from './net.js?v=236';
 import { initDoors } from './doors.js?v=236';
 import { initReal } from './real.js?v=236';
@@ -219,7 +220,7 @@ async function upgradeObj(obj, model, { k = 1, rot = 0, dy = 0, shadow = true, f
 }
 function gfxHigh() { try { return gfx.isHigh(); } catch { return false; } }
 const warm = initWarm({ renderer, scene, camera });
-onGLB.f = g => warm.later(g.scene); onGLB.show = m => warm.reveal(m);
+onGLB.f = g => warm.later(g.scene); onGLB.show = m => warm.reveal(m); fitHooks.ready = m => { const p = renderer.properties.get(m).currentProgram; return !!(p && p._used); };
 function realHouse() {
   try { world.optimize(); } catch (e) { console.warn('optimize', e); }
   realFloors();

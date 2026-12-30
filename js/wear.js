@@ -85,7 +85,7 @@ function shellGeo(mesh, I, kind, g) {
   const C = COL[kind][g], base = new THREE.Color(C.base), band = new THREE.Color(C.band);
   const keep = new Uint8Array(n), P2 = new Float32Array(n * 3), CL = new Float32Array(n * 3);
   const tB = kind === 'r' ? I.tWaist : 0, tTop = kind === 'r' ? .86 : f ? .76 : .14, tV = f ? .72 : .5;
-  const vOpen = t => t > tV ? (t - tV) / (.9 - tV) * (f ? .07 : .12) : -1;
+  const vOpen = t => t > tV ? (t - tV) / (.9 - tV) * (f ? .07 : .09) : -1;
   for (let i = 0; i < n; i++) {
     const c = I.CAT[i], t = I.T[i], lat = I.LAT[i], fw = I.FW[i];
     let k = 0, pf = .034, col = base, sh = .97 + Math.random() * .05;
@@ -108,14 +108,25 @@ function shellGeo(mesh, I, kind, g) {
     P2[i * 3] = pos.getX(i) + nx * d; P2[i * 3 + 1] = pos.getY(i) + ny * d; P2[i * 3 + 2] = pos.getZ(i) + nz * d;
     _c.copy(col).multiplyScalar(sh); CL[i * 3] = _c.r; CL[i * 3 + 1] = _c.g; CL[i * 3 + 2] = _c.b;
   }
-  const idx = geo.index, out = [];
-  for (let q = 0; q < idx.count; q += 3) { const a = idx.getX(q), b = idx.getX(q + 1), c2 = idx.getX(q + 2); if (keep[a] && keep[b] && keep[c2]) out.push(a, b, c2); }
-  const sg = new THREE.BufferGeometry();
-  sg.setAttribute('position', new THREE.BufferAttribute(P2, 3));
-  sg.setAttribute('normal', nor);
-  if (geo.attributes.uv) sg.setAttribute('uv', geo.attributes.uv);
-  sg.setAttribute('skinIndex', geo.attributes.skinIndex); sg.setAttribute('skinWeight', geo.attributes.skinWeight);
-  sg.setAttribute('color', new THREE.BufferAttribute(CL, 3));
+  const idx = geo.index, out = [], end = kind === 'r' ? I.tKnee : I.tKnee + (f ? .1 : .14) + .02;
+  // القماش بيتقصّ على خط ناعم (فتحة الياقة وديل الفوطة) مش على حروف المثلثات (نسخة 237)
+  const cut = i => { const c = I.CAT[i], t = I.T[i]; if (kind === 'r') return c === 2 ? t - end : c || t < tB ? 1 : I.FW[i] > 0 || t > .86 ? Math.abs(I.LAT[i]) - vOpen(t) : 1; return c === 2 ? t - end : c ? 1 : tTop - t; };
+  const F = new Float32Array(n), any = i => keep[i] || I.CAT[i] === 0; for (let i = 0; i < n; i++) F[i] = cut(i);
+  const nw = [], mk = new Map(), at = (a, b) => { const k = a < b ? a * n + b : b * n + a; let j = mk.get(k); if (j === undefined) { j = n + nw.length; nw.push([a, b, F[a] / (F[a] - F[b])]); mk.set(k, j); } return j; };
+  for (let q = 0; q < idx.count; q += 3) {
+    const T = [idx.getX(q), idx.getX(q + 1), idx.getX(q + 2)]; if (!T.every(any)) continue; const p = [];
+    for (let e = 0; e < 3; e++) { const a = T[e], b = T[(e + 1) % 3]; if (F[a] >= 0) p.push(a); if ((F[a] >= 0) !== (F[b] >= 0)) p.push(at(a, b)); }
+    for (let e = 2; e < p.length; e++) out.push(p[0], p[e - 1], p[e]);
+  }
+  const grow = (A, s, C2 = Float32Array) => { const O = new C2((n + nw.length) * s); O.set(A.array ? A.array.subarray(0, n * s) : A); nw.forEach(([a, b, u], j) => { for (let k = 0; k < s; k++) O[(n + j) * s + k] = O[a * s + k] + (O[b * s + k] - O[a * s + k]) * u; }); return new THREE.BufferAttribute(O, s); };
+  const read = (A, s, C2) => { const O = new C2(n * s); for (let i = 0; i < n; i++) for (let k = 0; k < s; k++) O[i * s + k] = A.getComponent(i, k); return O; };
+  const sg = new THREE.BufferGeometry(), SI = geo.attributes.skinIndex, SW = geo.attributes.skinWeight, si2 = new Uint16Array((n + nw.length) * 4), sw2 = new Float32Array((n + nw.length) * 4);
+  si2.set(read(SI, 4, Uint16Array)); sw2.set(read(SW, 4, Float32Array)); nw.forEach(([a, b, u], j) => { const s = u < .5 ? a : b; for (let k = 0; k < 4; k++) { si2[(n + j) * 4 + k] = si2[s * 4 + k]; sw2[(n + j) * 4 + k] = sw2[s * 4 + k]; } });
+  sg.setAttribute('position', grow(P2, 3));
+  sg.setAttribute('normal', grow(read(nor, 3, Float32Array), 3));
+  if (geo.attributes.uv) sg.setAttribute('uv', grow(read(geo.attributes.uv, 2, Float32Array), 2));
+  sg.setAttribute('skinIndex', new THREE.BufferAttribute(si2, 4)); sg.setAttribute('skinWeight', new THREE.BufferAttribute(sw2, 4));
+  sg.setAttribute('color', grow(CL, 3));
   sg.setIndex(out);
   return sg;
 }
@@ -231,6 +242,7 @@ export function wear(c, kind, g) {
   const want = kind && W.body && c.rb ? kind + g : null;
   if (want === W.on) return !!want;
   for (const k in W.sets) W.sets[k] && W.sets[k].objs.forEach(o => (o.visible = k === want));
+  if (want && c._gar && c._gar.off) c._gar.off();   // البُرنس بيتفصّل على الجسم نفسه مش على البدلة
   if (want && !(want in W.sets)) {
     try { W.sets[want] = build(c, W.body, kind, g); } catch (e) { console.warn('wear', e); W.sets[want] = null; }
   }

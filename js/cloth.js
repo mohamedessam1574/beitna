@@ -1,7 +1,7 @@
 // 👕 الغسيل: هدوم قماش بشكلها الحقيقي بتتهز في الهوا، والحبل ومشابكه، والغسالة من جوه، وترابيزة التطبيق (نسخة 213).
 // الهدمة شبكة نقط والشيدر بيحركها: متكرمشة في الإيد، مفرودة على الحبل، وبتقع من الناحية اللي من غير مشبك
 import * as THREE from 'three';
-import { V, cl, sm, rng, std, tex } from './chorelib.js?v=247';
+import { V, cl, sm, rng, std, tex } from './chorelib.js?v=248';
 
 export const LINE = { y: 1.78, z: .3, slot: [-1.11, -.37, .37, 1.11] };
 export const WEAR = [

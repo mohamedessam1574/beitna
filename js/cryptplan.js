@@ -1,6 +1,6 @@
 // 🎲 مخرج لفّة قطر الموت (نسخة 237، طلب محمد): كل لفّة بتتركّب لوحدها من بذرة واحدة على النت، فالاتنين بيشوفوا نفس اللفّة ومفيش لفّة زي اللي قبلها.
 // هنا بس بنقرر: القطر بيقف فين وقد إيه، والأرض بتقع إمتى، والنور بيروح إمتى، ومين بيظهر ومنين. الشكل نفسه في cryptact.js والأصوات والنور في cryptfx.js
-import { YA, YB, frameOf } from './coastpath.js?v=248';
+import { YA, YB, frameOf } from './coastpath.js?v=249';
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), H = YA - YB, NJ = .22;
 const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };

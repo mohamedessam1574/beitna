@@ -2,7 +2,8 @@
 // فستان خروج، عباية. كل قطعة متفصّلة على جسم الشخصية نفسها (نفس العضم) فبتتحرك معاها في المشي والقعدة،
 // والجيبة الطويلة نازلة لحد الرجلين وبتمشي مع متوسط الرجلين عشان متتقطعش زي البنطلون.
 import * as THREE from 'three';
-import { bodyOf, infoOf, rigid } from './wear.js?v=248';
+import { bodyOf, infoOf, rigid } from './wear.js?v=249';
+import { REAL, SKIN, fit } from './outfit.js?v=249';
 
 const _v = new THREE.Vector3(), _c = new THREE.Color(), _o = new THREE.Vector3();
 const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -32,7 +33,7 @@ const MAT = {
   cloth: () => mats.cloth || (mats.cloth = new THREE.MeshStandardMaterial({ color: '#fff', vertexColors: true, map: weave(), roughness: .88, side: THREE.DoubleSide })),
   wool: () => mats.wool || (mats.wool = new THREE.MeshStandardMaterial({ color: '#fff', vertexColors: true, map: weave(), roughness: .78, side: THREE.DoubleSide })),
   leather: () => mats.leather || (mats.leather = new THREE.MeshStandardMaterial({ color: '#fff', vertexColors: true, roughness: .38, metalness: .05, side: THREE.DoubleSide })),
-  satin: () => mats.satin || (mats.satin = new THREE.MeshStandardMaterial({ color: '#fff', vertexColors: true, roughness: .5, metalness: .04, side: THREE.DoubleSide })),
+  satin: () => mats.satin || (mats.satin = new THREE.MeshStandardMaterial({ color: '#fff', vertexColors: true, roughness: .66, metalness: 0, side: THREE.DoubleSide })),
   flower: () => mats.flower || (mats.flower = new THREE.MeshStandardMaterial({ color: '#fff', vertexColors: true, map: flowers(), roughness: .85, side: THREE.DoubleSide })),
   plain: () => mats.plain || (mats.plain = new THREE.MeshStandardMaterial({ color: '#fff', vertexColors: true, roughness: .6, side: THREE.DoubleSide })),
   metal: () => mats.metal || (mats.metal = new THREE.MeshStandardMaterial({ color: '#fff', vertexColors: true, roughness: .25, metalness: .85 })),
@@ -361,11 +362,14 @@ const SPECS = {
     parts.push({ geo: skirt(I, bix, { t0: I.tWaist - .06, t1: mid, flare: .12, pf: .036, split: .55, legW: .97, folds: .03, col: (h, th) => Math.cos(th) > .55 && h < .85 ? W : N }), mat: MAT.cloth() });
     return { parts, under: [N, '#3a3030', '#2b2420'] };
   },
+  // جيبة الفساتين الطويلة فوق فستان القماش الحقيقي (outfit.js)
+  r_evening: (I, body, bix) => ({ parts: [{ geo: skirt(I, bix, { t0: I.tWaist - .1, t1: I.tFoot + .02, flare: .2, fpow: 1.4, pf: .012, split: .25, legW: .97, folds: .07, rows: 22, col: () => '#6d1830' }), mat: MAT.satin() }], under: [] }),
+  r_dress: (I, body, bix) => ({ parts: [{ geo: skirt(I, bix, { t0: I.tWaist - .1, t1: I.tKnee + (I.tFoot - I.tKnee) * .5, flare: .13, pf: .012, split: .55, legW: .97, folds: .05, rows: 20, uvx: 1, uvy: 1, col: () => '#ffffff' }), mat: MAT.flower() }], under: [] }),
+  r_bride: (I, body, bix) => ({ parts: [{ geo: skirt(I, bix, { t0: I.tWaist - .1, t1: I.tFoot + .02, flare: .42, fpow: 1.05, pf: .012, split: .25, legW: .85, folds: .08, rows: 22, col: () => '#f3eee8' }), mat: MAT.satin() }], under: [] }),
 };
 
 // ليلة الرعب بتضيف قطعها هنا وقت ما تتحمّل (nightlady.js)
 export const NIGHT_GAR = { SPECS, shell, skirt, rigid, MAT, sstep, rnd };
-const SKIN = { rb_m_1: '#bb846d', rb_m_2: '#cd977b', rb_m_3: '#cd977b', rb_m_4: '#835642', rb_f_1: '#d4a18a', rb_f_2: '#d3a088', rb_f_3: '#d4a18a', rb_f_4: '#cd9177', rb_f_5: '#c48f6e' };
 
 // الرجل اللي تحت الجيبة مبتترسمش (محدش شايفها)، فالركبة مبتخرقش القماش وانت ماشي أو قاعد (نسخة 151)
 function underSkirt(body, I, hem) {
@@ -398,8 +402,20 @@ function build(c, body, key) {
 
 // key: اسم القطعة أو null. بترجع ألوان اللي تحت [فوق، تحت، جزمة] أو null
 export function dressGar(c, key) {
-  const G = c._gar || (c._gar = { model: null, sets: {}, on: null });
-  if (G.model !== c.model) { G.model = c.model; G.sets = {}; G.on = null; G.body = bodyOf(c.model); G.full = null; }
+  const G = c._gar || (c._gar = { model: null, sets: {}, on: null, tok: 0, fits: {} });
+  if (G.model !== c.model) { G.model = c.model; G.sets = {}; G.fits = {}; G.on = null; G.real = null; G.org = null; G.body = bodyOf(c.model); G.full = null; }
+  G.off = () => undress(G); const tok = ++G.tok;
+  const rk = key === 'abaya' && c.modelName === 'rb_f_5' ? 'abayas' : key, R = key && G.body && c.rb && REAL[rk];
+  if (R && !R.bad && R.g === (c.g === 'f' ? 'f' : 'm')) {
+    if (G.real === rk) return R.under;
+    const F = G.fits[rk];
+    if (F && F.mt) { put(c, G, rk, F); return R.under; }
+    // لسه بينزل: اللي لابسه دلوقتي بيفضل، وأول ما يجهز بيلبسه لو لسه عايزه
+    const P = F || (G.fits[rk] = fit(c, rk, G.body)), model = c.model;
+    P.then(f => { if (c.model !== model) return; G.fits[rk] = f; if (G.tok === tok) { c._outfitOn = null; c.applyOutfit(true); } }).catch(e => { console.warn('outfit', rk, e && e.message); G.fits[rk] = null; R.bad = 1; setTimeout(() => { R.bad = 0; }, 60000); if (c.model === model && G.tok === tok) { c._outfitOn = null; c.applyOutfit(true); } });
+    return G.real ? REAL[G.real].under : G.on ? G.sets[G.on].under : null;
+  }
+  undress(G);
   const want = key && G.body && c.rb ? key : null;
   for (const k in G.sets) G.sets[k] && G.sets[k].objs.forEach(o => (o.visible = k === want));
   if (want && !(want in G.sets)) {
@@ -409,4 +425,16 @@ export function dressGar(c, key) {
   const S = G.on && G.sets[G.on]; if (G.body) { if (!G.full) G.full = G.body.geometry; G.body.geometry = S && S.bare ? S.bare : G.full; }
   return G.on ? G.sets[G.on].under : null;
 }
-export const garDbg = c => c._gar ? { on: c._gar.on, keys: Object.keys(c._gar.sets) } : null;
+// الجسم كله بيتبدّل بالطقم الحقيقي (نفس المجسم في الكود، فاللي بيقيس على الجسم بيقيس على اللبس الجديد)
+function put(c, G, key, F) {
+  undress(G); const b = G.body, R = REAL[key];
+  for (const k in G.sets) G.sets[k] && G.sets[k].objs.forEach(o => (o.visible = false));
+  G.on = null; if (G.full) b.geometry = G.full; G.org = { geo: b.geometry, mt: b.material, sk: b.skeleton };
+  b.geometry = F.geo; b.material = F.mt; b.skeleton = F.sk; F.more.forEach(o => b.parent.add(o)); G.real = key; G.more = F.more;
+  if (R.skirt) { if (!(R.skirt in G.sets)) try { G.sets[R.skirt] = build(c, b, R.skirt); } catch (e) { console.warn('gown', e); G.sets[R.skirt] = null; } const S = G.sets[R.skirt]; if (S) { S.objs.forEach(o => (o.visible = true)); if (S.bare) b.geometry = S.bare; } }
+}
+function undress(G) {
+  if (!G.real) return; const b = G.body, R = REAL[G.real]; b.geometry = G.org.geo; b.material = G.org.mt; b.skeleton = G.org.sk; G.more.forEach(o => o.removeFromParent()); G.more = null;
+  if (R.skirt && G.sets[R.skirt]) G.sets[R.skirt].objs.forEach(o => (o.visible = false)); G.real = null; G.org = null;
+}
+export const garDbg = c => c._gar ? { on: c._gar.real || c._gar.on, keys: Object.keys(c._gar.sets) } : null;

@@ -46,6 +46,7 @@ node tools/release.mjs --check # لازم يقول ✓
 - RoomEnvironment: three.js (MIT), baked into `js/envdata.js`
 - `vendor/three.module.js` (three.js r170, MIT) carries a small local change (v175): programs that are still compiling are skipped instead of blocking the frame (`renderer.asyncPrograms`). v220: the shadow map can sample its depth texture (`shadow.map.depthTexture`), skinned and instanced meshes get their own shared shadow material, materials carry their program id (`_pid`) for sorting, and lights at zero intensity skip their setup. Re-apply them if the library is updated.
 - Street people (`models/crowd_*`): lighter versions made from the same Microsoft Rocketbox avatars and animations (MIT License, © Microsoft)
+- The people's outfits (`models/ot_*`: suit, leather jacket, tracksuit, galabeya, coat, waiter, fireman, abaya, dresses): modified from the same Microsoft Rocketbox avatars (MIT License, © Microsoft). The people themselves (`models/rb_*`) are smoothed copies of them
 - The four grandparents (`models/rb_f_mm`, `rb_f_mf`, `rb_m_dm`, `rb_m_df`): modified from the same Microsoft Rocketbox avatars (MIT License, © Microsoft)
 - The nanny (`models/rb_f_ma`): modified from the same Microsoft Rocketbox avatars (MIT License, © Microsoft)
 - The child, all ages (`models/kid.bin`, `textures/kid_skin.webp`, v186): built from the MakeHuman base mesh, clothing helpers and morph targets (CC0, makehumancommunity.org), reworked into one light clothed child; skin and cloth textures, hair, skeleton and movement made in code for this game

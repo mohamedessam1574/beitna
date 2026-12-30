@@ -27,13 +27,13 @@ export function skinFace(c) {
   };
   // الموديل المحجب: كان في حتت بيضا تحت العين من صورة الرموش نفسها، فبنشيلها (من غير ما نلمس الطرحة)
   if (/rb_f_5/.test(c.modelName || '')) (c.hairMats || []).forEach(hm => {
-    hm.onBeforeCompile = sh => {
+    const o0 = hm.onBeforeCompile; hm.onBeforeCompile = sh => { o0.call(hm, sh);
       Object.assign(sh.uniforms, { uFe: U.uFe, uFd: U.uFd });
       sh.vertexShader = 'varying vec3 vFp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vFp = position;');
       sh.fragmentShader = 'varying vec3 vFp; uniform vec3 uFe[2]; uniform float uFd;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
-        if (dot(diffuseColor.rgb, vec3(.333)) > .16 && min(length(vFp - uFe[0]), length(vFp - uFe[1])) * uFd < .5) discard;`).replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n if (dot(normal, vViewPosition) < 0.) normal = -normal;').replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n material.specularColor *= .45; material.specularF90 = .05;');
+        if (dot(diffuseColor.rgb, vec3(.333)) > .16 && min(length(vFp - uFe[0]), length(vFp - uFe[1])) * uFd < .5) discard;`);
     };
-    hm.customProgramCacheKey = () => 'rblash190'; hm.needsUpdate = true;
+    hm.customProgramCacheKey = () => 'rblash237'; hm.needsUpdate = true;
   });
   const mt = head.material.clone(); mt.userData = { ...mt.userData, own: 1 };
   mt.onBeforeCompile = sh => {
@@ -90,6 +90,22 @@ function rot(F, n, ang) {
   (F.last[k] ||= new THREE.Quaternion()).copy(q);
 }
 
+// 👁️ العين نفسها بتتحرك: نطة صغيرة كل شوية، وبتسبق الراس لما يبص على حاجة، وبتبدّل بين عينين اللي قدامه وهو بيكلمه (نسخة 237)
+const _ey = new THREE.Quaternion(), _ex = new THREE.Vector3(1, 0, 0);
+function eyes(F, dt, calm, shut) {
+  const E = F.eye || (F.eye = { x: 0, y: 0, tx: 0, ty: 0, t: .5 });
+  if ((E.t -= dt) <= 0) {
+    const big = Math.random() < (calm ? .12 : .3); E.t = big ? .5 + Math.random() * 1.1 : .7 + Math.random() * 2.2;
+    E.tx = (Math.random() - .5) * (big ? .44 : .1); E.ty = (Math.random() - .55) * (big ? .16 : .05); if (big && Math.abs(E.tx) > .16 && Math.random() < .35) F.blinkT = Math.min(F.blinkT, .02);
+  }
+  const k = Math.min(1, dt * 26), s = shut ? 0 : 1; E.x += (E.tx * s - E.x) * k; E.y += (E.ty * s - E.y) * k;
+  for (const n of ['LEye', 'REye']) {
+    const b = F.bones[n]; if (!b) continue; const key = 'e' + n, L = F.last[key], q = b.quaternion; let r = F.rest[key];
+    if (!r) r = F.rest[key] = q.clone(); else if (!L || !q.equals(L)) r.copy(q);
+    q.setFromAxisAngle(_ex, E.x).multiply(_ey.setFromAxisAngle(_ez, E.y)).multiply(r); (F.last[key] ||= new THREE.Quaternion()).copy(q);
+  }
+}
+
 /* e: { lid 0..1 مقفولة، jaw 0..1 مفتوح، smile -1..1، sad 0..1، mad 0..1، tired, pale, nose, hot 0..1 } */
 export function face(c, e, dt) {
   const F = skinFace(c); if (!F) return; if (c._fxe) e = { ...e, ...c._fxe };   // تعبير لحظي من لعبة شغالة (صرخة قطر الموت)
@@ -115,6 +131,7 @@ export function face(c, e, dt) {
   off(F, 'MMiddleEyebrow', (.0042 * S - .0045 * A) * u, 0, 0);
   if (K > .002 || F.kz) { F.kz = K > .002; off(F, 'MUpperLip', .0006 * K, .003 * K, 0); off(F, 'MBottomLip', 0, .003 * K, 0); }   // الشفايف بتتقدم سنة في البوسة (kiss.js)
   rot(F, 'MJaw', .3 * J);
+  eyes(F, dt, c._gz && c._gz.o, lid > .9);
   T.tired += (tired - T.tired) * kt; T.pale += ((e.pale || 0) - T.pale) * kt; T.nose += ((e.nose || 0) - T.nose) * kt; T.hot += ((e.hot || 0) - T.hot) * kt;
   if (F.U) F.U.uFt.value.set(T.tired, T.pale, T.nose, T.hot);
 }

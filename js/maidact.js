@@ -2,7 +2,7 @@
 // والجاروف بيلم الكومة، والمساحة بتتبلّ في الجردل، والفوطة على سطح الحاجة نفسه، والمكواة ماشية على القميص والكرمشة بتروح وراها.
 // كل حركة محسوبة من وقت بدايتها على الساعة المشتركة، فالموبايلين شايفين نفس اللحظة. مين بيقرر تعمل إيه في maid.js.
 import * as THREE from 'three';
-import { basket as lineBasket } from './cloth.js?v=248';
+import { basket as lineBasket } from './cloth.js?v=249';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0), DN = V(0, -1, 0), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, sm = t => { t = clamp(t); return t * t * (3 - 2 * t); }, PI = Math.PI;
 // داخل وطالع بالراحة: من a لـ b
@@ -59,7 +59,7 @@ export function initMaidAct(ctx) {
   // cut: كل اللي تحت الارتفاع ده (بالمتر من رجلها) مش باين
   function dress(ch) {
     if (ch._md && ch._md.model === ch.model) return ch._md; const D = ch._md = { model: ch.model, sh: null, ap: null, us: { value: 9 }, ua: { value: 9 }, uo: { value: 0 } };
-    ch.model.traverse(o => { if (!o.isMesh) return; const n = o.material && o.material.name || ''; const cutM = u => { const m = o.material.clone(); m.side = THREE.DoubleSide; m.onBeforeCompile = s => { s.uniforms.uCut = u; s.vertexShader = 'varying float vMy;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vMy = (modelMatrix * vec4(transformed, 1.)).y;'); s.fragmentShader = 'varying float vMy; uniform float uCut;\n' + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n if (vMy < uCut) discard;'); }; m.customProgramCacheKey = () => 'maidcut'; o.material = m; }; if (/_shawl/.test(n)) { D.sh = o; cutM(D.us); o.material.map = null; o.material.color.set('#2b2a33'); o.material.roughness = .95; } if (/_apron/.test(n)) { D.ap = o; cutM(D.ua); } });
+    ch.model.traverse(o => { if (!o.isMesh) return; const n = o.material && o.material.name || ''; const cutM = u => { const m0 = o.material, m = m0.clone(); m.side = THREE.DoubleSide; m.onBeforeCompile = (s, r) => { m0.onBeforeCompile.call(m, s, r); s.uniforms.uCut = u; s.vertexShader = 'varying float vMy;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vMy = (modelMatrix * vec4(transformed, 1.)).y;'); s.fragmentShader = 'varying float vMy; uniform float uCut;\n' + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n if (vMy < uCut) discard;'); }; m.customProgramCacheKey = () => m0.customProgramCacheKey() + '|maidcut'; o.material = m; }; if (/_shawl/.test(n)) { D.sh = o; cutM(D.us); o.material.map = null; o.material.color.set('#2b2a33'); o.material.roughness = .95; } if (/_apron/.test(n)) { D.ap = o; cutM(D.ua); } });
     return D;
   }
   // out = خارجة: شال من غير مريلة. وقت التغيير (act = change) الاتنين بيتحركوا

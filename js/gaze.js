@@ -1,8 +1,8 @@
 // 👀 البص (نسخة 189): اللي قاعد كان بيفضل باصص في الأرض طول الوقت، حتى قدام التلفزيون أو وهو بيكلّم حد.
 // دلوقتي الراس والرقبة بيبصوا للتلفزيون أو للي قدامه بهدوء، ومن غير هدف بيبص قدامه. أي حركة تانية بتحرّك الراس بنفسها ليها الأولوية.
 import * as THREE from 'three';
-import { neckOnly } from './body.js?v=250';
-import { eachBody } from './bodies.js?v=250';
+import { neckOnly } from './body.js?v=251';
+import { eachBody } from './bodies.js?v=251';
 
 const SIT = new Set(['sit', 'watch', 'dine']), clamp = THREE.MathUtils.clamp;
 const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion();

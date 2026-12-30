@@ -2,7 +2,7 @@
 // الفيديو نفسه iframe يوتيوب رسمي ورا الـ canvas، والشاشة في اللعبة بتتخرم (شفافة) فالفيديو يبان مكانها بالظبط
 // وأي حاجة قدام التلفزيون (شخصية، حيطة) بتغطيه طبيعي.
 import * as THREE from 'three';
-import { duckNow } from './audio.js?v=250';
+import { duckNow } from './audio.js?v=251';
 
 // القنوات: بس البث الرسمي اللي القنوات نفسها منزلاه لايف على يوتيوب
 // c = رقم القناة على يوتيوب (بيجيب اللايف الحالي حتى لو البث اتعاد)، v = رقم الفيديو اللايف (احتياطي)
@@ -538,11 +538,12 @@ export function initTV(ctx) {
     return `matrix3d(${f(a / W)},${f(d / W)},0,${f(g / W)},${f(b / H)},${f(e / H)},0,${f(h / H)},0,0,1,0,${f(x0)},${f(y0)},0,1)`;
   }
   const CORN = [[-.717, .405], [.717, .405], [.717, -.405], [-.717, -.405]], P8 = new Array(8);
+  let parked = false;
   function layout() {
     if (!box) return;
     let css;
     if (big) {
-      const vw = innerWidth, vh = innerHeight, s = Math.min(vw * .94 / W, vh * .62 / H);
+      parked = false; const vw = innerWidth, vh = innerHeight, s = Math.min(vw * .94 / W, vh * .62 / H);
       const top = vh * .4 - H * s / 2;
       css = `translate(${((vw - W * s) / 2).toFixed(1)}px,${top.toFixed(1)}px) scale(${s.toFixed(4)})`;
       box.bar.style.top = (top + H * s + 10).toFixed(0) + 'px';
@@ -559,7 +560,9 @@ export function initTV(ctx) {
       }
       css = ok ? homography(P8) : null;
       // لو الشاشة برا الكادر، الفيديو يفضل جوه الشاشة (مستخبي ورا اللعبة) عشان الموبايل ميوقفوش
-      if (css) { const cx = (P8[0] + P8[2] + P8[4] + P8[6]) / 4, cy = (P8[1] + P8[3] + P8[5] + P8[7]) / 4; if (cx < -50 || cy < -50 || cx > cw + 50 || cy > chh + 50) css = null; }
+      // بنركنه بس لو الشاشة كلها برا الكادر: لو طرفها باين لازم الفيديو يفضل وراه (نسخة 251)
+      if (css) { const x = [P8[0], P8[2], P8[4], P8[6]], y = [P8[1], P8[3], P8[5], P8[7]]; if (Math.max(...x) < 6 || Math.max(...y) < 6 || Math.min(...x) > cw - 6 || Math.min(...y) > chh - 6) css = null; }
+      parked = !css;
       if (!css) css = 'translate(8px,8px) scale(0.25)';
     }
     if (css !== lastCss) { box.style.transform = css; lastCss = css; }
@@ -611,7 +614,7 @@ export function initTV(ctx) {
     }
     const showVideo = world.tv.on && pstate === 'play' && switchT <= 0 && act;
     if (s) {
-      const want = showVideo ? holeMat : world.tv.mat;
+      const want = showVideo && (big || !parked) ? holeMat : world.tv.mat;
       if (s.material !== want) s.material = want;
       if (osdParent !== s) { osdParent && osdParent.remove(osd); s.add(osd); osdParent = s; }
       osd.visible = world.tv.on && osdT > 0 && act;

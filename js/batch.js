@@ -28,10 +28,11 @@ export function initBatch({ scene, renderer, shown, ready = () => true }) {
   const ids = new WeakMap(), idOf = o => { let i = ids.get(o); if (!i) ids.set(o, i = ++idN); return i; };
 
   /* ---------- الخامات ---------- */
+  // (نسخة 251) شاشة التلفزيون والسينما خرم شفاف (blending مختلف) والفيديو وراه: لو اتجمعت بتتقفل بلون أسود والصوت بس اللي بيطلع
   function matInfo(m) {
     let s = mats.get(m); if (s) return s;
     const std = m.type === 'MeshStandardMaterial';
-    const ok = (std || m.type === 'MeshLambertMaterial' || m.type === 'MeshBasicMaterial' || (m.type === 'MeshPhysicalMaterial' && !m.transmission)) && m.visible && !m.transparent && m.colorWrite && m.depthWrite && m.depthTest && !m.wireframe && !(m.alphaTest && !m.map) && !m.alphaHash && !m.polygonOffset && !m.displacementMap && !m.clippingPlanes;
+    const ok = (std || m.type === 'MeshLambertMaterial' || m.type === 'MeshBasicMaterial' || (m.type === 'MeshPhysicalMaterial' && !m.transmission)) && m.visible && !m.transparent && m.blending === THREE.NormalBlending && m.colorWrite && m.depthWrite && m.depthTest && !m.wireframe && !(m.alphaTest && !m.map) && !m.alphaHash && !m.polygonOffset && !m.displacementMap && !m.clippingPlanes;
     const flat = ok && !m.alphaTest && m.onBeforeCompile === noComp && !m.vertexColors && !MAPS.some(k => m[k] && !(k === 'envMap' && std && m[k] === scene.environment && scene.userData.shineK)) && m.color.r <= 1 && m.color.g <= 1 && m.color.b <= 1;
     // plain: خامة سادة. glow: سادة وبتنوّر من نفسها (لمبات الزينة والأباجورات). dull: لون بس من غير نور (نسخة 220)
     const dull = flat && m.type === 'MeshBasicMaterial', plain = dull || flat && std, glow = plain && !dull && emi(m) > 0;

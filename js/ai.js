@@ -12,6 +12,7 @@ if (typeof AbortSignal !== 'undefined' && !AbortSignal.any) AbortSignal.any = l 
 
 // الأول هو اللي بيرد، ولو حده خلص أو وقع بنجرّب اللي بعده. كل موديل ليه حد مجاني لوحده، وللعبة كلها مش لكل لاعب
 const MODELS = [['gemini-3.5-flash-lite', 'MINIMAL'], ['gemini-3.8-flash', 'LOW'], ['gemini-helium', 'MINIMAL']];   // (اتجرّبوا 29 ديسمبر: lite بيرد في ثانية لتلاتة، والأقوى منه زحمة على المجاني)
+const PLAIN = '\n\nUse very plain, neutral everyday words in "say" this time: no endearments, no prayers, no idioms, no body words.';   // للمحاولة التانية بعد رفض بالغلط
 const DAILY = 150, MAX = 200, KEEP = 12, SLOW = 11000;   // ردود اليوم للموبايل الواحد، وطول الرسالة، وفاكرين كام سطر، وآخر صبر على الرد
 const norm = s => String(s || '').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').toLowerCase();
 const pick = a => a[Math.random() * a.length | 0], sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -99,14 +100,14 @@ function brain(ctx) {
     for (let i = 0; i < L.length; again ? again = 0 : i++) {
       const [name, lvl] = L[i]; if (hot(name)) continue; const left = SLOW - (Date.now() - t0); if (left < 2500 && !tmo) break;
       try {
-        const m = getGenerativeModel(boot(), { model: name, safetySettings, systemInstruction: sys, generationConfig: { responseMimeType: 'application/json', responseSchema: schema, temperature: 1, maxOutputTokens: 900, thinkingConfig: { thinkingLevel: lvl } } }, { timeout: tmo || Math.min(left, !i ? 7500 : (cool[L[0][0]] || 0) > Date.now() + 5 * 6e4 ? 9000 : 4000) });
+        const m = getGenerativeModel(boot(), { model: name, safetySettings, systemInstruction: bad ? sys + PLAIN : sys, generationConfig: { responseMimeType: 'application/json', responseSchema: schema, temperature: 1, maxOutputTokens: 900, thinkingConfig: { thinkingLevel: lvl } } }, { timeout: tmo || Math.min(left, !i ? 7500 : (cool[L[0][0]] || 0) > Date.now() + 5 * 6e4 ? 9000 : 4000) });
         const r = await m.generateContent({ contents: turns }), txt = r.response.text(); if (!txt) throw new Error('empty ' + ((r.response.candidates || [])[0] || {}).finishReason);
         const o = JSON.parse(txt); if (typeof o.say !== 'string' || !o.say.trim()) throw new Error('shape');
         ctx.store.set('aiUse', { d: new Date().toDateString(), n: used() + 1 }); TR.push(`${name} ✓ ${Date.now() - t0}ms`); return o;
       } catch (e) {
         last = e; const st = e && e.customErrorData && e.customErrorData.status, c = String(e && (e.code || '')) + ' ' + String(e && e.message); TR.push(`${name} ${st || ''} ${Date.now() - t0}ms ${(c.match(/"?(quotaId|quotaValue|retryDelay|limit)"?: ?"?[^",}]+/g) || []).join(' ')} ${c.replace(/https?:\S+/g, '').slice(0, 200)}`);
         // «Candidate was blocked»: جوجل رفضت ردها هي (بتغلط كتير في العامية)، فبنجرّب تاني. «Response was blocked»: رفضت كلام اللاعب نفسه
-        if (/blocked|SAFETY|PROHIBITED/i.test(c) && !st) { bad++; B2.bad = 1; if (/Response was blocked/i.test(c)) throw Object.assign(e, { k: 'blocked' }); if (bad < 3) again = 1; continue; }
+        if (/blocked|SAFETY|PROHIBITED/i.test(c) && !st) { bad++; B2.bad = 1; if (/Response was blocked/i.test(c)) throw Object.assign(e, { k: 'blocked' }); if (bad > 2) break; again = 1; continue; }
         console.warn('ai', name, st || '', c.slice(0, 200));
         if (/OVERLOADED|overloaded/.test(c) || st === 503 || st === 500) { cool[name] = Date.now() + 15e3; continue; }   // زحمة عند جوجل، مش حدّنا إحنا
         if (st === 429) { chill(name, /per ?day|daily/i.test(c) ? nextReset() : Date.now() + 25e3); continue; }   // 15 رد في الدقيقة للعبة كلها
@@ -166,12 +167,14 @@ export function start(ctx) {
   }
   function show(a) {
     if (busy && ad && ad.id !== a.id) busy = 0; ad = a; ear.id = a.id; ear.f = x => { if (!ad) return; const h = hist(), l = h[h.length - 1], n = performance.now(); if (l && !l.me && l.x === x && n - l.t < 5000) return; h.push({ x, me: 0, t: n }); if (h.length > 24) h.splice(0, h.length - 24); row(x); };
-    el.setAttribute('aria-label', 'كلام مع ' + a.name); el.classList.remove('hide'); document.body.classList.add('aic-on'); sfx('pop'); a.hold && a.hold(9000); if (a.at && ctx.look) ctx.look(a.at());
+    el.setAttribute('aria-label', 'كلام مع ' + a.name); el.classList.remove('hide'); document.body.classList.add('aic-on'); sfx('pop'); a.hold && a.hold(9000); saw = null; see();
     if (a.id === 'try') { room(); trySay(); } else ctx.store.get('aiOk', 0) ? room() : consent();
   }
   function close() { if (!ad) return; const a = ad; wait(false); el.classList.add('hide'); document.body.classList.remove('aic-on'); document.activeElement && el.contains(document.activeElement) && document.activeElement.blur(); ear.id = ear.f = null; ad = null; busy = 0; a.hold && a.hold(600, 1); }
   // الشخصية مشيت أو نامت وانتو بتتكلموا
-  function tick() { if (!ad || busy) return; const w = ad.here(); if (w && noted !== ad.id + w) { noted = ad.id + w; row(w, false, 'note'); } if (!w) noted = ''; if (el.classList.contains('hide')) close(); }
+  // الكاميرا بتبين اللي بيتكلم، ولو اتحرّك بتلف معاه (إلا لو اللاعب بيلف الكاميرا بنفسه)
+  let saw = null; const see = soft => { const p = ad && ad.at && ctx.look && ad.at(); if (!p || (soft && saw && Math.hypot(p.x - saw.x, p.z - saw.z) < .7)) return; saw = { x: p.x, z: p.z }; ctx.look(p, soft); };
+  function tick() { if (!ad) return; see(1); if (busy) return; const w = ad.here(); if (w && noted !== ad.id + w) { noted = ad.id + w; row(w, false, 'note'); } if (!w) noted = ''; if (el.classList.contains('hide')) close(); }
 
   function care() {   // برّه اللعبة خالص. مبيتقالش فوق راس حد ومبيتبعتش لحد
     wait(false); const l = q('.chat-log'); if (!l) return; const d = document.createElement('div'); d.className = 'care';
@@ -200,7 +203,7 @@ export function start(ctx) {
     if (o.care === true) { care(); done(); return true; }
     if (a.here()) { done(); return true; }
     const say = clean(o.say), act = Object.prototype.hasOwnProperty.call(acts, o.act) ? o.act : null, fe = FE[o.feel];
-    wait(false); if (fe && a.feel) a.feel(fe); a.hold && a.hold(act ? 1500 : Math.min(7000, 2600 + say.length * 45), 1, fe);
+    wait(false); if (fe && a.feel) a.feel(fe); a.hold && a.hold(act ? 1500 : 17000, 1, fe); if (!act) see(1);
     busy = 0; foot(); await speak(a, say || '…'); if (act && !a.here()) setTimeout(() => { try { a.run(act); } catch (e) { console.warn('ai act', act, e); } }, 900); return true;
   }
   // من غير AI: الكلام الجاهز بتاع الشخصية
@@ -216,6 +219,7 @@ export function start(ctx) {
 
   el.addEventListener('pointerdown', e => e.stopPropagation()); el.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') close(); });
   el.addEventListener('click', e => { if (e.target.closest('[data-x]')) { sfx('click'); close(); } else if (e.target.closest('[data-ok]')) { sfx('click'); ctx.store.set('aiOk', Date.now()); room(); } });
+  let typT = 0; el.addEventListener('input', () => { const n = performance.now(); if (ad && !busy && n - typT > 5000) { typT = n; ad.hold && ad.hold(11000); } });   // بيكتب: يستناه
   el.addEventListener('submit', async e => { e.preventDefault(); const i = q('input'), v = i.value; if (!v.trim()) return; if (busy) return; i.value = ''; if (!(await send(v)) && q('input') && !q('input').value) q('input').value = v; });
   return { show, close, tick, get on() { return !!ad; }, send, _t: { scrub, harmful, system, brain: B, get ad() { return ad; } } };
 }

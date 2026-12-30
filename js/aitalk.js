@@ -1,6 +1,6 @@
 // 💬 الكلام مع الشخصيات بالـ AI (نسخة 238، طلب محمد: «تتكلمها شات وترد عليك اي رد… ترد وتتفاعل ب اي حاجه اقولهالها»)
 // الملف ده صغير وجوه اللعبة: بيعرف الميزة شغالة ولا لأ، وبيوصّل كلام الشخصية للشاشة. الشاشة نفسها والـ AI في ai.js، وبينزل أول مرة حد يفتح الكلام بس
-import { firebaseConfig, aiKey, aiLive } from './config.js?v=245';
+import { firebaseConfig, aiKey, aiLive } from './config.js?v=246';
 
 // اللي الشخصية بتقوله فوق راسها بيتكتب في شاشة الكلام كمان (id = مين فاتحين معاه)
 export const ear = { id: null, f: null };
@@ -12,7 +12,7 @@ export function initAiTalk(ctx) {
   let eu = false; try { eu = /^(Europe\/(?!Istanbul|Moscow|Kiev|Kyiv|Minsk|Belgrade|Sarajevo|Skopje|Tirane|Podgorica|Chisinau)|Atlantic\/(Reykjavik|Canary|Madeira|Azores|Faroe)|Asia\/(Nicosia|Famagusta))/.test(Intl.DateTimeFormat().resolvedOptions().timeZone || ''); } catch (e) { }
   const fake = () => !!(ctx.params.has('local') && ctx.params.has('aifake'));
   const on = () => ((!!aiKey && (aiLive || ctx.params.has('aitest')) && !eu) || fake()) && !ctx.off();
-  const load = () => mod || (mod = (window.__lazy ? window.__lazy('ai') : import('./ai.js?v=245')).catch(e => { mod = null; throw e; }));
+  const load = () => mod || (mod = (window.__lazy ? window.__lazy('ai') : import('./ai.js?v=246')).catch(e => { mod = null; throw e; }));
   const api = {
     on, get open() { return !!(ui && ui.on); }, id: () => ear.id,
     // زرار القايمة: «اكتبلها أي حاجة»

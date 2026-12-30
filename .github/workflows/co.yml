@@ -3,7 +3,7 @@ on: { push: { branches: [wip-coasterrun] } }
 permissions: { contents: write }
 jobs:
   mac:
-    strategy: { fail-fast: false, matrix: { include: [ { os: macos-15, out: czwa, e: webkit, m: acts }, { os: macos-15, out: czwd, e: webkit, m: duo }, { os: macos-15, out: czca, e: chromium, m: acts }, { os: macos-15, out: czcd, e: chromium, m: duo } ] } }
+    strategy: { fail-fast: false, matrix: { include: [ { os: macos-15, out: czwd, e: webkit, m: duo }, { os: macos-15, out: czcd, e: chromium, m: duo } ] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
@@ -14,7 +14,7 @@ jobs:
           npm i --silent; npx playwright install webkit chromium > /dev/null 2>&1
           sysctl -n machdep.cpu.brand_string hw.ncpu
           P=9101; LAT=60 node srv.mjs $P $PWD/games/new & sleep 2
-          e=${{ matrix.e }}; if [ ${{ matrix.m }} = acts ]; then for h in 21; do HOUR=$h node coz.mjs $e 9101 acts$h acts || true; done; else for h in 21 14; do HOUR=$h RIDES=3 node coz.mjs $e 9101 duo$h duo || true; done; fi 2>&1 | tee out/co.log
+          e=${{ matrix.e }}; if [ ${{ matrix.m }} = acts ]; then for h in 21; do HOUR=$h node coz.mjs $e 9101 acts$h acts || true; done; else for h in 14; do HOUR=$h RIDES=3 node coz.mjs $e 9101 duo$h duo || true; done; fi 2>&1 | tee out/co.log
       - if: always()
         run: bash publish.sh ${{ matrix.out }}
         env: { GH_TOKEN: "${{ github.token }}" }

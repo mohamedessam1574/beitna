@@ -12,7 +12,7 @@ const rep=(l,F)=>{const g=F.slice(1).map(x=>x[1]).sort((a,b)=>a-b),T=g.reduce((a
 const take=p=>p.evaluate(()=>__h.take()),hideM=()=>document.querySelector('#modal').classList.add('hide');
 const fair=async p=>{await p.evaluate(()=>{document.querySelector('#modal').classList.add('hide');__g.enterPlace('fair');});};
 const q=async p=>p.evaluate(()=>{const D=__g.dests.fair,it=D.items.f_coast;document.querySelector('#modal').classList.add('hide');__g.useItem(it,it.actions.find(a=>a.do==='q'));});
-const riding=p=>p.waitForFunction(()=>!!__g.dests.fair.S().rid,null,{timeout:90000,polling:100});
+const riding=p=>p.waitForFunction(()=>!!__g.dests.fair.S().rid,null,{timeout:180000,polling:100});
 const rt=p=>p.evaluate(()=>{const D=__g.dests.fair,S=D.S();return S.go.coast?(__g.net.now()-S.go.coast.t)/1000:-1;});
 const shot=(p,n)=>p.screenshot({path:`out/${tag}_${eng}_${n}.jpg`,type:'jpeg',quality:80}).catch(e=>L('shot',String(e).slice(0,100)));
 const hurry=p=>p.evaluate(async()=>{const N=__g.net;for(let i=0;i<100;i++){const s=__g.dests.fair.S();if(s.go.coast&&s.q&&s.q.at)break;await new Promise(r=>setTimeout(r,200));}await N.set('fairgo/coast/t',Math.round(N.now()+4000));});

@@ -88,24 +88,24 @@ export function initMaidTalk(ctx, S) {
   /* ---------------- اللي بيتقال لها ---------------- */
   const LINE = { hi: () => S.hour() < 12 ? 'صباح الخير يا دادة سعاد 👋' : 'مساء الخير يا دادة سعاد 👋', thanks: () => pick(['تسلم إيدك يا دادة ❤️', 'البيت بيلمع، شكرًا يا دادة 🌸']), how: () => 'عاملة إيه يا دادة؟', shout: () => ctx.myG() === 'f' ? 'إيه الشغل ده يا دادة؟! أنا مش عاجبني! 😠' : 'إيه الشغل ده يا دادة؟! مش عاجبني! 😠', sorry: () => 'حقك عليا يا دادة، متزعليش مني ❤️', cook: () => 'اعمليلنا لقمة حلوة لو سمحتي', clean: () => 'المطبخ محتاج يتنضّف لو سمحتي', sweep: () => 'الأرض محتاجة كنسة لو سمحتي', wash: () => 'اغسلي الهدوم لو سمحتي', iron: () => 'الهدوم محتاجة كوي لو سمحتي', baby: () => `خدي بالك من ${S.kid() || 'النونة'} شوية`, tea: () => 'كوباية شاي من إيدك يا دادة', rest: () => 'اقعدي ارتاحي شوية يا دادة', bye: () => 'روّحي بدري النهارده يا دادة' };
   const THX = new Map();
-  function act(k) {
+  function act(k, mute) {
     const u = uid(); if (S.praying()) return S.toast('دادة سعاد بتصلّي، دقايق وتخلّص 🤲');
-    if (k === 'story') { me('إيه أخبار سيد يا دادة؟'); setTimeout(story, 1100); return; }
-    me(LINE[k] ? LINE[k]() : ''); const go = () => {
+    if (k === 'story') { mute || me('إيه أخبار سيد يا دادة؟'); setTimeout(story, 1100); return; }
+    mute || me(LINE[k] ? LINE[k]() : ''); const go = () => {
       if (k === 'hi') { const first = !(D.day && D.day.d === day() && D.day.gr && D.day.gr[u]); net.set('maid2/day/gr/' + u, 1); attend(3200); sayAll([sad() ? 'أهلًا يا {n}…' : pick(S.hour() < 12 ? L.hi : L.hi2)], u); if (first && !sad()) ask(u, 3400); return; }
       if (k === 'thanks') { const n = (THX.get(u) || []).filter(t => now() - t < 3600e3); n.push(now()); THX.set(u, n); sayAll([pick(n.length > 2 ? L.thanks2 : L.thanks)], u); attend(4200, 'heart'); if (n.length <= 2) bump(sad() ? 1.6 : 1, 'thanks'); return; }
       if (k === 'shout') { const again = sad(); sayAll([pick(again ? L.shout2 : L.shout)], u); attend(6000, 'cry'); bump(-1.6, 'shout'); return; }
       if (k === 'sorry') { const was = mood() < -.3; sayAll([pick(was ? L.sorry : L.sorry0)], u); attend(4200, was ? 'heart' : null); if (was) bump(2.2, 'sorry'); return; }
       if (k === 'how') { sayAll([pick(sad() ? L.howsad : L.how)], u); attend(4000); return; }
       sayAll([pick(L[k] || L.clean)], u); req(k === 'sweep' ? 'sweep' : k, { u });
-    }; setTimeout(go, 1200);
+    }; setTimeout(go, mute ? 0 : 1200);
   }
 
   /* ---------------- القايمة: أربعة وبعدين المزيد ---------------- */
-  const A = (k, label) => ({ id: 'm:' + k, label, lf: 'maid' });
+  const A = (k, label) => ({ id: 'm:' + k, label, lf: 'maid' }), ai = () => S.aiLabel() ? [A('ai', S.aiLabel())] : [];
   function actions() {
     if (S.praying()) return [{ id: 'm:x', label: 'بتصلّي دلوقتي 🤲', lf: 'maid', disabled: true }]; const u = uid(), g = D.day && D.day.d === day() && D.day.gr && D.day.gr[u];
-    const kd = S.kidActs(); return [...kd, ...(sad() ? [A('sorry', 'متزعليش يا دادة ❤️')] : []), ...(!g ? [A('hi', S.hour() < 12 ? 'صباح الخير يا دادة 👋' : 'مساء الخير يا دادة 👋')] : []), ...(sad() || kd.length ? [] : [A('thanks', 'تسلم إيدك يا دادة 🌸')]), A('story', storyNew() ? 'إيه أخبار سيد؟ 💬' : 'حكاية سيد 💬'), A('work', 'عايزك في حاجة 🧺'), A('more', 'المزيد')];
+    const kd = S.kidActs(); return [...kd, ...ai(), ...(sad() ? [A('sorry', 'متزعليش يا دادة ❤️')] : []), ...(!g ? [A('hi', S.hour() < 12 ? 'صباح الخير يا دادة 👋' : 'مساء الخير يا دادة 👋')] : []), ...(sad() || kd.length ? [] : [A('thanks', 'تسلم إيدك يا دادة 🌸')]), A('story', storyNew() ? 'إيه أخبار سيد؟ 💬' : 'حكاية سيد 💬'), A('work', 'عايزك في حاجة 🧺'), A('more', 'المزيد')];
   }
   function sub(k) {
     if (k === 'work') return [A('cook', 'اعمليلنا أكلة 🍳'), A('sweep', 'اكنسي الأرض 🧹'), A('clean', 'نضّفي المطبخ 🧽'), A('iron', 'اكوي الهدوم 👕'), A('wash', 'اغسلي وانشري 🧺'), ...(ctx.baby() ? [A('baby', `خدي بالك من ${S.kid() || 'النونة'} 🍼`)] : [])];
@@ -114,13 +114,16 @@ export function initMaidTalk(ctx, S) {
   /* ---------------- لو كتبتولها في الشات ---------------- */
   const has = (t, r) => r.test(t);
   function chat(u, t) {   // عند اللي كاتب بس
-    if (u !== uid() || !S.present() || !/دادة|دادا|داده|سعاد/.test(t) || S.praying()) return;
-    const go = k => setTimeout(() => { S.quietMe = 1; act(k); }, 900);
+    if (u !== uid() || !S.present() || !/دادة|دادا|داده|سعاد/.test(t) || S.praying()) return; local(u, t);
+  }
+  // الرد الجاهز على كلام مكتوب: من الشات، ومن شاشة الكلام لو الـ AI مش شغال (ai.js)، وساعتها كلامه اتقال خلاص (mute)
+  function local(u, t, mute) {
+    const go = k => setTimeout(() => act(k, mute), mute ? 100 : 900);
     if (has(t, /افتكري|متنسيش|ما تنسيش|فكريني/)) { const x = t.replace(/يا\s*(دادة|دادا|داده)(\s*سعاد)?|سعاد|افتكري( إن)?|ما ?تنسيش( إن)?|فكريني( إن)?/g, '').trim().slice(0, 70); if (x) { net.set(`maid2/mem/${u}/note`, { x, d: day() }); return sayAll(['حاضر يا {n}، حفظتها ومش هنساها 😊'], u, 3000, 1000); } }
     if (has(t, /زعلان|آسف|اسف|حقك علي|متزعليش/)) return go('sorry'); if (has(t, /شكر|تسلم|ربنا يخليك|متشكر|بحبك/)) return go('thanks');
     if (has(t, /غبي|اخرس|زهقت منك|مبتفهميش|مش عاجبني|متخلفة|حمارة|روحي في داهية/)) return go('shout'); if (has(t, /سيد/)) return go('story'); if (has(t, /شاي/)) return go('tea'); if (has(t, /جعان|اطبخي|أكل|اكل|غدا|عشا/)) return go('cook'); if (has(t, /اكنسي|كنس|تراب/)) return go('sweep'); if (has(t, /نضفي|نضّفي|المطبخ|مواعين/)) return go('clean'); if (has(t, /اكوي|كوي/)) return go('iron'); if (has(t, /غسيل|اغسلي/)) return go('wash');
     if (has(t, /عاملة|عامله|أخبارك|اخبارك|ازيك|إزيك/)) return go('how'); if (has(t, /صباح|مساء|أهلا|اهلا|سلام|هاي/)) return go('hi'); if (has(t, /ارتاحي/)) return go('rest'); if (has(t, /روحي|روّحي|باي|تصبحي/)) return go('bye');
     sayAll([pick(['أيوه يا {n}، سامعاك(|)', 'تحت أمرك(|) يا (ابني|بنتي)', 'خير يا (حبيبي|حبيبتي)؟'])], u, 3000, 1000);
   }
-  return { set: v => { D = v || {}; }, data: () => D, mem, mood, sad, glad, bump, fx, act, actions, sub, chat, sayAll, story, storyNew, ask, TEA, L };
+  return { local, set: v => { D = v || {}; }, data: () => D, mem, mood, sad, glad, bump, fx, act, actions, sub, chat, sayAll, story, storyNew, ask, TEA, L };
 }

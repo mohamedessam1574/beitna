@@ -1,5 +1,5 @@
 // الأونلاين: Firebase Realtime Database + وضع تجربة من غير نت
-import { firebaseConfig } from './config.js?v=236';
+import { firebaseConfig } from './config.js?v=245';
 
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const online = !!firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith('PASTE');
@@ -94,7 +94,7 @@ const timed = D => {
 class FireNet {
   async init(note) {
     shortAuth();
-    const { app: { initializeApp }, auth, db } = await import('./fb.js?v=236');
+    const { app: { initializeApp }, auth, db } = await import('./fb.js?v=245');
     this.D = timed(db);
     const app = initializeApp(firebaseConfig);
     // ?fresh = هوية جديدة مؤقتة (للتجربة من نفس الجهاز كلاعب تاني)
@@ -203,6 +203,8 @@ class FireNet {
     const on = this.r(`players/${this.uid}/on`);
     D.onValue(D.ref(this.db, '.info/connected'), s => { if (s.val() === true) { D.onDisconnect(on).set(false); D.set(on, true); } });
     this.meRef = this.r(`players/${this.uid}`);
+    // الجهاز ده بيلعب بأنهي شخصية: القواعد بتحتاجها في الموافقة على مسح البيت (wipe.js)
+    D.set(this.r(`members/${this.aid ||= this.uid}/u`), this.uid).catch(() => { });
     this.W.ack = performance.now();
     // نبض كل 30 ثانية عشان الحالة تفضل أونلاين صح
     setInterval(() => { if (!document.hidden && !this.down) D.set(on, true); }, 30000);
@@ -218,7 +220,7 @@ class FireNet {
     D.onValue(cid, s => { seen = s.val(); check(); });
   }
   // عام
-  on(path, cb) { return this.D.onValue(this.r(path), s => cb(s.val())); }
+  on(path, cb, er) { return this.D.onValue(this.r(path), s => cb(s.val()), ...(er ? [er] : [])); }
   set(path, v) { return this.D.set(this.r(path), v ?? null); }
   update(path, obj) { return this.D.update(this.r(path), obj); }
   // (نسخة 179) لو النت قطع والعملية في السكة، المكتبة بتقول «فشلت» مع إن السيرفر ممكن يكون نفّذها. فبنعيدها، والسيرفر نفسه بيقولنا اتنفذت قبل كده ولا لأ:
@@ -243,7 +245,7 @@ class FireNet {
   }
   // اللاعبين والشات
   // والنت قاطع بنحفظ آخر حالة بس ونبعتها مرة واحدة لما يرجع، بدل ما كل خطوة تتكدّس وتتعاد عند حبيبك
-  me(state) { if (!this.meRef || this.out) return; if (this.down) { this.mq = { ...(this.mq || {}), ...state }; return; } this.track(this.D.update(this.meRef, { ...state, on: true, t: this.D.serverTimestamp() })); }
+  me(state) { if (!this.meRef || this.out || this.left) return; if (this.down) { this.mq = { ...(this.mq || {}), ...state }; return; } this.track(this.D.update(this.meRef, { ...state, on: true, t: this.D.serverTimestamp() })); }
   onPlayers(f) { this.D.onValue(this.r('players'), s => f(s.val() || {})); }
   chat(text, name, extra) { this.D.push(this.r('chat'), { uid: this.uid, name, text, t: this.D.serverTimestamp(), ...(extra || {}) }); }
   onChat(f) { const D = this.D; D.onChildAdded(D.query(this.r('chat'), D.limitToLast(60)), s => f(s.val())); }
@@ -255,6 +257,24 @@ class FireNet {
   // المايك اللايف: f(true/false) لما النت يوصل أو يقطع، و bye(path) بتخلي السيرفر يمسح المكان ده لو الموبايل اختفى
   onLink(f) { return this.D.onValue(this.D.ref(this.db, '.info/connected'), s => f(s.val() === true)); }
   bye(path) { this.D.onDisconnect(this.r(path)).remove(); }
+  /* ---- مسح البيت نهائي (wipe.js) ---- */
+  // نفس الوصلة بس على بيت تاني من بيوتي من غير ما أدخله (زرار المسح في كارت البيت)
+  at(code) { const o = Object.create(this), aid = this.aid || this.uid; o.code = code; o.aid = aid; o.uid = this.saved()[code] || aid; return o; }
+  link() { return this.D.set(this.r(`members/${this.aid}/u`), this.uid); }
+  // أول اسم للشخصية دي: بيتكتب مرة واحدة، فلو موجود السيرفر بيرفض وده عادي
+  async wipeWho(p) { if (!p.name || await this.once('who/' + this.uid)) return; await this.D.set(this.r('who/' + this.uid), { n: p.name, g: p.g }); }
+  wipeGo(ps) { return this.D.update(this.hr(this.code), { 'del/go': true, ...Object.fromEntries(ps.map(p => ['players/' + p, null])) }); }
+  // البيت، وبعده اللي متسجل عنه في لوحة التحكم. وبنلغي الأول أي حاجة السيرفر كان هيكتبها لما نقفل، عشان متفضلش وراه
+  async wipeKill(code) {
+    const D = this.D, no = () => { }, inn = this.code === code; if (inn) await D.onDisconnect(this.hr(code)).cancel().catch(no); await D.onDisconnect(this.t(`reg/${code}/${this.aid || this.uid}`)).cancel().catch(no);
+    try { await D.set(this.hr(code), null); } catch (e) { if (await this.read(code + '/meta/created') !== null) throw e; }   // حد سبقنا ومسحه
+    await Promise.all(['reg', 'gift', 'door'].map(k => D.set(this.t(`${k}/${code}`), null).catch(no)));
+  }
+  // البيت ده لسه موجود على السيرفر؟ true = اتمسح. ولو كلهم وافقوا والمسح وقف في النص بنكمّله. مع القواعد القديمة بترمي غلطة، يعني منعرفش
+  async gone(code) {
+    if (await this.read(code + '/meta/created') === null) return true;
+    let go = null; try { go = await this.read(code + '/del/go'); } catch { } if (go !== true) return false; await this.wipeKill(code); return true;
+  }
   // لوحة التحكم (gate.js): حاجات برّه البيت. er بيتنده لو القواعد مانعة أو لسه القديمة
   t(p) { return this.D.ref(this.db, p); }
   top(p, cb, er) { return this.D.onValue(this.t(p), s => cb(s.val()), er); }

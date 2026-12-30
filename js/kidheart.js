@@ -1,6 +1,7 @@
 // ❤️ إحساس الطفل (نسخة 186): بيعيط لسبب، بيضحكلكم، بيجري عليكم لما تدخلوا، وبيتكلم كلمة كلمة.
 // موبايل واحد بيقرر (نفس اللي بيحرّكه في kidlife.js)، والكلام بيوصل للاتنين في نفس اللحظة
-import { sfx } from './audio.js?v=236';
+import { sfx } from './audio.js?v=245';
+import { hear } from './aitalk.js?v=245';
 
 // الكلام على حسب السن بالشهور. أول ما يوصل للسن بيقولها لأول مرة وبتتسجل، وبعد كده بيستعملها في مكانها
 const WORDS = [
@@ -28,7 +29,7 @@ export function initKidHeart(ctx, B) {
   net.on('kidsay', v => { if (!v || v.id === said) return; said = v.id; if (now() - (v.t || 0) < 9000) show(v); });
   function speak(x, k = 'b') { const v = { id: Math.random().toString(36).slice(2, 8), x, k, t: now() }; said = v.id; show(v); net.set('kidsay', v); }
   function show(v) {
-    const c = B.char(); if (!c || !B.shown()) return; if (v.x) ctx.bubble(c, v.x); saidT = c.t;
+    const c = B.char(); if (!c || !B.shown()) return; if (v.x) { ctx.bubble(c, v.x); hear('kid', v.x); } saidT = c.t;
     if (v.k === 'l') { laughing = 2.6; if (M() < 10) sfx('giggle', { at: at() }); else sfx('kidLaugh', { at: at(), rate: rate() }); }
     else if (v.k === 'b' && M() < 30) sfx('babble', { at: at(), rate: rate(), vol: M() < 5 ? .6 : .9 });
   }
@@ -80,5 +81,5 @@ export function initKidHeart(ctx, B) {
   // وشها دلوقتي
   function mood() { if (laughing > 0) return 'laugh'; const c = B.char(), n = c && near(); if (c && c.t - saidT < 1.2 && c.t > saidT) return 'talk'; return n && n.d < 1.5 ? 'smile' : null; }
   const why = () => { const L = low(); return L.v < 38 ? WHY[L.k][fem() ? 0 : 1] : null; };
-  return { update, speak, mood, why, laugh: () => speak('', 'l'), arrived, wordCount: () => { const W = B.words(); return WORDS.filter(w => w[1] >= 9 && W[w[0]]).length; } };
+  return { update, speak, say, mood, why, laugh: () => speak('', 'l'), arrived, wordCount: () => { const W = B.words(); return WORDS.filter(w => w[1] >= 9 && W[w[0]]).length; } };
 }

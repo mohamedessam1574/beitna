@@ -24,7 +24,18 @@ node tools/release.mjs --check # لازم يقول ✓
   - `database.rules.json` فيه كلمة `ADMIN_UID` مكان رقم حساب صاحب اللعبة. متتنشرش كده: اللوحة نفسها بتديك القواعد ورقمك مكتوب فيها. أي تعديل في القواعد لازم يتنشر تاني من هناك.
   - بتسجّل عن كل لاعب آخر مرة بس، ومكتوبة في السياسة. ممنوع تسجّل أيام لعب حد من غير ما محمد يوافق على سطر ليها (2026-12-28). `day/{يوم}` عدد بس.
   - في القواعد، مقارنة رقم مش موجود (`null > now`) بترفض كل حاجة، فلازم `isNumber()` قبلها.
+  - لو نشر القواعد القديمة ونزلت نسخة قواعدها أجدد، اللوحة بتقوله «فيه قواعد جديدة» (بتجرّب تقرا `houses/AAAAAA/meta/created`).
   - لو غيّرت `admin/admin.js` أو `admin.css`، زوّد رقم `?v=` في `admin/index.html`.
+- كلام الشخصيات بالـ AI (نسخة 238): `js/aitalk.js` الزرار، و`js/ai.js` الشاشة والشخصيات والكلام مع Gemini (Firebase AI Logic، خطة Spark المجانية، من غير سيرفر).
+  - المفتاح `aiKey` في `js/config.js` هو مفتاح reCAPTCHA Enterprise بتاع App Check (مش سر). لو فاضي الميزة مختفية واللعبة زي ما هي. App Check على تطبيق Firebase لوحده اسمه `ai`. ممنوع يتعمله Enforce على Realtime Database: اللعبة هتقف.
+  - القواعد اللي مينفعش تتكسر مكتوبة أول `js/ai.js` (اللي بيطلع لجوجل، والحركات المسموحة، وكلام إيذاء النفس). أي تغيير في اللي بيتبعت لازم يتغير معاه كارت «الكلام مع الشخصيات» في السياسة بموافقة محمد.
+  - حدود المجاني للمشروع كله. لما تخلص بيرجع الكلام الجاهز. للتجربة على الجهاز: `?local&aifake` و`window.__aiFake`.
+  - مكتبة `vendor/firebase-ai/firebase-ai.js` متجمّعة بـ esbuild من `firebase/app` و`firebase/app-check` و`firebase/ai`.
+- مسح البيت نهائي (نسخة 237) في `js/wipe.js`: الزرار في الإعدادات وفي كارت البيت (`wipe.from`، بيشتغل من غير ما تدخل البيت بـ `net.at`)، لوحدك بيتمسح على طول، ومع حد لازم كل اللي فيه يوافقوا (`houses/{كود}/del`). المنع في القواعد:
+  - مفيش `.write` على البيت كله، بس على كل مكان لوحده (`$k`). أي مكان ليه قاعدة باسمه (زي `chat` أو `game`) لازم يبقى فيه `.write` بتاعه هو كمان.
+  - البيت بيتمسح بـ `del/go` بس، وده مبيتكتبش غير واللاعبين كلهم متشالين في نفس الكتابة، واللاعب مبيتشالش غير بموافقته (`del/ok`). فمتمسحش حد من `players` ولا اسمه من أي كود تاني.
+  - `members/{جهاز}/u` = الجهاز بيلعب بأنهي شخصية، و `who/{شخصية}` = أول اسم ليها (بيتكتب مرة واحدة).
+  - أي حاجة جديدة بتتحفظ عن بيت برّه `houses/{كود}` لازم تتمسح في `net.wipeKill`، وأي حاجة على الموبايل في `forget` (main.js).
 - سياسة اللعبة (الخصوصية والقواعد والحقوق) في `js/policy.js`: لو ميزة جديدة بتحفظ حاجة على السيرفر أو بتستخدم خدمة من برّه، عدّل الكارت بتاعها.
 
 ## Credits
@@ -47,7 +58,7 @@ node tools/release.mjs --check # لازم يقول ✓
 - Kitchen cutting board, knife, vegetables and how they are cut (v195): original, made in code for this game
 - Sink, plates, sponge and foam, washer, soap, clothes on the line, pegs, folding table, watering can and flower beds, grill, coals and meat, and how each chore works (v213): original, made in code for this game
 - Cinema films (v157), streamed from their official YouTube channels: Spring, Big Buck Bunny, Sintel, Charge, Wing It!, Sprite Fright © Blender Foundation / Blender Studio (CC BY, studio.blender.org). The posters in the game are our own drawings
-- Firebase JS SDK 10.12.2 in `vendor/firebase` (Apache License 2.0, © Google LLC)
+- Firebase JS SDK 10.12.2 in `vendor/firebase`, and 13.5.1 (app, app-check, ai) in `vendor/firebase-ai` for talking to the characters (Apache License 2.0, © Google LLC)
 - The horror night (`js/night*.js`, `js/flash.js`): the story, the old wing, the props and the 37 sounds `sounds/n_*.m4a` are original, made in code for this game. The woman and the people in the old photos (`textures/nt_*.webp`) are modified from the same Microsoft Rocketbox avatars (MIT License, © Microsoft)
 - Sounds: real recordings (CC0 / public domain, plus Oculus Audio Pack 01 by Oculus VR, LLC under CC BY 4.0). Full list in `sounds/CREDITS.md`
 - Live microphone (v170): peer-to-peer WebRTC; Google and Cloudflare public STUN; free public TURN relay by the Open Relay Project (metered.ca). Nothing is recorded

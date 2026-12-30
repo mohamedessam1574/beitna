@@ -3,8 +3,8 @@
 //   عاصفة برعد في الجو الحقيقي = ممكن يقطع شوية ويرجع لوحده، ومرة كل كام يوم بالكتير. والفاتورة المتأخرة زي ما هي (bills.js).
 // daily/power = null أو { st: 'trip', t, d: { ac, washer, micro, iron, dryer }, k: عدد المحاولات } أو { st: 'storm', t, until }. وآخر عاصفة قطعت في daily/powerlog.
 import * as THREE from 'three';
-import { VLight } from './lights.js?v=236';
-import { hash } from './sim.js?v=236';
+import { VLight } from './lights.js?v=245';
+import { hash } from './sim.js?v=245';
 
 const LOAD = { ac: 1900, washer: 2000, micro: 1300, iron: 1500, dryer: 1500, tv: 150, ps: 200, base: 300 }, LIMIT = 4600;
 const NM = { ac: 'التكييف', washer: 'الغسالة', micro: 'الميكروويف', iron: 'المكواة', dryer: 'الاستشوار' };

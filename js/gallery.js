@@ -2,9 +2,9 @@
 // اللي يوقّع 9 من 12 بياخد دبدوب يمشي بيه في الملاهي، ويقدر يدّيه لحبيبه.
 //   kb = 'g|x|y|رقم الطلقة|وقتها|وقّع إيه'      fairteddy/{uid} = t
 import * as THREE from 'three';
-import { Kit, SOLID } from './venue.js?v=244';
-import { ckUI, ckCam } from './ckui.js?v=244';
-import { UP, S as S1, clamp, fwd, left, at, spine, head, arm, faceSet, faceOff } from './duorig.js?v=244';
+import { Kit, SOLID } from './venue.js?v=247';
+import { ckUI, ckCam } from './ckui.js?v=247';
+import { UP, S as S1, clamp, fwd, left, at, spine, head, arm, faceSet, faceOff } from './duorig.js?v=247';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), N = 12, WIN = 9, FLY = .16, AREA = 1e7, SPAN = 3.0, DZ = -1.06;
 // [ارتفاع الرف، السرعة، المسافة، العدد، نص الطول، دايرة الضربة]
 const ROW = [[1.605, .34, .60, 5, .105, .125], [1.20, -.46, .75, 4, .085, .10]];

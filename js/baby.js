@@ -1,21 +1,21 @@
 // النونة: الطلب ← الحمل ← الولادة ← الاسم ← الرعاية والكبر
 import * as THREE from 'three';
-import { sfx, musicBoxNote } from './audio.js?v=244';
-import { initLull } from './lull.js?v=244';
-import { initKidBath } from './kidbath.js?v=244';
-import { initKidSkill } from './kidskill.js?v=244';
-import { initKidChore } from './kidchore.js?v=244';
-import { initKidBike } from './kidbike.js?v=244';
-import { makeBed, BED, STORIES } from './bedtime.js?v=244';
-import { addBody } from './bodies.js?v=244';
-import { loadGLB, onGLB } from './avatar.js?v=244';
-import { KidBody } from './kidmove.js?v=244';
-import { genesOf, monthsOf, heightOf, heightCm, teethOf } from './kidmesh.js?v=244';
-import { initKidHeart } from './kidheart.js?v=244';
-import { initKidPlay } from './kidplay.js?v=244';
-import { initKidOut } from './kidout.js?v=244';
-import { initKidLife } from './kidlife.js?v=244';
-import { initKidGuest } from './kidguest.js?v=244';
+import { sfx, musicBoxNote } from './audio.js?v=247';
+import { initLull } from './lull.js?v=247';
+import { initKidBath } from './kidbath.js?v=247';
+import { initKidSkill } from './kidskill.js?v=247';
+import { initKidChore } from './kidchore.js?v=247';
+import { initKidBike } from './kidbike.js?v=247';
+import { makeBed, BED, STORIES } from './bedtime.js?v=247';
+import { addBody } from './bodies.js?v=247';
+import { loadGLB, onGLB } from './avatar.js?v=247';
+import { KidBody } from './kidmove.js?v=247';
+import { genesOf, monthsOf, heightOf, heightCm, teethOf } from './kidmesh.js?v=247';
+import { initKidHeart } from './kidheart.js?v=247';
+import { initKidPlay } from './kidplay.js?v=247';
+import { initKidOut } from './kidout.js?v=247';
+import { initKidLife } from './kidlife.js?v=247';
+import { initKidGuest } from './kidguest.js?v=247';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NAMES = { f: ['ليلى', 'مريم', 'فريدة', 'حور', 'جنى', 'ملك', 'سلمى', 'كارما'], m: ['ياسين', 'آدم', 'يوسف', 'عمر', 'مالك', 'زين', 'سليم', 'حمزة'] };
@@ -470,7 +470,7 @@ export function initBaby(ctx) {
   function aiAd() {
     const M = () => monthsOf(ageDays()), fem = b.g === 'f', free = () => !b.holder && !b.bed && !b.seat && !b.tub && !b.sk && !b.bk && !(b.napUntil > now()) && life.hand == null && !['infant', 'crawl'].includes(stageOf()) && !kg.isGuest() && !mg.isGuest(), mode = (m, d) => life.publish([{ a: 'do', m, d, f: 'laugh' }]);
     return {
-      id: 'kid', kind: 'kid', name: nm(), g: b.g, get who() { return { months: M(), kf: fem }; }, shy: [g2('مش فاهم، نلعب؟', 'مش فاهمة، نلعب؟'), g2('أنا عايز ألعب!', 'أنا عايزة ألعب!')],
+      id: 'kid', at: () => ent, kind: 'kid', name: nm(), g: b.g, get who() { return { months: M(), kf: fem }; }, shy: [g2('مش فاهم، نلعب؟', 'مش فاهمة، نلعب؟'), g2('أنا عايز ألعب!', 'أنا عايزة ألعب!')],
       hint: `(كلّم${them()}|كلّمي${them()}) عن أي حاجة: اللعب، الأكل، أو (قول|قولي) ل${them()} (ترقص|ترقص)`.replace('(ترقص|ترقص)', fem ? 'ترقص' : 'يرقص'),
       here: () => !ent || b.stage !== 'baby' || !shown || out.on ? `${nm()} مش هنا دلوقتي` : b.napUntil > now() ? `${nm()} نايم${fem ? 'ة' : ''} 😴` : '',
       babble: () => M() < 18,

@@ -1,7 +1,7 @@
 // 📜 سياسة اللعبة (طلب محمد: «عاوز اضيف سياسه اللعبه تكون باسمي ورابط الانستا بتاعي بس شكلها منظم وحلو»)
 // بتتفتح من أول شاشة ومن ✨ ← الإعدادات. الكلام هنا لازم يفضل زي اللي اللعبة بتعمله فعلًا:
 // لو زوّدت حاجة بتتحفظ على السيرفر، أو زرار بيمسح، أو خدمة من برّه، عدّل الكارت بتاعها وتاريخ DATE.
-import { aiLive } from './config.js?v=244';
+import { aiLive } from './config.js?v=247';
 const NAME = 'محمد عصام', IG = 'xo_mohamed_essam', DATE = 'ديسمبر 2026';
 
 const svg = d => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;

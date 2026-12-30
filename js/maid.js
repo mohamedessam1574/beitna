@@ -5,13 +5,13 @@
 // اللي بيحرّكها جهاز واحد بس وبيبعت خطوتها في 'maidai' (كل حركة من وقت بدايتها)، والتاني بيمشّيها نفس المشوار. ولو قفل، التاني بيكمّل:
 // شغل النهارده متسجل في maid2/day فمحدش بيعيده. الحركات في maidact.js والكلام في maidtalk.js.
 import * as THREE from 'three';
-import { didHouse, HOUSE } from './sim.js?v=244';
-import { face } from './face.js?v=244';
-import { DISHES } from './kitchen.js?v=244';
-import { initMaidAct, HOOK } from './maidact.js?v=244';
-import { initMaidTalk } from './maidtalk.js?v=244';
-import { hear } from './aitalk.js?v=244';
-import * as CH from './maidchore.js?v=244';
+import { didHouse, HOUSE } from './sim.js?v=247';
+import { face } from './face.js?v=247';
+import { DISHES } from './kitchen.js?v=247';
+import { initMaidAct, HOOK } from './maidact.js?v=247';
+import { initMaidTalk } from './maidtalk.js?v=247';
+import { hear } from './aitalk.js?v=247';
+import * as CH from './maidchore.js?v=247';
 
 const NAME = 'دادة سعاد';
 const DAY_PRICE = 80, MONTH_PRICE = 1500;
@@ -122,7 +122,7 @@ export function initMaid(ctx) {
   const DOING = { sweep: 'بتكنسي', mop: 'بتمسحي الأرض', iron: 'بتكوي', wipe: 'بتلمّعي التراب', cook: 'واقفة على البوتاجاز', sit: 'قاعدة ترتاحي', offer: 'بتقدّمي شاي', cdish: 'بتغسلي المواعين', cwash: 'بتشغّلي الغسالة', cline: 'بتنشري الغسيل' };
   let felt = 0, doing = '';
   const aiAd = {
-    id: 'maid', kind: 'maid', name: NAME, g: 'f', get who() { return { ch: (TK.data().sd || {}).ch || 0 }; },
+    id: 'maid', at: () => char && char.pos, kind: 'maid', name: NAME, g: 'f', get who() { return { ch: (TK.data().sd || {}).ch || 0 }; },
     hint: '(قوللها|قوليلها) أي حاجة: (تحكيلها|تحكيلها) يومك، (تهزر|تهزري) معاها، أو (تطلب|تطلبي) شاي أو أكل',
     here: () => !present() || !atHome() ? `${NAME} مش هنا دلوقتي` : AI && AI.act === 'pray' ? `${NAME} بتصلّي، دقايق وتخلّص 🤲` : '',
     facts: () => { const L = [], p = (H && H.p) || 0, b = (H && H.b) || 0, m = TK.mem(uid()); L.push('انتي في بيتهم بتشتغلي' + (doing ? `، وكنتي ${doing}` : '')); if (p > 0) L.push('في مواعين مش مغسولة'); if (b >= 2) L.push('الزبالة عايزة تتشال'); if (table) L.push('في أكل جاهز على السفرة'); if (TK.sad()) L.push('انتي زعلانة من حد زعّق فيكي قبل كده ولسه متصالحتيش'); else if (TK.glad()) L.push('مبسوطة النهارده عشان شكروكي'); if (quiet()) L.push('في حد نايم في البيت، فبتوطّي صوتك'); if (tired >= 2) L.push('تعبانة من الشغل شوية'); if (m.tea !== undefined) L.push(`شايه ${TK.TEA[m.tea]}`); if (m.note && !m.note.done) L.push(`طلب منك تفتكري: ${m.note.x}`); return L; },

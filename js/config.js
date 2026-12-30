@@ -12,4 +12,4 @@ export const firebaseConfig = {
 // مفتاح reCAPTCHA Enterprise لكلام الشخصيات بالـ AI (js/ai.js). مش سر، بيبقى ظاهر في الموقع. فاضي = الميزة مقفولة واللعبة زي ما هي
 export const aiKey = "6LeLk1MuAAAAAFAApXDQH5Mby3U1h-s772weFelt";
 // false = ظاهرة بس للي يفتح اللينك وآخره ?aitest (تجربة قبل ما تظهر للكل)
-export const aiLive = false;
+export const aiLive = true;

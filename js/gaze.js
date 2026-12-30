@@ -1,7 +1,8 @@
 // 👀 البص (نسخة 189): اللي قاعد كان بيفضل باصص في الأرض طول الوقت، حتى قدام التلفزيون أو وهو بيكلّم حد.
 // دلوقتي الراس والرقبة بيبصوا للتلفزيون أو للي قدامه بهدوء، ومن غير هدف بيبص قدامه. أي حركة تانية بتحرّك الراس بنفسها ليها الأولوية.
 import * as THREE from 'three';
-import { eachBody } from './bodies.js?v=249';
+import { neckOnly } from './body.js?v=250';
+import { eachBody } from './bodies.js?v=250';
 
 const SIT = new Set(['sit', 'watch', 'dine']), clamp = THREE.MathUtils.clamp;
 const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion();
@@ -46,7 +47,7 @@ export function initGaze(ctx) {
       const e = Math.min(1, dt * 3.2); z.y += (y - z.y) * e; z.p += (p - z.p) * e;
       d.set(Math.sin(c.yaw + z.y) * Math.cos(z.p), Math.sin(z.p), Math.cos(c.yaw + z.y) * Math.cos(z.p));
       // الرقبة تاخد تلت اللفة والراس الباقي
-      const nk = h.parent; (c._undo || (c._undo = [])).push(nk, nk.quaternion.clone(), h, h.quaternion.clone()); bend(nk, .35 * z.w); nk.updateMatrixWorld(true); h.matrixWorld.decompose(hp, qh, sc); f.copy(FW).applyQuaternion(qh); bend(h, z.w); level(h, z.w, TOP); h.updateMatrixWorld(true);
+      const nk = h.parent; neckOnly(c, () => bend(nk, .35 * z.w)); (c._undo || (c._undo = [])).push(h, h.quaternion.clone()); h.matrixWorld.decompose(hp, qh, sc); f.copy(FW).applyQuaternion(qh); bend(h, z.w); level(h, z.w, TOP); h.updateMatrixWorld(true);
     }
   }
   function bend(b, k) {

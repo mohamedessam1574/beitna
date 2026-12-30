@@ -3,11 +3,12 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character, gateStep } from './character.js?v=249';
-import { skinFace } from './face.js?v=249';
-import { lookModel } from './looks.js?v=249';
-import { dressGar } from './garments.js?v=249';
-import { clearArm, clearIdleArms, seatFeet, sitDown, standUp, risePose, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface, stride } from './body.js?v=249';
+import { Character, gateStep } from './character.js?v=250';
+import { skinFace } from './face.js?v=250';
+import { lookModel } from './looks.js?v=250';
+import { dressGar } from './garments.js?v=250';
+import { clearArm, clearIdleArms, seatFeet, sitDown, standUp, risePose, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface } from './body.js?v=250';
+import { gait } from './gait.js?v=250';
 
 // شخصيات واقعية (Quaternius Universal Base Characters - CC0) + الكرتونية القديمة
 export const MODELS = {
@@ -137,6 +138,14 @@ function dressRb(ch, m, name) {
     mt.userData.own = 1;
     o.material = mt;
   });
+}
+
+// المشية كانت ناقصة لقطة بين آخرها وأولها، فالرجل بتنط مرة كل خطوتين (نسخة 250)
+const LONGG = /galab|abaya|evening/;   // هدوم طويلة: خطوة أقصر
+function closed(c) {
+  if (c._cl) return c._cl; const f = 1 / 30, d = c.duration + f, n = c.clone(); n.duration = d;
+  n.tracks.forEach(t => { const k = t.getValueSize(), N = t.times.length; if (N < 2 || t.times[N - 1] > d - f * .5) return; const T = new Float32Array(N + 1), W = new Float32Array((N + 1) * k); T.set(t.times); T[N] = d; for (let i = 0; i < N * k; i++) W[i] = t.values[i]; for (let i = 0; i < k; i++) W[N * k + i] = t.values[i]; t.times = T; t.values = W; });
+  return (c._cl = n);
 }
 
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
@@ -332,7 +341,7 @@ export class Avatar extends Character {
     this.holder.add(m); this.model = m;
     if (this.rb) try { skinFace(this); lookModel(m, 1); } catch (e) { console.warn('look', e); }
     this.mixer = new THREE.AnimationMixer(m);
-    this.clips = {}; (clips || g.animations).forEach(c => (this.clips[c.name] = c));
+    this.clips = {}; (clips || g.animations).forEach(c => (this.clips[c.name] = this.rb && c.name === 'walk' ? closed(c) : c));
     this.actions = {}; this.cur = null; this.armA = null; this._armOn = false; this.armBones = null; this._lb = null;
     // العضم المتخزّن من الموديل القديم لازم يتمسح، وإلا الإيدين بتروح لمكان الموديل القديم (ورا الشخصية)
     this.legBones = null; this.legIKB = null; this._kn = undefined; this._cb = null; this._pfChest = undefined; this._kb = null; this._kbM = null; this._hb = null; this._hbM = null; this._tvHand = undefined;
@@ -540,7 +549,7 @@ export class Avatar extends Character {
     const A = this.legIKB || (this.legIKB = (() => { if (!this.model) return null; const b = {}; this.model.traverse(o => { if (o.isBone) b[o.name] = o; }); const g = s => [b[`Bip01_${s}_Thigh`], b[`Bip01_${s}_Calf`], b[`Bip01_${s}_Foot`]]; return b.Bip01_L_Thigh ? { L: g('L'), R: g('R') } : null; })());
     if (!A) return false;
     const [u, f, h] = A[side];
-    this.root.updateMatrixWorld(true);
+    if (!this._ikFast) this.root.updateMatrixWorld(true);
     const H = u.getWorldPosition(_HP), K = f.getWorldPosition(_KP), F = h.getWorldPosition(_FP);
     const L1 = H.distanceTo(K), L2 = K.distanceTo(F);
     const d = _D.subVectors(T, H), D = THREE.MathUtils.clamp(d.length(), .05, L1 + L2 - .003); d.normalize();
@@ -586,19 +595,21 @@ export class Avatar extends Character {
   update(dt) {
     if (this.fallback) return super.update(dt);
     this.t += dt;
+    if (this._undoC) { const D = this._undoC; for (let i = D.length - 2; i >= 0; i -= 2) D[i].position.copy(D[i + 1]); this._undoC = null; }
     if (this._undo) { const U = this._undo; for (let i = U.length - 2; i >= 0; i -= 2) U[i].quaternion.copy(U[i + 1]); this._undo = null; if (this._undoP) { this._undoP[0].position.copy(this._undoP[1]); this._undoP = null; } }   // تعديلات gaze.js للقطة اللي فاتت بس
     // الحركة على الطريق
     if (this.mode === 'walk' && this.path.length) {
       const p = this.root.position, tgt = this.path[0];
       const dx = tgt.x - p.x, dz = tgt.y - p.z, d = Math.hypot(dx, dz); this._halt = this.rb && this.path.length === 1 && d < .36;   // آخر خطوة: بيهدّي ويضم رجليه بدل ما رجله تدخل في اللي واقف قدامه (نسخة 189)
-      const step = this.speed * (this._spk || 1) * dt * (this._halt ? .72 : 1);
+      if (this.t - (this._pt || 0) > .25) this._pv = .25; this._pt = this.t; this._pv = Math.min(1, this._pv + dt * 4.5);   // بيبدأ يمشي في خطوة، مش بسرعته كلها من أول لحظة
+      const step = this.speed * (this._spk || 1) * dt * (this.rb ? this._pv : 1) * (this._halt ? .72 : 1);
       if (d <= step) {
         p.x = tgt.x; p.z = tgt.y; this.path.shift();
         if (!this.path.length) { this.mode = 'idle'; const f = this.onArrive; this.onArrive = null; f && f(); }
       } else { this.targetYaw = Math.atan2(dx, dz); gateStep(this, p, p.x + dx / d * step, p.z + dz / d * step, dt); }
     }
     let dy = this.targetYaw - this.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
-    this.yaw += dy * Math.min(1, dt * 10);
+    this.yaw += this.rb && !this.pose ? THREE.MathUtils.clamp(dy * 10, -8.5, 8.5) * Math.min(dt, Math.abs(dy) > .85 ? 1 : .1) : dy * Math.min(1, dt * 10);   // اللفة الكبيرة بتاخد وقتها
     this.root.rotation.y = this.yaw;
 
     let mode = this.mode;
@@ -625,7 +636,7 @@ export class Avatar extends Character {
     let str = 0;
     if (this.rb && dt > 0) {
       const P = this.root.position, o = this._wp || (this._wp = { x: P.x, z: P.z, v: 2.1 }), d = Math.hypot(P.x - o.x, P.z - o.z);
-      if (mode === 'walk') { if (d < .6) o.v += (THREE.MathUtils.clamp(d / dt, .6, 3.6) - o.v) * Math.min(1, dt * 7); str = 1 + .2 * THREE.MathUtils.clamp((o.v - .9) / 1.1, 0, 1.25); str *= this.strideMul || 1; }   // strideMul: خطوة أقصر (دادة سعاد)
+      if (mode === 'walk') { if (d < .6) o.v += (THREE.MathUtils.clamp(d / dt, .6, 3.6) - o.v) * Math.min(1, dt * 7); str = 1 + .2 * THREE.MathUtils.clamp((o.v - .9) / 1.1, 0, 1.25); str *= (this.strideMul || 1) * (this._gar && LONGG.test(this._gar.real) ? .86 : 1); }   // strideMul: خطوة أقصر (دادة سعاد)
       else o.v = 1.8;
       o.x = P.x; o.z = P.z;
     }
@@ -669,7 +680,7 @@ export class Avatar extends Character {
     if (mode === 'scared') { const h = Math.max(0, 1 - this._mt / .5); B.position.y = Math.abs(Math.sin(this._mt * 9)) * .2 * h; B.rotation.z = Math.sin(this.t * 25) * (.012 + .05 * h); if (this.rb && !this.noFx) this.fright(); }
     if (mode === 'wet') { B.rotation.z = Math.sin(this.t * 40) * .014; if (this.rb && !this.noFx) this.shiver(); }
     if (mode === 'slip') { if (this.rb) this.slipFall(); else B.position.y = .05; }
-    if (str && str !== 1 && mode === 'walk' && !this._halt) { B.position.y -= .03 * (str - 1); stride(this, str); }
+    if (str && str !== 1 && mode === 'walk' && !this._halt) B.position.y -= .03 * (str - 1);
     if (this._ease && this._ease.up) {
       const e = this._ease, P = this.root.position;
       if (this.pose || LYING.has(mode) || mode === 'slip' || Math.hypot(P.x - e.wx, P.z - e.wz) > 2.4 || (!SEATED.has(mode) && !standUp(this, e, dt))) this._ease = null;
@@ -685,6 +696,7 @@ export class Avatar extends Character {
       }
     }
     this.nudge();
+    if (this.rb && this.model && !this.pose && !this._ease && !this.noGait && this.root.visible && (mode === 'walk' || mode === 'idle' || mode === 'hand') && !this._bedPose && !this._care && clip !== 'crouch' && clip !== 'pick-up') gait(this, dt, mode === 'walk' && !this._halt ? str : 0); else this._gt = null;
     this.blob.visible = !['sleep', 'lie', 'nap'].includes(mode) && this.root.position.y < .1;
   }
 }

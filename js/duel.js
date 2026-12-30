@@ -1,9 +1,9 @@
 // ✊✋✌️ ألعابكم بإيديكم (نسخة 222، طلب محمد): XO بالقلم على ورقة فوق السفرة، وحجرة ورقة مقص وضربة الكف وإنتوا واقفين قصاد بعض.
 // سجل واحد في game (زي versus.js القديم)، وكل موبايل بيعمل نفس الحركة على نفس الجسم. اللعب مع الكمبيوتر فاضل في versus.js.
 import * as THREE from 'three';
-import { sfx } from './audio.js?v=249';
-import { ckCss } from './ckcss.js?v=249';
-import { UP, clamp, S as S1, mix, angd, fwd, left, at, spine, head, look, arm, faceSet, faceOff } from './duorig.js?v=249';
+import { sfx } from './audio.js?v=250';
+import { ckCss } from './ckcss.js?v=250';
+import { UP, clamp, S as S1, mix, angd, fwd, left, at, spine, head, look, arm, faceSet, faceOff } from './duorig.js?v=250';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), ZA = V(0, 0, 1), _q = new THREE.Quaternion();
 const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];

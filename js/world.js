@@ -1,13 +1,13 @@
 import * as THREE from 'three';
-import { mkTank, mkFountain } from './wish.js?v=249';
+import { mkTank, mkFountain } from './wish.js?v=250';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as T from './textures.js?v=249';
-import { sinkTop } from './sink.js?v=249';
-import { hobTop, HOB } from './hob.js?v=249';
-import { makeLine, foldTable } from './cloth.js?v=249';
-import { washerObj } from './wash.js?v=249';
-import { flowerBed } from './garden.js?v=249';
-import { bbqObj } from './bbq.js?v=249';
+import * as T from './textures.js?v=250';
+import { sinkTop } from './sink.js?v=250';
+import { hobTop, HOB } from './hob.js?v=250';
+import { makeLine, foldTable } from './cloth.js?v=250';
+import { washerObj } from './wash.js?v=250';
+import { flowerBed } from './garden.js?v=250';
+import { bbqObj } from './bbq.js?v=250';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -727,7 +727,7 @@ export function buildWorld(scene, grid) {
   add(F.flowerBed(2, .9, 4), -8.5, 9.5, 0, [2, .9]);
   add(F.bench(), 5.2, 10.5, Math.PI, [1.6, .55], {
     id: 'bench', name: 'الدكة 🌳', actions: [{ id: 'sit', label: 'اقعد' }],
-    spots: [{ ax: -.4, az: .75, px: -.4, pz: -.02, py: .47 }, { ax: .4, az: .75, px: .4, pz: -.02, py: .47 }],
+    spots: [{ ax: -.4, az: .75, px: -.4, pz: -.09, py: .47 }, { ax: .4, az: .75, px: .4, pz: -.09, py: .47 }],
   });
   [[-5, 15.6], [-3, 15.6], [-5.2, 9]].forEach(([x, z]) => { const l = add(F.lampPost(), x, z, 0, [.3, .3]); world.lamps.push({ shade: l.userData.shade, pos: [x, 2.7, z], outdoor: true }); });
   // بطانية على النجيلة: تناموا عليها وتتفرجوا على النجوم بالليل
@@ -955,7 +955,7 @@ function placeShopItem0(world, id) {
   }
   if (id === 'car' && world.loadProp) {
     const g = new THREE.Group();
-import('./car.js?v=249').then(m => { const c = world.myCar = m.buildCar({ color: '#8f1d22' }); g.add(c.root); world.dressCar && world.dressCar(); world.lookCar && world.lookCar(); c.root.traverse(o => { if (o.isMesh) { o.userData.item = 'car'; world.pickables.push(o); } }); });   // عربيتكم الحقيقية (نسخة 154)
+import('./car.js?v=250').then(m => { const c = world.myCar = m.buildCar({ color: '#8f1d22' }); g.add(c.root); world.dressCar && world.dressCar(); world.lookCar && world.lookCar(); c.root.traverse(o => { if (o.isMesh) { o.userData.item = 'car'; world.pickables.push(o); } }); });   // عربيتكم الحقيقية (نسخة 154)
     box(g, 1.7, .02, 3.6, M('#333'), 0, 0, 0, false).visible = false;
     add(g, 12.3, 12.8, Math.PI, [2.1, 4.9], { id: 'car', name: 'العربية 🚗', actions: [{ id: 'drive', label: 'اركب 🚗' }, { id: 'garage', label: 'الجراج' }], spots: [{ ax: 1.4, az: 0, px: .4, pz: -.1, py: .3, ry: 0 }] });
     return;

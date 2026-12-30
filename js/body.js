@@ -55,7 +55,7 @@ function measureFeet(c) {
     const q = f.getWorldQuaternion(Q()).premultiply(rq), toe = B(c, `${s}_Toe0`), d = toe ? toe.getWorldPosition(V()).sub(f.getWorldPosition(V())).applyQuaternion(rq) : V().set(0, 0, 1);
     q.premultiply(Q().setFromAxisAngle(UP, -Math.atan2(d.x, d.z)));
     const at = f.getWorldPosition(V()).sub(c.model.getWorldPosition(V())).applyQuaternion(rq);
-    out[s] = { q, h: f.getWorldPosition(V()).y - ry, x: at.x, z: at.z };
+    out[s] = { q, h: f.getWorldPosition(V()).y - ry, x: at.x, z: at.z, th: toe ? toe.getWorldPosition(V()).y - ry : .02 };
   }
   mix.stopAllAction(); mix.uncacheRoot(c.model);
   return (feetCache[key] = out);
@@ -67,6 +67,16 @@ export function B(c, n) {
 }
 const shape = c => { B(c, 'Pelvis'); return c._shape !== undefined ? c._shape : (c._shape = measure(c)); };
 const feet = c => { B(c, 'Pelvis'); return c._feet !== undefined ? c._feet : (c._feet = measureFeet(c)); };
+
+// الرقبة بتلف والكتاف (والإيدين معاها) ثابتين: عضم الكتف متعلّق في الرقبة، فالإيد كانت بتطلع من على الرجل أو من على الحاجة كل ما الراس تلف (نسخة 250)
+const _cM = [new THREE.Matrix4(), new THREE.Matrix4()], _cI = new THREE.Matrix4(), _cS = new THREE.Vector3();
+export function neckOnly(c, turn) {
+  const nk = B(c, 'Neck'), C = [B(c, 'L_Clavicle'), B(c, 'R_Clavicle')]; if (!nk) return; const on = C[0] && C[1] && C[0].parent === nk;
+  if (on) { nk.updateWorldMatrix(true, true); C.forEach((b, i) => _cM[i].copy(b.matrixWorld)); }
+  const U = c._undo || (c._undo = []); U.push(nk, nk.quaternion.clone()); turn(nk); nk.updateMatrixWorld(true);
+  if (on) { _cI.copy(nk.matrixWorld).invert(); const D = c._undoC || (c._undoC = []); C.forEach((b, i) => { U.push(b, b.quaternion.clone()); D.push(b, b.position.clone()); _cM[i].premultiply(_cI).decompose(b.position, b.quaternion, _cS); b.updateMatrixWorld(true); }); }
+}
+export const feetOf = c => feet(c);
 
 /* ---------- النقطة دي جوه الجسم؟ ---------- */
 const _i = {}, _l = V(), _w = V(), _best = V();
@@ -344,8 +354,8 @@ export function restHands(c, seat = {}, dt = .016, wt = 1) {   // wt: قد إي�
         T.copy(arm); T.y += .035; if (T.distanceTo(sh) > reach) T.sub(sh).setLength(reach).add(sh);
         fd.copy(fw).addScaledVector(UP, -.12); pm.copy(UP).negate(); pole.copy(lf).multiplyScalar(sg * .5).addScaledVector(fw, -1);
       } else if (lap > .001) {                                   // الإيدين على بعض في الحجر
-        const a = onThigh(c, S, 'L', .3, V(), .04), b = onThigh(c, S, 'R', .3, V(), .04), m = a.lerp(b, .5);
-        m.addScaledVector(lf, sg * .085).addScaledVector(fw, s === 'L' ? .02 : .0); m.y += (s === 'L' ? .045 : .01) + (c._skirt || 0);
+        const a = onThigh(c, S, 'L', .34, V(), .022), b = onThigh(c, S, 'R', .34, V(), .022), m = a.lerp(b, .5);
+        m.addScaledVector(lf, sg * .085).addScaledVector(fw, s === 'L' ? .02 : .0); m.y += (s === 'L' ? .034 : 0) + (c._skirt || 0);
         if (m.distanceTo(sh) > reach) m.sub(sh).setLength(reach).add(sh);
         T.lerp(m, lap); fd.lerp(V().copy(lf).multiplyScalar(-sg).addScaledVector(fw, .55).addScaledVector(UP, -.12), lap); pm.lerp(V().copy(UP).negate(), lap);
       }

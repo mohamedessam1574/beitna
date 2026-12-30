@@ -66,6 +66,35 @@ export function initThief(ctx) {
     b.add(g); return g;
   }
   function mesh(geo, mat, parent, x = 0, y = 0, z = 0) { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.castShadow = true; parent.add(o); o.userData.item = 'thief'; world.pickables.push(o); return o; }
+  // هدومه: قماش أسود من فوق لتحت، والدراعات بكم وجوانتي مش جلد غامق
+  function knitBody(mt) {
+    const o = mt.onBeforeCompile, k = mt.customProgramCacheKey, k0 = k && k !== THREE.Material.prototype.customProgramCacheKey ? k.call(mt) : '';
+    mt.color.set('#fff');
+    mt.onBeforeCompile = (sh, r) => { o && o.call(mt, sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      { float q = dot(diffuseColor.rgb, vec3(.33)); diffuseColor.rgb = vec3(.024, .025, .03) + vec3(.06, .062, .07) * smoothstep(.0, .5, q); }`); };
+    mt.customProgramCacheKey = () => k0 + 'thiefB'; mt.needsUpdate = true;
+  }
+  function balaclava(c) {
+    let hd = null; c.model.traverse(o => { if (o.isSkinnedMesh && /head/i.test(o.material.name)) hd = o; }); if (!hd) return;
+    const S = hd.skeleton, at = n => { const i = S.bones.findIndex(b => b.name === n); return i < 0 ? null : new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().copy(S.boneInverses[i]).invert()); };
+    const L = at('Bip01_LEye'), R = at('Bip01_REye'); if (!L || !R) return;
+    const E = L.clone().add(R).multiplyScalar(.5), w = Math.abs(L.x - R.x) / .07;
+    const mt = new THREE.MeshStandardMaterial({ color: '#2b2d33', roughness: 1, side: THREE.DoubleSide });
+    mt.onBeforeCompile = sh => {
+      sh.uniforms.uEy = { value: new THREE.Vector4(E.x, E.y, E.z, w) };
+      sh.vertexShader = 'varying vec3 vBp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvBp = position; transformed += normalize(normal) * .0055;');
+      sh.fragmentShader = 'varying vec3 vBp; uniform vec4 uEy;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+        vec2 eq = vec2(vBp.x - uEy.x, vBp.z - uEy.z - .003) / uEy.w; float ed = pow(abs(eq.x) / .064, 3.0) + pow(abs(eq.y) / .0235, 3.0);
+        if (vBp.y < uEy.y + .055 && ed < 1.0) discard;
+        float rb = .5 + .5 * sin(vBp.x * 1500.0), rw = .5 + .5 * sin(vBp.z * 1100.0); diffuseColor.rgb *= .62 + .55 * rb * rw + (vBp.y < uEy.y + .055 && ed < 2.1 ? .5 : 0.0);`);
+    };
+    mt.customProgramCacheKey = () => 'thiefMask';
+    // رقبته تحت حرف القناع سودا برضو
+    const hm = hd.material, o = hm.onBeforeCompile, k = hm.customProgramCacheKey, k0 = k && k !== THREE.Material.prototype.customProgramCacheKey ? k.call(hm) : '';
+    hm.onBeforeCompile = (sh, r) => { o && o.call(hm, sh, r); sh.uniforms.uEz = { value: E.z - .09 }; sh.vertexShader = 'varying float vBz;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvBz = position.z;'); sh.fragmentShader = 'varying float vBz; uniform float uEz;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nif (vBz < uEz) diffuseColor.rgb = vec3(.024, .025, .03);'); };
+    hm.customProgramCacheKey = () => k0 + 'thiefN'; hm.needsUpdate = true;
+    const m = new THREE.SkinnedMesh(hd.geometry, mt); m.bind(S, hd.bindMatrix); m.position.copy(hd.position); m.quaternion.copy(hd.quaternion); m.scale.copy(hd.scale); m.frustumCulled = false; m.castShadow = false; m.userData.item = 'thief'; hd.parent.add(m); world.pickables.push(m);
+  }
   function dress(c) {
     // الهدوم كلها غامقة: هودي وبنطلون وجزمة سودا، والإيدين بقت جوانتي
     c.model.traverse(o => {
@@ -75,20 +104,10 @@ export function initThief(ctx) {
       o.material = o.material.clone();
       o.material.color.set(/head/i.test(n) ? '#2a2a2e' : '#3a3b42');
       o.material.roughness = .95;
+      if (/head/i.test(n)) o.material.color.set('#fff'); else knitBody(o.material);
     });
-    // قناع (بلاكلافا) بفتحة للعينين
-    const h = boneFrame(c, 'Bip01_Head');
-    if (h) {
-      const knit = M('#141416', { roughness: 1 });
-      const mask = mesh(new THREE.SphereGeometry(1, 24, 18), knit, h, 0, .05, -.023); mask.scale.set(.128, .2, .18);
-      const band = mesh(new THREE.BoxGeometry(.15, .042, .03), M('#c99572', { roughness: .8 }), h, 0, .105, .147);
-      band.castShadow = false;
-      [-1, 1].forEach(s => {
-        const e = mesh(new THREE.SphereGeometry(.019, 12, 10), M('#f4f1ea', { roughness: .4 }), h, s * .036, .106, .158); e.scale.z = .6; e.castShadow = false;
-        mesh(new THREE.SphereGeometry(.01, 10, 8), M('#111', { roughness: .3 }), h, s * .036, .104, .168).castShadow = false;
-      });
-      const rim = mesh(new THREE.TorusGeometry(1, .18, 8, 24), knit, h, 0, .2, -.03); rim.scale.set(.118, .116, .16); rim.rotation.x = Math.PI / 2;
-    }
+    // قناع صوف على راسه نفسها بفتحة للعينين، فعينيه الحقيقية هي اللي باينة (نسخة 250)
+    balaclava(c);
     // الشوال على ضهره وعليه علامة الفلوس
     const sp = boneFrame(c, 'Bip01_Spine2');
     if (sp) {

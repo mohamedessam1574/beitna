@@ -1,7 +1,7 @@
 // 😨 مدير الرعب: بيختار الخضّة ووقتها ومين يشوفها. هدوء، وبعدين صوت، وبعدين حاجة تتحرك، والخضّات الكبيرة قليلة ومش في نفس المكان.
 // صاحب الليلة بيختار ويبعت حدث «sc»، وكل جهاز بينفّذ اللي يخصه. حاجات (الصور، المراية، المانيكانات) كل جهاز بيعملها لوحده.
 import * as THREE from 'three';
-import * as TX from './nightsay.js?v=249';
+import * as TX from './nightsay.js?v=250';
 
 const PI = Math.PI, V3 = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), rn = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
 

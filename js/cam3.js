@@ -3,7 +3,7 @@
 // بتحسب كل لقطة مكانها من الأول (مفيش تراكم)، وبتقرّب قبل ما حيطة أو دولاب ييجوا بينها وبين اللاعب، فمبتعدّيش من حيطة.
 // الكاميرا اللي من فوق وكل كاميرات اللقطات القريبة زي ما هي: main.js بيشغّل دي بس لما محدش تاني ماسك الكاميرا.
 import * as THREE from 'three';
-import { makeBoxes } from './cambox.js?v=251';
+import { makeBoxes } from './cambox.js?v=252';
 
 const PI = Math.PI, H = 2.6, DH = 2.04, R = .2;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), ease = (r, dt) => 1 - Math.exp(-r * dt);

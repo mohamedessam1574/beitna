@@ -2,8 +2,10 @@
 // الضيوف بيتكلموا بالعامية المصرية، بيقعدوا في الصالة، تعملهم شاي أو تقدّملهم أكل من اللي طبختوه،
 // وبيعلّقوا على نضافة البيت والأكل، وكل ضيف بيمشي بانطباع حلو أو وحش. كله متزامن أونلاين.
 import * as THREE from 'three';
-import { dock } from './doorstack.js?v=251';
-import { hear } from './aitalk.js?v=251';
+import { dock } from './doorstack.js?v=252';
+import { voiceLevel } from './audio.js?v=252';
+import { face } from './face.js?v=252';
+import { hear } from './aitalk.js?v=252';
 
 const PORCH = [[-4.35, 7.65], [-3.6, 7.85]];
 const STREET = [-4, 17.2];
@@ -715,6 +717,7 @@ export function initGuests(ctx) {
       c.root.visible = vis;
       if (!vis) { g.tag.el.style.display = 'none'; ctx.holdProp && ctx.holdProp(c, null); return; }
       c.update(dt);
+      const vl = voiceLevel('guest' + g.i); if (vl !== null) g.vo = .5; if (g.vo > 0) { g.vo -= dt; face(c, { jaw: vl === null ? 0 : .02 + vl * .34, smile: .3 }, dt); }   // بيتكلم بصوت
       // لو اتضرب بمخدة بيتزق لورا شوية
       if (c._pfHit && c.lean) { const k = (performance.now() - c._pfHit) / 1000; if (k > .9) c._pfHit = 0; else { const a = Math.sin(Math.min(1, k / .12) * Math.PI / 2) * Math.exp(-k * 3.5) * .5; try { c.lean('Bip01_Spine1', c._pfDir, a * .6); c.lean('Bip01_Head', c._pfDir, a); } catch { } } }
       const it = world.items[g.id]; if (it) { it.x = c.pos.x; it.z = c.pos.z; }

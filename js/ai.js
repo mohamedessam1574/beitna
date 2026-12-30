@@ -6,6 +6,7 @@
 //  3) كلام إيذاء النفس مبيتلعبش بيه: كارت برّه الشخصية برقم مساعدة، والكلام مبيتبعتش
 //  4) App Check على تطبيق Firebase لوحده باسم «ai»، عشان الداتابيز بتاعة اللعبة متتأثرش بيه خالص
 import { initializeApp, initializeAppCheck, getToken, ReCaptchaEnterpriseProvider, getAI, getGenerativeModel, GoogleAIBackend, Schema } from '../vendor/firebase-ai/firebase-ai.js';
+import { voiceOut, voiceClip, voiceStop } from './audio.js?v=252';
 
 // موبايلات قديمة (آيفون قبل 17.4 وأندرويد قبل كروم 116) مفيهاش AbortSignal.any، ومكتبة جوجل بتستخدمها من غير ما تتأكد
 if (typeof AbortSignal !== 'undefined' && !AbortSignal.any) AbortSignal.any = l => { const c = new AbortController(); for (const s of l) { if (s.aborted) { c.abort(s.reason); break; } s.addEventListener('abort', () => c.abort(s.reason), { once: true, signal: c.signal }); } return c.signal; };
@@ -118,7 +119,27 @@ function brain(ctx) {
     }
     throw Object.assign(last || new Error('none'), { k: why() || 'net' });
   }
-  const B2 = { ask, why, used, warm, tr: [] }; return B2;
+  // الصوت حتة حتة: on(Float32) لكل حتة. بيرجّع true لو اتقال، وfalse لو مفيش صوت (خلص النهارده أو اتأخر)
+  async function tts(kind, text, fe, on, stop) {
+    const [voiceName, sty] = VOX[kind], style = sty + (VFEEL[fe] || ''), t0 = Date.now(); if (dead) return false;
+    for (const name of TTS) {
+      if (hot(name) || stop.aborted || Date.now() - t0 > 5000) continue; const ac2 = new AbortController(), end = () => ac2.abort(); stop.addEventListener('abort', end); let got = 0, odd = null, late = setTimeout(end, name.includes('2.5') ? 9000 : 4500);
+      try {
+        const m = getGenerativeModel(boot(), { model: name, generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } } } }, { timeout: 25000 });
+        const r = await m.generateContentStream([/3\.8/.test(name) ? { type: 'text', text, speechMetadata: { style } } : { text: `Say this in natural spoken Egyptian Arabic (Cairo), as a ${style}:\n${text}` }], { signal: ac2.signal });
+        for await (const c of r.stream) for (const p of (((c.candidates || [])[0] || {}).content || {}).parts || []) if (p.inlineData) {
+          if (stop.aborted) return !!got; if (!got) clearTimeout(late); let u = b64(p.inlineData.data); if (u[0] === 82 && u[1] === 73 && u[2] === 70 && u[3] === 70) u = u.subarray(44); if (odd !== null) { const w = new Uint8Array(u.length + 1); w[0] = odd; w.set(u, 1); u = w; odd = null; } if (u.length & 1) { odd = u[u.length - 1]; u = u.subarray(0, -1); }
+          const d = new DataView(u.buffer, u.byteOffset, u.length), f = new Float32Array(u.length >> 1); for (let i = 0; i < f.length; i++) f[i] = d.getInt16(i * 2, true) / 32768; if (!got) B2.tv.push(`${name} ✓ ${Date.now() - t0}ms`); got += f.length; on(f);
+        }
+        if (got) return true; B2.tv.push(name + ' empty');
+      } catch (e) {
+        const st = e && e.customErrorData && e.customErrorData.status, c = String(e && e.message); B2.tv.push(`${name} ${st || ''} ${Date.now() - t0}ms ${c.replace(/https?:\S+/g, '').slice(0, 90)}`); if (got) return true; if (stop.aborted) return false;
+        if (st === 429) chill(name, /per ?day|daily/i.test(c + JSON.stringify(e.customErrorData || '')) ? nextReset() : Date.now() + 25e3); else if (st === 400 || st === 404) gone.add(name); else if (st === 401 || st === 403) { dead = c.slice(0, 120); return false; } else cool[name] = Date.now() + 6e4;
+      } finally { clearTimeout(late); stop.removeEventListener('abort', end); }
+    }
+    return false;
+  }
+  const B2 = { ask, why, used, warm, tts, tr: [], tv: [] }; return B2;
 }
 
 // للتجربة بس (?local&aitest=momM…): شخصية من غير بيت، عشان نقرا ردودها ونظبطها
@@ -129,8 +150,36 @@ export function sample(kind, ctx) {
     acts: () => k === 'maid' ? { tea: 'تعملي شاي وتجيبيهوله', cook: 'تطبخي أكلة للبيت', sweep: 'تكنسي الأرض', rest: 'تقعدي ترتاحي شوية', bye: 'تروّحي بيتك دلوقتي وتخلّصي يومك (بس لو قالك روّحي)' } : k === 'kid' ? { come: 'تجري على اللاعب وترفع إيدك', dance: 'ترقص', clap: 'تسقف وتضحك', jump: 'تتنطط', ball: 'تلعب بالكورة' } : guest };
 }
 
+/* ================= الصوت (نسخة 252، طلب محمد: «يتكلموا بصوت بالعامية وحقيقي») =================
+   جوجل بتقول رد الشخصية بصوت مصري. المجاني 3 في الدقيقة و10 في اليوم لكل موديل، وللعبة كلها، فبنلف على الأربعة (حوالي 40 رد في اليوم).
+   لما يخلصوا: الرد بيتكتب ومعاه كلمة قصيرة متسجلة بنفس الصوت (sounds/v_*.m4a). الأسامي مبتتبعتش هنا كمان: بتتبدّل بـ «يا ابني» وأخواتها */
+const TTS = ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts', 'gemini-3.1-flash-tts-preview', 'gemini-2.5-flash-preview-tts'];
+const VOX = {   // الصوت، وطريقة الكلام. صوت دادة سعاد محمد اللي اختاره
+  maid: ['Gacrux', 'warm older Egyptian woman from Cairo chatting at home, relaxed, slightly tired, smiling'], momM: ['Sulafat', 'confident, lively Egyptian mother from Cairo, witty, a little bossy, warm'],
+  momF: ['Vindemiatrix', 'gentle, tender Egyptian mother from Cairo, soft and caring'], dadM: ['Algenib', 'calm elderly Egyptian father from Cairo, few words, deep and dry humour'], dadF: ['Charon', 'dignified, warm older Egyptian man from Cairo, storyteller'],
+  friendM: ['Puck', 'young Egyptian guy from Cairo joking with a friend, casual, energetic'], friendF: ['Laomedeia', 'young cheerful Egyptian woman from Cairo, excited, chatty'], neighbor: ['Autonoe', 'chatty, curious middle-aged Egyptian woman from Cairo gossiping warmly'],
+  uncle: ['Charon', 'jolly old Egyptian uncle from Cairo telling funny stories'], kid: ['Leda', 'tiny playful Egyptian child, high sweet childish voice'],
+};
+const VFEEL = { glad: ', happy and smiling', touch: ', moved and tender', hurt: ', hurt and quiet, a little sad', forgive: ', softened and forgiving' };
+const BANK = {maid: [[0.1, 1.33], [1.68, 0.75], [4.13, 1.65], [6.03, 1.72], [8.0, 2.06], [10.31, 2.22], [12.78, 0.84]], kid: [[0.1, 0.69], [1.04, 1.1], [3.4, 0.86], [4.51, 1.33], [6.09, 1.36], [7.7, 1.41], [9.36, 0.46]], momM: [[0.1, 1.11], [1.46, 0.79], [3.71, 2.31], [6.27, 0.9], [7.42, 1.49], [9.16, 1.9], [11.31, 1.56]], dadM: [[0.1, 2.06], [2.41, 1.1], [5.18, 1.4], [6.83, 2.76], [9.84, 2.01], [12.1, 2.04], [14.39, 1.87]], momF: [[0.1, 1.08], [1.43, 0.85], [4.06, 1.44], [5.75, 0.91], [6.91, 1.46], [8.62, 1.79], [10.66, 1.97]], dadF: [[0.1, 1.32], [1.67, 0.79], [4.13, 1.01], [5.39, 2.23], [7.87, 1.23], [9.35, 2.03], [11.63, 1.51]], friendF: [[0.1, 1.14], [1.49, 0.6], [3.68, 2.29], [6.22, 1.17], [7.64, 1.64], [9.53, 1.57], [11.35, 1.82]], friendM: [[0.1, 1.19], [1.54, 0.6], [3.3, 2.06], [5.61, 2.1], [7.96, 2.07], [10.28, 1.83], [12.36, 2.48]], neighbor: [[0.1, 1.13], [1.48, 0.73], [3.84, 1.21], [5.3, 1.1], [6.65, 2.41], [9.31, 1.68], [11.24, 1.57]]};
+const BK = ['hi', 'hm', 'glad', 'touch', 'hurt', 'forgive', 'act'];
+// كلام الصوت: من غير إيموجي ولا أسامي
+export function spoken(t, kind, f) {
+  const call = kind === 'kid' ? (f ? 'يا ماما' : 'يا بابا') : kind === 'friendM' || kind === 'friendF' ? (f ? 'يا حبيبتي' : 'يا صاحبي') : f ? 'يا بنتي' : 'يا ابني', o = kind === 'kid' ? (f ? 'بابا' : 'ماما') : f ? 'جوزك' : 'مراتك';
+  t = String(t).replace(/https?:\S+/g, '').replace(/[0-9٠-٩][0-9٠-٩\s-]{6,}/g, '').replace(/يا\s*\{n\}/g, call).replace(/\{o\}/g, o).replace(/\{k\}/g, kind === 'kid' ? '' : 'النونة').replace(/\{[^}]*\}?/g, '').replace(/[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}\uFE0F\u200D*_#`"«»[\]<>]/gu, '');
+  return t.replace(new RegExp(`(${call})([،,\\s]+${call})+`, 'g'), '$1').replace(/\s+([،؟!.])/g, '$1').replace(/\s+/g, ' ').trim().slice(0, 230);
+}
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const MU = 255, muEnc = x => { const s = x < 0 ? 128 : 0; return s | Math.min(127, Math.round(Math.log(1 + MU * Math.min(1, Math.abs(x))) / Math.log(1 + MU) * 127)); }, muDec = b => (b & 128 ? -1 : 1) * (Math.pow(1 + MU, (b & 127) / 127) - 1) / MU;
+// الموبايل التاني بيسمع نفس التسجيل: بيتصغّر لـ 12 ألف عينة في الثانية وبايت لكل عينة
+function pack(P) { let n = 0; for (const p of P) n += p.length; const m = n >> 1, u = new Uint8Array(m), A = new Float32Array(n); let o = 0; for (const p of P) { A.set(p, o); o += p.length; } for (let i = 0; i < m; i++) u[i] = muEnc((A[i * 2] + A[i * 2 + 1]) / 2); let s = ''; for (let i = 0; i < m; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s); }
+export function hearFar(v) {   // اللي جاي من الموبايل التاني
+  const at = { x: +v.x || 0, z: +v.z || 0 }, id = String(v.i || '').slice(0, 12), k = String(v.k || ''); if (typeof v.b === 'number') { const c = BANK[k === 'uncle' ? 'dadF' : k]; return c && c[v.b] && voiceClip(id, 'v_' + (k === 'uncle' ? 'dadF' : k), ...c[v.b], at); }
+  if (typeof v.a !== 'string' || v.a.length > 5e5) return; let u; try { u = b64(v.a); } catch { return; } const o = voiceOut(id, at); if (!o) return; const f = new Float32Array(u.length); for (let i = 0; i < f.length; i++) f[i] = muDec(u[i]); o.push(f, 12000); o.done(); return o;
+}
+
 /* ================= الشاشة ================= */
-const CSS = `.aic{z-index:29}.aic .chat-head>div{display:flex;align-items:center;gap:9px;min-width:0}.aic .av{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#ffefd0;font-size:20px}.aic .nm{min-width:0;line-height:1.3}.aic .nm b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aic .nm small{display:block;font-size:12px;font-weight:600;color:var(--muted)}
+const CSS = `.aic{z-index:29}.aic .vo{flex:none;width:44px;height:44px;margin:-4px 6px -4px auto;border:0;border-radius:50%;background:#f4ebe0;font-size:19px;line-height:1}.aic .chat-head>div{display:flex;align-items:center;gap:9px;min-width:0}.aic .av{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#ffefd0;font-size:20px}.aic .nm{min-width:0;line-height:1.3}.aic .nm b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aic .nm small{display:block;font-size:12px;font-weight:600;color:var(--muted)}
 .aic .chat-form{grid-template-columns:1fr auto}.aic .m.note{align-self:center;max-width:94%;background:none;color:var(--muted);font-size:13px;font-weight:600;text-align:center;padding:2px 8px}.aic .m.wait i{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:50%;background:currentColor;opacity:.35;animation:typDot 1.2s infinite}.aic .m.wait i:nth-child(2){animation-delay:.2s}.aic .m.wait i:nth-child(3){animation-delay:.4s}
 .aic .aif{margin:0;padding:0 14px calc(8px + 0px);font-size:11.5px;line-height:1.5;font-weight:600;color:var(--muted);text-align:center}
 .aic .ok{flex:1;min-height:0;overflow-y:auto;padding:14px 16px;font-weight:600;font-size:14.5px;line-height:1.75;color:var(--ink)}.aic .ok h3{margin:0 0 6px;font-size:17px;font-weight:800}.aic .ok ul{margin:0 0 10px;padding:0 18px 0 0}.aic .ok li{margin:4px 0}.aic .okb{flex:none;display:grid;grid-template-columns:1fr auto;gap:8px;padding:10px 12px 12px;border-top:1px solid var(--line)}.aic .okb .btn{width:auto;margin:0;min-height:48px}.aic .okb .no{padding:0 18px;border:0;background:#efe5da;color:var(--ink);border-radius:14px;font:700 15px Cairo,system-ui,sans-serif}.aic .ok small{display:block;margin-top:10px;font-size:11.5px;font-weight:600;color:var(--muted)}.aic .ok small a{color:inherit}
@@ -148,12 +197,22 @@ export function start(ctx) {
   const names = () => [[ctx.myName(), 'n'], [ctx.mateName(), 'o'], [ctx.kidName(), 'k']].filter(x => x[0]).sort((a, b) => b[0].length - a[0].length);
   const fill = t => t.replace(/\{n\}/g, ctx.myName() || '').replace(/\{o\}/g, ctx.mateName() || (f() ? 'جوزك' : 'مراتك')).replace(/\{k\}/g, ctx.kidName() || 'النونة').replace(/\{[^}]*\}?/g, '').replace(/[\u064B-\u0650\u0652]/g, '').replace(/,(?=\s|$)/g, '،').replace(/ی/g, 'ي').replace(/ک/g, 'ك').replace(/(^|\s)يا\s+يا(?=\s)/g, '$1يا').replace(/\s+([،؟!.])/g, '$1').replace(/\s+/g, ' ');
   const hist = () => { let h = H.get(ad.id); if (!h) H.set(ad.id, h = []); return h; };
-  const mode = () => ctx.fake ? '' : B.why();
+  const mode = () => ctx.fake ? '' : B.why(), vOn = () => !!ctx.store.get('aiVo', 1);
+  // صوت الرد: من جوجل، ولو خلص المجاني كلمة قصيرة متسجلة. واللي معاه في المكان بيسمعها هي هي
+  let vAb = null; const hush = () => { if (vAb) { vAb.abort(); vAb = null; } voiceStop(); };
+  async function voice(a, raw, act, fe, first) {
+    hush(); if (!VOX[a.kind] || a.id === 'try' && !ctx.params.has('vo')) return; const ab = vAb = new AbortController(), pos = a.pos || a.at || (() => null), t = spoken(raw, a.kind, f()), P = [], bk = a.kind === 'uncle' ? 'dadF' : a.kind, far = ctx.far && ctx.far(), on = vOn();
+    if (!on && !far) return; let o = null, ok = false; const p0 = () => { const p = pos(); return p ? { x: +p.x.toFixed(1), z: +p.z.toFixed(1) } : {}; };
+    if (t && !(act && t.length < 4)) try { ok = await (ctx.fake ? window.__aiVoice || (async () => false) : B.tts)(a.kind, t, fe, x => { if (ab.signal.aborted) return; if (far) P.push(x); if (on) { o = o || voiceOut(a.id, pos); o && o.push(x, 24000); } }, ab.signal); } catch (e) { console.warn('ai voice', e); }
+    if (ctx.params.has('aitest')) row(`[تجربة] صوت · ${B.tv.splice(0).join(' ‖ ')}`, false, 'note'); o && o.done(); if (ab.signal.aborted) return;
+    if (ok) { if (far) far({ i: a.id, k: a.kind, ...p0(), a: pack(P) }); return; }
+    const b = BK.indexOf(act ? 'act' : fe || (first ? 'hi' : 'hm')); if (on) voiceClip(a.id, 'v_' + bk, ...BANK[bk][b], pos); if (far) far({ i: a.id, k: a.kind, ...p0(), b });
+  }
 
   function row(x, me, cls) { const l = q('.chat-log'); if (!l) return null; const d = document.createElement('div'); d.className = 'm' + (me ? ' me' : '') + (cls ? ' ' + cls : ''); d.textContent = x; l.insertBefore(d, waitEl && waitEl.parentNode === l && !me ? waitEl : null); l.scrollTop = l.scrollHeight; return d; }
   function wait(on) { if (waitEl) { waitEl.remove(); waitEl = null; } if (on && q('.chat-log')) { const d = row('', false, 'wait'); d.innerHTML = '<i></i><i></i><i></i>'; d.setAttribute('aria-label', 'بيكتب'); waitEl = d; } }
   function foot() { const e = q('.aif'); if (!e) return; const m = mode(); e.textContent = m === 'quota' ? 'الذكاء الاصطناعي خلّص ردود النهارده، والرد دلوقتي من كلام جاهز. بيرجع بكرة.' : m === 'busy' ? g2('زحمة على الذكاء الاصطناعي، والرد دلوقتي من كلام جاهز. (جرّب|جرّبي) بعد دقيقة.') : m === 'dead' ? 'الذكاء الاصطناعي مش شغال على الموبايل ده دلوقتي، والرد من كلام جاهز.' : g2('الرد ذكاء اصطناعي من جوجل. متكتب(ش|يش) حاجة خاصة.'); }
-  const head = () => `<div class="chat-head"><div><span class="av">${ad.kind === 'kid' ? (ad.who.kf ? '👧' : '👦') : ICON[ad.kind] || '🙂'}</span><span class="nm"><b>${esc(ad.name)}</b><small>شخصية في اللعبة</small></span></div><button type="button" class="x close" data-x aria-label="اقفل الكلام">✕ قفل</button></div>`;
+  const head = () => `<div class="chat-head"><div><span class="av">${ad.kind === 'kid' ? (ad.who.kf ? '👧' : '👦') : ICON[ad.kind] || '🙂'}</span><span class="nm"><b>${esc(ad.name)}</b><small>شخصية في اللعبة</small></span></div><button type="button" class="vo" data-vo aria-pressed="${vOn()}" aria-label="صوت الشخصية">${vOn() ? '🔊' : '🔇'}</button><button type="button" class="x close" data-x aria-label="اقفل الكلام">✕ قفل</button></div>`;
 
   // أول مرة على الموبايل ده: بيعرف بيكلم مين، والكلام بيروح فين، وشرط السن بتاع جوجل. هو اللي بيدوس
   function consent() {
@@ -170,7 +229,7 @@ export function start(ctx) {
     el.setAttribute('aria-label', 'كلام مع ' + a.name); el.classList.remove('hide'); document.body.classList.add('aic-on'); sfx('pop'); a.hold && a.hold(9000); saw = null; see();
     if (a.id === 'try') { room(); trySay(); } else ctx.store.get('aiOk', 0) ? room() : consent();
   }
-  function close() { if (!ad) return; const a = ad; wait(false); el.classList.add('hide'); document.body.classList.remove('aic-on'); document.activeElement && el.contains(document.activeElement) && document.activeElement.blur(); ear.id = ear.f = null; ad = null; busy = 0; a.hold && a.hold(600, 1); }
+  function close() { if (!ad) return; const a = ad; if (vAb && a.here()) hush(); wait(false); el.classList.add('hide'); document.body.classList.remove('aic-on'); document.activeElement && el.contains(document.activeElement) && document.activeElement.blur(); ear.id = ear.f = null; ad = null; busy = 0; a.hold && a.hold(600, 1); }
   // الشخصية مشيت أو نامت وانتو بتتكلموا
   // الكاميرا بتبين اللي بيتكلم، ولو اتحرّك بتلف معاه (إلا لو اللاعب بيلف الكاميرا بنفسه)
   let saw = null; const see = soft => { const p = ad && ad.at && ctx.look && ad.at(); if (!p || (soft && saw && Math.hypot(p.x - saw.x, p.z - saw.z) < .7)) return; saw = { x: p.x, z: p.z }; ctx.look(p, soft); };
@@ -189,7 +248,7 @@ export function start(ctx) {
     const a = ad, t = raw.replace(/\s+/g, ' ').trim().slice(0, MAX); if (!t || busy || performance.now() - sentAt < 700) return false;
     if (harmful(t)) { row(t, true); care(); return true; }
     const w = a.here(); if (w) { row(w, false, 'note'); return false; }
-    sentAt = performance.now(); const my = ++busy, h = hist(), turns = h.slice(-KEEP).map(x => ({ role: x.me ? 'user' : 'model', x: scrub(x.x, names(), ctx.code()) }));
+    hush(); sentAt = performance.now(); const my = ++busy, h = hist(), turns = h.slice(-KEEP).map(x => ({ role: x.me ? 'user' : 'model', x: scrub(x.x, names(), ctx.code()) }));
     h.push({ x: t, me: 1 }); row(t, true); sfx('msgOut'); a.me(t.length > 110 ? t.slice(0, 108) + '…' : t); a.hold && a.hold(12000); wait(true);
     const alive = () => ad === a && busy === my, done = () => { if (busy === my) { busy = 0; wait(false); foot(); } };
     if (a.babble && a.babble()) { await sleep(900); alive() && a.local(t); done(); return true; }   // لسه مبيتكلمش: مناغاة من غير AI
@@ -204,7 +263,7 @@ export function start(ctx) {
     if (a.here()) { done(); return true; }
     const say = clean(o.say), act = Object.prototype.hasOwnProperty.call(acts, o.act) ? o.act : null, fe = FE[o.feel];
     wait(false); if (fe && a.feel) a.feel(fe); a.hold && a.hold(act ? 1500 : 17000, 1, fe); if (!act) see(1);
-    busy = 0; foot(); await speak(a, say || '…'); if (act && !a.here()) setTimeout(() => { try { a.run(act); } catch (e) { console.warn('ai act', act, e); } }, 900); return true;
+    busy = 0; foot(); voice(a, o.say, act, fe, !turns.length); await speak(a, say || '…'); if (act && !a.here()) setTimeout(() => { try { a.run(act); } catch (e) { console.warn('ai act', act, e); } }, 900); return true;
   }
   // من غير AI: الكلام الجاهز بتاع الشخصية
   function ready(a, t) { try { a.local(t); } catch (e) { console.warn('ai local', e); } }
@@ -218,7 +277,7 @@ export function start(ctx) {
   }
 
   el.addEventListener('pointerdown', e => e.stopPropagation()); el.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') close(); });
-  el.addEventListener('click', e => { if (e.target.closest('[data-x]')) { sfx('click'); close(); } else if (e.target.closest('[data-ok]')) { sfx('click'); ctx.store.set('aiOk', Date.now()); room(); } });
+  el.addEventListener('click', e => { const vb = e.target.closest('[data-vo]'); if (vb) { sfx('click'); const n = vOn() ? 0 : 1; ctx.store.set('aiVo', n); if (!n) voiceStop(); vb.textContent = n ? '🔊' : '🔇'; vb.setAttribute('aria-pressed', !!n); return; } if (e.target.closest('[data-x]')) { sfx('click'); close(); } else if (e.target.closest('[data-ok]')) { sfx('click'); ctx.store.set('aiOk', Date.now()); room(); } });
   let typT = 0; el.addEventListener('input', () => { const n = performance.now(); if (ad && !busy && n - typT > 5000) { typT = n; ad.hold && ad.hold(11000); } });   // بيكتب: يستناه
   el.addEventListener('submit', async e => { e.preventDefault(); const i = q('input'), v = i.value; if (!v.trim()) return; if (busy) return; i.value = ''; if (!(await send(v)) && q('input') && !q('input').value) q('input').value = v; });
   return { show, close, tick, get on() { return !!ad; }, send, _t: { scrub, harmful, system, brain: B, get ad() { return ad; } } };

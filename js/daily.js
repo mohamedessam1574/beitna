@@ -1,15 +1,15 @@
 // 🏡 الحياة اليومية (نسخة 156): الملف ده بيربط أنظمة الحياة (الطاقة والمرض، وبعدهم المصاريف والبيت والمشاعر) بباقي اللعبة،
 // عشان main.js يفضل خفيف. كل نظام في ملفه، وكلهم بيستخدموا شريط واحد رفيع فوق (notes.js).
-import { initNotes } from './notes.js?v=251';
-import { initBills } from './bills.js?v=251';
-import { initLetters } from './letters.js?v=251';
-import { initPower } from './power.js?v=251';
-import { initHouse } from './house.js?v=251';
-import { initMood } from './mood.js?v=251';
-import { K } from './kind.js?v=251';
+import { initNotes } from './notes.js?v=252';
+import { initBills } from './bills.js?v=252';
+import { initLetters } from './letters.js?v=252';
+import { initPower } from './power.js?v=252';
+import { initHouse } from './house.js?v=252';
+import { initMood } from './mood.js?v=252';
+import { K } from './kind.js?v=252';
 // بيت الصحاب مفيهوش زعل ومصالحة زي الحبايب (نسخة 178)
 const NOMOOD = { act() { }, update() { }, cold: () => false, face: () => ({}), chore() { }, good() { } };
-import { initHealth } from './health.js?v=251';
+import { initHealth } from './health.js?v=252';
 
 export function initDaily(ctx) {
   const X = { ...ctx };

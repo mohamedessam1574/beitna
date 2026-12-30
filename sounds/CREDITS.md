@@ -57,3 +57,6 @@ One sound has no free recording yet and is still generated in code: the zaghrout
 
 ## n_*.m4a (horror night)
 Original, synthesized in code for this game. No recordings used.
+
+## v_*.m4a (character voices)
+Short spoken lines for the characters, generated with Google Gemini text-to-speech for this game. No real person's voice was recorded.

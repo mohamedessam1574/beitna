@@ -268,7 +268,7 @@ export function loopHas(key) { return loops.has(key); }
 export function loopKeys() { return [...loops.keys()]; }
 // كل شوية نحدّث علو الأصوات المستمرة حسب مكانك
 let accT = 0;
-export function tickAudio(dt) { if (!ctx) return; heart(dt); if ((accT += dt) < .1) return; accT = 0; loops.forEach(h => apply(h, .15)); }
+export function tickAudio(dt) { if (!ctx) return; heart(dt); if ((accT += dt) < .1) return; accT = 0; loops.forEach(h => apply(h, .15)); vox.forEach(v => v.move()); }
 
 /* ---------- 🎶 نوتة علبة موسيقى (معلّقة سرير النونة، نسخة 141) ----------
    نغمة صافية بتخفت بالراحة + توافقية عالية قصيرة زي سنان علبة الموسيقى، وبتطلع من مكان السرير */
@@ -284,6 +284,44 @@ export function musicBoxNote(f, o = {}) {
     os.connect(g); g.connect(out); os.start(t); os.stop(t + d + .05);
   });
   setTimeout(() => { try { out.disconnect(); out._pan && out._pan.disconnect(); } catch { } }, 2000);
+}
+
+/* ---------- 🗣️ صوت الشخصيات وهي بتتكلم (نسخة 252) ----------
+   الصوت بييجي من جوجل حتة حتة، فبيتشغل وهو لسه بييجي: كل حتة بتلزق في اللي قبلها من غير تكّة، وبيطلع من مكان الشخصية.
+   voiceLevel(id): علو صوتها دلوقتي (0..1) عشان بُقها يتحرك معاه، أو null لو ساكتة */
+const vox = new Map(), VNEAR = 3.5, VFAR = 15;
+export function voiceLevel(id) {
+  const v = vox.get(id); if (!v || !ctx) return null; const t = ctx.currentTime, E = v.env; while (v.i < E.length - 1 && E[v.i + 1][0] <= t) v.i++;
+  if (v.over && t > v.next + .05) { v.kill(); return null; } const e = E[v.i]; return !e || t < E[0][0] || (!v.over && t > v.next + .4) ? null : t > v.next ? 0 : e[1];
+}
+export function voiceStop(id) { if (id === undefined) return vox.forEach(v => v.kill(.12)); const v = vox.get(id); v && v.kill(.12); }
+export function voiceOut(id, at) {
+  init(); if (!ctx || !sfxOn) return null; if (ctx.state !== 'running') ctx.resume().catch(() => { }); voiceStop(id);
+  const c = ctx, pos = () => (typeof at === 'function' ? at() : at) || null, g = chain(1, pos(), VNEAR, VFAR), SR = c.sampleRate, srcs = new Set();
+  let q = [], n = 0, dead = 0, a = [0, 0, 0], ph = 0, started = 0;   // a: آخر تلات عينات عشان التحويل لتردد الموبايل يكمّل من مكانه
+  const v = {
+    env: [], i: 0, next: 0, over: 0, move() { const s = spatial(pos(), VNEAR, VFAR); g.gain.setTargetAtTime(s.g, c.currentTime, .15); g._pan && g._pan.pan.setTargetAtTime(s.p, c.currentTime, .15); },
+    push(x, sr) {   // x: Float32 مونو
+      if (dead || !x.length) return; const y = new Float32Array(x.length + 3); y.set(a); y.set(x, 3); a = y.slice(-3); const st = sr / SR, m = Math.max(0, Math.ceil((x.length - ph) / st)), o = new Float32Array(m);
+      for (let k = 0; k < m; k++) { const p = ph + k * st, i = p | 0, f = p - i, A = y[i], B = y[i + 1], C = y[i + 2], D = y[i + 3] ?? C; o[k] = B + .5 * f * (C - A + f * (2 * A - 5 * B + 4 * C - D + f * (3 * (B - C) + D - A))); }
+      ph = ph + m * st - x.length; q.push(o); n += m; if (n > SR * (started ? .12 : .3)) flush();
+    },
+    done() { if (dead) return; flush(); v.over = 1; if (!started) v.kill(); },
+    kill(f = 0) { if (dead) return; dead = 1; if (vox.get(id) === v) vox.delete(id); if (f) g.gain.setTargetAtTime(0, c.currentTime, f / 3); setTimeout(() => { srcs.forEach(s => { try { s.stop(); } catch { } }); try { g.disconnect(); g._pan && g._pan.disconnect(); } catch { } }, f * 1000 + 30); },
+    get dead() { return !!dead; }, get left() { return dead ? 0 : Math.max(0, v.next - c.currentTime); },
+  };
+  function flush() {
+    if (!n || c !== ctx) return; const b = c.createBuffer(1, n, SR), d = b.getChannelData(0); let o = 0; for (const x of q) { d.set(x, o); o += x.length; } q = []; n = 0;
+    const t = Math.max(v.next, c.currentTime + (started ? .02 : .05)), s = c.createBufferSource(), W = SR / 30 | 0; s.buffer = b; s.connect(g); s.start(t); srcs.add(s); s.onended = () => srcs.delete(s); started = 1; v.next = t + b.duration;
+    LOG && LOG.push(['vox', id, +b.duration.toFixed(2)]);
+    for (let i = 0; i < d.length; i += W) { let r = 0, e = Math.min(d.length, i + W); for (let k = i; k < e; k += 4) r += d[k] * d[k]; v.env.push([t + i / SR, Math.min(1, Math.sqrt(r / ((e - i) / 4 || 1)) * 5.5)]); }
+  }
+  vox.set(id, v); return v;
+}
+// جملة قصيرة متسجلة: at0 مكانها في الملف وطولها (ثواني)
+export async function voiceClip(id, file, at0, len, at) {
+  init(); if (!ctx || !sfxOn) return; const b = await load(file); if (!b || !sfxOn) return; const v = voiceOut(id, at); if (!v) return;
+  const d = b.getChannelData(0), k = b.sampleRate; v.push(d.slice(at0 * k | 0, (at0 + len) * k | 0), k); v.done(); return v;
 }
 
 /* ---------- الرسايل الصوتية لازم تتسمع حتى لو الموبايل صامت ---------- */

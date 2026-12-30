@@ -5,13 +5,14 @@
 // اللي بيحرّكها جهاز واحد بس وبيبعت خطوتها في 'maidai' (كل حركة من وقت بدايتها)، والتاني بيمشّيها نفس المشوار. ولو قفل، التاني بيكمّل:
 // شغل النهارده متسجل في maid2/day فمحدش بيعيده. الحركات في maidact.js والكلام في maidtalk.js.
 import * as THREE from 'three';
-import { didHouse, HOUSE } from './sim.js?v=251';
-import { face } from './face.js?v=251';
-import { DISHES } from './kitchen.js?v=251';
-import { initMaidAct, HOOK } from './maidact.js?v=251';
-import { initMaidTalk } from './maidtalk.js?v=251';
-import { hear } from './aitalk.js?v=251';
-import * as CH from './maidchore.js?v=251';
+import { didHouse, HOUSE } from './sim.js?v=252';
+import { face } from './face.js?v=252';
+import { voiceLevel } from './audio.js?v=252';
+import { DISHES } from './kitchen.js?v=252';
+import { initMaidAct, HOOK } from './maidact.js?v=252';
+import { initMaidTalk } from './maidtalk.js?v=252';
+import { hear } from './aitalk.js?v=252';
+import * as CH from './maidchore.js?v=252';
 
 const NAME = 'دادة سعاد';
 const DAY_PRICE = 80, MONTH_PRICE = 1500;
@@ -445,10 +446,10 @@ export function initMaid(ctx) {
         ch.apFix = ch.mode !== 'walk' && STAY.has(S.act); ch.update(dt); const still = ch.mode !== 'walk';
         if (ch.model && !ch.pose && !ch.touch) {   // ضهرها محني سنة، وبتتمايل وهي ماشية زي الستات الكبيرة
           _d.set(Math.sin(ch.yaw), 0, Math.cos(ch.yaw)); const st = still ? .035 : S.hold === 'trash' || S.hold === 'bucket' ? .11 : .075; ch.lean('Bip01_Spine1', _d, st + (TK.sad() ? .05 : 0)); if (!still) { const s = Math.sin((ch.actions && ch.actions.walk ? ch.actions.walk.time / ch.clips.walk.duration : t) * Math.PI * 2); ch.lean('Bip01_Spine', _d.set(Math.cos(ch.yaw), 0, -Math.sin(ch.yaw)), s * .035); } }
-        const act = still || work ? S.act : null, talkS = performance.now() < (ch._sayT || 0);
+        const act = still || work ? S.act : null, vl = voiceLevel('maid'), talkS = vl !== null || performance.now() < (ch._sayT || 0);
         if (h) { const tl = ['broom', 'mop', 'trash'].includes(S.hold) ? S.hold : null; h.hold(tl === 'trash' ? null : tl); if (tl && !['sweep', 'mop', 'dip', 'panin'].includes(act)) h.draw(ch, dt, tl, act === 'tip' ? 'idle' : ch.mode); }
         try { ACT.draw(ch, S, el, dt); } catch (e) { if (!ch._mw) { ch._mw = 1; console.warn('maid draw', e); } }
-        ch.ironing = S.act === 'iron'; face(ch, { smile: TK.sad() ? 0 : talkS ? .35 : TK.glad() ? .55 : .2, sad: TK.sad() || S.g === 'cry' ? .8 : 0, lid: S.act === 'iron' || S.act === 'wipe' ? .18 : 0, tired: .12, jaw: talkS && Math.sin((ch.t || 0) * 12) > .05 ? .15 : 0 }, dt);
+        ch.ironing = S.act === 'iron'; face(ch, { smile: TK.sad() ? 0 : talkS ? .35 : TK.glad() ? .55 : .2, sad: TK.sad() || S.g === 'cry' ? .8 : 0, lid: S.act === 'iron' || S.act === 'wipe' ? .18 : 0, tired: .12, jaw: vl !== null ? .02 + vl * .32 : talkS && Math.sin((ch.t || 0) * 12) > .05 ? .15 : 0 }, dt);
         const cr = S.w && S.w.crash; shards.visible = !!cr; if (cr && cr.join() !== crash) { crash = cr.join(); shards.position.set(cr[0], 0, cr[1]); sfx('crash', { at: { x: cr[0], z: cr[1] } }); } if (!cr) crash = '';
       } else { ACT.hide(); shards.visible = false; h && h.hold(null); }
       if (ch.tag) {

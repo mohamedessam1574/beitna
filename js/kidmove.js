@@ -1,7 +1,8 @@
 // 🚼 حركة الطفل زي الحقيقة (نسخة 186): كل وضعية متحسوبة بمقاس جسمه في السن ده، والإيدين والرجلين بيلزقوا في الأرض أو الكنبة فعلًا.
 // التقليب، القعدة، الحبو، الوقوف سنّد، المشي المتطوّح، الوقعة والقومة. ومن سن سنتين ونص بيمشي زي الكبار (نفس حركاتهم على مقاسه).
 import * as THREE from 'three';
-import { KidMesh, loadKid, monthsOf, heightOf } from './kidmesh.js?v=251';
+import { voiceLevel } from './audio.js?v=252';
+import { KidMesh, loadKid, monthsOf, heightOf } from './kidmesh.js?v=252';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion(), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, ss = t => { t = clamp(t); return t * t * (3 - 2 * t); }, TAU = Math.PI * 2;
 const angLerp = (a, b, k) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return a + d * k; };
@@ -290,6 +291,7 @@ export class KidBody {
   doFace(dt, feel) {
     const slp = this.mode === 'sleep' || this.mode === 'nap' || !!this.napping, F = this.face, f = slp ? feel || 'sleep' : this.lf || feel || this.feel, t = this.t; let T = { smile: 0, open: 0, cry: 0, sad: 0, wow: 0, flush: 0, blink: 0 };
     if (f === 'smile' || f === 'happy') { T.smile = .8; T.open = .10; } else if (f === 'laugh') { T.smile = 1; T.open = .45 + Math.sin(t * 9) * .15; } else if (f === 'cry') { T.cry = .85 + Math.sin(t * 3.2) * .15; T.flush = 1; T.open = Math.max(0, Math.sin(t * 1.6)) * .2; } else if (f === 'sad') { T.sad = .8; T.flush = .2; } else if (f === 'wow') { T.wow = 1; T.open = .25; } else if (f === 'open') { T.open = .62; } else if (f === 'eat') { T.open = Math.max(0, Math.sin(t * 7)) * .35; } else if (f === 'talk') { T.open = Math.max(0, Math.sin(t * 13)) * .45 * (Math.sin(t * 3.1) > -.4 ? 1 : 0); T.smile = .3; } else if (!slp) T.smile = .22 + Math.sin(t * .31) * .12;
+    const vl = slp ? null : voiceLevel('kid'); if (vl !== null) T.open = .04 + vl * .5;   // بيتكلم بصوت
     if (slp) { T.blink = 1; T.open = Math.sin(t * .23) > .5 ? .14 : 0; } else { this.blinkT -= dt; if (this.blinkT < .13) T.blink = 1; if (this.blinkT < 0) this.blinkT = 2 + Math.random() * 4; if (f === 'cry') T.blink = Math.max(T.blink, .35); if (this.sleepy) T.blink = Math.max(T.blink, .45 + Math.sin(t * .8) * .2); if (this.lidK) T.blink = Math.max(T.blink, this.lidK); }
     for (const k in T) F[k] = (F[k] || 0) + (T[k] - (F[k] || 0)) * (1 - Math.exp(-dt * (k === 'blink' ? 32 : k === 'open' ? 18 : 7))); this.k.setFace(F);
   }

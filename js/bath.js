@@ -2,11 +2,11 @@
 // شامبو ورغوة وشطف، فوطة وشعر مبلول وأثر رجلين بيختفي، تليّفوا لبعض وتغسلوا شعر بعض،
 // بانيو برغوة وبطة صفرا، سشوار وفوطة وبُرنس، وتغسلوا سنانكم مع بعض قدام المراية.
 // كل ده متزامن أونلاين، والشكل محترم دايماً: إزاز مغبّش، فوط، ورغوة.
-import { K } from './kind.js?v=257';
+import { K } from './kind.js?v=258';
 import * as THREE from 'three';
-import { shell } from './soft.js?v=257';
-import { wear, wearDbg } from './wear.js?v=257';
-import { makeMirror } from './mirror.js?v=257';
+import { shell } from './soft.js?v=258';
+import { wear, wearDbg } from './wear.js?v=258';
+import { makeMirror } from './mirror.js?v=258';
 
 const SHOWER = ['shower', 'shampoo', 'rinse', 'selfscrub', 'scrub', 'hairwash'];
 const WETFEET = 40000, WETHAIR = 5 * 60000, TOWEL_MS = 4 * 60000, ROBE_MS = 12 * 60000;
@@ -171,7 +171,7 @@ export function initBath(ctx) {
     const priv = occ ? .9 : 0;
     frostMat.opacity = Math.max(priv, Math.min(.85, glassFog * .9));
     topMat.opacity = occ ? .9 : 0; if (top) top.visible = occ;
-    panes.forEach(p => (p.visible = frostMat.opacity > .01));
+    panes.forEach(p => (p.visible = frostMat.opacity > .01 && !showerObj.userData.hs));
     steamS.forEach(o => {
       o.s.visible = steam > .02 && home();
       if (!o.s.visible) return;

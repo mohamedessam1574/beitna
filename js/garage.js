@@ -1,7 +1,7 @@
 // 🔧 جراج العربية (نسخة 203، طلب محمد): لون وجنوط وموتور بفلوس اللعبة. متسجل في البيت (car/gar)، فبيبان عند الاتنين في الجنينة والمشاوير والسباق
 import * as THREE from 'three';
-import { rimGeo, carMats } from './car.js?v=257';
-import { initLook, lookStep } from './carcam.js?v=257';
+import { rimGeo, carMats } from './car.js?v=258';
+import { initLook, lookStep } from './carcam.js?v=258';
 const cl = (v, a, b) => Math.min(b, Math.max(a, v)), sm = t => { t = cl(t, 0, 1); return t * t * (3 - 2 * t); };
 
 // اللون: كود، اسم، سعر، معدن، لمعة

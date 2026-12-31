@@ -1,15 +1,15 @@
 import * as THREE from 'three';
-import { mkTank, mkFountain } from './wish.js?v=257';
+import { mkTank, mkFountain } from './wish.js?v=258';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as T from './textures.js?v=257';
-import { sinkTop } from './sink.js?v=257';
-import { hobTop, HOB } from './hob.js?v=257';
-import { makeLine, foldTable } from './cloth.js?v=257';
-import { washerObj } from './wash.js?v=257';
-import { flowerBed } from './garden.js?v=257';
-import { edgeBox, cushion, leg, panel, turned, shutter } from './soft.js?v=257';
-import { treeObj, plantTrees } from './flora.js?v=257';
-import { bbqObj } from './bbq.js?v=257';
+import * as T from './textures.js?v=258';
+import { sinkTop } from './sink.js?v=258';
+import { hobTop, HOB } from './hob.js?v=258';
+import { makeLine, foldTable } from './cloth.js?v=258';
+import { washerObj } from './wash.js?v=258';
+import { flowerBed } from './garden.js?v=258';
+import { edgeBox, cushion, leg, panel, turned, shutter } from './soft.js?v=258';
+import { treeObj, plantTrees } from './flora.js?v=258';
+import { bbqObj } from './bbq.js?v=258';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -201,8 +201,9 @@ const F = {
   },
   bed(blanket = '#d96a6a') {
     const g = new THREE.Group(), w = M('#6e4a2f', { roughness: .55 }), lt = M(new THREE.Color(blanket).offsetHSL(0, 0, .12).getStyle(), { roughness: .92 }), bl = M(blanket, { roughness: .92 });
-    [-1, 1].forEach(s => box(g, .05, .2, 2.12, w, s * .945, .12, .01)); box(g, 1.9, .2, .05, w, 0, .12, 1.055); box(g, 1.84, .06, 2.0, w, 0, .24, 0);
-    [[-.92, 1.03], [.92, 1.03], [-.92, -1.0], [.92, -1.0]].forEach(([x, z]) => mesh(leg(.08, .055, .14), w, g, x, .07, z));
+    // تحته فاضي بارتفاع حوالي 27 سم: بيتنضّف تحته، وبيتستخبى تحته في الاستغماية (نسخة 256)
+    [-1, 1].forEach(s => box(g, .05, .09, 2.12, w, s * .945, .265, .01)); box(g, 1.9, .09, .05, w, 0, .265, 1.055); box(g, 1.84, .03, 2.0, w, 0, .285, 0);
+    [[-.92, 1.03], [.92, 1.03], [-.92, -1.0], [.92, -1.0]].forEach(([x, z]) => mesh(leg(.08, .055, .29), w, g, x, .145, z));
     box(g, 2.0, .98, .06, w, 0, 0, -1.09); mesh(edgeBox(2.06, .06, .1, .014), w, g, 0, 1.01, -1.08);
     [-.65, 0, .65].forEach(x => mesh(panel(.62, .62, .035, .06), w, g, x, .66, -1.045));
     mesh(cushion(1.84, .24, 2.04, .055, .006, 3), M('#f7f3ee', { roughness: .95 }), g, 0, .43, .02);
@@ -227,15 +228,20 @@ const F = {
   wardrobe() {
     // الدولاب بضلفتين بيتفتحوا وجوه هدوم متعلقة (نسخة 125، طلب محمد)
     const g = new THREE.Group(), w = M('#8b6544', { roughness: .55 }), gold = M('#d4af37', { metalness: .8, roughness: .3 });
-    box(g, 1.5, 2.15, .6, w, 0, 0, -.01);
-    const inner = new THREE.Group(); g.add(inner);
-    box(inner, 1.42, 2.0, .01, M('#3a2818', { roughness: 1 }), 0, .08, .292, false);
-    box(inner, 1.4, .02, .02, M('#c0c0c0', { metalness: .8 }), 0, 1.86, .305, false);
-    ['#e2574c', '#3b6ea8', '#f2c14e', '#ffffff', '#2f9e6d', '#8e5bb5', '#222831'].forEach((c, i) => box(inner, .15, .85 + (i % 3) * .1, .012, M(c, { roughness: .9 }), -.6 + i * .2, 1.85 - (.85 + (i % 3) * .1), .31, false));
+    // فاضي من جوه بجد (نسخة 258): ضهر وجنبين وسقف وأرضية، والهدوم متعلقة على ماسورة بالجنب زي الدولاب الحقيقي، وبتتزق على الجنبين لو حد وقف جوه
+    const dk = M('#5c4029', { roughness: .85 }); box(g, 1.5, 2.15, .03, w, 0, 0, -.295); box(g, 1.44, 2.02, .01, dk, 0, .08, -.275, false);
+    [-1, 1].forEach(s => { box(g, .035, 2.15, .6, w, s * .7325, 0, -.01); box(g, .008, 2.02, .54, dk, s * .711, .08, -.01, false); }); box(g, 1.5, .08, .6, w, 0, 0, -.01); box(g, 1.44, .006, .55, dk, 0, .08, -.01, false); box(g, 1.5, .06, .6, w, 0, 2.09, -.01);
+    const rod = cyl(g, .012, .012, 1.42, M('#c0c0c0', { metalness: .8 }), 0, 1.93, -.03, 8); rod.rotation.z = Math.PI / 2;
+    const inner = [-1, 1].map(s => { const q = new THREE.Group(); q.userData.mv = 1; g.add(q); return q; });
+    ['#e2574c', '#3b6ea8', '#f2c14e', '#ffffff', '#2f9e6d', '#8e5bb5', '#222831', '#d98fa8'].forEach((c, i) => {
+      const h = .85 + (i % 3) * .1, m = M(c, { roughness: .9 }), x = (i - 3.5) * .165, q = inner[i < 4 ? 0 : 1], o = mesh(cushion(.05, h, .4, .02, .006, 3), m, q, x, 1.83 - h / 2, -.03); o.castShadow = false;
+      const s = mesh(cushion(.035, .07, .3, .015, .004, 3), m, q, x, 1.85, -.03); s.castShadow = false; box(q, .004, .06, .004, M('#c0c0c0', { metalness: .8 }), x, 1.875, -.03, false);
+    });
     const doors = [-1, 1].map(sd => {
       const p = new THREE.Group(); p.userData.mv = 1; p.position.set(sd * .75, 0, .3); g.add(p);
       mesh(panel(.742, .98, .03, .08), w, p, -sd * .3725, .57, .031); mesh(panel(.742, 1.02, .03, .08), w, p, -sd * .3725, 1.57, .031);
       box(p, .018, .3, .022, gold, -sd * .69, 1.0, .06);
+      if (sd < 0) box(p, .05, 1.98, .008, w, .748, .09, .01, false);   // شفّة بتقفل على الضلفة التانية، فمفيش فتحة في النص
       return { p, open: sd < 0 ? -1.75 : 1.75 };
     });
     g.userData.doors = doors; g.userData.inner = inner;
@@ -963,7 +969,7 @@ function placeShopItem0(world, id) {
   }
   if (id === 'car' && world.loadProp) {
     const g = new THREE.Group();
-import('./car.js?v=257').then(m => { const c = world.myCar = m.buildCar({ color: '#8f1d22' }); g.add(c.root); world.dressCar && world.dressCar(); world.lookCar && world.lookCar(); c.root.traverse(o => { if (o.isMesh) { o.userData.item = 'car'; world.pickables.push(o); } }); });   // عربيتكم الحقيقية (نسخة 154)
+import('./car.js?v=258').then(m => { const c = world.myCar = m.buildCar({ color: '#8f1d22' }); g.add(c.root); world.dressCar && world.dressCar(); world.lookCar && world.lookCar(); c.root.traverse(o => { if (o.isMesh) { o.userData.item = 'car'; world.pickables.push(o); } }); });   // عربيتكم الحقيقية (نسخة 154)
     box(g, 1.7, .02, 3.6, M('#333'), 0, 0, 0, false).visible = false;
     add(g, 12.3, 12.8, Math.PI, [2.1, 4.9], { id: 'car', name: 'العربية 🚗', actions: [{ id: 'drive', label: 'اركب 🚗' }, { id: 'garage', label: 'الجراج' }], spots: [{ ax: 1.4, az: 0, px: .4, pz: -.1, py: .3, ry: 0 }] });
     return;

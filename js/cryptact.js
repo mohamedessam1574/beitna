@@ -1,10 +1,10 @@
 // 👻 مين بيظهر في قطر الموت، ومنين، وبيتحرك إزاي (نسخة 237). الخطة نفسها في cryptplan.js. كل حاجة محسوبة من وقت اللفّة، فالاتنين شايفين نفس اللحظة،
 // والمكان بيتظبط على الكاميرا اللي كل واحد مختارها عشان محدش يفوته حاجة.
 import * as THREE from 'three';
-import { V, clamp, lerp, sm, rng } from './venue.js?v=256';
-import { frameOf, ZC, YA, YB, X_STOP } from './coastpath.js?v=256';
-import { HALL as H } from './coaster.js?v=256';
-import { ladyLook } from './ladylook.js?v=256';
+import { V, clamp, lerp, sm, rng } from './venue.js?v=257';
+import { frameOf, ZC, YA, YB, X_STOP } from './coastpath.js?v=257';
+import { HALL as H } from './coaster.js?v=257';
+import { ladyLook } from './ladylook.js?v=257';
 
 const PI = Math.PI, UP = V(0, 1, 0), FW = V(0, 0, 1), out3 = q => 1 - (1 - clamp(q, 0, 1)) ** 3, ss = (a, b, x) => sm((x - a) / (b - a));
 

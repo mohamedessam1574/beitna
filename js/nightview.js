@@ -83,6 +83,9 @@ export function makeHud(N) {
   return S;
 }
 
+/* لما تبص لتحت: الراس بتميل من الرقبة، فالعين بتطلع لقدام صدرك وتنزل شوية، والجسم بيرجع سنة. من غير كده الكاميرا كانت بتبقى جوه الهدوم وتشوفها فاضية */
+export const bow = p => { const s = clamp(-p / 1.2, 0, 1), k = s * s * (3 - 2 * s); return { f: .10 + .11 * k, y: -.05 * k, b: .09 * k }; };
+
 /* ---------- الكاميرا والنور والإيدين ---------- */
 export function makeView(N) {
   const { ctx } = N, { camera, canvas, renderer, scene, sun, hemi, moon } = ctx, me = ctx.me();
@@ -126,7 +129,7 @@ export function makeView(N) {
   /* ---- راسك مش بتبان لعينك، بس ضلها وصورتها في المراية موجودين ---- */
   const heads = [];
   function ownHead() { if (heads.m === me.model || !me.model) return; showHead(true); heads.length = 0; heads.m = me.model; me.model.traverse(o => { if (o.isMesh && o.material && /_(head|opacity)$/.test(o.material.name || '')) { const m0 = o.material, m = m0.clone(); m.onBeforeCompile = m0.onBeforeCompile; m.customProgramCacheKey = m0.customProgramCacheKey; o.material = m; heads.push([o, m0, m]); } }); showHead(false); }
-  let hOn = false;
+  let hOn = false, back = 0; const setBack = b => { if (b === back) return; back = b; if (me.model) me.model.position.z = (me.model.userData._z0 ?? (me.model.userData._z0 = me.model.position.z)) - b / (me.root.scale.z || 1); };
   function showHead(on) { heads.forEach(([, , m]) => { m.colorWrite = on; m.depthWrite = on; }); }
   // مراية الحوض بتاعة البيت بتقف وإحنا بره «البيت»، فبنحط واحدة زيها مكانها الليلة دي
   const sk = N.map.I.bsink, mir0 = sk && (() => { let r = null; sk.obj.traverse(o => { if (o.userData.mirror) r = o; }); return r; })(), mir = sk && ctx.makeMirror ? ctx.makeMirror(.56, .76, { res: ctx.slow() ? 256 : 512, every: ctx.slow() ? 2 : 1, active: () => Math.hypot(me.pos.x - sk.x, me.pos.z - sk.z) < 3.4 }) : null, mirF = mir && mir.onBeforeRender;
@@ -164,8 +167,8 @@ export function makeView(N) {
     const mvg = me.mode === 'walk' ? Math.min(1, (N.spd || 0) / 2) : 0; stepP += dt * (4.6 + 3 * mvg); V.bob += (mvg - V.bob) * Math.min(1, dt * 7);
     if (hOn !== !!(V.at && V.at.cam)) { hOn = !hOn; showHead(hOn); }   // كاميرا النهاية بتشوفك من بره: راسك تبان
     const E = V.eye, h = V.at ? V.at.y : eyeH(me);
-    if (V.at) { E.lerp(_w.set(V.at.x, V.at.y, V.at.z), V.at.snap ? 1 : Math.min(1, dt * 7)); V.at.snap = 0; }
-    else { _w.set(p.x + me.nud.x + Math.sin(V.yaw) * .1, p.y + h + Math.sin(stepP * 2) * .018 * V.bob, p.z + me.nud.z + Math.cos(V.yaw) * .1); if (V.settle > 0) { V.settle -= dt; E.lerp(_w, Math.min(1, dt * 8)); } else E.copy(_w); }
+    if (V.at) { setBack(0); E.lerp(_w.set(V.at.x, V.at.y, V.at.z), V.at.snap ? 1 : Math.min(1, dt * 7)); V.at.snap = 0; }
+    else { const w = bow(V.pitch); setBack(w.b); _w.set(p.x + me.nud.x + Math.sin(V.yaw) * w.f, p.y + h + w.y + Math.sin(stepP * 2) * .018 * V.bob, p.z + me.nud.z + Math.cos(V.yaw) * w.f); if (V.settle > 0) { V.settle -= dt; E.lerp(_w, Math.min(1, dt * 8)); } else E.copy(_w); }
     camera.position.copy(E); if (V.shake > 0) { V.shake = Math.max(0, V.shake - dt * 1.4); const a = V.shake * .03; camera.position.x += Math.sin(N.t * 31) * a; camera.position.y += Math.sin(N.t * 37) * a; }
     camera.up.set(0, 1, 0); camera.lookAt(_w.copy(camera.position).add(V.look)); if (V.bob > .01) camera.rotateZ(Math.sin(stepP) * .006 * V.bob);
     const fov = innerWidth > innerHeight ? 64 : 80; if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
@@ -221,7 +224,7 @@ export function makeView(N) {
   V.candle = candle; V.flameM = flameM; V.torch = torch; V.headOf = headOf; V.turnBone = turnBone; V.eyeH = eyeH;
   V.dispose = () => {
     canvas.removeEventListener('pointerdown', dn); canvas.removeEventListener('pointermove', mv); for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.removeEventListener(k, up);
-    [fl, fl.target, bounce, aux, ...cand].forEach(free1); ctx.lights.drop && ctx.lights.drop([fl, bounce, aux, ...cand]); flash.off(); if (mir) { if (mir0) mir0.visible = true; mir.userData.mirror.rt.dispose(); } showHead(true); heads.forEach(([o, m0, m]) => { o.material = m0; m.dispose(); });
+    [fl, fl.target, bounce, aux, ...cand].forEach(free1); ctx.lights.drop && ctx.lights.drop([fl, bounce, aux, ...cand]); flash.off(); if (mir) { if (mir0) mir0.visible = true; mir.userData.mirror.rt.dispose(); } setBack(0); showHead(true); heads.forEach(([o, m0, m]) => { o.material = m0; m.dispose(); });
     camera.near = was.near; camera.far = was.far; camera.fov = was.fov; camera.position.copy(was.p); ctx.controls.target.copy(was.t); camera.updateProjectionMatrix(); ctx.controls.enabled = was.en; renderer.toneMappingExposure = was.exp;
   };
   return V;

@@ -1,0 +1,43 @@
+webkit 33s in Q8R2VD
+webkit 38s fps before a 7.1 p95 639 max 2512
+webkit 38s fps before b 9.4 p95 358 max 1855
+webkit 43s start ok 281
+webkit 50s btn ادخلي الدولاب
+webkit 51s in wardrobe
+webkit 68s seek ok 15671
+webkit 68s fps hide a 46.7 p95 36 max 817
+webkit 69s fps hide b 46.8 p95 36 max 240
+webkit 70s drag [ '-2.64', '2.63' ]
+webkit 71s joy [ 3.0484691318640644, '-0.31', '3.28' ]
+webkit 73s btn افتح الدولاب
+webkit 77s grab ok 0 امسك
+webkit 84s end [ 'catch', 'a' ]
+webkit 84s fps seek a 47.9 p95 33 max 151
+webkit 84s fps seek b 48.3 p95 33 max 135
+webkit 85s swap ok 0
+webkit 87s btn وطّي
+webkit 90s cover باين لأي حد داخل
+webkit 110s seek ok 19226
+webkit 113s air [ 1, 0.6375555555555541, 0 ]
+webkit 115s heard {"stTile":2,"stWood":18,"doorOpen":1}
+webkit 115s base ok 0
+webkit 119s winner a
+webkit 128s table ارفع المفرش ok 716
+webkit 131s table catch
+webkit 135s apart table 2.73
+webkit 143s bed بص تحت السرير ok 807
+webkit 145s bed catch
+webkit 149s apart bed 2.64
+webkit 156s shower شدّ الستارة ok 801
+webkit 158s shower catch
+webkit 162s apart shower 2.79
+webkit 162s apart 2.93
+webkit 165s fps all a 49.8 p95 31 max 273
+webkit 166s fps all b 50.1 p95 30 max 279
+webkit 166s errs a [] []
+webkit 166s errs b [] []
+webkit 178s bundle [ true, '' ]
+webkit 194s bot ok 12770
+webkit 202s n [ undefined, '3.7', '-0.4', 1.62 ]
+webkit 204s quit [ null, false ] []
+webkit 204s fps bot z 26.7 p95 75 max 1803

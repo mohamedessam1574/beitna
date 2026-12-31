@@ -63,3 +63,9 @@ Original, synthesized in code for this game, except these, which start from real
 
 ## v_*.m4a (character voices)
 Short spoken lines for the characters, generated with Google Gemini text-to-speech for this game. No real person's voice was recorded.
+
+## hc_*.m4a (counting in hide and seek, version 256)
+Real people saying the Arabic numbers one to nine (a man and a woman), cut and levelled for this game from the "Arabic Speech Commands Dataset" by Abdulkader Ghandoura, Farouk Hjabo and Oumayma Al Dakkak, https://github.com/abdulkaderghandoura/arabic-speech-commands-dataset, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+
+## h_br*.m4a, h_pant*.m4a (breathing in hide and seek)
+Original, synthesized in code for this game.

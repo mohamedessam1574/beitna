@@ -3,7 +3,7 @@
 // بتحسب كل لقطة مكانها من الأول (مفيش تراكم)، وبتقرّب قبل ما حيطة أو دولاب ييجوا بينها وبين اللاعب، فمبتعدّيش من حيطة.
 // الكاميرا اللي من فوق وكل كاميرات اللقطات القريبة زي ما هي: main.js بيشغّل دي بس لما محدش تاني ماسك الكاميرا.
 import * as THREE from 'three';
-import { makeBoxes } from './cambox.js?v=255';
+import { makeBoxes } from './cambox.js?v=256';
 
 const PI = Math.PI, H = 2.6, DH = 2.04, R = .2;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), ease = (r, dt) => 1 - Math.exp(-r * dt);
@@ -106,13 +106,13 @@ export function initCam3(ctx) {
 
   /* ---- الصباع ---- */
   const pts = new Map(); let pinch = 0, drag = 0;
-  const live = () => driving && !ctx.busy();
+  const eyeOn = () => ctx.eye ? ctx.eye() : null, live = () => driving && (!ctx.busy() || !!E1);
   canvas.addEventListener('pointerdown', e => { if (!live()) return; pts.set(e.pointerId, [e.clientX, e.clientY]); drag = 0; try { canvas.setPointerCapture(e.pointerId); } catch { } });
   canvas.addEventListener('pointermove', e => {
     const p = pts.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; p[0] = e.clientX; p[1] = e.clientY; if (!live()) return;
     if (pts.size === 1) {
       drag += Math.hypot(dx, dy); if (drag < 7) return;   // دوسة على حاجة مش لفة
-      const k = 3.3 / Math.min(innerWidth, 520) * spd[2] ** .7; yaw = wrap(yaw - dx * k); pitch = clamp(pitch + dy * k * .7, -.5, 1.12); held = 2.4; av = 0; aim = null;
+      const k = 3.3 / Math.min(innerWidth, 520) * spd[2] ** .7; yaw = wrap(yaw - dx * k); pitch = clamp(pitch + dy * k * .7, E1 ? -1.1 : -.5, 1.12); held = 2.4; av = 0; aim = null;
     } else if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch > 20 && d > 20) { zoom = clamp(zoom * pinch / d, .62, 1.5); store.set('camZoom', +zoom.toFixed(2)); held = 1; } pinch = d; }
   });
   const end = e => { pts.delete(e.pointerId); pinch = 0; };
@@ -138,17 +138,36 @@ export function initCam3(ctx) {
   }
 
   function snap() { lost = 1; }
-  function wants() { return pref === 'back'; }
-  function release() { if (!driving) return; driving = false; pts.clear(); show(); S.solid(); camera.fov = innerWidth < ctx.viewH() ? 50 : 38; camera.updateProjectionMatrix(); }
+  function wants() { return pref === 'back' || !!(ctx.back && ctx.back()); }
+  function release() { if (!driving) return; driving = false; pts.clear(); eyeOff(); show(); S.solid(); camera.fov = innerWidth < ctx.viewH() ? 50 : 38; camera.updateProjectionMatrix(); }
   function show() { for (const c of hid) if (c.model && !c.model._off) c.model.visible = true; hid.clear(); }
 
+  /* ---- 👁️ عينيه هو (الاستغماية، نسخة 256): اللي بيدوّر بيشوف اللي راسه شايفاه بس، واللي مستخبي جوه حاجة بيبص من جواها ---- */
+  let E1 = null, near0 = 0, bob = 0, heads = [], hm = null, bodyOff = false; const ep = new THREE.Vector3();
+  const showHead = on => heads.forEach(([, , m]) => { m.colorWrite = m.depthWrite = on; });
+  function ownHead(me) { if (!me.model || hm === me.model) return; dropHead(); hm = me.model; hm.traverse(o => { if (o.isMesh && o.material && /_(head|opacity)$/.test(o.material.name || '')) { const m0 = o.material, m = m0.clone(); m.onBeforeCompile = m0.onBeforeCompile; m.customProgramCacheKey = m0.customProgramCacheKey; o.material = m; heads.push([o, m0, m]); } }); showHead(false); }
+  function dropHead() { heads.forEach(([o, m0, m]) => { if (o.material === m) o.material = m0; m.dispose(); }); heads = []; hm = null; }
+  function eyeOff() { if (!E1) return; E1 = null; dropHead(); const me = ctx.me(); if (bodyOff && me && me.model && !me.model._off) me.model.visible = true; bodyOff = false; camera.near = near0; camera.updateProjectionMatrix(); lost = 1; }
+  function eyeCam(dt, me, e) {
+    const root = me.root.position, was = E1; E1 = e; if (!was) { near0 = camera.near; camera.near = .05; show(); S.solid(); aim = null; ep.copy(camera.position); if (e.turn === null) yaw = me.yaw; pitch = .13; bob = 0; } ownHead(me);
+    if (e.turn !== null) { const d = wrap(e.turn - yaw); if (!was || Math.abs(d) < .03) { yaw = wrap(e.turn); e.turn = null; } else if (pts.size) e.turn = null; else yaw = wrap(yaw + d * ease(9, dt)); }
+    if (e.pitch !== null) { pitch += (e.pitch - pitch) * ease(9, dt); if (Math.abs(e.pitch - pitch) < .02 || pts.size) e.pitch = null; }
+    if (e.at) { const d = wrap(yaw - e.yaw); if (Math.abs(d) > e.cl && e.turn === null) yaw = wrap(e.yaw + clamp(d, -e.cl, e.cl)); pitch = clamp(pitch, -.6, .7); }
+    const off = !!e.at && e.hideBody; if (off !== bodyOff) { bodyOff = off; if (me.model && !me.model._off) me.model.visible = !off; }
+    const sp = me.mode === 'walk' ? Math.min(1, (me._v || 0) / 2.4) : 0; bob += dt * (3 + 4.4 * sp); const nx = me.nud ? me.nud.x : 0, nz = me.nud ? me.nud.z : 0;
+    if (e.at) t.set(...e.at); else t.set(root.x + nx + Math.sin(yaw) * .13, e.y + Math.sin(bob * 2) * .02 * sp, root.z + nz + Math.cos(yaw) * .13);
+    if (!was || e.at || (e.settle = Math.max(0, (e.settle || 0) - dt)) > 0) { ep.lerp(t, !was ? .6 : ease(9, dt)); if (e.at) e.settle = .45; } else ep.copy(t);
+    camera.position.copy(ep); camera.up.set(0, 1, 0); dir.set(Math.sin(yaw) * Math.cos(pitch), -Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)); camera.lookAt(t.copy(ep).add(dir)); if (sp > .02) camera.rotateZ(Math.sin(bob) * .006 * sp);
+    camera.fov = land() ? 62 : 78; camera.aspect = innerWidth / ctx.viewH(); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); base.copy(root); prev.copy(root); D = .4; held = 1;
+  }
+
   function update(dt) {
-    const me = ctx.me(); if (!me) return; { const q = zone(); if (q !== Z) { S.solid(); Z = q; S = q.S; lost = 1; } } if (Z.B && !Z.B.done) Z.B.step(5); S.tick(dt, me.root.position.x, me.root.position.z); driving = true;
+    const me = ctx.me(); if (!me) return; { const q = zone(); if (q !== Z) { S.solid(); Z = q; S = q.S; lost = 1; } } if (Z.B && !Z.B.done) Z.B.step(5); S.tick(dt, me.root.position.x, me.root.position.z); driving = true; { const e = eyeOn(); if (e) { eyeCam(dt, me, e); return; } eyeOff(); }
     const root = me.root.position, inside = Z.room(root.x, root.z), HC = inside ? Z.ceil(root.x, root.z) : 99, m = me.mode, wide = land();
     /* ---- النقطة اللي بنبص عليها ---- */
     const carried = ctx.carry() && ctx.carry().role === 'b', mate = PAIR.has(m) && !me.path?.length ? ctx.partner() : null, near = mate && (!me.pose || mate.pose && SIT.has(mate.mode) || !SIT.has(m)) && Math.hypot(mate.pos.x - me.pos.x, mate.pos.z - me.pos.z) < 1.5 ? mate : null;
     if (m === 'swing') t.set(me.pos.x, 0, me.pos.z); else t.set(root.x, root.y, root.z);
-    let hy = 1.42; const hb = me._hb, posed = !!me.pose && m !== 'walk';
+    let hy = 1.42 - .44 * clamp(ctx.low ? ctx.low() : 0, 0, 1.7); const hb = me._hb, posed = !!me.pose && m !== 'walk';
     if (posed && hb && hb.matrixWorld) { const e = hb.matrixWorld.elements; hy = clamp(e[13] - root.y - (LIE.has(m) ? 0 : .22), .3, 1.42); if (LIE.has(m)) { t.x += (e[12] - t.x) * .5; t.z += (e[14] - t.z) * .5; } }
     if (near) { t.x = (t.x + near.root.position.x) / 2; t.z = (t.z + near.root.position.z) / 2; }
     if (!isFinite(t.x + t.z)) return;
@@ -220,7 +239,7 @@ export function initCam3(ctx) {
   /* ---- السقف والحيطان ---- */
   // الحيطان كاملة لو الكاميرا تحت السقف ومفيش حيطة بينها وبين اللي بتبص عليه
   const _a = new THREE.Vector3(), _d = new THREE.Vector3();
-  function full(cam, at) { const C = cam.position, out = !!at && (Math.abs(at.x) > 8.1 || Math.abs(at.z) > 6.1) && (Math.abs(C.x) > 8.3 || Math.abs(C.z) > 6.3); if (pref !== 'back' || C.y > H - .1 && !out) return false; if (!at) return true; _a.copy(at); _d.copy(cam.position).sub(at); const L = _d.length() || 1; _d.multiplyScalar(1 / L); return S.cast(_a, _d, L, .02) >= L - .05; }
+  function full(cam, at) { const C = cam.position, out = !!at && (Math.abs(at.x) > 8.1 || Math.abs(at.z) > 6.1) && (Math.abs(C.x) > 8.3 || Math.abs(C.z) > 6.3); if (!wants() || C.y > H - .1 && !out) return false; if (!at) return true; _a.copy(at); _d.copy(cam.position).sub(at); const L = _d.length() || 1; _d.multiplyScalar(1 / L); return S.cast(_a, _d, L, .02) >= L - .05; }
   const sees = (x, y, z) => { if (Z !== home) return true; _a.copy(camera.position); _d.set(x, y, z).sub(_a); const L = _d.length() || 1; _d.multiplyScalar(1 / L); return S.cast(_a, _d, L, .02) >= L - .5; };
   function setRoof(on, day) { if (roof.G.visible !== on) { roof.G.visible = on; ctx.shadow(); } if (on) roof.white.emissiveIntensity = .02 + .2 * day; }
   // دوسة: أقرب حيطة على الخط، عشان محدش يدوس على حاجة ورا حيطة

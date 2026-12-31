@@ -1,7 +1,7 @@
 // 🚿 السقي بجد (نسخة 213): رشاشة في إيدك بتميل والمية بتنزل من وشها، والتربة بتغمق مكان ما المية نزلت، والورد الدبلان بيرفع راسه. ولو كترت بتعمل بركة.
 import * as THREE from 'three';
-import { V, cl, sm, rng, std, enc1, dec1, enc3, dec3, makeDrops, hold } from './chorelib.js?v=255';
-import { bendGLB } from './garden.js?v=255';
+import { V, cl, sm, rng, std, enc1, dec1, enc3, dec3, makeDrops, hold } from './chorelib.js?v=256';
+import { bendGLB } from './garden.js?v=256';
 
 const FULL = .8, MANY = 1.16, HR = 3600e3;
 /* ================= الرشاشة: أصلها عند المقبض، وبوزها ناحية +z ================= */

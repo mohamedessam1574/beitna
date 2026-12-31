@@ -2,9 +2,9 @@
 // فستان خروج، عباية. كل قطعة متفصّلة على جسم الشخصية نفسها (نفس العضم) فبتتحرك معاها في المشي والقعدة،
 // والجيبة الطويلة نازلة لحد الرجلين وبتمشي مع متوسط الرجلين عشان متتقطعش زي البنطلون.
 import * as THREE from 'three';
-import { bodyOf, infoOf, rigid } from './wear.js?v=255';
-import { neckGeo, neckFade } from './neck.js?v=255';
-import { REAL, SKIN, fit } from './outfit.js?v=255';
+import { bodyOf, infoOf, rigid } from './wear.js?v=256';
+import { neckGeo, neckFade } from './neck.js?v=256';
+import { REAL, SKIN, fit } from './outfit.js?v=256';
 
 const _v = new THREE.Vector3(), _c = new THREE.Color(), _o = new THREE.Vector3();
 const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };

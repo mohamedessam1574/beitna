@@ -1,0 +1,43 @@
+chromium 24s in CTEYQT
+chromium 29s fps before a 1.8 p95 1534 max 5002
+chromium 29s fps before b 2.0 p95 1466 max 1466
+chromium 33s start ok 0
+chromium 38s btn ادخلي الدولاب
+chromium 39s in wardrobe
+chromium 58s seek ok 18796
+chromium 58s fps hide a 25.7 p95 74 max 627
+chromium 58s fps hide b 24.8 p95 73 max 654
+chromium 60s drag [ '-2.64', '2.63' ]
+chromium 61s joy [ 3.0494138067124057, '-0.32', '3.29' ]
+chromium 61s btn افتح الدولاب
+chromium 64s grab ok 0 امسك
+chromium 68s end [ 'catch', 'a' ]
+chromium 68s fps seek a 26.9 p95 79 max 142
+chromium 68s fps seek b 27.5 p95 77 max 104
+chromium 68s swap ok 0
+chromium 70s btn وطّي
+chromium 73s cover باين لأي حد داخل
+chromium 93s seek ok 20242
+chromium 95s air [ 1, 0.7885000000000003, 0 ]
+chromium 97s heard {"stTile":2,"stWood":12,"doorOpen":1,"doorClose":1}
+chromium 97s base ok 62
+chromium 100s winner a
+chromium 108s table ارفع المفرش ok 749
+chromium 110s table catch
+chromium 114s apart table 2.86
+chromium 120s bed بص تحت السرير ok 787
+chromium 122s bed catch
+chromium 126s apart bed 2.96
+chromium 132s shower شدّ الستارة ok 790
+chromium 134s shower catch
+chromium 137s apart shower 2.94
+chromium 137s apart 2.94
+chromium 139s fps all a 28.0 p95 75 max 294
+chromium 139s fps all b 28.7 p95 75 max 260
+chromium 139s errs a [] []
+chromium 139s errs b [] []
+chromium 146s bundle [ true, '' ]
+chromium 162s bot ok 12975
+chromium 163s n [ undefined, '5.0', '3.6', 1.62 ]
+chromium 165s quit [ null, false ] []
+chromium 165s fps bot z 28.1 p95 65 max 1642

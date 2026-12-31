@@ -1,14 +1,14 @@
 // 🎡 الملاهي (نسخة 159، طلب محمد): قطر الموت بلوب، وعجلة، ومراجيح سلاسل، وعربيات تصادم بتتساق، بتذاكر وطابور وناس.
 // كل لعبة ماشية على ساعة الشبكة، فالقطر والناس في نفس المكان عند الاتنين من غير ما نبعت حاجة. عربيات التصادم بس هي اللي بتتبعت.
 import * as THREE from 'three';
-import { V, clamp, lerp, sm, rng, cv, tex, Kit, SOLID, floorQ, sign, panel, loopWalk, walkTick, makeVenue, bpos, dirs } from './venue.js?v=253';
-import { K as HK } from './kind.js?v=253';   // بيت الصحاب: نجمة بدل القلب
-import { plantTrees, floraTick } from './flora.js?v=253';
-import { makeSim, bot, put, VMAX } from './bumper.js?v=253';
-import { buildCoaster } from './coaster.js?v=253';   // قطر الموت الجديد (نسخة 197)
-import { rideFx } from './cryptfx.js?v=253';
-import { initGallery } from './gallery.js?v=253';   // النيشان بجد (نسخة 227)
-import { frameOf } from './coastpath.js?v=253';
+import { V, clamp, lerp, sm, rng, cv, tex, Kit, SOLID, floorQ, sign, panel, loopWalk, walkTick, makeVenue, bpos, dirs } from './venue.js?v=254';
+import { K as HK } from './kind.js?v=254';   // بيت الصحاب: نجمة بدل القلب
+import { plantTrees, floraTick } from './flora.js?v=254';
+import { makeSim, bot, put, VMAX } from './bumper.js?v=254';
+import { buildCoaster } from './coaster.js?v=254';   // قطر الموت الجديد (نسخة 197)
+import { rideFx } from './cryptfx.js?v=254';
+import { initGallery } from './gallery.js?v=254';   // النيشان بجد (نسخة 227)
+import { frameOf } from './coastpath.js?v=254';
 
 const TICKET = 10, UP = V(0, 1, 0), SH = .47;   // SH: ارتفاع القعدة عن أرضية اللعبة
 const COL = { red: '#c8322b', cream: '#f4ead6', gold: '#e3b04b', teal: '#1f8a8c', blue: '#2f62b5', dark: '#2b2d33', steel: '#aab0b6', green: '#3a8f52', purple: '#6b4aa0' };
@@ -26,6 +26,8 @@ export function build(ctx) {
   const K = new Kit(), S = new Kit(), A = new Kit(), B = new Kit(); let bn = 0; const bulb = (x, y, z, r = .07) => ((bn++ % 2) ? A : B).g(new THREE.OctahedronGeometry(r, 0).translate(x, y, z), ['#ffd98a', '#ff8f7a', '#fff1c4', '#8fd8ff'][bn % 4]), festoon = (a, b, n, sag = .7) => { const p = []; for (let i = 0; i <= n; i++) { const u = i / n; p.push([lerp(a[0], b[0], u), lerp(a[1], b[1], u) - Math.sin(u * Math.PI) * sag, lerp(a[2], b[2], u)]); if (i && i < n) bulb(p[i][0], p[i][1] - .08, p[i][2], .075); } K.tube(p, .012, '#222', 4); };
   for (const x of [-15.9, 15.9]) for (let z = -6; z <= 16; z += 2) { K.box(.07, 1.05, .07, x, 0, z, '#e9e2d2'); K.box(.05, .06, 2, x, .92, z + 1, '#e9e2d2'); K.box(.05, .06, 2, x, .45, z + 1, '#e9e2d2'); }
   
+  for (const [a, b] of [[-15.9, -5], [5, 15.9]]) { for (let x = a; x < b - .1; x += (b - a) / 5) K.box(.07, 1.05, .07, x, 0, 17.3, '#e9e2d2'); for (const y of [.45, .92]) K.box(b - a, .06, .05, (a + b) / 2, y, 17.3, '#e9e2d2'); }
+  for (const x of [-14, -11.4, -8.8, 8.8, 11.4, 14]) { K.box(1.5, .2, 1.1, x, 0, 18.1, '#e9e2d2'); K.box(1.36, .02, .96, x, .2, 18.1, '#4a3626'); }   // أحواض للزرع اللي ورا السور
   // بوابة الدخول
   const gate = new THREE.Group(); G.add(gate); { const g = new Kit(); for (const s of [1, -1]) { g.rb(1.0, 4.6, 1.0, .06, s * 4.4, 0, 17.2, COL.red).box(1.2, .22, 1.2, s * 4.4, 4.6, 17.2, COL.gold).cyl(.5, .02, 1.1, s * 4.4, 4.8, 17.2, COL.teal, 10); } g.box(8, 1.15, .3, 0, 3.6, 17.2, COL.cream); gate.add(g.mesh(SOLID({ roughness: .6 }))); gate.add(panel(sign('ملاهي النجوم', { w: 1024, h: 150, size: 104, bg: '#1b2f5c' }), 7.6, 1.05, 0, 4.17, 17.02, Math.PI, .6)); grid.blockRect(4.4, 17, 1.2, 1.2, 0, .1); grid.blockRect(-4.4, 17, 1.2, 1.2, 0, .1); }
 
@@ -35,7 +37,9 @@ export function build(ctx) {
     const T = [], r = rng(21), near = (x, z) => { let d = 1e9; for (const K of TR.legs) for (let i = 0; i < K.N; i += 8) { const p = K.pos[i]; if (p.y > -1) d = Math.min(d, Math.hypot(p.x - x, p.z - z)); } for (const h of CO.solid) d = Math.min(d, Math.hypot((h[0] + h[2]) / 2 - x, (h[1] + h[3]) / 2 - z) - 3); return d; }, kind = () => r() < .3 ? 'palm' : r() < .5 ? 'oak' : 'ficus', put = (x, z, s, k) => T.push({ kind: k || kind(), x, z, s, ry: r() * 6 });
     for (let i = 0; i < (mob ? 46 : 66); i++) { const q = i % 4; if (q < 2) put(-56 + r() * 108, -64 - r() * 10, .9 + r() * .6); else if (q === 2) put(37 + r() * 9, -58 + r() * 70, .9 + r() * .5); else { const z = -58 + r() * 70; put(z < -8 ? -53 - r() * 7 : -34 - r() * 9, z, .9 + r() * .5); } }
     for (let i = 0, n = 0; i < 260 && n < (mob ? 9 : 14); i++) { const x = -38 + r() * 72, z = -52 + r() * 36; if (near(x, z) > 5.2 && T.every(t => Math.hypot(t.x - x, t.z - z) > 6)) { put(x, z, .6 + r() * .25); n++; } }
-    for (const [x, z] of [[-18.5, 13], [18.5, 13], [-18.6, 2], [18.6, -1]]) T.push({ kind: 'ficus', x, z, s: .75, ry: x }); plantTrees(T, G, !mob); }
+    for (const [x, z] of [[-18.5, 13], [18.5, 13], [-18.6, 2], [18.6, -1]]) T.push({ kind: 'ficus', x, z, s: .75, ry: x });
+    // قدّام البوابة: شجر وزرع بدل نجيلة فاضية لحد الأفق (نسخة 251)
+    for (let i = 0; i < (mob ? 12 : 18); i++) put(-40 + i * (80 / (mob ? 11 : 17)) + r() * 2, 27 + r() * 9, .85 + r() * .5); for (const x of [-14, -11.4, -8.8, 8.8, 11.4, 14]) T.push({ kind: 'bush', x, z: 18.1, s: 1.35, ry: x }); plantTrees(T, G, !mob); }
   { // الرصيف
     K.box(14.6, .12, 1.4, 5.9, -.06, -8.3, '#8d6a48'); for (let i = 0; i < 9; i++) K.box(.10, 4.5, .10, -.8 + i * 1.75, 0, -11.6, COL.cream); for (const x of [-.8, 6.2, 13.2]) K.box(.12, 4.5, .12, x, 0, -7.7, COL.cream); K.box(15.4, .14, 5.0, 6.2, 4.5, -9.6, '#7a1418'); K.box(15.6, .34, .1, 6.2, 4.38, -7.1, COL.gold); for (let i = 0; i < 26; i++) bulb(-1.3 + i * .6, 4.42, -7.02, .065);
     G.add(panel(sign('قطر الموت', { w: 640, h: 150, size: 100, bg: '#1a1014', fg: '#ff5a3c' }), 4.6, 1.08, 6.2, 5.35, -7.1, 0, .7)); for (const x of [4.4, 8]) K.box(.1, .9, .1, x, 4.6, -7.2, COL.dark);

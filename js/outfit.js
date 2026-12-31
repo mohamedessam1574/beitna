@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { lookMat, upOf } from './looks.js?v=253';
+import { lookMat, upOf } from './looks.js?v=254';
 
 // f: الملف، t: صورة تانية لنفس الطقم، skirt: جيبة طويلة فوقه (garments.js)، under: ألوانه [فوق، تحت، جزمة] للي بيسأل عنها، s: جلد اللي في الصورة
 export const REAL = {

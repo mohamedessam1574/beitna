@@ -5,7 +5,8 @@
 // وباب البيت نفسه (نسخة 119، طلب محمد): باب حقيقي بحلق وأكرة وعين سحرية، وجنبه جرس ودواسة ونمرة البيت.
 // مقفول على طول ويتفتح لحد داخل أو خارج ويتقفل وراه، بيتقفل بالمفتاح من جوه، وتبص من العين السحرية قبل ما تفتح.
 import * as THREE from 'three';
-import { eachBody } from './bodies.js?v=253';
+import { edgeBox } from './soft.js?v=254';
+import { eachBody } from './bodies.js?v=254';
 
 const DOORS = [
   { id: 'bed', name: 'باب أوضة النوم 🚪', x0: -5.6, x1: -4.4, z: 0, shut: false },
@@ -42,7 +43,7 @@ export function initDoors(ctx) {
     fWood.emissiveIntensity = glowK * (.18 + .22 * p); fDark.emissiveIntensity = glowK * (.12 + .16 * p);
     bellM.emissiveIntensity = .5 + glowK * (1.4 * p);
   }
-  const box = (p, w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y + h / 2, z); o.castShadow = true; o.receiveShadow = true; p.add(o); return o; };
+  const box = (p, w, h, d, m, x, y, z) => { const o = new THREE.Mesh(edgeBox(w, h, d), m); o.position.set(x, y + h / 2, z); o.castShadow = true; o.receiveShadow = true; p.add(o); return o; };
   const cyl = (p, r, l, m, x, y, z, seg = 16) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, l, seg), m); o.rotation.x = Math.PI / 2; o.position.set(x, y, z); p.add(o); return o; };
   const label = (text, w, h, bg, fg, px = 64) => {
     const c = document.createElement('canvas'); c.width = 256; c.height = Math.round(256 * h / w);
@@ -57,7 +58,7 @@ export function initDoors(ctx) {
     const g = new THREE.Group(); g.position.set(d.x0, 0, d.z);
     // الحتة اللي فوق الباب (كانت فاضية لحد السقف) + حلق الباب
     const header = box(g, w - .15 + .004, H - DH - .04, .15, wallM, w / 2, DH + .04, 0);   // بين طرفين الحيطة بالظبط ومن غير وشوش جانبية، فميبانش خط بينهم (نسخة 230)
-    { const G = header.geometry = header.geometry.clone(), P = G.attributes.position, N = G.attributes.normal, U = G.attributes.uv; G.setIndex(Array.from(G.index.array).slice(12)); header.updateMatrix(); const V = new THREE.Vector3(); for (let i = 0; i < P.count; i++) { V.fromBufferAttribute(P, i).applyMatrix4(header.matrix); U.setXY(i, (V.x + d.x0) / 1.5, (Math.abs(N.getY(i)) > .5 ? V.z + d.z : V.y) / 1.5); } }
+    { const G = header.geometry = new THREE.BoxGeometry(w - .15 + .004, H - DH - .04, .15), P = G.attributes.position, N = G.attributes.normal, U = G.attributes.uv; G.setIndex(Array.from(G.index.array).slice(12)); header.updateMatrix(); const V = new THREE.Vector3(); for (let i = 0; i < P.count; i++) { V.fromBufferAttribute(P, i).applyMatrix4(header.matrix); U.setXY(i, (V.x + d.x0) / 1.5, (Math.abs(N.getY(i)) > .5 ? V.z + d.z : V.y) / 1.5); } }
     box(g, w + (F ? .16 : .1), F ? .12 : .09, F ? .22 : .19, F ? fDark : dark, w / 2, DH - .02, 0);
     { const pl = F ? .15 : .13; [pl / 2 - (F ? .05 : .03), w - pl / 2 + (F ? .05 : .03)].forEach(x => box(g, pl, DH, F ? .22 : .19, F ? fDark : dark, x, 0, 0)); }   // الحلق مغطي طرف الحيطة كله (كان باين منه شريط فاتح جنب الضلفة)
     const pivot = new THREE.Group(); pivot.position.set(.03, 0, 0); g.add(pivot);

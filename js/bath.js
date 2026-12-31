@@ -2,10 +2,11 @@
 // شامبو ورغوة وشطف، فوطة وشعر مبلول وأثر رجلين بيختفي، تليّفوا لبعض وتغسلوا شعر بعض،
 // بانيو برغوة وبطة صفرا، سشوار وفوطة وبُرنس، وتغسلوا سنانكم مع بعض قدام المراية.
 // كل ده متزامن أونلاين، والشكل محترم دايماً: إزاز مغبّش، فوط، ورغوة.
-import { K } from './kind.js?v=253';
+import { K } from './kind.js?v=254';
 import * as THREE from 'three';
-import { wear, wearDbg } from './wear.js?v=253';
-import { makeMirror } from './mirror.js?v=253';
+import { shell } from './soft.js?v=254';
+import { wear, wearDbg } from './wear.js?v=254';
+import { makeMirror } from './mirror.js?v=254';
 
 const SHOWER = ['shower', 'shampoo', 'rinse', 'selfscrub', 'scrub', 'hairwash'];
 const WETFEET = 40000, WETHAIR = 5 * 60000, TOWEL_MS = 4 * 60000, ROBE_MS = 12 * 60000;
@@ -512,12 +513,8 @@ export function initBath(ctx) {
   function makeTub() {
     const g = new THREE.Group(), por = M('#fbfbf9', { roughness: .16 }), chrome = M('#c9cdd2', { metalness: .9, roughness: .18 });
     const L = 1.62, W = .8, H = .52, t = .075, box = world.box;
-    box(g, L, .08, W, por, 0, 0, 0);
-    box(g, L, H, t, por, 0, 0, W / 2 - t / 2); box(g, L, H, t, por, 0, 0, -W / 2 + t / 2);
-    box(g, t, H, W, por, L / 2 - t / 2, 0, 0); box(g, t * 1.4, H, W, por, -L / 2 + t * .7, 0, 0);
-    // حرف مدوّر فوق
-    const rim = (x, z, w, d) => { const m = box(g, w, .035, d, por, x, H, z); m.castShadow = false; };
-    rim(0, W / 2 - .045, L + .02, .1); rim(0, -W / 2 + .045, L + .02, .1); rim(L / 2 - .045, 0, .1, W); rim(-L / 2 + .06, 0, .13, W);
+    // حوض واحد مدوّر: برّه، والحرف، وجوه مايل ناحية الضهر (نسخة 251)
+    world.mesh(shell([[L / 2 - .10, W / 2 - .09, 0, .16], [L / 2 - .05, W / 2 - .045, .06, .17], [L / 2 - .025, W / 2 - .02, H - .04, .17], [L / 2 + .012, W / 2 + .012, H - .012, .18], [L / 2 + .016, W / 2 + .016, H + .012, .18], [L / 2 + .002, W / 2 + .002, H + .03, .17], [L / 2 - .05, W / 2 - .05, H + .034, .14], [L / 2 - .078, W / 2 - .076, H + .02, .12], [L / 2 - .088, W / 2 - .083, H - .05, .115], [L / 2 - .12, W / 2 - .105, .16, .11], [L / 2 - .17, W / 2 - .15, .095, .1], [L / 2 - .26, W / 2 - .24, .085, .06]]), por, g);
     // رجلين صغيرين
     [[-.66, .3], [.66, .3], [-.66, -.3], [.66, -.3]].forEach(([x, z]) => { const f = world.cyl(g, .035, .025, .07, chrome, x, -.05, z, 10); f.castShadow = false; });
     g.position.y = .05;

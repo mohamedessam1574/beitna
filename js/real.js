@@ -9,15 +9,16 @@
 // - أكل السمك وانت واقف بترش بصوابعك، وغسيل الوش بمية نازلة من الحنفية
 // - النوم على الكنبة: مخدة تحت راسك، ركبة متنية ودراعات مرتاحة، والكوتشي مقلوع جنب الكنبة
 import * as THREE from 'three';
-import { eachBody } from './bodies.js?v=253';
-import { initNap } from './nap.js?v=253';
+import { edgeBox } from './soft.js?v=254';
+import { eachBody } from './bodies.js?v=254';
+import { initNap } from './nap.js?v=254';
 
 export function initReal(ctx) {
   const { world, scene, sfx } = ctx;
   const I = id => world.items[id];
   const chars = () => (ctx.chars() || []).filter(c => c && c.root && c.root.visible);
   const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .6, ...o });
-  const box = (p, w, h, d, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = true; p.add(o); return o; };
+  const box = (p, w, h, d, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(edgeBox(w, h, d), m); o.position.set(x, y, z); o.castShadow = true; p.add(o); return o; };
   const near = (c, it, d) => !!(it && it.obj && it.obj.visible !== false && Math.hypot(c.pos.x - it.x, c.pos.z - it.z) < d);
   const sm = k => k * k * (3 - 2 * k);
   const _q1 = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _f = new THREE.Vector3(), _l = new THREE.Vector3(), _n = new THREE.Vector3(), _t = new THREE.Vector3(), _q = new THREE.Quaternion(), _up = new THREE.Vector3(0, 1, 0);

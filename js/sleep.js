@@ -2,7 +2,7 @@
 // اللحاف بيتشد لحد الصدر وبيبان شكل الجسم تحته، الجزمة بتتقلع جنب السرير، والبيجامة بتتلبس ورا البرافان
 // وبترجع الهدوم لما تصحى. ولو انتو الاتنين نايمين بتناموا في حضن بعض. كل ده متزامن أونلاين.
 import * as THREE from 'three';
-import { makeShoes, shoeColor } from './nap.js?v=253';
+import { makeShoes, shoeColor } from './nap.js?v=254';
 
 const MAT = .54;          // سطح المرتبة (من غير البطانية)
 const BLANKET = .6;       // سطح البطانية اللي على السرير
@@ -194,7 +194,7 @@ export function initSleep(ctx) {
   fold.castShadow = true; fold.receiveShadow = true; fold.visible = false; B0.add(fold);
   const fPos = fGeo.attributes.position, fBase = Float32Array.from(fPos.array);
   const blanketParts = [];
-  B0.children.forEach(m => { if (m.isMesh && m !== duvet && (m === B0.userData.blanket || (Math.abs(m.position.z + .28) < .02 && m.position.y > .5))) blanketParts.push(m); });
+  B0.children.forEach(m => { if (m.isMesh && m !== duvet && (m === B0.userData.blanket || m.userData.side || (Math.abs(m.position.z + .28) < .02 && m.position.y > .5))) blanketParts.push(m); });
   const pos = dGeo.attributes.position, base = Float32Array.from(pos.array);
   let duT = 0, zTop = -.4, lastH = null;
   // ارتفاع اللحاف عند نقطة في العالم (عشان الإيد تتحط فوقه)

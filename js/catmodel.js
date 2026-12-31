@@ -100,9 +100,9 @@ export function loft(rings, seg, color, opts = {}) {
   // قفل الطرفين
   const cap = (i, flip) => {
     const r = rings[i], ci = pos.length / 3, c = r.c.clone().addScaledVector(T[i], (flip ? 1 : -1) * Math.min(r.rx, r.rt) * .35);
-    pos.push(c.x, c.y, c.z); uv.push(0, vlen * REP * (i ? 1 : 0)); const cc = color(c, 0, i / (n - 1), r); col.push(cc.r, cc.g, cc.b); fur.push(r.fur ?? 1);
+    pos.push(c.x, c.y, c.z); uv.push(0, vlen * REP * (i ? 1 : 0)); const cc = color(c, 0, i / (n - 1), r); col.push(cc.r, cc.g, cc.b); fur.push(typeof r.fur === 'function' ? r.fur(c, 0) : r.fur ?? 1);
     const w = r.wf ? r.wf(c) : r.w; for (let k = 0; k < 4; k++) { si.push(w[k] ? w[k][0] : 0); sw.push(w[k] ? w[k][1] : 0); }
-    for (let j = 0; j < seg; j++) { const A = i * row + j, B = A + 1; flip ? idx.push(B, A, ci) : idx.push(A, B, ci); }
+    for (let j = 0; j < seg; j++) { const A = i * row + j, B = A + 1; flip ? idx.push(A, B, ci) : idx.push(B, A, ci); }   // الوش لبرّه: كان في خرم ورا الراس (نسخة 251)
   };
   if (opts.capStart !== false) cap(0, false);
   if (opts.capEnd !== false) cap(n - 1, true);
@@ -168,10 +168,10 @@ export function furMaterial(shells, len, opts = {}) {
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\nflat varying float vL; uniform sampler2D uFur; varying vec2 vFurUv; varying float vFurK;\n#define uLayer vL')
       .replace('#include <lights_fragment_begin>', '#define receiveShadow ( rcvS && vL == 0.0 )\n#include <lights_fragment_begin>\n#undef receiveShadow').replace('#include <lights_physical_pars_fragment>', '#include <lights_physical_pars_fragment>').replace('void main() {', 'void main() {\n  bool rcvS = receiveShadow;')
-      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n  if (uLayer > 0.0) { if (vFurK < 0.02) discard; vec4 fz = texture2D(uFur, vFurUv); if (fz.r < uLayer || fz.g > 1.0 - uLayer * 0.75) discard; }')
-      .replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb *= mix(0.62, 1.1, uLayer);');
+      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n  if (uLayer > 0.0) { if (vFurK < 0.02) discard; vec4 fz = texture2D(uFur, vFurUv); if (fz.r * mix(.62, 1.12, texture2D(uFur, vFurUv * vec2(.42, .085)).r) < uLayer || fz.g > 1.0 - uLayer * 0.75) discard; }')
+      .replace('#include <color_fragment>', '#include <color_fragment>\n  { float fs = texture2D(uFur, vFurUv * vec2(.42, .085)).r, fc = texture2D(uFur, vFurUv * vec2(.13, .05) + .37).r, fk = min(1.0, vFurK * 1.4);\n  diffuseColor.rgb *= mix(0.62, 1.1, uLayer) * mix(1.0, (.70 + .46 * fs) * (.84 + .28 * fc), fk); }');
   };
-  m.customProgramCacheKey = () => 'catfur2' + (opts.side || 0);
+  m.customProgramCacheKey = () => 'catfur3' + (opts.side || 0);
   return m;
 }
 
@@ -250,12 +250,14 @@ export function buildCat(opts = {}) {
     const P = chain.map(c => c.p);
     // نقط على طول الرجل من فوق لتحت
     const radii = front ? [[.034, .042], [.026, .032], [.019, .021], [.015, .016], [.013, .014]] : [[.044, .057], [.036, .048], [.024, .028], [.018, .02], [.014, .016], [.012, .013], [.012, .012]];
-    const top = P[0].clone().add(V(-s * .008, .028, front ? .004 : -.01));
+    const top = P[0].clone().add(V(-s * .014, .025, front ? .004 : -.01));
     const pts = front ? [top, P[0].clone().lerp(P[1], .45), P[1], P[1].clone().lerp(P[2], .5), P[2]] : [top, P[0].clone().lerp(P[1], .5), P[1], P[1].clone().lerp(P[2], .5), P[2], P[2].clone().lerp(P[3], .5), P[3].clone().add(V(0, .006, 0))];
     const rings = pts.map((c, i) => ({ c, rx: radii[i][0], rt: radii[i][1], rb: radii[i][1], up: V(0, 0, 1), wf: v => chainW(c, chain, .3), fur: front ? 1 - i * .12 : 1 - i * .08 }));
     // قبة مدورة فوق (عشان أول الرجل ميبانش مقطوع لما تقعد)
+    const base = bi(front ? 'chest' : 'hips'), rootW = d => [[chain[0].i, 1 - (.35 + d * .5)], [base, .35 + d * .5]];   // أول الرجل نصه ماشي مع الجسم (نسخة 251)
     const dir = pts[0].clone().sub(pts[1]).normalize();
-    [[.6, .9], [.85, .62], [1, .25]].reverse().forEach(([d, k]) => rings.unshift({ c: pts[0].clone().addScaledVector(dir, d * (front ? .02 : .03)), rx: rings[0].rx * k, rt: rings[0].rt * k, rb: rings[0].rb * k, up: V(0, 0, 1), wf: rings[0].wf, fur: 1 }));
+    [[.6, .9], [.85, .62], [1, .25]].reverse().forEach(([d, k]) => rings.unshift({ c: pts[0].clone().addScaledVector(dir, d * (front ? .02 : .03)), rx: rings[0].rx * k, rt: rings[0].rt * k, rb: rings[0].rb * k, up: V(0, 0, 1), wf: v => rootW(d), fur: 1 }));
+    rings[3].wf = () => rootW(.25);
     parts.push(loft(rings, SEG, v => coatAt(v, 'leg', front ? 1 : 0), { capStart: true }));
     // الكف (رجل صغيرة مدورة)
     const pc = P[3].clone().add(V(0, .006, .004));

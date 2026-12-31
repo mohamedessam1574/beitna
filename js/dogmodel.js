@@ -2,13 +2,13 @@
 // ودان واقفة، بوز طويل وفك بيتفتح (نباح ونهجان ولسان بره)، وديل كثيف بيتهز.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { loft, chainW, furMesh, addAttrs, smooth } from './catmodel.js?v=253';
+import { loft, chainW, furMesh, addAttrs, smooth } from './catmodel.js?v=254';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const TAU = Math.PI * 2;
 
 export const DCOATS = {
-  shepherd: { tan: '#b8743a', light: '#d9a768', dark: '#1d1916', belly: '#d8b07a' },
+  shepherd: { tan: '#a4703f', light: '#cda878', dark: '#1b1815', belly: '#cdb089' },
   black: { tan: '#2a2622', light: '#3b3530', dark: '#141210', belly: '#3a342e' },
 };
 
@@ -44,12 +44,12 @@ export function buildDog(opts = {}) {
   const coatAt = (v, part, k = 0) => {
     const c = cTan.clone(); const n = noise(v.x, v.y, v.z) * .07;
     if (part === 'body') {
-      const top = smooth(.58, .66, v.y + Math.abs(v.x) * -.5 + (v.z > .3 ? -.06 : 0));
+      const top = smooth(.545, .625, v.y + Math.abs(v.x) * -.42 + noise(v.x * 2, v.y * 2, v.z * 2) * .022 + (v.z > .3 ? -.06 : 0));
       const saddleZ = smooth(-.46, -.36, v.z) * smooth(.36, .2, v.z);
       c.lerp(cDark, Math.min(1, top * saddleZ * 1.3 + smooth(.62, .7, v.y) * smooth(.3, .4, v.z) * .5));
       c.lerp(cBelly, smooth(.5, .42, v.y) * .6);
     }
-    if (part === 'leg') { c.lerp(cLight, smooth(.25, .05, v.y) * .4); if (k) c.lerp(cDark, smooth(.48, .55, v.y) * .25); }
+    if (part === 'leg') { c.lerp(cLight, smooth(.34, .05, v.y) * .62); if (k) c.lerp(cDark, smooth(.48, .55, v.y) * .25); }
     if (part === 'tail') c.lerp(cDark, smooth(.1, .5, k) * .85);
     if (part === 'head') {
       c.lerp(cDark, smooth(.48, .55, v.z) * .95);                       // البوز أسود
@@ -78,11 +78,14 @@ export function buildDog(opts = {}) {
     const names = front ? ['sh', 'el', 'wr', 'pw'].map(n => n + side) : ['th', 'kn', 'hk', 'hp'].map(n => n + side);
     const chain = ch(names), P = chain.map(c => c.p);
     const radii = front ? [[.055, .07], [.042, .05], [.03, .032], [.024, .025], [.022, .023], [.021, .022]] : [[.07, .095], [.055, .075], [.036, .042], [.026, .03], [.022, .024], [.02, .021], [.02, .02]];
-    const top = P[0].clone().add(V(-s * .01, .05, front ? .005 : -.015));
+    const top = P[0].clone().add(V(-s * .022, .045, front ? .005 : -.015));
     const pts = front ? [top, P[0].clone().lerp(P[1], .45), P[1], P[1].clone().lerp(P[2], .5), P[2], P[3].clone().add(V(0, .014, -.01))] : [top, P[0].clone().lerp(P[1], .5), P[1], P[1].clone().lerp(P[2], .5), P[2], P[2].clone().lerp(P[3], .5), P[3].clone().add(V(0, .01, 0))];
     const rings = pts.map((c, i) => ({ c, rx: radii[i][0], rt: radii[i][1], rb: radii[i][1], up: V(0, 0, 1), wf: () => chainW(c, chain, .3), fur: 1 - i * .1 }));
+    // أول الرجل نصه ماشي مع الجسم: الكتف ميطلعش كوع لما يقعد (نسخة 251)
+    const base = bi(front ? 'chest' : 'hips'), rootW = d => [[chain[0].i, 1 - (.35 + d * .5)], [base, .35 + d * .5]];
     const dir = pts[0].clone().sub(pts[1]).normalize();
-    [[.6, .9], [.85, .62], [1, .25]].reverse().forEach(([d, k]) => rings.unshift({ c: pts[0].clone().addScaledVector(dir, d * (front ? .035 : .05)), rx: rings[0].rx * k, rt: rings[0].rt * k, rb: rings[0].rb * k, up: V(0, 0, 1), wf: rings[0].wf, fur: 1 }));
+    [[.6, .9], [.85, .62], [1, .25]].reverse().forEach(([d, k]) => rings.unshift({ c: pts[0].clone().addScaledVector(dir, d * (front ? .035 : .05)), rx: rings[0].rx * k, rt: rings[0].rt * k, rb: rings[0].rb * k, up: V(0, 0, 1), wf: v => rootW(d), fur: 1 }));
+    rings[3].wf = () => rootW(.25);
     parts.push(loft(rings, SEG, v => coatAt(v, 'leg', front ? 1 : 0)));
     const pc = P[3].clone().add(V(0, .012, .01));
     const paw = new THREE.SphereGeometry(1, 12, 8); paw.scale(.028, .018, .038); paw.translate(pc.x, pc.y, pc.z + .006);

@@ -71,7 +71,7 @@ export function initThief(ctx) {
     const o = mt.onBeforeCompile, k = mt.customProgramCacheKey, k0 = k && k !== THREE.Material.prototype.customProgramCacheKey ? k.call(mt) : '';
     mt.color.set('#fff');
     mt.onBeforeCompile = (sh, r) => { o && o.call(mt, sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-      { float q = dot(diffuseColor.rgb, vec3(.33)); diffuseColor.rgb = vec3(.024, .025, .03) + vec3(.06, .062, .07) * smoothstep(.0, .5, q); }`); };
+      { float q = dot(diffuseColor.rgb, vec3(.33)); diffuseColor.rgb = vec3(.024, .025, .03) * (.75 + .5 * smoothstep(.0, .12, q)); }`); };
     mt.customProgramCacheKey = () => k0 + 'thiefB'; mt.needsUpdate = true;
   }
   function balaclava(c) {

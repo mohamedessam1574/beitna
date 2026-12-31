@@ -2,9 +2,9 @@
 // فستان خروج، عباية. كل قطعة متفصّلة على جسم الشخصية نفسها (نفس العضم) فبتتحرك معاها في المشي والقعدة،
 // والجيبة الطويلة نازلة لحد الرجلين وبتمشي مع متوسط الرجلين عشان متتقطعش زي البنطلون.
 import * as THREE from 'three';
-import { bodyOf, infoOf, rigid } from './wear.js?v=253';
-import { neckGeo, neckFade } from './neck.js?v=253';
-import { REAL, SKIN, fit } from './outfit.js?v=253';
+import { bodyOf, infoOf, rigid } from './wear.js?v=254';
+import { neckGeo, neckFade } from './neck.js?v=254';
+import { REAL, SKIN, fit } from './outfit.js?v=254';
 
 const _v = new THREE.Vector3(), _c = new THREE.Color(), _o = new THREE.Vector3();
 const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -441,7 +441,7 @@ function bridge(c, b, key, F) {
     let h = null; c.model.traverse(o => { if (o.isSkinnedMesh && /_head$/.test(o.material.name || '')) h = o; }); const g = h && neckGeo(h, b, c.modelName + '|' + key); F.neck = null;
     if (g) { const m = F.neck = new THREE.SkinnedMesh(g, h.material); m.bind(h.skeleton, h.bindMatrix); m.frustumCulled = false; m.receiveShadow = true; m.userData.wear = 1; m.userData.of = h; if (b.userData.item) m.userData.item = b.userData.item;  }
   } catch (e) { console.warn('neck', e); F.neck = null; }
-  if (F.neck) { neckFade(F.neck.userData.of, SKIN[c.modelName] || '#c8957b', REAL[key].f === 'gown' ? 1 : .5); F.neck.material = F.neck.userData.of.material; F.neck.userData.of.parent.add(F.neck); }
+  if (F.neck) { neckFade(F.neck.userData.of, SKIN[c.modelName] || '#c8957b', 1); F.neck.material = F.neck.userData.of.material; F.neck.userData.of.parent.add(F.neck); }
 }
 function undress(G) {
   if (!G.real) return; const b = G.body, R = REAL[G.real]; b.geometry = G.org.geo; b.material = G.org.mt; b.skeleton = G.org.sk; G.more.forEach(o => o.removeFromParent()); { const f = G.fits[G.real]; if (f && f.neck) { f.neck.removeFromParent(); neckFade(f.neck.userData.of, null, 0); } } G.more = null;

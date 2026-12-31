@@ -1,13 +1,15 @@
 import * as THREE from 'three';
-import { mkTank, mkFountain } from './wish.js?v=253';
+import { mkTank, mkFountain } from './wish.js?v=254';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as T from './textures.js?v=253';
-import { sinkTop } from './sink.js?v=253';
-import { hobTop, HOB } from './hob.js?v=253';
-import { makeLine, foldTable } from './cloth.js?v=253';
-import { washerObj } from './wash.js?v=253';
-import { flowerBed } from './garden.js?v=253';
-import { bbqObj } from './bbq.js?v=253';
+import * as T from './textures.js?v=254';
+import { sinkTop } from './sink.js?v=254';
+import { hobTop, HOB } from './hob.js?v=254';
+import { makeLine, foldTable } from './cloth.js?v=254';
+import { washerObj } from './wash.js?v=254';
+import { flowerBed } from './garden.js?v=254';
+import { edgeBox, cushion, leg, panel, turned, shutter } from './soft.js?v=254';
+import { treeObj, plantTrees } from './flora.js?v=254';
+import { bbqObj } from './bbq.js?v=254';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -29,7 +31,7 @@ function mesh(geo, mat, parent, x = 0, y = 0, z = 0, shadow = true) {
   return m;
 }
 // صندوق مرتكز على القاع
-const box = (p, w, h, d, mat, x = 0, y = 0, z = 0, sh = true) => mesh(BG(w, h, d), mat, p, x, y + h / 2, z, sh);
+const box = (p, w, h, d, mat, x = 0, y = 0, z = 0, sh = true) => mesh(Array.isArray(mat) ? BG(w, h, d) : edgeBox(w, h, d), mat, p, x, y + h / 2, z, sh);
 const cyl = (p, rt, rb, h, mat, x = 0, y = 0, z = 0, s = 20) => mesh(CG(rt, rb, h, s), mat, p, x, y + h / 2, z);
 const sph = (p, r, mat, x = 0, y = 0, z = 0) => mesh(SG(r), mat, p, x, y, z);
 
@@ -57,22 +59,26 @@ const F = {
   },
   coffeeTable() {
     const g = new THREE.Group(), w = M('#7a5232'), top = M('#8b5e3c', { roughness: .45 });
-    box(g, 1.2, .05, .65, top, 0, .4, 0);
-    [[-.52, -.26], [.52, -.26], [-.52, .26], [.52, .26]].forEach(([x, z]) => box(g, .05, .4, .05, w, x, 0, z));
-    box(g, 1.1, .03, .55, w, 0, .12, 0);
-    cyl(g, .06, .05, .1, M('#ffffff'), .25, .45, .05, 12);
-    box(g, .25, .03, .18, M('#d9534f'), -.25, .45, 0);
+    mesh(edgeBox(1.2, .045, .65, .014), top, g, 0, .4275, 0);
+    [-1, 1].forEach(s => { box(g, 1.0, .06, .02, w, 0, .345, s * .27); box(g, .02, .06, .52, w, s * .5, .345, 0); });
+    [[-.52, -.26], [.52, -.26], [-.52, .26], [.52, .26]].forEach(([x, z]) => mesh(leg(.055, .036, .405), w, g, x, .2025, z));
+    for (let i = 0; i < 5; i++) box(g, 1.04, .018, .085, w, 0, .13, -.2 + i * .1);
+    mesh(turned([[0, 0], [.03, 0], [.034, .006], [.045, .095], [.041, .095], [.032, .012], [0, .01]], 20), M('#ffffff', { roughness: .3 }), g, .25, .45, .05);
+    const h = mesh(new THREE.TorusGeometry(.026, .006, 6, 14, Math.PI), M('#ffffff', { roughness: .3 }), g, .293, .5, .05); h.rotation.z = -Math.PI / 2;
+    box(g, .25, .022, .18, M('#d9534f'), -.25, .45, 0); box(g, .235, .016, .172, M('#f4efe6'), -.247, .453, .003);
+    const b2 = box(g, .22, .02, .16, M('#3f6b8a'), -.24, .473, 0); b2.rotation.y = .3;
     return g;
   },
   tvStand(scr) {
-    const g = new THREE.Group(), w = M('#2f2a28', { roughness: .5 });
-    box(g, 1.9, .5, .45, w, 0, 0, 0);
-    box(g, .85, .38, .02, M('#3d3633'), -.45, .06, .23); box(g, .85, .38, .02, M('#3d3633'), .45, .06, .23);
-    box(g, .3, .05, .2, M('#111'), 0, .5, 0);
-    box(g, .06, .15, .06, M('#111'), 0, .55, -.02);
-    box(g, 1.5, .88, .06, M('#0d0d0f', { roughness: .3 }), 0, .66, -.02);
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(1.42, .8), scr);
-    s.position.set(0, 1.1, .015); g.add(s);
+    const g = new THREE.Group(), w = M('#2f2a28', { roughness: .5 }), dr = M('#3d3633');
+    mesh(edgeBox(1.94, .03, .47, .01), w, g, 0, .485, 0); box(g, 1.88, .37, .44, w, 0, .1, 0);
+    [-.86, .86].forEach(x => [-.17, .17].forEach(z => mesh(leg(.045, .028, .1), w, g, x, .05, z)));
+    [-.63, 0, .63].forEach(x => { box(g, .605, .335, .02, dr, x, .118, .222); box(g, .14, .012, .018, M('#8c8781', { metalness: .7, roughness: .35 }), x, .42, .238); });
+    mesh(edgeBox(.46, .015, .24, .005), M('#111'), g, 0, .5075, 0);
+    box(g, .06, .15, .04, M('#111'), 0, .51, -.03);
+    box(g, 1.5, .88, .035, M('#0d0d0f', { roughness: .3 }), 0, .66, -.012); box(g, 1.0, .5, .05, M('#15151a', { roughness: .6 }), 0, .8, -.045);
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(1.46, .84), scr);
+    s.position.set(0, 1.1, .0065); g.add(s);
     g.userData.screen = s;
     return g;
   },
@@ -148,8 +154,8 @@ const F = {
     const n = Math.max(1, Math.round(w / .6));
     for (let i = 0; i < n; i++) {
       const x = -w / 2 + (i + .5) * (w / n);
-      box(g, w / n - .03, .66, .01, M('#efe8dc'), x, .14, .315);
-      box(g, .12, .02, .02, M('#9a9a9a', { metalness: .8 }), x, .72, .33);
+      mesh(panel(w / n - .012, .68, .02, .06), M('#efe8dc', { roughness: .5 }), g, x, .48, .32);
+      box(g, .15, .011, .011, M('#9a9a9a', { metalness: .8, roughness: .3 }), x, .765, .352); [-1, 1].forEach(k => box(g, .01, .01, .025, M('#9a9a9a', { metalness: .8, roughness: .3 }), x + k * .06, .7655, .34));
     }
     if (kind === 'board') { // لوح تقطيع وسكينة
       box(g, .42, .02, .28, M('#c89a62', { roughness: .7 }), 0, .911, .08);
@@ -160,7 +166,7 @@ const F = {
     }
     if (kind === 'stove') {
       hobTop(g, w, { box, M, mesh });
-      box(g, .6, .4, .01, M('#222', { roughness: .2 }), 0, .25, .32);
+      mesh(edgeBox(.58, .62, .02, .005), M('#c9ccd0', { metalness: .6, roughness: .32 }), g, 0, .48, .328); mesh(edgeBox(.5, .36, .01, .003), M('#222', { roughness: .2 }), g, 0, .45, .338); box(g, .46, .018, .018, M('#9a9a9a', { metalness: .8, roughness: .3 }), 0, .695, .362); [-.2, .2].forEach(x => box(g, .014, .014, .03, M('#9a9a9a', { metalness: .8, roughness: .3 }), x, .697, .35));
       const pot = cyl(g, .11, .1, .14, M('#c3c8cc', { metalness: .55, roughness: .24 }), HOB.main[0], HOB.grate, HOB.main[1], 16); pot.userData.mv = pot.userData.noBatch = 1;   // على العين اللي قدام عشان الإيد توصلها من غير ما تتمط
       g.userData.pot = pot;
     }
@@ -170,44 +176,51 @@ const F = {
     const g = new THREE.Group();
     box(g, w, .7, .35, M('#f4efe6'), 0, 0, 0);
     const n = Math.max(1, Math.round(w / .6));
-    for (let i = 0; i < n; i++) box(g, w / n - .03, .66, .01, M('#efe8dc'), -w / 2 + (i + .5) * (w / n), .02, .176);
+    for (let i = 0; i < n; i++) { const x = -w / 2 + (i + .5) * (w / n); mesh(panel(w / n - .01, .685, .02, .06), M('#efe8dc', { roughness: .5 }), g, x, .35, .182); box(g, .011, .12, .011, M('#9a9a9a', { metalness: .8, roughness: .3 }), x + (i % 2 ? -1 : 1) * (w / n / 2 - .04), .04, .204); }
+    mesh(edgeBox(w + .02, .03, .39, .01), M('#efe8dc', { roughness: .5 }), g, 0, .712, .01);
     return g;
   },
   diningTable() {
     const g = new THREE.Group(), w = M('#8b5e3c', { roughness: .45 }), l = M('#5d3d25');
-    box(g, 1.7, .06, 1.0, w, 0, .72, 0);
-    [[-.75, -.42], [.75, -.42], [-.75, .42], [.75, .42]].forEach(([x, z]) => box(g, .06, .72, .06, l, x, 0, z));
-    cyl(g, .12, .1, .05, M('#ffffff'), 0, .78, 0, 16);
-    [[-.08, 0, '#e74c3c'], [.06, .04, '#f39c12'], [0, -.06, '#27ae60']].forEach(([x, z, c]) => sph(g, .05, M(c), x, .85, z));
+    mesh(edgeBox(1.7, .045, 1.0, .016), w, g, 0, .7575, 0);
+    [-1, 1].forEach(s => { box(g, 1.44, .085, .022, l, 0, .65, s * .42); box(g, .022, .085, .78, l, s * .75, .65, 0); });
+    [[-.75, -.42], [.75, -.42], [-.75, .42], [.75, .42]].forEach(([x, z]) => mesh(leg(.072, .044, .735), l, g, x, .3675, z));
+    mesh(turned([[0, 0], [.055, 0], [.06, .008], [.125, .052], [.12, .055], [.055, .016], [0, .014]], 30), M('#ffffff', { roughness: .3 }), g, 0, .78, 0);
+    [[-.08, 0, '#e74c3c'], [.06, .04, '#f39c12'], [0, -.06, '#27ae60']].forEach(([x, z, c]) => { const f = sph(g, .05, M(c, { roughness: .45 }), x, .853, z); f.scale.y = .92; });
     return g;
   },
   chair(col = '#5d3d25') {
     const g = new THREE.Group(), m = M(col);
-    [[-.19, -.19], [.19, -.19], [-.19, .19], [.19, .19]].forEach(([x, z]) => box(g, .04, .45, .04, m, x, 0, z));
-    box(g, .46, .05, .46, m, 0, .45, 0);
-    box(g, .46, .5, .04, m, 0, .5, -.21);
-    box(g, .4, .04, .4, M('#d9c3a5'), 0, .5, .02);
+    [[-.19, .19], [.19, .19]].forEach(([x, z]) => mesh(leg(.04, .028, .45), m, g, x, .225, z));
+    [-.19, .19].forEach(x => { mesh(leg(.04, .03, .45), m, g, x, .225, -.19); const p = mesh(edgeBox(.034, .55, .03), m, g, x, .74, -.215); p.rotation.x = -.05; });
+    [-1, 1].forEach(s => { box(g, .36, .05, .018, m, 0, .4, s * .19); box(g, .018, .05, .36, m, s * .19, .4, 0); box(g, .016, .02, .36, m, s * .19, .2, 0); });
+    mesh(edgeBox(.44, .03, .44, .01), m, g, 0, .47, 0);
+    [[.62, .05], [.76, .05], [.93, .09]].forEach(([y, h]) => { const r = mesh(edgeBox(.36, h, .018), m, g, 0, y, -.214 - (y - .74) * .05); r.rotation.x = -.05; });
+    mesh(cushion(.41, .055, .41, .024, .012), M('#d9c3a5', { roughness: .9 }), g, 0, .508, .01);
     return g;
   },
   bed(blanket = '#d96a6a') {
-    const g = new THREE.Group(), w = M('#6e4a2f', { roughness: .55 });
-    box(g, 1.9, .32, 2.15, w, 0, 0, 0);
-    box(g, 2.0, 1.05, .12, w, 0, 0, -1.07);
-    box(g, 1.8, .22, 2.0, M('#f7f3ee'), 0, .32, .02);
-    const b = box(g, 1.86, .1, 1.35, M(blanket), 0, .5, .36);
-    box(g, 1.86, .3, .06, M(blanket), 0, .25, 1.04);
-    box(g, 1.86, .12, .3, M(new THREE.Color(blanket).offsetHSL(0, 0, .12).getStyle()), 0, .52, -.28);
-    [-.45, .45].forEach(x => { const p = box(g, .7, .14, .4, M('#ffffff'), x, .54, -.78); p.rotation.x = -.25; p.userData.pillow = 1; });
+    const g = new THREE.Group(), w = M('#6e4a2f', { roughness: .55 }), lt = M(new THREE.Color(blanket).offsetHSL(0, 0, .12).getStyle(), { roughness: .92 }), bl = M(blanket, { roughness: .92 });
+    [-1, 1].forEach(s => box(g, .05, .2, 2.12, w, s * .945, .12, .01)); box(g, 1.9, .2, .05, w, 0, .12, 1.055); box(g, 1.84, .06, 2.0, w, 0, .24, 0);
+    [[-.92, 1.03], [.92, 1.03], [-.92, -1.0], [.92, -1.0]].forEach(([x, z]) => mesh(leg(.08, .055, .14), w, g, x, .07, z));
+    box(g, 2.0, .98, .06, w, 0, 0, -1.09); mesh(edgeBox(2.06, .06, .1, .014), w, g, 0, 1.01, -1.08);
+    [-.65, 0, .65].forEach(x => mesh(panel(.62, .62, .035, .06), w, g, x, .66, -1.045));
+    mesh(cushion(1.84, .24, 2.04, .055, .006, 3), M('#f7f3ee', { roughness: .95 }), g, 0, .43, .02);
+    const b = mesh(cushion(1.96, .125, 1.42, .058, .018, 4), bl, g, 0, .55, .36);
+    [-1, 1].forEach(s => { const p = mesh(cushion(.05, .26, 1.4, .022, 0, 4), bl, g, s * .957, .42, .36); p.userData.side = 1; });
+    mesh(cushion(1.92, .3, .05, .022, 0, 3), bl, g, 0, .4, 1.045);
+    mesh(cushion(1.97, .13, .32, .06, .008, 3), lt, g, 0, .565, -.28);
+    [-.45, .45].forEach(x => { const p = mesh(cushion(.72, .15, .44, .07, .035, 4), M('#ffffff', { roughness: .95 }), g, x, .615, -.77); p.rotation.x = -.25; p.userData.pillow = 1; });
     g.userData.blanket = b; g.userData.dyn = 1;   // المخدات بتتشال في حرب المخدات، فمش بندمج السرير
     return g;
   },
   nightstand() {
-    const g = new THREE.Group(), w = M('#6e4a2f');
-    box(g, .5, .5, .42, w, 0, 0, 0);
-    box(g, .44, .18, .01, M('#7d563a'), 0, .27, .21);
-    cyl(g, .07, .09, .04, M('#ddd'), 0, .5, 0, 12);
-    cyl(g, .015, .015, .25, M('#bbb'), 0, .54, 0, 6);
-    const shade = cyl(g, .1, .15, .18, M('#f3e6c8'), 0, .74, 0, 16);
+    const g = new THREE.Group(), w = M('#6e4a2f'), br = M('#d4af37', { metalness: .8, roughness: .35 });
+    box(g, .47, .37, .39, w, 0, .1, 0); mesh(edgeBox(.51, .028, .43, .01), w, g, 0, .486, 0);
+    [[-.2, -.16], [.2, -.16], [-.2, .16], [.2, .16]].forEach(([x, z]) => mesh(leg(.04, .026, .1), w, g, x, .05, z));
+    [.12, .3].forEach(y => { box(g, .43, .16, .016, M('#7d563a'), 0, y - .005, .198); sph(g, .013, br, 0, y + .075, .216); });
+    mesh(turned([[0, 0], [.075, 0], [.078, .012], [.03, .03], [.018, .05], [.034, .1], [.045, .14], [.03, .19], [.012, .22], [.01, .27], [0, .27]], 24), M('#e4ded2', { roughness: .35 }), g, 0, .5, 0);
+    const shade = mesh(turned([[.15, 0], [.1, .18], [.097, .18], [.147, 0]], 24), M('#f3e6c8', { side: THREE.DoubleSide }), g, 0, .74, 0);
     g.userData.shade = shade;
     return g;
   },
@@ -221,36 +234,38 @@ const F = {
     ['#e2574c', '#3b6ea8', '#f2c14e', '#ffffff', '#2f9e6d', '#8e5bb5', '#222831'].forEach((c, i) => box(inner, .15, .85 + (i % 3) * .1, .012, M(c, { roughness: .9 }), -.6 + i * .2, 1.85 - (.85 + (i % 3) * .1), .31, false));
     const doors = [-1, 1].map(sd => {
       const p = new THREE.Group(); p.userData.mv = 1; p.position.set(sd * .75, 0, .3); g.add(p);
-      box(p, .745, 2.0, .03, w, -sd * .3725, .08, .015);
-      box(p, .03, .3, .03, gold, -sd * .69, 1.0, .045);
+      mesh(panel(.742, .98, .03, .08), w, p, -sd * .3725, .57, .031); mesh(panel(.742, 1.02, .03, .08), w, p, -sd * .3725, 1.57, .031);
+      box(p, .018, .3, .022, gold, -sd * .69, 1.0, .06);
       return { p, open: sd < 0 ? -1.75 : 1.75 };
     });
     g.userData.doors = doors; g.userData.inner = inner;
-    box(g, 1.55, .06, .66, M('#6e4a2f'), 0, 2.15, 0);
+    box(g, 1.53, .035, .64, M('#6e4a2f'), 0, 2.15, 0); mesh(edgeBox(1.58, .04, .68, .014), M('#6e4a2f'), g, 0, 2.205, 0); box(g, 1.52, .07, .62, M('#6e4a2f'), 0, 0, 0);
     return g;
   },
   dresser() {
     const g = new THREE.Group(), w = M('#8b6544');
     box(g, 1.1, .8, .45, w, 0, 0, 0);
-    for (let i = 0; i < 3; i++) { box(g, 1.0, .22, .01, M('#7d563a'), 0, .06 + i * .25, .23); box(g, .14, .02, .03, M('#d4af37', { metalness: .8 }), 0, .17 + i * .25, .24); }
+    for (let i = 0; i < 3; i++) { box(g, 1.03, .23, .018, M('#7d563a'), 0, .055 + i * .245, .23); [-.28, .28].forEach(x => sph(g, .016, M('#d4af37', { metalness: .8, roughness: .35 }), x, .17 + i * .245, .252)); }
     box(g, .7, .8, .03, M('#6e4a2f'), 0, .8, -.2);
     box(g, .6, .7, .01, M('#cfe3ee', { roughness: .05, metalness: .9 }), 0, .85, -.18);
     return g;
   },
   toilet() {
     const g = new THREE.Group(), m = M('#ffffff', { roughness: .2 });
-    cyl(g, .16, .2, .4, m, 0, 0, .05, 16);
-    const bowl = cyl(g, .22, .18, .06, m, 0, .4, .08, 16); bowl.scale.z = 1.25;
-    box(g, .42, .4, .18, m, 0, .4, -.22);
-    box(g, .1, .03, .04, M('#bbb', { metalness: .8 }), .12, .8, -.12);
+    const base = mesh(turned([[0, 0], [.125, 0], [.13, .02], [.105, .1], [.1, .2], [.15, .31], [.205, .385], [.21, .4], [.17, .4], [.13, .33], [0, .3]], 30), m, g, 0, 0, .06); base.scale.z = 1.28;
+    const seat = mesh(new THREE.TorusGeometry(.17, .034, 8, 34), m, g, 0, .418, .06); seat.rotation.x = Math.PI / 2; seat.scale.set(1, 1.28, .5);
+    const lid = mesh(cushion(.38, .44, .035, .016, 0, 3), m, g, 0, .64, -.115); lid.rotation.x = -.12;
+    mesh(edgeBox(.42, .36, .17, .024), m, g, 0, .6, -.225); mesh(edgeBox(.44, .035, .19, .014), m, g, 0, .795, -.225);
+    cyl(g, .024, .024, .008, M('#bbb', { metalness: .8, roughness: .25 }), 0, .812, -.225, 18);
     return g;
   },
   bathSink() {
-    const g = new THREE.Group(), m = M('#ffffff', { roughness: .2 });
-    cyl(g, .08, .11, .75, m, 0, 0, 0, 14);
-    const b = cyl(g, .28, .22, .14, m, 0, .75, 0, 18); b.scale.z = .75;
-    cyl(g, .02, .02, .15, M('#c0c0c0', { metalness: .9, roughness: .2 }), 0, .88, -.15, 8);
-    box(g, .6, .8, .03, M('#cfe3ee', { roughness: .05, metalness: .9 }), 0, 1.2, -.28);
+    const g = new THREE.Group(), m = M('#ffffff', { roughness: .2 }), cr = M('#c0c0c0', { metalness: .9, roughness: .2 });
+    mesh(turned([[0, 0], [.12, 0], [.122, .02], [.085, .07], [.07, .3], [.075, .6], [.1, .76], [0, .76]], 26), m, g);
+    const b = mesh(turned([[0, .74], [.13, .745], [.22, .79], [.275, .855], [.285, .885], [.272, .892], [.25, .88], [.19, .815], [.08, .785], [0, .783]], 34), m, g); b.scale.z = .75;
+    cyl(g, .018, .018, .003, cr, 0, .786, 0, 16);
+    cyl(g, .02, .024, .15, cr, 0, .88, -.15, 14); const sp = cyl(g, .011, .011, .11, cr, 0, .965, -.105, 10); sp.rotation.x = Math.PI / 2 - .12; sp.position.y = 1.005; const hd = box(g, .016, .01, .07, cr, 0, 1.03, -.16); hd.rotation.x = -.25;
+    mesh(edgeBox(.64, .84, .022, .008), M('#d9d5cc', { roughness: .4 }), g, 0, 1.6, -.284); box(g, .6, .8, .012, M('#cfe3ee', { roughness: .05, metalness: .9 }), 0, 1.2, -.271);
     return g;
   },
   shower() {
@@ -341,7 +356,7 @@ const F = {
     });
     box(g, .56, .05, .5, w, 0, .38, 0);
     box(g, .56, .65, .05, w, 0, .4, -.25).rotation.x = -.15;
-    box(g, .5, .06, .45, M('#f6b5c5'), 0, .43, 0);
+    mesh(cushion(.5, .07, .45, .03, .014), M('#f6b5c5', { roughness: .92 }), g, 0, .465, 0);
     return g;
   },
   shelf() {
@@ -351,31 +366,14 @@ const F = {
     box(g, .12, .2, .12, M('#a8d8f0'), .2, .9, 0);
     return g;
   },
-  tree(s = 1, col = '#4c8c3a') {
-    const g = new THREE.Group();
-    const up = .55 + .4 / s;   // الورق أعلى من راس اللي بيعدّي تحته (نسخة 189)
-    cyl(g, .12 * s, .2 * s, (1.6 + up) * s, M('#6b4a2e'), 0, 0, 0, 10);
-    const lm = M(col, { flatShading: true }), lm2 = M(new THREE.Color(col).offsetHSL(0, 0, .07).getStyle(), { flatShading: true });
-    [[0, 2.2, 0, 1.0], [.5, 1.9, .2, .7], [-.45, 2.0, -.2, .75], [.1, 2.8, -.1, .7], [-.2, 2.5, .45, .6]].forEach(([x, y, z, r], i) =>
-      mesh(new THREE.IcosahedronGeometry(r * s, 1), i % 2 ? lm2 : lm, g, x * s, (y + up) * s, z * s));
-    return g;
-  },
-  palm(s = 1) {
-    const g = new THREE.Group();
-    for (let i = 0; i < 6; i++) { const c = cyl(g, .13 * s, .16 * s, .55 * s, M(i % 2 ? '#8a6a45' : '#7a5c3a'), Math.sin(i * .3) * .08, i * .5 * s, 0, 8); c.rotation.z = .04 * i; }
-    const lf = M('#3f8a3a', { side: THREE.DoubleSide, flatShading: true });
-    for (let i = 0; i < 7; i++) {
-      const l = mesh(new THREE.ConeGeometry(.22 * s, 1.6 * s, 4), lf, g, 0, 3.1 * s, 0);
-      l.geometry.translate(0, .8 * s, 0);
-      l.rotation.set(1.15, i * (Math.PI * 2 / 7), 0, 'YXZ');
-      l.scale.z = .25;
-    }
-    return g;
-  },
-  bush(s = 1) {
-    const g = new THREE.Group(), m = M('#4f8f3f', { flatShading: true });
-    [[0, .3, 0, .4], [.3, .25, .1, .3], [-.3, .25, -.05, .32]].forEach(([x, y, z, r]) => mesh(new THREE.IcosahedronGeometry(r * s, 1), m, g, x * s, y * s, z * s));
-    return g;
+  // نفس الشجر اللي في الخروجات: جذع وفروع وورق حقيقي بيتهز (نسخة 251)
+  tree(s = 1) { return treeObj(Math.round(s * 20) % 2 ? 'ficus' : 'oak', s * .92, 1 + .12 / s); },
+  palm(s = 1) { return treeObj('palm', s * .72); },
+  bush(s = 1) { return treeObj('bush', s); },
+  // نخلة الزينة جوه البيت في قصرية
+  palmIn() {
+    const g = new THREE.Group(); mesh(turned([[0, 0], [.13, 0], [.15, .02], [.2, .3], [.215, .32], [.2, .33], [.18, .3], [0, .29]], 24), M('#e9e4da', { roughness: .5 }), g); cyl(g, .18, .18, .01, M('#3d2a1c', { roughness: 1 }), 0, .29, 0, 18);
+    const p = treeObj('palmin', 1); p.position.y = .28; g.add(p); return g;
   },
   flowerBed(w = 3, d = 1.1, seed = 0) { return flowerBed(w, d, seed, { M, box }); },
   guitar() {
@@ -395,17 +393,17 @@ const F = {
   },
   lampPost() {
     const g = new THREE.Group(), m = M('#2d2d2d', { metalness: .6, roughness: .4 });
-    cyl(g, .1, .14, .2, m, 0, 0, 0, 10);
-    cyl(g, .04, .05, 2.4, m, 0, .2, 0, 8);
+    mesh(turned([[0, 0], [.15, 0], [.15, .04], [.11, .07], [.1, .18], [.06, .24], [.045, .3], [.036, 2.5], [0, 2.5]], 14), m, g);
     const bulb = sph(g, .16, M('#fff6d8', { emissive: '#000' }), 0, 2.75, 0);
-    cyl(g, .22, .05, .1, m, 0, 2.88, 0, 10);
+    mesh(turned([[.2, 0], [.19, .02], [.1, .075], [.03, .1], [.022, .15], [0, .16]], 20), m, g, 0, 2.87, 0); cyl(g, .07, .05, .06, m, 0, 2.58, 0, 12);
     g.userData.shade = bulb;
     return g;
   },
   mailbox() {
-    const g = new THREE.Group();
-    cyl(g, .04, .04, 1.0, M('#5a3d26'), 0, 0, 0, 8);
-    box(g, .3, .3, .45, M('#c0392b'), 0, 1.0, 0);
+    const g = new THREE.Group(), r = M('#c0392b', { roughness: .45, side: THREE.DoubleSide });
+    mesh(leg(.085, .085, 1.0), M('#5a3d26'), g, 0, .5, 0);
+    box(g, .28, .16, .45, r, 0, 1.0, 0); const top = mesh(new THREE.CylinderGeometry(.14, .14, .45, 20, 1, false, 0, Math.PI), r, g, 0, 1.155, 0); top.rotation.set(Math.PI / 2, 0, Math.PI / 2, 'YXZ'); top.rotation.set(-Math.PI / 2, Math.PI / 2, 0, 'XYZ');
+    box(g, .012, .1, .05, M('#f2c14e'), .147, 1.12, -.06); box(g, .05, .018, .02, M('#d9d9d9', { metalness: .8, roughness: .3 }), 0, 1.12, .232);
     return g;
   },
   clothesline() {
@@ -449,7 +447,7 @@ export function buildWorld(scene, grid) {
   const fenceM = M('#f4f0e8');
   const fence = (x1, z1, x2, z2) => {
     const L = Math.hypot(x2 - x1, z2 - z1), n = Math.ceil(L / 1.5);
-    for (let i = 0; i <= n; i++) { const t = i / n; box(root, .12, 1.0, .12, fenceM, x1 + (x2 - x1) * t, 0, z1 + (z2 - z1) * t); }
+    for (let i = 0; i <= n; i++) { const t = i / n; const px = x1 + (x2 - x1) * t, pz = z1 + (z2 - z1) * t; box(root, .1, .98, .1, fenceM, px, 0, pz); const c = mesh(CG(.001, .1, .07, 4), fenceM, root, px, 1.015, pz); c.rotation.y = Math.PI / 4; }
     const cx = (x1 + x2) / 2, cz = (z1 + z2) / 2, ang = Math.atan2(z2 - z1, x2 - x1);
     [.35, .8].forEach(y => { const r = box(root, L, .07, .05, fenceM, cx, y, cz); r.rotation.y = -ang; });
     grid.blockSeg(x1, z1, x2, z2, .3);
@@ -517,6 +515,10 @@ export function buildWorld(scene, grid) {
   const win = (w, x, z, ry, y = .9, ww = 1.2, hh = 1.1) => {
     const g = F.window(ww, hh); g.position.set(x, y, z); g.rotation.y = ry; root.add(g);
     w.kids.push(g); world.windows.push(g.userData.glass);
+    // من برّه: جلسة وبرواز بارزين، وشيش خشب مفتوح على الحيطة (نسخة 251)
+    { const o = (w.ax === 'x' ? z : x) > 0 ? 1 : -1, pl = M('#e2d6c2', { roughness: .85 }), wd = M('#4d6a5e', { roughness: .7 }), at = w.ax === 'x' ? x : z, lim = w.ax === 'x' ? 7.95 : 5.95;
+      mesh(edgeBox(ww + .26, .055, .17, .012), pl, g, 0, -.03, o * .14); mesh(edgeBox(ww + .2, .1, .06, .01), pl, g, 0, hh + .05, o * .1); for (const k of [-1, 1]) mesh(edgeBox(.1, hh, .05, .01), pl, g, k * (ww / 2 + .05), hh / 2, o * .1);
+      if (hh > .9) for (const k of [-1, 1]) { const q = k * (w.ax === 'x' ? 1 : -1), sw = ww / 2 - .06; if (Math.abs(at + q * (ww / 2 + .1 + sw)) > lim || (w === wf2 && Math.abs(at + q * (ww / 2 + .4) - 2.8) < .9)) continue; const l = mesh(shutter(sw, hh + .02), wd, g, k * (ww / 2 + .115 + sw / 2), hh / 2, o * .1); l.rotation.y = o > 0 ? k * .05 : Math.PI - k * .05; } }
     const p = w.mesh.position; (w.holes ||= []).push([(w.ax === 'x' ? x - p.x : z - p.z) - ww / 2 + .03, (w.ax === 'x' ? x - p.x : z - p.z) + ww / 2 - .03, y + .03, y + hh - .03]);
   };
   win(wb, 1, -6, 0, 1.4, 1.0, .7); win(wb, 6.4, -6, 0); win(wb, -7, -6, 0);
@@ -761,6 +763,10 @@ export function buildWorld(scene, grid) {
   add(gift, -2.95, 7.05, .3, null, { id: 'gift', name: 'هدية 🎁', actions: [{ id: 'opengift', label: 'افتح الهدية 🎁' }], spots: [{ az: 1.0, ry: Math.PI }] });
   gift.visible = false;
 
+  // شجر بعيد حوالين البيت وعلى الناحية التانية من الشارع: مش صحرا نجيلة لحد الأفق (نسخة 251)
+  { const L = [], put = (kind, x, z, s) => L.push({ kind, x, z, s, ry: x * 1.7 + z }); for (let i = 0; i < 9; i++) put(i % 3 ? 'ficus' : 'oak', -52 + i * 13 + (i % 2) * 3, 27 + (i * 7) % 6, .95 + (i % 4) * .12);
+    [[-27, 6], [-31, -7], [-24, -19], [-10, -24], [3, -21], [15, -26], [27, -17], [30, -3], [25, 9]].forEach(([x, z], i) => put(i % 2 ? 'oak' : 'ficus', x, z, 1 + (i % 3) * .16)); [[-19.5, 14.2], [20, 14], [21, -9], [-20, -13.5]].forEach(([x, z], i) => put('palm', x, z, .8 + (i % 2) * .12));
+    world.far = plantTrees(L, root, false); }
   world.ground = ground;
   world.local = local;
   world.add = add; world.root = root; world.F = F; world.M = M; world.box = box; world.cyl = cyl; world.sph = sph; world.mesh = mesh;
@@ -850,7 +856,7 @@ function frontKid(world, x, o) {
 }
 function placeShopItem0(world, id) {
   const { F, M, box, cyl, sph, mesh, add } = world;
-  if (id === 'palm_in') add(F.palm(.5), -.7, 5.3, 0, [.6, .6]);
+  if (id === 'palm_in') add(F.palmIn(), -.7, 5.3, 0, [.6, .6]);
   if (id === 'painting') {
     const c = document.createElement('canvas'); c.width = 256; c.height = 180; const g = c.getContext('2d');
     const gr = g.createLinearGradient(0, 0, 0, 180); gr.addColorStop(0, '#ffb36b'); gr.addColorStop(.6, '#f26b5b'); gr.addColorStop(1, '#5b3a6b');
@@ -957,7 +963,7 @@ function placeShopItem0(world, id) {
   }
   if (id === 'car' && world.loadProp) {
     const g = new THREE.Group();
-import('./car.js?v=253').then(m => { const c = world.myCar = m.buildCar({ color: '#8f1d22' }); g.add(c.root); world.dressCar && world.dressCar(); world.lookCar && world.lookCar(); c.root.traverse(o => { if (o.isMesh) { o.userData.item = 'car'; world.pickables.push(o); } }); });   // عربيتكم الحقيقية (نسخة 154)
+import('./car.js?v=254').then(m => { const c = world.myCar = m.buildCar({ color: '#8f1d22' }); g.add(c.root); world.dressCar && world.dressCar(); world.lookCar && world.lookCar(); c.root.traverse(o => { if (o.isMesh) { o.userData.item = 'car'; world.pickables.push(o); } }); });   // عربيتكم الحقيقية (نسخة 154)
     box(g, 1.7, .02, 3.6, M('#333'), 0, 0, 0, false).visible = false;
     add(g, 12.3, 12.8, Math.PI, [2.1, 4.9], { id: 'car', name: 'العربية 🚗', actions: [{ id: 'drive', label: 'اركب 🚗' }, { id: 'garage', label: 'الجراج' }], spots: [{ ax: 1.4, az: 0, px: .4, pz: -.1, py: .3, ry: 0 }] });
     return;

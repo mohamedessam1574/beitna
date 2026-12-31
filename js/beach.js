@@ -1,9 +1,9 @@
 // 🏖️ الشاطئ (نسخة 161، طلب محمد): رمل نازل للبحر، وموج بييجي لحد الرمل ويرجع ويسيبه مبلول، وعوم بلبس بحر محتشم، والهدوم بتتبل وتنشف،
 // وشيزلونج وغروب سوا، وبياعين درة وفريسكا وآيس كريم. الموج ماشي على ساعة الشبكة فهو نفسه عند الاتنين.
-import { initSand } from './sand.js?v=253';
+import { initSand } from './sand.js?v=254';
 import * as THREE from 'three';
-import { V, clamp, lerp, sm, rng, cv, tex, Kit, SOLID, sign, panel, loopWalk, walkTick, makeVenue, bpos, dirs } from './venue.js?v=253';
-import { plantTrees, floraTick } from './flora.js?v=253';
+import { V, clamp, lerp, sm, rng, cv, tex, Kit, SOLID, sign, panel, loopWalk, walkTick, makeVenue, bpos, dirs } from './venue.js?v=254';
+import { plantTrees, floraTick } from './flora.js?v=254';
 
 const L0 = -.28, UP = V(0, 1, 0);
 export const bed = z => { const d = Math.max(0, 1 - z); return -.062 * d - .0035 * d * d; };
@@ -72,6 +72,15 @@ export function build(ctx) {
   const sand = initSand(ctx, d, [5.6, 7.2], G); d.sand = sand; d.post = sand.post; d.cam2 = sand.camera; grid.blockRect(5.6, 7.2, .7, .7, 0, .04); Object.defineProperty(d.item({ id: 'b_castle', name: 'قلعة الرمل', actions: [], x: 5.6, z: 7.2, spots: [{ ax: 5.6, az: 8.35, ry: Math.PI }] }, d.hit(1.7, .5, 1.7, 5.6, 0, 7.2)), 'actions', { get: sand.acts, configurable: true });
   // كورة البحر
   { const c = cv(256, 128, g => { ['#d8573a', '#f4ead6', '#2f7de0', '#f4ead6', '#e3b04b', '#f4ead6'].forEach((k, i) => { g.fillStyle = k; g.fillRect(i * 256 / 6, 0, 256 / 6 + 1, 128); }); g.fillStyle = '#f4ead6'; g.fillRect(0, 0, 256, 9); g.fillRect(0, 119, 256, 9); }); const m = new THREE.Mesh(new THREE.SphereGeometry(.25, 24, 16), new THREE.MeshStandardMaterial({ map: tex(c), roughness: .35 })); m.castShadow = true; m.position.set(-.6, .25, 6.4); m.userData.item = 'b_ball'; G.add(m); d.pickables.push(m); d.ball = { m, x: -.6, z: 6.4, vx: 0, vz: 0, vy: 0, y: .25 }; d.items.b_ball = { id: 'b_ball', name: 'الكورة', actions: [{ id: 'kick', label: 'شوطوا الكورة' }], spots: [{}], x: -.6, z: 6.4, ry: 0, obj: m, dyn: true }; }
+  // ورا الشط: صف شاليهات ونخل وزرع بدل كثبان فاضية (نسخة 251)
+  const dune = (x, z) => (ss(17, 30, Math.abs(x)) + ss(14, 26, z)) * .5 * (1 + Math.sin(x * .23) * Math.sin(z * .31));
+  { const g = new Kit(), r = rng(31), wl = ['#f3ede0', '#efe2cc', '#e9eef0', '#f5e9dc'], bl = ['#3d7ea6', '#4a8f86', '#b5653f', '#3d7ea6'];
+    for (let i = 0, x = -34; i < 8; i++) { const w = 5.4 + r() * 2.2, two = r() < .45, h = two ? 5.9 : 3.1, z = 33 + r() * 3, y = dune(x, z - 2.4) - .1, c = wl[i % 4], b = bl[i % 4]; x += w / 2;
+      g.box(w, h + 1.4, 4.6, x, y - 1.4, z, c).box(w + .3, .16, 4.9, x, y + h, z, '#d9cfbd'); for (const s of [1, -1]) g.box(w + .3, .4, .12, x, y + h + .16, z + s * 2.39, c); g.box(w * .96, .12, 2.0, x, y + .02, z - 3.2, '#c9b592').box(w * .96, .1, 2.0, x, y + 2.75, z - 3.2, b); for (const s of [1, -1]) g.box(.1, 2.7, .1, x + s * w * .45, y + .05, z - 4.1, '#efe9dc');
+      for (let f = 0; f < (two ? 2 : 1); f++) { const yy = y + f * 2.95; g.box(1.0, 2.1, .06, x + (f ? 0 : -w * .28), yy + .12, z - 2.32, b); for (const q of f ? [-.3, .3] : [.06, .32]) { g.box(1.1, 1.1, .05, x + q * w, yy + 1.0, z - 2.32, '#f7f5ef').box(.92, .92, .05, x + q * w, yy + 1.09, z - 2.34, '#4d6f82').box(.05, .92, .06, x + q * w, yy + 1.09, z - 2.35, '#f7f5ef'); } }
+      if (two) { g.box(w * .96, .06, .06, x, y + 3.75, z - 4.15, '#efe9dc'); for (let k = 0; k <= 10; k++) g.box(.04, .9, .04, x - w * .48 + k * w * .096, y + 2.85, z - 4.15, '#efe9dc'); } x += w / 2 + 1.6 + r() * 1.6; }
+    G.add(g.mesh(SOLID({ roughness: .85 }))); }
+  plantTrees([[-12, 21, 1], [-5.5, 23.5, .9], [2, 22, 1.08], [8.5, 24, .92], [13.5, 20.5, 1], [-17.5, 25, 1.1], [18, 26, 1.05]].map(([x, z, s], i) => ({ kind: 'palm', x, y: dune(x, z) - .05, z, s, ry: i * 2.3 })).concat([[-14, 19], [-8.6, 21.5], [-2.2, 20.4], [5.4, 21.2], [11, 19.4], [16.4, 21.6], [-20, 21]].map(([x, z], i) => ({ kind: 'bush', x, y: dune(x, z) - .06, z, s: 1 + (i % 3) * .3, ry: i }))), G, false);
   // نخل، ومراكب بعيدة، وحبل العوامات
   plantTrees([[-15.2, 1.2, .9], [15.4, 3.4, 1], [-15.6, 11.4, 1.1], [15.2, 11, .95], [-24, 9, 1.2], [25, 6, 1.15], [-34, 14, 1.2], [36, 15, 1.1], [19, 16, 1.05], [-21, 18, 1]].map(([x, z, s], i) => ({ kind: 'palm', x, y: Math.abs(x) > 17 ? .35 : 0, z, s: s * 1.05, ry: i * 1.7 })), G, !mob); for (const [x, z] of [[-15.2, 1.2], [15.4, 3.4], [15.2, 11]]) grid.blockRect(x, z, .5, .5, 0, .1);
   const boats = [[-46, -84, 1.0, '#f4ead6', .35], [38, -104, 1.25, '#f0e2c6', -.28], [6, -128, .9, '#e8d3b0', .22]].map(([x, z, s, c, v], i) => { const g = new Kit(); g.g(new THREE.SphereGeometry(1, 16, 8, 0, 6.29, Math.PI / 2, Math.PI / 2).scale(3.1, .9, .85).translate(0, .55, 0), ['#7a3b2a', '#24506b', '#8a5a32'][i]).box(5.6, .08, 1.3, 0, .5, 0, '#c39a68').cyl(.07, .04, 6.6, -.3, .5, 0, '#8a6a42', 7); const sh = new THREE.BufferGeometry(); sh.setAttribute('position', new THREE.Float32BufferAttribute([-2.6, 1.2, 0, 2.7, 1.5, .5, .2, 8.4, .1, .2, 8.4, .1, 2.7, 1.5, .5, -2.6, 1.2, 0], 3)); sh.computeVertexNormals(); sh.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(12), 2)); g.g(sh, c); const m = g.mesh(SOLID({ roughness: .8 }), false, false); m.matrixAutoUpdate = true; m.scale.setScalar(s); m.position.set(x, L0, z); if (v < 0) m.rotation.y = Math.PI; G.add(m); return { m, x, v }; });

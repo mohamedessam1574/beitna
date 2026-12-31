@@ -2,8 +2,9 @@
 // وكل كام يوم حنفية بتنقّط أو التلاجة بتقف. المقشة والمساحة والشنطة في ركن المطبخ، والزبالة بتطلع بإيدك لصندوق الشارع،
 // والحنفية بتتصلّح بالمفتاح، أو الأسطى حسن ييجي يشتغل قدامك. الحساب في sim.js والحالة في daily/house.
 import * as THREE from 'three';
-import { HOUSE, newHouse, stepHouse, didHouse, tidyOf, cairo, clamp, hash } from './sim.js?v=253';
-import { initVisitor, inHand } from './visitor.js?v=253';
+import { edgeBox } from './soft.js?v=254';
+import { HOUSE, newHouse, stepHouse, didHouse, tidyOf, cairo, clamp, hash } from './sim.js?v=254';
+import { initVisitor, inHand } from './visitor.js?v=254';
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const FIXER = 'الأسطى حسن', CORNER = [3.36, .34], BIN = [4.12, .36], STREET = [-.75, 15.75];
@@ -30,7 +31,7 @@ export function initHouse(ctx) {
 
   /* ================= الشكل ================= */
   const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .6, ...o });
-  const box = (w, h, d, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return o; };
+  const box = (w, h, d, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(edgeBox(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return o; };
   const cyl = (a, b, h, m, x = 0, y = 0, z = 0, n = 14, open = false) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(a, b, h, n, 1, open), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return o; };
   const G3 = (...o) => { const g = new THREE.Group(); g.add(...o); return g; };
   const WOOD = M('#b98a5b'), STEEL = M('#aab1b8', { metalness: .8, roughness: .3 }), RED = M('#b0332b'), STRAW = M('#d9b45c', { roughness: .95, side: THREE.DoubleSide }), BLACK = M('#1b1d20', { roughness: .32 }), BLUE = M('#2b6cb0'), GREY = M('#8f979f', { metalness: .35, roughness: .4 });

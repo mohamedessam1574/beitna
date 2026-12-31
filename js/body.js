@@ -86,6 +86,7 @@ function prep(c) { // معكوس مكان كل عضمة (مرة لكل حساب)
   return S;
 }
 const cut = (P, x) => { // المقطع عند x بتدريج ناعم
+  if (x !== x) x = P.x0;   // عضمة لسه مكانها مش محسوب (شخصية بتنزل دلوقتي): متوقّفش باقي الرسم (نسخة 259)
   const f = clamp((x - P.x0) / (P.x1 - P.x0) * BINS - .5, 0, BINS - 1), k = Math.min(BINS - 2, Math.floor(f)), t = f - k, a = P.bins[k], b = P.bins[k + 1];
   return { cy: a.cy + (b.cy - a.cy) * t, cz: a.cz + (b.cz - a.cz) * t, ry: a.ry + (b.ry - a.ry) * t, rz: a.rz + (b.rz - a.rz) * t };
 };

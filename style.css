@@ -1014,3 +1014,9 @@ body.gplay #doorstack{top:calc(env(safe-area-inset-top) + 236px)!important;justi
 @media (orientation:landscape) and (max-height:520px){body.gplay #doorstack{top:calc(env(safe-area-inset-top) + 152px)!important}}
 @media (orientation:portrait) and (max-width:400px){.tr-pdl{right:calc(env(safe-area-inset-right) + 14px);bottom:calc(env(safe-area-inset-bottom) + 222px)}}
 @media (orientation:portrait) and (max-width:345px){.tr-ind{left:calc(env(safe-area-inset-left) + 66px)}}
+/* نسخة 259: تكلّم أي حد في البيت من مكانك (صف في أول الشات)، ورده بيظهر فوق لو مش شايفه */
+.chat-who{flex:none;display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}.chat-who.hide{display:none}.chat-who::-webkit-scrollbar{display:none}.chat-who span{flex:none;font-size:13px;font-weight:700;color:var(--muted)}.chat-who button{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:999px;background:#ffefd0;color:var(--ink);font:700 14.5px Cairo,system-ui,sans-serif;white-space:nowrap}
+.aicap{position:fixed;top:calc(max(calc(env(safe-area-inset-top) + 150px),calc(var(--statsBottom,0px) + 8px),calc(var(--dsBottom,0px) + 8px)) + 44px);left:50%;transform:translateX(-50%);z-index:27;width:max-content;max-width:min(420px,88vw);padding:10px 16px;border:0;border-radius:18px;background:#fffaf2;color:var(--ink);box-shadow:0 6px 24px rgba(0,0,0,.3);font:600 15px/1.6 Cairo,system-ui,sans-serif;text-align:start}.aicap.hide{display:none}.aicap b{display:block;font-size:13px;font-weight:800;color:var(--muted)}
+@media (min-aspect-ratio:13/10) and (max-height:520px){.aicap{top:max(calc(env(safe-area-inset-top) + 56px),calc(var(--statsBottom,0px) + 6px),calc(var(--tb,0px) + 6px));max-width:min(420px,46vw);font-size:14px;padding:7px 14px}.chat-who{padding:4px 12px}}
+@media (min-aspect-ratio:13/10) and (max-height:330px){.chat-who{display:none}}
+body.chat-on #pfbar,body.aic-on #pfbar{visibility:hidden}

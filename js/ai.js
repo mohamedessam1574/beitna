@@ -204,12 +204,12 @@ export function start(ctx) {
   // صوت الرد: من جوجل، ولو خلص المجاني كلمة قصيرة متسجلة. واللي معاه في المكان بيسمعها هي هي
   let vAb = null; const hush = () => { if (vAb) { vAb.abort(); vAb = null; } voiceStop(); };
   async function voice(a, raw, act, fe, first) {
-    hush(); if (!VOX[a.kind] || a.id === 'try' && !ctx.params.has('vo')) return; const ab = vAb = new AbortController(), pos = a.pos || a.at || (() => null), t = spoken(raw, a.kind, f()), P = [], bk = a.kind === 'uncle' ? 'dadF' : a.kind, far = ctx.far && ctx.far(), on = vOn();
+    hush(); if (!VOX[a.kind] || a.id === 'try' && !ctx.params.has('vo')) return; const ab = vAb = new AbortController(), pos = a.pos || a.at || (() => null), t = spoken(raw, a.kind, f()), P = [], bk = a.kind === 'uncle' ? 'dadF' : a.kind, far = ctx.far && ctx.far(), on = vOn(), LO = .5;
     if (!on && !far) return; let o = null, ok = false; const p0 = () => { const p = pos(); return p ? { x: +p.x.toFixed(1), z: +p.z.toFixed(1) } : {}; };
-    if (t && !(act && t.length < 4)) try { ok = await (ctx.fake ? window.__aiVoice || (async () => false) : B.tts)(a.kind, t, fe, x => { if (ab.signal.aborted) return; if (far) P.push(x); if (on) { o = o || voiceOut(a.id, pos); o && o.push(x, 24000); } }, ab.signal); } catch (e) { console.warn('ai voice', e); }
+    if (t && !(act && t.length < 4)) try { ok = await (ctx.fake ? window.__aiVoice || (async () => false) : B.tts)(a.kind, t, fe, x => { if (ab.signal.aborted) return; if (far) P.push(x); if (on) { o = o || voiceOut(a.id, pos, LO); o && o.push(x, 24000); } }, ab.signal); } catch (e) { console.warn('ai voice', e); }
     if (ctx.params.has('aitest') && ad && ad.id === a.id) row(`[تجربة] صوت · ${B.tv.splice(0).join(' ‖ ')}`, false, 'note'); o && o.done(); if (ab.signal.aborted) return;
     if (ok) { if (far) far({ i: a.id, k: a.kind, ...p0(), a: pack(P) }); return; }
-    const b = BK.indexOf(act ? 'act' : fe || (first ? 'hi' : 'hm')); if (on) voiceClip(a.id, 'v_' + bk, ...BANK[bk][b], pos); if (far) far({ i: a.id, k: a.kind, ...p0(), b });
+    const b = BK.indexOf(act ? 'act' : fe || (first ? 'hi' : 'hm')); if (on) voiceClip(a.id, 'v_' + bk, ...BANK[bk][b], pos, LO); if (far) far({ i: a.id, k: a.kind, ...p0(), b });
   }
 
   function row(x, me, cls) { const l = q('.chat-log'); if (!l) return null; const d = document.createElement('div'); d.className = 'm' + (me ? ' me' : '') + (cls ? ' ' + cls : ''); d.textContent = x; l.insertBefore(d, waitEl && waitEl.parentNode === l && !me ? waitEl : null); l.scrollTop = l.scrollHeight; return d; }
@@ -228,7 +228,7 @@ export function start(ctx) {
     foot(); if (!ctx.mobile) q('input').focus(); if (!ctx.fake) B.warm();
   }
   function show(a) {
-    clearTimeout(earT); ad = a; ear.id = a.id; ear.f = x => { if (heard(a.id, x) && ad && ad.id === a.id) row(x); };
+    clearTimeout(earT); uncap(); ad = a; ear.id = a.id; ear.f = x => { if (!heard(a.id, x)) return; if (ad && ad.id === a.id) row(x); else cap(a, x); };
     el.setAttribute('aria-label', 'كلام مع ' + a.name); el.classList.remove('hide'); document.body.classList.add('aic-on'); sfx('pop'); a.hold && a.hold(9000); saw = null; see();
     if (a.id === 'try') { room(); trySay(); } else ctx.store.get('aiOk', 0) ? room() : consent();
     if (busy()) wait(true);
@@ -247,7 +247,13 @@ export function start(ctx) {
   const clean = t => fill(String(t).replace(/https?:\S+/g, '').replace(/[0-9٠-٩][0-9٠-٩\s-]{6,}/g, '').replace(/[*_#`"«»]/g, '').replace(/\s+/g, ' ').trim()).slice(0, 230);
   // جملة طويلة بتتقال على مرتين فوق الراس
   function parts(t) { if (t.length < 95) return [t]; const m = [...t.matchAll(/[.!؟?…،]\s/g)].map(x => x.index + 1).filter(i => i > 25 && i < t.length - 18); if (!m.length) return [t]; const i = m.sort((a, b) => Math.abs(a - t.length / 2) - Math.abs(b - t.length / 2))[0]; return [t.slice(0, i).replace(/،$/, '').trim(), t.slice(i).trim()]; }
-  async function speak(a, t) { const P = parts(t); for (let i = 0; i < P.length; i++) { a.say(P[i]); if (ear.id !== a.id) heard(a.id, P[i]); if (i < P.length - 1) { await sleep(Math.min(4200, 1300 + P[i].length * 45)); if (a.here()) return; } } }
+  // الشات مقفول والشخصية مش باينة قدامه (في أوضة تانية أو بعيدة): ردها بيتكتبله فوق، ودوسة عليه تفتح الكلام معاها
+  let capEl = null, capT = 0, capA = null; const uncap = () => { clearTimeout(capT); capEl && capEl.classList.add('hide'); };
+  function cap(a, x) {
+    if (ad || !x || (ctx.seen && a.ch && ctx.seen(a.ch()))) return; if (!capEl) { capEl = document.createElement('button'); capEl.type = 'button'; capEl.className = 'aicap hide'; capEl.setAttribute('aria-live', 'polite'); el.parentNode.appendChild(capEl); capEl.addEventListener('pointerdown', e => e.stopPropagation()); capEl.onclick = () => { sfx('click'); if (ctx.sheets) ctx.sheets(); show(capA); }; }
+    capA = a; capEl.innerHTML = '<b></b><span></span>'; capEl.firstChild.textContent = a.name; capEl.lastChild.textContent = x; capEl.classList.remove('hide'); clearTimeout(capT); capT = setTimeout(uncap, 4200 + x.length * 65);
+  }
+  async function speak(a, t) { const P = parts(t); for (let i = 0; i < P.length; i++) { a.say(P[i]); if (ear.id !== a.id) heard(a.id, P[i]); cap(a, P[i]); if (i < P.length - 1) { await sleep(Math.min(4200, 1300 + P[i].length * 45)); if (a.here()) return; } } }
 
   async function send(raw) {
     const a = ad, t = raw.replace(/\s+/g, ' ').trim().slice(0, MAX); if (!t || busy() || performance.now() - sentAt < 700) return false;

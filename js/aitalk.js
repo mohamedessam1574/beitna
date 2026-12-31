@@ -18,12 +18,17 @@ export function initAiTalk(ctx) {
   // صوت الشخصية بيوصل للي معاك في نفس المكان: التسجيل نفسه في aivo، وبيتمسح بعد ثواني
   let net = null, mine = ''; const far = () => { if (!net || !ctx.mate || !ctx.mate()) return null; return v => { const id = mine = Math.random().toString(36).slice(2, 9), n = net; n.set('aivo', { ...v, id, u: n.uid, p: ctx.place(), t: n.now() }); setTimeout(() => { if (mine === id) n.set('aivo', null); }, 9000); }; };
   const hook = n => { net = n; let last = null; n.on('aivo', v => { if (!v || v.id === last || v.u === n.uid) return; last = v.id; if (Math.abs(n.now() - (v.t || 0)) > 8000 || v.p !== ctx.place() || !on() || ctx.store.get('aiVo', 1) === 0) return; load().then(m => m.hearFar(v)).catch(() => { }); }); };
+  // مين ينفع يتكلم معاه من مكانه: كل ملف بيقول شخصياته الموجودة (نسخة 259، طلب محمد: «عاوز اكتبلها وانا ف مكاني»)
+  const regs = new Map(), who = () => { if (!on()) return []; const L = []; for (const f of regs.values()) try { L.push(...f()); } catch (e) { console.warn('ai who', e); } return L; };
+  const ICON = { maid: '🧕', momM: '👵', momF: '👵', dadM: '👴', dadF: '👴', friendM: '🧢', friendF: '💅', neighbor: '🧕', uncle: '👴' };
   const api = {
-    hook, on, get open() { return !!(ui && ui.on); }, id: () => ear.id,
+    hook, on, reg: (k, f) => regs.set(k, f), who,
+    // صف في أول الشات: دوسة على اسم أي حد موجود تفتح الكلام معاه، واللاعب مبيتحركش
+    row(el) { const L = who(); el.classList.toggle('hide', !L.length); el.innerHTML = L.length ? `<span>${ctx.myG() === 'f' ? 'كلّمي' : 'كلّم'}</span>` + L.map((a, i) => `<button type="button" data-w="${i}">${a.kind === 'kid' ? (a.who.kf ? '👧' : '👦') : ICON[a.kind] || '🙂'} ${ctx.esc(a.name)}</button>`).join('') : ''; el.onclick = e => { const b = e.target.closest('[data-w]'), a = b && L[+b.dataset.w]; if (a) { ctx.sfx('click'); api.talk(a); } }; }, get open() { return !!(ui && ui.on); }, id: () => ear.id,
     // زرار القايمة: «اكتبلها أي حاجة»
     label: g => `${ctx.myG() === 'f' ? 'اكتبي' : 'اكتب'}${g === 'f' ? 'لها' : 'له'} أي حاجة ✍️`,
     async talk(ad) {
-      if (!on()) return; ctx.sheets();
+      if (!on()) return; ctx.sheets(); ctx.turn && ctx.turn(ad.at ? ad.at() : ad.pos && ad.pos());
       try { const m = await load(); ui = ui || m.start({ ...ctx, config: firebaseConfig, key: aiKey, fake: fake(), ear, far }); ui.show(ad); }
       catch (e) { console.warn('ai', e); ctx.toast('مفتحش من ضعف النت، جرّب تاني', 3000); }
     },

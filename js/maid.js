@@ -113,7 +113,8 @@ export function initMaid(ctx) {
   function talk(id) {
     const k = id.slice(2), c = ensureChar(); if (k === 'x') return; if (k === 'kgive' || k === 'kback') { const v = { k: 'talk', ms: 16000, g: 'kid', t: now(), by: uid() }; if (driving()) take(v); else net.set('maidreq', v); return BB().mg.act(k, 0); } if (!present()) return toast(`${NAME} مش هنا دلوقتي`); if (AI && AI.act === 'pray') return toast(`${NAME} بتصلّي، دقايق وتخلّص 🤲`);
     if (k === 'work' || k === 'more') { const sc = ctx.screenOf ? ctx.screenOf(c) : { x: innerWidth / 2, y: innerHeight / 2 }; return ctx.showMenu({ ...world.items.maid, actions: TK.sub(k) }, sc.x, sc.y + 60); }
-    const m = ctx.me(), go = () => { m.face(c.pos.x, c.pos.z); k === 'ai' ? ctx.ai().talk(aiAd) : TK.act(k); };
+    if (k === 'ai') return ctx.ai().talk(aiAd);   // من مكانه، من غير ما يقوم أو يمشي (نسخة 259)
+    const m = ctx.me(), go = () => { m.face(c.pos.x, c.pos.z); TK.act(k); };
     if (!near(3)) { const f = ctx.grid().nearestFree(c.pos.x, c.pos.z, 1.5); if (f && ctx.walkTo(f[0], f[1], go)) return; }
     go();
   }
@@ -123,7 +124,7 @@ export function initMaid(ctx) {
   const DOING = { sweep: 'بتكنسي', mop: 'بتمسحي الأرض', iron: 'بتكوي', wipe: 'بتلمّعي التراب', cook: 'واقفة على البوتاجاز', sit: 'قاعدة ترتاحي', offer: 'بتقدّمي شاي', cdish: 'بتغسلي المواعين', cwash: 'بتشغّلي الغسالة', cline: 'بتنشري الغسيل' };
   let felt = 0, doing = '';
   const aiAd = {
-    id: 'maid', at: () => char && char.pos, kind: 'maid', name: NAME, g: 'f', get who() { return { ch: (TK.data().sd || {}).ch || 0 }; },
+    id: 'maid', at: () => char && char.pos, ch: () => char, kind: 'maid', name: NAME, g: 'f', get who() { return { ch: (TK.data().sd || {}).ch || 0 }; },
     hint: '(قوللها|قوليلها) أي حاجة: (تحكيلها|تحكيلها) يومك، (تهزر|تهزري) معاها، أو (تطلب|تطلبي) شاي أو أكل',
     here: () => !present() || !atHome() ? `${NAME} مش هنا دلوقتي` : AI && AI.act === 'pray' ? `${NAME} بتصلّي، دقايق وتخلّص 🤲` : '',
     facts: () => { const L = [], p = (H && H.p) || 0, b = (H && H.b) || 0, m = TK.mem(uid()); L.push('انتي في بيتهم بتشتغلي' + (doing ? `، وكنتي ${doing}` : '')); if (p > 0) L.push('في مواعين مش مغسولة'); if (b >= 2) L.push('الزبالة عايزة تتشال'); if (table) L.push('في أكل جاهز على السفرة'); if (TK.sad()) L.push('انتي زعلانة من حد زعّق فيكي قبل كده ولسه متصالحتيش'); else if (TK.glad()) L.push('مبسوطة النهارده عشان شكروكي'); if (quiet()) L.push('في حد نايم في البيت، فبتوطّي صوتك'); if (tired >= 2) L.push('تعبانة من الشغل شوية'); if (m.tea !== undefined) L.push(`شايه ${TK.TEA[m.tea]}`); if (m.note && !m.note.done) L.push(`طلب منك تفتكري: ${m.note.x}`); return L; },
@@ -132,6 +133,7 @@ export function initMaid(ctx) {
     feel: f => { if (f === 'forgive') { if (TK.mood() < -.3) TK.bump(1.8, 'ai'); return; } if (now() - felt < (f === 'hurt' ? 6e3 : 20e3)) return; felt = now(); TK.bump(f === 'hurt' ? -1.3 : f === 'touch' ? .7 : .35, 'ai'); },
     hold: (ms, end, f) => { if (!end && AI && DOING[AI.act]) doing = DOING[AI.act]; send({ k: 'talk', ms, ...(end ? { end: 1 } : {}), g: f === 'hurt' ? 'cry' : f === 'touch' || f === 'forgive' ? 'heart' : null }); },
   };
+  ctx.ai && ctx.ai() && ctx.ai().reg('maid', () => present() && atHome() ? [aiAd] : []);
 
   /* ---------------- البيت دلوقتي ---------------- */
   const sleepers = () => people().filter(([, c, d]) => SLEEP.has(c.mode) || (d && SLEEP.has(d.act)));

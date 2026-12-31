@@ -2581,7 +2581,7 @@ $('chatForm').onsubmit = e => {
   net.chat(t.slice(0, 300), profile.name); $('chatInput').value = ''; sendTyping(false); sfx('msgOut'); story && story.count('chat');
 };
 $('btnChat').onclick = () => {
-  sheets('chat'); $('chat').classList.toggle('hide'); sfx('click');
+  sheets('chat'); $('chat').classList.toggle('hide'); sfx('click'); hideMenu(); aiTalk.row($('chatWho'));
   unread = 0; $('chatBadge').classList.add('hide');
   if (!$('chat').classList.contains('hide')) { const l = $('chatLog'); l.scrollTop = l.scrollHeight; if (!isMobile) $('chatInput').focus(); }
 };
@@ -2618,8 +2618,12 @@ function leavePose(was) {
 }
 // نسخة 198: مفيش غير حاجة واحدة مفتوحة على الشاشة في نفس الوقت
 // 💬 كلام الشخصيات بالـ AI (aitalk.js و ai.js، نسخة 238)
+const aiNear = (p, r) => !!me && Math.hypot(p.x - me.pos.x, p.z - me.pos.z) < r && (place !== 'home' || !doors || doors.roomOf(me.pos.x, me.pos.z) === doors.roomOf(p.x, p.z));
 const aiTalk = initAiTalk({
-  look: (p, soft) => { if (p && cam3 && cam3.wants()) cam3.two(p.x, p.z, soft); },
+  look: (p, soft) => { if (p && cam3 && cam3.wants() && aiNear(p, 4.5)) cam3.two(p.x, p.z, soft); },
+  // واقف وفاضي وهي قدامه: يبصلها بس. قاعد أو نايم أو بعيد: يفضل زي ما هو
+  turn: p => { if (p && me && !me.pose && me.mode === 'idle' && aiNear(p, 4.5)) me.face(p.x, p.z); },
+  seen: ch => { if (!ch || !me) return false; const s = screen0(ch, 2.15); return s.vis && s.x > 20 && s.x < innerWidth - 20 && s.y > 0 && s.y < innerHeight && aiNear(ch.pos, 7); },
   params, store, esc, sfx, toast, mobile: isMobile, off: () => K.fr || gate.off('ai') || !!(net && net.offline && !params.has('local')), sheets: () => { sheets(); hideMenu(); },
   place: () => place, mate: () => partnerHere(), myG: () => profile.g, myName: () => profile.name || '', mateName: () => { const p = partner(); return (p && p.data && p.data.name) || ''; }, kidName: () => (babyApi && babyApi.info && babyApi.info.stage === 'baby' && babyApi.info.name) || '', code: () => (net && net.code) || '',
   // الجو والوقت ومين في البيت: كلام عام بيساعد الشخصية ترد صح

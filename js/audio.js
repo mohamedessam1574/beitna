@@ -311,12 +311,13 @@ export function voiceLevel(id) {
   if (v.over && t > v.next + .05) { v.kill(); return null; } const e = E[v.i]; return !e || t < E[0][0] || (!v.over && t > v.next + .4) ? null : t > v.next ? 0 : e[1];
 }
 export function voiceStop(id) { if (id === undefined) return vox.forEach(v => v.kill(.12)); const v = vox.get(id); v && v.kill(.12); }
-export function voiceOut(id, at) {
+// lo: أقل علو، للي بيكلم الشخصية من بعيد عشان يسمع ردها وهو في مكانه (نسخة 259)
+export function voiceOut(id, at, lo = 0) {
   init(); if (!ctx || !sfxOn) return null; if (ctx.state !== 'running') ctx.resume().catch(() => { }); voiceStop(id);
   const c = ctx, pos = () => (typeof at === 'function' ? at() : at) || null, g = chain(1, pos(), VNEAR, VFAR), SR = c.sampleRate, srcs = new Set();
   let q = [], n = 0, dead = 0, a = [0, 0, 0], ph = 0, started = 0;   // a: آخر تلات عينات عشان التحويل لتردد الموبايل يكمّل من مكانه
   const v = {
-    env: [], i: 0, next: 0, over: 0, move() { const s = spatial(pos(), VNEAR, VFAR); g.gain.setTargetAtTime(s.g, c.currentTime, .15); g._pan && g._pan.pan && g._pan.pan.setTargetAtTime(s.p, c.currentTime, .15); },
+    env: [], i: 0, next: 0, over: 0, move() { const s = spatial(pos(), VNEAR, VFAR), f = s.g < lo; g.gain.setTargetAtTime(f ? lo : s.g, c.currentTime, .15); g._pan && g._pan.pan && g._pan.pan.setTargetAtTime(f ? s.p * .5 : s.p, c.currentTime, .15); },
     push(x, sr) {   // x: Float32 مونو
       if (dead || !x.length) return; const y = new Float32Array(x.length + 3); y.set(a); y.set(x, 3); a = y.slice(-3); const st = sr / SR, m = Math.max(0, Math.ceil((x.length - ph) / st)), o = new Float32Array(m);
       for (let k = 0; k < m; k++) { const p = ph + k * st, i = p | 0, f = p - i, A = y[i], B = y[i + 1], C = y[i + 2], D = y[i + 3] ?? C; o[k] = B + .5 * f * (C - A + f * (2 * A - 5 * B + 4 * C - D + f * (3 * (B - C) + D - A))); }
@@ -332,11 +333,11 @@ export function voiceOut(id, at) {
     LOG && LOG.push(['vox', id, +b.duration.toFixed(2)]);
     for (let i = 0; i < d.length; i += W) { let r = 0, e = Math.min(d.length, i + W); for (let k = i; k < e; k += 4) r += d[k] * d[k]; v.env.push([t + i / SR, Math.min(1, Math.sqrt(r / ((e - i) / 4 || 1)) * 5.5)]); }
   }
-  vox.set(id, v); return v;
+  vox.set(id, v); if (lo) { const s = spatial(pos(), VNEAR, VFAR); if (s.g < lo) { g.gain.cancelScheduledValues(0); g.gain.value = lo; } } return v;
 }
 // جملة قصيرة متسجلة: at0 مكانها في الملف وطولها (ثواني)
-export async function voiceClip(id, file, at0, len, at) {
-  init(); if (!ctx || !sfxOn) return; const b = await load(file); if (!b || !sfxOn) return; const v = voiceOut(id, at); if (!v) return;
+export async function voiceClip(id, file, at0, len, at, lo) {
+  init(); if (!ctx || !sfxOn) return; const b = await load(file); if (!b || !sfxOn) return; const v = voiceOut(id, at, lo); if (!v) return;
   const d = b.getChannelData(0), k = b.sampleRate; v.push(d.slice(at0 * k | 0, (at0 + len) * k | 0), k); v.done(); return v;
 }
 

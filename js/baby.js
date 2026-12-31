@@ -470,7 +470,7 @@ export function initBaby(ctx) {
   function aiAd() {
     const M = () => monthsOf(ageDays()), fem = b.g === 'f', free = () => !b.holder && !b.bed && !b.seat && !b.tub && !b.sk && !b.bk && !(b.napUntil > now()) && life.hand == null && !['infant', 'crawl'].includes(stageOf()) && !kg.isGuest() && !mg.isGuest(), mode = (m, d) => life.publish([{ a: 'do', m, d, f: 'laugh' }]);
     return {
-      id: 'kid', at: () => ent, kind: 'kid', name: nm(), g: b.g, get who() { return { months: M(), kf: fem }; }, shy: [g2('مش فاهم، نلعب؟', 'مش فاهمة، نلعب؟'), g2('أنا عايز ألعب!', 'أنا عايزة ألعب!')],
+      id: 'kid', at: () => ent, ch: () => ent && ent.char, kind: 'kid', name: nm(), g: b.g, get who() { return { months: M(), kf: fem }; }, shy: [g2('مش فاهم، نلعب؟', 'مش فاهمة، نلعب؟'), g2('أنا عايز ألعب!', 'أنا عايزة ألعب!')],
       hint: `(كلّم${them()}|كلّمي${them()}) عن أي حاجة: اللعب، الأكل، أو (قول|قولي) ل${them()} (ترقص|ترقص)`.replace('(ترقص|ترقص)', fem ? 'ترقص' : 'يرقص'),
       here: () => !ent || b.stage !== 'baby' || !shown || out.on ? `${nm()} مش هنا دلوقتي` : b.napUntil > now() ? `${nm()} نايم${fem ? 'ة' : ''} 😴` : '',
       babble: () => M() < 18,
@@ -482,6 +482,7 @@ export function initBaby(ctx) {
       local: () => heart.say(), hold: (ms, end) => { if (!end && free()) life.publish([{ a: 'idle', d: Math.min(10, ms / 1000), f: 'smile' }]); },
     };
   }
+  ctx.ai && ctx.ai() && ctx.ai().reg('kid', () => ent && b.stage === 'baby' && shown && !out.on ? [aiAd()] : []);
   net.on('kidme', v => { if (v && v.u !== net.uid && Math.abs(now() - (v.t || 0)) < 8000) { const c = ctx.charOf(v.u); c && ctx.bubble(c, v.x); } });
   function goToBaby(then, far = .55) {
     if (!ent) return;
@@ -506,7 +507,7 @@ export function initBaby(ctx) {
     if (!ent && !['wish', 'prep', 'pamper'].includes(id)) return;
     const m = ctx.me();
     sfx('pop');
-    if (id === 'ai') return goToBaby(() => ctx.ai().talk(aiAd()), .7);
+    if (id === 'ai') return ctx.ai().talk(aiAd());   // من مكانه (نسخة 259)
     if (id.startsWith('bk:')) return kbike.act(id);
     if (id.startsWith('sk:')) return goToBaby(() => kskill.start(id.slice(3), true));
     if (id === 'teach') return teachPanel();

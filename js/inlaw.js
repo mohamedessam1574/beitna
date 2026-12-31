@@ -156,13 +156,14 @@ export function buildFor(w) { return ctx => {
   function aiAd(k) {
     const kind = k + (w === 'm' ? 'M' : 'F'), lady = k === 'mom';
     return {
-      id: 'i_' + k, pos: () => C[k] && C[k].c.pos, kind, name: who[k](), g: lady ? 'f' : 'm', who: {}, here: () => on && C[k] && VS && VS.st !== 'door' && VS.st !== 'bye' ? '' : `${who[k]()} مش فاضي${lady ? 'ة' : ''} دلوقتي`,
+      id: 'i_' + k, pos: () => C[k] && C[k].c.pos, ch: () => C[k] && C[k].c, kind, name: who[k](), g: lady ? 'f' : 'm', who: {}, here: () => on && C[k] && VS && VS.st !== 'door' && VS.st !== 'bye' ? '' : `${who[k]()} مش فاضي${lady ? 'ة' : ''} دلوقتي`,
       facts: () => { const L = [`ده بيت${lady ? 'ك' : 'ك'}، وهما جايين زيارة`], p = C[k].cmd && NOWAT[C[k].cmd.p], v = R0(), h = Object.keys(VS.help || {}); if (p) L.push((lady ? 'انتي ' : 'انت ') + p); L.push(VS.st === 'in' ? (w === 'm' ? 'الأكل بيتعمل: محشي وبط' : 'الأكل بيتعمل: مكرونة بشاميل وكفتة') : VS.st === 'eat' ? 'كلكم على السفرة بتاكلوا' : 'خلصتوا أكل وبتشربوا الشاي'); if (lady) { L.push(v >= 70 ? 'راضية عنهم أوي' : v >= 38 ? 'راضية عنهم عادي' : 'واخدة على خاطرك منهم'); if (h.length) L.push('حد فيهم ساعدك في المطبخ النهارده'); } if (VS.gift) L.push('جايبين معاهم هدية'); if (VS.kid) L.push('طفلهم قاعد معاكي'); if (here().length > 1) L.push('الاتنين موجودين'); return L; },
       acts: () => ({}), run: () => { }, say: x => say(k, x), me: x => meSay(x),
       feel: async f => { if (!lady || now() - felt < 12) return; felt = now(); const v = { hurt: -3, forgive: 2, touch: 2, glad: 1 }[f] || 0, r = await net.tx(`${N}/aiq`, c => { const n = clamp((c || 0) + v, -6, 6); return n === (c || 0) ? undefined : n; }); if (r.committed) rate(null, v, v > 0 ? `كلامك عجب ${who.mom()}` : `كلامك زعّل ${who.mom()}`); },
       local: () => setTimeout(() => on && say(k, pick(lady ? L.say : DAD[w].chat)), 200),
     };
   }
+  ctx.ai && ctx.ai() && ctx.ai().reg('inl' + w, () => on ? Object.keys(C).filter(k => C[k]).map(aiAd).filter(a => !a.here()) : []);
   const jobs = {
     salad: () => ctx.walkTo(d.prep.x - sg * .05, d.prep.z + .62, () => { ctx.me().face(d.prep.x, d.prep.z); ctx.loopOn('in_chop', 'chop', { vol: .4 }); set('job', { k: 'salad', by: net.uid, t: now() }); doing('chop', 7, () => { ctx.loopOff('in_chop', .2); done('salad', 'السلطة جاهزة'); }); }),
     set: () => ctx.walkTo(kt.sx + .55, ZB + 1.0, () => { ctx.me().face(kt.sx + .55, ZB); doing('take', 1.6, () => { const x = T.x - sg * 1.62, z = T.z + .75; ctx.walkTo(x, z, () => { ctx.me().face(T.x, T.z); ctx.sfx('cutlery', { vol: .5 }); doing('give', 2.4, () => done('set', 'السفرة اتفرشت')); }); }); }),
@@ -172,7 +173,7 @@ export function buildFor(w) { return ctx => {
   d.act = (a, it) => {
     if (a.id === 'vn') { if (a.do === 'bal') return ctx.walkTo(it.spots[0].ax + (myG() === 'f' ? .6 : 0), it.spots[0].az, () => { ctx.me().targetYaw = PI; ctx.publish({ act: null, obj: null, face: [ctx.me().pos.x, -9] }); }); if (a.do === 'sit' || a.do === 'dine') return sitOn(it.id, a.do); }
     if (a.do === 'bell' || a.do === 'knock') return ctx.walkTo(DX + sg * (a.do === 'bell' ? .28 : -.05), 5.02, () => { ctx.me().face(DX, 4); if (a.do === 'knock') doing('open', 1.1, () => { }); else doing('switch', .9, () => { }); setTimeout(() => { ctx.sfx(a.do === 'bell' ? 'doorbell' : 'knock', { vol: .9 }); net.tx(N + '/bell', c => c ? undefined : now()); }, 420); });
-    if (a.do === 'kiss') return kiss(a.k); if (a.do === 'talk') return talk(a.k); if (a.do === 'ai') return goTo(C[a.k].c, () => ctx.ai().talk(aiAd(a.k)), C[a.k].c.pose ? .95 : .85); if (jobs[a.do]) return jobs[a.do]();
+    if (a.do === 'kiss') return kiss(a.k); if (a.do === 'talk') return talk(a.k); if (a.do === 'ai') return ctx.ai().talk(aiAd(a.k));   // من مكانه (نسخة 259) if (jobs[a.do]) return jobs[a.do]();
     if (a.do === 'kid') return goTo(C.mom.c, () => { doing('give', 1.2, () => { set('kid', 'mom'); say('mom', pick(L.kid)); rate('kid', 3, ctx.kidBig() ? `إيلين قاعدة مع ${who.mom()}` : `${who.mom()} شالت إيلين`); }); }); if (a.do === 'unkid') return goTo(C[VS.kid].c, () => doing('take', 1.0, () => { ctx.sfx('giggle'); set('kid', null); if (ctx.kidStay()) ctx.kidTake(); })); if (a.do === 'bye') return leave();
   };
   function actions() {

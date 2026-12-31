@@ -1,0 +1,9 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="robots" content="noindex"><title>تجربة صوت</title><link rel="stylesheet" href="style.css?v=252"><body style="background:#fff;overflow:auto"><button id="go">start</button><div><div id="chat" class="hide"></div></div><pre id="o" style="direction:ltr;font:12px monospace"></pre>
+<script type="module">
+const o = document.getElementById('o'), log = s => { o.textContent += s + '\n'; }; addEventListener('error', e => log('ERR ' + e.message)); addEventListener('unhandledrejection', e => log('REJ ' + e.reason));
+document.getElementById('go').onclick = async () => {
+  const au = await import('./js/audio.js?v=252'), ai = await import('./js/ai.js?v=252'), cf = await import('./js/config.js?v=252'); ai.wire(au); const params = new URLSearchParams(location.search), S = {};
+  const ctx = { config: cf.firebaseConfig, key: cf.aiKey, params, store: { get: (k, d) => k in S ? S[k] : d, set: (k, v) => { S[k] = v; } }, esc: x => x, sfx() { }, toast() { }, mobile: true, myG: () => 'm', myName: () => 'تجربة', mateName: () => '', kidName: () => 'إيلين', code: () => '', facts: () => [], place: () => 'home', ear: { id: null, f: null }, far: () => v => log('FAR ' + v.k + ' a=' + (v.a ? v.a.length : '-') + ' b=' + v.b) };
+  const ui = ai.start(ctx); ui.show(ai.sample(params.get('aitest').split(',')[0], ctx)); let mx = 0; setInterval(() => { const l = au.voiceLevel('try'); if (l > mx) { mx = l; } }, 50); setInterval(() => log('level max ' + mx.toFixed(2) + ' ctx ' + au.audioDbg().st), 6000);
+};
+</script></body></html>

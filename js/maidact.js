@@ -2,7 +2,7 @@
 // والجاروف بيلم الكومة، والمساحة بتتبلّ في الجردل، والفوطة على سطح الحاجة نفسه، والمكواة ماشية على القميص والكرمشة بتروح وراها.
 // كل حركة محسوبة من وقت بدايتها على الساعة المشتركة، فالموبايلين شايفين نفس اللحظة. مين بيقرر تعمل إيه في maid.js.
 import * as THREE from 'three';
-import { basket as lineBasket } from './cloth.js?v=252';
+import { basket as lineBasket } from './cloth.js?v=253';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0), DN = V(0, -1, 0), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, sm = t => { t = clamp(t); return t * t * (3 - 2 * t); }, PI = Math.PI;
 // داخل وطالع بالراحة: من a لـ b
@@ -88,7 +88,7 @@ export function initMaidAct(ctx) {
   const play = (c, k, vol, rate = 1) => sfx(k, { at: { x: c.pos.x, z: c.pos.z }, vol: vol * (c._quiet ? .35 : 1), rate, far: 8, near: 1 });
 
   /* ---------------- البقع المبلولة ---------------- */
-  const wets = []; const blob = () => { const g = new THREE.CircleGeometry(.85, 36), p = g.attributes.position; for (let i = 1; i < p.count; i++) { const a = Math.atan2(p.getY(i), p.getX(i)), r = .82 + Math.sin(a * 3) * .12 + Math.sin(a * 5 + 1) * .08; p.setXY(i, p.getX(i) * r, p.getY(i) * r); } const o = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: '#cfe3ea', roughness: .04, metalness: .15, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); o.rotation.x = -PI / 2; o.position.y = .066; o.renderOrder = 2; scene.add(o); return o; };
+  const wets = []; const blob = () => { const g = new THREE.CircleGeometry(.85, 36), p = g.attributes.position; for (let i = 1; i < p.count; i++) { const a = Math.atan2(p.getY(i), p.getX(i)), r = .82 + Math.sin(a * 3) * .12 + Math.sin(a * 5 + 1) * .08; p.setXY(i, p.getX(i) * r, p.getY(i) * r); } const o = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: '#cfe3ea', roughness: .04, metalness: .15, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); o.rotation.x = -PI / 2; o.position.y = .010; o.renderOrder = 2; scene.add(o); return o; };
   function wetAt(x, z) { let w = wets.find(q => Math.hypot(q.o.position.x - x, q.o.position.z - z) < .35); if (!w) { w = wets.length < 9 ? (wets.push({ o: blob(), k: 0 }), wets[wets.length - 1]) : wets.reduce((a, b) => (a.k < b.k ? a : b)); w.o.position.x = x; w.o.position.z = z; w.o.rotation.z = Math.random() * 6; w.k = 0; } w.on = 1; }
   // كومة التراب
   let pile = null; const pileM = () => { if (!pile) { pile = new THREE.Group(); const c = mesh(new THREE.SphereGeometry(.09, 14, 6, 0, PI * 2, 0, PI / 2), M('#8d8272', { roughness: 1 })); c.scale.y = .28; pile.add(c); for (let i = 0; i < 16; i++) { const o = mesh(new THREE.IcosahedronGeometry(.008 + (i % 3) * .004, 0), M(['#6f665a', '#c2b28f', '#ebe4d4', '#a39a8c'][i % 4], { roughness: 1 })), a = i * 2.4, r = .03 + (i % 5) * .02; o.position.set(Math.cos(a) * r, .02 - r * .12, Math.sin(a) * r); pile.add(o); } scene.add(pile); } return pile; };
@@ -125,7 +125,7 @@ export function initMaidAct(ctx) {
 
   // الكنس والمسح: الضربة على الأرض، والرجعة مرفوعة سنة. والعصاية في كفوفها بالظبط
   function sweep(c, S, t, dt, k) {
-    const o = ctx.toolOf(c, k); if (!o) return; const mop = k === 'mop', per = mop ? 2.3 : 1.5, u = (t % per) / per, go = u < .62, q = go ? sm(u / .62) : 1 - sm((u - .62) / .38), x = mop ? Math.sin(t * 2.7) * .27 : lerp(-.27, .22, q), z = .54 + (mop ? Math.cos(t * 5.4) * .05 : -.05 * Math.cos(q * PI)), lift = mop || go ? 0 : Math.sin((u - .62) / .38 * PI) * .035, b = at(c, z, x, .064 + lift), top = at(c, .16, .06 + x * .12, 1.0), d = top.clone().sub(b).normalize(), W = io(t, 0, 99, .4);
+    const o = ctx.toolOf(c, k); if (!o) return; const mop = k === 'mop', per = mop ? 2.3 : 1.5, u = (t % per) / per, go = u < .62, q = go ? sm(u / .62) : 1 - sm((u - .62) / .38), x = mop ? Math.sin(t * 2.7) * .27 : lerp(-.27, .22, q), z = .54 + (mop ? Math.cos(t * 5.4) * .05 : -.05 * Math.cos(q * PI)), lift = mop || go ? 0 : Math.sin((u - .62) / .38 * PI) * .035, b = at(c, z, x, .008 + lift), top = at(c, .16, .06 + x * .12, 1.0), d = top.clone().sub(b).normalize(), W = io(t, 0, 99, .4);
     c.lean('Bip01_Spine1', _f, .20 * W); c.lean('Bip01_Spine1', _l, x * .16); c.lean('Bip01_Head', _f, .18 * W); upd(c);
     o.scale.setScalar(1); o.position.copy(b); o.quaternion.setFromUnitVectors(UP, d); o.quaternion.multiply(_q.setFromAxisAngle(UP, c.yaw + (mop ? 0 : x * .5)));
     const R = b.clone().addScaledVector(d, .74), L = b.clone().addScaledVector(d, 1.02); hand(c, 'R', R, D3(.8, -.1, .6), D3(.45, -.2, .8), D3(-.7, -1, -.3), .95); hand(c, 'L', L, D3(-.85, -.1, .5), D3(-.4, -.2, -.8), D3(.8, -1, -.2), .95);
@@ -144,9 +144,9 @@ export function initMaidAct(ctx) {
   function panIn(c, S, t, dt) {
     const o = ctx.toolOf(c, 'broom'), p = prop('pan'), [px, pz] = S.w.pile || [at(c, .6, 0, 0).x, at(c, .6, 0, 0).z], A = V(px, c.pos.y, pz), w = io(t, 0, S.dur || 6, .5);
     c.lean('Bip01_Spine1', _f, .26 * w); c.lean('Bip01_Head', _f, .18 * w); upd(c);
-    const dir = setPan(p, A.clone().addScaledVector(_l, .13).setY(c.pos.y + .064), 0, Math.atan2(-_l.x, -_l.z), at(c, .3, .24, .86));
+    const dir = setPan(p, A.clone().addScaledVector(_l, .13).setY(c.pos.y + .008), 0, Math.atan2(-_l.x, -_l.z), at(c, .3, .24, .86));
     hand(c, 'L', _j.clone().addScaledVector(dir, .78), D3(-.6, -.2, .7), D3(-.5, 0, -.8), poleOf('L'), .9);
-    if (o) { const s = (t * 1.1) % 1, sw = s < .6 ? sm(s / .6) : 1 - sm((s - .6) / .4), b = A.clone().addScaledVector(_l, -.26 + sw * .30).setY(c.pos.y + .064 + (s > .6 ? .05 * Math.sin((s - .6) / .4 * PI) : 0)), top = at(c, .2, -.22, 1.12), d = top.sub(b).normalize(); o.position.copy(b); o.quaternion.setFromUnitVectors(UP, d); o.quaternion.multiply(_q.setFromAxisAngle(UP, c.yaw + PI / 2)); hand(c, 'R', b.clone().addScaledVector(d, .9), D3(.7, -.2, .7), D3(.5, 0, -.8), poleOf('R'), .9); }
+    if (o) { const s = (t * 1.1) % 1, sw = s < .6 ? sm(s / .6) : 1 - sm((s - .6) / .4), b = A.clone().addScaledVector(_l, -.26 + sw * .30).setY(c.pos.y + .008 + (s > .6 ? .05 * Math.sin((s - .6) / .4 * PI) : 0)), top = at(c, .2, -.22, 1.12), d = top.sub(b).normalize(); o.position.copy(b); o.quaternion.setFromUnitVectors(UP, d); o.quaternion.multiply(_q.setFromAxisAngle(UP, c.yaw + PI / 2)); hand(c, 'R', b.clone().addScaledVector(d, .9), D3(.7, -.2, .7), D3(.5, 0, -.8), poleOf('R'), .9); }
     if (every(c, 'pn', .9, dt)) play(c, 'wipe', .4, 1.2);
   }
   // الجاروف متعلق في إيدها الشمال وهي ماشية، أو بتقلبه في الزبالة
@@ -169,10 +169,10 @@ export function initMaidAct(ctx) {
     if (every(c, 'wp', 1.1, dt)) play(c, 'wipe', .3, 1.35); if (t > .8 && t < 3 && every(c, 'wd', .5, dt)) puff(T0, 1, .10, '#cbb99b', .02);
   }
   // المكواة: رايحة جاية على القميص، والكرمشة بتروح وراها، وبعدين بتطبّق
-  function boardAt(w) { const b = prop('board'), [x, z, ry] = w.board; b.position.set(x, .06, z); b.rotation.set(0, ry, 0); return b; }
+  function boardAt(w) { const b = prop('board'), [x, z, ry] = w.board; b.position.set(x, .006, z); b.rotation.set(0, ry, 0); return b; }
   const bP = (w, lx, y, lz) => { const [x, z, ry] = w.board, c = Math.cos(ry), s = Math.sin(ry); return V(x + lx * c + lz * s, .06 + y, z - lx * s + lz * c); };
   function board(S) {   // اللي على الترابيزة كل لقطة
-    const w = S.w, b0 = boardAt(w); b0.scale.set(1, 1, 1); if (w.bk) { const k = prop('basket'); k.position.set(w.bk[0], .064, w.bk[1]); k.rotation.y = 0; k.userData.c.visible = (w.left || 0) > 0; k.userData.c.scale.y = .4 + (w.left || 0) * .25; } if (w.done > 0) for (let i = 0; i < Math.min(4, w.done); i++) { const o = prop('one' + i); o.position.copy(bP(w, 0, .868 + i * .036, -.40)); o.rotation.y = w.board[2] + Math.sin(i * 7) * .06; }
+    const w = S.w, b0 = boardAt(w); b0.scale.set(1, 1, 1); if (w.bk) { const k = prop('basket'); k.position.set(w.bk[0], .008, w.bk[1]); k.rotation.y = 0; k.userData.c.visible = (w.left || 0) > 0; k.userData.c.scale.y = .4 + (w.left || 0) * .25; } if (w.done > 0) for (let i = 0; i < Math.min(4, w.done); i++) { const o = prop('one' + i); o.position.copy(bP(w, 0, .868 + i * .036, -.40)); o.rotation.y = w.board[2] + Math.sin(i * 7) * .06; }
     if (S.act !== 'iron') { const i = prop('iron'); i.position.copy(bP(w, 0, .872, .72)); i.rotation.set(0, w.board[2] + PI / 2, 0); }
   }
   T.one = () => box(.24, .034, .19, M(COLS[0], { roughness: .95 }), 0, .018, 0);
@@ -242,7 +242,7 @@ export function initMaidAct(ctx) {
       if (k === 'side') o[s] = null; else if (k === 'tak') o[s] = [bn(c, 'Neck').addScaledVector(_f, .11).addScaledVector(_l, z * .185).addScaledVector(UP, .02), D3(0, 1, .05), D3(0, .05, 1), D3(z * .7, -1, -.1), .05];
       else if (k === 'chest') o[s] = [s1.clone().addScaledVector(_f, s === 'L' ? .135 : .165).addScaledVector(_l, s === 'L' ? -.02 : .03).addScaledVector(UP, s === 'L' ? .02 : .035), D3(-z * .95, .16, .1), D3(0, 0, -1), D3(z * .75, -1, .05), .18];
       else if (k === 'knee') o[s] = [bn(c, s + '_Calf').addScaledVector(_f, .055).addScaledVector(UP, .035), D3(-z * .1, -.85, .35), D3(0, .1, -1), D3(z * .7, .2, -.4), .25];
-      else if (k === 'floor') o[s] = [at(c, .86, z * .20, .078), D3(-z * .1, -.02, 1), DN.clone(), D3(z * .7, .55, -.5), .04];
+      else if (k === 'floor') o[s] = [at(c, .86, z * .20, .022), D3(-z * .1, -.02, 1), DN.clone(), D3(z * .7, .55, -.5), .04];
       else if (k === 'dua') o[s] = [s1.clone().addScaledVector(_f, .24).addScaledVector(_l, z * .075).addScaledVector(UP, .10), D3(-z * .1, .75, .6), D3(-z * .15, .6, -.8), D3(z * .7, -1, 0), .12];
       else { const a = bn(c, s + '_Thigh').lerp(bn(c, s + '_Calf'), .72); o[s] = [a.addScaledVector(UP, .092), D3(-z * .08, -.12, 1), DN.clone(), D3(z * .75, .1, -.6), .06]; }
     } return o;
@@ -278,11 +278,11 @@ export function initMaidAct(ctx) {
   function draw(c, S, t, dt) {
     hook(); if (potHid) { potHid = 0; if (world.pot) world.pot.visible = true; }
     if (!c.model || !c.root.visible) { off(); return; } frame(c); upd(c); wear(c, S, t); const a = S.act, w = S.w || {}, still = c.mode !== 'walk';
-    if (w.bucket && w.bucket !== 1) { const b = prop('bucket2'); b.position.set(w.bucket[0], .064, w.bucket[1]); b.userData.h.rotation.x = 1.2; }
+    if (w.bucket && w.bucket !== 1) { const b = prop('bucket2'); b.position.set(w.bucket[0], .008, w.bucket[1]); b.userData.h.rotation.x = 1.2; }
     if (w.board) board(S);
-    if (w.rug) { const r = prop('rug'), k = a === 'rug' ? sm(t / 1.4) : a === 'rug0' ? 1 - sm(t / 1.4) : 1; r.position.set(w.rug[0], .068, w.rug[1]); r.rotation.y = w.rug[2]; r.scale.set(1, 1, Math.max(.06, k)); if (a === 'rug' || a === 'rug0') { c.lean('Bip01_Spine1', _f, .55 * io(t, 0, 2, .5)); c.lean('Bip01_Spine', _f, .3 * io(t, 0, 2, .5)); upd(c); for (const [s, z] of [['L', 1], ['R', -1]]) hand(c, s, at(c, .42, z * .22, .38), D3(0, -.8, .6), D3(-z, 0, 0), poleOf(s), .7, io(t, 0, 2, .5)); } }
+    if (w.rug) { const r = prop('rug'), k = a === 'rug' ? sm(t / 1.4) : a === 'rug0' ? 1 - sm(t / 1.4) : 1; r.position.set(w.rug[0], .012, w.rug[1]); r.rotation.y = w.rug[2]; r.scale.set(1, 1, Math.max(.06, k)); if (a === 'rug' || a === 'rug0') { c.lean('Bip01_Spine1', _f, .55 * io(t, 0, 2, .5)); c.lean('Bip01_Spine', _f, .3 * io(t, 0, 2, .5)); upd(c); for (const [s, z] of [['L', 1], ['R', -1]]) hand(c, s, at(c, .42, z * .22, .38), D3(0, -.8, .6), D3(-z, 0, 0), poleOf(s), .7, io(t, 0, 2, .5)); } }
     if (a === 'pray') { pray(c, S, t); off(); return; }
-    const pl = a === 'sweep' && S.pk ? (() => { const q = at(c, .74, 0, 0); return [q.x, q.z, clamp(t / 4, .12, 1)]; })() : w.pile; if (pl) { const o = pileM(), k = a === 'panin' ? 1 - sm((t - 1) / ((S.dur || 6) - 2)) : pl[2] || 1; o.visible = k > .03; o.position.set(pl[0], .064, pl[1]); o.scale.setScalar(.35 + k * .65); } else if (pile) pile.visible = false;
+    const pl = a === 'sweep' && S.pk ? (() => { const q = at(c, .74, 0, 0); return [q.x, q.z, clamp(t / 4, .12, 1)]; })() : w.pile; if (pl) { const o = pileM(), k = a === 'panin' ? 1 - sm((t - 1) / ((S.dur || 6) - 2)) : pl[2] || 1; o.visible = k > .03; o.position.set(pl[0], .008, pl[1]); o.scale.setScalar(.35 + k * .65); } else if (pile) pile.visible = false;
     if (a === 'mop') { const q = at(c, .6, 0, 0); wetAt(q.x, q.z); } if (a === 'mop' || a === 'sweep') sweep(c, S, t, dt, a === 'mop' ? 'mop' : 'broom');
     if (S.eat && c.pose && !c._ease) meal(c, S, t, dt);
     if (still) {
@@ -290,7 +290,7 @@ export function initMaidAct(ctx) {
       else if (a === 'feedb') { const o = prop('bottle'); if (c.palm('R', o.position)) { c.grip('R', .6); o.rotation.set(0, c.yaw, 1.9); } }
       else if (a === 'talk') { HOLDS[S.hold] ? HOLDS[S.hold](c) : 0; if (!HOLDS[S.hold]) talk(c, S, t, dt); }
     }
-    if (w.pan && a !== 'panin') { if (w.pan === 1) panHold(c, S, t, dt); else { const p = prop('pan'); p.position.set(w.pan[0], .064, w.pan[1]); p.rotation.set(0, c.yaw * 0, 0); for (const [i, y] of [[0, .47], [5, .83]]) { p.children[i].quaternion.identity(); p.children[i].position.set(0, y, -.02); } } }
+    if (w.pan && a !== 'panin') { if (w.pan === 1) panHold(c, S, t, dt); else { const p = prop('pan'); p.position.set(w.pan[0], .008, w.pan[1]); p.rotation.set(0, c.yaw * 0, 0); for (const [i, y] of [[0, .47], [5, .83]]) { p.children[i].quaternion.identity(); p.children[i].position.set(0, y, -.02); } } }
     if (w.bucket === 1) HOLDS.bucket(c);
     if (HOLDS[S.hold] && !['talk', 'offer', 'wipe', 'hang', 'don', 'doff', 'setup', 'pack', 'iron'].includes(a)) HOLDS[S.hold](c);
     off();

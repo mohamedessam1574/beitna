@@ -1,6 +1,6 @@
 // 🧽🥣 إيلين بتساعد بجد (نسخة 228): بتمسح ترابيزة الصالة بفوطة، ولما تكبر بتقلّب عجينة الكيك على السفرة. الخطوة جاية من kidlife، فالموبايلين بيشوفوا نفس الحاجة.
 import * as THREE from 'three';
-import { Kit, SOLID } from './venue.js?v=252';
+import { Kit, SOLID } from './venue.js?v=253';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), S1 = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
 
 export function initKidChore(ctx, life) {

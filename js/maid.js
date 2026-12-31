@@ -5,14 +5,14 @@
 // اللي بيحرّكها جهاز واحد بس وبيبعت خطوتها في 'maidai' (كل حركة من وقت بدايتها)، والتاني بيمشّيها نفس المشوار. ولو قفل، التاني بيكمّل:
 // شغل النهارده متسجل في maid2/day فمحدش بيعيده. الحركات في maidact.js والكلام في maidtalk.js.
 import * as THREE from 'three';
-import { didHouse, HOUSE } from './sim.js?v=252';
-import { face } from './face.js?v=252';
-import { voiceLevel } from './audio.js?v=252';
-import { DISHES } from './kitchen.js?v=252';
-import { initMaidAct, HOOK } from './maidact.js?v=252';
-import { initMaidTalk } from './maidtalk.js?v=252';
-import { hear } from './aitalk.js?v=252';
-import * as CH from './maidchore.js?v=252';
+import { didHouse, HOUSE } from './sim.js?v=253';
+import { face } from './face.js?v=253';
+import { voiceLevel } from './audio.js?v=253';
+import { DISHES } from './kitchen.js?v=253';
+import { initMaidAct, HOOK } from './maidact.js?v=253';
+import { initMaidTalk } from './maidtalk.js?v=253';
+import { hear } from './aitalk.js?v=253';
+import * as CH from './maidchore.js?v=253';
 
 const NAME = 'دادة سعاد';
 const DAY_PRICE = 80, MONTH_PRICE = 1500;
@@ -430,7 +430,7 @@ export function initMaid(ctx) {
   }
   // حتت الطبق المكسور
   const shards = new THREE.Group(), shM = new THREE.MeshStandardMaterial({ color: '#f5f3ee', roughness: .3, side: THREE.DoubleSide }); let crash = '';
-  for (let i = 0; i < 9; i++) { const s = new THREE.Mesh(new THREE.CircleGeometry(.03 + (i % 4) * .009, 3 + i % 2), shM); s.rotation.set(-Math.PI / 2, 0, i * 2.1); s.position.set(Math.cos(i * 2.4) * (.05 + i * .02), .068, Math.sin(i * 2.4) * (.05 + i * .02)); shards.add(s); } shards.visible = false; scene.add(shards);
+  for (let i = 0; i < 9; i++) { const s = new THREE.Mesh(new THREE.CircleGeometry(.03 + (i % 4) * .009, 3 + i % 2), shM); s.rotation.set(-Math.PI / 2, 0, i * 2.1); s.position.set(Math.cos(i * 2.4) * (.05 + i * .02), .012, Math.sin(i * 2.4) * (.05 + i * .02)); shards.add(s); } shards.visible = false; scene.add(shards);
   const _d = new THREE.Vector3();
   function update(dt, t) {
     apply(); const ch = char, home = atHome(), vis = !!(ch && AI && AI.vis === 1 && AI.id === M?.id && hired() && home), h = house(); blocks(vis ? AI : null);

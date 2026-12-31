@@ -2,8 +2,9 @@
 // فستان خروج، عباية. كل قطعة متفصّلة على جسم الشخصية نفسها (نفس العضم) فبتتحرك معاها في المشي والقعدة،
 // والجيبة الطويلة نازلة لحد الرجلين وبتمشي مع متوسط الرجلين عشان متتقطعش زي البنطلون.
 import * as THREE from 'three';
-import { bodyOf, infoOf, rigid } from './wear.js?v=252';
-import { REAL, SKIN, fit } from './outfit.js?v=252';
+import { bodyOf, infoOf, rigid } from './wear.js?v=253';
+import { neckGeo, neckFade } from './neck.js?v=253';
+import { REAL, SKIN, fit } from './outfit.js?v=253';
 
 const _v = new THREE.Vector3(), _c = new THREE.Color(), _o = new THREE.Vector3();
 const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -431,10 +432,19 @@ function put(c, G, key, F) {
   for (const k in G.sets) G.sets[k] && G.sets[k].objs.forEach(o => (o.visible = false));
   G.on = null; if (G.full) b.geometry = G.full; G.org = { geo: b.geometry, mt: b.material, sk: b.skeleton };
   b.geometry = F.geo; b.material = F.mt; b.skeleton = F.sk; F.more.forEach(o => b.parent.add(o)); G.real = key; G.more = F.more;
+  bridge(c, b, key, F);
   if (R.skirt) { if (!(R.skirt in G.sets)) try { G.sets[R.skirt] = build(c, b, R.skirt); } catch (e) { console.warn('gown', e); G.sets[R.skirt] = null; } const S = G.sets[R.skirt]; if (S) { S.objs.forEach(o => (o.visible = true)); if (S.bare) b.geometry = S.bare; } }
 }
+// جلد الرقبة لحد جوه ياقة الطقم (neck.js)
+function bridge(c, b, key, F) {
+  if (F.neck === undefined) try {
+    let h = null; c.model.traverse(o => { if (o.isSkinnedMesh && /_head$/.test(o.material.name || '')) h = o; }); const g = h && neckGeo(h, b, c.modelName + '|' + key); F.neck = null;
+    if (g) { const m = F.neck = new THREE.SkinnedMesh(g, h.material); m.bind(h.skeleton, h.bindMatrix); m.frustumCulled = false; m.receiveShadow = true; m.userData.wear = 1; m.userData.of = h; if (b.userData.item) m.userData.item = b.userData.item;  }
+  } catch (e) { console.warn('neck', e); F.neck = null; }
+  if (F.neck) { neckFade(F.neck.userData.of, SKIN[c.modelName] || '#c8957b', REAL[key].f === 'gown' ? 1 : .5); F.neck.material = F.neck.userData.of.material; F.neck.userData.of.parent.add(F.neck); }
+}
 function undress(G) {
-  if (!G.real) return; const b = G.body, R = REAL[G.real]; b.geometry = G.org.geo; b.material = G.org.mt; b.skeleton = G.org.sk; G.more.forEach(o => o.removeFromParent()); G.more = null;
+  if (!G.real) return; const b = G.body, R = REAL[G.real]; b.geometry = G.org.geo; b.material = G.org.mt; b.skeleton = G.org.sk; G.more.forEach(o => o.removeFromParent()); { const f = G.fits[G.real]; if (f && f.neck) { f.neck.removeFromParent(); neckFade(f.neck.userData.of, null, 0); } } G.more = null;
   if (R.skirt && G.sets[R.skirt]) G.sets[R.skirt].objs.forEach(o => (o.visible = false)); G.real = null; G.org = null;
 }
 export const garDbg = c => c._gar ? { on: c._gar.real || c._gar.on, keys: Object.keys(c._gar.sets) } : null;

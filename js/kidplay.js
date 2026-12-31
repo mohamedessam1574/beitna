@@ -49,12 +49,12 @@ export function initKidPlay(ctx, B) {
     let p = null; for (const [lx, lz, r] of [[-1.35, .1, Math.PI / 2], [1.35, .1, -Math.PI / 2], [-1.6, .1, Math.PI / 2], [1.6, .1, -Math.PI / 2], [-1.35, 1.0, Math.PI / 2], [1.35, -1.0, -Math.PI / 2]]) { const [x, z] = at(lx, lz); if (grid.rectFree(x, z, .5, .5, ry + r, -.05)) { p = [x, z, ry + r]; break; } }
     if (!p) for (let i = 0; i < 40 && !p; i++) { const a = i * 2.4, r = 1.4 + i * .09, x = tx + Math.cos(a) * r, z = tz + Math.sin(a) * r; if (ctx.inside(x, z) && grid.rectFree(x, z, .6, .6, 0, 0)) p = [x, z, Math.atan2(tx - x, tz - z)]; }
     if (!p) return; const pre = world.keyPrefix, g = highChair(); world.keyPrefix = 'dl_kidhc'; world.keyN.dl_kidhc = 0;
-    try { world.add(g, p[0], p[1], p[2], [.5, .5, .14], { id: 'highchair', name: 'كرسي الأكل 🥣', actions: [], spots: [{ ax: .52, az: .30 }, { ax: -.52, az: .30 }] }, .06); } finally { world.keyPrefix = pre; }
+    try { world.add(g, p[0], p[1], p[2], [.5, .5, .14], { id: 'highchair', name: 'كرسي الأكل 🥣', actions: [], spots: [{ ax: .52, az: .30 }, { ax: -.52, az: .30 }] }, .006); } finally { world.keyPrefix = pre; }
     const key = 'dl_kidhc1'; hc = { g, key, e: world.movables[key] }; if (!hc.e) { hc = null; return; }
     Object.defineProperty(world.items.highchair, 'actions', { get: () => B.chairActs(), configurable: true }); place();
   }
   function chairOff() { if (!hc) return; const e = hc.e; grid.unblockRect(e.x, e.z, e.foot[0], e.foot[1], e.ry, e.foot[2]); hc.g.parent && hc.g.parent.remove(hc.g); hc.g.traverse(o => o.isMesh && o.geometry.dispose()); world.pickables = world.pickables.filter(o => o.userData.item !== 'highchair'); delete world.items.highchair; delete world.movables[hc.key]; hc = null; }
-  const local = (lx, ly, lz, out) => { const e = hc.e, c = Math.cos(e.ry), s = Math.sin(e.ry); return out.set(e.x + lx * c + lz * s, .06 + ly, e.z - lx * s + lz * c); };
+  const local = (lx, ly, lz, out) => { const e = hc.e, c = Math.cos(e.ry), s = Math.sin(e.ry); return out.set(e.x + lx * c + lz * s, .006 + ly, e.z - lx * s + lz * c); };
   // قاعدة على كرسي الأكل. feeder = اللي بيأكّلها
   function seated(c, feeder, dt) {
     if (!hc) return false; local(0, SEAT + .012, -.03, c.root.position); c.yaw = c.targetYaw = hc.e.ry; c.root.rotation.set(0, hc.e.ry, 0); c.mode = 'seat'; c.recline = 0; c.pinned = true;

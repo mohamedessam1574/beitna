@@ -81,7 +81,7 @@ export function initGfx({ renderer, scene, camera, world, isMobile, store, lite,
       const m = new THREE.Mesh(new THREE.PlaneGeometry(L, W), aoMat);
       m.rotation.x = -Math.PI / 2;
       if (w.ax === 'x') { if (sd < 0) m.rotation.z = Math.PI; } else m.rotation.z = sd > 0 ? Math.PI / 2 : -Math.PI / 2;
-      m.position.set(cx, .062, cz); m.updateMatrix(); aoL.push(m.geometry.applyMatrix4(m.matrix));
+      m.position.set(cx, .009, cz); m.updateMatrix(); aoL.push(m.geometry.applyMatrix4(m.matrix));
     });
   });
   if (aoL.length) { const m = new THREE.Mesh(mergeGeometries(aoL), aoMat); m.renderOrder = 1; aoGroup.add(m); }   // كلهم خامة واحدة وواقفين: رسمة واحدة بدل 21 (نسخة 220)
@@ -135,7 +135,7 @@ export function initGfx({ renderer, scene, camera, world, isMobile, store, lite,
       const vis = !!(sh && sh.visible !== false) && (!sh || isShown(sh));
       const ha = vis ? k * (.18 + .62 * night) : 0, pa = vis ? k * night * (l.outdoor ? .32 : l.small ? .22 : .3) : 0;
       f.halo.visible = ha > .01; f.halo.material.opacity = ha; f.halo.position.set(x, y - (l.small ? .02 : .05), z);
-      f.pool.visible = pa > .01; f.pool.material.opacity = pa; f.pool.position.set(x, l.outdoor || !inHouse(x, z) ? .03 : .066, z);
+      f.pool.visible = pa > .01; f.pool.material.opacity = pa; f.pool.position.set(x, l.outdoor || !inHouse(x, z) ? .03 : .012, z);
     });
   }
   const _v = new THREE.Vector3();

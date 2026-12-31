@@ -1,8 +1,8 @@
 // 👭 بيت الصحاب (نسخة 178): بينزل لوحده لبيوت الصحاب بس، فبيت الحبايب مبيحمّلش منه حاجة.
 // ممنوع يستورد من باقي ملفات اللعبة (غير three): اللي محتاجه بييجي في ctx، عشان ميبقاش فيه نسختين من نفس الملف (tools/release.mjs بيتأكد).
 import * as THREE from 'three';
-import { initGLive } from './glive.js?v=252';
-import { initHub } from './hub.js?v=252';
+import { initGLive } from './glive.js?v=253';
+import { initHub } from './hub.js?v=253';
 
 /* ======================= الكلام ======================= */
 // بيت الصحاب مفيهوش كلام حب ولا قلوب ولا نونة. أي جملة في اللعبة بتعدّي من هنا، وكلام الشات اللي بتكتبوه وأساميكم محدش بيلمسهم.
@@ -77,7 +77,7 @@ function layout({ world }) {
   });
   world.keyPrefix = pre;
   // سجادة مدوّرة في نص كل أوضة
-  const rug = (x, z, r, c1, c2) => { const g = new THREE.Group(); [[r, c1, .0], [r * .78, c2, .002], [r * .5, c1, .004], [r * .22, c2, .006]].forEach(([q, c, y]) => { const m = new THREE.Mesh(new THREE.CircleGeometry(q, 40), M(c, { roughness: 1 })); m.rotation.x = -Math.PI / 2; m.position.y = .066 + y; m.receiveShadow = true; g.add(m); }); world.add(g, x, z); };
+  const rug = (x, z, r, c1, c2) => { const g = new THREE.Group(); [[r, c1, .0], [r * .78, c2, .002], [r * .5, c1, .004], [r * .22, c2, .006]].forEach(([q, c, y]) => { const m = new THREE.Mesh(new THREE.CircleGeometry(q, 40), M(c, { roughness: 1 })); m.rotation.x = -Math.PI / 2; m.position.y = .012 + y; m.receiveShadow = true; g.add(m); }); world.add(g, x, z); };
   rug(-4.5, -2.15, 1.05, '#e6d3b8', '#b9805a'); rug(5.5, -2.2, .95, '#cfe0e8', '#7f9fb8');
   sixSeats(world);
   // الكود القديم بيدوّر على «bed» و«wardrobe»: بيلاقي أول سرير وأول دولاب (نفسهم عند الكل)

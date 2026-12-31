@@ -3,12 +3,12 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character, gateStep } from './character.js?v=252';
-import { skinFace } from './face.js?v=252';
-import { lookModel } from './looks.js?v=252';
-import { dressGar } from './garments.js?v=252';
-import { clearArm, clearIdleArms, seatFeet, sitDown, standUp, risePose, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface } from './body.js?v=252';
-import { gait } from './gait.js?v=252';
+import { Character, gateStep } from './character.js?v=253';
+import { skinFace } from './face.js?v=253';
+import { lookModel } from './looks.js?v=253';
+import { dressGar } from './garments.js?v=253';
+import { clearArm, clearIdleArms, seatFeet, sitDown, standUp, risePose, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface } from './body.js?v=253';
+import { gait } from './gait.js?v=253';
 
 // شخصيات واقعية (Quaternius Universal Base Characters - CC0) + الكرتونية القديمة
 export const MODELS = {
@@ -697,7 +697,7 @@ export class Avatar extends Character {
     }
     this.nudge();
     if (this.rb && this.model && !this.pose && !this._ease && !this.noGait && this.root.visible && (mode === 'walk' || mode === 'idle' || mode === 'hand') && !this._bedPose && !this._care && clip !== 'crouch' && clip !== 'pick-up') gait(this, dt, mode === 'walk' && !this._halt ? str : 0); else this._gt = null;
-    this.blob.visible = !['sleep', 'lie', 'nap'].includes(mode) && this.root.position.y < .1;
+    this.blob.visible = !['sleep', 'lie', 'nap'].includes(mode) && this.root.position.y - (this.floorY || 0) < 1.2;
   }
 }
 

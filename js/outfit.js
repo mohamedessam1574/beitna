@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { lookMat, upOf } from './looks.js?v=252';
+import { lookMat, upOf } from './looks.js?v=253';
 
 // f: الملف، t: صورة تانية لنفس الطقم، skirt: جيبة طويلة فوقه (garments.js)، under: ألوانه [فوق، تحت، جزمة] للي بيسأل عنها، s: جلد اللي في الصورة
 export const REAL = {
@@ -27,7 +27,7 @@ export const hooks = { ready: null };   // main.js: هل اللون جهز عل�
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder); const texL = new THREE.TextureLoader();
 const files = {}, texs = {}, got = {};
 function load(key) {
-  const R = REAL[key], P = files[R.f] || (files[R.f] = new Promise((ok, no) => loader.load(`models/ot_${R.f}.glb?v=12`, g => {
+  const R = REAL[key], P = files[R.f] || (files[R.f] = new Promise((ok, no) => loader.load(`models/ot_${R.f}.glb?v=13`, g => {
     const S = []; g.scene.traverse(o => { if (o.isSkinnedMesh) S.push(o); }); const b = S.find(o => /_body$/.test(o.material.name)); if (!b) return no(new Error('outfit')); ok({ body: b, more: S.filter(o => o !== b) });
   }, undefined, e => { delete files[R.f]; no(e); })));
   const T = !R.t ? null : texs[R.t] || (texs[R.t] = new Promise((ok, no) => texL.load(`models/${R.t}.webp?v=4`, t => { t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; ok(t); }, undefined, e => { delete texs[R.t]; no(e); })));
@@ -38,7 +38,7 @@ function skel(c, src) { const at = {}; c.model.traverse(o => { if (o.isBone && !
 // الطقم على مقاس الشخصية دي: خامة بلون جلدها، وعضمها هي
 export async function fit(c, key, body) {
   const R = REAL[key], D = got[key] || await load(key), up = upOf(D.body), sk = skel(c, D.body.skeleton);
-  const mt = D.body.material.clone(); if (D.map) mt.map = D.map; mt.map.anisotropy = 4; mt.userData = { own: 1 };
+  const mt = D.body.material.clone(); if (D.map) mt.map = D.map; mt.map.anisotropy = 4; mt.side = THREE.DoubleSide; mt.shadowSide = THREE.FrontSide; mt.userData = { own: 1 };   // الوشين: من جوه الياقة والكم كان بيبان خرم على اللي وراه
   const a = new THREE.Color(SKIN[c.modelName] || '#c8957b'), k = R.s ? new THREE.Vector3(a.r / R.s[0], a.g / R.s[1], a.b / R.s[2]) : new THREE.Vector3(1, 1, 1);
   mt.onBeforeCompile = sh => { sh.uniforms.uSkinK = { value: k }; sh.fragmentShader = 'uniform vec3 uSkinK;\n' + sh.fragmentShader.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n diffuseColor.rgb *= mix( vec3( 1.0 ), uSkinK, texelRoughness.r );'); };
   mt.customProgramCacheKey = () => 'outfit'; lookMat(mt, 'body', up);

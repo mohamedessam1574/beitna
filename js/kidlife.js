@@ -1,7 +1,7 @@
 // 👣 حياة الطفل في البيت (نسخة 186): موبايل واحد بيقرر هيعمل إيه، والاتنين بيشوفوا نفس الحاجة في نفس اللحظة.
 // خطوات المشي الحقيقية: تقليب، قعدة، حبو، سند على الكنبة، وقعة وقومة، مشي ماسك إيدكم، وبعدين لوحده.
 import * as THREE from 'three';
-import { toyFor } from './kidplay.js?v=252';
+import { toyFor } from './kidplay.js?v=253';
 
 const rnd = (a, b) => a + Math.random() * (b - a), pickW = L => { let s = L.reduce((a, b) => a + b[1], 0), k = Math.random() * s; for (const [v, w] of L) if ((k -= w) <= 0) return v; return L[0][0]; };
 const interp = (x, xs, ys) => { if (x <= xs[0]) return ys[0]; for (let i = 1; i < xs.length; i++) if (x <= xs[i]) return ys[i - 1] + (ys[i] - ys[i - 1]) * (x - xs[i - 1]) / (xs[i] - xs[i - 1]); return ys[ys.length - 1]; };
@@ -12,7 +12,7 @@ export function initKidLife(ctx, B) {
   let handBy = null, handT = 0, lastId = null, aiSeen = null, wobble = 0, walked = 0, pend = null;
   const now = () => net.now(), months = () => B.months(), uids = () => [net.uid, ...ctx.onlineUids().filter(u => u !== 'maid')].sort(), host = () => uids()[0] === net.uid;
   // أرضية البيت أعلى من الجنينة بـ 6 سم
-  const floor = (x, z) => (ctx.inside && ctx.inside(x, z) ? .06 : 0);
+  const floor = (x, z) => (ctx.inside && ctx.inside(x, z) ? .006 : 0);
   const speed = run => { const m = months(), h = B.char().h; return m < 12 ? h * .34 : run && m > 16 ? h * interp(m, [16, 30, 72, 132], [.8, 1.25, 1.5, 1.55]) : h * interp(m, [12, 16, 24, 40, 132], [.50, .60, .72, .82, .88]); };
   const doorsOk = p => { const d = ctx.doors && ctx.doors(); return !(d && d.blocks && p.some(([x, z]) => d.blocks(x, z))); };
   const route = (x, z) => { const f = grid.nearestFree(x, z, 2.5), p = f && grid.find(L.x, L.z, f[0], f[1]); return p && p.length > 1 && doorsOk(p) ? p.slice(1) : null; };
@@ -39,7 +39,7 @@ export function initKidLife(ctx, B) {
     for (let n = 0; n < 5 && L2.length; n++) {
       const it = L2.splice(Math.random() * L2.length | 0, 1)[0], sp = it.spots[Math.random() * it.spots.length | 0]; if (sp.px === undefined || sp.ax === undefined) continue; let dx = sp.px - sp.ax, dz = sp.pz - sp.az; const D = Math.hypot(dx, dz); if (D < .2 || D > 1.6) continue; dx /= D; dz /= D;
       const ms = []; it.obj.updateMatrixWorld(true); it.obj.traverse(o => { if (o.isMesh && !o.isSkinnedMesh) ms.push(o); });
-      for (let d = 0; d < D + .3; d += .04) { ray.set(v1.set(sp.ax + dx * d, 1.3, sp.az + dz * d), DOWN); ray.far = 1.28; const t = ray.intersectObjects(ms, false)[0]; if (!t || t.point.y < .16) continue; const y = t.point.y; if (y - .06 < h * .36 || y - .06 > h * .72) break; const off = h * .30, x = sp.ax + dx * (d - off), z = sp.az + dz * (d - off); if (!canGo(x, z)) break; return { x: +x.toFixed(2), z: +z.toFixed(2), yaw: +Math.atan2(dx, dz).toFixed(2), y: +y.toFixed(3), ez: +off.toFixed(3) }; }
+      for (let d = 0; d < D + .3; d += .04) { ray.set(v1.set(sp.ax + dx * d, 1.3, sp.az + dz * d), DOWN); ray.far = 1.28; const t = ray.intersectObjects(ms, false)[0]; if (!t || t.point.y < .16) continue; const y = t.point.y; if (y < h * .36 || y > h * .72) break; const off = h * .30, x = sp.ax + dx * (d - off), z = sp.az + dz * (d - off); if (!canGo(x, z)) break; return { x: +x.toFixed(2), z: +z.toFixed(2), yaw: +Math.atan2(dx, dz).toFixed(2), y: +y.toFixed(3), ez: +off.toFixed(3) }; }
     }
     return null;
   }

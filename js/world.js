@@ -1,13 +1,13 @@
 import * as THREE from 'three';
-import { mkTank, mkFountain } from './wish.js?v=252';
+import { mkTank, mkFountain } from './wish.js?v=253';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as T from './textures.js?v=252';
-import { sinkTop } from './sink.js?v=252';
-import { hobTop, HOB } from './hob.js?v=252';
-import { makeLine, foldTable } from './cloth.js?v=252';
-import { washerObj } from './wash.js?v=252';
-import { flowerBed } from './garden.js?v=252';
-import { bbqObj } from './bbq.js?v=252';
+import * as T from './textures.js?v=253';
+import { sinkTop } from './sink.js?v=253';
+import { hobTop, HOB } from './hob.js?v=253';
+import { makeLine, foldTable } from './cloth.js?v=253';
+import { washerObj } from './wash.js?v=253';
+import { flowerBed } from './garden.js?v=253';
+import { bbqObj } from './bbq.js?v=253';
 
 const H = 2.6;          // ارتفاع الحيطة
 const CUT = 0.34;       // ارتفاع الحيطة لما تتقص
@@ -78,8 +78,8 @@ const F = {
   },
   rug(tex, w, d) {
     const g = new THREE.Group();
-    const m = new THREE.Mesh(BG(w, .02, d), new THREE.MeshStandardMaterial({ map: tex, roughness: 1 }));
-    m.position.y = .011; m.receiveShadow = true; g.add(m);
+    const m = new THREE.Mesh(BG(w, .013, d), new THREE.MeshStandardMaterial({ map: tex, roughness: 1 }));
+    m.position.y = .0075; m.receiveShadow = true; g.add(m);
     return g;
   },
   floorLamp() {
@@ -459,11 +459,13 @@ export function buildWorld(scene, grid) {
   grid.blockOutside(-15.8, -10.8, 15.8, 16.3);
 
   // الأوض
+  // وش الأرضية على ارتفاع الرجل ورجول العفش. كانت أعلى بـ6 سم، فالجزم والسجاد كانوا غرقانين جواها (نسخة 253)
+  const FLOOR = .006;
   const floorRect = (x0, z0, x1, z1, tex) => {
     const w = x1 - x0, d = z1 - z0;
     const t = tex.clone(); t.needsUpdate = true; t.repeat.set(w / 3, d / 3);
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, .06, d, Math.round(w), 1, Math.round(d)), new THREE.MeshStandardMaterial({ map: t, roughness: .7 }));   // متقسمة بالمتر: المثلث الكبير كان عمقه بيغلط والكاميرا واطية (نسخة 230)
-    m.position.set((x0 + x1) / 2, .03, (z0 + z1) / 2); m.receiveShadow = true; m.userData.floor = true;
+    m.position.set((x0 + x1) / 2, FLOOR - .03, (z0 + z1) / 2); m.receiveShadow = true; m.userData.floor = true;
     m.userData.rep = [w / 3, d / 3]; m.userData.room = world.floors.length;
     root.add(m); world.floors.push(m);
   };
@@ -474,7 +476,7 @@ export function buildWorld(scene, grid) {
   floorRect(-8, -6, -1, 0, walnut);   // أوضة النوم
   floorRect(-1, -6, 3, 0, bath);      // الحمام
   floorRect(3, -6, 8, 0, carpet);     // أوضة النونة
-  box(root, 16.4, .03, 12.4, M('#d8d0c4'), 0, 0, 0, false); // قاعدة
+  box(root, 16.4, .03, 12.4, M('#d8d0c4'), 0, -.027, 0, false); // قاعدة
   // عتبة الباب
   box(root, 1.4, .08, 1.2, M('#cfc6b8'), -4, -.066, 6.7, false);
 
@@ -955,7 +957,7 @@ function placeShopItem0(world, id) {
   }
   if (id === 'car' && world.loadProp) {
     const g = new THREE.Group();
-import('./car.js?v=252').then(m => { const c = world.myCar = m.buildCar({ color: '#8f1d22' }); g.add(c.root); world.dressCar && world.dressCar(); world.lookCar && world.lookCar(); c.root.traverse(o => { if (o.isMesh) { o.userData.item = 'car'; world.pickables.push(o); } }); });   // عربيتكم الحقيقية (نسخة 154)
+import('./car.js?v=253').then(m => { const c = world.myCar = m.buildCar({ color: '#8f1d22' }); g.add(c.root); world.dressCar && world.dressCar(); world.lookCar && world.lookCar(); c.root.traverse(o => { if (o.isMesh) { o.userData.item = 'car'; world.pickables.push(o); } }); });   // عربيتكم الحقيقية (نسخة 154)
     box(g, 1.7, .02, 3.6, M('#333'), 0, 0, 0, false).visible = false;
     add(g, 12.3, 12.8, Math.PI, [2.1, 4.9], { id: 'car', name: 'العربية 🚗', actions: [{ id: 'drive', label: 'اركب 🚗' }, { id: 'garage', label: 'الجراج' }], spots: [{ ax: 1.4, az: 0, px: .4, pz: -.1, py: .3, ry: 0 }] });
     return;

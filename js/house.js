@@ -2,8 +2,8 @@
 // وكل كام يوم حنفية بتنقّط أو التلاجة بتقف. المقشة والمساحة والشنطة في ركن المطبخ، والزبالة بتطلع بإيدك لصندوق الشارع،
 // والحنفية بتتصلّح بالمفتاح، أو الأسطى حسن ييجي يشتغل قدامك. الحساب في sim.js والحالة في daily/house.
 import * as THREE from 'three';
-import { HOUSE, newHouse, stepHouse, didHouse, tidyOf, cairo, clamp, hash } from './sim.js?v=252';
-import { initVisitor, inHand } from './visitor.js?v=252';
+import { HOUSE, newHouse, stepHouse, didHouse, tidyOf, cairo, clamp, hash } from './sim.js?v=253';
+import { initVisitor, inHand } from './visitor.js?v=253';
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const FIXER = 'الأسطى حسن', CORNER = [3.36, .34], BIN = [4.12, .36], STREET = [-.75, 15.75];
@@ -68,8 +68,8 @@ export function initHouse(ctx) {
     // نقطة الحنفية والبركة تحتها
     const wt = M('#cfeaff', { transparent: true, opacity: .75, roughness: .04 }), pud = new THREE.MeshStandardMaterial({ color: '#8fb9cf', transparent: true, opacity: .34, roughness: .03, metalness: .25, depthWrite: false });
     const blob = () => { const g = new THREE.CircleGeometry(1, 40), p = g.attributes.position; for (let i = 1; i < p.count; i++) { const a = Math.atan2(p.getY(i), p.getX(i)), r = .82 + Math.sin(a * 3) * .1 + Math.sin(a * 5 + 1) * .07; p.setXY(i, p.getX(i) * r, p.getY(i) * r); } const o = new THREE.Mesh(g, pud); o.rotation.x = -Math.PI / 2; o.receiveShadow = true; o.visible = false; o.renderOrder = 2; world.root.add(o); return o; };
-    for (const [id, sp, end, px, pz] of [['ksink', [0, 1.178, -.03], .745, 6.98, 1.95], ['bsink', [0, .965, -.1], .89, .75, -5.05]]) { const it = world.items[id]; if (!it) continue; const d = new THREE.Mesh(new THREE.SphereGeometry(.011, 10, 8), wt); d.scale.y = 1.35; d.visible = false; d.userData.mv = 1; it.obj.add(d); const pu = blob(); pu.position.set(px, .0665, pz); V.sinkDrip[id] = { d, sp, end, pu }; }
-    V.frp = blob(); V.frp.position.set(6.82, .067, .7);
+    for (const [id, sp, end, px, pz] of [['ksink', [0, 1.178, -.03], .745, 6.98, 1.95], ['bsink', [0, .965, -.1], .89, .75, -5.05]]) { const it = world.items[id]; if (!it) continue; const d = new THREE.Mesh(new THREE.SphereGeometry(.011, 10, 8), wt); d.scale.y = 1.35; d.visible = false; d.userData.mv = 1; it.obj.add(d); const pu = blob(); pu.position.set(px, .0105, pz); V.sinkDrip[id] = { d, sp, end, pu }; }
+    V.frp = blob(); V.frp.position.set(6.82, .011, .7);
     // التراب: طبقة خفيفة على أرض كل أوضة وفتافيت وكور وبر
     const cv = document.createElement('canvas'); cv.width = cv.height = 512; const Q = 512; const x = cv.getContext('2d'); let sd = 7; const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
     for (let i = 0; i < 90; i++) { const a = rn() * Q, d = rn() * Q, r = 40 + rn() * 110; for (const ox of [0, Q, -Q]) for (const oy of [0, Q, -Q]) { const g = x.createRadialGradient(a + ox, d + oy, 0, a + ox, d + oy, r); g.addColorStop(0, `rgba(196,184,166,${.06 + rn() * .11})`); g.addColorStop(1, 'rgba(196,184,166,0)'); x.fillStyle = g; x.fillRect(a + ox - r, d + oy - r, r * 2, r * 2); } }
@@ -78,11 +78,11 @@ export function initHouse(ctx) {
     const cg = new THREE.IcosahedronGeometry(.02, 0); cg.scale(1, .45, 1);
     for (const r in ROOMS) {
       const b = ROOMS[r].b, w = b[2] - b[0], d = b[3] - b[1], g = new THREE.PlaneGeometry(w, d), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / 2.6, uv.getY(i) * d / 2.6);
-      const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t0, color: { liv: '#ffffff', bed: '#ffffff', kit: '#8d7f6b', bath: '#8d8474', baby: '#a08f86' }[r], transparent: true, opacity: 0, roughness: 1, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); m.rotation.x = -Math.PI / 2; m.position.set((b[0] + b[2]) / 2, .0645, (b[1] + b[3]) / 2); m.receiveShadow = true; m.visible = false; m.renderOrder = 1; world.root.add(m);
+      const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t0, color: { liv: '#ffffff', bed: '#ffffff', kit: '#8d7f6b', bath: '#8d8474', baby: '#a08f86' }[r], transparent: true, opacity: 0, roughness: 1, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); m.rotation.x = -Math.PI / 2; m.position.set((b[0] + b[2]) / 2, .0085, (b[1] + b[3]) / 2); m.receiveShadow = true; m.visible = false; m.renderOrder = 1; world.root.add(m);
       // كل فتفوتة تابعة لأقرب نقطة كنس، والترتيب معكوس: أول مكان بيتكنس فتافيته بتختفي الأول
       const L = [], P = ROOMS[r].p; for (let i = 0; i < 260 && L.length < 34; i++) { const px = b[0] + .15 + rn() * (w - .3), pz = b[1] + .15 + rn() * (d - .3); if (!ctx.grid().freeAt(px, pz)) continue; let k = 0; P.forEach((q, j) => { if (Math.hypot(q[0] - px, q[1] - pz) < Math.hypot(P[k][0] - px, P[k][1] - pz)) k = j; }); L.push([px, pz, k]); }
       L.sort((a, q) => q[2] - a[2]); const im = new THREE.InstancedMesh(cg, new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1 }), L.length), O = new THREE.Object3D(), C = new THREE.Color();
-      L.forEach((q, i) => { O.position.set(q[0], .07, q[1]); O.rotation.set(0, i * 2, 0); const s = .5 + rn() * 1.1; O.scale.set(s * (1 + rn()), s, s); O.updateMatrix(); im.setMatrixAt(i, O.matrix); im.setColorAt(i, C.set(['#8d8272', '#a39a8c', '#6f665a', '#c2b28f', '#ebe4d4'][i % 5])); });
+      L.forEach((q, i) => { O.position.set(q[0], .014, q[1]); O.rotation.set(0, i * 2, 0); const s = .5 + rn() * 1.1; O.scale.set(s * (1 + rn()), s, s); O.updateMatrix(); im.setMatrixAt(i, O.matrix); im.setColorAt(i, C.set(['#8d8272', '#a39a8c', '#6f665a', '#c2b28f', '#ebe4d4'][i % 5])); });
       im.count = 0; im.receiveShadow = true; im.frustumCulled = false; im.visible = false; world.root.add(im); V.dust[r] = { m, im, n: L.length }; show[r] = -1;
     }
     // دبانتين فوق الزبالة لما تفيض
@@ -100,7 +100,7 @@ export function initHouse(ctx) {
   function puffs(at) { const p = V.puff && V.puff.find(q => q.t > 1.4); if (!p) return; p.t = 0; p.o.position.copy(at).add(_d.set((Math.random() - .5) * .25, .04, (Math.random() - .5) * .25)); p.v.set((Math.random() - .5) * .35, .12 + Math.random() * .16, (Math.random() - .5) * .35); }
   // المقشة أو المساحة بالإيدين والطرف رايح جاي على الأرض
   function sweepPose(c, k, t, dt) {
-    const o = prop(c, k), sw = Math.sin(t * (k === 'broom' ? 4.4 : 2.8)), b = front(c, V3(), .56 + (k === 'mop' ? .06 + Math.cos(t * 2.8) * .06 : 0), sw * .27, .064), top = front(c, V3(), .13, .1, 1.08), d = V3().subVectors(top, b).normalize();
+    const o = prop(c, k), sw = Math.sin(t * (k === 'broom' ? 4.4 : 2.8)), b = front(c, V3(), .56 + (k === 'mop' ? .06 + Math.cos(t * 2.8) * .06 : 0), sw * .27, .008), top = front(c, V3(), .13, .1, 1.08), d = V3().subVectors(top, b).normalize();
     o.position.copy(b); o.quaternion.setFromUnitVectors(UP, d); _qt.setFromAxisAngle(UP, c.yaw); o.quaternion.multiply(_qt);
     c.lean('Bip01_Spine1', _f, .2); c.lean('Bip01_Head', _f, .16); c.root.updateMatrixWorld(true);
     c.grab('R', V3().copy(b).addScaledVector(d, .8), V3().copy(_f).multiplyScalar(.5).addScaledVector(_l, .85), V3().copy(_f).multiplyScalar(.7).addScaledVector(UP, -.3).addScaledVector(_l, .3), pole('R'), .9);

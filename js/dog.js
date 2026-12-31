@@ -4,9 +4,9 @@
 // بيجوع ولو جعان أوي بيحرس أضعف. فسحة بالسلسلة، يجيب الكورة، يتعلم «اقعد» و«هات إيدك» بالتدريج،
 // بيجري عليكم لما تيجوا، بينبح على الضيوف والديليفري لحد ما تقوله «خلاص»، وبيجري ورا القطة لحد ما يتعودوا على بعض.
 import * as THREE from 'three';
-import { addBody } from './bodies.js?v=252';
-import { buildDog } from './dogmodel.js?v=252';
-import { petHand } from './body.js?v=252';
+import { addBody } from './bodies.js?v=253';
+import { buildDog } from './dogmodel.js?v=253';
+import { petHand } from './body.js?v=253';
 
 const HOUSE = { x: 10.3, z: 2.0, yaw: -Math.PI / 2 };       // بيت الكلب وبابه ناحية البيت
 const DOORPT = [9.25, 2.0];                                   // قدام باب بيته
@@ -14,7 +14,7 @@ const BOWL = { x: 9.5, z: 3.05 }, WATER = { x: 9.5, z: 3.4 };
 const FRONT = [-4.0, 7.35];                                   // قدام باب البيت من برّه
 const PATROL = [[-9.3, 7.4], [-1, 8.0], [9.3, 7.4], [9.3, -7.0], [0, -7.4], [-9.3, -7.0]];
 const MEAL = 3 * 3600e3, DRINK = 80 * 60e3, WALK_EVERY = 20 * 3600e3;
-const FY = .06;
+const FY = .006;
 const NAMES = ['ريكس', 'ماكس', 'روي'];
 
 export function initDog(ctx) {

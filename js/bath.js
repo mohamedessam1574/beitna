@@ -2,10 +2,10 @@
 // شامبو ورغوة وشطف، فوطة وشعر مبلول وأثر رجلين بيختفي، تليّفوا لبعض وتغسلوا شعر بعض،
 // بانيو برغوة وبطة صفرا، سشوار وفوطة وبُرنس، وتغسلوا سنانكم مع بعض قدام المراية.
 // كل ده متزامن أونلاين، والشكل محترم دايماً: إزاز مغبّش، فوط، ورغوة.
-import { K } from './kind.js?v=252';
+import { K } from './kind.js?v=253';
 import * as THREE from 'three';
-import { wear, wearDbg } from './wear.js?v=252';
-import { makeMirror } from './mirror.js?v=252';
+import { wear, wearDbg } from './wear.js?v=253';
+import { makeMirror } from './mirror.js?v=253';
 
 const SHOWER = ['shower', 'shampoo', 'rinse', 'selfscrub', 'scrub', 'hairwash'];
 const WETFEET = 40000, WETHAIR = 5 * 60000, TOWEL_MS = 4 * 60000, ROBE_MS = 12 * 60000;
@@ -188,7 +188,7 @@ export function initBath(ctx) {
   const wetMat = () => new THREE.MeshStandardMaterial({ color: '#4d6b77', transparent: true, opacity: 0, roughness: .06, metalness: .25, depthWrite: false });
   const disc = (r, mat, parent, x, y, z, sx = 1, sz = 1) => { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 28), mat); m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.scale.set(sx, sz, 1); m.renderOrder = 1; parent.add(m); return m; };
   const trayM = wetMat(), frontM = wetMat(), tubM = wetMat();
-  if (showerObj) { disc(.5, trayM, showerObj, 0, .103, 0, 1.05, 1.05); disc(.42, frontM, showerObj, 0, .065, .88, 1.2, .8); }
+  if (showerObj) { disc(.5, trayM, showerObj, 0, .103, 0, 1.05, 1.05); disc(.42, frontM, showerObj, 0, .009, .88, 1.2, .8); }
   const prints = Array.from({ length: mob ? 14 : 22 }, () => { const m = new THREE.Mesh(new THREE.CircleGeometry(.5, 12), new THREE.MeshStandardMaterial({ color: '#3e5862', transparent: true, opacity: 0, roughness: .08, metalness: .2, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.scale.set(.085, .2, 1); m.visible = false; m.renderOrder = 1; scene.add(m); return { m, life: 0 }; });
   let printN = 0;
   const feet = new Map();
@@ -200,7 +200,7 @@ export function initBath(ctx) {
     f.x = c.pos.x; f.z = c.pos.z; f.side ^= 1;
     const fp = wp(c, f.side ? 'Bip01_L_Foot' : 'Bip01_R_Foot', _a) || _a.set(c.pos.x + Math.cos(c.yaw) * (f.side ? .1 : -.1), 0, c.pos.z);
     const pr = prints[printN++ % prints.length];
-    pr.m.position.set(fp.x, .064, fp.z); pr.m.rotation.z = c.yaw; pr.m.visible = true;
+    pr.m.position.set(fp.x, .008, fp.z); pr.m.rotation.z = c.yaw; pr.m.visible = true;
     pr.life = 1; pr.k = Math.min(1, (b.wt - now()) / WETFEET + .2);
   };
   function updatePrints(dt) { prints.forEach(p => { if (p.life <= 0) return; p.life -= dt / 25; p.m.material.opacity = Math.max(0, p.life) * .42 * p.k; if (p.life <= 0) p.m.visible = false; }); }
@@ -227,7 +227,7 @@ export function initBath(ctx) {
   }
   function updateDrips(dt) {
     let any = false;
-    DR.forEach((d, i) => { if (d.live) { d.vy -= 9.8 * dt; d.p.y += d.vy * dt; if (d.p.y < .07) d.live = false; } any = any || d.live; drArr.set(d.live ? [d.p.x, d.p.y, d.p.z] : [0, -9, 0], i * 3); });
+    DR.forEach((d, i) => { if (d.live) { d.vy -= 9.8 * dt; d.p.y += d.vy * dt; if (d.p.y < .015) d.live = false; } any = any || d.live; drArr.set(d.live ? [d.p.x, d.p.y, d.p.z] : [0, -9, 0], i * 3); });
     dripPts.visible = any; if (any) drGeo.attributes.position.needsUpdate = true;
   }
 

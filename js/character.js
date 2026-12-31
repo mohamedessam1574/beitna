@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { addBody } from './bodies.js?v=252';
+import { soles } from './sole.js?v=253';
+import { addBody } from './bodies.js?v=253';
 
 export const SKIN = ['#f6d7bf', '#e9bf98', '#d4a07a', '#b07a52', '#7d5236'];
 export const HAIR = ['#1f1a17', '#4a2f1e', '#8a5a33', '#c99a5b', '#a3341f', '#e8e0d0'];
@@ -7,14 +8,6 @@ export const SHIRT = ['#e2574c', '#3b7be0', '#2f9e6a', '#f2c14e', '#8e5bd6', '#f
 export const PANTS = ['#2f3e5c', '#1e1e1e', '#6b4f3a', '#c9b79c', '#7a8a99'];
 
 const mat = c => new THREE.MeshStandardMaterial({ color: c, roughness: .7 });
-let _blob = null;
-function blobTex() {
-  if (_blob) return _blob;
-  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
-  const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(0,0,0,.35)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
-  g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
-  return (_blob = new THREE.CanvasTexture(c));
-}
 function m(geo, material, parent, x = 0, y = 0, z = 0) {
   const o = new THREE.Mesh(geo, material); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; parent.add(o); return o;
 }
@@ -39,8 +32,7 @@ export class Character {
     this.mats = { skin: mat('#e9bf98'), hair: mat('#1f1a17'), shirt: mat('#e2574c'), pants: mat('#2f3e5c'), shoe: mat('#2a2a2a'), eye: mat('#1a1a1a'), white: mat('#ffffff'), lip: mat('#b5524a') };
     this.build();
     this.setLook(look);
-    const blob = new THREE.Mesh(new THREE.CircleGeometry(.38, 24), new THREE.MeshBasicMaterial({ map: blobTex(), transparent: true, depthWrite: false }));
-    blob.rotation.x = -Math.PI / 2; blob.position.y = .025; this.root.add(blob); this.blob = blob;
+    const blob = soles(this); this.root.add(blob); this.blob = blob;
     this.blinkT = 2 + Math.random() * 3;
     this.path = []; this.speed = 2.1;
     this.mode = 'idle'; this.t = Math.random() * 10; this.yaw = 0; this.targetYaw = 0;

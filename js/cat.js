@@ -3,9 +3,9 @@
 // بتتمطع وتلحس نفسها، بتخربش الكنبة وتوقّع الريموت من على الترابيزة، بتمشي وراك وتتمسح في رجلك وتقعد في حضنك،
 // وبتتخض وتستخبى لما الحرامي يدخل. جهاز واحد (الأصغر في الـ uid) هو اللي بيقرر، والتاني بيشوف نفس الخطة بالظبط.
 import * as THREE from 'three';
-import { addBody } from './bodies.js?v=252';
-import { buildCat } from './catmodel.js?v=252';
-import { petHand } from './body.js?v=252';
+import { addBody } from './bodies.js?v=253';
+import { buildCat } from './catmodel.js?v=253';
+import { petHand } from './body.js?v=253';
 
 export const CAT_DOOR = [-4.72, 6.88];
 const BOWL = { x: 6.0, z: 5.64 }, WATER = { x: 6.32, z: 5.64 };
@@ -17,7 +17,7 @@ const REMOTE = { x: -5.12, z: 3.42, y: .435 }, REMOTE_FLOOR = [-5.5, 3.95];
 const HIDE = { a: [2.42, 3.2], in: [3.45, 3.2] };
 const RUG = [-5.2, 2.2];
 const MEAL = 95 * 60e3, DRINK = 55 * 60e3, POO = 150 * 60e3, BORED = 25 * 60e3;
-const FY = .06;   // أرضية البيت أعلى من الجنينة بـ 6 سم
+const FY = .006;   // وش أرضية البيت (نسخة 253)
 const NAMES = { orange: 'مشمش', grey: 'سمسم', tux: 'بسبس' };
 
 export function initCat(ctx) {

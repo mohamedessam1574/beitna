@@ -1000,11 +1000,11 @@ body.stat-on #doorstack{visibility:hidden}
 body.ingar #hud,body.ingar #banner,body.ingar .tag,body.ingar .joy,body.ingar .standbtn,body.ingar #dock{visibility:hidden!important}
 @media (min-aspect-ratio:13/10) and (max-height:520px){.gar-s{left:auto;top:0;width:min(330px,44vw);border-radius:22px 0 0 22px;padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 10px) 14px;display:flex;flex-direction:column}.gar-l{flex:1;flex-wrap:wrap;overflow:auto;touch-action:pan-y;align-content:flex-start;justify-content:center}.gar-top{right:calc(min(330px,44vw) + 14px)}}
 
-/* 🎥 زرار الكاميرا (نسخة 230): فوق ✨، والعلامة بتقول الكاميرا اللي هتروحلها */
-.side #btnCam{position:absolute;bottom:calc(100% + 9px);right:5px;width:42px;height:42px;display:grid;place-items:center;opacity:.92}
+/* 🎥 زرار الكاميرا (نسخة 230): فوق ✨ (بالـtop مش بالـbottom: الآيفون كان بيحسب طول العمود قبل ما يكمل، فالزرار بينزل فوق 💞)، والعلامة بتقول الكاميرا اللي هتروحلها */
+.side #btnCam{position:absolute;top:-51px;right:5px;width:42px;height:42px;display:grid;place-items:center;opacity:.92}
 .side #btnCam.hide{display:none}
 #btnCam .cv,#btnCam.top .ct{display:none}#btnCam.top .cv{display:inline}
-@media (min-aspect-ratio:13/10) and (max-height:520px){.side #btnCam{right:3px;bottom:calc(100% + 8px)}}
+@media (min-aspect-ratio:13/10) and (max-height:520px){.side #btnCam{right:3px;top:-50px}}
 .mark.behind{opacity:.42}
 
 /* الطول والعرض (28 ديسمبر): كل اللي نزل بعد 199 في الاتجاهين */

@@ -1,0 +1,41 @@
+visionOS 2.3 (2.3 - 22N895) - com.apple.CoreSimulator.SimRuntime.xrOS-2-3
+visionOS 2.4 (2.4 - 22O237) - com.apple.CoreSimulator.SimRuntime.xrOS-2-4
+visionOS 2.5 (2.5 - 22O473) - com.apple.CoreSimulator.SimRuntime.xrOS-2-5
+visionOS 26.1 (26.1 - 23N47) - com.apple.CoreSimulator.SimRuntime.xrOS-26-1
+visionOS 26.2 (26.2 - 23N301) - com.apple.CoreSimulator.SimRuntime.xrOS-26-2
+    iPhone 16 Pro (30C6870E-AA68-44A7-B12E-03E531DF4DD1) (Shutdown) 
+    iPhone 16 Pro Max (AB3D0BD7-4F97-49BB-9179-48D677108F9A) (Shutdown) 
+    iPhone 16e (1DAC3B5B-604D-45E4-8EFE-4BD68EF20B1E) (Shutdown) 
+    iPhone 16 (124A5207-8557-4449-A3CD-D20DDB70528D) (Shutdown) 
+    iPhone 16 Plus (E227BA9E-C9EF-49A6-9262-AE26424B9E35) (Shutdown) 
+    iPhone SE (3rd generation) (FAEF6A23-0D55-4EAC-ACE3-5FE0CA27273A) (Shutdown) 
+    iPhone 16 Pro (E09DEFCD-1C96-4BF9-98BB-63A7C5BC5EE2) (Shutdown) 
+    iPhone 16 Pro Max (354D33A9-1E8A-4FB3-8F41-F9E33903C7D4) (Shutdown) 
+    iPhone 16e (85AE23BB-367A-4ABA-9EA4-74AEDDF6F211) (Shutdown) 
+    iPhone 16 (8A4C9D8C-6068-471F-9CB4-4652EBCA02EB) (Shutdown) 
+    iPhone 16 Plus (4F25EC6C-539B-4FD5-B775-DF74795C4D1C) (Shutdown) 
+    iPhone SE (3rd generation) (FD909760-1CCA-4103-9DF8-B83879C231FD) (Shutdown) 
+    iPhone 17 Pro (22A3F6D4-B362-4146-A5F9-95C03B40E1BB) (Shutdown) 
+    iPhone 17 Pro Max (044796AC-9000-4E6D-A32A-00D7015C660B) (Shutdown) 
+    iPhone Air (5FDE8901-0F19-4842-BD93-2FAD56E38A95) (Shutdown) 
+    iPhone 17 (E4B14BF8-739B-4D73-AC1E-F45AA5C4CC47) (Shutdown) 
+    iPhone 16 Pro (471948D5-ECE5-48C1-A170-754BF3D18DDE) (Shutdown) 
+    iPhone 16 Pro Max (54B1A2D7-83AE-4598-8629-1098A98A0D06) (Shutdown) 
+    iPhone 16e (82A68CB8-C92B-4CCC-93E3-8D738B28B587) (Shutdown) 
+    iPhone 16 (0DF364F0-E2D3-4786-AAE8-0D9D420B7924) (Shutdown) 
+dev 8D480244-9FA9-4171-AC1D-AF5BB496C7F2
+/tmp/sim/Beitna.app: replacing existing signature
+== first open
+com.mohamedessam.beitna: 6961
+finish https://mohamedessam1574.github.io/beitna/__app/seed.html
+done:5891ms sw=true
+finish https://mohamedessam1574.github.io/beitna/
+js {"started":true,"t":16665,"ver":"253","ua":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1 BeitnaApp/1","secure":true,"sw":true,"app":8,"assets":101,"snd":197,"w":402,"h":874,"sh":874,"safeT":"","inst":"btn install hide","mic":true,"rec":"function","rtc":"function","share":"function","as":"ambient","gl":true,"msg":"ثواني والبيت يفتح…\nنسخة 253\n","E":"manifest.json:602 dist/css-0be232b203.css:19796 dist/app-621362853c.js:1203737 textures/wood_d.jpg?v=1:0 textures/wood_b.jpg?v=1:0 textures/wood_r.jpg?v=1:0 textures/grass.jpg?v=1:0 models/sofa_velvet.glb?v=11:0 models/chair_sheen.glb?v=11:0 models/plant_pot.glb?v=11:0 icons/rb_m_1.webp:0 icons/rb_m_2.webp:0 icons/rb_m_3.webp:0 icons/rb_m_4.webp:0 models/rb_m_1.glb?v=11:0"}
+== second open
+com.mohamedessam.beitna: 10116
+finish https://mohamedessam1574.github.io/beitna/
+js {"started":true,"t":5566,"ver":"253","ua":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1 BeitnaApp/1","secure":true,"sw":true,"app":6,"assets":101,"snd":197,"w":402,"h":874,"sh":874,"safeT":"","inst":"btn install hide","mic":true,"rec":"function","rtc":"function","share":"function","as":"ambient","gl":true,"msg":"ثواني والبيت يفتح…\nنسخة 253\n","E":"manifest.json:602 textures/wood_d.jpg?v=1:0 textures/wood_b.jpg?v=1:0 textures/wood_r.jpg?v=1:0 textures/grass.jpg?v=1:0 models/sofa_velvet.glb?v=11:0 models/chair_sheen.glb?v=11:0 models/plant_pot.glb?v=11:0 icons/rb_m_1.webp:0 icons/rb_m_2.webp:0 icons/rb_m_3.webp:0 icons/rb_m_4.webp:0 models/rb_m_1.glb?v=11:0"}
+== aivo
+com.mohamedessam.beitna: 11427
+finish https://mohamedessam1574.github.io/beitna/?local&nogl=1&auto&hour=15&sndlog&vo&aitest=maid&say=%D8%A5%D8%B2%D9%8A%D9%83%20%D9%8A%D8%A7%20%D8%AF%D8%A7%D8%AF%D8%A9%20%D8%B9%D8%A7%D9%85%D9%84%D8%A9%20%D8%A5%D9%8A%D9%87%D8%9F
+js {"ver":"253","ua":"e Gecko) Version/26.2 Mobile/15E148 Safari/604.1 BeitnaApp/1","lab":["proof 403 { \"error\": { \"code\": 403, \"message\": \"App attestation failed.\", \"status\": \"PERMISSION_DENIED\" } } "],"ctx":null,"log":"== maid: تجربة / إزيك يا دادة عاملة إيه؟ / [تجربة] dead · gemini-3.5-flash-lite 401 2667ms fetch-error AI: Error fetching from [401 ] Firebase App Check token is invalid. (AI/fetch-error) / (رد جاهز)","room":"🧕\nدادة سعاد\nشخصية في اللعبة\n🔊\n✕ قفل\nتجربة\nإزيك يا دادة عاملة إيه؟\n[تجربة] dead · gemini-3.5-flash-lite 401 2667ms fetch-error AI: Error fetching from [401 ] Firebase App Check token is invalid. (AI/fetch-error)\n(رد جاهز)\nابعت\nالذكاء الاصطناعي مش شغال على الموبايل ده دلوقتي، والرد من كلام جاهز.\n"}

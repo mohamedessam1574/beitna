@@ -191,13 +191,15 @@ const ICON = { maid: '🧕', momM: '👵', momF: '👵', dadM: '👴', dadF: '�
 
 export function start(ctx) {
   const B = brain(ctx), H = new Map(), { esc, sfx, ear } = ctx;   // H: آخر كلام مع كل شخصية، في الذاكرة بس لحد ما اللعبة تتقفل
-  let tryLog = null, ad = null, busy = 0, sentAt = 0, waitEl = null, noted = '', lastLocal = 0;
+  let tryLog = null, ad = null, sentAt = 0, seq = 0, waitEl = null, noted = '', lastLocal = 0;
   const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
   const el = document.createElement('div'); el.className = 'chat aic hide'; el.setAttribute('role', 'dialog'); (document.getElementById('chat').parentNode).appendChild(el);
   const q = s => el.querySelector(s), f = () => ctx.myG() === 'f', g2 = t => t.replace(/\(([^|()]*)\|([^|()]*)\)/g, (_, m, w) => f() ? w : m);
   const names = () => [[ctx.myName(), 'n'], [ctx.mateName(), 'o'], [ctx.kidName(), 'k']].filter(x => x[0]).sort((a, b) => b[0].length - a[0].length);
   const fill = t => t.replace(/\{n\}/g, ctx.myName() || '').replace(/\{o\}/g, ctx.mateName() || (f() ? 'جوزك' : 'مراتك')).replace(/\{k\}/g, ctx.kidName() || 'النونة').replace(/\{[^}]*\}?/g, '').replace(/[\u064B-\u0650\u0652]/g, '').replace(/,(?=\s|$)/g, '،').replace(/ی/g, 'ي').replace(/ک/g, 'ك').replace(/(^|\s)يا\s+يا(?=\s)/g, '$1يا').replace(/\s+([،؟!.])/g, '$1').replace(/\s+/g, ' ');
-  const hist = () => { let h = H.get(ad.id); if (!h) H.set(ad.id, h = []); return h; };
+  const hist = (id = ad.id) => { let h = H.get(id); if (!h) H.set(id, h = []); return h; };
+  // الردود اللي لسه جاية (شخصية ← رقم). قفل الشات مبيوقفهاش: الشخصية بتكمّل وترد بصوتها وفوق راسها (نسخة 256، طلب محمد: «لازم الشات يفضل مفتوح عشان ترد»)
+  const J = new Map(), busy = () => !!ad && J.has(ad.id), heard = (id, x) => { const h = hist(id), l = h[h.length - 1], n = performance.now(); if (l && !l.me && l.x === x && n - l.t < 5000) return false; h.push({ x, me: 0, t: n }); if (h.length > 24) h.splice(0, h.length - 24); return true; };
   const mode = () => ctx.fake ? '' : B.why(), vOn = () => !!ctx.store.get('aiVo', 1);
   // صوت الرد: من جوجل، ولو خلص المجاني كلمة قصيرة متسجلة. واللي معاه في المكان بيسمعها هي هي
   let vAb = null; const hush = () => { if (vAb) { vAb.abort(); vAb = null; } voiceStop(); };
@@ -205,7 +207,7 @@ export function start(ctx) {
     hush(); if (!VOX[a.kind] || a.id === 'try' && !ctx.params.has('vo')) return; const ab = vAb = new AbortController(), pos = a.pos || a.at || (() => null), t = spoken(raw, a.kind, f()), P = [], bk = a.kind === 'uncle' ? 'dadF' : a.kind, far = ctx.far && ctx.far(), on = vOn();
     if (!on && !far) return; let o = null, ok = false; const p0 = () => { const p = pos(); return p ? { x: +p.x.toFixed(1), z: +p.z.toFixed(1) } : {}; };
     if (t && !(act && t.length < 4)) try { ok = await (ctx.fake ? window.__aiVoice || (async () => false) : B.tts)(a.kind, t, fe, x => { if (ab.signal.aborted) return; if (far) P.push(x); if (on) { o = o || voiceOut(a.id, pos); o && o.push(x, 24000); } }, ab.signal); } catch (e) { console.warn('ai voice', e); }
-    if (ctx.params.has('aitest')) row(`[تجربة] صوت · ${B.tv.splice(0).join(' ‖ ')}`, false, 'note'); o && o.done(); if (ab.signal.aborted) return;
+    if (ctx.params.has('aitest') && ad && ad.id === a.id) row(`[تجربة] صوت · ${B.tv.splice(0).join(' ‖ ')}`, false, 'note'); o && o.done(); if (ab.signal.aborted) return;
     if (ok) { if (far) far({ i: a.id, k: a.kind, ...p0(), a: pack(P) }); return; }
     const b = BK.indexOf(act ? 'act' : fe || (first ? 'hi' : 'hm')); if (on) voiceClip(a.id, 'v_' + bk, ...BANK[bk][b], pos); if (far) far({ i: a.id, k: a.kind, ...p0(), b });
   }
@@ -226,15 +228,17 @@ export function start(ctx) {
     foot(); if (!ctx.mobile) q('input').focus(); if (!ctx.fake) B.warm();
   }
   function show(a) {
-    if (busy && ad && ad.id !== a.id) busy = 0; ad = a; ear.id = a.id; ear.f = x => { if (!ad) return; const h = hist(), l = h[h.length - 1], n = performance.now(); if (l && !l.me && l.x === x && n - l.t < 5000) return; h.push({ x, me: 0, t: n }); if (h.length > 24) h.splice(0, h.length - 24); row(x); };
+    clearTimeout(earT); ad = a; ear.id = a.id; ear.f = x => { if (heard(a.id, x) && ad && ad.id === a.id) row(x); };
     el.setAttribute('aria-label', 'كلام مع ' + a.name); el.classList.remove('hide'); document.body.classList.add('aic-on'); sfx('pop'); a.hold && a.hold(9000); saw = null; see();
     if (a.id === 'try') { room(); trySay(); } else ctx.store.get('aiOk', 0) ? room() : consent();
+    if (busy()) wait(true);
   }
-  function close() { if (!ad) return; const a = ad; if (vAb && a.here()) hush(); wait(false); el.classList.add('hide'); document.body.classList.remove('aic-on'); document.activeElement && el.contains(document.activeElement) && document.activeElement.blur(); ear.id = ear.f = null; ad = null; busy = 0; a.hold && a.hold(600, 1); }
+  let earT = 0; const unear = () => { clearTimeout(earT); earT = setTimeout(() => { if (!ad && !J.size) ear.id = ear.f = null; }, 9000); };
+  function close() { if (!ad) return; const a = ad; if (vAb && a.here()) hush(); wait(false); el.classList.add('hide'); document.body.classList.remove('aic-on'); document.activeElement && el.contains(document.activeElement) && document.activeElement.blur(); ad = null; unear(); if (a.hold) J.has(a.id) ? a.hold(18000) : a.hold(600, 1); }
   // الشخصية مشيت أو نامت وانتو بتتكلموا
   // الكاميرا بتبين اللي بيتكلم، ولو اتحرّك بتلف معاه (إلا لو اللاعب بيلف الكاميرا بنفسه)
   let saw = null; const see = soft => { const p = ad && ad.at && ctx.look && ad.at(); if (!p || (soft && saw && Math.hypot(p.x - saw.x, p.z - saw.z) < .7)) return; saw = { x: p.x, z: p.z }; ctx.look(p, soft); };
-  function tick() { if (!ad) return; see(1); if (busy) return; const w = ad.here(); if (w && noted !== ad.id + w) { noted = ad.id + w; row(w, false, 'note'); } if (!w) noted = ''; if (el.classList.contains('hide')) close(); }
+  function tick() { if (!ad) return; see(1); if (busy()) return; const w = ad.here(); if (w && noted !== ad.id + w) { noted = ad.id + w; row(w, false, 'note'); } if (!w) noted = ''; if (el.classList.contains('hide')) close(); }
 
   function care() {   // برّه اللعبة خالص. مبيتقالش فوق راس حد ومبيتبعتش لحد
     wait(false); const l = q('.chat-log'); if (!l) return; const d = document.createElement('div'); d.className = 'care';
@@ -243,28 +247,28 @@ export function start(ctx) {
   const clean = t => fill(String(t).replace(/https?:\S+/g, '').replace(/[0-9٠-٩][0-9٠-٩\s-]{6,}/g, '').replace(/[*_#`"«»]/g, '').replace(/\s+/g, ' ').trim()).slice(0, 230);
   // جملة طويلة بتتقال على مرتين فوق الراس
   function parts(t) { if (t.length < 95) return [t]; const m = [...t.matchAll(/[.!؟?…،]\s/g)].map(x => x.index + 1).filter(i => i > 25 && i < t.length - 18); if (!m.length) return [t]; const i = m.sort((a, b) => Math.abs(a - t.length / 2) - Math.abs(b - t.length / 2))[0]; return [t.slice(0, i).replace(/،$/, '').trim(), t.slice(i).trim()]; }
-  async function speak(a, t) { const P = parts(t); for (let i = 0; i < P.length; i++) { a.say(P[i]); if (i < P.length - 1) { await sleep(Math.min(4200, 1300 + P[i].length * 45)); if (a.here()) return; } } }
+  async function speak(a, t) { const P = parts(t); for (let i = 0; i < P.length; i++) { a.say(P[i]); if (ear.id !== a.id) heard(a.id, P[i]); if (i < P.length - 1) { await sleep(Math.min(4200, 1300 + P[i].length * 45)); if (a.here()) return; } } }
 
   async function send(raw) {
-    const a = ad, t = raw.replace(/\s+/g, ' ').trim().slice(0, MAX); if (!t || busy || performance.now() - sentAt < 700) return false;
+    const a = ad, t = raw.replace(/\s+/g, ' ').trim().slice(0, MAX); if (!t || busy() || performance.now() - sentAt < 700) return false;
     if (harmful(t)) { row(t, true); care(); return true; }
     const w = a.here(); if (w) { row(w, false, 'note'); return false; }
-    hush(); sentAt = performance.now(); const my = ++busy, h = hist(), turns = h.slice(-KEEP).map(x => ({ role: x.me ? 'user' : 'model', x: scrub(x.x, names(), ctx.code()) }));
+    hush(); sentAt = performance.now(); const my = ++seq, h = hist(); J.set(a.id, my); const turns = h.slice(-KEEP).map(x => ({ role: x.me ? 'user' : 'model', x: scrub(x.x, names(), ctx.code()) }));
     h.push({ x: t, me: 1 }); row(t, true); sfx('msgOut'); a.me(t.length > 110 ? t.slice(0, 108) + '…' : t); a.hold && a.hold(12000); wait(true);
-    const alive = () => ad === a && busy === my, done = () => { if (busy === my) { busy = 0; wait(false); foot(); } };
+    const alive = () => J.get(a.id) === my, help = () => { if (!open()) show(a); care(); }, open = () => !!ad && ad.id === a.id, done = () => { if (!alive()) return; J.delete(a.id); if (open()) { wait(false); foot(); } else { if (a.hold) a.hold(5000, 1); unear(); } };
     if (a.babble && a.babble()) { await sleep(900); alive() && a.local(t); done(); return true; }   // لسه مبيتكلمش: مناغاة من غير AI
     if (mode()) { await sleep(700); if (alive()) ready(a, t); done(); return true; }
     // الكلام القديم لازم يبدأ باللاعب، والأدوار ورا بعض
     const T = []; for (const x of [...turns, { role: 'user', x: scrub(t, names(), ctx.code()) || '…' }]) { const l = T[T.length - 1]; if (l && l.role === x.role) l.parts[0].text += '\n' + x.x; else if (l || x.role === 'user') T.push({ role: x.role, parts: [{ text: x.x }] }); }
     const who = { ...a.who }, acts = a.acts(), req = { sys: system(a, { f: f(), kid: !!ctx.kidName() || a.kind === 'kid', who, facts: [...ctx.facts(), ...a.facts()].map(x => scrub(x, names(), ctx.code())), acts }), turns: T, acts: Object.keys(acts) };
-    let o = null; const dbg = x => { if (ctx.params.has('aitest')) row(`[تجربة] ${x} · ${B.tr.join(' ‖ ')}`, false, 'note'); };
-    try { o = ctx.fake ? await window.__aiFake(req) : await B.ask(req); } catch (e) { if (!alive()) return true; if (e && e.k === 'blocked') { dbg('blocked'); a.say(a.shy ? pick(a.shy) : g2(pick(SHY[a.kind] || SHY.x))); done(); return true; } console.warn('ai ask', e && (e.k || e.message)); dbg(e && e.k); if (B.bad && LOW.test(norm(t))) { care(); done(); return true; } ready(a, t); done(); return true; }
+    let o = null; const dbg = x => { if (ctx.params.has('aitest') && open()) row(`[تجربة] ${x} · ${B.tr.join(' ‖ ')}`, false, 'note'); };
+    try { o = ctx.fake ? await window.__aiFake(req) : await B.ask(req); } catch (e) { if (!alive()) return true; if (e && e.k === 'blocked') { dbg('blocked'); a.say(a.shy ? pick(a.shy) : g2(pick(SHY[a.kind] || SHY.x))); done(); return true; } console.warn('ai ask', e && (e.k || e.message)); dbg(e && e.k); if (B.bad && LOW.test(norm(t))) { help(); done(); return true; } ready(a, t); done(); return true; }
     if (!alive()) return true; dbg(`${o.feel} · ${o.act}`);
-    if (o.care === true) { care(); done(); return true; }
+    if (o.care === true) { help(); done(); return true; }
     if (a.here()) { done(); return true; }
     const say = clean(o.say), act = Object.prototype.hasOwnProperty.call(acts, o.act) ? o.act : null, fe = FE[o.feel];
-    wait(false); if (fe && a.feel) a.feel(fe); a.hold && a.hold(act ? 1500 : 17000, 1, fe); if (!act) see(1);
-    busy = 0; foot(); voice(a, o.say, act, fe, !turns.length); await speak(a, say || '…'); if (act && !a.here()) setTimeout(() => { try { a.run(act); } catch (e) { console.warn('ai act', act, e); } }, 900); return true;
+    if (open()) wait(false); if (fe && a.feel) a.feel(fe); a.hold && a.hold(act ? 1500 : open() ? 17000 : Math.min(12000, 3000 + say.length * 75), 1, fe); if (!act && open()) see(1);
+    J.delete(a.id); open() ? foot() : unear(); voice(a, o.say, act, fe, !turns.length); await speak(a, say || '…'); if (act && !a.here()) setTimeout(() => { try { a.run(act); } catch (e) { console.warn('ai act', act, e); } }, 900); return true;
   }
   // من غير AI: الكلام الجاهز بتاع الشخصية
   function ready(a, t) { try { a.local(t); } catch (e) { console.warn('ai local', e); } }
@@ -273,13 +277,13 @@ export function start(ctx) {
   // (say: الجمل بينها | ، ولكل شخصية جملها بينها || ، والشخصيات في aitest بينها ,)
   let tryN = 0; async function trySay() {
     const k = (ctx.params.get('aitest') || '').split(','), S = (ctx.params.get('say') || '').split('||'), n = tryN++; if (!tryLog) { tryLog = document.createElement('div'); tryLog.setAttribute('role', 'log'); tryLog.style.cssText = 'position:fixed;left:0;top:60px;width:40vw;font:12px sans-serif;color:#fff;z-index:9'; document.body.appendChild(tryLog); }
-    for (const t of (S[n] ?? S[0]).split('|').filter(Boolean)) { while (busy) await sleep(300); await send(t); while (busy) await sleep(300); await sleep(900); }
+    for (const t of (S[n] ?? S[0]).split('|').filter(Boolean)) { while (busy()) await sleep(300); await send(t); while (busy()) await sleep(300); await sleep(900); }
     const d = document.createElement('p'); d.textContent = `== ${k[n]}: ` + [...el.querySelectorAll('.chat-log .m')].map(x => x.textContent).join(' / '); tryLog.appendChild(d); H.delete('try'); if (k[n + 1]) show(sample(k[n + 1], ctx));
   }
 
   el.addEventListener('pointerdown', e => e.stopPropagation()); el.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') close(); });
   el.addEventListener('click', e => { const vb = e.target.closest('[data-vo]'); if (vb) { sfx('click'); const n = vOn() ? 0 : 1; ctx.store.set('aiVo', n); if (!n) voiceStop(); vb.textContent = n ? '🔊' : '🔇'; vb.setAttribute('aria-pressed', !!n); return; } if (e.target.closest('[data-x]')) { sfx('click'); close(); } else if (e.target.closest('[data-ok]')) { sfx('click'); ctx.store.set('aiOk', Date.now()); room(); } });
-  let typT = 0; el.addEventListener('input', () => { const n = performance.now(); if (ad && !busy && n - typT > 5000) { typT = n; ad.hold && ad.hold(11000); } });   // بيكتب: يستناه
-  el.addEventListener('submit', async e => { e.preventDefault(); const i = q('input'), v = i.value; if (!v.trim()) return; if (busy) return; i.value = ''; if (!(await send(v)) && q('input') && !q('input').value) q('input').value = v; });
+  let typT = 0; el.addEventListener('input', () => { const n = performance.now(); if (ad && !busy() && n - typT > 5000) { typT = n; ad.hold && ad.hold(11000); } });   // بيكتب: يستناه
+  el.addEventListener('submit', async e => { e.preventDefault(); const i = q('input'), v = i.value; if (!v.trim()) return; if (busy()) return; i.value = ''; if (!(await send(v)) && q('input') && !q('input').value) q('input').value = v; });
   return { show, close, tick, get on() { return !!ad; }, send, _t: { scrub, harmful, system, brain: B, get ad() { return ad; } } };
 }

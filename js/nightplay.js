@@ -1,7 +1,7 @@
 // 📖 مشي القصة: الفصول والألغاز والأزرار، والاستخباء والمسك والإنقاذ، والدفتر، والنهايات.
 import * as THREE from 'three';
-import { rnd } from './nightmap.js?v=255';
-import * as TX from './nightsay.js?v=255';
+import { rnd } from './nightmap.js?v=256';
+import * as TX from './nightsay.js?v=256';
 
 const PI = Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const LET = ['l1', 'l2', 'l3', 'l4'];

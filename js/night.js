@@ -1,16 +1,16 @@
 // 🌑 ليلة الرعب: الست نعمة. قصة في تلات فصول لاتنين (أو لواحد)، في البيت نفسه، بعينيك إنت.
 // كل اللي بيحصل متسجّل في night/s (أعلام القصة)، ومكان نعمة في night/w من جهاز واحد (صاحب الليلة: أصغر uid موجود)، وحالة كل لاعب في night/pl.
 import * as THREE from 'three';
-import { makeMap, rnd } from './nightmap.js?v=254';
-import { makeHud, makeView } from './nightview.js?v=254';
-import { makeLady } from './nightlady.js?v=254';
-import { makeProps } from './nightprops.js?v=254';
-import { makePlay } from './nightplay.js?v=254';
-import { makeFear } from './nightfear.js?v=254';
+import { makeMap, rnd } from './nightmap.js?v=255';
+import { makeHud, makeView } from './nightview.js?v=255';
+import { makeLady } from './nightlady.js?v=255';
+import { makeProps } from './nightprops.js?v=255';
+import { makePlay } from './nightplay.js?v=255';
+import { makeFear } from './nightfear.js?v=255';
 
 const PI = Math.PI, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const SND = {
-  nBreath: { f: ['n_breath1', 'n_breath2'], v: .9, long: 1 }, nWh: { f: ['n_wh1', 'n_wh2'], v: .75, long: 1 }, nStep: { f: ['n_step1', 'n_step2', 'n_step3'], v: .55, r: .06 }, nStepRun: { f: ['n_run1', 'n_run2'], v: .85, r: .06 }, nUp: { f: ['n_up'], v: .9, long: 1 },
+  nBreath: { f: ['n_breath1', 'n_breath2'], v: .9, long: 1 }, nWh: { f: ['n_wh1', 'n_wh2', 'n_wh3'], v: .8, r: .05, long: 1 }, nStep: { f: ['n_step1', 'n_step2', 'n_step3'], v: .6, r: .06 }, nDragF: { f: ['n_dragf1', 'n_dragf2'], v: .5, r: .07, long: 1 }, nNeck: { f: ['n_neck'], v: .5, r: .1 }, nStepRun: { f: ['n_run1', 'n_run2'], v: .85, r: .06 }, nUp: { f: ['n_up'], v: .9, long: 1 },
   nCreak: { f: ['n_creak1', 'n_creak2'], v: .55, r: .05, long: 1 }, nScream: { f: ['n_scream'], v: 1, long: 1 }, nSting: { f: ['n_sting1', 'n_sting2'], v: .95, long: 1 }, nRiser: { f: ['n_riser'], v: .6, long: 1 }, nRattle: { f: ['n_rattle'], v: .8, long: 1 }, nDrag: { f: ['n_drag'], v: .7, long: 1 },
   nPlates: { f: ['n_plates'], v: .7, long: 1 }, nFlick: { f: ['n_flick'], v: .6 }, nDial: { f: ['n_dial'], v: .5, r: .05 }, nUnlock: { f: ['n_unlock'], v: .8 }, nMatch: { f: ['n_match'], v: .7 }, nPaper: { f: ['n_paper'], v: .6 }, nChime: { f: ['n_chime'], v: .7, long: 1 }, nThump: { f: ['n_thump'], v: 1, r: .03 }, nBuzz: { f: ['n_buzz'], v: .3, long: 1 }, nSob: { f: ['n_sob'], v: .5, long: 1 }, nHold: { f: ['n_hold'], v: .4 }, nGasp: { f: ['n_gasp'], v: .5 },
 };
@@ -18,7 +18,7 @@ const LP = { n_hum: .7, n_rasp: .8, n_drone: .55, n_tense: .6, n_tick: .5, n_sew
 
 export async function start(ctx, { m, save, over }) {
   const net = ctx.net, uid = net.uid || 'me', now = () => net.now(), me = ctx.me(), un = [], timers = new Set();
-  ctx.addSounds(SND, LP, LN); ctx.preSounds(['n_breath1', 'n_scream', 'n_sting1', 'n_step1', 'n_step2', 'n_step3', 'n_run1', 'n_run2', 'n_thump', 'n_creak1', 'n_flick', 'n_paper', 'n_up']);
+  ctx.addSounds(SND, LP, LN); ctx.preSounds(['n_breath1', 'n_scream', 'n_sting1', 'n_step1', 'n_step2', 'n_step3', 'n_run1', 'n_run2', 'n_thump', 'n_dragf1', 'n_dragf2', 'n_neck', 'n_creak1', 'n_flick', 'n_paper', 'n_up']);
   const N = { ctx, m, uid, save, S: {}, pl: {}, t: 0, now, VLight: ctx.VLight, flash: ctx.makeFlash(ctx.sun), nearK: 0, ladyD: 99, hide: null, cap: null, stuck: false, spd: 0, drawerOpen: 0, lidOpen: 0, owOpen: 0, sewOn: 0, auxLight: null, R: rnd(parseInt(m.id, 36) % 1e9 | 0), dead: false };
   N.f = ctx.myG() === 'f'; N.g = (a, b) => N.f ? b : a;
   /* ---------- الشبكة ---------- */
@@ -39,6 +39,8 @@ export async function start(ctx, { m, save, over }) {
   N.hasFl = () => !!(N.S.fl && N.S.fl.by === uid); N.hasCandle = u => !!(N.S && N.S.cb && !(N.S.fl && N.S.fl.by === u) && !(N.S.wc && N.S.wc === u)); N.candleLit = u => !(N.S.co && N.S.co[u]);
   /* ---------- الصوت ---------- */
   const amb = { k: 1, hush: 0 };
+  // الصوت بيتسمع من مكانه، وورا الحيطة بيبقى مكتوم
+  ctx.set3D((at, d) => { if (!N.map) return null; const c = d < .6 || N.map.clear(me.pos.x, me.pos.z, at.x, at.z); return c ? { g: 1, hz: 18000 } : { g: .72, hz: Math.max(420, 1500 - d * 90) }; }); un.push(() => ctx.set3D(null));
   N.snd = { at: (n, p, vol = 1, far = 15, o = {}) => ctx.sfx(n, { at: { x: p.x, z: p.z }, vol, far, near: 1.4, ...o }), my: (n, vol = 1, o = {}) => ctx.sfx(n, { vol, ...o }), ear: (n, s, vol = 1) => ctx.sfx(n, { vol, pan: s }), hush: s => { amb.hush = Math.max(amb.hush, s); } };
   function ambience(dt) {
     amb.hush = Math.max(0, amb.hush - dt); amb.k += ((amb.hush > 0 ? 0 : 1) - amb.k) * Math.min(1, dt * (amb.hush > 0 ? 5 : .8)); const ch = N.lady.W.m === 'chase', S = N.S;

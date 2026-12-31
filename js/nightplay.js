@@ -1,7 +1,7 @@
 // 📖 مشي القصة: الفصول والألغاز والأزرار، والاستخباء والمسك والإنقاذ، والدفتر، والنهايات.
 import * as THREE from 'three';
-import { rnd } from './nightmap.js?v=254';
-import * as TX from './nightsay.js?v=254';
+import { rnd } from './nightmap.js?v=255';
+import * as TX from './nightsay.js?v=255';
 
 const PI = Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const LET = ['l1', 'l2', 'l3', 'l4'];
@@ -158,6 +158,7 @@ export function makePlay(N) {
   function toggle() { if (!N.hasFl() || N.cap || N.hide) return; snd.my('nFlick', 1); N.set('fl', { by: uid, on: F().on ? 0 : 1 }); }
   function drop(at, q0) { if (!N.hasFl() || N.hide) return; const q = at || map.near(me.pos.x + Math.sin(view.yaw) * .45, me.pos.z + Math.cos(view.yaw) * .45, 1); N.set('bat', +N.batt().toFixed(3)); N.set('fl', { by: null, on: q0 || F().on ? 1 : 0, x: +q[0].toFixed(2), y: .066, z: +q[1].toFixed(2), dx: +Math.sin(view.yaw).toFixed(2), dy: .1, dz: +Math.cos(view.yaw).toFixed(2) }); snd.my('latch', .5); if (!q0) hud.say(`${g('سبت', 'سيبتي')} الكشاف منوّر على الأرض`, 1800); }
 
+  N.vanish = s => vanish(s);
   N.noise = R => { if (N.host()) lady.noise(me.pos.x, me.pos.z, R, uid); else N.ev('ns', { x: +me.pos.x.toFixed(1), z: +me.pos.z.toFixed(1), R }); };
 
   /* ---------- مسكتك ---------- */

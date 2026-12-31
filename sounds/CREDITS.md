@@ -56,7 +56,10 @@ One sound has no free recording yet and is still generated in code: the zaghrout
 `co_wind`، `co_drone`، `co_heart`، `co_sting`، `co_slam`، `co_launch`، `co_growl` (نسخة 197) و`co_sting2`، `co_nail`، `co_step1`، `co_step2`، `co_brake`، `co_boom` (نسخة 237): قطر الموت، أصوات أصلية اتعملت بالكود مخصوص للعبة.
 
 ## n_*.m4a (horror night)
-Original, synthesized in code for this game. No recordings used.
+Original, synthesized in code for this game, except these, which start from real recordings and are processed for this game:
+- Her voice (n_wh1 to n_wh3, n_breath1, n_breath2, n_hum, n_sob, n_scream, n_rasp): made from the LJ Speech dataset by Keith Ito, https://keithito.com/LJ-Speech-Dataset/ (public domain). The words are cut up and carry no meaning, and the lullaby is original.
+- Her steps (n_step1 to n_step3, n_run1, n_run2, n_dragf1, n_dragf2): footsteps from "100 CC0 SFX #2" by rubberduck (CC0), and footsteps and cloth by Kenney, www.kenney.nl (CC0).
+- n_neck: Jan Schupke, public domain sound effects (CC0).
 
 ## v_*.m4a (character voices)
 Short spoken lines for the characters, generated with Google Gemini text-to-speech for this game. No real person's voice was recorded.

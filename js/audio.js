@@ -89,7 +89,7 @@ function load(n) {
   if (buf[n]) return Promise.resolve(buf[n]);
   if (pend[n]) return pend[n];
   if (!ctx) return Promise.resolve(null);
-  pend[n] = fetch(`sounds/${n}.m4a?v=${VER}`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+  pend[n] = fetch(`sounds/${n}.m4a?v=${n.startsWith('n_') ? VER + 1 : VER}`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
     .then(a => new Promise((res, rej) => { const p = ctx.decodeAudioData(a, res, rej); p && p.catch && p.catch(rej); }))
     .then(b => { b._n = n; return (buf[n] = b); }).catch(() => { delete pend[n]; return null; });
   return pend[n];
@@ -116,7 +116,23 @@ function spatial(at, near = 1.6, far = 16) {
   const p = d < .4 ? 0 : Math.max(-1, Math.min(1, (dx * L.rx + dz * L.rz) / d)) * .75;
   return { g, p };
 }
+// 🎧 صوت بيتحدد مكانه بالودان (ليلة الرعب): قدامك ولا وراك، قريب ولا بعيد، ومكتوم لو ورا حيطة. fn(at) بترجع { g, hz }
+let sp3 = null;
+export function set3D(fn) { sp3 = fn; }
+function put3(g, at, near, far, pan, tc) {
+  let x = 0, z = -1, hz = 18000, v = 1;
+  if (pan !== undefined) { x = pan || 0; z = pan ? .25 : .9; } else if (at) {
+    const dx = at.x - L.x, dz = at.z - L.z, d = Math.hypot(dx, dz) || .01, m = sp3 ? sp3(at, d) : null; x = (dx * L.rx + dz * L.rz) / d; z = -(dx * L.rz - dz * L.rx) / d; if (d < .5) { x *= d * 2; }
+    v = d <= near ? 1 : Math.max(0, 1 - (d - near) / (far - near)); v = Math.pow(v, 1.7) * (m ? m.g : 1); hz = Math.min(18000 - d * 1100, m ? m.hz : 18000); }
+  const P = g._p3, t = ctx.currentTime; if (P.positionX) { if (tc) { P.positionX.setTargetAtTime(x, t, tc); P.positionZ.setTargetAtTime(z, t, tc); } else { P.positionX.value = x; P.positionZ.value = z; } } else P.setPosition(x, 0, z);
+  if (tc) g._lp.frequency.setTargetAtTime(Math.max(300, hz), t, tc); else g._lp.frequency.value = Math.max(300, hz); return v;
+}
+function chain3(vol, at, near, far, pan) {
+  const g = ctx.createGain(), p = g._p3 = ctx.createPanner(), f = g._lp = ctx.createBiquadFilter(); p.panningModel = 'HRTF'; p.distanceModel = 'linear'; p.rolloffFactor = 0; f.type = 'lowpass'; f.Q.value = .4;
+  g.gain.value = vol * put3(g, at, near, far, pan) * 1.25; g.connect(f); f.connect(p); p.connect(sfxBus); g._pan = { disconnect() { f.disconnect(); p.disconnect(); } }; return g;
+}
 function chain(vol, at, near, far, pan) {
+  if (sp3 && ctx.createPanner && (at || pan !== undefined)) return chain3(vol, at, near, far, pan);
   const g = ctx.createGain(), s = spatial(at, near, far); if (pan !== undefined) s.p = pan;
   g.gain.value = vol * s.g;
   let out = g;
@@ -193,7 +209,7 @@ export function sfx(name, o = {}) {
   const d = S[name];
   if (!d) { LOG && SYN[name] && LOG.push(['syn', name]); try { SYN[name] && SYN[name](o); } catch { } return; }
   const vol = (o.vol ?? 1) * d.v, at = o.at || null, near = o.near ?? 1.6, far = o.far ?? 16;
-  if (at && spatial(at, near, far).g < .004) return; // بعيد أوي
+  if (at && (sp3 ? Math.hypot(at.x - L.x, at.z - L.z) > far : spatial(at, near, far).g < .004)) return; // بعيد أوي
   const rate = (o.rate || 1) * (d.r ? 1 + (Math.random() * 2 - 1) * d.r : 1);
   const t0 = performance.now();
   const go = (n, when) => load(n).then(b => {
@@ -238,7 +254,7 @@ function loopStart(key, h, o = {}) {
     const body = Math.min(LEN[name] || b.duration - .2, b.duration - .15);
     src.loopStart = .1; src.loopEnd = .1 + body;
     src.playbackRate.value = h.rate;
-    const g = chain(0, null); src.connect(g);
+    const g = sp3 && h.at && ctx.createPanner ? chain3(0, h.at, h.near, h.far) : chain(0, null); src.connect(g);
     h.src = src; h.g = g;
     src.start(0, .1 + (typeof h.from === 'function' ? Math.max(0, h.from()) % body : Math.random() * body * .9));   // from: من نفس النقطة عند الكل
     LOG && LOG.push(['loop', name, key]);
@@ -247,10 +263,10 @@ function loopStart(key, h, o = {}) {
 }
 function apply(h, tc = .12) {
   if (!h.g) return;
-  const s = spatial(h.at, h.near, h.far);
+  const s = h.g._p3 ? { g: put3(h.g, h.at, h.near, h.far, undefined, .08) * 1.25, p: 0 } : spatial(h.at, h.near, h.far);
   const v = h.vol * (LOOPS[h.name] ?? .4) * s.g;
   h.g.gain.setTargetAtTime(v, ctx.currentTime, tc);
-  if (h.g._pan) h.g._pan.pan.setTargetAtTime(s.p, ctx.currentTime, .1);
+  if (h.g._pan && h.g._pan.pan) h.g._pan.pan.setTargetAtTime(s.p, ctx.currentTime, .1);
   h.src.playbackRate.setTargetAtTime(h.rate, ctx.currentTime, .08);
 }
 export function loopSet(key, o) { const h = loops.get(key); if (!h) return; Object.assign(h, o); apply(h); }
@@ -300,7 +316,7 @@ export function voiceOut(id, at) {
   const c = ctx, pos = () => (typeof at === 'function' ? at() : at) || null, g = chain(1, pos(), VNEAR, VFAR), SR = c.sampleRate, srcs = new Set();
   let q = [], n = 0, dead = 0, a = [0, 0, 0], ph = 0, started = 0;   // a: آخر تلات عينات عشان التحويل لتردد الموبايل يكمّل من مكانه
   const v = {
-    env: [], i: 0, next: 0, over: 0, move() { const s = spatial(pos(), VNEAR, VFAR); g.gain.setTargetAtTime(s.g, c.currentTime, .15); g._pan && g._pan.pan.setTargetAtTime(s.p, c.currentTime, .15); },
+    env: [], i: 0, next: 0, over: 0, move() { const s = spatial(pos(), VNEAR, VFAR); g.gain.setTargetAtTime(s.g, c.currentTime, .15); g._pan && g._pan.pan && g._pan.pan.setTargetAtTime(s.p, c.currentTime, .15); },
     push(x, sr) {   // x: Float32 مونو
       if (dead || !x.length) return; const y = new Float32Array(x.length + 3); y.set(a); y.set(x, 3); a = y.slice(-3); const st = sr / SR, m = Math.max(0, Math.ceil((x.length - ph) / st)), o = new Float32Array(m);
       for (let k = 0; k < m; k++) { const p = ph + k * st, i = p | 0, f = p - i, A = y[i], B = y[i + 1], C = y[i + 2], D = y[i + 3] ?? C; o[k] = B + .5 * f * (C - A + f * (2 * A - 5 * B + 4 * C - D + f * (3 * (B - C) + D - A))); }

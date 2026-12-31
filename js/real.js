@@ -9,9 +9,9 @@
 // - أكل السمك وانت واقف بترش بصوابعك، وغسيل الوش بمية نازلة من الحنفية
 // - النوم على الكنبة: مخدة تحت راسك، ركبة متنية ودراعات مرتاحة، والكوتشي مقلوع جنب الكنبة
 import * as THREE from 'three';
-import { edgeBox } from './soft.js?v=254';
-import { eachBody } from './bodies.js?v=254';
-import { initNap } from './nap.js?v=254';
+import { edgeBox } from './soft.js?v=255';
+import { eachBody } from './bodies.js?v=255';
+import { initNap } from './nap.js?v=255';
 
 export function initReal(ctx) {
   const { world, scene, sfx } = ctx;

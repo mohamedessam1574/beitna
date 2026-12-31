@@ -1,7 +1,7 @@
 // 😨 مدير الرعب: بيختار الخضّة ووقتها ومين يشوفها. هدوء، وبعدين صوت، وبعدين حاجة تتحرك، والخضّات الكبيرة قليلة ومش في نفس المكان.
 // صاحب الليلة بيختار ويبعت حدث «sc»، وكل جهاز بينفّذ اللي يخصه. حاجات (الصور، المراية، المانيكانات) كل جهاز بيعملها لوحده.
 import * as THREE from 'three';
-import * as TX from './nightsay.js?v=254';
+import * as TX from './nightsay.js?v=255';
 
 const PI = Math.PI, V3 = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), rn = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
 
@@ -19,15 +19,14 @@ export function makeFear(N) {
   /* ---------- الشبح: بيبان لواحد بس ---------- */
   let G = null;   // {m,x,z,ry,t,...}
   function ghost(o) {
-    const c = lady.ghostOf(); if (!c.model) return false; if (G) hide(); G = { t: 0, sp: 0, ...o }; const L = G.mir ? 5 : 0; c.root.traverse(q => q.layers.set(L)); c.root.visible = true; c.place(G.x, G.z, G.ry); c._ps = { tilt: G.tilt ?? .4, reach: G.reach || 0, hunch: G.hunch ?? .25, turn: 0, down: 0 }; c.mode = 'idle'; return true;
+    const c = lady.ghostOf(); if (!c.model) return false; if (G) hide(); G = { t: 0, sp: 0, ...o }; const L = G.mir ? 5 : 0; c.root.traverse(q => q.layers.set(L)); c.root.visible = true; c.place(G.x, G.z, G.ry); c._ps = null; c.nb.reset(); lady.pose(c, 3, { tilt: G.tilt ?? .4, reach: G.reach || 0, hunch: G.hunch ?? .25 }); c.mode = 'idle'; return true;
   }
   function hide() { const c = lady.ghostOf(); c.root.visible = false; if (N.ghLight) { N.ghLight = null; view.release(); } G = null; }
   function ghostTick(dt) {
     if (!G) return; const c = lady.ghostOf(), p = c.root.position; G.t += dt;
     if (G.to) { const dx = G.to[0] - p.x, dz = G.to[1] - p.z, d = Math.hypot(dx, dz); if (d < .1) { hide(); return; } p.x += dx / d * G.sp * dt; p.z += dz / d * G.sp * dt; c.yaw = c.targetYaw = Math.atan2(dx, dz); c.mode = 'walk'; }
     if (G.follow) { G.follow(p, c); }
-    c.noApart = true; c.update(dt); lady.pose(c, dt, { tilt: G.tilt ?? .4, reach: G.reach || 0, hunch: G.hunch ?? .25, turn: G.look ? clamp(wrap(Math.atan2(me.pos.x - p.x, me.pos.z - p.z) - c.yaw), -1.3, 1.3) : 0, down: -.1, fast: G.fast });
-    if (G.jaw) { const j = lady.bone(c, 'MJaw'); if (j) view.turnBone(j, V3(-Math.cos(c.yaw), 0, Math.sin(c.yaw)), -.5); }
+    c.noApart = true; c.update(dt); lady.pose(c, dt, { tilt: G.tilt ?? .4, reach: G.reach || 0, hunch: G.hunch ?? .25, turn: G.look ? clamp(wrap(Math.atan2(me.pos.x - p.x, me.pos.z - p.z) - c.yaw), -1.3, 1.3) : 0, turnV: 3, down: .08, fast: G.fast, limp: G.to ? .8 : 0, eye: ctx.camera.position, jaw: G.jaw ? 1 : 0 });
     if (G.each) G.each(dt, p); if (G && G.dur && G.t > G.dur) { const f = G.end; hide(); f && f(); }
   }
 
@@ -76,7 +75,7 @@ export function makeFear(N) {
     cross(v) { if (ghost({ x: v.x, z: v.z, ry: 0, to: [v.x2, v.z2], sp: 2.7, reach: .2, hunch: .6, tilt: .1, dur: 4 })) snd.at('nStepRun', v, 1, 14), N.after(330, () => snd.at('nStepRun', { x: (v.x + v.x2) / 2, z: (v.z + v.z2) / 2 }, 1, 14)); },
     behind(v) { behind(v.x, v.z); }, fake(v) { fake(v.x, v.z, v.ry); }, blink(v) { blink(v.ms, 1); if (v.br) N.after(v.ms * .55, () => snd.ear('nBreath', 0, 1)); },
     chair(v) { snd.at(v.pl ? 'nPlates' : 'nDrag', v, .95, 15); }, chime() { snd.at('nChime', { x: 7.5, z: -3 }, .9, 20); }, sew() { N.sewOn = 1; ctx.loopOn('nt_sw2', 'n_sew', { at: { x: 3.4, z: -3.3 }, far: 13, vol: 1 }); N.after(rn(4200, 7000), () => { N.sewOn = 0; ctx.loopOff('nt_sw2', .08); snd.hush(2); }); },
-    sob(v) { snd.at('nSob', v, 1, 13); }, wh(v) { snd.at('nWh', v, 1, 12); line(); }, tap(v) { let i = 0; const f = () => { if (i++ < 3) { snd.at('knock', v, .5, 9); N.after(620, f); } }; f(); },
+    sob(v) { snd.at('nSob', v, 1, 13); }, wh(v) { snd.at('nWh', v, 1, 12); line(); }, neck() { snd.hush(5); N.after(900, () => snd.ear('nBreath', 0, .8)); }, tap(v) { let i = 0; const f = () => { if (i++ < 3) { snd.at('knock', v, .5, 9); N.after(620, f); } }; f(); },
   };
   let li = -1; const line = () => { const c = S().ch || 1, L = c === 1 ? TX.NAAMA.first : TX.NAAMA[S().coat === N.uid ? 'hus' : 'str'].near; let i; do i = Math.random() * L.length | 0; while (i === li && L.length > 1); li = i; if (!hud.pg) hud.say(L[i], 2600); };
 
@@ -114,13 +113,19 @@ export function makeFear(N) {
   }
   const R = { bed: 'bed', bath: 'bath', baby: 'cor', sew: 'sew', hus: 'hus' };
   const straight = (a, b) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / .2); for (let i = 1; i < n; i++) if (!map.grid.freeAt(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n)) return false; return true; };
+  // مستخبية ورا حرف الباب ومطلّعة راسها بس
+  function doorPeek(p, P) {
+    const L = []; for (const k in map.doors) { const d = map.doors[k]; if (d.hard || d.a < .75 || k === 'front') continue; const ax = d.ax === 'x', sd = ax ? Math.sign(d.z - p.z) || 1 : Math.sign(d.x - p.x) || 1, D = Math.hypot(d.x - p.x, d.z - p.z); if (D < 2.6 || D > 8 || (ax ? p.x > d.x + .5 : p.z > d.z + .5) || !map.clear(p.x, p.z, d.x - (ax ? 0 : sd * .3), d.z - (ax ? sd * .3 : 0))) continue;
+      for (const t of [1]) { const o = t * (d.len / 2 + .10), x = d.x + (ax ? o : sd * .42), z = d.z + (ax ? sd * .42 : o), ix = d.x + (ax ? o * .6 : sd * .62), iz = d.z + (ax ? sd * .62 : o * .6); if (!map.grid.freeAt(ix, iz) || P.some(q => Math.hypot(q.x - x, q.z - z) < 2.4)) continue; const ry = Math.atan2(p.x - x, p.z - z), r = [-Math.cos(ry), Math.sin(ry)], w = ax ? -t * r[0] : -t * r[1]; L.push({ x, z, ry, lean: .62 * (Math.sign(w) || 1), s: seeP(p, d.x, d.z, .6) ? 0 : 1 }); } }
+    return L.sort((a, b) => a.s - b.s)[0] || null;
+  }
   // واقفة في آخر المكان، والنور يرعش… وتختفي
-  let pk = 0; F.peek = p => { if (!N.host() || lady.W.m !== 'off') return; const P = N.players(); p = p || P[0]; const c = pts().filter(o => Math.hypot(o[0] - p.x, o[1] - p.z) > 3.4 && map.clear(p.x, p.z, o[0], o[1]) && P.every(q => Math.hypot(o[0] - q.x, o[1] - q.z) > 3)).sort((a, b) => (seeP(p, a[0], a[1], .5) ? 1 : 0) - (seeP(p, b[0], b[1], .5) ? 1 : 0)); const o = c[0]; if (!o) return; lady.put(o[0], o[1], Math.atan2(p.x - o[0], p.z - o[1]), 'act'); snd.hush(2); pk = 12; };
+  let pk = 0; F.peek = p => { if (!N.host() || lady.W.m !== 'off') return; const P = N.players(); p = p || P[0]; const c = pts().filter(o => Math.hypot(o[0] - p.x, o[1] - p.z) > 3.4 && map.clear(p.x, p.z, o[0], o[1]) && P.every(q => Math.hypot(o[0] - q.x, o[1] - q.z) > 3)).sort((a, b) => (seeP(p, a[0], a[1], .5) ? 1 : 0) - (seeP(p, b[0], b[1], .5) ? 1 : 0)); const o = c[0]; const dp = Math.random() < .65 && doorPeek(p, P); if (!o && !dp) return; if (dp) lady.put(dp.x, dp.z, dp.ry, 'act', { raw: 1, lean: dp.lean }); else lady.put(o[0], o[1], Math.atan2(p.x - o[0], p.z - o[1]), 'act'); snd.hush(2); pk = 12; };
   function peekTick(dt) { if (pk <= 0) return; pk -= dt; const W = lady.W; if (W.m !== 'act') { pk = 0; return; } const P = N.players(), s = P.some(p => seeP(p, W.x, W.z, .5)); if (s && pk > 1.6) pk = 1.6; if (P.some(p => Math.hypot(p.x - W.x, p.z - W.z) < 2.6) && pk > .3) pk = .3; if (pk <= .3 && !W.pb) { W.pb = 1; N.ev('blink', { ms: 1300, s: 1 }); } if (pk <= 0) N.after(500, () => { W.pb = 0; if (W.m === 'act') lady.off(); }); }
 
   // صوت نفَس معاك جوه الدولاب، والرعد
   let hidT = 0, bo = rn(20, 40), won = 0, wT = rn(25, 45); const wasH = {};
-  F.onEv = v => { if (v.k === 'blink') { blink(v.ms, v.s); if (v.br) N.after(v.ms * .5, () => snd.ear('nBreath', 0, .9)); } if (v.k === 'sc' && DO[v.s] && (!v.u || v.u === N.uid) && !F.stop) { if (['behind', 'fake', 'flash1', 'cross'].includes(v.s) && busy()) return; DO[v.s](v); } if (v.k === 'catch' || v.k === 'fin') { if (G) hide(); if (K) fakeOff(0); } };
+  F.onEv = v => { if (v.k === 'blink') { blink(v.ms, v.s); if (v.br) N.after(v.ms * .5, () => snd.ear('nBreath', 0, .9)); } if (v.k === 'sc' && DO[v.s] && (!v.u || v.u === N.uid) && !F.stop) { if (['behind', 'fake', 'flash1', 'cross', 'neck'].includes(v.s) && busy()) return; DO[v.s](v); } if (v.k === 'catch' || v.k === 'fin') { if (G) hide(); if (K) fakeOff(0); } };
   F.tick = dt => {
     if (dead > 0) dead -= dt; N.fdead = dead > 0; if (F.stop && dead <= 0 && N.keepDark) N.fdead = true; if (N.host()) { direct(dt); peekTick(dt); } ghostTick(dt); fakeTick(dt); mirrorTick(dt); photoTick(dt); formTick(dt);
     if (S().dark && !F.stop && (bo -= dt) <= 0) { bo = rn(38, 90); DO.bolt(); }

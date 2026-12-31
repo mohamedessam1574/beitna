@@ -130,7 +130,7 @@ export function makeView(N) {
   function showHead(on) { heads.forEach(([, , m]) => { m.colorWrite = on; m.depthWrite = on; }); }
   // مراية الحوض بتاعة البيت بتقف وإحنا بره «البيت»، فبنحط واحدة زيها مكانها الليلة دي
   const sk = N.map.I.bsink, mir0 = sk && (() => { let r = null; sk.obj.traverse(o => { if (o.userData.mirror) r = o; }); return r; })(), mir = sk && ctx.makeMirror ? ctx.makeMirror(.56, .76, { res: ctx.slow() ? 256 : 512, every: ctx.slow() ? 2 : 1, active: () => Math.hypot(me.pos.x - sk.x, me.pos.z - sk.z) < 3.4 }) : null, mirF = mir && mir.onBeforeRender;
-  if (mir) { const p = N.map.local(sk, 0, -.2625); mir.position.set(p[0], 1.6, p[1]); mir.rotation.y = sk.ry; N.map.grp.add(mir); if (mir0) mir0.visible = false; }
+  if (mir) { mir.material.fragmentShader = mir.material.fragmentShader.replace('vec3(.80, .85, .88)', 'vec3(.03, .035, .04)'); const p = N.map.local(sk, 0, -.2625); mir.position.set(p[0], 1.6, p[1]); mir.rotation.y = sk.ry; N.map.grp.add(mir); if (mir0) mir0.visible = false; }
   if (mir) mir.onBeforeRender = function (...a) { if (Math.hypot(me.pos.x - N.map.I.bsink.x, me.pos.z - N.map.I.bsink.z) > 3.4) return; showHead(true); N.inMirror = true; const c = this.userData.mirror.cam; c.layers.enable(5); try { mirF.apply(this, a); } finally { N.inMirror = false; showHead(hOn); } };
 
   /* ---- الإيد ---- */
@@ -183,21 +183,21 @@ export function makeView(N) {
         const wall = c === me ? 1 : 1; dirOf(yw, pt, tip);
         if (!hid && holdArm(c, yw, pt, 'R', 't', palmP)) { torch.position.copy(palmP).addScaledVector(tip, .02); } else torch.position.copy(c === me ? V.eye : c.root.position).add(V3(0, c === me ? -.18 : 1.3, 0));
         torch.quaternion.setFromUnitVectors(_up, tip); torch.visible = !hid; sway.lerp(tip, Math.min(1, dt * (c === me ? 13 : 9))).normalize();
-        V.tip = _w.copy(torch.position).addScaledVector(tip, .11).clone(); V.dir = sway.clone();
+        V.tip = _w.copy(torch.position).addScaledVector(tip, .11).clone(); V.dir = sway.clone(); V.mine = c === me;
       } else if (N.hasCandle(u)) {
         const g = lampsC[ci]; if (!hid && holdArm(c, yw, pt * .5, 'L', 'c', palmP)) { g.position.copy(palmP).y += .015; g.visible = true; g.userData.on = N.candleLit(u); g.userData.f.visible = g.userData.on; g.userData.c = c; ci++; }
       }
     }
-    if (F && !F.by && F.x != null) { torch.visible = true; torch.position.set(F.x, F.y + .032, F.z); tip.set(F.dx, F.dy || 0, F.dz).normalize(); torch.quaternion.setFromUnitVectors(_up, tip); V.tip = torch.position.clone().addScaledVector(tip, .11); V.dir = tip.clone(); }
+    if (F && !F.by && F.x != null) { torch.visible = true; torch.position.set(F.x, F.y + .032, F.z); tip.set(F.dx, F.dy || 0, F.dz).normalize(); torch.quaternion.setFromUnitVectors(_up, tip); V.tip = torch.position.clone().addScaledVector(tip, .11); V.dir = tip.clone(); V.mine = 0; }
     for (; ci < 2; ci++) lampsC[ci].userData.on = false;
   }
   function lights(dt) {
     const F = N.S.fl, on = F && F.on && N.batt() > 0 && !N.fdead && V.tip, near = N.nearK || 0, k = on ? flicker(dt, near) * (N.batt() < .12 ? .55 + N.batt() * 3 : 1) : 0;
     V.fk = k; fkI += (clamp(.2 + bD * .27, .27, 1) - fkI) * Math.min(1, dt * 8); fl.intensity = 60 * k * fkI; torch.userData.lens.material.color.setScalar(on ? .35 + k * 1.9 : .02);
-    if (V.tip) { fl.position.copy(V.tip); tgt.copy(V.tip).addScaledVector(V.dir, 4); fl.target.position.copy(tgt); fl.target.updateMatrixWorld(); if (on) flash.set(V.tip, tgt, fl.angle); }
+    if (V.tip) { fl.position.copy(V.tip); { const d = clamp(V.far || 3, .5, 4); tgt.copy(V.mine ? V.eye : V.tip).addScaledVector(V.dir, d); tgt.sub(V.tip).normalize().multiplyScalar(4).add(V.tip); } fl.target.position.copy(tgt); fl.target.updateMatrixWorld(); if (on) flash.set(V.tip, tgt, fl.angle); }
     V.lit = k > .02;
     // نور الكشاف بيرتد من اللي قدامه
-    if ((bT -= dt) <= 0 && V.lit) { bT = .1; bD = 6; for (let d = .3; d < 6; d += .22) { const x = V.tip.x + V.dir.x * d, y = V.tip.y + V.dir.y * d, z = V.tip.z + V.dir.z * d; if (y < .1 || y > 2.5 || (!N.map.grid.freeAt(x, z) && (y < 1 || Math.abs(x) > 7.7 || Math.abs(z) > 5.7 || !N.map.clear(V.tip.x, V.tip.z, x, z)))) { bD = d; break; } } }
+    if ((bT -= dt) <= 0 && V.lit) { bT = .1; bD = 6; const Lw = N.lady && N.lady.C.root.visible ? N.lady.C.root.position : null; for (let d = .3; d < 6; d += .22) { const x = V.tip.x + V.dir.x * d, y = V.tip.y + V.dir.y * d, z = V.tip.z + V.dir.z * d; if (y < .1 || y > 2.5 || (!N.map.grid.freeAt(x, z) && (y < 1 || Math.abs(x) > 7.7 || Math.abs(z) > 5.7 || !N.map.clear(V.tip.x, V.tip.z, x, z))) || (Lw && y < 1.95 && Math.hypot(x - Lw.x, z - Lw.z) < .34)) { bD = d; break; } } V.far = bD; }
     if (V.lit) { const d = Math.max(.25, bD - .45); _w.copy(V.tip).addScaledVector(V.dir, d); bounce.position.lerp(_w, Math.min(1, dt * 14)); bounce.intensity = 1.5 * k / (.6 + bD * .55); } else bounce.intensity = 0;
     flameM.uniforms.t.value = N.t; const fk = .86 + Math.sin(N.t * 9.1) * .05 + Math.sin(N.t * 14.7 + 2) * .05;
     lampsC.forEach((g, i) => { const l = cand[i], c = g.userData.c; if (!g.visible || !g.userData.on) { l.intensity = 0; return; } const seen = c === me || N.map.clear(me.pos.x, me.pos.z, c.pos.x, c.pos.z) ? 1 : .12; l.k = (l.k || 0) + (seen - (l.k || 0)) * Math.min(1, dt * 6); const cy = c.yaw; l.position.copy(g.position); l.position.x += Math.sin(cy) * .1; l.position.z += Math.cos(cy) * .1; l.position.y += .36; l.intensity = 2.7 * fk * l.k * (1 - near * .35 * (Math.sin(N.t * 5) * .5 + .5)); });
@@ -215,6 +215,7 @@ export function makeView(N) {
   V.turn = (x, y, z, k = 9) => { const dx = x - V.eye.x, dy = y - V.eye.y, dz = z - V.eye.z; V.force = { yaw: Math.atan2(dx, dz), pitch: Math.atan2(dy, Math.hypot(dx, dz)), k }; };
   V.release = () => { V.force = null; };
   // قد إيه الحاجة دي قدام عيني (زاوية) وباينة
+  V.beam = p => { if (!V.tip) return 9; _w.set(p.x - V.tip.x, 1.5 - V.tip.y, p.z - V.tip.z).normalize(); return Math.acos(clamp(_w.dot(V.dir), -1, 1)); };
   V.angTo = (x, y, z) => { _w.set(x - V.eye.x, y - V.eye.y, z - V.eye.z); const L = _w.length() || 1; return Math.acos(clamp(_w.dot(V.look) / L, -1, 1)); };
   V.project = (x, y, z) => { _w.set(x, y, z).project(camera); return { x: (_w.x * .5 + .5) * innerWidth, y: (-_w.y * .5 + .5) * (window.__vh || innerHeight), ok: _w.z < 1 }; };
   V.candle = candle; V.flameM = flameM; V.torch = torch; V.headOf = headOf; V.turnBone = turnBone; V.eyeH = eyeH;

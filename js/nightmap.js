@@ -1,7 +1,7 @@
 // 🌑 ليلة الرعب: البيت بالليل. شبكة المشي والأبواب والحيطان اللي بتداري، والسفرة المتحضّرة، والجناح القديم اللي ورا الباب المقفول.
 import * as THREE from 'three';
 
-const PI = Math.PI, H = 2.6, DH = 2.04, OPEN = 1.5;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), PI = Math.PI, H = 2.6, DH = 2.04, OPEN = 1.5;
 export const rnd = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const cvs = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
 const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .85, ...o });
@@ -101,7 +101,13 @@ export function makeMap(N) {
   if (I.wardrobe) I.wardrobe._nk = 0;
   function stepDoors(dt, bodies) {
     for (const k in doors) {
-      const d = doors[k], goal = d.want ? 1 : 0; if (d.a === goal && !d.dirty) continue; d.dirty = 0;
+      const d = doors[k], goal = d.want ? 1 : 0;
+      // الضلفة المفتوحة: اللي يعدّي جنبها بيزقّها، ومحدش بيعدّي من جواها
+      if (d.a === 1 && goal === 1 && !d.hard) {
+        let t = OPEN; for (const b of bodies) { const vx = b.x - (d.ax === 'x' ? d.seg[0] : d.x), vz = b.z - (d.ax === 'x' ? d.z : d.seg[1]), r = Math.hypot(vx, vz); if (r > d.len + .2 || r < .12) continue; const f = (d.ax === 'x' ? Math.atan2(-vz, vx) : Math.atan2(vx, vz)) * d.side, c = Math.asin(Math.min(.95, .3 / r)), cur = Math.abs(d.th); if (f < .15) continue; if (Math.abs(f - t) < c || Math.abs(f - cur) < c) t = clamp(f + (cur >= f || f < OPEN ? c : -c), .5, 2.6); }
+        const cur = Math.abs(d.th), nx = cur + clamp(t - cur, -dt * (t === OPEN ? .7 : 5), dt * 5); if (Math.abs(nx - cur) > 1e-4) { d.th = nx * d.side; if (d.src) { d.src.th = d.th; d.src.pivot.rotation.y = d.th; } else d.piv.rotation.y = d.th; }
+      }
+      if (d.a === goal && !d.dirty) continue; d.dirty = 0;
       const was = d.a, sp = d.sp || 1; let n = d.a + Math.sign(goal - d.a) * Math.min(Math.abs(goal - d.a), dt * sp);
       // الضلفة مبتعدّيش من جوه حد: بتقف عنده وتكمّل لما يعدّي
       if (n < d.a && bodies.some(b => Math.hypot(b.x - d.x, b.z - d.z) < .62)) n = d.a;
@@ -114,10 +120,10 @@ export function makeMap(N) {
   // فتح وقفل: side من مكان اللي بيفتح عشان الباب يبعد عنه
   function setDoor(id, open, o = {}) {
     const d = doors[id]; if (!d) return; if (d.want === (open ? 1 : 0) && !o.force) return;
-    if (open && d.a < .05) { const f = o.from; d.side = f ? (d.ax === 'x' ? (f.z > d.z ? 1 : -1) : (f.x > d.x ? -1 : 1)) : o.side || d.side; }
+    if (open && d.a < .05) { const f = o.from; d.side = f ? (d.ax === 'x' ? (f.z > d.z ? 1 : -1) : (f.x > d.x ? -1 : 1)) : o.side || d.side; if (id === 'sew') d.side = -1; if (id === 'hus') d.side = 1; }   // أبواب الطرقة بتفتح لجوه الأوض عشان متسدّهاش
     d.want = open ? 1 : 0; d.sp = o.sp || (open ? 1.15 : .85); d.dirty = 1; if (open && !o.quiet) N.snd.at(o.creak ? 'nCreak' : 'doorOpen', d, o.creak ? .9 : .6, 13);
   }
-  function snap(id, open, side = 1) { const d = doors[id]; d.want = open ? 1 : 0; d.a = open ? 1 : 0; d.side = side; d.th = d.a * OPEN * side; if (d.src) { d.src.th = d.th; d.src.a = d.a; d.src.pivot.rotation.y = d.th; } else d.piv.rotation.y = d.th; blockDoor(d, !open || d.lock); }
+  function snap(id, open, side = 1) { const d = doors[id]; if (id === 'sew') side = -1; if (id === 'hus') side = 1; d.want = open ? 1 : 0; d.a = open ? 1 : 0; d.side = side; d.th = d.a * OPEN * side; if (d.src) { d.src.th = d.th; d.src.a = d.a; d.src.pivot.rotation.y = d.th; } else d.piv.rotation.y = d.th; blockDoor(d, !open || d.lock); }
   const lock = (id, on) => { const d = doors[id]; d.lock = on; blockDoor(d, on || d.a < .55); };
 
   /* ---------- شايف ولا مش شايف (حيطان وأبواب مقفولة) ---------- */

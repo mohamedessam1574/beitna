@@ -1,12 +1,12 @@
 // 🌑 ليلة الرعب: الست نعمة. قصة في تلات فصول لاتنين (أو لواحد)، في البيت نفسه، بعينيك إنت.
 // كل اللي بيحصل متسجّل في night/s (أعلام القصة)، ومكان نعمة في night/w من جهاز واحد (صاحب الليلة: أصغر uid موجود)، وحالة كل لاعب في night/pl.
 import * as THREE from 'three';
-import { makeMap, rnd } from './nightmap.js?v=257';
-import { makeHud, makeView } from './nightview.js?v=257';
-import { makeLady } from './nightlady.js?v=257';
-import { makeProps } from './nightprops.js?v=257';
-import { makePlay } from './nightplay.js?v=257';
-import { makeFear } from './nightfear.js?v=257';
+import { makeMap, rnd } from './nightmap.js?v=258';
+import { makeHud, makeView } from './nightview.js?v=258';
+import { makeLady } from './nightlady.js?v=258';
+import { makeProps } from './nightprops.js?v=258';
+import { makePlay } from './nightplay.js?v=258';
+import { makeFear } from './nightfear.js?v=258';
 
 const PI = Math.PI, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const SND = {

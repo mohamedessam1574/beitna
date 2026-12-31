@@ -119,6 +119,9 @@ function spatial(at, near = 1.6, far = 16) {
 // 🎧 صوت بيتحدد مكانه بالودان (ليلة الرعب): قدامك ولا وراك، قريب ولا بعيد، ومكتوم لو ورا حيطة. fn(at) بترجع { g, hz }
 let sp3 = null;
 export function set3D(fn) { sp3 = fn; }
+// اللي بيسمع كل صوت بييجي من مكان (الاستغماية بترسم منه جهة الصوت على الشاشة)
+let hear = null;
+export function setHear(fn) { hear = fn; }
 function put3(g, at, near, far, pan, tc) {
   let x = 0, z = -1, hz = 18000, v = 1;
   if (pan !== undefined) { x = pan || 0; z = pan ? .25 : .9; } else if (at) {
@@ -202,6 +205,7 @@ function playBuf(b, vol, rate, at, near, far, when = 0, pan) {
 }
 // sfx('اسم', { at: {x,z}, vol, rate, g: 'm'|'f' })
 export function sfx(name, o = {}) {
+  if (hear && o.at) { try { hear(name, o.at, o.vol ?? 1, o.near ?? 1.6, o.far ?? 16); } catch { } }
   if (!ctx || !sfxOn) return;
   if (name === 'step') name = 'stWood';
   if (name === 'scream') name = o.g === 'm' ? 'screamM' : 'screamF';

@@ -2,7 +2,7 @@
 // واقف وبيلف: الجسم بيلف والرجل ثابتة، وبعدين ياخد خطوة صغيرة. والجسم بيميل مع البداية والوقفة واللفة، والراس بتسبق.
 // بيشتغل فوق الحركة الجاهزة نفسها، فشكل المشية زي ما هو.
 import * as THREE from 'three';
-import { B, feetOf, neckOnly } from './body.js?v=257';
+import { B, feetOf, neckOnly } from './body.js?v=258';
 
 const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion(), clamp = THREE.MathUtils.clamp, UP = new THREE.Vector3(0, 1, 0);
 const P = V(), H = V(), K = V(), fw = V(), T = V(), q1 = Q(), q2 = Q(), q3 = Q(), A = { L: V(), R: V() }, TO = { L: V(), R: V() }, OUT = { L: V(), R: V() }, FQ = { L: Q(), R: Q() };

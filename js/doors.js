@@ -5,8 +5,8 @@
 // وباب البيت نفسه (نسخة 119، طلب محمد): باب حقيقي بحلق وأكرة وعين سحرية، وجنبه جرس ودواسة ونمرة البيت.
 // مقفول على طول ويتفتح لحد داخل أو خارج ويتقفل وراه، بيتقفل بالمفتاح من جوه، وتبص من العين السحرية قبل ما تفتح.
 import * as THREE from 'three';
-import { edgeBox } from './soft.js?v=257';
-import { eachBody } from './bodies.js?v=257';
+import { edgeBox } from './soft.js?v=258';
+import { eachBody } from './bodies.js?v=258';
 
 const DOORS = [
   { id: 'bed', name: 'باب أوضة النوم 🚪', x0: -5.6, x1: -4.4, z: 0, shut: false },

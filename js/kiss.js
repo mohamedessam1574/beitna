@@ -3,8 +3,8 @@
 // سريعة بدوسة، أو طويلة طول ما الاتنين دايسين. وبعدها الجبهة في الجبهة. الحركة كلها محسوبة من سجل واحد في Firebase ('kiss') فبتبان زي بعض عند الاتنين.
 // الملف ده بيتشغل من couple.js، يعني في بيت الحبايب بس، وبينكم إنتو الاتنين بس.
 import * as THREE from 'three';
-import { plantFeet, footSpot } from './body.js?v=257';
-import { gather, column, again, ease, place, touchAt, curl } from './touch.js?v=257';
+import { plantFeet, footSpot } from './body.js?v=258';
+import { gather, column, again, ease, place, touchAt, curl } from './touch.js?v=258';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion();
 const UP = V(0, 1, 0), clamp = THREE.MathUtils.clamp, DEG = Math.PI / 180;

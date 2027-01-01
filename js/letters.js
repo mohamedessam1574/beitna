@@ -2,7 +2,7 @@
 // والتاني يلاقيه لما يدخل اللعبة حتى لو إنت مش موجود: ياخده من الصندوق ويفتحه ويرد عليه.
 //   mail/{id} = { to, tn: اسمه, by, n, g, x: الكلام, c: لون الورقة, t, r: وقت القراية }
 import * as THREE from 'three';
-import { K } from './kind.js?v=260';
+import { K } from './kind.js?v=261';
 const PAPER = [['#fbf4e4', '#8a5a3c'], ['#fbe6ea', '#a8455f'], ['#e6eff8', '#3c5f8a']], MAX = 400;
 const CSS = `.lt{position:fixed;inset:0;z-index:72;display:grid;place-items:center;background:rgba(18,16,14,.55);padding:14px;padding-top:calc(env(safe-area-inset-top) + 14px);box-sizing:border-box;direction:rtl;font-family:Cairo,system-ui,sans-serif;overflow:auto}
 .lt-p{width:min(94vw,420px);box-sizing:border-box;border-radius:6px;padding:20px 20px 16px;box-shadow:0 18px 50px rgba(0,0,0,.45);color:#2d2520;display:grid;gap:10px;animation:ltO .5s ease-out}@keyframes ltO{0%{transform:perspective(900px) rotateX(-82deg) translateY(-30px);opacity:0}100%{transform:none;opacity:1}}

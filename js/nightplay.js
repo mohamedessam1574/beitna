@@ -1,7 +1,7 @@
 // 📖 مشي القصة: الفصول والألغاز والأزرار، والاستخباء والمسك والإنقاذ، والدفتر، والنهايات.
 import * as THREE from 'three';
-import { rnd } from './nightmap.js?v=260';
-import * as TX from './nightsay.js?v=260';
+import { rnd } from './nightmap.js?v=261';
+import * as TX from './nightsay.js?v=261';
 
 const PI = Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
@@ -52,9 +52,11 @@ export function makePlay(N) {
   const seenD = new Set(); let badge = 0;
   function showDoc(k) { seenD.add(k); snd.my('nPaper', .8); const p = hud.page(docHTML(k) + '<button data-x>طبّق الورقة</button>'); return p; }
   function gotDoc(k) { if (!got(k)) N.set('docs/' + k, { u: uid, t: N.now() }); N.ev('doc', { d: k, u: uid }); }
+  // صفحات بتتكتب لوحدها: واحدة أول الفصل التالت وواحدة في الآخر
+  const secN = () => Math.min(TX.SEC.length, Math.max((N.save && N.save.sec) || 0, S().sec || 0)), secAdd = () => { if (!N.host() || secN() >= TX.SEC.length) return; const n = secN() + 1; N.set('sec', n); ctx.net.set('nightSave/sec', n); };
   function book() {
     snd.my('nPaper', .7); badge = 0; E.nb.querySelector('i').classList.add('hide'); const L = ['note', 'lock', 'ticket', 'clk', ...ranked(), 'safia', 'sister'].filter(got); L.forEach(k => seenD.add(k));
-    hud.page(`<h4>الدفتر</h4>${L.length ? '' : '<p class="mut">لسه مفيش حاجة. أي ورقة تلاقوها هتتكتب هنا.</p>'}${L.map(k => { const h = docHTML(k); return `<div style="border-bottom:1px solid rgba(90,56,20,.35);margin-bottom:10px">${h}</div>`; }).join('')}${S().mir && !got('l4') ? `<p class="mut">على المراية: «${TX.MIRROR[mirK]}»</p>` : ''}${S().sp ? `<p class="mut">بطاريات في جيبكم: ${S().sp}</p>` : ''}<p class="mut">${goal()}</p><button data-x>اقفل</button>`);
+    hud.page(`<h4>الدفتر</h4>${L.length ? '' : '<p class="mut">لسه مفيش حاجة. أي ورقة تلاقوها هتتكتب هنا.</p>'}${L.map(k => { const h = docHTML(k); return `<div style="border-bottom:1px solid rgba(90,56,20,.35);margin-bottom:10px">${h}</div>`; }).join('')}${S().mir && !got('l4') ? `<p class="mut">على المراية: «${TX.MIRROR[mirK]}»</p>` : ''}${N.shots && N.shots.length ? `<div style="display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px">${N.shots.map(c => `<img src="${c.toDataURL('image/jpeg', .7)}" style="width:30%;border:5px solid #e9e2cf;box-sizing:border-box">`).join('')}</div>` : ''}${S().sp && !S().one ? `<p class="mut">بطاريات في جيبكم: ${S().sp}</p>` : ''}${N.duo ? N.duo.secret() : ''}${secN() ? `<p class="mut">ناحية التانية من الدفتر، بخط مش خطكم:</p>${TX.SEC.slice(0, secN()).map(x => `<p>${x}</p>`).reverse().join('')}` : ''}<p class="mut">${goal()}</p><button data-x>اقفل</button>`);
   }
   /* ---------- الهدف ---------- */
   function goal() {
@@ -166,11 +168,11 @@ export function makePlay(N) {
   if (I.stove) A({ id: 'burn', p: itP(I.stove, 0, .95, .1), r: 1.6, when: () => free() && ch() === 3 && st() === 1, label: () => 'احرق الجوابات', hold: 3.4, start: () => { snd.my('nMatch', 1); N.ev('burnw', {}); }, run: () => finish(3) });
   // حبيبك
   A({ id: 'give', p: () => { const c = N.mate().char.pos; return [c.x, 1.25, c.z]; }, r: 1.5, w: .22, when: () => free() && N.mate() && !N.mate().nt.hd && !(S().cap && S().cap[N.mate().uid]) && N.hasFl(), label: () => `${N.mate().g === 'f' ? 'اديها' : 'اديله'} الكشاف`, hold: .5, run: () => { const b = N.batt(); N.set('bat', +b.toFixed(3)); N.set('fl', { by: N.mate().uid, on: 1 }); snd.my('cloth', .4); } });
-  A({ id: 'flup', p: () => [F().x, F().y + .1, F().z], r: 1.7, when: () => free() && F() && !F().by, label: () => 'خد الكشاف', hold: .2, run: () => { N.set('fl', { by: uid, on: F().on ? 1 : 0 }); } });
+  A({ id: 'flup', p: () => [F().x, F().y + .1, F().z], r: 1.7, when: () => free() && F() && !F().by && !S().one, label: () => 'خد الكشاف', hold: .2, run: () => { N.set('fl', { by: uid, on: F().on ? 1 : 0 }); } });
   const capP = u => { const c = S().cap[u], s = spotOf(c.k); return c.k === 'tb2' ? prop.tw(-.4, -.72) : [s.x, s.z]; };
   A({ id: 'save', p: () => { const q = capP(N.mate().uid); return [q[0], 1.15, q[1]]; }, r: 1.9, thru: 0, w: -.4, when: () => free() && N.mate() && S().cap && S().cap[N.mate().uid], label: () => N.mate().g === 'f' ? 'طلّعها' : 'طلّعه', hold: 2.6, start: () => { snd.my('nRattle', .5); N.noise(3.2); }, run: () => { const u = N.mate().uid; N.set('cap/' + u, null); N.ev('free', { u }); } });
   // الشمعة والبطارية
-  A({ id: 'cndl', any: 1, w: 3, when: () => free() && N.hasCandle(uid) && !N.candleLit(uid), label: () => 'ولّع الشمعة', hold: 1.5, start: () => snd.my('nMatch', .8), run: () => N.set('co/' + uid, null) });
+  A({ id: 'cndl', any: 1, w: 3, when: () => free() && N.hasCandle(uid) && !N.candleLit(uid), label: () => 'ولّع الشمعة', hold: 1.5, holdT: () => S().one ? 2.6 : 1.5, start: () => snd.my('nMatch', .8), run: () => N.set('co/' + uid, null) });
   A({ id: 'batt', any: 1, w: 3, when: () => free() && N.hasFl() && N.batt() < .1 && S().sp > 0, label: () => 'غيّر البطارية', hold: 2.8, start: () => { snd.my('nDial', .8); }, run: () => { N.set('sp', S().sp - 1); N.setBat(1); N.set('fl', { by: uid, on: 1 }); snd.my('nFlick', 1); } });
   A({ id: 'slip', p: () => N.guide.note.p, r: 1.7, w: -.1, when: () => free() && N.guide && N.guide.note, label: () => 'اقرا الورقة', hold: .3, run: () => { const k = N.guide.read(); snd.my('nPaper', .8); hud.page(`<p style="font-size:21px;line-height:2.1;transform:rotate(-1.2deg)">${TX.HELP[k](N.two(), N.f)}</p><button data-x>${g('سيبها', 'سيبيها')}</button>`); } });
   // الاستخباء
@@ -197,7 +199,7 @@ export function makePlay(N) {
   N.noise = R => { if (N.host()) lady.noise(me.pos.x, me.pos.z, R, uid); else N.ev('ns', { x: +me.pos.x.toFixed(1), z: +me.pos.z.toFixed(1), R }); };
 
   /* ---------- مسكتك ---------- */
-  N.catchP = u => { const s = S(); if (s.end || (s.cap && s.cap[u]) || lady.W.m === 'act') return; const hus = s.coat === u && ch() > 1, n = (s.caps || 0) + 1; N.set('caps', n); N.set('cap/' + u, { t: N.now(), k: hus && I.table ? 'tb2' : 'wd' in {} ? '' : jail(u) }); lady.go('act', { sp: 0 }); N.ev('catch', { u, h: hus ? 1 : 0 }); const W = lady.W, p = N.players().find(q => q.uid === u); if (p) W.ry = Math.atan2(p.x - W.x, p.z - W.z); W.ps = { k: 'reach' }; capT = 2.6; capU = u; };
+  N.catchP = u => { const s = S(); if (s.end || (s.cap && s.cap[u]) || lady.W.m === 'act') return; const hus = s.coat === u && ch() > 1, n = (s.caps || 0) + 1; N.set('caps', n); N.set('cap/' + u, { t: N.now(), k: hus && I.table ? 'tb2' : 'wd' in {} ? '' : jail(u) }); lady.go('act', { sp: 0 }); N.ev('catch', { u, h: hus ? 1 : 0 }); N.choice && N.choice(u); const W = lady.W, p = N.players().find(q => q.uid === u); if (p) W.ry = Math.atan2(p.x - W.x, p.z - W.z); W.ps = { k: 'reach' }; capT = 2.6; capU = u; };
   let capT = 0, capU = null; const jail = u => spots.some(s => s.id === 'wd') ? 'wd' : spots[0].id;
   function onCatch(v) {
     if (v.u !== uid) { snd.at('nScream', lady.C.root.position, .8, 24); N.after(2600, () => { if (S().cap && S().cap[v.u]) hud.say(`<b>${ctx.esc(mateN())}:</b> أنا ${v.h ? 'على السفرة' : 'في الدولاب'}!`, 3000); }); return; }
@@ -225,28 +227,32 @@ export function makePlay(N) {
   function finish(e) { if (S().end) return; N.set('end', e); N.ev('fin', { e }); }
   let ending = false;
   async function endShow(e) {
-    if (ending) return; ending = true; document.body.classList.add('ntend'); hud.close(); hud.press(0); const Z = TX.ENDS[e], w = ms => new Promise(r => N.after(ms, r)); if (N.hide) unhide(1); if (N.cap) freed(); N.stuck = true; ctx.busy(true); lady.go('act'); N.fear.stop = true; 
+    if (ending) return; ending = true; document.body.classList.add('ntend'); hud.close(); hud.press(0); const lf = e === 4 && S().lf === uid, Z = e === 4 ? { ...TX.ENDS[4], l: TX.ENDS[4][lf ? 'out' : 'in'](N.f, N.mate()?.g === 'f') } : TX.ENDS[e], w = ms => new Promise(r => N.after(ms, r)); if (N.hide) unhide(1); if (N.cap) freed(); N.stuck = true; ctx.busy(true); if (N.odd && N.odd.inside) me.place(...map.near(-4, 2), 0); lady.go('act'); N.fear.stop = true; 
     ctx.loopOff('nt_te');
     if (e === 1) {
       if (N.host()) { const q = prop.tw(-.4, .72); lady.W.x = q[0]; lady.W.z = q[1]; lady.W.ry = I.table.ry + PI; lady.W.ps = { k: 'sit', i: 9 }; } snd.hush(30); const c = prop.tw(-.4, .72); view.turn(c[0], 1.25, c[1], 2.4); N.calm = 1; await w(1800); hud.say(Z.l[0], 3200); await w(3900); hud.say(Z.l[1], 3400); await w(4400); prop.cand.forEach((q, i) => N.after(i * 1300, () => { q.userData.f.visible = false; snd.my('nHold', .5); })); await w(2900); N.auxLight = null; N.keepDark = 1; await hud.fade(1, 2.2); lady.W.gone = 1; lady.C.root.visible = false; prop.steam.forEach(q => { q.visible = false; });
+    } else if (e === 4) {   // واحد بره في المطر، والتاني جوه ورا الشباك: كل واحد شايف التاني
+      const x = -6.4; snd.my('coSlam', 1); await hud.fade(1, .5); map.snap('front', 0); map.uncurtain(x, 6); lady.W.gone = 0; lady.W.ps = null; lady.W.sp = 0; if (lady.C.pose) lady.C.clearPose(); if (lf) { lady.W.x = x - .3; lady.W.z = 5.25; lady.W.ry = 0; } else { lady.W.x = x - .5; lady.W.z = 4.75; lady.W.ry = .3; } lady.C.place(lady.W.x, lady.W.z, lady.W.ry); N.outside = lf ? 1 : 0; N.auxLight = { x: x - .05, y: 1.2, z: 5.78, i: 2.3, d: 4 }; await w(900); if (me.pose) me.clearPose(); me.mode = 'idle';
+      N.mateAt = lf ? [x + .24, 5.32, 0] : [-5.95, 9.6, PI]; if (lf) { me.place(-5.9, 10.2, PI); view.at = { x: -6.05, y: 1.6, z: 9.0, snap: 1, cam: 1 }; } else { me.place(x + .22, 5.32, 0); view.at = { x: x + .22, y: 1.6, z: 5.34, snap: 1 }; N.auxLight = { x: -5.6, y: 2.3, z: 8.6, i: 4, d: 6, c: '#9fb4d8', st: 1 }; }
+      ctx.publish({ act: null, obj: null }); { const tx = lf ? x : -5.9, tz = lf ? 6 : 10.2; view.force = { yaw: Math.atan2(tx - view.at.x, tz - view.at.z), pitch: -.04, k: 40 }; view.yaw = view.force.yaw; } await w(900); hud.fade(0, 2.4);
     } else if (e === 2) {
       snd.my('doorOpen', 1); snd.at('nScream', lady.C.root.position, .9, 30); N.door('front', 1, { side: 1 }); await hud.fade(1, 1.1); snd.my('coSlam', .9); lady.W.gone = 0; const x = -6.4; map.uncurtain(x, 6); lady.W.x = x - .24; lady.W.z = 5.35; lady.W.ry = 0; lady.W.ps = null; lady.W.sp = 0; if (lady.C.pose) lady.C.clearPose(); lady.C.place(x - .24, 5.35, 0); N.outside = 1; N.auxLight = { x: x - .1, y: 1.12, z: 5.8, i: .9, d: 4 }; await w(900); if (N.hasFl()) N.set('fl', { by: uid, on: 0 }); if (N.hasCandle(uid)) N.set('co/' + uid, 1); if (me.pose) me.clearPose(); me.place(N.sideOf(uid) === 'a' ? -5.45 : -6.3, 10.2, PI); me.mode = 'idle'; view.at = { x: -5.85, y: 1.6, z: 8.9, snap: 1, cam: 1 }; { const dx = x - view.at.x, dz = 6 - view.at.z; view.force = { yaw: Math.atan2(dx, dz), pitch: -.02, k: 40 }; view.yaw = view.force.yaw; } await w(600); hud.fade(0, 2);
     } else { snd.my('nMatch', 1); snd.hush(40); if (N.host()) { const q = prop.tw(-.4, .72); lady.W.x = q[0]; lady.W.z = q[1]; lady.W.ry = I.table.ry + PI; lady.W.ps = { k: 'sit', i: 9 }; } await hud.fade(1, 1.6); }
     if (e !== 1) await w(1000); let pf = null; for (let i = e === 1 ? 2 : 0; i < Z.l.length; i++) {
       if (e === 3 && i === 2) { lady.W.gone = 1; lady.C.root.visible = false; N.allLit = 1; prop.setTable(false); view.lamps = 1; view.at = { x: -.9, y: 1.62, z: 1.0, snap: 1, cam: 1 }; view.force = { yaw: .82, pitch: -.06, k: 40 }; view.yaw = .82; await w(500); snd.my('power', .5); hud.fade(0, 1.4); }
       if (e === 3 && i === 3) { await hud.fade(1, 1.1); pf = document.createElement('div'); pf.className = 'pf'; pf.style.backgroundPosition = 2 / 7 * 100 + '% 0'; hud.el.appendChild(pf); await w(60); pf.classList.add('on'); }
-      hud.say(Z.l[i], 3600); if (e === 2 && i === 2) N.after(1700, () => { N.auxLight = null; N.outside = 2; }); await w(4300); } if (e === 2) await hud.fade(1, 1.6); if (pf) { pf.classList.remove('on'); await w(1600); pf.remove(); }
+      hud.say(Z.l[i], 3600); if (e === 4 && !lf && i === 2) { snd.ear('nWh', -.8, 1); N.after(900, () => snd.ear('nBreath', 0, 1)); } if ((e === 2 || lf) && i === 2) N.after(1700, () => { N.auxLight = null; N.outside = 2; }); await w(4300); } if (e === 2 || e === 4) await hud.fade(1, 1.6); if (pf) { pf.classList.remove('on'); await w(1600); pf.remove(); }
     results(e, Z);
   }
   function results(e, Z) {
-    N.won = 1;
+    N.won = 1; secAdd(); const nS = Math.min(TX.SEC.length, ((N.save && N.save.sec) || 0) + (S().s3 ? 1 : 0) + 1);
     const ends = { ...((N.save && N.save.ends) || {}), [e]: 1 }, n = Object.keys(ends).length; ctx.net.set('nightSave/ends/' + e, 1); if (N.host()) ctx.net.set('nightSave/ch', 3); const s = { ...S(), caps: (S().caps || 0) + (S().capA || 0) }, sis = TX.DOCS.sister;
-    const p = hud.page(`<div style="text-align:center"><p class="mut" style="margin:0">النهاية</p><h4 style="font-size:26px;margin:0 0 6px">${Z.t}</h4><p>${Z.f}</p>${e === 1 || s.docs?.sister ? `<p class="mut"><b>أخت نعمة كتبت:</b> ${sis.a} ${sis.b}<br>${sis.end}</p>` : ''}<p class="mut">${!s.caps ? 'ممسكتش حد فيكم ولا مرة' : s.caps === 1 ? 'مسكتكم مرة واحدة' : s.caps === 2 ? 'مسكتكم مرتين' : `مسكتكم ${s.caps} ${s.caps < 11 ? 'مرات' : 'مرة'}`}. شفتوا ${n} من 3 نهايات.</p></div><button data-fin style="width:100%">نوّروا البيت</button>`, 'dk'); p.addEventListener('click', ev => { ev.stopPropagation(); if (ev.target.closest('[data-fin]')) { N.over('done'); } }, true);
+    const p = hud.page(`<div style="text-align:center"><p class="mut" style="margin:0">النهاية</p><h4 style="font-size:26px;margin:0 0 6px">${Z.t}</h4><p>${Z.f}</p>${e === 1 || s.docs?.sister ? `<p class="mut"><b>أخت نعمة كتبت:</b> ${sis.a} ${sis.b}<br>${sis.end}</p>` : ''}<p class="mut">${!s.caps ? 'ممسكتش حد فيكم ولا مرة' : s.caps === 1 ? 'مسكتكم مرة واحدة' : s.caps === 2 ? 'مسكتكم مرتين' : `مسكتكم ${s.caps} ${s.caps < 11 ? 'مرات' : 'مرة'}`}. شفتوا ${n} من 4 نهايات.</p>${N.duo ? N.duo.after() : ''}<p class="mut" style="margin-top:14px">في صفحة جديدة اتكتبت في الدفتر:</p><p>${TX.SEC[nS - 1]}</p></div><button data-fin style="width:100%">نوّروا البيت</button>`, 'dk'); p.addEventListener('click', ev => { ev.stopPropagation(); if (ev.target.closest('[data-fin]')) { N.over('done'); } }, true);
   }
 
   /* ---------- المطر بره الباب (بيبان لما الباب يتفتح أو تبقوا بره) ---------- */
   let wet = null; function rainTick(dt) {
-    const o = N.outside ? 2 : map.doors.front.a > .03 && !N.wingOpen() ? 1 : 0; if (!o) { if (wet) wet.visible = false; return; }
+    const o = N.outside ? 2 : map.doors.front.a > .03 && (!N.wingOpen() || (N.duo && N.duo.cho)) ? 1 : 0; if (!o) { if (wet) wet.visible = false; return; }
     if (!wet) { const n = 260, a = new Float32Array(n * 6), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3)); wet = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: '#9fb4d0', transparent: true, opacity: .2, depthWrite: false })); wet.frustumCulled = false; wet.p = Array.from({ length: n }, () => [Math.random(), Math.random() * 4.2, Math.random()]); map.grp.add(wet); }
     wet.visible = true; const a = wet.geometry.attributes.position.array, x0 = o === 2 ? -8.6 : -7.5, w = o === 2 ? 5.4 : 7, z0 = o === 2 ? 6.75 : 7.6, d = o === 2 ? 1.7 : 5;
     wet.p.forEach((q, i) => { q[1] -= 9.5 * dt; if (q[1] < 0) { q[1] += 4.2; q[0] = Math.random(); q[2] = Math.random(); } const x = x0 + q[0] * w, z = z0 + q[2] * d, k = i * 6; a[k] = x; a[k + 1] = q[1]; a[k + 2] = z; a[k + 3] = x + .025; a[k + 4] = q[1] + .22; a[k + 5] = z; }); wet.geometry.attributes.position.needsUpdate = true;
@@ -274,7 +280,7 @@ export function makePlay(N) {
   }
   function reveal() { const s = S(); prop.setTable(!!s.tset); view.lamps = s.dark ? 0 : 1; syncDoors(true); if (!N.wingOpen()) for (const k of ['baby']) map.snap(k, 0); map.doors.front.hard = map.doors.baby.hard = !N.wingOpen(); map.doors.front.hard = true; }
   // من غير عنوان ولا فصل: سواد وصوت بس
-  async function dusk(c) { hud.say(''); await hud.fade(1, .01); const w = ms => new Promise(r => N.after(ms, r)); if (c === 1) { await w(2600); return; } snd.ear('nBreath', -.6, .9); await w(1500); snd.my(c === 2 ? 'nChime' : 'nWh', .6); await w(1900); }
+  async function dusk(c) { hud.say(''); await hud.fade(1, .01); N.odd && N.odd.warm(); const w = ms => new Promise(r => N.after(ms, r)); if (c === 1) { await w(2600); return; } snd.ear('nBreath', -.6, .9); await w(1500); snd.my(c === 2 ? 'nChime' : 'nWh', .6); await w(1900); }
   const shut = () => { N.after(1500, () => { snd.my('coSlam', .9); view.shake = .4; }); N.after(2150, () => { snd.my('nUnlock', .8); }); };
   let begun = false, chNow = 0;
   async function begin() {
@@ -289,7 +295,7 @@ export function makePlay(N) {
   function tips() { if (ctx.store.get('ntTip2', 0)) return; ctx.store.set('ntTip2', 1); N.after(1200, () => hud.say(g('دوس على أي حاجة عليها نقطة وفضل دايس. ولو عايز الدفتر، بص لتحت: في جيبك', 'دوسي على أي حاجة عليها نقطة وفضلي دايسة. ولو عايزة الدفتر، بصي لتحت: في جيبك'), 7000)); }
   async function nextCh() {
     const c = ch(); if (c === chNow) return; chNow = c; hud.close(); hud.press(0); N.stuck = true; ctx.busy(true); await hud.fade(1, 1.2); if (N.dead) return; reveal(); spawn(c); prop.ruler.visible = true; await dusk(c); N.stuck = false; ctx.busy(false); hud.fade(0, 1.8);
-    if (N.host()) ctx.net.set('nightSave/ch', c); if (c === 3) shut();
+    if (N.host()) ctx.net.set('nightSave/ch', c); if (c === 3) { shut(); N.after(9000, () => { if (N.host()) { secAdd(); N.set('s3', 1); } }); }
   }
 
   /* ---------- صاحب الليلة بيمشّي القصة ---------- */
@@ -376,7 +382,7 @@ export function makePlay(N) {
   /* ---------- كل لقطة ---------- */
   const my = N.my || (N.my = {}); let stam = 1, steam = 0, stmN = null, mirM = null;
   // حبيبك على الكرسي أو مستخبي: بنحطه في مكانه بالظبط
-  function mateSeat() { const m = N.mate(); if (!m || !I.table) return; const c = m.char, s = S(), cp = s.cap && s.cap[m.uid], w = !!((cp && cp.k === 'tb2' && N.now() - cp.t > 2300) || (s.sit && s.sit[m.uid])); if (w) { if (!c.pose || !c._nt) { const q = seat(0); c.path = []; c.place(q.ax, q.az, q.ry); c.setPose('sit', q); c._nt = 1; } } else if (c._nt) { c._nt = 0; if (c.pose) c.clearPose(); c.mode = 'idle'; } }
+  function mateSeat() { const m = N.mate(); if (!m || !I.table) return; const c = m.char; if (N.mateAt) { const q = N.mateAt; if (c.pose) c.clearPose(); c._nt = 0; c.path = []; c.mode = 'idle'; c.place(q[0], q[1], q[2]); return; } const s = S(), cp = s.cap && s.cap[m.uid], w = !!((cp && cp.k === 'tb2' && N.now() - cp.t > 2300) || (s.sit && s.sit[m.uid])); if (w) { if (!c.pose || !c._nt) { const q = seat(0); c.path = []; c.place(q.ax, q.az, q.ry); c.setPose('sit', q); c._nt = 1; } } else if (c._nt) { c._nt = 0; if (c.pose) c.clearPose(); c.mode = 'idle'; } }
   function tick(dt) {
     const s = S(); if (!begun || !s.ch) return; mateSeat(); me.root.visible = !(N.hide || (N.cap && N.cap !== 'tb2' && !N.stuck)); if (N.host()) flow(dt);
     // النور قبل ما يقطع
@@ -413,7 +419,7 @@ export function makePlay(N) {
     // اختيار الزرار
     if ((scanT -= dt) <= 0) { scanT = .09; nowA = acts.filter(a => { try { return a.when(); } catch { return false; } }); }
     let b = null, bs = 9; if (!ending) for (const a of nowA) { if (a.any && !a.p) { const w = 1 + (a.w || 0); if (w < bs) { bs = w; b = a; } continue; } let q; try { q = typeof a.p === 'function' ? a.p() : a.p; } catch { continue; } const dx = q[0] - me.pos.x, dz = q[2] - me.pos.z, d = Math.hypot(dx, dz); if (d > a.r + (a === sel ? .15 : 0)) continue; const an = view.angTo(q[0], q[1], q[2]); if (!a.any && an > (d < .75 ? 1.15 : .62) + (a === sel ? .12 : 0)) continue; if (!a.thru && !a.any && !map.clear(me.pos.x, me.pos.z, q[0], q[2]) && d > .5) continue; const w = an + d * .14 + (a.w || 0) - (a === sel ? .08 : 0) - (a === sel && hud.held ? 5 : 0); if (w < bs) { bs = w; b = a; } }
-    sel = b; if (b) { b.keepOn = typeof b.keep === 'function' ? b.keep() : b.keep; hud.target(wrapA(b), b.label()); const H = window.__vh || innerHeight, land = innerWidth > H, sb = land ? 60 : 84; if (b.p) { const q = typeof b.p === 'function' ? b.p() : b.p, o = view.project(q[0], q[1], q[2]), jx = land ? 210 : 190, jy = H - (land ? 190 : 215); let x = o.ok ? o.x : innerWidth / 2, y = o.ok ? o.y : H * .6; y = clamp(y, 74, H - sb); x = clamp(x, y > jy ? Math.min(jx, innerWidth - 120) : 52, innerWidth - 52); hud.spot(x, y); } else hud.spot(land ? innerWidth * .62 : innerWidth * .62, H * (land ? .66 : .7)); } else hud.target(null);
+    sel = b; if (b) { b.keepOn = typeof b.keep === 'function' ? b.keep() : b.keep; hud.target(wrapA(b), b.label()); const H = window.__vh || innerHeight, land = innerWidth > H, sb = land ? 60 : 84; if (b.p) { const q = typeof b.p === 'function' ? b.p() : b.p, o = view.project(q[0], q[1], q[2]), jx = land ? 210 : 190, jy = H - (land ? 190 : 215); let x = o.ok ? o.x : innerWidth / 2, y = o.ok ? o.y : H * .6; y = clamp(y, 74, H - sb); x = clamp(x, y > jy ? Math.min(jx, innerWidth - 120) : 52, innerWidth - 52); hud.spot(x, y); } else if (b.mid) hud.spot(innerWidth / 2, H * .47); else hud.spot(land ? innerWidth * .62 : innerWidth * .62, H * (land ? .66 : .7)); } else hud.target(null);
     E.lt.classList.toggle('hide', !N.hasFl() || !!N.cap); if (N.hasFl() && view.torch.visible) { const t = view.project(view.torch.position.x, view.torch.position.y, view.torch.position.z), H = window.__vh || innerHeight; E.lt.style.transform = `translate(${clamp(t.x, innerWidth * .58, innerWidth - 50).toFixed(0)}px,${clamp(t.y, H * .5, H - 56).toFixed(0)}px)`; } if (N.ears && E.er._on !== N.ears.on) E.er.classList.toggle('on', E.er._on = N.ears.on); const u = ctx.unread(); E.ch.querySelector('i').classList.toggle('hide', !u); if (u > uW) { snd.my('nBuzz', .5); try { navigator.vibrate && navigator.vibrate([60, 70, 60]); } catch { } pkT = 5; } uW = u; pkT = Math.max(0, pkT - dt); hud.pocket(!hud.pg && !N.stuck && !ending && (view.pitch < -.72 || pkT > 0 || (N.hide && view.pitch < -.5)));
   }
   let uW = 0, pkT = 0; const wr = new Map(), wrapA = a => { let w = wr.get(a); if (!w) { w = { run: () => a.run(), start: a.start, stop: a.stop, during: a.during, holdT: a.holdT ? () => a.holdT() : null, get hold() { return a.hold ? Math.max(.28, a.hold) : 0; }, get lb() { return a.p ? 1.6 : .5; }, get keep() { return a.keepOn; } }; wr.set(a, w); } return w; };
@@ -425,7 +431,7 @@ export function makePlay(N) {
   const kd = e => { if (e.target.tagName === 'INPUT' || e.repeat) return; if (e.code === 'KeyE') hud.press(1); if (e.code === 'KeyF') toggle(); if (e.code === 'KeyQ' && N.hide) brDn(e); }, ku = e => { if (e.code === 'KeyE') hud.press(0); if (e.code === 'KeyQ') brUp(); }; addEventListener('keydown', kd); addEventListener('keyup', ku);
 
   return {
-    begin, tick, late, onEv, onS, goal, room3, aims, mark, helpKey, book, acts, dbg: { code, knocks, perm, clk, mirK, codeA, codeB, flIn, batIn, drawers, spots, finish, hide, unhide, toCh, sit, get steam() { return steam; }, LET, get mirK() { return mirK; }, again, get sel() { return sel; }, get nowA() { return nowA; } },
+    add: A, letters: () => LET.filter(got).length, begin, tick, late, onEv, onS, goal, room3, aims, mark, helpKey, book, acts, dbg: { code, knocks, perm, clk, mirK, codeA, codeB, flIn, batIn, drawers, spots, finish, hide, unhide, toCh, sit, get steam() { return steam; }, LET, get mirK() { return mirK; }, again, get sel() { return sel; }, get nowA() { return nowA; } },
     speed: () => { if (N.cap || N.hide || N.stuck || my.h) return 0; const i = ctx.input(), full = Math.hypot(i.x, i.y) > .92; return (full && !tired ? 1 : .8) / (ctx.hungerMul() || 1); },
     adopt() { capT = 0; act2 = 0; wake = 0; if (lady.W.m === 'act') { lady.W.ps = null; if (!S().end) startWalkSoon(); } },
     dispose() { document.body.classList.remove('ntend'); ctx.loopOff('nt_sw3', .1); if (wet) { wet.removeFromParent(); wet.geometry.dispose(); wet.material.dispose(); wet = null; } me.root.visible = true; { const p = ctx.partner(); if (p && p.char._nt) { p.char._nt = 0; if (p.char.pose) p.char.clearPose(); } } removeEventListener('keydown', kd); removeEventListener('keyup', ku); if (saf) safia(false); if (I.wardrobe && I.wardrobe.obj.userData.doors) I.wardrobe.obj.userData.doors.forEach(d => { d.p.rotation.y = 0; }); ctx.busy(false); },

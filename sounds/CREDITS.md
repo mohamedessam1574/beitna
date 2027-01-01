@@ -60,6 +60,7 @@ Original, synthesized in code for this game, except these, which start from real
 - Her voice (n_wh1 to n_wh3, n_breath1, n_breath2, n_hum, n_sob, n_scream, n_rasp): made from the LJ Speech dataset by Keith Ito, https://keithito.com/LJ-Speech-Dataset/ (public domain). The words are cut up and carry no meaning, and the lullaby is original.
 - Her steps (n_step1 to n_step3, n_run1, n_run2, n_dragf1, n_dragf2): footsteps from "100 CC0 SFX #2" by rubberduck (CC0), and footsteps and cloth by Kenney, www.kenney.nl (CC0).
 - n_neck: Jan Schupke, public domain sound effects (CC0).
+- n_ring, n_hook, n_flash, n_puff (the old telephone, the camera flash, the candle going out): made from scratch for this game. n_line (the voice on the telephone): made from scratch over our own n_breath and n_wh files listed above.
 
 ## v_*.m4a (character voices)
 Short spoken lines for the characters, generated with Google Gemini text-to-speech for this game. No real person's voice was recorded.

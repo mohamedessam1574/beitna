@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { soles } from './sole.js?v=260';
-import { addBody } from './bodies.js?v=260';
+import { soles } from './sole.js?v=261';
+import { addBody } from './bodies.js?v=261';
 
 export const SKIN = ['#f6d7bf', '#e9bf98', '#d4a07a', '#b07a52', '#7d5236'];
 export const HAIR = ['#1f1a17', '#4a2f1e', '#8a5a33', '#c99a5b', '#a3341f', '#e8e0d0'];

@@ -1,7 +1,7 @@
 // 🦴 جسمين بحركة واحدة (نسخة 202): الأدوات اللي الحضن ومسك الإيد والسلو والهزار ماشيين عليها.
 // كل حركة بتقول الجسم فين والوزن على أنهي رجل والإيد لامسة إيه، وهنا بتتحوّل لعضم: خطوات بجد مش زحلقة، وضهر بيميل من كذا فقرة، وكف على وش الجسم نفسه.
 import * as THREE from 'three';
-import { B, plantFoot, footH, inBody } from './body.js?v=260';
+import { B, plantFoot, footH, inBody } from './body.js?v=261';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion();
 export const UP = V(0, 1, 0);

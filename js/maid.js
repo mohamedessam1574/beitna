@@ -5,14 +5,14 @@
 // اللي بيحرّكها جهاز واحد بس وبيبعت خطوتها في 'maidai' (كل حركة من وقت بدايتها)، والتاني بيمشّيها نفس المشوار. ولو قفل، التاني بيكمّل:
 // شغل النهارده متسجل في maid2/day فمحدش بيعيده. الحركات في maidact.js والكلام في maidtalk.js.
 import * as THREE from 'three';
-import { didHouse, HOUSE } from './sim.js?v=258';
-import { face } from './face.js?v=258';
-import { voiceLevel } from './audio.js?v=258';
-import { DISHES } from './kitchen.js?v=258';
-import { initMaidAct, HOOK } from './maidact.js?v=258';
-import { initMaidTalk } from './maidtalk.js?v=258';
-import { hear } from './aitalk.js?v=258';
-import * as CH from './maidchore.js?v=258';
+import { didHouse, HOUSE } from './sim.js?v=259';
+import { face } from './face.js?v=259';
+import { voiceLevel } from './audio.js?v=259';
+import { DISHES } from './kitchen.js?v=259';
+import { initMaidAct, HOOK } from './maidact.js?v=259';
+import { initMaidTalk } from './maidtalk.js?v=259';
+import { hear } from './aitalk.js?v=259';
+import * as CH from './maidchore.js?v=259';
 
 const NAME = 'دادة سعاد';
 const DAY_PRICE = 80, MONTH_PRICE = 1500;

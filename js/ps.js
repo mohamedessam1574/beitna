@@ -1,7 +1,7 @@
 // 🎮 بلايستيشن بيت الحبايب (نسخة 224): الماتش والسباق بتوع جهاز الألعاب، بيتلعبوا قاعدين على الكنبة والدراع في الإيد، والشاشة شغالة قدام اللي بيتفرج.
 //   play = نفس شكل لعب الشلة (js/hub.js)، والكود التقيل بينزل أول ما حد يفتح الجهاز بس (js/pslive.js)
 import * as THREE from 'three';
-import { UP, S as S1, clamp, fwd, left, at, spine, head, arm, faceSet, faceOff } from './duorig.js?v=258';
+import { UP, S as S1, clamp, fwd, left, at, spine, head, arm, faceSet, faceOff } from './duorig.js?v=259';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), wait = ms => new Promise(r => setTimeout(r, ms));
 const TV = new Set(['ball', 'ballt', 'race']);
 export const psLive = (v, on, now) => !!(v && v.st === 'on' && TV.has(v.type) && now - (v.t || 0) < 30 * 60e3 && Object.keys(v.p || {}).some(on));
@@ -23,7 +23,7 @@ function padMesh() {
 export function initPS(ctx) {
   const { net, world, toast, scene } = ctx, uid = () => net.uid, now = () => net.now(); let P = null, hub = null, ld = null, cl = 0;
   const on = u => u === uid() || !!ctx.mateBy(u), live = () => psLive(P, on, now()), mineOn = () => live() && !!P.p[uid()];
-  const load = () => hub ? Promise.resolve(hub) : ld || (ld = (window.__lazy ? window.__lazy('pslive') : import('./pslive.js?v=258')).then(m => (hub = m.open({ ...ctx, net, world, duo: 1, sitTV, tvIs: () => ctx.tvIs(), onEnd, hs: () => ({ prep() { } }), putConsole() { }, cupSpot: () => V(), oldGames() { } }))).catch(e => { ld = null; throw e; }));
+  const load = () => hub ? Promise.resolve(hub) : ld || (ld = (window.__lazy ? window.__lazy('pslive') : import('./pslive.js?v=259')).then(m => (hub = m.open({ ...ctx, net, world, duo: 1, sitTV, tvIs: () => ctx.tvIs(), onEnd, hs: () => ({ prep() { } }), putConsole() { }, cupSpot: () => V(), oldGames() { } }))).catch(e => { ld = null; throw e; }));
   net.on('play', v => {
     const was = P; P = v || null; if (P && !hub && ctx.place() === 'home' && (P.st === 'lobby' || P.st === 'on') && now() - (P.t || 0) < 30 * 60e3) load().catch(e => console.warn('ps', e));
     if (P && P.st === 'on' && !(was && was.st === 'on' && was.t === P.t) && P.p && P.p[uid()]) ctx.tvOn();

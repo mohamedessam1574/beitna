@@ -1,7 +1,7 @@
 // 🐾 جسم اللي بيلعب استغماية (نسخة 258): بيوطّي ويتسحّب، بيتلم على نفسه تحت السفرة، بيفتح بإيديه، وبيمسك ويتمسك.
 // كله بيتحسب فوق الحركة العادية بعد ما الشخصية تتحدّث، فالقدم بتفضل على الأرض والركب بتتني لوحدها.
 import * as THREE from 'three';
-import { B, plantFoot, footH, restHands } from './body.js?v=258';
+import { B, plantFoot, footH, restHands } from './body.js?v=259';
 
 const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp;
 export const sm = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };

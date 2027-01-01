@@ -4,7 +4,7 @@ import { initCull } from './cull.js?v=260';
 import { makeFlash } from './flash.js?v=260';
 import { initNight } from './nightgate.js?v=260';
 import { VLight as NVLight } from './lights.js?v=260';
-import { makeMirror as nvMirror } from './mirror.js?v=260';
+import { makeMirror as nvMirror, screenTarget, screenMat } from './mirror.js?v=260';
 import { NIGHT_GAR } from './garments.js?v=260';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { roomEnv } from './env.js?v=260';
@@ -823,7 +823,7 @@ function enter(code, isNew) {
   });
   if (params.has('shoptest') && params.has('local')) setTimeout(() => import('./shoptest.js?v=' + Date.now()).then(m => m.run({ shop, kitchen, world, me: () => me, state: () => state, useItem, others, Character, makeTag, scene, net, $, eco: () => eco, owned: () => owned, emote })), 2500);
   if (params.has('tagtest') && params.has('local')) setTimeout(() => import('./tagtest.js?v=' + Date.now()).then(m => m.run({ me: () => me, camera, controls, world, net, headUp: () => headUp, gift: { tooSoon: giftTooSoon } })), 2500);
-  if (params.has('rig') && params.has('local')) window.__g = { K, apart, garage, get chores() { return chores; }, get wishes() { return wishes; }, get live() { return liveApi; }, get trip() { return trip; }, startRace, get race() { return raceD; }, lift, THREE, scene, camera, controls, renderer, world, net, others, payAnim, Character, makeTag, useItem, walkTo, sitAt, goIdle, emote, onEvent, onPlayers, applyRemote, startTrip, dests, me: () => me, state: () => state, grid: () => grid, enterPlace: p => enterPlace(p), setFollow: v => { follow = v; }, get cam3() { return cam3; }, setCam: v => setCam(v), tap: (x, y) => tap(x, y, true), joy, startRain: () => startRain(), profile, setTV, get batch() { return batch; }, get api() { return { duel, ps, versus, real, real2, kitchen, couple, bath, baby: babyApi, sleep: sleepApi, toilet: toiletApi, rooms, life: lifeApi, fun, prank, story, thief, guests, shop, pillow, doors, fire: fireApi, hunger: hungerApi, cat: catA, dog: dogA, tv: tvApi, drive: () => drive, ensureDrive: () => ensureDrive(), daily: dailyApi }; } };   // تجربة الحركات (rig) على الجهاز بس
+  if (params.has('rig') && params.has('local')) window.__g = { K, get night() { return night; }, apart, garage, get chores() { return chores; }, get wishes() { return wishes; }, get live() { return liveApi; }, get trip() { return trip; }, startRace, get race() { return raceD; }, lift, THREE, scene, camera, controls, renderer, world, net, others, payAnim, Character, makeTag, useItem, walkTo, sitAt, goIdle, emote, onEvent, onPlayers, applyRemote, startTrip, dests, me: () => me, state: () => state, grid: () => grid, enterPlace: p => enterPlace(p), setFollow: v => { follow = v; }, get cam3() { return cam3; }, setCam: v => setCam(v), tap: (x, y) => tap(x, y, true), joy, startRain: () => startRain(), profile, setTV, get batch() { return batch; }, get api() { return { duel, ps, versus, real, real2, kitchen, couple, bath, baby: babyApi, sleep: sleepApi, toilet: toiletApi, rooms, life: lifeApi, fun, prank, story, thief, guests, shop, pillow, doors, fire: fireApi, hunger: hungerApi, cat: catA, dog: dogA, tv: tvApi, drive: () => drive, ensureDrive: () => ensureDrive(), daily: dailyApi }; } };   // تجربة الحركات (rig) على الجهاز بس
   if (params.has('cattest') && params.has('local')) window.__t = { life: () => lifeApi, onPlayers, grid: () => grid, setPlace: p => setWorkPlace(p), state: () => state, onEvent: ev => onEvent(ev), cat: () => catA(), dog: () => dogA(), guests: () => guests, me: () => me, world, net, useItem, walkTo, others, Character, makeTag, scene, camera, controls, shop: () => shop, thief: () => thief, THREE, setFollow: v => { follow = v; } };
   if (params.has('errtest') && params.has('local')) setTimeout(() => import('./errtest.js?v=' + Date.now()).then(m => m.run({ me: () => me, camera: () => camera, target: () => controls.target, headUp: () => headUp, tagOver: () => tagOver, setHeadUp: v => { headUp = v; }, cat: () => catApi && catApi.obj(), THREE, useCat: id => useCat({ id }), catApi: () => catApi })), 1500);
   if (params.has('lighttest') && params.has('local')) setTimeout(() => import('./lighttest.js?v=' + Date.now()).then(m => m.run({
@@ -2391,7 +2391,7 @@ function nightOut() {
 }
 function nightCtx() {
   return {
-    THREE, scene, camera, controls, canvas, renderer, sun, hemi, moon, world, lights, isMobile, Character, OUTFITS, GAR: NIGHT_GAR, makeMirror: nvMirror, baby: () => babyApi && babyApi.info, hungerMul: () => (hungerApi ? hungerApi.mul() : 1), VLight: NVLight, makeFlash, store, $, toast, sfx, modal, loopOn, loopOff, loopSet, set3D, addSounds, preSounds, reward, loadGLB, resize, voice: () => voiceApi,
+    THREE, scene, camera, controls, canvas, renderer, sun, hemi, moon, world, lights, isMobile, Character, OUTFITS, GAR: NIGHT_GAR, makeMirror: nvMirror, screenTarget, screenMat, baby: () => babyApi && babyApi.info, hungerMul: () => (hungerApi ? hungerApi.mul() : 1), VLight: NVLight, makeFlash, store, $, toast, sfx, modal, loopOn, loopOff, loopSet, set3D, addSounds, preSounds, reward, loadGLB, resize, voice: () => voiceApi,
     ears: { audioCtx, dbg: audioDbg, liveMode, live: () => liveApi },
     get net() { return net; }, me: () => me, partner: () => partner(), others: () => others, inGame: () => inGame, place: () => place, myName: () => profile.name, myG: () => profile.g, doors: () => doors, input: () => venueCtx.input(), keys: () => keys,
     busy: v => { busy = v; }, publish: o => publish(o), goIdle: () => goIdle(), setShine: k => gfx.setShine(k), slow: () => lag30 || shadowOff, esc, unread: () => unread, openChat: () => $('btnChat').click(),
@@ -3025,6 +3025,7 @@ function tap(x, y, touch) {
     if (!shown(h.object) && !tvSpot(h.object)) continue;
     const id = h.object.userData.item;
     if (lift && lift.on) { if (id) lift.tap(id, x, y); return; }
+    if (id === 'ntTr') { night && night.tapTrace(); return; }
     if (id === 'roach') { prank && prank.squash(); return; }
     if (id === 'mate') { if (K.fr) { let r = h.object; while (r && r.userData.pick !== 'mate') r = r.parent; for (const [u, o] of others) if (o.char.root === r && u !== focusU) { focusU = u; kitchen && kitchen.refresh(); } } const pm = partnerHere(); if (pm) showName(pm.char); const it = place === 'home' && world.items.mate; if (it && it.actions.length) { showMenu(it, x, y); return; } continue; }
     if (id && curItems()[id]) {

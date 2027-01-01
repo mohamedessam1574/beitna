@@ -16,7 +16,7 @@ export function makeGuide(N) {
   const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _p = new THREE.Vector3(), _y = new THREE.Vector3(0, 1, 0); let trail = [], tT = 0, tA = 0;
   function walkTo(p) {
     const r = lady.route(me.pos.x, me.pos.z, p[0], p[2]); if (!r || r.length < 2) return false; trail = []; let d0 = -1.0, i = 0, side = 1;
-    for (let k = 1; k < r.length && trail.length < MAX; k++) { const [ax, az] = r[k - 1], [bx, bz] = r[k], L = Math.hypot(bx - ax, bz - az) || 1e-6, ry = Math.atan2(bx - ax, bz - az); let u = 0; while (u < L) { const s = Math.min(L - u, .05); u += s; d0 += s; if (d0 >= .36) { d0 = 0; const x = ax + (bx - ax) * u / L, z = az + (bz - az) * u / L; trail.push({ x: x + Math.cos(ry) * .085 * side, z: z - Math.sin(ry) * .085 * side, ry: ry + PI + side * .07, m: side < 0 }); side = -side; if (trail.length >= MAX) break; } } i++; }
+    for (let k = 1; k < r.length && trail.length < MAX; k++) { const [ax, az] = r[k - 1], [bx, bz] = r[k], L = Math.hypot(bx - ax, bz - az) || 1e-6, ry = Math.atan2(bx - ax, bz - az); let u = 0; while (u < L) { const s = Math.min(L - u, .05); u += s; d0 += s; if (d0 >= .36) { d0 = 0; const x = ax + (bx - ax) * u / L, z = az + (bz - az) * u / L; trail.push({ x: x + Math.cos(ry) * .085 * side, z: z - Math.sin(ry) * .085 * side, ry: ry + PI + side * .07, m: side > 0 }); side = -side; if (trail.length >= MAX) break; } } i++; }
     if (trail.length < 3) return false; feet.count = 0; tT = 0; tA = 1; return true;
   }
   function trailTick(dt) {

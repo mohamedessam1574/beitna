@@ -18,7 +18,7 @@ body.night #hud{display:block!important;z-index:31}body.night #view{touch-action
 #nt .hv.bh{background:linear-gradient(0deg,rgba(5,4,3,.97) 0 20%,transparent 34%)}
 #nt .fd{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
 #nt .x,#nt .tr{z-index:3}#nt .x{position:absolute;width:auto;height:auto;white-space:nowrap;display:block;top:calc(env(safe-area-inset-top) + 10px);left:calc(env(safe-area-inset-left) + 10px);background:rgba(12,9,8,.42);border-radius:20px;padding:9px 14px;font-size:14px;font-weight:700;opacity:.62}
-#nt .tr{position:absolute;top:auto;right:auto;left:50%;bottom:calc(env(safe-area-inset-bottom) + 27vh);transform:translateX(-50%);display:flex;gap:26px;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}#nt .tr.on{opacity:1;visibility:visible}
+#nt .tr{position:absolute;top:auto;right:auto;left:50%;bottom:calc(env(safe-area-inset-bottom) + 37vh);transform:translateX(-50%);display:flex;gap:18px;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}#nt .tr.on{opacity:1;visibility:visible}
 #nt .ib{position:relative;width:54px;height:54px;border-radius:50%;background:rgba(8,6,5,.5);display:grid;place-items:center;color:#d9cdb6}#nt .ib svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #nt .er.on .sl{display:none}#nt .er.on{color:#d9b36a}
 #nt .ib i{position:absolute;top:2px;right:2px;width:10px;height:10px;border-radius:50%;background:#d9a441}
@@ -29,6 +29,9 @@ body.night #hud{display:block!important;z-index:31}body.night #view{touch-action
 #nt .act svg{position:absolute;left:28px;top:28px;width:60px;height:60px;transform:rotate(-90deg);pointer-events:none}#nt .act circle{fill:none;stroke:#f1d79c;stroke-width:4;stroke-dasharray:0 400}
 #nt .act span{position:absolute;left:50%;top:86px;transform:translateX(-50%);white-space:nowrap;font-size:14px;font-weight:700;color:#d9cdb6;text-shadow:0 1px 3px #000,0 0 9px #000;opacity:0;transition:opacity .7s;pointer-events:none}#nt .act.lab span{opacity:.86}
 #nt .ntl{position:absolute;left:0;top:0;width:120px;height:140px;margin:-70px 0 0 -60px;background:none}
+#nt .vf{position:absolute;inset:16% 9% 24%;opacity:0;transition:opacity .3s}#nt .vf.on{opacity:.75}#nt .vf i{position:absolute;width:34px;height:34px;border:2px solid #d9cdb6}#nt .vf i:nth-child(1){top:0;left:0;border-width:2px 0 0 2px}#nt .vf i:nth-child(2){top:0;right:0;border-width:2px 2px 0 0}#nt .vf i:nth-child(3){bottom:0;left:0;border-width:0 0 2px 2px}#nt .vf i:nth-child(4){bottom:0;right:0;border-width:0 2px 2px 0}
+#nt .wf{position:absolute;inset:0;background:#fff8ea;opacity:0}
+#ntp .pl{background:#e9e2cf;padding:16px 16px 10px;width:min(86vw,340px);overflow:hidden}#ntp .pl img{display:block;width:100%;max-height:70vh;object-fit:contain;background:#15110d}#ntp .pl small{display:block;text-align:center;direction:ltr;letter-spacing:5px;font-size:10px;color:#6d5636;padding-top:8px;line-height:1.4}@media (max-height:480px){#ntp .pl{width:calc(70vh*1.25 + 32px)}}#nt.shc .tr{opacity:0!important;pointer-events:none}@keyframes ntdev{from{filter:brightness(.08) contrast(.6) sepia(1)}to{filter:none}}
 #nt .br{position:absolute;right:calc(env(safe-area-inset-right) + 14px);bottom:calc(env(safe-area-inset-bottom) + 96px);width:120px;height:96px;background:none;font-size:15px!important;font-weight:700!important;color:#b9c9cf;text-shadow:0 1px 3px #000,0 0 9px #000}#nt .br u{position:absolute;left:18px;right:18px;bottom:22px;height:2px;border-radius:2px;background:rgba(185,215,226,.75);transform-origin:right}
 #nt .sb{z-index:2}#nt .pf{position:absolute;left:50%;top:36%;width:min(58vw,40vh);aspect-ratio:4/5;transform:translate(-50%,-50%);background:url(textures/nt_ph.webp?v=1) 0 0/800% 100%;box-shadow:0 0 0 9px #2a1a10,0 0 0 11px #8b6a30,0 0 90px 20px #000;opacity:0;transition:opacity 2.4s,transform 9s ease-out;z-index:1}#nt .pf.on{opacity:.92;transform:translate(-50%,-50%) scale(1.22)}
 body.night #joy{opacity:.38}
@@ -41,7 +44,7 @@ body.ntend #joy,body.ntend #nt .ntl,body.ntend #nt .tr,body.ntend #nt .act{displ
 #ntp button{font:700 16px Cairo,system-ui,sans-serif;border:0;border-radius:12px;padding:11px 16px;background:#4a2f1a;color:#f3e6c8;margin:4px 0 0 8px}#ntp .dk{background:#191412;color:#e9dfcd;box-shadow:0 18px 60px #000}#ntp .dk h4{color:#d9b36a}#ntp .dk .mut{color:#a99c86}
 #ntp .wh{display:flex;justify-content:center;gap:14px;direction:ltr;margin:8px 0 14px}#ntp .wh div{display:grid;gap:4px;text-align:center}#ntp .wh button{margin:0;padding:8px 20px;background:#3a2a1c}#ntp .wh b{display:block;box-sizing:border-box;width:auto;min-width:76px;white-space:nowrap;font-size:42px;line-height:1.2;background:#0c0907;color:#e8c988;border-radius:8px;padding:4px 16px}
 #ntp .rng{width:100%}
-@media (max-height:480px){#nt .sb{bottom:calc(env(safe-area-inset-bottom) + 22px);left:calc(env(safe-area-inset-left) + 180px);right:calc(env(safe-area-inset-right) + 150px);font-size:17px}#nt .br{bottom:calc(env(safe-area-inset-bottom) + 30px)}}
+@media (max-height:480px){#nt .tr{bottom:calc(env(safe-area-inset-bottom) + 27vh)}#nt .sb{bottom:calc(env(safe-area-inset-bottom) + 22px);left:calc(env(safe-area-inset-left) + 180px);right:calc(env(safe-area-inset-right) + 150px);font-size:17px}#nt .br{bottom:calc(env(safe-area-inset-bottom) + 30px)}}
 `;
 
 export function makeHud(N) {
@@ -49,10 +52,10 @@ export function makeHud(N) {
   const el = document.createElement('div'); el.id = 'nt';
   const ic = d => `<svg viewBox="0 0 24 24">${d}</svg>`;
   el.innerHTML = `<div class="vg"></div><div class="hv"></div><div class="sb"></div>
-    <button class="x">✕ اخرج</button><div class="tr"><button class="ib nb" aria-label="الدفتر">${ic('<path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6zM6 3v18M9.5 8h5M9.5 11.5h5"/>')}<i class="hide"></i></button><button class="ib ch" aria-label="الشات">${ic('<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.6h2"/>')}<i class="hide"></i></button><button class="ib er" aria-label="المايك">${ic('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/><path class="sl" d="M4 4l16 16"/>')}</button><button class="ib st" aria-label="النور">${ic('<circle cx="12" cy="12" r="3.6"/><path d="M12 3v2.4M12 18.6V21M3 12h2.4M18.6 12H21M5.6 5.6l1.7 1.7M16.7 16.7l1.7 1.7M18.4 5.6l-1.7 1.7M7.3 16.7l-1.7 1.7"/>')}</button></div>
+    <button class="x">✕ اخرج</button><div class="tr"><button class="ib nb" aria-label="الدفتر">${ic('<path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6zM6 3v18M9.5 8h5M9.5 11.5h5"/>')}<i class="hide"></i></button><button class="ib ch" aria-label="الشات">${ic('<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.6h2"/>')}<i class="hide"></i></button><button class="ib cm hide" aria-label="الكاميرا">${ic('<path d="M3.5 8h4l1.600-2.500h5.800L16.500 8h4v11h-17z"/><circle cx="12" cy="13" r="3.400"/>')}</button><button class="ib er" aria-label="المايك">${ic('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/><path class="sl" d="M4 4l16 16"/>')}</button><button class="ib st" aria-label="النور">${ic('<circle cx="12" cy="12" r="3.6"/><path d="M12 3v2.4M12 18.6V21M3 12h2.4M18.6 12H21M5.6 5.6l1.7 1.7M16.7 16.7l1.7 1.7M18.4 5.6l-1.7 1.7M7.3 16.7l-1.7 1.7"/>')}</button></div>
     <button class="ntl hide" aria-label="الكشاف"></button><button class="br hide">اكتم نفسك<u></u></button><button class="act"><svg viewBox="0 0 104 104"><circle cx="52" cy="52" r="48"/></svg><span></span></button><div class="fd"></div>`;
   document.body.appendChild(el); const q = s => el.querySelector(s);
-  const E = { vg: q('.vg'), hv: q('.hv'), tr: q('.tr'), sb: q('.sb'), x: q('.x'), nb: q('.nb'), ch: q('.ch'), st: q('.st'), er: q('.er'), lt: q('.ntl'), br: q('.br'), bu: q('.br u'), act: q('.act'), al: q('.act span'), ac: q('.act circle'), fd: q('.fd') };
+  const E = { vg: q('.vg'), hv: q('.hv'), tr: q('.tr'), sb: q('.sb'), x: q('.x'), nb: q('.nb'), ch: q('.ch'), st: q('.st'), er: q('.er'), cm: q('.cm'), lt: q('.ntl'), br: q('.br'), bu: q('.br u'), act: q('.act'), al: q('.act span'), ac: q('.act circle'), fd: q('.fd') };
   let sbT = 0, tgT = 0, fk = 0, fw = 0, fs = 1, held = false, hk = 0, cur = null, lbl = '', fr = 0;
   const S = {
     el, E, css: st, holdK: () => hk,
@@ -228,7 +231,12 @@ export function makeView(N) {
   V.beam = p => { if (!V.tip) return 9; _w.set(p.x - V.tip.x, 1.5 - V.tip.y, p.z - V.tip.z).normalize(); return Math.acos(clamp(_w.dot(V.dir), -1, 1)); };
   V.angTo = (x, y, z) => { _w.set(x - V.eye.x, y - V.eye.y, z - V.eye.z); const L = _w.length() || 1; return Math.acos(clamp(_w.dot(V.look) / L, -1, 1)); };
   V.project = (x, y, z) => { _w.set(x, y, z).project(camera); return { x: (_w.x * .5 + .5) * innerWidth, y: (-_w.y * .5 + .5) * (window.__vh || innerHeight), ok: _w.z < 1 }; };
-  V.candle = candle; V.flameM = flameM; V.torch = torch; V.headOf = headOf; V.turnBone = turnBone; V.eyeH = eyeH;
+  V.candle = candle; V.flameM = flameM; V.torch = torch; V.headOf = headOf; V.turnBone = turnBone; V.showHead = on => showHead(on || hOn);
+  // فلاش الكاميرا القديمة: نفس نور الكشاف بيتنقل للحظة اللقطة بس
+  let fW = null; V.flashFrom = (c, k = 70) => {
+    const q = ctx.scene.children.find(o => o.isSpotLight), sh = ctx.sun; if (!q) return; if (c) { fW = [q.position.clone(), q.target.position.clone(), q.color.clone(), q.intensity, q.distance, q.angle, q.penumbra, q.decay, sh.position.clone(), sh.target.position.clone()]; const d = V3(); c.getWorldDirection(d); q.position.copy(c.position).addScaledVector(d, .34).y += .08; q.target.position.copy(c.position).addScaledVector(d, 4); q.target.updateMatrixWorld(); q.updateMatrixWorld(); q.color.set('#ffffff'); q.intensity = k; q.distance = 13; q.angle = .95; q.penumbra = .75; q.decay = 1.15; flash.set(q.position, q.target.position, q.angle); sh.target.updateMatrixWorld(); sh.updateMatrixWorld(); renderer.shadowMap.needsUpdate = true; }
+    else if (fW) { q.position.copy(fW[0]); q.target.position.copy(fW[1]); q.color.copy(fW[2]); [q.intensity, q.distance, q.angle, q.penumbra, q.decay] = fW.slice(3, 8); sh.position.copy(fW[8]); sh.target.position.copy(fW[9]); q.target.updateMatrixWorld(); q.updateMatrixWorld(); sh.target.updateMatrixWorld(); sh.updateMatrixWorld(); renderer.shadowMap.needsUpdate = true; fW = null; }
+  };
   V.dispose = () => {
     canvas.removeEventListener('pointerdown', dn); canvas.removeEventListener('pointermove', mv); for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.removeEventListener(k, up);
     [fl, fl.target, bounce, aux, ...cand].forEach(free1); ctx.lights.drop && ctx.lights.drop([fl, bounce, aux, ...cand]); flash.off(); if (mir) { if (mir0) mir0.visible = true; mir.userData.mirror.rt.dispose(); } setBack(0); showHead(true); heads.forEach(([o, m0, m]) => { o.material = m0; m.dispose(); });

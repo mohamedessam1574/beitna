@@ -133,6 +133,8 @@ export function makeFear(N) {
     // وهي قريبة وبتدوّر: كلامها بيتسمع
     if (lady.W.m === 'walk' || lady.W.m === 'search') { if (N.ladyD < 5.5 && (wT -= dt) <= 0) { wT = rn(16, 34); snd.at('nWh', lady.C.root.position, .9, 9); line(); } }
   };
+  // ضلها في الصورة بس: الكاميرا القديمة بتشوفه وعينك لأ
+  F.shadow = o => { if (o) ghost({ mir: 1, hunch: .3, tilt: .35, dur: 4, ...o }); else if (G && G.mir) hide(); };
   F.dispose = () => { ctx.loopOff('nt_sw2', .1); if (K) fakeOff(0); G = null; };
   F.dbg = { DO, get G() { return G; }, get K() { return K; }, set T(v) { T = v; }, get T() { return T; }, used, blink };
   return F;

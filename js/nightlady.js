@@ -45,7 +45,7 @@ export function makeLady(N) {
   }
   // تشوف؟ على قد نوره وبعده واتجاه وشها
   function sees(p) {
-    if (p.hid || p.cap) return 0; const dx = p.x - W.x, dz = p.z - W.z, d = Math.hypot(dx, dz), a = Math.abs(wrap(Math.atan2(dx, dz) - W.ry)); const R = p.lit ? 8.5 : p.cn ? 5.6 : 3.1; if (d > R || (a > 1.05 && d > 1.1)) return 0; if (!map.clear(W.x, W.z, p.x, p.z)) return 0; return d < 1.3 ? 9 : clamp(1.5 - d / R, .3, 1.4) * (1 + lvl());
+    if (p.hid || p.cap || (N.safeU && N.safeU() === p.uid)) return 0; const dx = p.x - W.x, dz = p.z - W.z, d = Math.hypot(dx, dz), a = Math.abs(wrap(Math.atan2(dx, dz) - W.ry)); const R = p.lit ? 8.5 : p.cn ? 5.6 : 3.1; if (d > R || (a > 1.05 && d > 1.1)) return 0; if (!map.clear(W.x, W.z, p.x, p.z)) return 0; return d < 1.3 ? 9 : clamp(1.5 - d / R, .3, 1.4) * (1 + lvl());
   }
   const go = (m, o = {}) => { W.m = m; W.t = 0; W.lean = 0; path = null; repT = 0; doorW = 0; Object.assign(W, o); };
   // حد عمل صوت: (مكان، بُعد السمع)
@@ -124,7 +124,7 @@ export function makeLady(N) {
     }
     // اتزنقت؟
     if (W.sp > .2) { stuck = Math.hypot(W.x - lp.x, W.z - lp.z) < W.sp * dt * .2 ? stuck + dt : 0; if (stuck > 1.5) { path = null; stuck = 0; const q = G0.block ? G.nearestFree(W.x, W.z, 3) : null; if (q) { W.x = q[0]; W.z = q[1]; } } } lp = { x: W.x, z: W.z };
-    if (W.m !== 'chase' && cool <= 0) for (const p of P) if (!p.hid && !p.cap && D2(p, W) < .7 && map.clear(W.x, W.z, p.x, p.z)) { N.catchP(p.uid); return; }
+    if (W.m !== 'chase' && cool <= 0) for (const p of P) if (!p.hid && !p.cap && !(N.safeU && N.safeU() === p.uid) && D2(p, W) < .7 && map.clear(W.x, W.z, p.x, p.z)) { N.catchP(p.uid); return; }
   }
   const rd = v => +v.toFixed(2);
   let last = '', net = null, netT = 0;

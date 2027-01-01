@@ -129,14 +129,14 @@ export function makeMap(N) {
   /* ---------- شايف ولا مش شايف (حيطان وأبواب مقفولة) ---------- */
   const X = (ax, az, bx, bz, s) => { const o = (px, pz, qx, qz, rx, rz) => (qx - px) * (rz - pz) - (qz - pz) * (rx - px); return o(ax, az, bx, bz, s[0], s[1]) * o(ax, az, bx, bz, s[2], s[3]) < 0 && o(s[0], s[1], s[2], s[3], ax, az) * o(s[0], s[1], s[2], s[3], bx, bz) < 0; };
   const clear = (ax, az, bx, bz) => { for (const s of segs) if (X(ax, az, bx, bz, s)) return false; for (const k in doors) if (doors[k].a < .3 && X(ax, az, bx, bz, doors[k].seg)) return false; return true; };
-  const room = (x, z) => Math.abs(x) > 8 || Math.abs(z) > 6 ? 'out' : z >= 0 ? (x < 0 ? 'liv' : 'kit') : x < -1 ? 'bed' : x < 3 ? 'bath' : x < 4.72 ? 'sew' : x < 6.28 ? 'cor' : 'hus';
+  const room = (x, z) => api.odd && api.odd(x, z) ? 'odd' : Math.abs(x) > 8 || Math.abs(z) > 6 ? 'out' : z >= 0 ? (x < 0 ? 'liv' : 'kit') : x < -1 ? 'bed' : x < 3 ? 'bath' : x < 4.72 ? 'sew' : x < 6.28 ? 'cor' : 'hus';
   // أقرب مكان فاضي جنب نقطة
   const near = (x, z, r = 3) => G.freeAt(x, z) ? [x, z] : G.nearestFree(x, z, r) || [x, z];
 
   // الستارة اللي على شباك معين تتفتح
   const uncurtain = (x, z) => { const bx = new THREE.Box3(), c = new THREE.Vector3(); W.root.children.forEach(g => { if (g.isMesh || g.userData.batch) return; g.children.forEach(o => { if (!o.isMesh || !o.visible) return; bx.setFromObject(o); bx.getCenter(c); if (Math.abs(c.x - x) < .8 && Math.abs(c.z - z) < .26 && Math.abs(c.z - z) > .06 && c.y > 1 && bx.max.z - bx.min.z < .1) { hid.push(o); o.visible = false; } }); }); };
 
-  return {
+  const api = {
     uncurtain, grp, wing, grid: G, doors, stepDoors, setDoor, snap, lock, clear, cross: X, room, near, box, cyl, sph, lathe, M, T, local, segs, tex, own, cvs, std, I, D, WD,
     dispose() {
       hid.forEach(o => { o.visible = true; }); pane.forEach(m => { m.color.setHex(m.userData._nc); delete m.userData._nc; }); shad.forEach(o => { o.receiveShadow = false; });
@@ -146,4 +146,5 @@ export function makeMap(N) {
       setTimeout(() => own.forEach(o => o.dispose && o.dispose()), 4000);   // التجميع لسه بيرسم بيهم لحظة
     },
   };
+  return api;
 }

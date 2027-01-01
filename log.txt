@@ -1,0 +1,53 @@
+up 9101 /Users/runner/work/beitna/beitna/game
+chromium 2 37s FPS home before a {"n":257,"med":16.7,"p95":66.6,"p99":66.7,"max":83,"over100":0,"geo":820,"tex":86,"prog":59,"calls":125,"tri":203700}
+chromium 2 37s FPS home before b {"n":257,"med":16.7,"p95":66.6,"p99":66.8,"max":100,"over100":0,"geo":787,"tex":86,"prog":59,"calls":166,"tri":206432}
+chromium 2 41s in the night
+chromium 2 51s FPS 01 a {"n":264,"med":16.7,"p95":100,"p99":1000,"max":1550,"over100":11,"geo":1199,"tex":111,"prog":67,"calls":89,"tri":235658}
+chromium 2 51s FPS 01 b {"n":266,"med":16.7,"p95":133.3,"p99":1233.3,"max":1617,"over100":15,"geo":1196,"tex":111,"prog":67,"calls":85,"tri":223669}
+chromium 2 52s ch1 knock
+chromium 2 60s FPS 02 a {"n":151,"med":33.3,"p95":183.4,"p99":333.3,"max":467,"over100":11,"geo":1208,"tex":124,"prog":74,"calls":92,"tri":251627}
+chromium 2 60s FPS 02 b {"n":195,"med":33.2,"p95":149.9,"p99":316.6,"max":467,"over100":13,"geo":1211,"tex":124,"prog":74,"calls":100,"tri":242682}
+chromium 2 82s power cut
+chromium 2 95s table 2s
+chromium 2 97s FPS 03 a {"n":1079,"med":33.3,"p95":66.7,"p99":83.3,"max":150,"over100":2,"geo":1222,"tex":120,"prog":72,"calls":116,"tri":231272}
+chromium 2 97s FPS 03 b {"n":1100,"med":33.3,"p95":66.7,"p99":83.3,"max":117,"over100":2,"geo":1230,"tex":120,"prog":72,"calls":93,"tri":213637}
+chromium 2 121s door opens
+chromium 2 126s FPS 04 a {"n":809,"med":33.3,"p95":66.7,"p99":83.3,"max":117,"over100":2,"geo":1223,"tex":122,"prog":72,"calls":129,"tri":267843}
+chromium 2 126s FPS 04 b {"n":814,"med":33.3,"p95":66.7,"p99":83.3,"max":100,"over100":0,"geo":1230,"tex":122,"prog":72,"calls":123,"tri":235400}
+chromium 2 164s ch2 {"ch":2,"st":0,"caps":0,"cap":[],"docs":["note","lock","ticket"]}
+chromium 2 164s FPS 05 a {"n":1097,"med":33.3,"p95":66.7,"p99":83.3,"max":83,"over100":0,"geo":1233,"tex":122,"prog":72,"calls":110,"tri":231962}
+chromium 2 164s FPS 05 b {"n":1149,"med":33.3,"p95":66.7,"p99":83.4,"max":83,"over100":0,"geo":1240,"tex":122,"prog":72,"calls":100,"tri":230513}
+chromium 2 164s puzzles l5,l2,l6,l3
+chromium 2 167s l5
+chromium 2 171s FPS 06 a {"n":201,"med":33.3,"p95":66.7,"p99":100,"max":267,"over100":2,"geo":1233,"tex":122,"prog":72,"calls":103,"tri":218920}
+chromium 2 171s FPS 06 b {"n":219,"med":16.7,"p95":83.3,"p99":100,"max":200,"over100":2,"geo":1240,"tex":122,"prog":72,"calls":109,"tri":251511}
+chromium 2 173s ok trk
+chromium 2 179s nosel lid got null when false
+chromium 2 179s l2
+chromium 2 183s ok swp ok swh
+chromium 2 183s l6
+chromium 2 186s l3
+chromium 2 186s extras ch2 {"plan":{"cam":0,"odd":false,"one":true,"sec":0.17791777453385293},"mis":{"mis":false,"a":2,"b":1}}
+chromium 2 192s photo
+chromium 2 216s ch3 {"ch":3,"st":0,"caps":0,"cap":[],"docs":["note","lock","ticket","l5","l2","l6","l3","safia"]}
+chromium 2 216s FPS 08 a {"n":1289,"med":33.3,"p95":66.7,"p99":83.3,"max":483,"over100":1,"geo":1235,"tex":122,"prog":72,"calls":101,"tri":215538}
+chromium 2 216s FPS 08 b {"n":1322,"med":33.3,"p95":66.7,"p99":83.3,"max":517,"over100":2,"geo":1242,"tex":122,"prog":72,"calls":95,"tri":215309}
+chromium 2 220s doors
+chromium 2 226s ok front
+chromium 2 227s extras ch3 {"plan":{"cam":0,"odd":false,"one":true,"sec":0.17791777453385293},"mis":{"mis":false,"a":2,"b":1}}
+chromium 2 227s ending 2 caps 0
+chromium 2 232s FPS 10 a {"n":440,"med":33.3,"p95":83.3,"p99":116.7,"max":200,"over100":9,"geo":1235,"tex":122,"prog":72,"calls":105,"tri":267889}
+chromium 2 232s FPS 10 b {"n":464,"med":33.3,"p95":66.8,"p99":116.7,"max":150,"over100":8,"geo":1242,"tex":122,"prog":72,"calls":106,"tri":266932}
+chromium 2 249s FPS 11 a {"n":343,"med":33.3,"p95":116.7,"p99":133.4,"max":150,"over100":41,"geo":1235,"tex":122,"prog":72,"calls":105,"tri":267889}
+chromium 2 249s FPS 11 b {"n":369,"med":33.3,"p95":116.7,"p99":133.4,"max":167,"over100":41,"geo":1242,"tex":122,"prog":72,"calls":106,"tri":266932}
+chromium 2 249s results ok
+chromium 2 256s FPS 12 a {"n":182,"med":16.7,"p95":116.7,"p99":150,"max":217,"over100":14,"geo":847,"tex":102,"prog":62,"calls":134,"tri":216012}
+chromium 2 256s FPS 12 b {"n":207,"med":16.7,"p95":116.7,"p99":133.4,"max":200,"over100":13,"geo":850,"tex":102,"prog":63,"calls":135,"tri":216060}
+chromium 2 258s saved {"ch":3,"sec":2,"ends":{"2":1},"tr":{"k":"feet","t":1798771483245,"n":1,"a":1798779600000}}
+chromium 2 258s after ["ready",false,60,false]
+chromium 2 258s after ["ready",false,60,false]
+chromium 2 270s FPS home after a {"n":159,"med":16.7,"p95":116.7,"p99":133.3,"max":134,"over100":10,"geo":847,"tex":102,"prog":62,"calls":134,"tri":216012}
+chromium 2 270s FPS home after b {"n":391,"med":16.7,"p95":116.6,"p99":133.4,"max":350,"over100":22,"geo":850,"tex":102,"prog":63,"calls":135,"tri":216060}
+chromium 2 270s errs a []
+chromium 2 270s errs b []
+chromium 2 270s DONE

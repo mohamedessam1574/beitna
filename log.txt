@@ -1,0 +1,37 @@
+up 9101 /Users/runner/work/beitna/beitna/game
+webkit 3sL 21s FPS home before a {"n":37,"med":109,"p95":686,"p99":1261,"max":1261,"over100":19,"geo":810,"tex":75,"prog":59,"calls":455,"tri":198586}
+webkit 3sL 24s in the night
+webkit 3sL 32s FPS 01 a {"n":441,"med":17,"p95":29,"p99":231,"max":1488,"over100":11,"geo":1183,"tex":95,"prog":64,"calls":88,"tri":243420}
+webkit 3sL 33s ch1 knock
+webkit 3sL 40s FPS 02 a {"n":386,"med":17,"p95":21,"p99":78,"max":498,"over100":2,"geo":1198,"tex":108,"prog":71,"calls":101,"tri":262421}
+webkit 3sL 62s power cut
+webkit 3sL 76s table 2s
+webkit 3sL 77s FPS 03 a {"n":2220,"med":17,"p95":18,"p99":24,"max":75,"over100":0,"geo":1211,"tex":104,"prog":69,"calls":120,"tri":240660}
+webkit 3sL 101s door opens
+webkit 3sL 105s FPS 04 a {"n":1584,"med":17,"p95":19,"p99":39,"max":378,"over100":3,"geo":1217,"tex":111,"prog":72,"calls":159,"tri":254185}
+webkit 3sL 144s ch2 {"ch":2,"st":0,"caps":0,"cap":[],"docs":["note","lock","ticket"]}
+webkit 3sL 144s FPS 05 a {"n":2210,"med":17,"p95":24,"p99":43,"max":106,"over100":1,"geo":1227,"tex":111,"prog":72,"calls":139,"tri":219204}
+webkit 3sL 144s puzzles l6,l4,l5,l3
+webkit 3sL 145s ok swp
+webkit 3sL 145s l6
+webkit 3sL 149s ok shwok mir
+webkit 3sL 152s l4 {"ch":2,"st":0,"caps":0,"cap":[],"mir":1,"docs":["note","lock","ticket","l6","l4"]}
+webkit 3sL 154s l5
+webkit 3sL 157s l3
+webkit 3sL 157s extras ch2 {"odd":1,"plan":{"cam":0,"odd":true,"one":false,"sec":0.8624430275522172},"mis":{"mis":true,"a":0,"b":2}}
+webkit 3sL 163s photo
+webkit 3sL 186s ch3 {"ch":3,"st":0,"caps":0,"cap":[],"docs":["note","lock","ticket","l6","l4","l5","l3","safia"]}
+webkit 3sL 186s FPS 08 a {"n":2494,"med":17,"p95":22,"p99":32,"max":171,"over100":2,"geo":1242,"tex":116,"prog":72,"calls":118,"tri":217232}
+webkit 3sL 188s doors
+webkit 3sL 192s ok burn
+webkit 3sL 193s extras ch3 {"tel":{"i":1,"t":1798771423782,"s":"r","k":"lie"},"odd":1,"plan":{"cam":0,"odd":true,"one":false,"sec":0.8624430275522172},"mis":{"mis":true,"a":0,"b":2}}
+webkit 3sL 193s ending 3 caps 0
+webkit 3sL 198s FPS 10 a {"n":673,"med":17,"p95":19,"p99":24,"max":48,"over100":0,"geo":1242,"tex":116,"prog":72,"calls":112,"tri":221528}
+webkit 3sL 220s FPS 11 a {"n":1259,"med":17,"p95":22,"p99":38,"max":68,"over100":0,"geo":1242,"tex":116,"prog":72,"calls":139,"tri":246304}
+webkit 3sL 220s results ok
+webkit 3sL 227s FPS 12 a {"n":337,"med":17,"p95":26,"p99":82,"max":437,"over100":3,"geo":854,"tex":102,"prog":66,"calls":189,"tri":238720}
+webkit 3sL 227s saved {"ch":3,"sec":2,"ends":{"3":1},"tr":{"k":"feet","t":1798771455231,"n":1,"a":1798779600000}}
+webkit 3sL 227s after ["ready",false,47,false]
+webkit 3sL 239s FPS home after a {"n":361,"med":17,"p95":19,"p99":20,"max":21,"over100":0,"geo":854,"tex":100,"prog":64,"calls":180,"tri":215322}
+webkit 3sL 239s errs a []
+webkit 3sL 239s DONE

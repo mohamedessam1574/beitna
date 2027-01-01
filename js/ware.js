@@ -1,7 +1,7 @@
 // 🍳 عدة المطبخ (نسخة 232): الحلة والطاسات والمعالق والأزايز، والطبق وهو متغروف فيه الأكل بجد. كل أداة: النقطة صفر عند طرفها، والإيد ناحية +z
 import * as THREE from 'three';
-import { V, cl, sm, rng, std, tex } from './chorelib.js?v=261';
-import { SP, geoOf, foodMat, doneCol, lump, lathe, liquid, eggMesh } from './foods.js?v=261';
+import { V, cl, sm, rng, std, tex } from './chorelib.js?v=262';
+import { SP, geoOf, foodMat, doneCol, lump, lathe, liquid, eggMesh } from './foods.js?v=262';
 
 const mv = o => { o.userData.mv = o.userData.noBatch = 1; return o; }, X = (g, m, p, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
 const MT = {}; const T = (k, f) => MT[k] || (MT[k] = f()); const steel = () => T('st', () => std('#cdd2d6', .26, .5)), wood = () => T('wd', () => { const t = tex(64, 256, (c, w, h) => { const R = rng(3); c.fillStyle = '#b98450'; c.fillRect(0, 0, w, h); for (let i = 0; i < 60; i++) { c.strokeStyle = `rgba(${R() < .5 ? '110,66,28' : '232,186,130'},${.06 + R() * .16})`; c.lineWidth = .6 + R() * 1.6; const x = R() * w; c.beginPath(); c.moveTo(x, 0); c.lineTo(x + (R() - .5) * 8, h); c.stroke(); } }); return std('#ffffff', .72, 0, { map: t }); }), blk = () => T('bk', () => std('#17181a', .55, .1)), white = () => T('wh', () => std('#f6f3ec', .24)), rubber = () => T('rb', () => std('#26272b', .62));

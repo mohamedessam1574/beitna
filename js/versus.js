@@ -1,5 +1,5 @@
 // ألعاب ضد بعض: XO، مين أسرع، حجرة ورقة مقص (أونلاين أو ضد الكمبيوتر)
-import { sfx } from './audio.js?v=261';
+import { sfx } from './audio.js?v=262';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const TYPES = {

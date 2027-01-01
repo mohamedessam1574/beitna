@@ -1,6 +1,6 @@
 // 👣 تاني يوم: حاجة واحدة صغيرة في البيت العادي مكانتش موجودة امبارح. بتتشاف بس، ومبتغيّرش أي حاجة في البيت، وبتروح لوحدها بعد يوم أو لما حد يمسحها.
 import * as THREE from 'three';
-import { TRACE } from './nightsay.js?v=261';
+import { TRACE } from './nightsay.js?v=262';
 
 const PI = Math.PI, H = PI / 2, FZ = 6;
 export const KINDS = ['feet', 'plate', 'tally', 'hand'];

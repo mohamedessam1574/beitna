@@ -5,7 +5,7 @@
 //   delno = آخر رفض، عشان اللي طلب يعرف حتى لو كان قافل اللعبة
 // الشخص = الشخصية (players/{u})، مش الموبايل. فلو غيّرت موبايلك وكمّلت بنفس شخصيتك مفيش حد بيستناك. ولو ليك شخصية قديمة بنفس الاسم
 // مفتحتش من 3 أيام، بنسألك «ده إنت؟» وبتوافق عنها (who/{u} = أول اسم اتسجل، فمحدش يغيّر اسمه ويوافق عن حد تاني)
-import { SVG } from './gate.js?v=261';
+import { SVG } from './gate.js?v=262';
 const OLD = 3 * 864e5;
 const CSS = `.wp{text-align:center}.wp .big{font-size:46px;line-height:1.2}.wp h3{margin:4px 0 6px;font-size:20px;line-height:1.5}.wp p{margin:8px 0;font-size:15.5px;line-height:1.75;color:var(--muted)}.wp p b{color:var(--ink)}
 .wp .lost{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:12px 0}.wp .lost span{padding:5px 12px;border-radius:999px;background:#f5ede4;font-size:14px;font-weight:700;color:var(--ink)}

@@ -2,12 +2,12 @@
 // الفيديو نفسه iframe يوتيوب رسمي ورا الـ canvas، والشاشة في اللعبة بتتخرم (شفافة) فالفيديو يبان مكانها بالظبط
 // وأي حاجة قدام التلفزيون (شخصية، حيطة) بتغطيه طبيعي.
 import * as THREE from 'three';
-import { duckNow } from './audio.js?v=261';
+import { duckNow } from './audio.js?v=262';
 
 // القنوات: بس البث الرسمي اللي القنوات نفسها منزلاه لايف على يوتيوب
 // c = رقم القناة على يوتيوب (بيجيب اللايف الحالي حتى لو البث اتعاد)، v = رقم الفيديو اللايف (احتياطي)
 export const CHANNELS = [
-  { name: 'ماسبيرو زمان', sub: 'مسلسلات زمان', col: '#c99a3a', src: [{ v: 'RpOyP0JmtVs' }, { c: 'UColf1L4k9OVGwzuwNkzEOLg' }] },
+  { name: 'ماسبيرو زمان', sub: 'مسلسلات زمان', col: '#c99a3a', src: [{ p: 'UUolf1L4k9OVGwzuwNkzEOLg' }, { c: 'UColf1L4k9OVGwzuwNkzEOLg' }] },
   { name: 'ماسبيرو دراما', sub: 'دراما مصرية', col: '#8a5bd6', src: [{ v: 'oEUNOgvim1s' }, { c: 'UCrIy5XTmRPwZPOlilXDWacA' }] },
   { name: 'القاهرة الإخبارية', sub: 'أخبار', col: '#d8433a', src: [{ v: 'AzJ2LvNa1Zs' }, { c: 'UCktyejXTxWaKfrgp1Oq7CMQ' }] },
   { name: 'إكسترا نيوز', sub: 'أخبار', col: '#3b7be0', src: [{ v: 'Y0qnNZq8Abw' }, { c: 'UC65F33K2cXk9hGDbOQYhTOw' }] },
@@ -537,7 +537,7 @@ export function initTV(ctx) {
     const f = n => +n.toFixed(6);
     return `matrix3d(${f(a / W)},${f(d / W)},0,${f(g / W)},${f(b / H)},${f(e / H)},0,${f(h / H)},0,0,1,0,${f(x0)},${f(y0)},0,1)`;
   }
-  const CORN = [[-.717, .405], [.717, .405], [.717, -.405], [-.717, -.405]], P8 = new Array(8);
+  const CORN = [[-.5, .5], [.5, .5], [.5, -.5], [-.5, -.5]], P8 = new Array(8);
   let parked = false;
   function layout() {
     if (!box) return;
@@ -551,9 +551,9 @@ export function initTV(ctx) {
       const s = screenMesh(); if (!s) return;
       camera.updateMatrixWorld(); s.updateWorldMatrix(true, false);
       const cw = canvas.clientWidth || innerWidth, chh = canvas.clientHeight || innerHeight;
-      let ok = true;
+      let ok = true; const gp = s.geometry.parameters, gw = gp.width + .012, gh = gp.height + .012;   // مقاس الشاشة نفسها وسنة زيادة ورا الإطار (كان ثابت على مقاس التلفزيون القديم)
       for (let i = 0; i < 4; i++) {
-        _v.set(CORN[i][0], CORN[i][1], 0).applyMatrix4(s.matrixWorld);
+        _v.set(CORN[i][0] * gw, CORN[i][1] * gh, 0).applyMatrix4(s.matrixWorld);
         _q.copy(_v).applyMatrix4(camera.matrixWorldInverse); if (_q.z > -camera.near) { ok = false; break; }
         _v.project(camera);
         P8[i * 2] = (_v.x + 1) / 2 * cw; P8[i * 2 + 1] = (1 - _v.y) / 2 * chh;

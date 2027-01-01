@@ -1,7 +1,7 @@
 // 👣 البيت هو اللي بيدلّ: مفيش مهمة مكتوبة على الشاشة. المكان المطلوب بيطلع منه صوت، وبعد شوية نور، ولو تهت آثار رجل مبلولة بتوصّلك، وآخر حاجة ورقة على الأرض.
 // كل جهاز بيعمل ده لنفسه: اللي تايه بس هو اللي بيشوف، والتاني ممكن ميشوفش حاجة خالص.
 import * as THREE from 'three';
-import * as TX from './nightsay.js?v=261';
+import * as TX from './nightsay.js?v=262';
 
 const PI = Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rn = (a, b) => a + Math.random() * (b - a);
 

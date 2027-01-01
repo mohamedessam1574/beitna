@@ -1,7 +1,7 @@
 // 📷 اللي عينك مش شايفاه: الكاميرا القديمة (الصورة بتبيّن اللي واقف معاك)، وباب عمره ما كان موجود وراه أوضة مش من بيتكم، والشمعة الواحدة لما الكشاف يموت.
 import * as THREE from 'three';
-import * as TX from './nightsay.js?v=261';
-import { rnd } from './nightmap.js?v=261';
+import * as TX from './nightsay.js?v=262';
+import { rnd } from './nightmap.js?v=262';
 
 const PI = Math.PI, V3 = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), rn = (a, b) => a + Math.random() * (b - a);
 

@@ -1,0 +1,21 @@
+// node fvis.mjs ENG PORT END SOLO L : the whole night on a real GPU
+import fs from 'fs';import * as pw from 'playwright';import {run} from './story.mjs';const [,,eng,port,end='1',solo='0',L='0']=process.argv;const sl=ms=>new Promise(r=>setTimeout(r,ms));const t0=Date.now(),log=(...a)=>console.log(eng,end+(solo==='1'?'s':'')+(L==='1'?'L':''),((Date.now()-t0)/1000).toFixed(0)+'s',...a);
+const b=await pw[eng].launch({headless:true,args:eng==='chromium'?['--use-angle=metal','--ignore-gpu-blocklist','--disable-background-timer-throttling','--disable-renderer-backgrounding','--mute-audio']:[]});
+const vp=L==='1'?{width:780,height:360}:{width:390,height:780};
+async function player(uid,g,name,model,code){const cx=await b.newContext({viewport:vp,deviceScaleFactor:2,isMobile:true,hasTouch:true});const p=await cx.newPage();p.uid=uid;p.on('pageerror',e=>log('PAGEERR',uid,String(e.stack||e).slice(0,300)));
+ await p.addInitScript(fs.readFileSync('hook.js','utf8'));await p.addInitScript(()=>{const F=window.__ft=[];let l=0;const f=t=>{if(l)F.push(t-l);l=t;requestAnimationFrame(f);};requestAnimationFrame(f);});
+ await p.addInitScript(([g,name,model])=>{if(!localStorage.getItem('_i')){localStorage.setItem('_i',1);localStorage.setItem('beitna_profile',JSON.stringify({name,g,look:{model,outfit:'home'}}));localStorage.setItem('beitna_installed','true');}},[g,name,model]);
+ await p.goto(`http://127.0.0.1:${port}/index.html?local&uid=${uid}&rig&hour=21&noerr&fixdpr`,{waitUntil:'domcontentloaded'});await p.waitForFunction('window.__started',null,{timeout:240000});await sl(1500);
+ await p.evaluate(c=>{if(c){document.querySelector('#joinCode').value=c;document.querySelector('#btnJoin').click();}else document.querySelector('#btnCreate').click();},code||'');
+ if(code)await p.evaluate(()=>{const t=setInterval(()=>{const b=[...document.querySelectorAll('#modal button')].find(x=>/أول مرة أدخل/.test(x.textContent));if(b){b.click();clearInterval(t);}},300);setTimeout(()=>clearInterval(t),30000);});
+ await p.waitForFunction(()=>window.__g&&(typeof __g.me==='function'?__g.me():__g.me)?.model,null,{timeout:240000});p.code=await p.evaluate(()=>{const m=document.querySelector('#modal');m&&m.classList.add('hide');return document.querySelector('#hudCode').textContent;});return p;}
+const ev=(p,c)=>p.evaluate(c=>(async()=>{const r=await (0,eval)('(async()=>{'+c+'})()');return r===undefined?null:r;})(),c);
+fs.mkdirSync('out',{recursive:true});const tag=`${eng[0]}${end}${solo==='1'?'s':''}${L==='1'?'L':''}`;
+const A=await player('a','m','محمد','rb_m_1');const B=solo==='1'?null:await player('b','f','رارا','rb_f_1',A.code);const PP=B?[A,B]:[A];
+const fps=async l=>{for(const p of PP){const s=await p.evaluate(()=>{const F=__ft.splice(0).sort((a,b)=>a-b),i=__g.renderer.info;const n=F.length;return JSON.stringify({n,med:n&&+F[n>>1].toFixed(1),p95:n&&+F[n*.95|0].toFixed(1),p99:n&&+F[n*.99|0].toFixed(1),max:n&&Math.round(F[n-1]),over100:F.filter(x=>x>100).length,geo:i.memory.geometries,tex:i.memory.textures,prog:i.programs.length,calls:i.render.calls,tri:i.render.triangles});});log('FPS',l,p.uid,s);}};
+let k=0;const shot=async n=>{await fps(n);for(const p of PP)await p.screenshot({path:`out/${tag}_${n}${p.uid}.jpg`,type:'jpeg',quality:70}).catch(()=>{});await A.evaluate(()=>{__ft.length=0});};
+await sl(6000);await ev(A,'__ft.length=0;return 1');if(B)await ev(B,'__ft.length=0;return 1');await sl(6000);await fps('home before');
+const wd=setTimeout(async()=>{log('WATCHDOG');await shot('wd');process.exit(1);},16*60000);
+try{await ev(A,`__g.net.set('night',{m:{st:'on',id:Math.random().toString(36).slice(2,9),ch:1,t:__g.net.now(),by:'a',pl:${B?'{a:1,b:1}':'{a:1}'},two:${B?1:0}}});return 1`);for(let i=0;i<150;i++){if(await ev(A,'return window.__N&&__N.went&&__N.S.ch?1:0')&&(!B||await ev(B,'return window.__N&&__N.went?1:0')))break;await sl(300);}log('in the night');
+await run({A,B,ev,shot,log,end:+end});await sl(6000);await ev(A,'__ft.length=0;return 1');await sl(6000);await fps('home after');}catch(e){log('FAIL',String(e.message).slice(0,900));await shot('fail');}
+for(const p of PP)log('errs',p.uid,await ev(p,'return JSON.stringify((__gl.errs||[]).slice(0,8))'));log('DONE');clearTimeout(wd);await b.close();process.exit();

@@ -1020,3 +1020,11 @@ body.gplay #doorstack{top:calc(env(safe-area-inset-top) + 236px)!important;justi
 @media (min-aspect-ratio:13/10) and (max-height:520px){.aicap{top:max(calc(env(safe-area-inset-top) + 56px),calc(var(--statsBottom,0px) + 6px),calc(var(--tb,0px) + 6px));max-width:min(420px,46vw);font-size:14px;padding:7px 14px}.chat-who{padding:4px 12px}}
 @media (min-aspect-ratio:13/10) and (max-height:330px){.chat-who{display:none}}
 body.chat-on #pfbar,body.aic-on #pfbar{visibility:hidden}
+
+/* 🌑 ليلة الرعب: المفاتيح */
+.trfade.mute>*{display:none!important}
+.ntc{margin-bottom:12px}
+.ntsw{display:flex;align-items:center;gap:12px;width:100%;text-align:right;border:0;border-radius:14px;padding:11px 13px;margin:0 0 9px;background:rgba(127,127,127,.13);color:inherit;font:700 15px Cairo,system-ui,sans-serif;touch-action:manipulation}
+.ntsw span{flex:1}.ntsw small{display:block;font-weight:500;font-size:13px;line-height:1.6;color:var(--muted)}.ntsw em{display:block;font-style:normal;font-size:13px;margin-top:3px}
+.ntsw i{flex:none;position:relative;width:46px;height:27px;border-radius:14px;background:rgba(127,127,127,.4);transition:background .2s}.ntsw i::after{content:'';position:absolute;top:3px;right:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:transform .2s}
+.ntsw.on i{background:#1f9d5b}.ntsw.on i::after{transform:translateX(-19px)}

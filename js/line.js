@@ -1,7 +1,7 @@
 // 👕 الحبل بجد (نسخة 213): بتطلّع الهدمة من السبت وتفردها على الحبل، وتحط مشبك في كل ناحية. ولما تنشف بتشدها لتحت وتلمّها في السبت.
 import * as THREE from 'three';
-import { V, cl, sm, enc1, dec1, enc3, dec3, hold } from './chorelib.js?v=259';
-import { WEAR, LINE, basket, setPegs, topAt, peg, wind, tint } from './cloth.js?v=259';
+import { V, cl, sm, enc1, dec1, enc3, dec3, hold } from './chorelib.js?v=260';
+import { WEAR, LINE, basket, setPegs, topAt, peg, wind, tint } from './cloth.js?v=260';
 
 const Y = LINE.y - .012, HOME = [.10, 1.17, .66];
 export function initLine(ctx) {

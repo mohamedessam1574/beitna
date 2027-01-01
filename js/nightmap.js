@@ -114,14 +114,14 @@ export function makeMap(N) {
       d.a = n; const e = n * n * (3 - 2 * n); d.th = e * OPEN * d.side;
       if (d.src) { d.src.th = d.th; d.src.a = e; d.src.pivot.rotation.y = d.th; } else d.piv.rotation.y = d.th;
       blockDoor(d, d.a < .55 || d.lock);
-      if (was > .06 && n <= .06 && !goal) N.snd.at(sp > 3 ? 'coSlam' : 'doorClose', d, sp > 3 ? 1 : .7, 14);
+      if (was > .06 && n <= .06 && !goal && !d.q) N.snd.at(sp > 3 ? 'coSlam' : 'doorClose', d, sp > 3 ? 1 : .7, 14);
     }
   }
   // فتح وقفل: side من مكان اللي بيفتح عشان الباب يبعد عنه
   function setDoor(id, open, o = {}) {
     const d = doors[id]; if (!d) return; if (d.want === (open ? 1 : 0) && !o.force) return;
     if (open && d.a < .05) { const f = o.from; d.side = f ? (d.ax === 'x' ? (f.z > d.z ? 1 : -1) : (f.x > d.x ? -1 : 1)) : o.side || d.side; if (id === 'sew') d.side = -1; if (id === 'hus') d.side = 1; }   // أبواب الطرقة بتفتح لجوه الأوض عشان متسدّهاش
-    d.want = open ? 1 : 0; d.sp = o.sp || (open ? 1.15 : .85); d.dirty = 1; if (open && !o.quiet) N.snd.at(o.creak ? 'nCreak' : 'doorOpen', d, o.creak ? .9 : .6, 13);
+    d.want = open ? 1 : 0; d.sp = o.sp || (open ? 1.15 : .85); d.dirty = 1; d.q = o.quiet ? 1 : 0; if (open && !o.quiet) N.snd.at(o.creak ? 'nCreak' : 'doorOpen', d, o.creak ? .9 : .6, 13);
   }
   function snap(id, open, side = 1) { const d = doors[id]; if (id === 'sew') side = -1; if (id === 'hus') side = 1; d.want = open ? 1 : 0; d.a = open ? 1 : 0; d.side = side; d.th = d.a * OPEN * side; if (d.src) { d.src.th = d.th; d.src.a = d.a; d.src.pivot.rotation.y = d.th; } else d.piv.rotation.y = d.th; blockDoor(d, !open || d.lock); }
   const lock = (id, on) => { const d = doors[id]; d.lock = on; blockDoor(d, on || d.a < .55); };

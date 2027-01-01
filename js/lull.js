@@ -2,9 +2,9 @@
 // وبتطبطب عليها بلمسة، وعينيها بتقفل واحدة واحدة. هزّ جامد بيصحّيها. والاستغماية: تدوس فتغطي وشك بإيديك، وتسيب فتطلع «بخ» وهي بتضحك.
 // بنبعت كلمة قصيرة (lull) والموبايل التاني بيعمل نفس الحركة على نفس الجسم.
 import * as THREE from 'three';
-import { ckCss } from './ckcss.js?v=259';
-import { sfx } from './audio.js?v=259';
-import { Book, BOOK, STORIES } from './bedtime.js?v=259';
+import { ckCss } from './ckcss.js?v=260';
+import { sfx } from './audio.js?v=260';
+import { Book, BOOK, STORIES } from './bedtime.js?v=260';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), cl = THREE.MathUtils.clamp, S01 = x => { x = cl(x, 0, 1); return x * x * (3 - 2 * x); }, mix = (a, b, k) => a + (b - a) * k;
 const FW = V(.15, .99, 0).normalize(), TOP = V(.99, -.15, 0).normalize(), _q = new THREE.Quaternion();

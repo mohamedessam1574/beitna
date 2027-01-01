@@ -1,12 +1,15 @@
 // 🌑 ليلة الرعب: الست نعمة. قصة في تلات فصول لاتنين (أو لواحد)، في البيت نفسه، بعينيك إنت.
 // كل اللي بيحصل متسجّل في night/s (أعلام القصة)، ومكان نعمة في night/w من جهاز واحد (صاحب الليلة: أصغر uid موجود)، وحالة كل لاعب في night/pl.
 import * as THREE from 'three';
-import { makeMap, rnd } from './nightmap.js?v=259';
-import { makeHud, makeView } from './nightview.js?v=259';
-import { makeLady } from './nightlady.js?v=259';
-import { makeProps } from './nightprops.js?v=259';
-import { makePlay } from './nightplay.js?v=259';
-import { makeFear } from './nightfear.js?v=259';
+import { makeMap, rnd } from './nightmap.js?v=260';
+import { makeHud, makeView } from './nightview.js?v=260';
+import { makeLady } from './nightlady.js?v=260';
+import { makeProps } from './nightprops.js?v=260';
+import { makePlay } from './nightplay.js?v=260';
+import { makeFear } from './nightfear.js?v=260';
+import { makeGuide } from './nightguide.js?v=260';
+import { makeEars } from './nightears.js?v=260';
+import { makeHouse } from './nighthouse.js?v=260';
 
 const PI = Math.PI, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const SND = {
@@ -32,7 +35,7 @@ export async function start(ctx, { m, save, over }) {
   let hostU = uid; N.host = () => hostU === uid;
   N.two = () => !!N.mate(); N.side = u => { const p = N.mate(); return !p ? 'ab' : ((u || uid) < p.uid) === (!u || u === uid) ? 'a' : 'b'; };
   N.sideOf = u => { const p = N.mate(), o = p ? [uid, p.uid].sort() : [uid]; return o[0] === u ? 'a' : 'b'; };
-  N.players = () => { const L = [], S = N.S || {}, F = S.fl, add = (u, c, q) => { const x = c.pos.x, z = c.pos.z; L.push({ uid: u, x, z, hid: q.hd || null, cap: !!(S.cap && S.cap[u]), br: !!q.br, lit: !!(F && F.by === u && F.on && !N.fdead && N.batt() > 0), cn: N.hasCandle(u) && N.candleLit(u), yw: q.yw ?? c.yaw, pt: q.pt || 0, sit: !!(S.sit && S.sit[u]) }); }; add(uid, me, my); const p = N.mate(); if (p) add(p.uid, p.char, p.nt); return L; };
+  N.players = () => { const L = [], S = N.S || {}, F = S.fl, add = (u, c, q) => { const x = c.pos.x, z = c.pos.z; L.push({ uid: u, x, z, hid: q.hd || null, cap: !!(S.cap && S.cap[u]), br: !!q.br, vc: !!q.vc, lit: !!(F && F.by === u && F.on && !N.fdead && N.batt() > 0), cn: N.hasCandle(u) && N.candleLit(u), yw: q.yw ?? c.yaw, pt: q.pt || 0, sit: !!(S.sit && S.sit[u]) }); }; add(uid, me, my); const p = N.mate(); if (p) add(p.uid, p.char, p.nt); return L; };
   /* ---------- الكشاف والشمع ---------- */
   let bat = 1, batP = 0; N.batt = () => { const F = N.S && N.S.fl; return F && F.by === uid ? bat : (N.S && N.S.bat) ?? 1; };
   N.setBat = v => { bat = v; N.set('bat', +v.toFixed(3)); };
@@ -55,7 +58,7 @@ export async function start(ctx, { m, save, over }) {
   }
 
   /* ---------- نبني ---------- */
-  N.map = makeMap(N); N.hud = makeHud(N); N.view = makeView(N); N.prop = makeProps(N); N.lady = makeLady(N); N.fear = makeFear(N); N.play = makePlay(N);
+  N.map = makeMap(N); N.hud = makeHud(N); N.view = makeView(N); N.prop = makeProps(N); N.lady = makeLady(N); N.fear = makeFear(N); N.house = makeHouse(N); N.play = makePlay(N); N.guide = makeGuide(N); N.ears = makeEars(N);
   N.flash.start(); N.hud.fade(1, 0);
   const st0 = [[-4.6, 1.5, 0], [-3.4, 1.5, 0]], order = Object.keys(m.pl || {}).sort(), ix = Math.max(0, order.indexOf(uid)) % 2, sp = N.map.near(...st0[ix]);
   const D = {
@@ -89,10 +92,10 @@ export async function start(ctx, { m, save, over }) {
     // جسم حبيبك بيبص مكان ما بيبص بجد
     if (mt && !mt.char.pose && mt.nt.yw != null && !mt.nt.hd) { const c = mt.char, d = Math.abs(wrap(mt.nt.yw - c.yaw)); if (c.mode === 'walk' || d > .7 || c._tr) { c.targetYaw = mt.nt.yw; c._tr = c.mode !== 'walk' && d > .08; } }
     if (mt) mt.char.root.userData.hideTag = true;
-    const bs = [me.pos]; if (mt) bs.push(mt.char.pos); if (N.lady.W.m !== 'off') bs.push(N.lady.W); N.map.stepDoors(dt, bs);
+    const bs = [me.pos]; if (mt) bs.push(mt.char.pos); if (!['off', 'away'].includes(N.lady.W.m)) bs.push(N.lady.W); N.map.stepDoors(dt, bs);
     // البطارية
     const F = N.S.fl; if (F && F.by === uid) { if (F.on && !N.fdead) bat = Math.max(0, bat - dt / 520); if ((batP -= dt) <= 0) { batP = 5; if (Math.abs((N.S.bat ?? 1) - bat) > .004) N.set('bat', +bat.toFixed(3)); } } else if (N.S.bat != null) bat = N.S.bat;
-    N.play.tick(dt); presence(dt);
+    N.play.tick(dt); N.house.tick(dt); N.guide.tick(dt); N.ears.tick(dt); presence(dt);
   }
   function late(dt) { if (!N.went) { N.hud.tick(dt); return; } N.lady.tick(dt); N.fear.tick(dt); N.prop.tick(dt, N.S); N.play.late(dt); ambience(dt); N.hud.tick(dt); }
 
@@ -100,10 +103,10 @@ export async function start(ctx, { m, save, over }) {
   if (location.search.includes('local') || window.__g) window.__N = N;
   return {
     N,
-    go() { N.went = true; N.warm = 0; N.lady.C.root.visible = false; if (N.prop.table) N.prop.setTable(!!N.S.tset); if (!N.S.ch) delete N.S.fl; wasP = { x: me.pos.x, z: me.pos.z }; N.play.begin(); },
+    go() { N.went = true; N.warm = 0; N.lady.C.root.visible = false; if (N.prop.table) N.prop.setTable(!!N.S.tset); if (!N.S.ch) delete N.S.fl; wasP = { x: me.pos.x, z: me.pos.z }; N.play.begin(); if (m.mic) N.ears.open(); },
     stop() {
-      if (N.dead) return; N.dead = true; un.forEach(f => f && f()); timers.forEach(clearTimeout); ['nt_rain', 'nt_wind', 'nt_dr', 'nt_te', 'nt_he', 'nt_ck', 'nt_sw'].forEach(k => ctx.loopOff(k, .4)); const p = ctx.partner(); if (p) p.char.root.userData.hideTag = false;
-      net.set('night/pl/' + uid, null); for (const k of ['play', 'fear', 'lady', 'prop', 'view', 'hud', 'map']) try { N[k].dispose && N[k].dispose(); } catch (e) { console.warn('night', k, e); } if (me.pose) me.clearPose(); if (N.won) setTimeout(() => ctx.reward({ coins: 60, xp: 50, love: 6 }, 'عدّيتوا ليلة الست نعمة'), 2600);
+      if (N.dead) return; N.dead = true; un.forEach(f => f && f()); timers.forEach(clearTimeout); ['nt_rain', 'nt_wind', 'nt_dr', 'nt_te', 'nt_he', 'nt_ck', 'nt_sw', 'nt_gd'].forEach(k => ctx.loopOff(k, .4)); const p = ctx.partner(); if (p) p.char.root.userData.hideTag = false;
+      net.set('night/pl/' + uid, null); for (const k of ['ears', 'guide', 'house', 'play', 'fear', 'lady', 'prop', 'view', 'hud', 'map']) try { N[k].dispose && N[k].dispose(); } catch (e) { console.warn('night', k, e); } if (me.pose) me.clearPose(); if (N.won) setTimeout(() => ctx.reward({ coins: 60, xp: 50, love: 6 }, 'عدّيتوا ليلة الست نعمة'), 2600);
     },
   };
 }

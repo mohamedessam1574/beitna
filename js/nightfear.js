@@ -1,7 +1,7 @@
 // 😨 مدير الرعب: بيختار الخضّة ووقتها ومين يشوفها. هدوء، وبعدين صوت، وبعدين حاجة تتحرك، والخضّات الكبيرة قليلة ومش في نفس المكان.
 // صاحب الليلة بيختار ويبعت حدث «sc»، وكل جهاز بينفّذ اللي يخصه. حاجات (الصور، المراية، المانيكانات) كل جهاز بيعملها لوحده.
 import * as THREE from 'three';
-import * as TX from './nightsay.js?v=259';
+import * as TX from './nightsay.js?v=260';
 
 const PI = Math.PI, V3 = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), rn = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
 
@@ -56,7 +56,7 @@ export function makeFear(N) {
   const PV = [['w0', 'w1', 'w3', 'w4'], ['f0', 's0', 'w4'], ['h0', 'w2', 'h0'], ['s0', 'f0', 'w1'], ['w0', 'w2', 'w4']], ph = [prop.wed, ...(prop.walls || [])].filter(Boolean).map((g, i) => ({ g, i, k: 0, t: rn(6, 20), w: g.getWorldPosition(V3()) }));
   function photoTick(dt) { if (!N.wingOpen()) return; const a = N.anger(); for (const p of ph) { const v = view.angTo(p.w.x, p.w.y, p.w.z) < 1.0 && Math.hypot(me.pos.x - p.w.x, me.pos.z - p.w.z) < 6; if (v) { p.s = 1; p.t = rn(5, 14); } else if (p.s && (p.t -= dt) <= 0) { p.s = 0; const L = PV[p.i % PV.length], n = Math.min(L.length - 1, Math.round(a * (L.length - 1) + rn(-.4, .7))); if (n !== p.k) { p.k = Math.max(0, n); p.g.userData.set(L[p.k]); } } } }
   /* ---------- المانيكانات بتلف ---------- */
-  function formTick(dt) { if (!N.wingOpen() || !prop.forms) return; const near = map.room(me.pos.x, me.pos.z) === 'sew'; for (const f of prop.forms) { const x = 0 + f.getWorldPosition(_v).x, z = _v.z; if (near && view.angTo(x, 1.2, z) > 1.05) { const to = Math.atan2(me.pos.x - x, me.pos.z - z); f.rotation.y = f.rotation.y + wrap(to - f.rotation.y) * Math.min(1, dt * 1.2); f.userData.mv = 1; } } } const _v = V3();
+  function formTick(dt) { if (!N.wingOpen() || !prop.forms) return; const near = map.room(me.pos.x, me.pos.z) === 'sew'; for (const f of prop.forms) { const fk = N.formK ? N.formK() : -1; if (fk >= 0 && prop.forms[fk] !== f) continue; const x = 0 + f.getWorldPosition(_v).x, z = _v.z; if (near && view.angTo(x, 1.2, z) > 1.05) { const to = Math.atan2(me.pos.x - x, me.pos.z - z); f.rotation.y = f.rotation.y + wrap(to - f.rotation.y) * Math.min(1, dt * 1.2); f.userData.mv = 1; } } } const _v = V3();
 
   /* ---------- اللي في الدرج ---------- */
   let jc = 0; F.jump = it => { if (jc >= 1 || Math.random() > .3 || busy() || (N.ladyD < 5)) return false; jc++; snd.hush(1.4); const c = map.near(me.pos.x - Math.sin(view.yaw) * 1.1, me.pos.z - Math.cos(view.yaw) * 1.1, 1); if (!map.clear(me.pos.x, me.pos.z, c[0], c[1])) return false; hud.say('فاضي…', 900); behind(c[0], c[1]); return true; };
@@ -77,23 +77,23 @@ export function makeFear(N) {
     chair(v) { snd.at(v.pl ? 'nPlates' : 'nDrag', v, .95, 15); }, chime() { snd.at('nChime', { x: 7.5, z: -3 }, .9, 20); }, sew() { N.sewOn = 1; ctx.loopOn('nt_sw2', 'n_sew', { at: { x: 3.4, z: -3.3 }, far: 13, vol: 1 }); N.after(rn(4200, 7000), () => { N.sewOn = 0; ctx.loopOff('nt_sw2', .08); snd.hush(2); }); },
     sob(v) { snd.at('nSob', v, 1, 13); }, wh(v) { snd.at('nWh', v, 1, 12); line(); }, neck() { snd.hush(5); N.after(900, () => snd.ear('nBreath', 0, .8)); }, tap(v) { let i = 0; const f = () => { if (i++ < 3) { snd.at('knock', v, .5, 9); N.after(620, f); } }; f(); },
   };
-  let li = -1; const line = () => { const c = S().ch || 1, L = c === 1 ? TX.NAAMA.first : TX.NAAMA[S().coat === N.uid ? 'hus' : 'str'].near; let i; do i = Math.random() * L.length | 0; while (i === li && L.length > 1); li = i; if (!hud.pg) hud.say(L[i], 2600); };
+  let li = -1; const line = () => { if (N.voiced && N.t - N.voiced < 9 && !hud.pg) { N.voiced = 0; hud.say('«سامعاك…»', 2400); return; } const c = S().ch || 1, L = c === 1 ? TX.NAAMA.first : TX.NAAMA[S().coat === N.uid ? 'hus' : 'str'].near; let i; do i = Math.random() * L.length | 0; while (i === li && L.length > 1); li = i; if (!hud.pg) hud.say(L[i], 2600); };
 
   /* ---------- المدير (صاحب الليلة) ---------- */
-  let T = rn(9, 14), big = 0, bigT = 0, used = {}, chW = 0, lkT = 60;
+  let T = rn(9, 14), big = 0, bigT = 60, used = {}, chW = 0, lkT = 60;
   const PT = [[-4.4, 1.2], [-1.2, 5.1], [2, 5.1], [5.6, 1.4], [5.9, 5], [1, 1], [-5, -1.2], [-2.2, -3], [1, -2.2]];
   const pts = () => [...PT, ...(N.wingOpen() ? [[5.5, -1], [5.5, -5], [4.1, -3.6], [7, -2.2]] : [])].map(p => map.near(p[0], p[1]));
   const send = (k, u, d = {}) => N.ev('sc', { s: k, u: u || null, ...d });
   function direct(dt) {
     const s = S(), c = s.ch || 1, st = s.st || 0; if (chW !== c) { chW = c; big = 0; T = rn(10, 16); } if (F.stop || s.end || !s.dark || (c === 3 && st === 2)) return; bigT -= dt; lkT -= dt; if (['chase', 'act'].includes(lady.W.m)) { T = Math.max(T, 5); return; } if ((T -= dt) > 0) return;
-    const P = N.players().filter(p => !p.cap), a = N.anger(), two = P.length > 1; if (!P.length) { T = 5; return; } const p = pick(P), q = P.find(o => o !== p), Q = pts(), off = Q.filter(o => !map.clear(p.x, p.z, o[0], o[1])), LW = lady.W, on = LW.m !== 'off', lad = o => !on || Math.hypot(o[0] - LW.x, o[1] - LW.z) > 4;
+    const P = N.players().filter(p => !p.cap), a = N.anger(), two = P.length > 1; if (!P.length) { T = 5; return; } const p = pick(P), q = P.find(o => o !== p), Q = pts(), off = Q.filter(o => !map.clear(p.x, p.z, o[0], o[1])), LW = lady.W, on = LW.m !== 'off' && LW.m !== 'away', lad = o => !on || Math.hypot(o[0] - LW.x, o[1] - LW.z) > 4;
     const L = [], add = (k, w, f) => { if (w > 0) L.push({ k, w: w / (1 + (used[k] || 0) * 1.3), f }); };
     add('up', 1.4, () => { const o = pick(Q); send('up', null, { x: p.x, z: p.z, x2: o[0], z2: o[1], th: Math.random() < .4 }); });
     add('ear', p.hid ? 1.5 : 1.3, () => send('ear', p.uid, { w: Math.random() < .3 + a * .4 }));
     add('bolt', .9, () => send('bolt'));
     if (off.length) { add('chair', 1.2, () => { const o = pick(off), t = I.table; const pl = s.tset && t && !map.clear(p.x, p.z, t.x, t.z) && Math.random() < .5; send('chair', null, pl ? { x: t.x, z: t.z, pl: 1 } : { x: o[0], z: o[1] }); }); add('sob', c > 1 ? .6 : .15, () => { const o = pick(off); send('sob', null, { x: o[0], z: o[1] }); }); }
     const D = Object.values(map.doors).filter(d => !d.hard && d.id !== 'front' && (N.wingOpen() || !['baby', 'sew', 'hus'].includes(d.id)) && P.every(o => Math.hypot(o.x - d.x, o.z - d.z) > 1.4));
-    { const cl = D.filter(d => !d.want && Math.hypot(d.x - p.x, d.z - p.z) < 6.5); if (cl.length) add('door', 1.6, () => { const d = pick(cl); N.door(d.id, 1, { creak: 1, sp: .33, side: Math.random() < .5 ? 1 : -1 }); }); const o = D.filter(d => d.want); if (o.length) add('slam', .8, () => N.door(pick(o).id, 0, { sp: 5 })); }
+    { const cl = D.filter(d => !d.want && Math.hypot(d.x - p.x, d.z - p.z) < 6.5); if (cl.length) add('door', .7, () => { const d = pick(cl); N.door(d.id, 1, { creak: 1, sp: .33, side: Math.random() < .5 ? 1 : -1 }); }); const o = D.filter(d => d.want); if (o.length) add('slam', .8, () => N.door(pick(o).id, 0, { sp: 5 })); }
     if (on === false || a > .2) add('wh', .8 + a, () => { const o = map.near(p.x - Math.sin(p.yw) * 1.4, p.z - Math.cos(p.yw) * 1.4, 1); send('wh', p.uid, { x: o[0], z: o[1] }); });
     if (p.lit || (q && q.lit)) add('blink', .5 + a * .9, () => N.ev('blink', { ms: rn(1300, 2300 + a * 2200) | 0, s: 1, br: Math.random() < .5 ? 1 : 0 }));
     if (N.wingOpen()) { if (map.room(p.x, p.z) !== 'sew') add('sew', .8, () => send('sew')); add('chime', c > 1 ? .4 : 0, () => send('chime')); }
@@ -101,8 +101,8 @@ export function makeFear(N) {
     // بيفرّقوا بينكم: باب بيتقفل ويتزنق
     if (two && q && lkT <= 0) { const d = D.find(d2 => d2.want && map.cross(p.x, p.z, q.x, q.z, d2.seg)) || D.find(d2 => map.room(p.x, p.z) !== map.room(q.x, q.z) && d2.want && (map.room(p.x, p.z) === R[d2.id] || map.room(q.x, q.z) === R[d2.id])); if (d) add('split', 3.2, () => { lkT = rn(110, 170); N.door(d.id, 0, { sp: 5 }); N.after(700, () => { N.set('lk/' + d.id, 1); }); N.after(2600, () => send('ear', p.uid, { w: 1 })); }); }
     // الكبار
-    const cap = [0, 3, 5, 4][c]; if (big < cap && bigT <= 0) {
-      const bk = map.near(p.x - Math.sin(p.yw) * 1.15, p.z - Math.cos(p.yw) * 1.15, 1), B = f => () => { big++; bigT = rn(38, 75); f(); };
+    const cap = [0, 1, 3, 3][c]; if (big < cap && bigT <= 0) {
+      const bk = map.near(p.x - Math.sin(p.yw) * 1.15, p.z - Math.cos(p.yw) * 1.15, 1), B = f => () => { big++; bigT = rn(70, 130); f(); };
       if (!p.hid && lad(bk) && map.clear(p.x, p.z, bk[0], bk[1]) && Math.hypot(bk[0] - p.x, bk[1] - p.z) < 1.7 && !seeP(p, bk[0], bk[1], 1.3) && (!q || !seeP(q, bk[0], bk[1]))) add('behind', 1.3, B(() => send('behind', p.uid, { x: +bk[0].toFixed(2), z: +bk[1].toFixed(2) })));
       const far = Q.filter(o => seeP(p, o[0], o[1], .55) && Math.hypot(o[0] - p.x, o[1] - p.z) > 2.6 && lad(o)); if (far.length && !p.hid) add('flash1', 1.1, B(() => { const o = pick(far); send('flash1', p.uid, { x: o[0], z: o[1], ry: +Math.atan2(p.x - o[0], p.z - o[1]).toFixed(2) }); }));
       if (!p.hid) for (const o of Q) { if (!lad(o) || map.clear(p.x, p.z, o[0], o[1])) continue; const r = Q.find(z => z !== o && map.clear(o[0], o[1], z[0], z[1]) && !map.clear(p.x, p.z, z[0], z[1]) && [.35, .5, .65].some(k => seeP(p, o[0] + (z[0] - o[0]) * k, o[1] + (z[1] - o[1]) * k, .6))); if (r && straight(o, r)) { add('cross', 1.4, B(() => send('cross', p.uid, { x: o[0], z: o[1], x2: r[0], z2: r[1] }))); break; } }

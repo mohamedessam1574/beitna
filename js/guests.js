@@ -2,10 +2,10 @@
 // الضيوف بيتكلموا بالعامية المصرية، بيقعدوا في الصالة، تعملهم شاي أو تقدّملهم أكل من اللي طبختوه،
 // وبيعلّقوا على نضافة البيت والأكل، وكل ضيف بيمشي بانطباع حلو أو وحش. كله متزامن أونلاين.
 import * as THREE from 'three';
-import { dock } from './doorstack.js?v=259';
-import { voiceLevel } from './audio.js?v=259';
-import { face } from './face.js?v=259';
-import { hear } from './aitalk.js?v=259';
+import { dock } from './doorstack.js?v=260';
+import { voiceLevel } from './audio.js?v=260';
+import { face } from './face.js?v=260';
+import { hear } from './aitalk.js?v=260';
 
 const PORCH = [[-4.35, 7.65], [-3.6, 7.85]];
 const STREET = [-4, 17.2];

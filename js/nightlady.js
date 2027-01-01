@@ -1,7 +1,7 @@
 // 👵 الست نعمة: شكلها ومشيتها، وعقلها (بتمشي وتسمع وتشوف وتدوّر وتجري وبتتعلم أماكن الاستخباء). جهاز واحد بيحرّكها والتاني بيتفرج.
 import * as THREE from 'three';
-import { nightBody, preload, dropMaps } from './nightbody.js?v=259';
-import { pose, boneOf } from './nightmove.js?v=259';
+import { nightBody, preload, dropMaps } from './nightbody.js?v=260';
+import { pose, boneOf } from './nightmove.js?v=260';
 
 const PI = Math.PI, V3 = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), D2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const _e = V3();
@@ -49,7 +49,7 @@ export function makeLady(N) {
   }
   const go = (m, o = {}) => { W.m = m; W.t = 0; W.lean = 0; path = null; repT = 0; doorW = 0; Object.assign(W, o); };
   // حد عمل صوت: (مكان، بُعد السمع)
-  function noise(x, z, R, who) { if (!N.host() || W.m === 'off' || W.m === 'act' || W.m === 'creep') return; const d = Math.hypot(x - W.x, z - W.z) * (map.clear(W.x, W.z, x, z) ? 1 : 1.35); if (d > R * (1 + lvl() * .35)) return; if (W.m === 'chase') { if (W.tg === who) lastSeen = { x, z }; return; } heard = { x, z, who, d }; }
+  function noise(x, z, R, who) { if (!N.host() || ['off', 'act', 'creep'].includes(W.m)) return; if (W.m === 'away') { if (R > 4) { awayT = Math.min(awayT, 1.4); pend = { x, z, who, d: 3 }; } return; } const d = Math.hypot(x - W.x, z - W.z) * (map.clear(W.x, W.z, x, z) ? 1 : 1.35); if (d > R * (1 + lvl() * .35)) return; if (W.m === 'chase') { if (W.tg === who) lastSeen = { x, z }; return; } heard = { x, z, who, d }; }
   function learn(id) { mem[id] = (mem[id] || 0) + 1; N.set('mem/' + id, mem[id]); }
   function startChase(p) { const again = W.m === 'chase'; go('chase', { tg: p.uid }); lost = 0; lastSeen = { x: p.x, z: p.z }; if (!again) { N.ev('spot', { u: p.uid }); cool = 0; wind = 1.25 - lvl() * .35; } }
   const spotsNear = q => N.spots().map(s => ({ s, d: Math.hypot(s.x - q.x, s.z - q.z) - (mem[s.id] || 0) * 2.6 * (.5 + lvl()) })).filter(o => o.d < 4.5).sort((a, b) => a.d - b.d).map(o => o.s);
@@ -57,6 +57,11 @@ export function makeLady(N) {
   /* بتقرّب من غير ما تحس: مبتتحركش وإنت باصص، وكل ما تبص بعيد أو النور يرعش تلاقيها أقرب. من غير دندنة ولا خطوة */
   const watch = (p, x, z, a = .82) => !p.hid && map.clear(p.x, p.z, x, z) && (Math.hypot(x - p.x, z - p.z) < .5 || Math.abs(wrap(Math.atan2(x - p.x, z - p.z) - p.yw)) < a);
   let cr = null, crT = 24;
+  /* بتتسمع ومتتشافش: وهي بتلف في البيت، لو حد هيشوفها بتبقى مش هناك. الخطوة بتقف، وترجع تتسمع من مكان تاني */
+  let chT = -999, pend = null, sawT = -60, swT = 0, awayT = 0; const gap = () => [0, 100, 75, 45][N.S.ch || 1] * (1.2 - lvl() * .5);
+  const open = (P, x, z) => P.some(p => !p.hid && !p.cap && map.clear(p.x, p.z, x, z) && Math.hypot(p.x - x, p.z - z) < 11);
+  function slip(sec) { awayT = sec; go('away', { sp: 0 }); pub(0, 1); }
+  function back(P) { const t = P[Math.random() * P.length | 0]; const L = PTS().filter(q => !open(P, q[0], q[1]) && P.every(p => Math.hypot(q[0] - p.x, q[1] - p.z) > 2.6)); if (!L.length || !t) return false; const w = q => Math.abs(Math.hypot(q[0] - t.x, q[1] - t.z) - 5) + Math.random() * 3.5; const q = L.sort((a, b) => w(a) - w(b))[0]; W.x = q[0]; W.z = q[1]; W.ry = Math.random() * 6; pts = null; go('walk'); if (pend) { heard = pend; pend = null; } pub(0, 1); return true; }
   function creepAt(P) {
     const f = P.filter(p => !p.hid && !p.cap), p = f[Math.random() * f.length | 0]; if (!p || P.some(q => watch(q, W.x, W.z, 1.1))) return false;
     const L = PTS().filter(q => { const d = Math.hypot(q[0] - p.x, q[1] - p.z); return d > 3.6 && d < 9 && !P.some(o => watch(o, q[0], q[1], 1.05) || Math.hypot(q[0] - o.x, q[1] - o.z) < 3.4) && map.clear(p.x, p.z, q[0], q[1]); }), q = L[Math.random() * L.length | 0]; if (!q) return false;
@@ -76,15 +81,22 @@ export function makeLady(N) {
     if (W.t > 55) N.vanish(8);
   }
   function think(dt) {
-    const P = N.players(); W.t += dt; W.ph += dt; if (W.m === 'off' || W.m === 'act') return; if (W.m === 'creep') { creep(dt, P); return; }
+    const P = N.players(); W.t += dt; W.ph += dt; if (W.m !== 'off' && W.m !== 'away' && P.some(q => watch(q, W.x, W.z, .6))) sawT = N.t; if (W.m === 'off' || W.m === 'act') return; if (W.m === 'away') { if ((awayT -= dt) <= 0 && !back(P)) awayT = 2; return; } if (W.m === 'creep') { creep(dt, P); return; }
     // شايفة حد؟
     let best = null, bs = 0; for (const p of P) { const s = sees(p); seeT[p.uid] = clamp((seeT[p.uid] || 0) + (s ? s * dt * 1.7 : -dt * .8), 0, 1.2); if (s && seeT[p.uid] > bs) { bs = seeT[p.uid]; best = p; } }
-    if (W.m !== 'chase' && best && bs > .85 && cool <= 0) { startChase(best); return; }
+    if (W.m === 'chase') chT = N.t; else if (best && bs > .85 && cool <= 0) {
+      // مش كل مرة بتجري: ساعات تلمحها على الباب وبس، وبعدها مش هناك
+      if (N.t - chT > [0, 110, 80, 45][N.S.ch || 1] * (1.2 - lvl() * .5) || best.vc || D2(best, W) < 1.6) { startChase(best); return; } cool = 6; W.sp = 0; path = null; go('act'); N.after(700, () => { if (W.m !== 'act') return; N.ev('blink', { ms: 900, s: 1 }); N.after(330, () => W.m === 'act' && slip(12 + Math.random() * 14)); }); return;
+    }
     cool = Math.max(0, cool - dt);
     if (heard && W.m !== 'chase') { const h = heard; heard = null; const f = W.m === 'hear'; go('hear', { hx: h.x, hz: h.z }); if (N.t - (N._he || -99) > 9) { N._he = N.t; N.ev('hear', {}); } if (f) { waitT = .15; return; } waitT = .9; }
+    if (W.m === 'walk' || W.m === 'still') {
+      const o = open(P, W.x, W.z); if (o && !P.some(q => watch(q, W.x, W.z, 1.0))) { slip(3 + Math.random() * 7); return; }
+      if (o) { if ((swT += dt) > 1.3) { swT = 0; N.ev('blink', { ms: 900, s: 1 }); N.after(330, () => { if (W.m === 'walk' || W.m === 'still') slip(9 + Math.random() * 12); }); } } else swT = 0;
+    }
     if (W.m === 'still') { W.sp = 0; if (W.t > (W.dur || 14)) go('walk'); return; }
     if (W.m === 'walk') {
-      if ((crT -= dt) <= 0) { crT = 3; if (creepAt(P)) { crT = 34 + Math.random() * 30 - lvl() * 14; return; } }
+      if ((crT -= dt) <= 0) { crT = 3; if (N.t - sawT > gap() && creepAt(P)) { crT = 34 + Math.random() * 30 - lvl() * 14; return; } }
       if (!pts || !pts.length) { pts = PTS(); }
       if (!path) { const near = P.filter(p => !p.cap), t = near[Math.random() * near.length | 0], c = pts.map(q => ({ q, w: Math.random() * 6 + (t && Math.random() < .35 + lvl() * .4 ? Math.hypot(q[0] - t.x, q[1] - t.z) * .8 : 0) - Math.min(3, Math.hypot(q[0] - W.x, q[1] - W.z)) * .8 })).sort((a, b) => a.w - b.w); if (!find(...c[0].q)) { pts = PTS(); return; } if (Math.random() < .3 && W.t > 8) { go('still', { dur: 5 + Math.random() * 9 }); return; } }
       if (step(dt, .72 + lvl() * .38)) path = null;
@@ -97,7 +109,7 @@ export function makeLady(N) {
       if (path && path.length) { step(dt, 1.0 + lvl() * .35); waitT = 0; return; }
       W.sp = 0; const a = Math.atan2(chk.x - W.x, chk.z - W.z); W.ry = wrap(W.ry + clamp(wrap(a - W.ry), -3 * dt, 3 * dt)); waitT += dt; if (waitT < 1.8) { if (waitT - dt <= 0) N.ev('sniff', { s: chk.id }); return; }
       const who = P.find(p => p.hid === chk.id); const n = mem[chk.id] || 0; learn(chk.id);
-      if (who && (!who.br || n >= 2 || Math.random() < n * .3)) { N.catchP(who.uid); } else if (who) N.ev('pass', { s: chk.id }); else if (Math.random() < .5) N.ev('open', { s: chk.id });
+      if (who && (!who.br || who.vc || n >= 2 || Math.random() < n * .3)) { N.catchP(who.uid); } else if (who) N.ev('pass', { s: chk.id }); else if (Math.random() < .5) N.ev('open', { s: chk.id });
       chk = null; W.t = 0;
     } else if (W.m === 'chase') {
       const p = P.find(q => q.uid === W.tg); if (!p || p.cap) { go('walk'); return; }
@@ -119,7 +131,7 @@ export function makeLady(N) {
   function pub(dt, force) { if ((pubT -= dt) > 0 && !force) return; pubT = .13; const o = { x: rd(W.x), z: rd(W.z), ry: rd(W.ry), m: W.m, sp: rd(W.sp), tg: W.tg || null, ps: W.ps || null, ln: rd(W.lean || 0) }, j = JSON.stringify(o); if (j === last) return; last = j; N.put('w', o); }
   /* ---------- اللي بيبان ---------- */
   function draw(dt) {
-    if (!C.model) return; const vis = W.m !== 'off' && !W.gone; if (C.root.visible !== vis) { C.root.visible = vis; if (vis) C.place(W.x, W.z, W.ry); }
+    if (!C.model) return; const vis = W.m !== 'off' && W.m !== 'away' && !W.gone; if (C.root.visible !== vis) { C.root.visible = vis; if (vis) C.place(W.x, W.z, W.ry); }
     if (!vis) return; const p = C.root.position;
     if (N.host()) { p.x = W.x; p.z = W.z; C.targetYaw = C.yaw = W.ry; }
     else if (net) { const a = Math.min(.3, (performance.now() - netT) / 1000), tx = net.x + Math.sin(net.ry) * net.sp * a, tz = net.z + Math.cos(net.ry) * net.sp * a, d = Math.hypot(tx - p.x, tz - p.z); if (d > 2 || W.m === 'creep' || W.m === 'act') { p.x = tx; p.z = tz; } else { const k = 1 - Math.exp(-dt * 10); p.x += (tx - p.x) * k; p.z += (tz - p.z) * k; } C.yaw = wrap(C.yaw + wrap(net.ry - C.yaw) * Math.min(1, dt * 9)); C.targetYaw = C.yaw; W.x = p.x; W.z = p.z; W.ry = C.yaw; }
@@ -132,7 +144,7 @@ export function makeLady(N) {
     pose(C, dt, { tilt: ch ? .22 : W.lean ? W.lean * .5 : fz ? (lk ? .44 : .16) * (W.x > 3 ? -1 : 1) : .30 + Math.sin(N.t * .7) * .12, lean: W.lean || 0, limp: ch ? .8 : 1, limb: sit ? 0 : 1, reach: ch && d < 2.3 && !scr ? 1 : W.ps && W.ps.k === 'reach' ? .8 : 0, hunch: sit ? .25 : ch ? (scr ? .5 : 1.35) : fz ? .3 : .42, turn: lk ? clamp(a, -1.5, 1.5) : 0, turnV: sit ? .5 : st ? .8 : .42, down: ch ? (scr ? -.1 : .42) : lk ? .10 : sit ? .02 : .5, fast: ch, eye: lk || ch || (see && d < 3) ? _e : null, jaw: scr ? 1 : 0, ...(cat ? { tilt: .3 + Math.sin(N.t * 1.3) * .1, lean: 0, hunch: .3, turn: 0, down: .06, reach: 0, fast: 1, eye: _e } : 0) });
     // خطوتها حافية وبتجرّ، والدندنة. لما الدندنة تقف يبقى سمعت حاجة
     if (!C.onStep) C.onStep = q => { if (W.sp < .1) return; const c2 = W.m === 'chase'; N.snd.at(c2 ? 'nStepRun' : q === 'L' ? 'nStep' : 'nDragF', C.root.position, c2 ? 1 : .85, c2 ? 15 : 11); };
-    if (W.m === 'walk') ctx.loopOn('nt_hum', 'n_hum', { at: { x: p.x, z: p.z }, near: 1.2, far: 12, vol: .8 }); else ctx.loopOff('nt_hum', .15);
+    const hu = (N.now() / 1000 + (N.hs || 0)) % 53; if (W.m === 'walk' && hu < 11) ctx.loopOn('nt_hum', 'n_hum', { at: { x: p.x, z: p.z }, near: 1.2, far: 12, vol: .8 }); else ctx.loopOff('nt_hum', W.m === 'walk' ? 1.2 : .15);
     if (ch) ctx.loopOn('nt_ch', 'n_rasp', { at: { x: p.x, z: p.z }, near: 1, far: 14, vol: 1 }); else ctx.loopOff('nt_ch', .4);
     // عينيها فيها لمعة لما الكشاف ييجي عليها من بعيد
     if (C.nb.on) { const e = C.nb.mats.eyes, on = N.view.lit && N.view.dir ? clamp(1 - N.view.beam(p) / .5, 0, 1) * clamp((d - 1.4) / 2.5, 0, 1) : 0; e.emissive.set('#c8d6c4'); e.emissiveIntensity = .55 * on; }
@@ -140,13 +152,14 @@ export function makeLady(N) {
   }
   return {
     C, W, all, make, ghostOf, pose, ready, noise, sees, bone, get mem() { return mem; }, setMem: m => { mem = { ...(m || {}) }; },
+    route(ax, az, bx, bz) { sync(); const a = map.near(ax, az), b = map.near(bx, bz); return G0.find(a[0], a[1], b[0], b[1]); },
     chase: p => startChase(p), go, find, step, get path() { return path; }, set path(v) { path = v; }, freshPts: () => { pts = null; }, calm: t => { cool = t; seeT = {}; heard = null; },
     // تظهر في مكان
     put(x, z, ry, m = 'still', o = {}) { const q = o.raw ? [x, z] : map.near(x, z); W.x = q[0]; W.z = q[1]; W.ry = ry; W.ps = null; C._ps = null; C.nb.reset(); go(m, o); if (C.pose) C.clearPose(); C.place(W.x, W.z, ry); pub(0, 1); },
     off() { W.ps = null; go('off'); pub(0, 1); },
     onNet(v) { if (!v || N.host()) return; if (net === null && !v) return; net = v; netT = performance.now(); W.m = v.m; W.sp = v.sp || 0; W.tg = v.tg || null; W.ps = v.ps || null; W.lean = v.ln || 0; },
     adopt() { path = null; if (net) { W.x = net.x; W.z = net.z; W.ry = net.ry; } },   // صاحب الليلة خرج: الجهاز ده بقى بيحرّكها
-    tick(dt) { if (N.host()) { think(dt); pub(dt); } draw(dt); if (W.m === 'off') { N.nearK = 0; N.ladyD = 99; ctx.loopOff('nt_hum', .3); ctx.loopOff('nt_ch', .3); } },
+    tick(dt) { if (N.host()) { think(dt); pub(dt); } draw(dt); if (W.m === 'off' || W.m === 'away') { N.nearK = 0; N.ladyD = 99; ctx.loopOff('nt_hum', .3); ctx.loopOff('nt_ch', .3); } },
     dispose() { ctx.loopOff('nt_hum', .2); ctx.loopOff('nt_ch', .2); all.forEach(c => { map.grp.remove(c.root); c.noApart = true; c.nb.dispose(); c.dispose(); }); setTimeout(dropMaps, 4200); },
   };
 }

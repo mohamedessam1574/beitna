@@ -4,10 +4,10 @@
 // الجري بيتسمع من بعيد والتسحّب لأ، والنَفَس بيتسمع من قريب وبيتكتم، وكل صوت بييجي من ناحيته.
 // المسكة لمسة إيد بجد، واللي مستخبي بيفلت لو لمس حيطة العدّ الأول.
 import * as THREE from 'three';
-import { initSense } from './hsense.js?v=259';
-import { initHsUI, ar } from './hsui.js?v=259';
-import { lowPose, hold, armPoint, headY, sm } from './hsbody.js?v=259';
-import { B } from './body.js?v=259';
+import { initSense } from './hsense.js?v=260';
+import { initHsUI, ar } from './hsui.js?v=260';
+import { lowPose, hold, armPoint, headY, sm } from './hsbody.js?v=260';
+import { B } from './body.js?v=260';
 
 const HIDE_T = 25, BOT_HIDE_T = 13, SEEK_T = 120, BASE_D = .72, REACH = 1.5, SCENE = 2700;
 const PI = Math.PI, V = () => new THREE.Vector3(), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));

@@ -17,23 +17,23 @@ body.night #hud{display:block!important;z-index:31}body.night #view{touch-action
 #nt .hv.cu{background:repeating-linear-gradient(90deg,rgba(40,38,34,.9) 0 26px,rgba(24,22,20,.96) 26px 44px,rgba(50,47,42,.82) 44px 60px);clip-path:polygon(0 0,44% 0,42% 100%,0 100%,0 0,100% 0,100% 100%,57% 100%,55% 0)}
 #nt .hv.bh{background:linear-gradient(0deg,rgba(5,4,3,.97) 0 20%,transparent 34%)}
 #nt .fd{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
-#nt .x,#nt .tr{z-index:3}#nt .x{position:absolute;width:auto;height:auto;white-space:nowrap;display:block;top:calc(env(safe-area-inset-top) + 10px);left:calc(env(safe-area-inset-left) + 10px);background:rgba(20,16,14,.62);border-radius:20px;padding:9px 15px;font-size:15px;font-weight:700}
-#nt .tr{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:calc(env(safe-area-inset-right) + 10px);display:flex;gap:8px}
-#nt .ib{position:relative;width:46px;height:46px;border-radius:50%;background:rgba(20,16,14,.62);display:grid;place-items:center;font-size:21px}
-#nt .ib i{position:absolute;top:1px;right:1px;width:11px;height:11px;border-radius:50%;background:#d9a441}
-#nt .ob{position:absolute;top:calc(env(safe-area-inset-top) + 64px);left:14px;right:14px;text-align:center;font-size:15px;font-weight:600;line-height:1.5;text-shadow:0 1px 4px #000,0 0 10px #000;opacity:0;transition:opacity .8s}
-#nt .sb{position:absolute;left:18px;right:18px;bottom:calc(env(safe-area-inset-bottom) + 236px);text-align:center;font-size:19px;font-weight:700;line-height:1.6;text-shadow:0 1px 3px #000,0 0 12px #000;opacity:0;transition:opacity .35s}
+#nt .x,#nt .tr{z-index:3}#nt .x{position:absolute;width:auto;height:auto;white-space:nowrap;display:block;top:calc(env(safe-area-inset-top) + 10px);left:calc(env(safe-area-inset-left) + 10px);background:rgba(12,9,8,.42);border-radius:20px;padding:9px 14px;font-size:14px;font-weight:700;opacity:.62}
+#nt .tr{position:absolute;top:auto;right:auto;left:50%;bottom:calc(env(safe-area-inset-bottom) + 27vh);transform:translateX(-50%);display:flex;gap:26px;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}#nt .tr.on{opacity:1;visibility:visible}
+#nt .ib{position:relative;width:54px;height:54px;border-radius:50%;background:rgba(8,6,5,.5);display:grid;place-items:center;color:#d9cdb6}#nt .ib svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#nt .er.on .sl{display:none}#nt .er.on{color:#d9b36a}
+#nt .ib i{position:absolute;top:2px;right:2px;width:10px;height:10px;border-radius:50%;background:#d9a441}
+#nt .sb{position:absolute;left:18px;right:18px;bottom:calc(env(safe-area-inset-bottom) + 176px);text-align:center;font-size:18px;font-weight:700;line-height:1.6;text-shadow:0 1px 3px #000,0 0 12px #000;opacity:0;transition:opacity .35s}
 #nt .sb b{color:#d9b36a}#nt .sb em{font-style:normal;color:#b9c4bd}
-#nt .act{position:absolute;right:calc(env(safe-area-inset-right) + 18px);bottom:calc(env(safe-area-inset-bottom) + 38px);width:104px;height:104px;border-radius:50%;background:rgba(214,190,146,.16);box-shadow:inset 0 0 0 2px rgba(231,212,176,.5);font-size:15px!important;font-weight:800!important;line-height:1.3;padding:8px;opacity:0;visibility:hidden;transition:opacity .15s;overflow:hidden}
-#nt .act.on{opacity:1;visibility:visible}#nt .act svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);pointer-events:none}#nt .act circle{fill:none;stroke:#f1d79c;stroke-width:5;stroke-dasharray:0 400}
-#nt .ntl{position:absolute;right:calc(env(safe-area-inset-right) + 134px);bottom:calc(env(safe-area-inset-bottom) + 30px);width:58px;height:58px;border-radius:50%;background:rgba(20,16,14,.62);font-size:23px!important}
-#nt .bt{position:absolute;left:50%;bottom:-3px;width:36px;height:9px;margin-left:-18px;border:1.5px solid rgba(239,231,216,.75);border-radius:3px;padding:1px;box-sizing:border-box;direction:ltr}#nt .bt i{display:block;height:100%;background:#cfe0b0;border-radius:1px}
-#nt .br{position:absolute;right:calc(env(safe-area-inset-right) + 22px);bottom:calc(env(safe-area-inset-bottom) + 160px);width:96px;height:62px;border-radius:32px;background:rgba(150,190,205,.2);box-shadow:inset 0 0 0 2px rgba(180,215,228,.5);font-size:14px!important;font-weight:800!important;overflow:hidden}#nt .br u{position:absolute;right:0;top:0;bottom:0;width:100%;background:rgba(150,205,228,.36);transform-origin:right;z-index:-1}
-#nt .dot{position:absolute;left:0;top:0;width:9px;height:9px;margin:-5px;border-radius:50%;background:#f1e2bd;box-shadow:0 0 8px 2px rgba(241,226,189,.5);opacity:0;transition:opacity .2s}
-#nt .cr{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:rgba(255,255,255,.4)}
-#nt .sb,#nt .ob{z-index:2}#nt .pf{position:absolute;left:50%;top:36%;width:min(58vw,40vh);aspect-ratio:4/5;transform:translate(-50%,-50%);background:url(textures/nt_ph.webp?v=1) 0 0/800% 100%;box-shadow:0 0 0 9px #2a1a10,0 0 0 11px #8b6a30,0 0 90px 20px #000;opacity:0;transition:opacity 2.4s,transform 9s ease-out;z-index:1}#nt .pf.on{opacity:.92;transform:translate(-50%,-50%) scale(1.22)}
+#nt .act{position:absolute;left:0;top:0;width:116px;height:116px;margin:-58px 0 0 -58px;padding:0;background:none;opacity:0;visibility:hidden;transition:opacity .35s}
+#nt .act.on{opacity:1;visibility:visible}#nt .act::before{content:'';position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#f1e2bd;box-shadow:0 0 9px 3px rgba(241,226,189,.42);opacity:.8}
+#nt .act svg{position:absolute;left:28px;top:28px;width:60px;height:60px;transform:rotate(-90deg);pointer-events:none}#nt .act circle{fill:none;stroke:#f1d79c;stroke-width:4;stroke-dasharray:0 400}
+#nt .act span{position:absolute;left:50%;top:86px;transform:translateX(-50%);white-space:nowrap;font-size:14px;font-weight:700;color:#d9cdb6;text-shadow:0 1px 3px #000,0 0 9px #000;opacity:0;transition:opacity .7s;pointer-events:none}#nt .act.lab span{opacity:.86}
+#nt .ntl{position:absolute;left:0;top:0;width:120px;height:140px;margin:-70px 0 0 -60px;background:none}
+#nt .br{position:absolute;right:calc(env(safe-area-inset-right) + 14px);bottom:calc(env(safe-area-inset-bottom) + 96px);width:120px;height:96px;background:none;font-size:15px!important;font-weight:700!important;color:#b9c9cf;text-shadow:0 1px 3px #000,0 0 9px #000}#nt .br u{position:absolute;left:18px;right:18px;bottom:22px;height:2px;border-radius:2px;background:rgba(185,215,226,.75);transform-origin:right}
+#nt .sb{z-index:2}#nt .pf{position:absolute;left:50%;top:36%;width:min(58vw,40vh);aspect-ratio:4/5;transform:translate(-50%,-50%);background:url(textures/nt_ph.webp?v=1) 0 0/800% 100%;box-shadow:0 0 0 9px #2a1a10,0 0 0 11px #8b6a30,0 0 90px 20px #000;opacity:0;transition:opacity 2.4s,transform 9s ease-out;z-index:1}#nt .pf.on{opacity:.92;transform:translate(-50%,-50%) scale(1.22)}
+body.night #joy{opacity:.38}
 body.night #chat{filter:brightness(.5) sepia(.35)}
-body.ntend #joy,body.ntend #nt .ntl,body.ntend #nt .tr,body.ntend #nt .act,body.ntend #nt .cr,body.ntend #nt .dot{display:none!important}
+body.ntend #joy,body.ntend #nt .ntl,body.ntend #nt .tr,body.ntend #nt .act{display:none!important}
 #nt .hide{display:none!important}
 #ntp{position:fixed;inset:0;z-index:45;display:grid;place-items:center;background:rgba(4,3,3,.72);padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 14px);font-family:Cairo,system-ui,sans-serif;direction:rtl;color:#2d2115}
 #ntp .pg{position:relative;width:min(92vw,430px);max-height:100%;overflow:auto;box-sizing:border-box;padding:24px 22px 18px;border-radius:5px;background:#d9c8a0 radial-gradient(130% 100% at 20% 10%,rgba(255,244,214,.55),transparent 55%);box-shadow:0 18px 60px #000,inset 0 0 60px rgba(96,62,20,.5);font-size:18px;line-height:1.9;-webkit-overflow-scrolling:touch}
@@ -41,45 +41,51 @@ body.ntend #joy,body.ntend #nt .ntl,body.ntend #nt .tr,body.ntend #nt .act,body.
 #ntp button{font:700 16px Cairo,system-ui,sans-serif;border:0;border-radius:12px;padding:11px 16px;background:#4a2f1a;color:#f3e6c8;margin:4px 0 0 8px}#ntp .dk{background:#191412;color:#e9dfcd;box-shadow:0 18px 60px #000}#ntp .dk h4{color:#d9b36a}#ntp .dk .mut{color:#a99c86}
 #ntp .wh{display:flex;justify-content:center;gap:14px;direction:ltr;margin:8px 0 14px}#ntp .wh div{display:grid;gap:4px;text-align:center}#ntp .wh button{margin:0;padding:8px 20px;background:#3a2a1c}#ntp .wh b{display:block;box-sizing:border-box;width:auto;min-width:76px;white-space:nowrap;font-size:42px;line-height:1.2;background:#0c0907;color:#e8c988;border-radius:8px;padding:4px 16px}
 #ntp .rng{width:100%}
-@media (max-height:480px){#nt .sb{bottom:calc(env(safe-area-inset-bottom) + 26px);left:calc(env(safe-area-inset-left) + 180px);right:calc(env(safe-area-inset-right) + 200px);font-size:17px}#nt .ob{top:calc(env(safe-area-inset-top) + 14px);left:calc(env(safe-area-inset-left) + 104px);right:calc(env(safe-area-inset-right) + 176px);font-size:14px}#nt .act{width:92px;height:92px;bottom:calc(env(safe-area-inset-bottom) + 20px)}#nt .br{bottom:calc(env(safe-area-inset-bottom) + 126px)}#nt .ntl{right:calc(env(safe-area-inset-right) + 122px);bottom:calc(env(safe-area-inset-bottom) + 14px)}}
-@media (max-height:480px) and (max-width:740px){#nt .sb{left:16px;right:138px;bottom:calc(env(safe-area-inset-bottom) + 128px);line-height:1.45}}
+@media (max-height:480px){#nt .sb{bottom:calc(env(safe-area-inset-bottom) + 22px);left:calc(env(safe-area-inset-left) + 180px);right:calc(env(safe-area-inset-right) + 150px);font-size:17px}#nt .br{bottom:calc(env(safe-area-inset-bottom) + 30px)}}
 `;
 
 export function makeHud(N) {
   const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
   const el = document.createElement('div'); el.id = 'nt';
-  el.innerHTML = `<div class="vg"></div><div class="hv"></div><div class="cr"></div><div class="dot"></div><div class="ob"></div><div class="sb"></div>
-    <button class="x">✕ اخرج</button><div class="tr"><button class="ib nb">📖<i class="hide"></i></button><button class="ib ch">💬<i class="hide"></i></button><button class="ib st">⚙️</button></div>
-    <button class="ntl hide">🔦<span class="bt"><i></i></span></button><button class="br hide"><u></u>اكتم نفسك</button><button class="act"><svg viewBox="0 0 104 104"><circle cx="52" cy="52" r="48"/></svg><span></span></button><div class="fd"></div>`;
+  const ic = d => `<svg viewBox="0 0 24 24">${d}</svg>`;
+  el.innerHTML = `<div class="vg"></div><div class="hv"></div><div class="sb"></div>
+    <button class="x">✕ اخرج</button><div class="tr"><button class="ib nb" aria-label="الدفتر">${ic('<path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6zM6 3v18M9.5 8h5M9.5 11.5h5"/>')}<i class="hide"></i></button><button class="ib ch" aria-label="الشات">${ic('<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.6h2"/>')}<i class="hide"></i></button><button class="ib er" aria-label="المايك">${ic('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/><path class="sl" d="M4 4l16 16"/>')}</button><button class="ib st" aria-label="النور">${ic('<circle cx="12" cy="12" r="3.6"/><path d="M12 3v2.4M12 18.6V21M3 12h2.4M18.6 12H21M5.6 5.6l1.7 1.7M16.7 16.7l1.7 1.7M18.4 5.6l-1.7 1.7M7.3 16.7l-1.7 1.7"/>')}</button></div>
+    <button class="ntl hide" aria-label="الكشاف"></button><button class="br hide">اكتم نفسك<u></u></button><button class="act"><svg viewBox="0 0 104 104"><circle cx="52" cy="52" r="48"/></svg><span></span></button><div class="fd"></div>`;
   document.body.appendChild(el); const q = s => el.querySelector(s);
-  const E = { vg: q('.vg'), hv: q('.hv'), dot: q('.dot'), ob: q('.ob'), sb: q('.sb'), x: q('.x'), nb: q('.nb'), ch: q('.ch'), st: q('.st'), lt: q('.ntl'), bt: q('.bt i'), br: q('.br'), bu: q('.br u'), act: q('.act'), al: q('.act span'), ac: q('.act circle'), fd: q('.fd') };
-  let sbT = 0, obT = 0, obx = '', fk = 0, fw = 0, fs = 1, held = false, hk = 0, cur = null, lbl = '', fr = 0;
+  const E = { vg: q('.vg'), hv: q('.hv'), tr: q('.tr'), sb: q('.sb'), x: q('.x'), nb: q('.nb'), ch: q('.ch'), st: q('.st'), er: q('.er'), lt: q('.ntl'), br: q('.br'), bu: q('.br u'), act: q('.act'), al: q('.act span'), ac: q('.act circle'), fd: q('.fd') };
+  let sbT = 0, tgT = 0, fk = 0, fw = 0, fs = 1, held = false, hk = 0, cur = null, lbl = '', fr = 0;
   const S = {
     el, E, css: st, holdK: () => hk,
     // كلام على الشاشة. ms بيتحسب من طوله عشان يلحق يتقرا
     say(html, ms) { E.sb.innerHTML = html; E.sb.style.opacity = html ? 1 : 0; sbT = html ? performance.now() + (ms || 1700 + html.replace(/<[^>]+>/g, '').length * 72) : 0; },
     get talking() { return sbT > performance.now(); },
-    goal(t, keep) { if (t === obx && !keep) return; obx = t; E.ob.textContent = t || ''; E.ob.style.opacity = t ? .95 : 0; obT = performance.now() + 9000; },
-    peek() { if (obx) { E.ob.style.opacity = .95; obT = performance.now() + 6000; } },
     // 0 باين، 1 أسود
     fade(to, sec = .6) { fw = to; fs = sec ? 1 / sec : 1e3; if (!sec) { fk = to; E.fd.style.opacity = to; } return new Promise(r => setTimeout(r, sec * 1000)); },
     get dark() { return fk; },
-    target(a, label) { if (a === cur && label === lbl) return; if (a !== cur) { hk = 0; if (cur && cur.hold && held && cur.stop) cur.stop(); } cur = a; lbl = label; E.act.classList.toggle('on', !!a); E.al.textContent = a ? label : ''; },
+    target(a, label) { if (a === cur && label === lbl) return; if (a !== cur) { hk = 0; if (cur && cur.hold && held && cur.stop) cur.stop(); } if (a !== cur) { tgT = 0; E.act.classList.remove('lab'); } cur = a; lbl = label; E.act.classList.toggle('on', !!a); if (a) E.al.textContent = label; },
+    // مكان الحاجة على الشاشة: النقطة بتبقى عليها هي، والكلمة بتظهر لوحدها لو اترددت
+    spot(x, y) { E.act.style.transform = `translate(${x.toFixed(0)}px,${y.toFixed(0)}px)`; },
+    pocket(on) { E.tr.classList.toggle('on', !!on); },
     get cur() { return cur; }, get held() { return held && !!cur; }, press(v) { v ? dn() : up(); },
     page(html, cls = '') { S.close(); const p = document.createElement('div'); p.id = 'ntp'; p.innerHTML = `<div class="pg ${cls}">${html}</div>`; document.body.appendChild(p); S.pg = p; N.ctx.busy(true); p.addEventListener('click', e => { if (e.target === p || e.target.closest('[data-x]')) S.close(); }); return p; },
     close() { if (!S.pg) return; const f = S.pg.onclosed; S.pg.remove(); S.pg = null; N.ctx.busy(!!N.stuck); f && f(); },
     tick(dt) {
-      const t = performance.now(); if (sbT && t > sbT) { sbT = 0; E.sb.style.opacity = 0; } if (obT && t > obT) { obT = 0; E.ob.style.opacity = 0; }
+      const t = performance.now(); if (sbT && t > sbT) { sbT = 0; E.sb.style.opacity = 0; } if (cur) { tgT += dt; const w = held || tgT > (cur.lb ?? 1.6); if (w !== E.act.classList.contains('lab')) E.act.classList.toggle('lab', w); }
       if (fk !== fw) { fk += clamp(fw - fk, -dt * fs, dt * fs); E.fd.style.opacity = fk; }
       if (cur && cur.hold && held) { const k = hk; hk += dt / (cur.holdT ? cur.holdT() : cur.hold); if (cur.during) cur.during(dt, hk); if (hk >= 1 && k < 1) { if (!cur.keep) held = false; const c = cur; hk = cur.keep ? 1 : 0; c.run(); } } else if (hk) hk = Math.max(0, hk - dt * 3);
       const n = Math.round(Math.min(1, hk) * 302); if (n !== fr) { fr = n; E.ac.style.strokeDasharray = n + ' 400'; }
     },
     dispose() { S.close(); el.remove(); st.remove(); },
   };
-  function dn() { if (!cur) return; held = true; E.act.style.transform = 'scale(.94)'; if (!cur.hold) { held = false; const c = cur; c.run(); } else if (cur.start) cur.start(); }
-  function up() { E.act.style.transform = ''; if (held && cur && cur.stop) cur.stop(); held = false; }
-  E.act.addEventListener('pointerdown', e => { e.preventDefault(); try { E.act.setPointerCapture(e.pointerId); } catch { } dn(); });
-  for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) E.act.addEventListener(k, up);
+  function dn() { if (!cur) return; held = true; if (!cur.hold) { held = false; const c = cur; c.run(); } else if (cur.start) cur.start(); }
+  function up() { if (held && cur && cur.stop) cur.stop(); held = false; }
+  // الصباع: دوسة على الحاجة نفسها. ولو الصباع اتحرّك يبقى بتبص حواليك مش بتمسكها
+  S.finger = (el, o) => {
+    let id = null, x = 0, y = 0, far = 0, on = 0; el.addEventListener('pointerdown', e => { if (id !== null) return; e.preventDefault(); id = e.pointerId; x = e.clientX; y = e.clientY; far = 0; on = 1; try { el.setPointerCapture(id); } catch { } o.down && o.down(); });
+    el.addEventListener('pointermove', e => { if (e.pointerId !== id) return; const dx = e.clientX - x, dy = e.clientY - y; far += Math.hypot(dx, dy); x = e.clientX; y = e.clientY; if (far > 9) { N.view.drag(dx, dy); if (far > 34 && on && !(o.stay && o.stay())) { on = 0; o.drop && o.drop(); } } });
+    for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(k, e => { if (e.pointerId !== id) return; id = null; if (on) { on = 0; o.up && o.up(k === 'pointerup' && far < 16); } });
+  };
+  let tap = 0; S.finger(E.act, { down() { tap = 0; if (cur && !cur.hold) tap = cur; else dn(); }, up(ok) { if (tap) { if (ok && tap === cur) dn(); tap = 0; } up(); }, drop: () => { tap = 0; up(); }, stay: () => cur && cur.hold > 2.5 });
   return S;
 }
 
@@ -97,7 +103,8 @@ export function makeView(N) {
   let pid = null, px = 0, py = 0;
   const free = () => !N.hud.pg && !V.force && !N.stuck;
   const dn = e => { if (pid !== null || !free()) return; pid = e.pointerId; px = e.clientX; py = e.clientY; try { canvas.setPointerCapture(pid); } catch { } };
-  const mv = e => { if (e.pointerId !== pid) return; const k = 3.1 / Math.min(innerWidth, 560) * (innerWidth > innerHeight ? 1.15 : 1); if (free()) { V.yaw = wrap(V.yaw - (e.clientX - px) * k); V.pitch = clamp(V.pitch - (e.clientY - py) * k * .82, -1.2, 1.15); } px = e.clientX; py = e.clientY; };
+  V.drag = (dx, dy) => { const k = 3.1 / Math.min(innerWidth, 560) * (innerWidth > innerHeight ? 1.15 : 1); if (free()) { V.yaw = wrap(V.yaw - dx * k); V.pitch = clamp(V.pitch - dy * k * .82, -1.2, 1.15); } };
+  const mv = e => { if (e.pointerId !== pid) return; V.drag(e.clientX - px, e.clientY - py); px = e.clientX; py = e.clientY; };
   const up = e => { if (e.pointerId === pid) pid = null; };
   canvas.addEventListener('pointerdown', dn); canvas.addEventListener('pointermove', mv); for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(k, up);
 
@@ -195,7 +202,7 @@ export function makeView(N) {
     for (; ci < 2; ci++) lampsC[ci].userData.on = false;
   }
   function lights(dt) {
-    const F = N.S.fl, on = F && F.on && N.batt() > 0 && !N.fdead && V.tip, near = N.nearK || 0, k = on ? flicker(dt, near) * (N.batt() < .12 ? .55 + N.batt() * 3 : 1) : 0;
+    const F = N.S.fl, on = F && F.on && N.batt() > 0 && !N.fdead && V.tip, near = N.nearK || 0, k = on ? flicker(dt, near) * (N.batt() < .4 ? .42 + N.batt() * 1.45 : 1) : 0; if (on) { const b = Math.min(1, N.batt() / .4); fl.color.setRGB(1, .8 + .114 * b, .5 + .27 * b, THREE.SRGBColorSpace); }
     V.fk = k; fkI += (clamp(.2 + bD * .27, .27, 1) - fkI) * Math.min(1, dt * 8); fl.intensity = 60 * k * fkI; torch.userData.lens.material.color.setScalar(on ? .35 + k * 1.9 : .02);
     if (V.tip) { fl.position.copy(V.tip); { const d = clamp(V.far || 3, .5, 4); tgt.copy(V.mine ? V.eye : V.tip).addScaledVector(V.dir, d); tgt.sub(V.tip).normalize().multiplyScalar(4).add(V.tip); } fl.target.position.copy(tgt); fl.target.updateMatrixWorld(); if (on) flash.set(V.tip, tgt, fl.angle); }
     V.lit = k > .02;
@@ -206,7 +213,7 @@ export function makeView(N) {
     lampsC.forEach((g, i) => { const l = cand[i], c = g.userData.c; if (!g.visible || !g.userData.on) { l.intensity = 0; return; } const seen = c === me || N.map.clear(me.pos.x, me.pos.z, c.pos.x, c.pos.z) ? 1 : .12; l.k = (l.k || 0) + (seen - (l.k || 0)) * Math.min(1, dt * 6); const cy = c.yaw; l.position.copy(g.position); l.position.x += Math.sin(cy) * .1; l.position.z += Math.cos(cy) * .1; l.position.y += .36; l.intensity = 2.7 * fk * l.k * (1 - near * .35 * (Math.sin(N.t * 5) * .5 + .5)); });
     // نور البيت قبل ما يقطع: لمبة الأوضة اللي إنت فيها واللي جنبها
     if (V.lamps > .01) { const LP = { liv: [-4, 3], kit: [4, 3], bed: [-4.5, -3], bath: [1, -3], out: [4, 3] }, r = N.map.room(me.pos.x, me.pos.z), a = LP[r] || LP.liv, b = r === 'liv' ? (me.pos.z < 2.4 ? LP.bed : LP.kit) : LP.liv; [a, b].forEach((q, i) => { cand[i].position.set(q[0], 2.05, q[1]); cand[i].intensity = V.lamps * V.lamps * 15; cand[i].distance = 9; cand[i].color.set('#ffc98a'); }); } else if (cand[0].distance > 6) cand.forEach(l => { l.distance = 5.2; l.color.set('#ff9d45'); });
-    const A = N.faceLight || N.ghLight || N.auxLight; if (A) { aux.position.set(A.x, A.y, A.z); aux.intensity = A.i * (A.st ? 1 : fk) * (A.room && !N.map.clear(me.pos.x, me.pos.z, A.x, A.z) ? .1 : 1); aux.distance = A.d || 4.6; aux.color.set(A.c || '#ff9d45'); } else aux.intensity = 0;
+    const A = N.faceLight || N.ghLight || N.leadLight || N.auxLight; if (A) { aux.position.set(A.x, A.y, A.z); aux.intensity = A.i * (A.st ? 1 : fk) * (A.room && !N.map.clear(me.pos.x, me.pos.z, A.x, A.z) ? .1 : 1); aux.distance = A.d || 4.6; aux.color.set(A.c || '#ff9d45'); } else aux.intensity = 0;
     V.sky();
   }
   // نور الضلمة نفسها. lamps: نور البيت (قبل ما يقطع)، bolt: برق

@@ -1,13 +1,13 @@
 // 💀 رعب قطر الموت: الهيكل العظمي، نور السرداب، الهزّة، الأصوات، الوشوش، نقط الشجاعة، وصورة النزلة (نسخة 197)
 // من نسخة 237 كل لفّة مختلفة: الخطة من cryptplan.js، واللي بيظهر في cryptact.js، وهنا النور والصوت بيمشوا على الخطة
 import * as THREE from 'three';
-import { V, clamp, lerp, sm, rng, Kit, SOLID } from './venue.js?v=259';
-import { frameOf, ZC, YA, YB } from './coastpath.js?v=259';
-import { makePlans, platAt } from './cryptplan.js?v=259';
-import { makeActs } from './cryptact.js?v=259';
-import { addSounds, preload } from './audio.js?v=259';
-import { HALL as H } from './coaster.js?v=259';
-import { face } from './face.js?v=259';
+import { V, clamp, lerp, sm, rng, Kit, SOLID } from './venue.js?v=260';
+import { frameOf, ZC, YA, YB } from './coastpath.js?v=260';
+import { makePlans, platAt } from './cryptplan.js?v=260';
+import { makeActs } from './cryptact.js?v=260';
+import { addSounds, preload } from './audio.js?v=260';
+import { HALL as H } from './coaster.js?v=260';
+import { face } from './face.js?v=260';
 
 const TAU = Math.PI * 2, UP = V(0, 1, 0), ss = (a, b, x) => sm((x - a) / (b - a));
 

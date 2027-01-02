@@ -2,15 +2,16 @@
 // الفيديو نفسه iframe يوتيوب رسمي ورا الـ canvas، والشاشة في اللعبة بتتخرم (شفافة) فالفيديو يبان مكانها بالظبط
 // وأي حاجة قدام التلفزيون (شخصية، حيطة) بتغطيه طبيعي.
 import * as THREE from 'three';
-import { duckNow } from './audio.js?v=262';
+import { duckNow } from './audio.js?v=263';
 
 // القنوات: بس البث الرسمي اللي القنوات نفسها منزلاه لايف على يوتيوب
+// نسخة 263: بث ماسبيرو زمان ودراما وقف على يوتيوب، فبيشتغلوا من أشهر حلقاتهم (UULP + رقم القناة)، وبتعدّي للحلقة اللي بعدها بـ ⏭
 // c = رقم القناة على يوتيوب (بيجيب اللايف الحالي حتى لو البث اتعاد)، v = رقم الفيديو اللايف (احتياطي)
 export const CHANNELS = [
-  { name: 'ماسبيرو زمان', sub: 'مسلسلات زمان', col: '#c99a3a', src: [{ v: 'RpOyP0JmtVs' }, { c: 'UColf1L4k9OVGwzuwNkzEOLg' }] },
-  { name: 'ماسبيرو دراما', sub: 'دراما مصرية', col: '#8a5bd6', src: [{ v: 'oEUNOgvim1s' }, { c: 'UCrIy5XTmRPwZPOlilXDWacA' }] },
+  { name: 'ماسبيرو زمان', sub: 'مسلسلات زمان', col: '#c99a3a', src: [{ p: 'UULPolf1L4k9OVGwzuwNkzEOLg' }, { p: 'UUolf1L4k9OVGwzuwNkzEOLg' }, { c: 'UColf1L4k9OVGwzuwNkzEOLg' }] },
+  { name: 'ماسبيرو دراما', sub: 'دراما مصرية', col: '#8a5bd6', src: [{ p: 'UULPrIy5XTmRPwZPOlilXDWacA' }, { p: 'UUrIy5XTmRPwZPOlilXDWacA' }, { c: 'UCrIy5XTmRPwZPOlilXDWacA' }] },
   { name: 'القاهرة الإخبارية', sub: 'أخبار', col: '#d8433a', src: [{ v: 'AzJ2LvNa1Zs' }, { c: 'UCktyejXTxWaKfrgp1Oq7CMQ' }] },
-  { name: 'إكسترا نيوز', sub: 'أخبار', col: '#3b7be0', src: [{ v: 'Y0qnNZq8Abw' }, { c: 'UC65F33K2cXk9hGDbOQYhTOw' }] },
+  { name: 'إكسترا نيوز', sub: 'أخبار', col: '#3b7be0', src: [{ c: 'UC65F33K2cXk9hGDbOQYhTOw' }, { v: 'q2rR_I2R9Sg' }] },
   // قنوات أغاني (نسخة 108): بتشغّل أغاني المطرب نفسه من قناته الرسمية على يوتيوب (قايمة الفيديوهات اللي هو منزّلها)
   // p = قايمة "فيديوهات القناة" الرسمية (UU + رقم القناة)، ولو أغنية مقفول تشغيلها برّه يوتيوب بنعدّي للي بعدها
   { name: 'عمرو دياب', sub: 'أغاني', col: '#e0a020', sp: '5abSRg0xN1NV3gLbuvX24M', src: [{ p: 'UUpui0-2JqcAcII4ybpB1q3w' }] },
@@ -55,7 +56,7 @@ export function initTV(ctx) {
     osdG.fillStyle = '#fff'; osdG.textAlign = 'center'; osdG.textBaseline = 'middle';
     osdG.font = 'bold 46px Cairo, sans-serif'; osdG.fillText(String(ch + 1), 55, 55);
     osdG.textAlign = 'right'; osdG.font = 'bold 30px Cairo, sans-serif'; osdG.fillText(c.name, 258, 42);
-    osdG.font = '600 20px Cairo, sans-serif'; osdG.fillStyle = '#ffd7d2'; osdG.fillText(c.search ? '🔍 من بحثكم' : (c.src[0].p ? (c.sp && musicSrc === 'sp' && spState !== 'fail' ? '🎵 سبوتيفاي • ' : '🎵 ') : '🔴 مباشر • ') + c.sub, 258, 72);
+    osdG.font = '600 20px Cairo, sans-serif'; osdG.fillStyle = '#ffd7d2'; osdG.fillText(c.search ? '🔍 من بحثكم' : (c.src[0].p ? (c.sp && musicSrc === 'sp' && spState !== 'fail' ? '🎵 سبوتيفاي • ' : c.sp ? '🎵 ' : '🎬 ') : '🔴 مباشر • ') + c.sub, 258, 72);
     osdTex.needsUpdate = true;
   }
   function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
@@ -80,10 +81,12 @@ export function initTV(ctx) {
   function ensureBox() {
     if (box) return;
     box = document.createElement('div'); box.id = 'tvbox';
+    // مربع العرض الكبير عمره ما يفضل أسود فاضي: لو القناة لسه بتفتح أو واقفة بيقول كده ومعاه زرار القناة اللي بعدها (نسخة 263)
+    const msg = document.createElement('div'); msg.className = 'tvmsg'; msg.innerHTML = '<b></b><span></span><button data-t="next">القناة اللي بعدها ▲</button>'; msg.querySelector('button').onclick = () => press(1); box.appendChild(msg); box.msg = msg;
     canvas.parentNode.insertBefore(box, canvas);   // قبل الـ canvas = وراه
     const bar = document.createElement('div'); bar.className = 'tvbigbar';
-    bar.innerHTML = `<button data-t="prev">▼</button><b></b><button data-t="next">▲</button><button data-t="sprev" class="sg">⏮</button><button data-t="snext" class="sg">⏭</button><button data-t="vdn">➖</button><button data-t="vup">➕</button><button data-t="snd">🔊</button><button data-t="close">✕</button>`;
-    bar.onclick = e => { const t = e.target.closest('button')?.dataset.t; if (t === 'prev') press(-1); else if (t === 'next') press(1); else if (t === 'snd') soundTap(); else if (t === 'close') setBig(false); else if (t === 'snext') songStep(1); else if (t === 'sprev') songStep(-1); else if (t === 'vup') volStep(1); else if (t === 'vdn') volStep(-1); };
+    bar.innerHTML = `<button data-t="prev">▼</button><b></b><button data-t="next">▲</button><button data-t="sprev" class="sg">⏮</button><button data-t="snext" class="sg">⏭</button><button data-t="find">🔍</button><button data-t="vdn">➖</button><button data-t="vup">➕</button><button data-t="snd">🔊</button><button data-t="close">✕</button>`;
+    bar.onclick = e => { const t = e.target.closest('button')?.dataset.t; if (t === 'prev') press(-1); else if (t === 'next') press(1); else if (t === 'snd') soundTap(); else if (t === 'find') openSearch(); else if (t === 'close') setBig(false); else if (t === 'snext') songStep(1); else if (t === 'sprev') songStep(-1); else if (t === 'vup') volStep(1); else if (t === 'vdn') volStep(-1); };
     document.body.appendChild(bar); box.bar = bar;
   }
   function kill() {
@@ -259,10 +262,16 @@ export function initTV(ctx) {
     if (!big) setBig(true);
     else { try { if (spCtl) spCtl.resume(); player && player.unMute(); player && player.playVideo(); lastMut = false; } catch { } }
   }
+  let msgK = '';
+  function bigMsg() {
+    const bad = pstate === 'fail' || apiState === 'fail' && pstate !== 'play', k = ch + (bad ? apiState === 'fail' ? 'n' : 'f' : 'l'); if (k === msgK) return; msgK = k;
+    const m = box.msg; m.querySelector('b').textContent = `${bad ? '📡' : '📺'} ${CHANNELS[ch].name}`;
+    m.querySelector('span').textContent = !bad ? 'بتفتح…' : apiState === 'fail' ? 'مفيش نت ليوتيوب دلوقتي' : 'مش شغالة دلوقتي، قلّب القناة'; m.classList.toggle('bad', bad && apiState !== 'fail');
+  }
   function setBig(on) {
     big = on; lastCss = '';
-    if (!box) return;
-    box.classList.toggle('big', on); box.bar.classList.toggle('on', on); box.bar.classList.toggle('music', isMusic() && !useSp());
+    if (on) ensureBox(); if (!box) return;
+    document.body.classList.toggle('tvbig', on); msgK = ''; box.classList.toggle('big', on); box.bar.classList.toggle('on', on); box.bar.classList.toggle('music', isMusic() && !useSp());
     if (on) box.bar.querySelector('b').textContent = `${ch + 1} • ${CHANNELS[ch].name}`;
     // الآيفون مش بيسمح يشتغل بصوت إلا بدوسة على الفيديو نفسه: نفتحه بصوت وبزرار التشغيل بتاع يوتيوب
     if (on && (spCtl || useSp())) { if (!spCtl) start(true); toast('دوس ▶ في مشغّل سبوتيفاي، ولازم تكون عامل تسجيل دخول في سبوتيفاي على المتصفح ده عشان الأغنية تشتغل كاملة', 4200); return; }
@@ -537,7 +546,7 @@ export function initTV(ctx) {
     const f = n => +n.toFixed(6);
     return `matrix3d(${f(a / W)},${f(d / W)},0,${f(g / W)},${f(b / H)},${f(e / H)},0,${f(h / H)},0,0,1,0,${f(x0)},${f(y0)},0,1)`;
   }
-  const CORN = [[-.717, .405], [.717, .405], [.717, -.405], [-.717, -.405]], P8 = new Array(8);
+  const CORN = [[-.5, .5], [.5, .5], [.5, -.5], [-.5, -.5]], P8 = new Array(8);
   let parked = false;
   function layout() {
     if (!box) return;
@@ -551,9 +560,9 @@ export function initTV(ctx) {
       const s = screenMesh(); if (!s) return;
       camera.updateMatrixWorld(); s.updateWorldMatrix(true, false);
       const cw = canvas.clientWidth || innerWidth, chh = canvas.clientHeight || innerHeight;
-      let ok = true;
+      let ok = true; const gp = s.geometry.parameters, gw = gp.width + .012, gh = gp.height + .012;   // مقاس الشاشة نفسها وسنة زيادة ورا الإطار (كان ثابت على مقاس التلفزيون القديم)
       for (let i = 0; i < 4; i++) {
-        _v.set(CORN[i][0], CORN[i][1], 0).applyMatrix4(s.matrixWorld);
+        _v.set(CORN[i][0] * gw, CORN[i][1] * gh, 0).applyMatrix4(s.matrixWorld);
         _q.copy(_v).applyMatrix4(camera.matrixWorldInverse); if (_q.z > -camera.near) { ok = false; break; }
         _v.project(camera);
         P8[i * 2] = (_v.x + 1) / 2 * cw; P8[i * 2 + 1] = (1 - _v.y) / 2 * chh;
@@ -620,7 +629,7 @@ export function initTV(ctx) {
       osd.visible = world.tv.on && osdT > 0 && act;
       if (osd.visible) osd.material.opacity = Math.min(1, osdT / .4);
     }
-    if (box) layout();
+    if (box) { layout(); if (big) bigMsg(); }
     if ((player || spCtl) && (t * 4 | 0) !== ((t - dt) * 4 | 0)) applySound(false);
     // نور الشاشة على الأوضة
     if (tvLight && s && tvPos(_p)) {

@@ -1,20 +1,20 @@
 // 🌑 ليلة الرعب: الست نعمة. قصة في تلات فصول لاتنين (أو لواحد)، في البيت نفسه، بعينيك إنت.
 // كل اللي بيحصل متسجّل في night/s (أعلام القصة)، ومكان نعمة في night/w من جهاز واحد (صاحب الليلة: أصغر uid موجود)، وحالة كل لاعب في night/pl.
 import * as THREE from 'three';
-import { makeMap, rnd } from './nightmap.js?v=262';
-import { makeHud, makeView } from './nightview.js?v=262';
-import { makeLady } from './nightlady.js?v=262';
-import { makeProps } from './nightprops.js?v=262';
-import { makePlay } from './nightplay.js?v=262';
-import { makeFear } from './nightfear.js?v=262';
-import { makeGuide } from './nightguide.js?v=262';
-import { makeOdd } from './nightodd.js?v=262';
-import { makeDuo } from './nightduo.js?v=262';
-import { makeEars } from './nightears.js?v=262';
-import { makeHouse } from './nighthouse.js?v=262';
+import { makeMap, rnd } from './nightmap.js?v=263';
+import { makeHud, makeView } from './nightview.js?v=263';
+import { makeLady } from './nightlady.js?v=263';
+import { makeProps } from './nightprops.js?v=263';
+import { makePlay } from './nightplay.js?v=263';
+import { makeFear } from './nightfear.js?v=263';
+import { makeGuide } from './nightguide.js?v=263';
+import { makeOdd } from './nightodd.js?v=263';
+import { makeDuo } from './nightduo.js?v=263';
+import { makeEars } from './nightears.js?v=263';
+import { makeHouse } from './nighthouse.js?v=263';
 
-export { SEC } from './nightsay.js?v=262';
-export { trace, KINDS } from './nighttrace.js?v=262';
+export { SEC } from './nightsay.js?v=263';
+export { trace, KINDS } from './nighttrace.js?v=263';
 
 const PI = Math.PI, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const SND = {

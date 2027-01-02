@@ -2,8 +2,8 @@
 // والبطانية قماش بيتفرد عليها ويتشدّ لحد كتفها، والزقّة على المرجيحة بتمشي مع حركة المرجيحة نفسها.
 // السجل couple/care فيه مين ومين وإمتى بدأ، فالموبايلين بيرسموا نفس اللحظة. الأرقام (الشبع والحب) لسه في kitchen.js.
 import * as THREE from 'three';
-import { UP, clamp, S, mix, curve, angd, fwd, left, at, turn, spine, hips, head, look, arm, place, onBody, faceSet } from './duorig.js?v=262';
-import { initDuo } from './duo.js?v=262';
+import { UP, clamp, S, mix, curve, angd, fwd, left, at, turn, spine, hips, head, look, arm, place, onBody, faceSet } from './duorig.js?v=263';
+import { initDuo } from './duo.js?v=263';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), sin = Math.sin, cos = Math.cos, PI = Math.PI;
 const mul = (a, k) => V().copy(a).multiplyScalar(k), n = v => v.normalize();

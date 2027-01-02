@@ -1,7 +1,7 @@
 // 👵 شكل الست نعمة لوحده (كان جوه nightlady.js): ليلة الرعب وقطر الموت بيستعملوه، فموجود في اللعبة نفسها مش في ملف الليلة (نسخة 237)
 import * as THREE from 'three';
-import { OUTFITS } from './avatar.js?v=262';
-import { NIGHT_GAR as GAR } from './garments.js?v=262';
+import { OUTFITS } from './avatar.js?v=263';
+import { NIGHT_GAR as GAR } from './garments.js?v=263';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export function ladyLook(tex = t => t) {

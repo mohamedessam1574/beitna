@@ -204,7 +204,7 @@ export function initThief(ctx) {
     winClosedFor = gi;
     if (gi != null) { const w = winParts(gi); if (w) { if (w.gl.userData.x0 == null) w.gl.userData.x0 = w.gl.position.x; w.gl.scale.x = .1; w.gl.position.x = w.gl.userData.x0 + .5; if (w.mul) w.mul.visible = false; } }
   }
-  const tvSet = () => { const o = world.items.tv?.obj; return o ? o.children.slice(3, 7) : []; };
+  const tvSet = () => { const o = world.items.tv?.obj; return o && o.userData.tvKids || []; };
   const tvGone = () => !!(stolen.tv && now() - stolen.tv < 2 * 3600e3);
   function applyStolen() {
     const it = world.items.tv; if (!it) return;

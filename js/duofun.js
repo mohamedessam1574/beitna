@@ -1,8 +1,8 @@
 // 😜 الهزار بجسمين (نسخة 203، طلب محمد: «مفيش ولا حركة منهم واقعية»): الزقّة بترجّعها خطوة، والزغزغة بتلوّيها من الضحك، والشدّة بتميّل راسها.
 // fight.js بيقرر مين عمل إيه وإمتى، وهنا شكل الحركة نفسها للجسمين من نفس الوقت. كل حركة ليها 3 أشكال (F.k).
 import * as THREE from 'three';
-import { UP, clamp, S, mix, curve, angd, fwd, left, at, spine, hips, shrug, head, look, arm, armIn, place, front, onBody, faceSet } from './duorig.js?v=263';
-import { initDuo } from './duo.js?v=263';
+import { UP, clamp, S, mix, curve, angd, fwd, left, at, spine, hips, shrug, head, look, arm, armIn, place, front, onBody, faceSet } from './duorig.js?v=264';
+import { initDuo } from './duo.js?v=264';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), sin = Math.sin, cos = Math.cos;
 const mul = (a, k) => V().copy(a).multiplyScalar(k);

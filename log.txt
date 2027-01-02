@@ -1,0 +1,40 @@
++ sleep 2
++ node srv.mjs 8123 games/ny
++ node ny.mjs webkit 8123 ny
+ny webkit a in TAJRBA card 1
+ny webkit a card text "2027\nسنة جديدة علينا سوا ✨\nاحتفال صغير عشانكم\n\n🎆 يلا نحتفل\nبعدين\nعلّي الصوت 🔊"
+ny webkit a t 1 {"alive":true,"gl":true,"hdr":1,"song":true,"dur":29.1178125,"playing":false,"st":"running","t":21.024,"booms":3,"font":true} ["","1\n","ny gl on"]
+ny webkit a t 2 {"alive":true,"gl":true,"hdr":1,"song":true,"dur":29.1178125,"playing":true,"st":"running","t":22.144,"booms":3,"font":true} ["","","ny gl on"]
+ny webkit a t 3.2 {"alive":true,"gl":true,"hdr":1,"song":true,"dur":29.1178125,"playing":true,"st":"running","t":22.794666666666668,"booms":3,"font":true} ["","","ny gl on"]
+ny webkit a t 4.5 {"alive":true,"gl":true,"hdr":1,"song":true,"dur":29.1178125,"playing":true,"st":"running","t":23.682666666666666,"booms":3,"font":true} ["","","ny gl on"]
+ny webkit a t 6 {"alive":true,"gl":true,"hdr":1,"song":true,"dur":29.1178125,"playing":true,"st":"running","t":25.165333333333333,"booms":3,"font":true} ["","","ny gl on"]
+ny webkit a t 8 {"alive":true,"gl":true,"hdr":1,"song":true,"dur":29.1178125,"playing":true,"st":"running","t":26.962666666666667,"booms":3,"font":true} ["","","ny gl on"]
+ny webkit a t 11 {"alive":true,"gl":true,"hdr":1,"song":true,"dur":29.1178125,"playing":true,"st":"running","t":29.96,"booms":3,"font":true} ["كل سنه وانت طيب ي محمد\nوكل سنه واحنا سوا ف بيتنا\n","","ny gl on sky"]
+ny webkit a t 14 {"alive":true,"gl":true,"hdr":1,"song":true,"dur":29.1178125,"playing":true,"st":"running","t":33.016,"booms":3,"font":true} ["كل سنه وانت طيب ي محمد\nوكل سنه واحنا سوا ف بيتنا\n","","ny gl on sky"]
+ny webkit a t 17 {"alive":true,"gl":true,"hdr":1,"song":true,"dur":29.1178125,"playing":true,"st":"running","t":35.973333333333336,"booms":3,"font":true} ["","","ny gl on sky"]
+ny webkit a t 20 {"alive":true,"gl":true,"hdr":1,"song":true,"dur":29.1178125,"playing":true,"st":"running","t":39.008,"booms":3,"font":true} ["","","ny gl on sky"]
+ny webkit a t 23 {"alive":true,"gl":true,"hdr":1,"song":true,"dur":29.1178125,"playing":true,"st":"running","t":42.181333333333335,"booms":3,"font":true} ["","","ny gl on sky hug"]
+ny webkit a t 26 {"alive":true,"gl":true,"hdr":1,"song":true,"dur":29.1178125,"playing":true,"st":"running","t":45.12533333333333,"booms":3,"font":true} ["","","ny gl on sky hug"]
+ny webkit a t 29 {"alive":true,"gl":true,"hdr":1,"song":true,"dur":29.1178125,"playing":true,"st":"running","t":48.064,"booms":3,"font":true} ["","","ny gl on sky hug"]
+ny webkit a t 32 {"alive":true,"gl":true,"hdr":1,"song":true,"dur":29.1178125,"playing":false,"st":"running","t":51.27466666666667,"booms":3,"font":true} ["2027 احلى سنه عشان احنا سوا\nعقبال كل السنين ف بيتنا ♥️\n","","ny gl on sky hug"]
+ny webkit a t 35 {"alive":true,"gl":true,"hdr":1,"song":true,"dur":29.1178125,"playing":false,"st":"running","t":54.36533333333333,"booms":3,"font":true} ["2027 احلى سنه عشان احنا سوا\nعقبال كل السنين ف بيتنا ♥️\n","","ny gl on sky hug"]
+ny webkit a show {"n":101,"fps":2.6,"p95":1099,"max":6222}
+ny webkit a home button true
+ny webkit a after [false,"block"]
+ny webkit a game after {"n":127,"fps":41.9,"p95":31,"max":463}
+ny webkit b in card 1
+ny webkit b card text "2027\nسنة جديدة علينا سوا ✨\nاحتفال صغير عشانكم\n\n🎆 يلا نحتفل\nبعدين\nعلّي الصوت 🔊"
+ny webkit b t 1 {"alive":true,"gl":true,"hdr":1,"song":true,"dur":29.1178125,"playing":false,"st":"running","t":10.736,"booms":3,"font":true} ["","2\n","ny gl on"]
+ny webkit b t 8 {"alive":true,"gl":true,"hdr":1,"song":true,"dur":29.1178125,"playing":true,"st":"running","t":17.30666666666667,"booms":3,"font":true} ["","","ny gl on"]
+ny webkit b t 21 {"alive":true,"gl":true,"hdr":1,"song":true,"dur":29.1178125,"playing":true,"st":"running","t":30.397333333333332,"booms":3,"font":true} ["","","ny gl on sky"]
+ny webkit b t 34 {"alive":true,"gl":true,"hdr":1,"song":true,"dur":29.1178125,"playing":false,"st":"running","t":43.53066666666667,"booms":3,"font":true} ["2027 احلى سنه عشان انتي فيها\nعقبال كل السنين واحنا سوا ♥️\n","","ny gl on sky hug"]
+ny webkit b show {"n":129,"fps":3.6,"p95":1267,"max":2169}
+ny webkit b reload resume btn 
+ny webkit b re-enter failed
+ny webkit b second entry card (want 0) 0
+ny webkit settings row 🎆 احتفال 2027الفراقيع والأغنية تاني
+ny webkit replay card 1
+ny webkit after no 0
+ny webkit ERRORS 0
+ny webkit a errs null
+ny webkit b errs null

@@ -1,21 +1,21 @@
 // النونة: الطلب ← الحمل ← الولادة ← الاسم ← الرعاية والكبر
 import * as THREE from 'three';
-import { sfx, musicBoxNote } from './audio.js?v=264';
-import { initLull } from './lull.js?v=264';
-import { initKidBath } from './kidbath.js?v=264';
-import { initKidSkill } from './kidskill.js?v=264';
-import { initKidChore } from './kidchore.js?v=264';
-import { initKidBike } from './kidbike.js?v=264';
-import { makeBed, BED, STORIES } from './bedtime.js?v=264';
-import { addBody } from './bodies.js?v=264';
-import { loadGLB, onGLB } from './avatar.js?v=264';
-import { KidBody } from './kidmove.js?v=264';
-import { genesOf, monthsOf, heightOf, heightCm, teethOf } from './kidmesh.js?v=264';
-import { initKidHeart } from './kidheart.js?v=264';
-import { initKidPlay } from './kidplay.js?v=264';
-import { initKidOut } from './kidout.js?v=264';
-import { initKidLife } from './kidlife.js?v=264';
-import { initKidGuest } from './kidguest.js?v=264';
+import { sfx, musicBoxNote } from './audio.js?v=265';
+import { initLull } from './lull.js?v=265';
+import { initKidBath } from './kidbath.js?v=265';
+import { initKidSkill } from './kidskill.js?v=265';
+import { initKidChore } from './kidchore.js?v=265';
+import { initKidBike } from './kidbike.js?v=265';
+import { makeBed, BED, STORIES } from './bedtime.js?v=265';
+import { addBody } from './bodies.js?v=265';
+import { loadGLB, onGLB } from './avatar.js?v=265';
+import { KidBody } from './kidmove.js?v=265';
+import { genesOf, monthsOf, heightOf, heightCm, teethOf } from './kidmesh.js?v=265';
+import { initKidHeart } from './kidheart.js?v=265';
+import { initKidPlay } from './kidplay.js?v=265';
+import { initKidOut } from './kidout.js?v=265';
+import { initKidLife } from './kidlife.js?v=265';
+import { initKidGuest } from './kidguest.js?v=265';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NAMES = { f: ['ليلى', 'مريم', 'فريدة', 'حور', 'جنى', 'ملك', 'سلمى', 'كارما'], m: ['ياسين', 'آدم', 'يوسف', 'عمر', 'مالك', 'زين', 'سليم', 'حمزة'] };
@@ -221,7 +221,7 @@ export function initBaby(ctx) {
     // النونة كمان محدش يدخل فيها (وهي متشالة أو في سريرها برّه الحساب)
     const e = ent; char.apart = () => (e !== ent || !char.root.visible || char.held || char.inCrib || kg.ctl ? null : { x: life.L.x, z: life.L.z, r: Math.min(.2, .11 + char.h * .05) }); addBody(char);
   }
-  const life = initKidLife(ctx, { char: () => ent && ent.char, months: () => monthsOf(ageDays()), stage: stageOf, inBed: () => stageOf() === 'infant' || !!b.bed, asleep: () => b.napUntil > now(), practice: () => b.steps || 0,
+  const life = initKidLife(ctx, { callDoor: () => heart.callDoor(), name: nm, fem: () => b.g !== 'm', char: () => ent && ent.char, months: () => monthsOf(ageDays()), stage: stageOf, inBed: () => stageOf() === 'infant' || !!b.bed, asleep: () => b.napUntil > now(), practice: () => b.steps || 0,
     crying: () => lowNeed() < 22 && !big(stageOf()), feel: () => b.napUntil > now() ? 'sleep' : lowNeed() < 22 ? (big(stageOf()) || (ent && ent.char.held) ? 'sad' : 'cry') : heart.mood() || (lowNeed() < 35 ? 'sad' : 'ok'),
     fell: cry => { if (cry) sfx('cry', { at: { x: life.L.x, z: life.L.z }, vol: .7 }); }, practised: () => { net.tx('baby/steps', cur => (cur || 0) + 1); ctx.reward({ xp: 12, love: 2 }, `${nm()} ${b.g === 'f' ? 'اتمرّنت' : 'اتمرّن'} على المشي 👣`); first('hand', `أول مشية وإنتوا ماسكين إيد${them()} 🤝`); } });
   const heart = initKidHeart(ctx, { char: () => ent && ent.char, months: () => monthsOf(ageDays()), g: () => b.g, name: nm, needs: () => b.needs || {}, words: () => b.words || {}, held: () => !!b.holder, inBed: () => stageOf() === 'infant' || !!b.bed || out.on, asleep: () => b.napUntil > now(),

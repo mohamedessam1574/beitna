@@ -1,7 +1,7 @@
 // ❤️ إحساس الطفل (نسخة 186): بيعيط لسبب، بيضحكلكم، بيجري عليكم لما تدخلوا، وبيتكلم كلمة كلمة.
 // موبايل واحد بيقرر (نفس اللي بيحرّكه في kidlife.js)، والكلام بيوصل للاتنين في نفس اللحظة
-import { sfx } from './audio.js?v=264';
-import { hear } from './aitalk.js?v=264';
+import { sfx } from './audio.js?v=265';
+import { hear } from './aitalk.js?v=265';
 
 // الكلام على حسب السن بالشهور. أول ما يوصل للسن بيقولها لأول مرة وبتتسجل، وبعد كده بيستعملها في مكانها
 const WORDS = [
@@ -81,5 +81,10 @@ export function initKidHeart(ctx, B) {
   // وشها دلوقتي
   function mood() { if (laughing > 0) return 'laugh'; const c = B.char(), n = c && near(); if (c && c.t - saidT < 1.2 && c.t > saidT) return 'talk'; return n && n.d < 1.5 ? 'smile' : null; }
   const why = () => { const L = low(); return L.v < 38 ? WHY[L.k][fem() ? 0 : 1] : null; };
-  return { update, speak, say, mood, why, laugh: () => speak('', 'l'), arrived, wordCount: () => { const W = B.words(); return WORDS.filter(w => w[1] >= 9 && W[w[0]]).length; } };
+  // واقفة قدام باب مقفول ومش طايلة الأكرة: بتنادي على أقرب حد
+  function callDoor() {
+    const m = M(), n = near(), m2 = n.p && n.p.g === 'm', who = m2 ? 'بابا' : 'ماما';
+    speak(m < 11 ? '' : m < 20 ? pick([`${who}!`, `${who}.. باب!`]) : pick([`${who}! ${m2 ? 'افتحلي' : 'افتحيلي'} الباب`, `${who}، عايز${fem() ? 'ة' : ''} أدخل!`, `مش طايل${fem() ? 'ة' : ''} الباب 🥺`]), m < 20 ? 'b' : 'n');
+  }
+  return { update, callDoor, speak, say, mood, why, laugh: () => speak('', 'l'), arrived, wordCount: () => { const W = B.words(); return WORDS.filter(w => w[1] >= 9 && W[w[0]]).length; } };
 }

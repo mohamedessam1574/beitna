@@ -172,6 +172,8 @@ const S = {
   pour: { f: ['pour'], v: .6 }, water: { f: ['splash1'], v: .4, r: .15 }, splash: { f: ['splash1', 'splash2', 'splash3'], v: .55, r: .08 },
   bubble: { f: ['bubble'], v: .5, r: .1 }, drip: { f: ['drip'], v: .5 },
   meow: { f: ['meow1', 'meow2', 'meow3'], v: .6, r: .05 },
+  // الكلب: نباح متسجل من كلب كبير حقيقي
+  bark: { f: ['dog_bark1', 'dog_bark2', 'dog_bark3', 'dog_bark4'], v: .75, r: .04 }, whine: { f: ['dog_whine1', 'dog_whine2'], v: .4, r: .06 },
   giggle: { f: ['baby_coo'], v: .6, r: .12, then: [['baby_coo', .45]] }, babyCoo: { f: ['baby_coo'], v: .6, r: .12 }, kids: { f: ['giggles'], v: .5 },
   // نونة حقيقية: عياط، زنّة، مناغاة، وضحكة طفلة (تسجيلات CC0)
   cry: { f: ['baby_cry1', 'baby_cry2'], v: .5, r: .04, long: 1 }, fuss: { f: ['baby_fuss'], v: .42, r: .06, long: 1 }, babble: { f: ['baby_bab1', 'baby_bab2'], v: .45, r: .07, long: 1 }, kidLaugh: { f: ['kid_laugh1', 'kid_laugh2'], v: .5, r: .07, long: 1 },
@@ -230,7 +232,7 @@ export function sfx(name, o = {}) {
 /* ---------- أصوات مستمرة (الدش، الطاسة، التلفزيون، العربية…) ---------- */
 // الملفات دي متقطعة بحيث تتلف من غير ما يبان لها أول من آخر (فيها 0.1 ثانية زيادة من كل ناحية)
 const LOOPS = {
-  fry: .42, sink: .45, faucet: .45, shower: .5, washer: .55, fridge_hum: .22, boil: .35, bubbles: .3, fountain: .45,
+  fry: .42, sink: .45, faucet: .45, shower: .5, washer: .55, fridge_hum: .22, boil: .35, bubbles: .3, fountain: .17,
   fire: .55, tv: .42, purr: .45, rain: .5, eng_lo: .5, eng_hi: .5, amb_day: .32, amb_night: .26, amb_sea: .55, amb_crowd: .4,
   hairdryer: .42, tubfill: .5, slosh: .4, brush: .38, drain: .45,
   radio_calm: .55, radio_shaabi: .5, radio_love: .6, skid: .4, fair_music: .4, coaster: .6, clack: .5, co_wind: .7, co_drone: .6, co_heart: .9,   // راديو العربية وصوت الكاوتش (نسخة 154)
@@ -401,9 +403,6 @@ const SYN = {
   chirp: (o = {}) => { const v = .03 * (o.vol ?? 1); for (let i = 0; i < 3 + (Math.random() * 3 | 0); i++) tone(3200 + Math.random() * 900, .07, 'sine', v, 4600 + Math.random() * 600, i * .11); },
   trill: (o = {}) => { const v = .05 * (o.vol ?? 1); tone(520, .16, 'triangle', v, 760); tone(760, .12, 'sine', v * .7, 620, .14); },
   scratch: (o = {}) => { const at = o.at || null; for (let i = 0; i < 4; i++) puff(.09, .22 * (o.vol ?? 1), 2600, 1800, i * .12, at, 1.2); },
-  // الكلب (نسخة 140): نباح «هاو» بصوت تخين، وعياط رفيع
-  bark: (o = {}) => { const at = o.at || null, v = o.vol ?? 1; puff(.16, .9 * v, 900, 380, 0, at, 1.6); puff(.12, .5 * v, 1700, 600, .01, at, 2.2); tone(260, .14, 'sawtooth', .035 * v, 150); },
-  whine: (o = {}) => { const v = .03 * (o.vol ?? 1); tone(900, .35, 'sine', v, 1250); tone(1250, .3, 'sine', v * .8, 820, .32); },
   siren: () => { for (let i = 0; i < 2; i++) { tone(640, .5, 'triangle', .045, 1250, i * 1.0); tone(1250, .5, 'triangle', .045, 640, i * 1.0 + .5); } },
 };
 

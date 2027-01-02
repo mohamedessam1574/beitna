@@ -3,12 +3,12 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { Character, gateStep } from './character.js?v=264';
-import { skinFace } from './face.js?v=264';
-import { lookModel } from './looks.js?v=264';
-import { dressGar } from './garments.js?v=264';
-import { clearArm, clearIdleArms, seatFeet, sitDown, standUp, risePose, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface } from './body.js?v=264';
-import { gait } from './gait.js?v=264';
+import { Character, gateStep } from './character.js?v=265';
+import { skinFace } from './face.js?v=265';
+import { lookModel } from './looks.js?v=265';
+import { dressGar } from './garments.js?v=265';
+import { clearArm, clearIdleArms, seatFeet, sitDown, standUp, risePose, floorFeet, restHands, grip, handTo, swingPose, palmFrame, clearHand, surface } from './body.js?v=265';
+import { gait } from './gait.js?v=265';
 
 // شخصيات واقعية (Quaternius Universal Base Characters - CC0) + الكرتونية القديمة
 export const MODELS = {

@@ -53,6 +53,7 @@ node tools/release.mjs --check # لازم يقول ✓
 - The four grandparents (`models/rb_f_mm`, `rb_f_mf`, `rb_m_dm`, `rb_m_df`): modified from the same Microsoft Rocketbox avatars (MIT License, © Microsoft)
 - The nanny (`models/rb_f_ma`): modified from the same Microsoft Rocketbox avatars (MIT License, © Microsoft)
 - The child, all ages (`models/kid.bin`, `textures/kid_skin.webp`, v186): built from the MakeHuman base mesh, clothing helpers and morph targets (CC0, makehumancommunity.org), reworked into one light clothed child; skin and cloth textures, hair, skeleton and movement made in code for this game
+- The dog (`models/dog.bin`, `js/dogmodel.js`): original, sculpted and animated in code for this game; its bark is a real recording (CC0, `sounds/CREDITS.md`)
 - Car, traffic vehicles, city, trees, shop signs and car radio music (v154): original, made in code for this game; shop names are invented
 - Fairground rides, coaster track, booths and fair music (v159): original, made in code for this game
 - The big coaster, its tunnel and crypt, the skeleton, the stone textures (`textures/crypt*.webp`, `models/skel.bin`) and its sounds (v197): original, made in code for this game

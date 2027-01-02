@@ -1,0 +1,62 @@
+02:51:57 and load 412x915 dpr 1.3125 Mozilla/5.0 (Linux; Android 14; sdk_gphone64_x86_64 Build/UE1A.230829.050; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/113.0.5672.136 Mobile Safari/537.36 BeitnaApp/1
+02:51:57 and started true
+02:52:06 and me true
+02:52:19 and play 1
+02:52:21 and {"gpu":"Android Emulator OpenGL ES Translator (Google SwiftShader)","fu":261,"vu":256,"vy":32,"tu":16,"ps":false,"err":1282}
+02:52:21 and {"bad":0,"of":50}
+02:52:21 and ROWS
+++++++++++++++++++++++++
+++++++++++++++++++++++++
+++++++++++++++++++++++++
+++++++++++++++++++++++++
+++++++++++++++++++++++++
+++++++++++++++++++++++++
+++++++++++++++++++++++++
+++++++++++++++++++++++++
+++++++++++++++++++++++++
+++++++++++++++++++++++++
+++++++++++++++++++++++++
+++++++++++++++++++++++++
+++++++++++++++++++++++++
+++++++++++++++++++++++++
+++++++++++++++++++++++++
+++++++++++++++++++++++++
+++++++++++++++++++++++++
++++++......+...+++++++++
++++++..........+++++++++
++++++......+...+++++++++
++++++#.+.++.++.+++++++++
+++++++++++++++++++++++++
+++++++++++++++++++++++++
+++++++++++++++++++++++++
+++++++++++++++++++++++++
+++++++++++++++++++++++++
+++++++++++++++++++++++++
+++++++++++++++++++++++++
+++++++++++++++++++++++++
+++++++++++++++++++++++++
+++++++++++++++++++++++++
+++++++++++++++++++++++++
+++++++++++++++++++++++++
+++++++++++++++++++++++++
+++++++++++++++++++++++++
+++++++++++++++++++++++++
+++++++++++++++++++++++++
+++++++++++++++++++++++++
+++++++++++++++++++++++++
+++++++++++++++++++++++++
+02:52:22 and {"pt":"-0.6,0.5","o":"","prog":15,"used":1,"link":true,"key":242,"hemi":[0.428,0.32,0.243],"jh":[0.428,0.32,0.243],"grd":[0.084,0.059,0.034],"dir1":[0.192,0.274,0.7],"dir2":[3,3,3],"pl":[[7,4.368,1.779],[10,6.939,3.515],[7,4.368,1.779],[10,6.939,3.515],[7,4.368,1.779]],"dif":[1,1,1],"jd":[1,1,1],"op":1,"tone":0.9200000166893005,"rough":0.8999999761581421,"metal":0,"eI":0.07999999821186066,"map":1,"env":0,"jenv":"T7","jmap":"T32","mt":[1,0,0,0],"amb":[0,0,0],"emi":[0,0,0],"fogN":70,"fogF":235,"fogC":[0.043,0.078,0.141],"nm":false,"lsv":18,"ver":[1,1]}
+02:52:22 and {"pt":"0,0.55","o":"","prog":22,"used":1,"link":true,"key":236,"hemi":null,"grd":null,"dir1":null,"dir2":null,"pl":[null,null,null,null,null],"dif":null,"op":null,"tone":null,"rough":null,"metal":null,"eI":null,"map":null,"env":null,"mt":null,"amb":null,"emi":null,"fogN":null,"fogF":null,"fogC":null,"nm":false,"lsv":18,"ver":[0,0]}
+02:52:22 and {"pt":"0.6,0.5","o":"","prog":22,"used":1,"link":true,"key":236,"hemi":null,"grd":null,"dir1":null,"dir2":null,"pl":[null,null,null,null,null],"dif":null,"op":null,"tone":null,"rough":null,"metal":null,"eI":null,"map":null,"env":null,"mt":null,"amb":null,"emi":null,"fogN":null,"fogF":null,"fogC":null,"nm":false,"lsv":18,"ver":[0,0]}
+02:52:22 and {"pt":"-0.6,0.1","o":"","prog":7,"used":2,"link":true,"key":247,"hemi":[0.428,0.32,0.243],"jh":[0.428,0.32,0.243],"grd":[0.084,0.059,0.034],"dir1":[0.192,0.274,0.7],"dir2":[3,3,3],"pl":[[7,4.368,1.779],[10,6.939,3.515],[7,4.368,1.779],[10,6.939,3.515],[7,4.368,1.779]],"dif":[0.88,0.799,0.687],"jd":[0.88,0.799,0.687],"op":1,"tone":0.9200000166893005,"rough":0.8199999928474426,"metal":0,"eI":0.07999999821186066,"map":2,"env":0,"jenv":"T7","jmap":"T24","mt":[1,0,0,0],"amb":[0,0,0],"emi":[0,0,0],"fogN":70,"fogF":235,"fogC":[0.043,0.078,0.141],"nm":false,"lsv":18,"ver":[0,0]}
+02:52:22 and {"pt":"-0.7,-0.3","o":"","prog":29,"used":12,"link":true,"key":234,"hemi":null,"grd":null,"dir1":null,"dir2":null,"pl":[null,null,null,null,null],"dif":[0,0,0],"jd":[1,1,1],"op":0,"tone":0,"rough":null,"metal":null,"eI":null,"map":0,"env":null,"jenv":null,"jmap":null,"mt":[0,0,0,0],"amb":null,"emi":null,"fogN":null,"fogF":null,"fogC":null,"nm":false,"lsv":18,"ver":[0,0]}
+02:52:22 and {"pt":"0,-0.3","o":"","prog":29,"used":12,"link":true,"key":234,"hemi":null,"grd":null,"dir1":null,"dir2":null,"pl":[null,null,null,null,null],"dif":[0,0,0],"jd":[1,1,1],"op":0,"tone":0,"rough":null,"metal":null,"eI":null,"map":0,"env":null,"jenv":null,"jmap":null,"mt":[0,0,0,0],"amb":null,"emi":null,"fogN":null,"fogF":null,"fogC":null,"nm":false,"lsv":18,"ver":[0,0]}
+02:52:22 and {"pt":"0.7,-0.3","o":"","prog":29,"used":12,"link":true,"key":234,"hemi":null,"grd":null,"dir1":null,"dir2":null,"pl":[null,null,null,null,null],"dif":[0,0,0],"jd":[1,1,1],"op":0,"tone":0,"rough":null,"metal":null,"eI":null,"map":0,"env":null,"jenv":null,"jmap":null,"mt":[0,0,0,0],"amb":null,"emi":null,"fogN":null,"fogF":null,"fogC":null,"nm":false,"lsv":18,"ver":[0,0]}
+02:52:22 and {"pt":"-0.3,-0.7","o":"","prog":29,"used":12,"link":true,"key":234,"hemi":null,"grd":null,"dir1":null,"dir2":null,"pl":[null,null,null,null,null],"dif":[0,0,0],"jd":[1,1,1],"op":0,"tone":0,"rough":null,"metal":null,"eI":null,"map":0,"env":null,"jenv":null,"jmap":null,"mt":[0,0,0,0],"amb":null,"emi":null,"fogN":null,"fogF":null,"fogC":null,"nm":false,"lsv":18,"ver":[0,0]}
+02:52:22 and {"pt":"0.4,-0.7","o":"","prog":9,"used":20,"link":true,"key":250,"hemi":[0.428,0.32,0.243],"jh":[0.428,0.32,0.243],"grd":[0.084,0.059,0.034],"dir1":[0.192,0.274,0.7],"dir2":[3,3,3],"pl":[[7,4.368,1.779],[10,6.939,3.515],[7,4.368,1.779],[10,6.939,3.515],[7,4.368,1.779]],"dif":[1,1,1],"jd":[1,1,1],"op":1,"tone":0.9200000166893005,"rough":1,"metal":0,"eI":0.07999999821186066,"map":1,"env":0,"jenv":"T7","jmap":"T27","mt":[1,0,0,0],"amb":[0,0,0],"emi":[0,0,0],"fogN":70,"fogF":235,"fogC":[0.043,0.078,0.141],"nm":false,"lsv":18,"ver":[0,0]}
+02:52:22 and err 1282
+02:52:31 and {"n":"ball","hole":true,"tf":"matrix3d(0.382455, 0, 0, 0, 0.020325, 0.430836, 0, 9.9e-05, 0, 0, 1, 0, 76.9219, 380.124, 0, 1)","cam":[-1.24,2.18,2.9],"st":1,"dbg":false,"f":"http://127.0.0.1:8300/embed.html?mute=1","dpr":1.3125}
+02:52:52 and {"n":"noshadow","hole":true,"tf":"matrix3d(0.382473, 0, 0, 0, 0.020326, 0.430856, 0, 9.9e-05, 0, 0, 1, 0, 76.8019, 380.121, 0, 1)","cam":[-1.24,2.18,2.9],"st":1,"dbg":false,"f":"http://127.0.0.1:8300/embed.html?mute=1","dpr":1.0625}
+02:53:20 and {"n":"noenv","hole":true,"tf":"matrix3d(0.382475, 0, 0, 0, 0.020326, 0.430858, 0, 9.9e-05, 0, 0, 1, 0, 76.791, 380.12, 0, 1)","cam":[-1.24,2.18,2.9],"st":1,"dbg":false,"f":"http://127.0.0.1:8300/embed.html?mute=1","dpr":1.0625}
+02:53:26 and err 1282
+02:53:26 and END

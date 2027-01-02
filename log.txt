@@ -1,0 +1,32 @@
+up 9101 /Users/runner/work/beitna/beitna/games/base
+up 9102 /Users/runner/work/beitna/beitna/games/new
+base  chromium h21 ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version) | true | 3 | 428x926 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.8219.4 Safari/537.36
+base  chromium h21 home     fps 24.8 p95 83.4 max 140 | js p50 8.1 p95 19.0 | picture ms 8.77 with-shadow 11.23 calls 147 tri 291778 w 856
+base  chromium h21 walk     fps 26.7 p95 71.4 max 80 | js p50 6.3 p95 11.3 | picture ms 6.23 with-shadow 6.45 calls 101 tri 272076 w 856
+base  chromium h21 near     fps 27.2 p95 74.9 max 88 | js p50 7.5 p95 13.0 | picture ms 8.13 with-shadow 9.35 calls 134 tri 302016 w 856
+base  chromium h21 fancy    fps 25.7 p95 76.7 max 85 | js p50 6.4 p95 24.1 | picture ms 9.32 with-shadow 10.35 calls 122 tri 277205 w 856
+base  chromium h21 garden   fps 26.2 p95 79.5 max 84 | js p50 6.0 p95 11.9 | picture ms 6.8 with-shadow 9.95 calls 101 tri 249112 w 856
+base  chromium h21 full     fps 25.4 p95 83.4 max 84 | js p50 10.1 p95 18.9 | picture ms 13.4 with-shadow 17.77 calls 127 tri 311865 w 856
+base  chromium h21 errs null
+new   chromium h21 home     fps 30.9 p95 70.4 max 82 | js p50 6.8 p95 12.6 | picture ms 6.43 with-shadow 7.15 calls 131 tri 326578 w 856
+new   chromium h21 walk     fps 30.5 p95 74.6 max 82 | js p50 6.0 p95 10.3 | picture ms 6.88 with-shadow 9.05 calls 101 tri 246548 w 856
+new   chromium h21 near     fps 30.0 p95 75.4 max 82 | js p50 6.2 p95 12.0 | picture ms 8 with-shadow 7.58 calls 133 tri 337588 w 856
+new   chromium h21 fancy    fps 31.4 p95 72.7 max 87 | js p50 5.8 p95 10.0 | picture ms 8.3 with-shadow 8.25 calls 137 tri 340045 w 856
+new   chromium h21 garden   fps 29.0 p95 78.3 max 85 | js p50 5.5 p95 11.3 | picture ms 6.17 with-shadow 7.38 calls 104 tri 309272 w 856
+new   chromium h21 full     fps 29.9 p95 74.5 max 82 | js p50 7.2 p95 14.5 | picture ms 7.85 with-shadow 13.28 calls 129 tri 309989 w 856
+new   chromium h21 errs null
+new   chromium h21 home     fps 17.2 p95 111.4 max 137 | js p50 7.5 p95 13.2 | picture ms 13.25 with-shadow 8.23 calls 131 tri 326314 w 856
+new   chromium h21 walk     fps 16.1 p95 126.0 max 147 | js p50 7.4 p95 15.4 | picture ms 10.28 with-shadow 8.63 calls 105 tri 272148 w 856
+new   chromium h21 near     fps 18.6 p95 119.4 max 150 | js p50 6.6 p95 11.1 | picture ms 8.43 with-shadow 7.55 calls 133 tri 337324 w 856
+new   chromium h21 fancy    fps 18.6 p95 133.8 max 148 | js p50 6.2 p95 12.1 | picture ms 8.9 with-shadow 8.23 calls 137 tri 339781 w 856
+new   chromium h21 garden   fps 18.1 p95 121.0 max 148 | js p50 5.4 p95 9.4 | picture ms 6.28 with-shadow 7.87 calls 104 tri 309008 w 856
+new   chromium h21 full     fps 23.1 p95 115.7 max 139 | js p50 8.4 p95 13.9 | picture ms 9.67 with-shadow 11.47 calls 130 tri 335541 w 856
+new   chromium h21 errs null
+base  chromium h21 ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version) | true | 3 | 428x926 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.8219.4 Safari/537.36
+base  chromium h21 home     fps 15.4 p95 133.1 max 140 | js p50 7.0 p95 12.0 | picture ms 5.75 with-shadow 6.97 calls 116 tri 314186 w 856
+base  chromium h21 walk     fps 15.2 p95 124.5 max 131 | js p50 10.3 p95 12.5 | picture ms 5.77 with-shadow 6.1 calls 104 tri 272016 w 856
+base  chromium h21 near     fps 14.3 p95 131.6 max 150 | js p50 9.3 p95 13.3 | picture ms 6.05 with-shadow 6.95 calls 138 tri 303360 w 856
+base  chromium h21 fancy    fps 15.2 p95 134.1 max 139 | js p50 9.6 p95 11.9 | picture ms 6.48 with-shadow 7.13 calls 126 tri 278549 w 856
+base  chromium h21 garden   fps 15.0 p95 126.6 max 135 | js p50 8.7 p95 12.2 | picture ms 6.12 with-shadow 7.63 calls 105 tri 250456 w 856
+base  chromium h21 full     fps 16.7 p95 120.2 max 129 | js p50 9.0 p95 16.0 | picture ms 7.02 with-shadow 10.43 calls 132 tri 311577 w 856
+base  chromium h21 errs null

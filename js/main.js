@@ -26,7 +26,7 @@ import { initReal2 } from './real2.js?v=261';
 import { initOuting } from './outing.js?v=261';
 import { initGarage, applyLook } from './garage.js?v=261';
 import { initWeather } from './weather.js?v=261';
-import { sfx, isMusic, setMusic, isSfx, setSfx, setOcclusion, setListener, loopOn, loopOff, loopSet, tickAudio, addSounds, set3D, setHear, liveMode, audioCtx, audioDbg, preload as preSounds } from './audio.js?v=261';
+import { sfx, isMusic, setMusic, isSfx, setSfx, setOcclusion, setListener, loopOn, loopOff, loopSet, tickAudio, addSounds, set3D, setHear, liveMode, audioCtx, audioDbg, preload as preSounds, duck, duckNow, voiceMode } from './audio.js?v=261';
 import { initVoice } from './voice.js?v=261';
 import { initLive, liveKit } from './live.js?v=261';
 import { playMini } from './minigames.js?v=261';
@@ -642,6 +642,23 @@ async function coverEnter() {
   // بيتكم لسه موصلش (نت بطيء): بنستناه، بدل ما تدخل على بيت شكله فاضي وفلوسه صفر (نسخة 179)
   if (!net.offline) await link.wait(net.homeIn, { after: 800, back: () => reopen(false), title: 'بنوصّل بيتكم…' }).catch(() => { });
   await nap(250); await settle(4500); black(false);
+  nyAuto();
+}
+// احتفال راس السنة 2027 (نسخة 262، js/newyear.js): أول مرة كل واحد يدخل بيته من 1 لحد 7 يناير، وتاني من الإعدادات لحد آخر يناير. مش في بيت الصحاب
+let nyApi = null;
+const NY = [Date.UTC(2026, 11, 31, 22), Date.UTC(2027, 0, 7, 22), Date.UTC(2027, 0, 31, 22)];
+function nyLoad() {
+  if (nyApi) return Promise.resolve(nyApi);
+  return (window.__lazy ? window.__lazy('newyear') : import('./newyear.js?v=261')).then(m => nyApi || (nyApi = m.initNewYear({
+    ac: audioCtx, duck, duckNow, voiceMode, store, toast, code: () => store.get('house', '') || '', myName: () => profile.name || '', myG: () => profile.g,
+    mateName: () => { for (const o of others.values()) if (o.data && o.data.name && o.data.g && o.data.g !== profile.g) return o.data.name; return ''; },
+    hold: on => { holdDraw = Math.max(0, holdDraw + (on ? 1 : -1)); },
+  })));
+}
+function nyAuto() {
+  const t = Date.now(); if (trial || K.fr || (!params.has('nytest') && (t < NY[0] || t >= NY[1]))) return;
+  if (!params.has('nytest') && store.get('ny2027_' + (store.get('house', '') || ''), 0)) return;
+  nyLoad().then(a => params.has('nytest') ? a.replay() : a.auto()).catch(e => console.warn('ny', e));
 }
 function enter(code, isNew) {
   window.__tIn = performance.now();
@@ -2701,7 +2718,8 @@ $('moreSheet').addEventListener('click', e => {
   $('moreSheet').classList.add('hide');
 }, true);
 { const L = ['moreSheet', 'emotes', 'setSheet', 'panel'].map($), O = new MutationObserver(() => { document.body.classList.toggle('menu-on', L.some(e => !e.classList.contains('hide'))); document.body.classList.toggle('stat-on', !$('statSheet').classList.contains('hide')); }); [...L, $('statSheet')].forEach(e => O.observe(e, { attributes: true, attributeFilter: ['class'] })); }   // الريموت وشرايط اللي في إيدك بيستنوا لحد ما القايمة تتقفل
-$('btnSettings').onclick = () => { sfx('click'); sheets(); $('setSheet').classList.remove('hide'); };
+$('btnSettings').onclick = () => { sfx('click'); sheets(); $('btnNY').classList.toggle('hide', !!K.fr || Date.now() < NY[0] || Date.now() >= NY[2]); $('setSheet').classList.remove('hide'); };
+$('btnNY').onclick = () => { sfx('click'); $('setSheet').classList.add('hide'); nyLoad().then(a => a.replay()).catch(() => toast('مقدرتش أفتح الاحتفال، جرّب تاني')); };
 $('setClose').onclick = () => { sfx('click'); $('setSheet').classList.add('hide'); };
 $('setVer').textContent = 'نسخة ' + (window.__VER || '');
 initPolicy({ sfx, buttons: [$('btnPolicy'), $('btnPolicy2')] });   // 📜 سياسة اللعبة (js/policy.js)

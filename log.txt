@@ -1,0 +1,40 @@
++ sleep 2
++ node srv.mjs 8123 games/ny
++ node ny.mjs chromium 8123 ny
+ny chromium a in TAJRBA card 1
+ny chromium a card text "2027\n\nسنة جديدة علينا سوا ✨\nاحتفال صغير عشانكم\n\n🎆 يلا نحتفل\nبعدين\nعلّي الصوت 🔊"
+ny chromium a t 1 {"alive":true,"gl":true,"hdr":1,"song":true,"dur":29.100395833333334,"playing":false,"st":"running","t":16.032,"booms":3,"font":true} ["","2","ny gl on"]
+ny chromium a t 2 {"alive":true,"gl":true,"hdr":1,"song":true,"dur":29.100395833333334,"playing":false,"st":"running","t":16.24,"booms":3,"font":true} ["","2","ny gl on"]
+ny chromium a t 3.2 {"alive":true,"gl":true,"hdr":1,"song":true,"dur":29.100395833333334,"playing":false,"st":"running","t":17.386666666666667,"booms":3,"font":true} ["","1","ny gl on"]
+ny chromium a t 4.5 {"alive":true,"gl":true,"hdr":1,"song":true,"dur":29.100395833333334,"playing":true,"st":"running","t":19.333333333333332,"booms":3,"font":true} ["","","ny gl on"]
+ny chromium a t 6 {"alive":true,"gl":true,"hdr":1,"song":true,"dur":29.100395833333334,"playing":true,"st":"running","t":20.24,"booms":3,"font":true} ["","","ny gl on"]
+ny chromium a t 8 {"alive":true,"gl":true,"hdr":1,"song":true,"dur":29.100395833333334,"playing":true,"st":"running","t":22.272,"booms":3,"font":true} ["","","ny gl on"]
+ny chromium a t 11 {"alive":true,"gl":true,"hdr":1,"song":true,"dur":29.100395833333334,"playing":true,"st":"running","t":25.264,"booms":3,"font":true} ["كل سنه وانت طيب ي محمد\n\nوكل سنه واحنا سوا ف بيتنا","","ny gl on sky"]
+ny chromium a t 14 {"alive":true,"gl":true,"hdr":1,"song":true,"dur":29.100395833333334,"playing":true,"st":"running","t":28.298666666666666,"booms":3,"font":true} ["كل سنه وانت طيب ي محمد\n\nوكل سنه واحنا سوا ف بيتنا","","ny gl on sky"]
+ny chromium a t 17 {"alive":true,"gl":true,"hdr":1,"song":true,"dur":29.100395833333334,"playing":true,"st":"running","t":31.205333333333332,"booms":3,"font":true} ["","","ny gl on sky"]
+ny chromium a t 20 {"alive":true,"gl":true,"hdr":1,"song":true,"dur":29.100395833333334,"playing":true,"st":"running","t":34.202666666666666,"booms":3,"font":true} ["","","ny gl on sky"]
+ny chromium a t 23 {"alive":true,"gl":true,"hdr":1,"song":true,"dur":29.100395833333334,"playing":true,"st":"running","t":37.25333333333333,"booms":3,"font":true} ["","","ny gl on sky hug"]
+ny chromium a t 26 {"alive":true,"gl":true,"hdr":1,"song":true,"dur":29.100395833333334,"playing":true,"st":"running","t":40.21333333333333,"booms":3,"font":true} ["","","ny gl on sky hug"]
+ny chromium a t 29 {"alive":true,"gl":true,"hdr":1,"song":true,"dur":29.100395833333334,"playing":true,"st":"running","t":43.25866666666667,"booms":3,"font":true} ["","","ny gl on sky hug"]
+ny chromium a t 32 {"alive":true,"gl":true,"hdr":1,"song":true,"dur":29.100395833333334,"playing":true,"st":"running","t":46.22933333333334,"booms":3,"font":true} ["","","ny gl on sky hug"]
+ny chromium a t 35 {"alive":true,"gl":true,"hdr":1,"song":true,"dur":29.100395833333334,"playing":false,"st":"running","t":49.584,"booms":3,"font":true} ["2027 احلى سنه عشان احنا سوا\n\nعقبال كل السنين ف بيتنا ♥️","","ny gl on sky hug"]
+ny chromium a show {"n":48,"fps":1.3,"p95":3938.3,"max":5522}
+ny chromium a home button true
+ny chromium a after [false,"block"]
+ny chromium a game after {"n":85,"fps":28.2,"p95":116.5,"max":166}
+ny chromium b in card 1
+ny chromium b card text "2027\n\nسنة جديدة علينا سوا ✨\nاحتفال صغير عشانكم\n\n🎆 يلا نحتفل\nبعدين\nعلّي الصوت 🔊"
+ny chromium b t 1 {"alive":true,"gl":true,"hdr":1,"song":true,"dur":29.100395833333334,"playing":false,"st":"running","t":8.064,"booms":3,"font":true} ["","3","ny gl on"]
+ny chromium b t 8 {"alive":true,"gl":true,"hdr":1,"song":true,"dur":29.100395833333334,"playing":true,"st":"running","t":15.056,"booms":3,"font":true} ["","","ny gl on"]
+ny chromium b t 21 {"alive":true,"gl":true,"hdr":1,"song":true,"dur":29.100395833333334,"playing":true,"st":"running","t":27.984,"booms":3,"font":true} ["","","ny gl on sky"]
+ny chromium b t 34 {"alive":true,"gl":true,"hdr":1,"song":true,"dur":29.100395833333334,"playing":false,"st":"running","t":41.00266666666667,"booms":3,"font":true} ["2027 احلى سنه عشان انتي فيها\n\nعقبال كل السنين واحنا سوا ♥️","","ny gl on sky hug"]
+ny chromium b show {"n":101,"fps":3,"p95":1508.8,"max":3957}
+ny chromium b reload resume btn 
+ny chromium b re-enter failed
+ny chromium b second entry card (want 0) 0
+ny chromium settings row 🎆 احتفال 2027الفراقيع والأغنية تاني
+ny chromium replay card 1
+ny chromium after no 0
+ny chromium ERRORS 0
+ny chromium a errs null
+ny chromium b errs null

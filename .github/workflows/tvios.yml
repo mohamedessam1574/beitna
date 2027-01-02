@@ -3,6 +3,7 @@ on: { push: { branches: [wip-tvios] } }
 permissions: { contents: write }
 jobs:
   ios:
+    strategy: { fail-fast: false, matrix: { n: [1, 2, 3] } }
     runs-on: macos-15
     timeout-minutes: 40
     steps:
@@ -10,5 +11,5 @@ jobs:
       - run: git clone -q --depth 1 -b "$(cat REF)" https://github.com/$GITHUB_REPOSITORY /tmp/game
       - run: bash run.sh > run.log 2>&1 </dev/null || true; mkdir -p out; mv run.log out/; tail -80 out/run.log
       - if: always()
-        run: bash ci/publish.sh tvios
+        run: bash ci/publish.sh tvios${{ matrix.n }}
         env: { GH_TOKEN: "${{ github.token }}" }

@@ -7,5 +7,5 @@ D=$(xcrun simctl list devices available | grep -E 'iPhone (16 Plus|1[67] Pro Max
 xcrun simctl boot $D; xcrun simctl bootstatus $D -b >/dev/null; xcrun simctl install $D /tmp/sim/Beitna.app
 export SHOT="xcrun simctl io $D screenshot --type=jpeg $O/@.jpg"; node srv.mjs 8203 /tmp/game $O/log.txt & node srv.mjs 8300 /tmp/game $O/log.txt & sleep 1
 one(){ local T=$1 Q=$2; shift 2; echo "== $T"; xcrun simctl launch --terminate-running-process $D $ID -url "http://localhost:8203/?local&uid=a&rig&noerr&hour=20&tag=$T$Q" "$@" >/dev/null; for i in $(seq 75); do sleep 3; grep -q "$T END" $O/log.txt && break; done; xcrun simctl io $D screenshot --type=jpeg $O/$T-end.jpg >/dev/null 2>&1; xcrun simctl terminate $D $ID; sleep 1; }
-one real '&q=1&yt=1'; one realtv '&q=1&yt=1&tv55=1&wait=1' -land 1
+one bad '&q=1&bad=1'; one badl '&q=1&bad=1&wait=52' -land 1; one good '&q=1&tv55=1'
 cat $O/log.txt | cut -c1-600; exit 0

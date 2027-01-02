@@ -1,0 +1,145 @@
+-rw-r--r--  1 runner  wheel       8 Jan  2 01:51 PkgInfo
+/tmp/sim/Beitna.app/Beitna: Mach-O 64-bit executable arm64
+/tmp/sim/Beitna.app: replacing existing signature
+iOS 18.5 (18.5 - 22F77) - com.apple.CoreSimulator.SimRuntime.iOS-18-5
+iOS 18.6 (18.6 - 22G86) - com.apple.CoreSimulator.SimRuntime.iOS-18-6
+iOS 26.0 (26.0.1 - 23A8464) - com.apple.CoreSimulator.SimRuntime.iOS-26-0
+iOS 26.1 (26.1 - 23B86) - com.apple.CoreSimulator.SimRuntime.iOS-26-1
+iOS 26.2 (26.2 - 23C54) - com.apple.CoreSimulator.SimRuntime.iOS-26-2
+-- iOS 18.5 --
+    iPhone 16 Pro Max (AB3D0BD7-4F97-49BB-9179-48D677108F9A) (Shutdown) 
+    iPhone 16 Plus (E227BA9E-C9EF-49A6-9262-AE26424B9E35) (Shutdown) 
+-- iOS 18.6 --
+    iPhone 16 Pro Max (354D33A9-1E8A-4FB3-8F41-F9E33903C7D4) (Shutdown) 
+    iPhone 16 Plus (4F25EC6C-539B-4FD5-B775-DF74795C4D1C) (Shutdown) 
+-- iOS 26.0 --
+    iPhone 17 Pro Max (044796AC-9000-4E6D-A32A-00D7015C660B) (Shutdown) 
+    iPhone 16 Pro Max (54B1A2D7-83AE-4598-8629-1098A98A0D06) (Shutdown) 
+    iPhone 16 Plus (125348CC-1441-4B03-9EAB-00DCEDF8AEAA) (Shutdown) 
+-- iOS 26.1 --
+    iPhone 17 Pro Max (E6992754-D228-42A1-B7EC-92B8FCD09B10) (Shutdown) 
+    iPhone 16 Pro Max (7ECC6382-9CBF-4BE8-B013-DDFC471B6FD2) (Shutdown) 
+    iPhone 16 Plus (6891EC68-44BD-48E0-AAC3-8C302C204D87) (Shutdown) 
+-- iOS 26.2 --
+    iPhone 17 Pro Max (8840226A-4221-483F-B96E-15FE0783427E) (Shutdown) 
+    iPhone 16 Pro Max (A66857B3-93B2-4247-BE12-745766188F35) (Shutdown) 
+    iPhone 16 Plus (DA06DE67-9433-47C5-A674-C5A8905E0123) (Shutdown) 
+-- tvOS 18.5 --
+-- tvOS 26.1 --
+-- tvOS 26.2 --
+-- watchOS 11.5 --
+-- watchOS 26.1 --
+-- watchOS 26.2 --
+-- visionOS 2.3 --
+-- visionOS 2.4 --
+-- visionOS 2.5 --
+-- visionOS 26.1 --
+-- visionOS 26.2 --
+dev DA06DE67-9433-47C5-A674-C5A8905E0123
+== a1
+grep: /Users/runner/work/beitna/beitna/out/log.txt: No such file or directory
+grep: /Users/runner/work/beitna/beitna/out/log.txt: No such file or directory
+grep: /Users/runner/work/beitna/beitna/out/log.txt: No such file or directory
+== a2
+== a3
+== a4
+== a5
+== a6
+== a7
+01:55:08 a1 load 430x932 dpr 3 Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1 BeitnaApp/1
+01:55:08 a1 started true
+01:55:09 a1 me true
+01:55:12 a1 play 1
+01:55:39 a1 {"aud":{"n":59,"cvn":36,"black":[["emissiveMap","ImageBitmap","512x512","img0","g0=0","g2=0","MeshStandardMaterial",true,""],["map","HTMLCanvasElement","256x256","img31","g0=2.007","g2=33.538","MeshStandardMaterial",true,""],["map","HTMLCanvasElement","4x64","img0","g0=0.018","g2=0","MeshBasicMaterial",true,""],["map","ImageBitmap","1024x1024","img67","g0=0.122","g2=41.361","MeshStandardMaterial",true,"m011_hipoly_81_bones_opacity_2"],["map","HTMLCanvasElement","64x64","img0","g0=0.014","g2=0","MeshBasicMaterial",true,""]],"nb":5,"env":"0.928 nan0","envI":0.08,"tone":0.92,"L":"Hemi
+01:55:40 a1 {"walls":[[["MeshStandardMaterial","f1e7d8",1,241.2,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,241.2,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,241.2,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,241.2,false,false,4,true]]]}
+01:55:40 a1 {"n":"a","hole":true,"tf":"matrix3d(0.323138, -0.003399, 0, -0.000013, 0.021241, 0.371904, 0, 0.000099, 0, 0, 1, 0, 134.255576, 300.125469, 0, 1)","cam":[0.12,1.82,2.93],"st":1,"dbg":false,"f":"http://127.0.0.1:8300/embed.html?mute=1","dpr":1.25}
+shot fail spawnSync /bin/sh ETIMEDOUT
+01:56:14 a1 {"aud":{"n":59,"cvn":36,"black":[["emissiveMap","ImageBitmap","512x512","img0","g0=0","g2=0","MeshStandardMaterial",true,""],["map","HTMLCanvasElement","256x256","img31","g0=2.007","g2=33.538","MeshStandardMaterial",true,""],["map","HTMLCanvasElement","4x64","img0","g0=0.018","g2=0","MeshBasicMaterial",true,""],["map","ImageBitmap","1024x1024","img67","g0=0.122","g2=41.361","MeshStandardMaterial",true,"m011_hipoly_81_bones_opacity_2"],["map","HTMLCanvasElement","64x64","img0","g0=0.014","g2=0","MeshBasicMaterial",true,""]],"nb":5,"env":"0.928 nan0","envI":0.08,"tone":0.92,"L":"Hemi
+01:56:15 a1 {"walls":[[["MeshStandardMaterial","f1e7d8",1,241.2,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,241.2,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,241.2,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,241.2,false,false,4,true]]]}
+01:56:16 a1 {"n":"b","hole":true,"tf":"matrix3d(0.323083, -0.003489, 0, -0.000013, 0.021244, 0.371935, 0, 0.000099, 0, 0, 1, 0, 134.687653, 299.72656, 0, 1)","cam":[0.12,1.81,2.92],"st":1,"dbg":false,"f":"http://127.0.0.1:8300/embed.html?mute=1","dpr":1}
+shot fail spawnSync /bin/sh ETIMEDOUT
+01:56:44 a1 {"aud":{"n":59,"cvn":36,"black":[["emissiveMap","ImageBitmap","512x512","img0","g0=0","g2=0","MeshStandardMaterial",true,""],["map","HTMLCanvasElement","256x256","img31","g0=2.007","g2=33.538","MeshStandardMaterial",true,""],["map","HTMLCanvasElement","4x64","img0","g0=0.018","g2=0","MeshBasicMaterial",true,""],["map","ImageBitmap","1024x1024","img67","g0=0.122","g2=41.361","MeshStandardMaterial",true,"m011_hipoly_81_bones_opacity_2"],["map","HTMLCanvasElement","64x64","img0","g0=0.014","g2=0","MeshBasicMaterial",true,""]],"nb":5,"env":"0.928 nan0","envI":0.08,"tone":0.92,"L":"Hemi
+01:56:44 a1 {"walls":[[["MeshStandardMaterial","f1e7d8",1,241.2,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,241.2,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,241.2,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,241.2,false,false,4,true]]]}
+01:56:44 a1 END
+02:01:53 a2 load 430x932 dpr 3 Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1 BeitnaApp/1
+02:01:53 a2 started true
+02:01:54 a2 me true
+02:01:56 a2 play 1
+02:02:19 a2 {"aud":{"n":59,"cvn":36,"black":[["emissiveMap","ImageBitmap","512x512","img0","g0=0","g2=0","MeshStandardMaterial",true,""],["map","HTMLCanvasElement","256x256","img31","g0=2.007","g2=33.538","MeshStandardMaterial",true,""],["map","HTMLCanvasElement","4x64","img0","g0=0.018","g2=0","MeshBasicMaterial",true,""],["map","ImageBitmap","1024x1024","img67","g0=0.122","g2=41.361","MeshStandardMaterial",true,"m011_hipoly_81_bones_opacity_2"],["map","HTMLCanvasElement","64x64","img0","g0=0.014","g2=0","MeshBasicMaterial",true,""]],"nb":5,"env":"0.928 nan0","envI":0.08,"tone":0.92,"L":"Hemi
+02:02:19 a2 {"walls":[[["MeshStandardMaterial","f1e7d8",1,241.139,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,241.139,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,241.139,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,241.139,false,false,4,true]]]}
+02:02:19 a2 {"n":"a","hole":true,"tf":"matrix3d(0.322868, -0.003583, 0, -0.000013, 0.021235, 0.371786, 0, 0.000099, 0, 0, 1, 0, 135.188615, 300.544558, 0, 1)","cam":[0.12,1.82,2.92],"st":1,"dbg":false,"f":"http://127.0.0.1:8300/embed.html?mute=1","dpr":1.5}
+shot fail spawnSync /bin/sh ETIMEDOUT
+02:02:45 a2 {"aud":{"n":59,"cvn":36,"black":[["emissiveMap","ImageBitmap","512x512","img0","g0=0","g2=0","MeshStandardMaterial",true,""],["map","HTMLCanvasElement","256x256","img31","g0=2.007","g2=33.538","MeshStandardMaterial",true,""],["map","HTMLCanvasElement","4x64","img0","g0=0.018","g2=0","MeshBasicMaterial",true,""],["map","ImageBitmap","1024x1024","img67","g0=0.122","g2=41.361","MeshStandardMaterial",true,"m011_hipoly_81_bones_opacity_2"],["map","HTMLCanvasElement","64x64","img0","g0=0.014","g2=0","MeshBasicMaterial",true,""]],"nb":5,"env":"0.928 nan0","envI":0.08,"tone":0.92,"L":"Hemi
+02:02:45 a2 {"walls":[[["MeshStandardMaterial","f1e7d8",1,241.139,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,241.139,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,241.139,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,241.139,false,false,4,true]]]}
+02:02:48 a2 {"n":"b","hole":true,"tf":"matrix3d(0.323196, -0.003305, 0, -0.000012, 0.02124, 0.371874, 0, 0.000099, 0, 0, 1, 0, 133.802318, 300.706538, 0, 1)","cam":[0.12,1.82,2.93],"st":1,"dbg":false,"f":"http://127.0.0.1:8300/embed.html?mute=1","dpr":1.5}
+02:03:05 a2 {"aud":{"n":59,"cvn":36,"black":[["emissiveMap","ImageBitmap","512x512","img0","g0=0","g2=0","MeshStandardMaterial",true,""],["map","HTMLCanvasElement","256x256","img31","g0=2.007","g2=33.538","MeshStandardMaterial",true,""],["map","HTMLCanvasElement","4x64","img0","g0=0.018","g2=0","MeshBasicMaterial",true,""],["map","ImageBitmap","1024x1024","img67","g0=0.122","g2=41.361","MeshStandardMaterial",true,"m011_hipoly_81_bones_opacity_2"],["map","HTMLCanvasElement","64x64","img0","g0=0.014","g2=0","MeshBasicMaterial",true,""]],"nb":5,"env":"0.928 nan0","envI":0.08,"tone":0.92,"L":"Hemi
+02:03:06 a2 {"walls":[[["MeshStandardMaterial","f1e7d8",1,241.139,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,241.139,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,241.139,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,241.139,false,false,4,true]]]}
+02:03:06 a2 END
+02:04:50 a3 load 430x932 dpr 3 Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1 BeitnaApp/1
+02:04:50 a3 started true
+02:04:52 a3 me true
+02:04:55 a3 play 1
+02:05:24 a3 {"aud":{"n":65,"cvn":35,"black":[["emissiveMap","ImageBitmap","512x512","img0","g0=0","g2=0","MeshStandardMaterial",true,""],["map","HTMLCanvasElement","256x256","img31","g0=2.007","g2=33.538","MeshStandardMaterial",true,""],["map","HTMLCanvasElement","4x64","img0","g0=0.018","g2=0","MeshBasicMaterial",true,""],["map","ImageBitmap","1024x1024","img67","g0=0.122","g2=41.361","MeshStandardMaterial",true,"m011_hipoly_81_bones_opacity_2"],["map","HTMLCanvasElement","64x64","img0","g0=0.014","g2=0","MeshBasicMaterial",true,""],["map","ImageBitmap","1024x1024","img113","g0=0","g2=67.122"
+02:05:25 a3 {"walls":[[["MeshStandardMaterial","f1e7d8",1,240.981,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,240.981,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,240.981,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,240.981,false,false,4,true]]]}
+02:05:25 a3 {"n":"a","hole":true,"tf":"matrix3d(0.323011, -0.003583, 0, -0.000013, 0.021244, 0.371948, 0, 0.000099, 0, 0, 1, 0, 135.147204, 300.040143, 0, 1)","cam":[0.12,1.81,2.92],"st":1,"dbg":false,"f":"http://127.0.0.1:8300/embed.html?mute=1","dpr":1.5}
+shot fail spawnSync /bin/sh ETIMEDOUT
+02:05:57 a3 {"aud":{"n":65,"cvn":35,"black":[["emissiveMap","ImageBitmap","512x512","img0","g0=0","g2=0","MeshStandardMaterial",true,""],["map","HTMLCanvasElement","256x256","img31","g0=2.007","g2=33.538","MeshStandardMaterial",true,""],["map","HTMLCanvasElement","4x64","img0","g0=0.018","g2=0","MeshBasicMaterial",true,""],["map","ImageBitmap","1024x1024","img67","g0=0.122","g2=41.361","MeshStandardMaterial",true,"m011_hipoly_81_bones_opacity_2"],["map","HTMLCanvasElement","64x64","img0","g0=0.014","g2=0","MeshBasicMaterial",true,""],["map","ImageBitmap","1024x1024","img113","g0=0","g2=67.122"
+02:05:57 a3 {"walls":[[["MeshStandardMaterial","f1e7d8",1,240.981,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,240.981,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,240.981,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,240.981,false,false,4,true]]]}
+02:05:58 a3 {"n":"b","hole":true,"tf":"matrix3d(0.323212, -0.003268, 0, -0.000012, 0.021239, 0.371855, 0, 0.000099, 0, 0, 1, 0, 133.625429, 301.294884, 0, 1)","cam":[0.12,1.83,2.93],"st":1,"dbg":false,"f":"http://127.0.0.1:8300/embed.html?mute=1","dpr":1}
+shot fail spawnSync /bin/sh ETIMEDOUT
+02:06:25 a3 {"aud":{"n":65,"cvn":35,"black":[["emissiveMap","ImageBitmap","512x512","img0","g0=0","g2=0","MeshStandardMaterial",true,""],["map","HTMLCanvasElement","256x256","img31","g0=2.007","g2=33.538","MeshStandardMaterial",true,""],["map","HTMLCanvasElement","4x64","img0","g0=0.018","g2=0","MeshBasicMaterial",true,""],["map","ImageBitmap","1024x1024","img67","g0=0.122","g2=41.361","MeshStandardMaterial",true,"m011_hipoly_81_bones_opacity_2"],["map","HTMLCanvasElement","64x64","img0","g0=0.014","g2=0","MeshBasicMaterial",true,""],["map","ImageBitmap","1024x1024","img113","g0=0","g2=67.122"
+02:06:25 a3 {"walls":[[["MeshStandardMaterial","f1e7d8",1,240.981,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,240.981,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,240.981,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,240.981,false,false,4,true]]]}
+02:06:25 a3 END
+02:08:38 a4 load 430x932 dpr 3 Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1 BeitnaApp/1
+02:08:39 a4 started true
+02:08:40 a4 me true
+02:08:41 a4 play 1
+02:09:04 a4 {"aud":{"n":59,"cvn":36,"black":[["emissiveMap","ImageBitmap","512x512","img0","g0=0","g2=0","MeshStandardMaterial",true,""],["map","HTMLCanvasElement","256x256","img31","g0=2.007","g2=33.538","MeshStandardMaterial",true,""],["map","HTMLCanvasElement","4x64","img0","g0=0.018","g2=0","MeshBasicMaterial",true,""],["map","ImageBitmap","1024x1024","img67","g0=0.122","g2=41.361","MeshStandardMaterial",true,"m011_hipoly_81_bones_opacity_2"],["map","HTMLCanvasElement","64x64","img0","g0=0.014","g2=0","MeshBasicMaterial",true,""]],"nb":5,"env":"0.928 nan0","envI":0.08,"tone":0.92,"L":"Hemi
+02:09:04 a4 {"walls":[[["MeshStandardMaterial","f1e7d8",1,240.881,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,240.881,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,240.881,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,240.881,false,false,4,true]]]}
+02:09:04 a4 {"n":"a","hole":true,"tf":"matrix3d(0.322912, -0.003556, 0, -0.000013, 0.021236, 0.371808, 0, 0.000099, 0, 0, 1, 0, 135.050517, 300.493736, 0, 1)","cam":[0.12,1.82,2.92],"st":1,"dbg":false,"f":"http://127.0.0.1:8300/embed.html?mute=1","dpr":1.25}
+02:09:24 a4 {"aud":{"n":59,"cvn":36,"black":[["emissiveMap","ImageBitmap","512x512","img0","g0=0","g2=0","MeshStandardMaterial",true,""],["map","HTMLCanvasElement","256x256","img31","g0=2.007","g2=33.538","MeshStandardMaterial",true,""],["map","HTMLCanvasElement","4x64","img0","g0=0.018","g2=0","MeshBasicMaterial",true,""],["map","ImageBitmap","1024x1024","img67","g0=0.122","g2=41.361","MeshStandardMaterial",true,"m011_hipoly_81_bones_opacity_2"],["map","HTMLCanvasElement","64x64","img0","g0=0.014","g2=0","MeshBasicMaterial",true,""]],"nb":5,"env":"0.928 nan0","envI":0.08,"tone":0.92,"L":"Hemi
+02:09:24 a4 {"walls":[[["MeshStandardMaterial","f1e7d8",1,240.881,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,240.881,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,240.881,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,240.881,false,false,4,true]]]}
+02:09:26 a4 {"n":"b","hole":true,"tf":"matrix3d(0.322997, -0.00343, 0, -0.000013, 0.021235, 0.371776, 0, 0.000099, 0, 0, 1, 0, 134.444239, 301.094744, 0, 1)","cam":[0.12,1.82,2.93],"st":1,"dbg":false,"f":"http://127.0.0.1:8300/embed.html?mute=1","dpr":1.25}
+02:09:36 a4 {"aud":{"n":59,"cvn":36,"black":[["emissiveMap","ImageBitmap","512x512","img0","g0=0","g2=0","MeshStandardMaterial",true,""],["map","HTMLCanvasElement","256x256","img31","g0=2.007","g2=33.538","MeshStandardMaterial",true,""],["map","HTMLCanvasElement","4x64","img0","g0=0.018","g2=0","MeshBasicMaterial",true,""],["map","ImageBitmap","1024x1024","img67","g0=0.122","g2=41.361","MeshStandardMaterial",true,"m011_hipoly_81_bones_opacity_2"],["map","HTMLCanvasElement","64x64","img0","g0=0.014","g2=0","MeshBasicMaterial",true,""]],"nb":5,"env":"0.928 nan0","envI":0.08,"tone":0.92,"L":"Hemi
+02:09:36 a4 {"walls":[[["MeshStandardMaterial","f1e7d8",1,240.881,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,240.881,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,240.881,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,240.881,false,false,4,true]]]}
+02:09:36 a4 END
+02:11:39 a5 load 430x932 dpr 3 Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1 BeitnaApp/1
+02:11:39 a5 started true
+02:11:40 a5 me true
+02:11:42 a5 play 1
+02:12:10 a5 {"aud":{"n":59,"cvn":36,"black":[["emissiveMap","ImageBitmap","512x512","img0","g0=0","g2=0","MeshStandardMaterial",true,""],["map","HTMLCanvasElement","256x256","img31","g0=2.007","g2=33.538","MeshStandardMaterial",true,""],["map","HTMLCanvasElement","4x64","img0","g0=0.018","g2=0","MeshBasicMaterial",true,""],["map","ImageBitmap","1024x1024","img67","g0=0.122","g2=41.361","MeshStandardMaterial",true,"m011_hipoly_81_bones_opacity_2"],["map","HTMLCanvasElement","64x64","img0","g0=0.014","g2=0","MeshBasicMaterial",true,""]],"nb":5,"env":"0.928 nan0","envI":0.08,"tone":0.92,"L":"Hemi
+02:12:10 a5 {"walls":[[["MeshStandardMaterial","f1e7d8",1,241.029,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,241.029,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,241.029,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,241.029,false,false,4,true]]]}
+02:12:10 a5 {"n":"a","hole":true,"tf":"matrix3d(0.322906, -0.003581, 0, -0.000013, 0.021237, 0.371827, 0, 0.000099, 0, 0, 1, 0, 135.169187, 300.513707, 0, 1)","cam":[0.12,1.82,2.92],"st":1,"dbg":false,"f":"http://127.0.0.1:8300/embed.html?mute=1","dpr":1}
+02:12:27 a5 {"aud":{"n":59,"cvn":36,"black":[["emissiveMap","ImageBitmap","512x512","img0","g0=0","g2=0","MeshStandardMaterial",true,""],["map","HTMLCanvasElement","256x256","img31","g0=2.007","g2=33.538","MeshStandardMaterial",true,""],["map","HTMLCanvasElement","4x64","img0","g0=0.018","g2=0","MeshBasicMaterial",true,""],["map","ImageBitmap","1024x1024","img67","g0=0.122","g2=41.361","MeshStandardMaterial",true,"m011_hipoly_81_bones_opacity_2"],["map","HTMLCanvasElement","64x64","img0","g0=0.014","g2=0","MeshBasicMaterial",true,""]],"nb":5,"env":"0.928 nan0","envI":0.08,"tone":0.92,"L":"Hemi
+02:12:27 a5 {"walls":[[["MeshStandardMaterial","f1e7d8",1,241.029,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,241.029,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,241.029,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,241.029,false,false,4,true]]]}
+02:12:30 a5 {"n":"b","hole":true,"tf":"matrix3d(0.323019, -0.003442, 0, -0.000013, 0.021237, 0.371814, 0, 0.000099, 0, 0, 1, 0, 134.491288, 300.766111, 0, 1)","cam":[0.12,1.82,2.93],"st":1,"dbg":false,"f":"http://127.0.0.1:8300/embed.html?mute=1","dpr":1}
+02:12:37 a5 {"aud":{"n":59,"cvn":36,"black":[["emissiveMap","ImageBitmap","512x512","img0","g0=0","g2=0","MeshStandardMaterial",true,""],["map","HTMLCanvasElement","256x256","img31","g0=2.007","g2=33.538","MeshStandardMaterial",true,""],["map","HTMLCanvasElement","4x64","img0","g0=0.018","g2=0","MeshBasicMaterial",true,""],["map","ImageBitmap","1024x1024","img67","g0=0.122","g2=41.361","MeshStandardMaterial",true,"m011_hipoly_81_bones_opacity_2"],["map","HTMLCanvasElement","64x64","img0","g0=0.014","g2=0","MeshBasicMaterial",true,""]],"nb":5,"env":"0.928 nan0","envI":0.08,"tone":0.92,"L":"Hemi
+02:12:37 a5 {"walls":[[["MeshStandardMaterial","f1e7d8",1,241.029,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,241.029,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,241.029,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,241.029,false,false,4,true]]]}
+02:12:37 a5 END
+02:14:30 a6 load 430x932 dpr 3 Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1 BeitnaApp/1
+02:14:30 a6 started true
+02:14:31 a6 me true
+02:14:33 a6 play 1
+02:14:58 a6 {"aud":{"n":59,"cvn":36,"black":[["emissiveMap","ImageBitmap","512x512","img0","g0=0","g2=0","MeshStandardMaterial",true,""],["map","HTMLCanvasElement","256x256","img31","g0=2.007","g2=33.538","MeshStandardMaterial",true,""],["map","HTMLCanvasElement","4x64","img0","g0=0.018","g2=0","MeshBasicMaterial",true,""],["map","ImageBitmap","1024x1024","img67","g0=0.122","g2=41.361","MeshStandardMaterial",true,"m011_hipoly_81_bones_opacity_2"],["map","HTMLCanvasElement","64x64","img0","g0=0.014","g2=0","MeshBasicMaterial",true,""]],"nb":5,"env":"0.928 nan0","envI":0.08,"tone":0.92,"L":"Hemi
+02:14:58 a6 {"walls":[[["MeshStandardMaterial","f1e7d8",1,240.957,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,240.957,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,240.957,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,240.957,false,false,4,true]]]}
+02:14:58 a6 {"n":"a","hole":true,"tf":"matrix3d(0.323138, -0.003379, 0, -0.000013, 0.021241, 0.371884, 0, 0.000099, 0, 0, 1, 0, 134.163723, 300.526558, 0, 1)","cam":[0.12,1.82,2.93],"st":1,"dbg":false,"f":"http://127.0.0.1:8300/embed.html?mute=1","dpr":1}
+shot fail spawnSync /bin/sh ETIMEDOUT
+02:15:24 a6 {"aud":{"n":59,"cvn":36,"black":[["emissiveMap","ImageBitmap","512x512","img0","g0=0","g2=0","MeshStandardMaterial",true,""],["map","HTMLCanvasElement","256x256","img31","g0=2.007","g2=33.538","MeshStandardMaterial",true,""],["map","HTMLCanvasElement","4x64","img0","g0=0.018","g2=0","MeshBasicMaterial",true,""],["map","ImageBitmap","1024x1024","img67","g0=0.122","g2=41.361","MeshStandardMaterial",true,"m011_hipoly_81_bones_opacity_2"],["map","HTMLCanvasElement","64x64","img0","g0=0.014","g2=0","MeshBasicMaterial",true,""]],"nb":5,"env":"0.928 nan0","envI":0.08,"tone":0.92,"L":"Hemi
+02:15:24 a6 {"walls":[[["MeshStandardMaterial","f1e7d8",1,240.957,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,240.957,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,240.957,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,240.957,false,false,4,true]]]}
+02:15:27 a6 {"n":"b","hole":true,"tf":"matrix3d(0.322616, -0.00376, 0, -0.000014, 0.021229, 0.371683, 0, 0.000099, 0, 0, 1, 0, 136.08794, 300.861489, 0, 1)","cam":[0.12,1.82,2.92],"st":1,"dbg":false,"f":"http://127.0.0.1:8300/embed.html?mute=1","dpr":1}
+02:15:42 a6 {"aud":{"n":59,"cvn":36,"black":[["emissiveMap","ImageBitmap","512x512","img0","g0=0","g2=0","MeshStandardMaterial",true,""],["map","HTMLCanvasElement","256x256","img31","g0=2.007","g2=33.538","MeshStandardMaterial",true,""],["map","HTMLCanvasElement","4x64","img0","g0=0.018","g2=0","MeshBasicMaterial",true,""],["map","ImageBitmap","1024x1024","img67","g0=0.122","g2=41.361","MeshStandardMaterial",true,"m011_hipoly_81_bones_opacity_2"],["map","HTMLCanvasElement","64x64","img0","g0=0.014","g2=0","MeshBasicMaterial",true,""]],"nb":5,"env":"0.928 nan0","envI":0.08,"tone":0.92,"L":"Hemi
+02:15:42 a6 {"walls":[[["MeshStandardMaterial","f1e7d8",1,240.957,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,240.957,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,240.957,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,240.957,false,false,4,true]]]}
+02:15:42 a6 END
+02:16:00 a7 load 430x932 dpr 3 Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1 BeitnaApp/1
+02:16:00 a7 started true
+02:16:01 a7 me true
+02:16:03 a7 play 1
+02:16:27 a7 {"aud":{"n":61,"cvn":38,"black":[["emissiveMap","ImageBitmap","512x512","img0","g0=0","g2=0","MeshStandardMaterial",true,""],["map","HTMLCanvasElement","256x256","img31","g0=2.007","g2=33.538","MeshStandardMaterial",true,""],["map","HTMLCanvasElement","4x64","img0","g0=0.018","g2=0","MeshBasicMaterial",true,""],["map","ImageBitmap","1024x1024","img67","g0=0.122","g2=41.361","MeshStandardMaterial",true,"m011_hipoly_81_bones_opacity_2"],["map","HTMLCanvasElement","64x64","img0","g0=0.014","g2=0","MeshBasicMaterial",true,""]],"nb":5,"env":"0.928 nan0","envI":0.08,"tone":0.92,"L":"Hemi
+02:16:27 a7 {"walls":[[["MeshStandardMaterial","f1e7d8",1,241.146,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,241.146,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,241.146,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,241.146,false,false,4,true]]]}
+02:16:27 a7 {"n":"a","hole":true,"tf":"matrix3d(0.32343, -0.003128, 0, -0.000012, 0.021245, 0.371961, 0, 0.000099, 0, 0, 1, 0, 132.912327, 300.567256, 0, 1)","cam":[0.12,1.82,2.93],"st":1,"dbg":false,"f":"http://127.0.0.1:8300/embed.html?mute=1","dpr":1}
+02:16:37 a7 {"aud":{"n":61,"cvn":38,"black":[["emissiveMap","ImageBitmap","512x512","img0","g0=0","g2=0","MeshStandardMaterial",true,""],["map","HTMLCanvasElement","256x256","img31","g0=2.007","g2=33.538","MeshStandardMaterial",true,""],["map","HTMLCanvasElement","4x64","img0","g0=0.018","g2=0","MeshBasicMaterial",true,""],["map","ImageBitmap","1024x1024","img67","g0=0.122","g2=41.361","MeshStandardMaterial",true,"m011_hipoly_81_bones_opacity_2"],["map","HTMLCanvasElement","64x64","img0","g0=0.014","g2=0","MeshBasicMaterial",true,""]],"nb":5,"env":"0.928 nan0","envI":0.08,"tone":0.92,"L":"Hemi
+02:16:38 a7 {"walls":[[["MeshStandardMaterial","f1e7d8",1,241.146,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,241.146,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,241.146,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,241.146,false,false,4,true]]]}
+02:16:40 a7 {"n":"b","hole":true,"tf":"matrix3d(0.322741, -0.003751, 0, -0.000014, 0.021237, 0.371816, 0, 0.000099, 0, 0, 1, 0, 136.008732, 299.898941, 0, 1)","cam":[0.12,1.81,2.92],"st":1,"dbg":false,"f":"http://127.0.0.1:8300/embed.html?mute=1","dpr":1}
+02:17:03 a7 {"aud":{"n":61,"cvn":38,"black":[["emissiveMap","ImageBitmap","512x512","img0","g0=0","g2=0","MeshStandardMaterial",true,""],["map","HTMLCanvasElement","256x256","img31","g0=2.007","g2=33.538","MeshStandardMaterial",true,""],["map","HTMLCanvasElement","4x64","img0","g0=0.018","g2=0","MeshBasicMaterial",true,""],["map","ImageBitmap","1024x1024","img67","g0=0.122","g2=41.361","MeshStandardMaterial",true,"m011_hipoly_81_bones_opacity_2"],["map","HTMLCanvasElement","64x64","img0","g0=0.014","g2=0","MeshBasicMaterial",true,""]],"nb":5,"env":"0.928 nan0","envI":0.08,"tone":0.92,"L":"Hemi
+02:17:04 a7 {"walls":[[["MeshStandardMaterial","f1e7d8",1,241.146,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,241.146,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,241.146,false,false,4,true]],[["MeshStandardMaterial","f1e7d8",1,241.146,false,false,4,true]]]}
+02:17:04 a7 END

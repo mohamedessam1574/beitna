@@ -3,9 +3,9 @@
 // بتتمطع وتلحس نفسها، بتخربش الكنبة وتوقّع الريموت من على الترابيزة، بتمشي وراك وتتمسح في رجلك وتقعد في حضنك،
 // وبتتخض وتستخبى لما الحرامي يدخل. جهاز واحد (الأصغر في الـ uid) هو اللي بيقرر، والتاني بيشوف نفس الخطة بالظبط.
 import * as THREE from 'three';
-import { addBody } from './bodies.js?v=264';
-import { buildCat } from './catmodel.js?v=264';
-import { petHand } from './body.js?v=264';
+import { addBody } from './bodies.js?v=265';
+import { buildCat } from './catmodel.js?v=265';
+import { petHand } from './body.js?v=265';
 
 export const CAT_DOOR = [-4.72, 6.88];
 const BOWL = { x: 6.0, z: 5.64 }, WATER = { x: 6.32, z: 5.64 };
@@ -352,7 +352,7 @@ export function initCat(ctx) {
   function pathOk(x0, z0, x1, z1) {
     const p = grid().find(x0, z0, x1, z1); if (!p) return false;
     const d = ctx.doors && ctx.doors();
-    if (d && d.blocks) for (const [x, z] of p) if (d.blocks(x, z)) return false;
+    if (d && d.shutAt) for (const [x, z] of p) if (d.shutAt(x, z)) return false;
     return true;
   }
   function runPlan(steps, kind, pub = true, id) {
@@ -372,7 +372,7 @@ export function initCat(ctx) {
     const night = h >= 23 || h < 6;
     const r = Math.random();
     // لسه برّه (قطة الزيارة لسه متبنية): تدخل من الباب
-    if (!ctx.inside(C.x, C.z)) return runPlan([{ k: 'fx', e: 'door' }, { k: 'go', x: -4.0, z: 5.0 }, { k: 'pose', p: 'sit', d: 2.5, tu: 1 }, { k: 'fx', e: 'trill' }], 'enter');
+    if (!ctx.inside(C.x, C.z)) return runPlan([{ k: 'go', x: -4.0, z: 5.0 }, { k: 'pose', p: 'sit', d: 2.5, tu: 1 }, { k: 'fx', e: 'trill' }], 'enter');
     // الحرامي
     if (thiefInside()) { planHide(); return; }
     if (hungry() && S.food > .05) return planEat();
@@ -508,6 +508,15 @@ export function initCat(ctx) {
     if (e === 'ballend') setTimeout(() => { if (!plan || plan.kind !== 'ball') ball.visible = false; }, 6000);
   }
 
+  // قدام باب مقفول: بتخربش عليه، وبعدين تقعد تنونو، لحد ما حد يفتحلها
+  function doorWait(pd, st, dt) {
+    const m = C.m, ms = m.state, t = st.dw = (st.dw || 0) + dt, side = C.z > pd.z ? 1 : -1, q = t % 7.5, k = Math.min(1, dt * 4);
+    ms.speed = 0; C.x += (pd.x - C.x) * k; C.z += (pd.z + side * .36 - C.z) * k; faceTo(side > 0 ? Math.PI : 0, dt, 6);
+    if (q < 3) { m.setPose('scratch'); ms.look = null; ms.tailUp = .3; const n = Math.floor(t / .42); if (q > .5 && n !== st.sc) { st.sc = n; if (ctx.here()) sfx('scratch', { at: { x: pd.x, z: pd.z }, vol: .55 }); } }
+    else { m.setPose('sit'); ms.look = { yaw: Math.sin(t * .7) * .25, pitch: -.2 }; ms.tailUp = 0; ms.tailWag = .5; const n = Math.floor((t + 4.1) / 3.75); if (n !== st.wn) { st.wn = n; doFx('meow'); } }
+    if (t > 1.5 && ctx.here() && now() - (doorWait.t || 0) > 60e3) { doorWait.t = now(); toast(`${S.name || 'القطة'} مستنية قدام ${pd.name.replace(' 🚪', '')} 🐾 افتحلها تعدّي`, 3200); }
+    if (t > 26 && amHost()) { plan = null; brainT = 9 + Math.random() * 8; m.setPose('loaf'); }
+  }
   const _v = new THREE.Vector3();
   function stepUpdate(dt) {
     if (!plan) return;
@@ -548,6 +557,9 @@ export function initCat(ctx) {
           if (!st.path.length) { if (s.yaw != null) C.yaw = s.yaw; done(); }
           break;
         }
+        // الباب: اللي لسه بيتقفل بتزقه، والمقفول بتخربش عليه وتستنى
+        const dr = s.k === 'go' && C.y < .05 && ctx.doors && ctx.doors(), pd = dr && dr.petDoor ? dr.petDoor(C.x, C.z, dx / d, dz / d, .2, 'للقطة 🐾', st.path) : null;
+        if (pd) { plan.t -= dt; if (pd.shut) doorWait(pd, st, dt); else ms.speed = 0; break; } st.dw = 0;
         const turn = faceTo(Math.atan2(dx, dz), dt, run ? 10 : 7);
         const k = turn > 1.2 ? .3 : 1;
         C.x += dx / d * sp * dt * k; C.z += dz / d * sp * dt * k;
@@ -597,7 +609,8 @@ export function initCat(ctx) {
           st.rp = (st.rp || 0) - dt;
           if (!st.path || st.rp <= 0) { const p = grid().find(C.x, C.z, tx, tz); st.path = p ? p.slice(1) : null; st.rp = .6; }
           const tg = st.path && st.path[0] || [tx, tz], dx = tg[0] - C.x, dz = tg[1] - C.z, dd = Math.hypot(dx, dz) || 1;
-          const sp = d > 2.2 ? 1.9 : .75;
+          const sp = d > 2.2 ? 1.9 : .75, dr = ctx.doors && ctx.doors(), pd = dr && dr.petDoor ? dr.petDoor(C.x, C.z, dx / dd, dz / dd, .2, 'للقطة 🐾', st.path || [[tx, tz]]) : null;
+          if (pd) { plan.t -= dt; if (pd.shut) doorWait(pd, st, dt); else ms.speed = 0; break; } st.dw = 0;
           if (dd < .1 && st.path) st.path.shift();
           m.setPose('stand'); ms.speed = sp; ms.tailUp = 1; faceTo(Math.atan2(dx, dz), dt, 8);
           C.x += dx / dd * sp * dt; C.z += dz / dd * sp * dt;

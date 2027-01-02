@@ -4,9 +4,9 @@
 // بيجوع ولو جعان أوي بيحرس أضعف. فسحة بالسلسلة، يجيب الكورة، يتعلم «اقعد» و«هات إيدك» بالتدريج،
 // بيجري عليكم لما تيجوا، بينبح على الضيوف والديليفري لحد ما تقوله «خلاص»، وبيجري ورا القطة لحد ما يتعودوا على بعض.
 import * as THREE from 'three';
-import { addBody } from './bodies.js?v=264';
-import { buildDog } from './dogmodel.js?v=264';
-import { petHand } from './body.js?v=264';
+import { addBody } from './bodies.js?v=265';
+import { buildDog, loadDog } from './dogmodel.js?v=265';
+import { petHand } from './body.js?v=265';
 
 const HOUSE = { x: 10.3, z: 2.0, yaw: -Math.PI / 2 };       // بيت الكلب وبابه ناحية البيت
 const DOORPT = [9.25, 2.0];                                   // قدام باب بيته
@@ -109,7 +109,12 @@ export function initDog(ctx) {
   function mood() { let m = 1; if (hungry() && !(S.food > .05)) m -= .35; if (since('drank') > DRINK && !(S.water > .05)) m -= .2; if (bored()) m -= .25; if (since('pet') > 3600e3) m -= .1; return Math.max(0, m); }
 
   /* ===================== الظهور ===================== */
+  let coming = false;
   function spawn() {
+    if (D || coming) return; coming = true;
+    loadDog().then(() => { coming = false; spawnNow(); }).catch(() => setTimeout(() => { coming = false; spawn(); }, 8000)); // النت وقع: هيتجرّب تاني
+  }
+  function spawnNow() {
     if (D) return;
     const m = buildDog({ shells: mobile ? 6 : 10, seg: mobile ? 16 : 20 });
     m.meshes.forEach((x, i) => { if (i) x.raycast = () => { }; });
@@ -162,7 +167,7 @@ export function initDog(ctx) {
     if (id === 'walkend') { net.set('dogwalk', null); walkBy = null; req('walkend'); return; }
     if (id === 'pet') {
       req('hold');
-      goNear(D.x, D.z, .7, () => { me.face(D.x, D.z); me.act('pet'); me.tag.emo.textContent = '🥰'; ctx.publish({ act: 'pet', face: [D.x, D.z] }); req('pet'); ctx.reward({ love: 1, xp: 3 }); setTimeout(() => { if (me.mode === 'pet') ctx.goIdle(); }, 4500); });
+      goNear(D.x, D.z, .95, () => { me.face(D.x, D.z); me.act('pet'); me.tag.emo.textContent = '🥰'; ctx.publish({ act: 'pet', face: [D.x, D.z] }); req('pet'); ctx.reward({ love: 1, xp: 3 }); setTimeout(() => { if (me.mode === 'pet') ctx.goIdle(); }, 4500); });
       return;
     }
     if (id === 'sit' || id === 'paw') {
@@ -232,7 +237,7 @@ export function initDog(ctx) {
   /* ===================== الخطط ===================== */
   function pathOk(x0, z0, x1, z1) {
     const p = grid().find(x0, z0, x1, z1); if (!p) return false;
-    const d = ctx.doors && ctx.doors(); if (d && d.blocks) for (const [x, z] of p) if (d.blocks(x, z)) return false;
+    const d = ctx.doors && ctx.doors(); if (d && d.shutAt) for (const [x, z] of p) if (d.shutAt(x, z)) return false;
     return true;
   }
   function freeNear(x, z, r = 2) { const f = grid().nearestFree(x, z, r); return f ? { x: +f[0].toFixed(2), z: +f[1].toFixed(2) } : { x, z }; }
@@ -288,8 +293,8 @@ export function initDog(ctx) {
     for (const u of cur) if (!present.has(u)) found = u;
     present = cur; return found;
   }
-  function planEat() { runPlan([{ k: 'go', x: BOWL.x - .48, z: BOWL.z }, { k: 'pose', p: 'eat', d: 7, yaw: Math.PI / 2, fx: 'eat' }, { k: 'fx', e: 'ate' }, { k: 'pose', p: 'sit', d: 3, pant: 1 }], 'eat'); }
-  function planDrink() { runPlan([{ k: 'go', x: WATER.x - .48, z: WATER.z }, { k: 'pose', p: 'eat', d: 5, yaw: Math.PI / 2, fx: 'drink' }, { k: 'fx', e: 'drank' }, { k: 'pose', p: 'stand', d: 1.5 }], 'drink'); }
+  function planEat() { runPlan([{ k: 'go', x: BOWL.x - .42, z: BOWL.z }, { k: 'pose', p: 'eat', d: 7, yaw: Math.PI / 2, fx: 'eat' }, { k: 'fx', e: 'ate' }, { k: 'pose', p: 'sit', d: 3, pant: 1 }], 'eat'); }
+  function planDrink() { runPlan([{ k: 'go', x: WATER.x - .42, z: WATER.z }, { k: 'pose', p: 'eat', d: 5, yaw: Math.PI / 2, fx: 'drink' }, { k: 'fx', e: 'drank' }, { k: 'pose', p: 'stand', d: 1.5 }], 'drink'); }
   function planSleep() { runPlan([{ k: 'go', x: DOORPT[0] - .2, z: DOORPT[1] }, { k: 'crawl', x: HOUSE.x + .05, z: HOUSE.z, yaw: -Math.PI / 2 }, { k: 'pose', p: 'liesleep', d: 70 + Math.random() * 80, yaw: -Math.PI / 2 }, { k: 'crawl', x: DOORPT[0] - .3, z: DOORPT[1], yaw: -Math.PI / 2 }, { k: 'pose', p: 'stand', d: 1.5 }], 'sleep'); }
   function planLie() { const p = freeNear(DOORPT[0] - 1 - Math.random() * 3, DOORPT[1] + (Math.random() - .5) * 4); runPlan([{ k: 'go', ...p }, { k: 'pose', p: 'lie', d: 25 + Math.random() * 25, yaw: -Math.PI / 2 }, { k: 'pose', p: Math.random() < .4 ? 'side' : 'liesleep', d: 30 }], 'lie'); }
   function planSniff() {
@@ -327,7 +332,7 @@ export function initDog(ctx) {
   /* ===================== تنفيذ الخطوات ===================== */
   function faceTo(yaw, dt, k = 6) { let d = yaw - D.yaw; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; D.yaw += d * Math.min(1, dt * k); return Math.abs(d); }
   function lookAt(x, z, dt) { const a = Math.atan2(x - D.x, z - D.z); let d = a - D.yaw; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; if (Math.abs(d) > 1) faceTo(a, dt, 3); D.m.state.look = { yaw: d, pitch: 0 }; }
-  function bark(n = 1) { for (let i = 0; i < n; i++) setTimeout(() => { if (!D) return; D.m.bark(); if (ctx.here()) sfx('bark', { at: { x: D.x, z: D.z } }); }, i * 330); lastBarkT = now(); }
+  function bark(n = 1) { for (let i = 0; i < n; i++) setTimeout(() => { if (!D) return; D.m.bark(); if (ctx.here()) sfx('bark', { at: { x: D.x, z: D.z } }); }, i * (430 + Math.random() * 120)); lastBarkT = now(); }
   function doFx(e, s) {
     const host = amHost() && plan && plan.kind !== 'net', here = ctx.here();
     if (e === 'bark') bark(2);
@@ -375,8 +380,9 @@ export function initDog(ctx) {
         }
         const turn = faceTo(Math.atan2(dx, dz), dt, run ? 9 : 6), k = turn > 1.2 ? .35 : 1;
         const nx = D.x + dx / d * sp * dt * k, nz = D.z + dz / d * sp * dt * k;
-        // باب مقفول: بيقعد قدامه ويعيّط لحد ما حد يفتحه
-        if (doorBlocks(nx, nz)) { ms.speed = 0; m.setPose('sit'); if (plan.t - (st.wt || -9) > 4) { st.wt = plan.t; doFx('whine'); } break; }
+        // الباب: اللي لسه بيتقفل بيزقه، والمقفول بيخربش عليه ويستنى
+        const dr = ctx.doors && ctx.doors(), pd = dr && dr.petDoor ? dr.petDoor(D.x, D.z, dx / d, dz / d, .5, 'للكلب 🐾', st.path) : null;
+        if (pd) { plan.t -= dt; if (pd.shut) doorWait(pd, st, dt); else { ms.speed = 0; m.setPose('alert'); } break; } st.dw = 0;
         D.x = nx; D.z = nz;
         if (s.k === 'crawl' && s.yaw != null) D.yaw = s.yaw;
         break;
@@ -384,7 +390,9 @@ export function initDog(ctx) {
       case 'pose': {
         ms.speed = 0; m.setPose(s.p);
         if (s.yaw != null) faceTo(s.yaw, dt, 4);
-        if (s.face) { const c = charOf(s.face); if (c) lookAt(c.pos.x, c.pos.z, dt); }
+        if (s.face) { const c = charOf(s.face); if (c) { lookAt(c.pos.x, c.pos.z, dt);
+          const ex = D.x - c.pos.x, ez = D.z - c.pos.z, e = Math.hypot(ex, ez) || 1, bx = D.x + ex / e * .55 * dt, bz = D.z + ez / e * .55 * dt;   // لازق فيك: يرجع خطوة عشان وشه ميدخلش فيك
+          if (e < .9 && plan.t < 3 && grid().freeAt(bx, bz) && !doorBlocks(bx, bz)) { D.x = bx; D.z = bz; m.setPose('stand'); } } }
         else if (s.faceAt) lookAt(s.faceAt[0], s.faceAt[1], dt);
         else if (s.look) ms.look = { yaw: Math.sin(plan.t * .9) * .9, pitch: .1 };
         else ms.look = null;
@@ -415,7 +423,7 @@ export function initDog(ctx) {
           st.rp = (st.rp || 0) - dt; if (!st.path || st.rp <= 0) { const p = grid().find(D.x, D.z, tx, tz); st.path = p ? p.slice(1) : [[tx, tz]]; st.rp = .5; }
           const tg = st.path[0] || [tx, tz], gx = tg[0] - D.x, gz = tg[1] - D.z, gd = Math.hypot(gx, gz) || 1; if (gd < .15 && st.path.length > 1) st.path.shift();
           const sp = Math.min(3.8, d * 1.6 + .5), nx = D.x + gx / gd * sp * dt, nz = D.z + gz / gd * sp * dt;
-          if (doorBlocks(nx, nz)) { if (d > 2.4) { D.x = tx; D.z = tz; } }   // السلسلة بتسحبه معاك من الباب
+          if (ctx.doors && ctx.doors() && ctx.doors().blocks(nx, nz)) { if (d > 2.4) { D.x = tx; D.z = tz; } }   // السلسلة بتسحبه معاك من الباب
           else { D.x = nx; D.z = nz; }
           m.setPose('stand'); ms.speed = sp; faceTo(Math.atan2(gx, gz), dt, 7); st.dist = (st.dist || 0) + sp * dt;
         } else if (d > .12) { const sp = Math.min(3.5, d * 2.2 + .3); m.setPose(st.sn > 0 ? 'sniff' : 'stand'); ms.speed = sp; faceTo(Math.atan2(dx, dz), dt, 7); D.x += dx / d * sp * dt; D.z += dz / d * sp * dt; st.dist = (st.dist || 0) + sp * dt; }
@@ -472,7 +480,16 @@ export function initDog(ctx) {
     }
     function next() { plan.i++; plan.t = 0; plan.st = {}; }
   }
-  function doorBlocks(x, z) { const d = ctx.doors && ctx.doors(); return !!(d && d.blocks && d.blocks(x, z)); }
+  // قدام باب مقفول: بيخربش عليه بإيده، وبعدين يقعد يبص لفوق ويعيّط، لحد ما حد يفتحله
+  function doorWait(pd, st, dt) {
+    const m = D.m, ms = m.state, t = st.dw = (st.dw || 0) + dt, side = D.z > pd.z ? 1 : -1, q = t % 7.5, k = Math.min(1, dt * 4);
+    ms.speed = 0; D.x += (pd.x - D.x) * k; D.z += (pd.z + side * .74 - D.z) * k; faceTo(side > 0 ? Math.PI : 0, dt, 6);
+    if (q < 3) { m.setPose('scratch'); ms.look = null; ms.wag = .25; const n = Math.floor(t / .42); if (q > .5 && n !== st.sc) { st.sc = n; if (ctx.here()) sfx('scratch', { at: { x: pd.x, z: pd.z }, vol: .55 }); } }
+    else { m.setPose('sitalert'); ms.look = { yaw: Math.sin(t * .7) * .25, pitch: -.2 }; ms.wag = .5; const n = Math.floor((t + 4.1) / 3.75); if (n !== st.wn) { st.wn = n; doFx('whine'); } }
+    if (t > 1.5 && ctx.here() && now() - (doorWait.t || 0) > 60e3) { doorWait.t = now(); toast(`${S.name || 'الكلب'} مستني قدام ${pd.name.replace(' 🚪', '')} 🐾 افتحله يعدّي`, 3200); }
+    if (t > 26 && amHost()) { plan = null; brainT = 9 + Math.random() * 8; m.setPose('lie'); }
+  }
+  function doorBlocks(x, z) { const d = ctx.doors && ctx.doors(); return !!(d && d.shutAt && d.shutAt(x, z)); }
   function leashLine(c) {
     try { const sy = Math.sin(c.yaw), cy = Math.cos(c.yaw); c.grab && c.grab('L', new THREE.Vector3(c.pos.x + sy * .3 + cy * .26, .92, c.pos.z + cy * .3 - sy * .26), new THREE.Vector3(sy, -.25, cy), new THREE.Vector3(-cy, 0, sy), new THREE.Vector3(cy, -.5, -sy), .85); } catch { }
     const pv = new THREE.Vector3(), hand = c.model && c.model.getObjectByName('Bip01_L_Hand');
@@ -500,7 +517,7 @@ export function initDog(ctx) {
     if (!(plan && plan.steps[plan.i] && plan.steps[plan.i].k === 'walk')) leash.visible = false;
     // الكورة
     if (ball.visible) {
-      if (ballS.inMouth) { const j = D.m.bones.jaw.getWorldPosition(_v); const f = D.yaw; ball.position.set(j.x + Math.sin(f) * .1, j.y - .03, j.z + Math.cos(f) * .1); }
+      if (ballS.inMouth) { const j = D.m.bones.jaw.getWorldPosition(_v); const f = D.yaw; ball.position.set(j.x + Math.sin(f) * .135, j.y - .012, j.z + Math.cos(f) * .135); }
       else {
         ballS.t = Math.min(1, ballS.t + dt / ballS.d); const k = 1 - Math.pow(1 - ballS.t, 2);
         const x = ballS.fx + (ballS.tx - ballS.fx) * k, z = ballS.fz + (ballS.tz - ballS.fz) * k, hop = ballS.t < .5 ? Math.sin(ballS.t / .5 * Math.PI) * 1.0 : Math.abs(Math.sin((ballS.t - .5) * 12)) * .12 * (1 - ballS.t);

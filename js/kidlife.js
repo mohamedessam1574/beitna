@@ -1,7 +1,7 @@
 // 👣 حياة الطفل في البيت (نسخة 186): موبايل واحد بيقرر هيعمل إيه، والاتنين بيشوفوا نفس الحاجة في نفس اللحظة.
 // خطوات المشي الحقيقية: تقليب، قعدة، حبو، سند على الكنبة، وقعة وقومة، مشي ماسك إيدكم، وبعدين لوحده.
 import * as THREE from 'three';
-import { toyFor } from './kidplay.js?v=264';
+import { toyFor } from './kidplay.js?v=265';
 
 const rnd = (a, b) => a + Math.random() * (b - a), pickW = L => { let s = L.reduce((a, b) => a + b[1], 0), k = Math.random() * s; for (const [v, w] of L) if ((k -= w) <= 0) return v; return L[0][0]; };
 const interp = (x, xs, ys) => { if (x <= xs[0]) return ys[0]; for (let i = 1; i < xs.length; i++) if (x <= xs[i]) return ys[i - 1] + (ys[i] - ys[i - 1]) * (x - xs[i - 1]) / (xs[i] - xs[i - 1]); return ys[ys.length - 1]; };
@@ -14,8 +14,7 @@ export function initKidLife(ctx, B) {
   // أرضية البيت أعلى من الجنينة بـ 6 سم
   const floor = (x, z) => (ctx.inside && ctx.inside(x, z) ? .006 : 0);
   const speed = run => { const m = months(), h = B.char().h; return m < 12 ? h * .34 : run && m > 16 ? h * interp(m, [16, 30, 72, 132], [.8, 1.25, 1.5, 1.55]) : h * interp(m, [12, 16, 24, 40, 132], [.50, .60, .72, .82, .88]); };
-  const doorsOk = p => { const d = ctx.doors && ctx.doors(); return !(d && d.blocks && p.some(([x, z]) => d.blocks(x, z))); };
-  const route = (x, z) => { const f = grid.nearestFree(x, z, 2.5), p = f && grid.find(L.x, L.z, f[0], f[1]); return p && p.length > 1 && doorsOk(p) ? p.slice(1) : null; };
+  const route = (x, z) => { const f = grid.nearestFree(x, z, 2.5), p = f && grid.find(L.x, L.z, f[0], f[1]); return p && p.length > 1 ? p.slice(1) : null; };
   // وهي بتقرر تروح فين: مفيش سكة من باب مقفول لو لسه صغيرة عليه (نسخة 189)
   const canGo = (x, z) => { const p = route(x, z), d = ctx.doors && ctx.doors(); return p && (!d || !d.kidPass || d.kidPass(L.x, L.z, p, months() >= 30)) ? p : null; };
   const wk = { mode: 'idle', pos: null, root: null, path: null };
@@ -53,6 +52,8 @@ export function initKidLife(ctx, B) {
   function think() {
     const m = months(), c = B.char(), h = c.h, st = B.stage(), n = nearest();
     if (B.inBed()) { if (m < 3) return [{ a: 'lie', r: 0, d: rnd(12, 20) }]; const r = +(Math.random() < .5 ? 3.14 : -3.14).toFixed(2); return pickW([[[{ a: 'lie', r: 0, d: rnd(9, 16) }], 1], [[{ a: 'lie', r, d: rnd(7, 13) }, { a: 'lie', r: 0, d: rnd(6, 10) }], 1.3], [m > 6 ? [{ a: 'sit', d: rnd(6, 12), arms: 'play' }, { a: 'lie', r: 0, d: 6 }] : [{ a: 'lie', r: 0, d: 8 }], m > 6 ? 1.5 : 0]]); }
+    // اللي بتحبه في أوضة تانية وبابها مقفول: تروح عند الباب وتناديه
+    if (n && n.d > 1.6 && m >= 8 && Math.random() < .4) { const d = ctx.doors && ctx.doors(), p = route(n.c.pos.x, n.c.pos.z); if (p && d && d.kidPass && !d.kidPass(L.x, L.z, p, false)) { const q = p[p.length - 1]; return [{ a: 'go', x: +q[0].toFixed(2), z: +q[1].toFixed(2) }, st === 'crawl' ? { a: 'sit', d: 3, arms: 'up', f: 'laugh' } : { a: 'do', m: 'up', d: 2.5, f: 'laugh' }]; } }
     if (st === 'crawl') {
       const e = m > 8.3 && Math.random() < .6 ? edge(h) : null, g = n && n.d > 1.1 && Math.random() < .55 ? beside(n.c) : spot(4.5);
       return pickW([[play(rnd(9, 17), 'smile'), 1.6], [[{ a: 'sit', d: rnd(3, 6), arms: 'clap', f: 'laugh' }], .5], [g ? [g, { a: 'sit', d: rnd(3, 7), arms: n && n.d < 2 ? 'up' : 'lap' }] : [{ a: 'sit', d: 5 }], 2.2], [e ? [{ a: 'go', x: e.x, z: e.z }, { a: 'pull', ...e, d: +rnd(5, 9).toFixed(1) }, { a: 'sit', d: 3 }] : [{ a: 'sit', d: 4 }], e ? 2.2 : .1], [[{ a: 'floor', d: rnd(6, 10) }], .5]]);
@@ -73,7 +74,7 @@ export function initKidLife(ctx, B) {
   function step(c, s, st, dt) {
     if (s.yw !== undefined) L.yaw = c.targetYaw = s.yw;   // بتلفّ وشها للي بيلاعبها
     switch (s.a) {
-      case 'go': { if (!st.p) { st.p = route(s.x, s.z); if (!st.p) return true; } if (!toGo(c)) return false; c.mode = B.stage() === 'crawl' ? 'crawl' : 'walk'; if (move(c, st.p, speed(s.run), dt)) { L.pt = 0; return true; } return false; }
+      case 'go': { if (!st.p) { st.p = route(s.x, s.z); if (!st.p) return true; } if (!st.dr && !toGo(c)) return false; const q = atDoor(c, st, dt); if (q) return q === 2; if (!toGo(c)) return false; c.mode = B.stage() === 'crawl' ? 'crawl' : 'walk'; if (move(c, st.p, speed(s.run), dt)) { L.pt = 0; return true; } return false; }
       case 'sit': if (!toSit(c)) return false; c.mode = 'sit'; c.arms = s.arms || 'lap'; if (s.f) c.feel = s.f; return (st.t += dt) > (s.d || 4);
       case 'idle': if (B.stage() === 'crawl') return step(c, { a: 'sit', d: s.d }, st, dt); if (!toGo(c)) return false; c.mode = 'idle'; return (st.t += dt) > (s.d || 3);
       case 'do': if (B.stage() === 'crawl') return step(c, { a: 'sit', d: s.d, arms: s.m === 'dance' ? 'up' : s.m === 'laugh' ? 'clap' : s.m, f: s.f }, st, dt); if (!toGo(c)) return false; if (s.ch) { const d = Math.hypot(s.px - L.x, s.pz - L.z); L.yaw = c.targetYaw = s.py; if (d > .9) return true; if (d > .02) { c.mode = 'walk'; const k = Math.min(1, speed() * .6 * dt / d); L.x += (s.px - L.x) * k; L.z += (s.pz - L.z) * k; return false; } c.chore = s; } c.mode = s.ch ? 'chore' : s.m; if (s.f) c.feel = s.f; return (st.t += dt) > (s.d || 3);
@@ -84,6 +85,26 @@ export function initKidLife(ctx, B) {
       case 'floor': { if (!st.on) { if (!toSit(c)) return false; st.on = 1; c.flip = Math.PI; c.roll = 0; } c.mode = 'lie'; c.post = 'lie'; st.t += dt; if (st.t > 2 && !st.r) { st.r = 1; c.rollTo(Math.PI); } if (st.t > (s.d || 7)) { c.post = 'crawl'; c.roll = 0; return true; } return false; }
     }
     return true;
+  }
+  // قدام باب مقفول (نسخة 265): الكبيرة بتمسك الأكرة وتفتح، والصغيرة بترفع إيديها وتنادي لحد ما حد يفتحلها. 0 كمّلي، 1 استني، 2 زهقت
+  let callT = 0, told = 0;
+  function atDoor(c, st, dt) {
+    const d = ctx.doors && ctx.doors(), q = st.p[0], k = d && d.kidDoor && q ? d.kidDoor(L.x, L.z, q[0], q[1]) || (st.p[1] ? d.kidDoor(L.x, L.z, st.p[1][0], st.p[1][1]) : null) : null;
+    if (!k) { st.dr = 0; st.dt = 0; return 0; }
+    if (!st.dr) { st.dr = 1; st.dt = 0; callT = 0; }
+    st.dt += dt; const cr = B.stage() === 'crawl', big = months() >= 30 && !k.locked, gz = k.z + k.side * (big ? .42 : .5), gx = k.x + (big ? .12 : 0), e = Math.min(1, dt * 3.5), far = Math.hypot(gx - L.x, gz - L.z);
+    L.yaw = c.targetYaw = k.side > 0 ? Math.PI : 0;
+    if (!big && st.dt < 1.4 || big) { const s = Math.min(far, speed() * dt); if (far > .02) { L.x += (gx - L.x) / far * s; L.z += (gz - L.z) / far * s; } }
+    if (big) {
+      c.mode = far > .06 && !c.busy ? 'walk' : 'idle'; const up = Math.max(0, Math.min(1, (st.dt - .35) / .45));
+      if (up > 0) { v1.copy(c.pos); v1.y += c.h * .55; const i = k.side > 0 ? 0 : 1, h = c.hold[i] = (c._dk || (c._dk = V())).copy(v1).lerp(k.knob, up), mx = c.pos.y + c.h * 1.16; if (h.y > mx) h.y = mx; }
+      if (st.dt > 1) k.open(); return 1;
+    }
+    if (cr) { if (toSit(c)) { c.mode = 'sit'; c.arms = 'up'; } } else { c.mode = st.dt % 6 < 3.4 ? 'up' : 'idle'; }
+    c.feel = 'sad'; k.wait(`لـ${B.name()} 🚪`);
+    if ((callT -= dt) <= 0) { callT = 5.5; if (host() && B.callDoor) B.callDoor(); }
+    if (st.dt > 1.5 && performance.now() - told > 60e3 && (!ctx.place || ctx.place() === 'home')) { told = performance.now(); ctx.toast(`${B.name()} ${B.fem() ? 'واقفة قدام الباب وبتنادي' : 'واقف قدام الباب وبينادي'} 🚪 ${B.fem() ? 'افتحلها' : 'افتحله'}`, 3200); }
+    return st.dt > 24 ? 2 : 1;
   }
   function move(c, P, sp, dt) {
     if (!P.length) return true; const [tx, tz] = P[0], dx = tx - L.x, dz = tz - L.z, d = Math.hypot(dx, dz), a = Math.atan2(dx, dz), df = Math.abs(Math.atan2(Math.sin(a - c.yaw), Math.cos(a - c.yaw)));

@@ -24,6 +24,7 @@ Used in: `door_open`, `door_close`, `st_wood1-4`, `st_grass1-4`, `st_hard1-4`, `
 | `rain`, `alarm` | 30 CC0 SFX loops, lavender-cc0-sounds | lavender.pet | CC0 1.0 |
 | `thunder` | 100 CC0 SFX 2, lavender-cc0-sounds | lavender.pet | CC0 1.0 |
 | `meow1-3` | Micro Pack - Cat Meows | Ben Burnes | CC0 1.0 |
+| `dog_bark1-4` | DogBARKING.wav (freesound 207124, single clip taken from ESC-50) | ahill86 | CC0 1.0 |
 | `fridge_hum` | Fans and Drones (Jul 2021) | Ben Burnes | CC0 1.0 |
 | `fire` | Red Eclipse ambience | garsipal | CC0 1.0 |
 | `creak`, `flush`, `purr`, `squeak1-2`, `pour`, `kiss`, `knock`, `cutlery`, `crunch`, `smoke_alarm` | pdsounds.org archive | pdsounds.org volunteers | Public Domain |
@@ -47,7 +48,7 @@ The CC0 and public-domain files were collected through the Robj1925/free-sfx-lib
 
 ## Still made in code
 
-One sound has no free recording yet and is still generated in code: the zaghrouta.
+Two sounds have no free recording yet and are still generated in code: the zaghrouta and the dog's whine (`dog_whine1-2`).
 
 ## معمول للعبة نفسها (نسخة 154)
 

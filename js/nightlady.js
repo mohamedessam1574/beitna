@@ -1,7 +1,7 @@
 // 👵 الست نعمة: شكلها ومشيتها، وعقلها (بتمشي وتسمع وتشوف وتدوّر وتجري وبتتعلم أماكن الاستخباء). جهاز واحد بيحرّكها والتاني بيتفرج.
 import * as THREE from 'three';
-import { nightBody, preload, dropMaps } from './nightbody.js?v=264';
-import { pose, boneOf } from './nightmove.js?v=264';
+import { nightBody, preload, dropMaps } from './nightbody.js?v=265';
+import { pose, boneOf } from './nightmove.js?v=265';
 
 const PI = Math.PI, V3 = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), D2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const _e = V3();

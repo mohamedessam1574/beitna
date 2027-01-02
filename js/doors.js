@@ -5,8 +5,8 @@
 // وباب البيت نفسه (نسخة 119، طلب محمد): باب حقيقي بحلق وأكرة وعين سحرية، وجنبه جرس ودواسة ونمرة البيت.
 // مقفول على طول ويتفتح لحد داخل أو خارج ويتقفل وراه، بيتقفل بالمفتاح من جوه، وتبص من العين السحرية قبل ما تفتح.
 import * as THREE from 'three';
-import { edgeBox } from './soft.js?v=264';
-import { eachBody } from './bodies.js?v=264';
+import { edgeBox } from './soft.js?v=265';
+import { eachBody } from './bodies.js?v=265';
 
 const DOORS = [
   { id: 'bed', name: 'باب أوضة النوم 🚪', x0: -5.6, x1: -4.4, z: 0, shut: false },
@@ -132,9 +132,11 @@ export function initDoors(ctx) {
     }
     return a;
   }
+  const letIn = s => { const k = net.now() - (s.let || 0); return k >= -2000 && k < 4500; };
+  const waiting = d => performance.now() - (d.waitT || -1e9) < 1500;
   function refreshActions() {
     for (const d of Object.values(D)) {
-      if (d.front) { d.it.actions = frontActions(); continue; }
+      if (d.front) { d.it.actions = frontActions(); if (waiting(d)) d.it.actions.unshift({ id: 'letin', dr: 1, label: `افتح ${d.waitN}` }); continue; }
       const s = S(d.id), a = [];
       if (d.bolt && s.lock) {
         if (s.lock === uid()) a.push({ id: 'unlock', dr: 1, label: 'افتح الترباس 🔓' });
@@ -144,6 +146,7 @@ export function initDoors(ctx) {
         if (d.bolt && myRoom() === d.id) a.push({ id: 'lock', dr: 1, label: 'اقفل بالترباس 🔒' });
         if (d.bolt && myRoom() !== d.id && s.shut) a.push({ id: 'knock', dr: 1, label: 'اخبط على الباب ✊' });
       }
+      if (waiting(d)) a.unshift({ id: 'letin', dr: 1, label: `افتح ${d.waitN}` });
       d.it.actions = a;
     }
   }
@@ -161,6 +164,7 @@ export function initDoors(ctx) {
     // الفتح والقفل والترباس من مكانك على طول، من غير ما تمشي للباب (المشي ليه كان بيفتّحه نص فتحة ويقفل) (نسخة 118)
     const now = fn => fn();
     const at = { x: d.cx, z: d.z };
+    if (aid === 'letin') go(() => { me.face(d.cx, d.z); if (S(d.id).lock) sfx('latch', { at, vol: .8 }); set(d.id, { let: net.now(), lock: null }); });
     if (aid === 'open') now(() => { set(d.id, { shut: false, lock: null }); toast('سبت الباب مفتوح 🚪', 1500); });
     if (aid === 'shut') now(() => { set(d.id, { shut: true }); toast('قفلت الباب 🚪', 1500); });
     if (aid === 'lock') now(() => { autoB = false; set(d.id, { shut: true, lock: uid() }); sfx('latch', { vol: .8 }); toast('قفلت الحمام بالترباس 🔒 محدش هيدخل', 2200); });
@@ -297,7 +301,7 @@ export function initDoors(ctx) {
   }
 
   /* ---------- كل فريم ---------- */
-  const _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _y = new THREE.Vector3(0, 1, 0), _s = new THREE.Vector3(1, 1, 1);
+  const _k = new THREE.Vector3(), _v2 = new THREE.Vector3(), _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _y = new THREE.Vector3(0, 1, 0), _s = new THREE.Vector3(1, 1, 1);
   let refT = 0;
   function update(dt) {
     if ((refT -= dt) <= 0) { refT = .3; refreshActions(); }
@@ -319,15 +323,16 @@ export function initDoors(ctx) {
         // باب البيت: بيتفتح لحد داخل أو خارج، ومش بيتقفل وحد واقف في الفتحة
         const near = cs.some(c => { const r = Math.hypot(c.pos.x - d.cx, c.pos.z - d.z); return r < FNEAR && (r < .92 || !(c.path && c.path.length)) && crossing(c, d); });
         const inGap = cs.some(c => Math.abs(c.pos.x - d.cx) < d.w / 2 + .1 && Math.abs(c.pos.z - d.z) < .45);
-        const held = t < (d.holdT || 0), req = t - (d.req || 0) < 900;
+        const held = t < (d.holdT || 0) || letIn(s), req = t - (d.req || 0) < 900;
         want = locked ? 0 : !s.shut ? 1 : near || inGap || held || req ? 1 : 0;
         d.why = near ? 'near' : inGap ? 'gap' : held ? 'hold' : req ? 'req' : '';
       } else {
         // الباب بيتفتح بس لحد ماشي ناحيته، مش لحد واقف جنبه
         const near = cs.some(c => { if (c.mode !== 'walk') return false; const r = Math.hypot(c.pos.x - d.cx, c.pos.z - d.z); return r < NEAR && (r < .85 || !(c.path && c.path.length)); });
-        want = locked ? 0 : !s.shut ? 1 : near || t - (d.req || 0) < 600 ? 1 : 0;
+        want = locked ? 0 : !s.shut ? 1 : near || t < (d.holdT || 0) || letIn(s) || t - (d.req || 0) < 600 ? 1 : 0;
       }
       const prev = d.a;
+      if (d.a > .5 && t - (d.waitT || -1e9) < 1500) d.holdT = Math.max(d.holdT || 0, t + 2600);   // اللي مستني يلحق يعدّي
       let op = 0, od = 2.4; for (const c of cs) { const r = Math.hypot(c.pos.x - d.cx, c.pos.z - d.z); if (r < od && (c.mode === 'walk' || c === me)) { od = r; op = c.pos.z > d.z ? 1 : -1; } }
       if (t - (d.req || 0) < 900 && d.reqS) op = d.reqS;
       swing(d, dt, want, t, locked, op);
@@ -400,6 +405,31 @@ export function initDoors(ctx) {
     }
     return false;
   };
+  // القطة والكلب والأبواب (نسخة 265): الباب اللي لسه بيتقفل بيزقوه ويعدّوا، والمقفول خالص بيستنوا قدامه لحد ما حد يفتحلهم
+  // (x, z) النقطة اللي قدام الحيوان. بترجع null لو السكة فاضية، وبيانات الباب لو مقفول
+  const doorAt = (x, z) => { for (const d of Object.values(D)) if (Math.abs(z - d.z) < .32 && x > d.x0 - .05 && x < d.x1 + .05 && d.a < .55) return d; return null; };
+  const isLocked = d => d.front ? fLocked() : !!(d.bolt && S(d.id).lock);
+  // (ux, uz) اتجاه المشي، reach طول الحيوان لقدام، path باقي السكة
+  function petDoor(px, pz, ux, uz, reach, who, path) {
+    const d = doorAt(px + ux * reach, pz + uz * reach); if (!d || (path && !path.some(q => (q[1] > d.z) !== (pz > d.z)))) return null;
+    const t = performance.now(), inGap = Math.abs(pz - d.z) < .3;
+    if (!isLocked(d) && (inGap || !S(d.id).shut || d.a > .04 || t - (d.req || 0) < 500)) { d.reqS = pz > d.z ? 1 : -1; d.req = t; return inGap ? null : { id: d.id, name: d.name, x: d.cx, z: d.z, push: true }; }
+    wait4(d, who); return { id: d.id, name: d.name, x: d.cx, z: d.z, shut: true };
+  }
+  function wait4(d, who) { d.waitT = performance.now(); d.waitN = who || ''; }
+  // نفس الكلام من غير ما الباب يتأثر (وهما بيختاروا يروحوا فين)
+  const shutAt = (x, z) => { const d = doorAt(x, z); return !!(d && (S(d.id).shut || isLocked(d))); };
+  // إيلين: أول باب مقفول على السكة بينها وبين النقطة الجاية وقريب منها
+  function kidDoor(x, z, tx, tz, r = .62) {
+    for (const d of Object.values(D)) {
+      if (d.a >= .6 || Math.abs(z - d.z) > r || Math.abs(x - d.cx) > d.w / 2 + .35) continue;
+      if ((z > d.z) === (tz > d.z) && Math.abs(tz - d.z) > .12) continue;
+      if (!S(d.id).shut && !isLocked(d)) { d.req = performance.now(); d.reqS = z > d.z ? 1 : -1; }
+      const s = z > d.z ? 1 : -1; _k.set(d.w - .06 - .075, 1.0, s * .065).applyAxisAngle(_y, d.pivot.rotation.y); d.pivot.parent.updateMatrixWorld(true); d.pivot.getWorldPosition(_v2); _k.add(_v2); _k.y = 1.0;
+      return { id: d.id, x: d.cx, z: d.z, a: d.a, side: s, locked: isLocked(d), knob: _k, open: () => { d.req = performance.now(); d.reqS = s; d.holdT = performance.now() + 2600; }, wait: n => wait4(d, n) };
+    }
+    return null;
+  }
   // باب البيت مفتوح قد ايه (لصوت الشارع جوه)
   const frontOpen = () => FD.a;
   const frontLocked = () => fLocked();
@@ -425,5 +455,5 @@ export function initDoors(ctx) {
     }
     return true;
   };
-  return { update, kidPass, hits, leaves, act, hold, listen: () => net.on('doors', onNet), muffle, shutRoom, occ, blocks, dbg, roomOf, frontOpen, frontLocked, door, lockOf, freeMe, autoBolt };
+  return { update, petDoor, shutAt, kidDoor, kidPass, hits, leaves, act, hold, listen: () => net.on('doors', onNet), muffle, shutRoom, occ, blocks, dbg, roomOf, frontOpen, frontLocked, door, lockOf, freeMe, autoBolt };
 }

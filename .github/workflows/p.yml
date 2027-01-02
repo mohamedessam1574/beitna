@@ -1,0 +1,18 @@
+name: sixty
+on: { push: { branches: [wip-60run] } }
+permissions: { contents: write }
+jobs:
+  mac:
+    strategy: { fail-fast: false, matrix: { include: [ { os: macos-26, eng: webkit, out: camw, w: day }, { os: macos-26, eng: webkit, out: camwn, w: night }, { os: macos-15, eng: chromium, out: camc, w: day }, { os: macos-15, eng: chromium, out: camcn, w: night } ] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p out games; git clone -q --depth 60 --no-single-branch "https://github.com/$GITHUB_REPOSITORY" repo
+          while read tag ref; do git -C repo worktree add -f ../games/$tag $ref; done < refs.txt
+          npm i --silent; npx playwright install ${{ matrix.eng }} > /dev/null 2>&1
+          (bash run.sh ${{ matrix.eng }} ${{ matrix.w }}) 2>&1 | tee out/log.txt
+      - if: always()
+        run: bash publish.sh ${{ matrix.out }}
+        env: { GH_TOKEN: "${{ github.token }}" }

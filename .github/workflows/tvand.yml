@@ -1,0 +1,14 @@
+name: tvand
+on: { push: { branches: [wip-tvand] } }
+permissions: { contents: write }
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - run: git clone -q --depth 1 -b "$(cat REF)" https://github.com/$GITHUB_REPOSITORY /tmp/game
+      - run: timeout 1800 bash run.sh > run.log 2>&1 </dev/null || true; mkdir -p out; mv run.log out/; tail -60 out/run.log
+      - if: always()
+        run: bash ci/publish.sh tvand
+        env: { GH_TOKEN: "${{ github.token }}" }

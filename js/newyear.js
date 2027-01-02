@@ -233,7 +233,7 @@ const CSS = `
 .nyTop{position:absolute;top:calc(10px + var(--t));left:10px;z-index:7;display:flex;gap:8px;direction:ltr}
 .nyTop button{width:44px;height:44px;border:0;border-radius:50%;background:#0008;color:#fff;font-size:20px;display:grid;place-items:center}
 .ny:not(.on) .nyTop{display:none}
-.nyHint{position:absolute;inset-inline:0;bottom:calc(14px + var(--b));text-align:center;font-weight:800;font-size:15px;color:#ffe3b8;opacity:0;transition:opacity .5s;pointer-events:none;z-index:6;text-shadow:0 1px 6px #000}.nyHint.on{opacity:.9}
+.nyHint{position:absolute;inset-inline:0;bottom:calc(var(--b) + min(41vw,21.5vh,210px) + 12px);text-align:center;font-weight:800;font-size:15px;color:#ffe3b8;opacity:0;transition:opacity .5s;pointer-events:none;z-index:6;text-shadow:0 1px 6px #000}.nyHint.on{opacity:.9}
 .nyHome{position:absolute;left:50%;bottom:calc(22px + var(--b));transform:translateX(-50%);z-index:7;border:0;border-radius:999px;padding:0 26px;min-height:52px;font:800 18px Cairo,sans-serif;background:#ffd27a;color:#5c0c19;box-shadow:0 8px 24px #0008;display:none;animation:nyPop .5s cubic-bezier(.2,1.5,.4,1)}.nyHome.on{display:block}
 .nyDuo{position:absolute;z-index:2;left:50%;bottom:0;width:min(84vw,44vh,430px);overflow:visible;transform:translateX(-50%) translateY(20px);opacity:0;transition:1.4s;pointer-events:none}
 .ny.on .nyDuo{opacity:1;transform:translateX(-50%)}.ny .nyDuo2{filter:brightness(2.3) contrast(.92);will-change:opacity}.ny.on .nyDuo2{opacity:0;transition:transform 1.4s}

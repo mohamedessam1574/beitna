@@ -3,7 +3,7 @@ on: { push: { branches: [wip-tvios] } }
 permissions: { contents: write }
 jobs:
   ios:
-    strategy: { fail-fast: false, matrix: { n: [1, 2, 3] } }
+    strategy: { fail-fast: false, matrix: { n: [4] } }
     runs-on: macos-15
     timeout-minutes: 40
     steps:

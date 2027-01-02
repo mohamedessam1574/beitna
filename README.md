@@ -38,6 +38,7 @@ node tools/release.mjs --check # لازم يقول ✓
   - البيت بيتمسح بـ `del/go` بس، وده مبيتكتبش غير واللاعبين كلهم متشالين في نفس الكتابة، واللاعب مبيتشالش غير بموافقته (`del/ok`). فمتمسحش حد من `players` ولا اسمه من أي كود تاني.
   - `members/{جهاز}/u` = الجهاز بيلعب بأنهي شخصية، و `who/{شخصية}` = أول اسم ليها (بيتكتب مرة واحدة).
   - أي حاجة جديدة بتتحفظ عن بيت برّه `houses/{كود}` لازم تتمسح في `net.wipeKill`، وأي حاجة على الموبايل في `forget` (main.js).
+- احتفال راس السنة 2027 (نسخة 262) في `js/newyear.js` (بينزل لوحده، LAZY): أول مرة كل واحد يدخل بيته من 1 لحد 7 يناير بيظهرله كارت «يلا نحتفل»، وبعدين من الإعدادات (🎆) لحد آخر يناير. مش في بيت الصحاب. الفراقيع نفس صفحة `2027/` وrara-2027، والأغنية `sounds/ny2027.m4a` (اللي بعتها محمد). بيتحفظ على الموبايل بس إنه اتشاف (`ny2027_{كود}`). للتجربة: `?local&nytest`.
 - سياسة اللعبة (الخصوصية والقواعد والحقوق) في `js/policy.js`: لو ميزة جديدة بتحفظ حاجة على السيرفر أو بتستخدم خدمة من برّه، عدّل الكارت بتاعها.
 
 ## Credits
@@ -62,5 +63,6 @@ node tools/release.mjs --check # لازم يقول ✓
 - Cinema films (v157), streamed from their official YouTube channels: Spring, Big Buck Bunny, Sintel, Charge, Wing It!, Sprite Fright © Blender Foundation / Blender Studio (CC BY, studio.blender.org). The posters in the game are our own drawings
 - Firebase JS SDK 10.12.2 in `vendor/firebase`, and 13.5.1 (app, app-check, ai) in `vendor/firebase-ai` for talking to the characters (Apache License 2.0, © Google LLC)
 - The horror night (`js/night*.js`, `js/flash.js`): the story, the old wing and the props are original, made in code for this game; the sounds `sounds/n_*.m4a` are listed in `sounds/CREDITS.md`. The people in the old photos (`textures/nt_ph.webp`) and the roller coaster woman (`textures/nt_head.webp`, `nt_body.webp`) are modified from the same Microsoft Rocketbox avatars (MIT License, © Microsoft). The woman (`models/nt_lady.bin`, `textures/nt_face*.webp`, `nt_skin.webp`): body shaped from the MakeHuman base mesh and targets (CC0, www.makehumancommunity.org), skin and skeleton modified from the Microsoft Rocketbox avatars (MIT License, © Microsoft); her gown, eyes and hair are original
+- New Year fireworks and their sounds (`js/newyear.js`, v262): original, made in code, same as the 2027 page; font Lalezar (`fonts/`, SIL Open Font License); the song clip `sounds/ny2027.m4a` was sent by the owner
 - Sounds: real recordings (CC0 / public domain, plus Oculus Audio Pack 01 by Oculus VR, LLC and the Arabic Speech Commands Dataset by Ghandoura, Hjabo and Al Dakkak, both under CC BY 4.0). Full list in `sounds/CREDITS.md`
 - Live microphone (v170): peer-to-peer WebRTC; Google and Cloudflare public STUN; free public TURN relay by the Open Relay Project (metered.ca). Nothing is recorded

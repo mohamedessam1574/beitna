@@ -1,0 +1,313 @@
+-rw-r--r--  1 runner  wheel       8 Jan  2 02:54 PkgInfo
+/tmp/sim/Beitna.app/Beitna: Mach-O 64-bit executable arm64
+/tmp/sim/Beitna.app: replacing existing signature
+iOS 18.5 (18.5 - 22F77) - com.apple.CoreSimulator.SimRuntime.iOS-18-5
+iOS 18.6 (18.6 - 22G86) - com.apple.CoreSimulator.SimRuntime.iOS-18-6
+iOS 26.0 (26.0.1 - 23A8464) - com.apple.CoreSimulator.SimRuntime.iOS-26-0
+iOS 26.1 (26.1 - 23B86) - com.apple.CoreSimulator.SimRuntime.iOS-26-1
+iOS 26.2 (26.2 - 23C54) - com.apple.CoreSimulator.SimRuntime.iOS-26-2
+-- iOS 18.5 --
+    iPhone 16 Pro Max (AB3D0BD7-4F97-49BB-9179-48D677108F9A) (Shutdown) 
+    iPhone 16 Plus (E227BA9E-C9EF-49A6-9262-AE26424B9E35) (Shutdown) 
+-- iOS 18.6 --
+    iPhone 16 Pro Max (354D33A9-1E8A-4FB3-8F41-F9E33903C7D4) (Shutdown) 
+    iPhone 16 Plus (4F25EC6C-539B-4FD5-B775-DF74795C4D1C) (Shutdown) 
+-- iOS 26.0 --
+    iPhone 17 Pro Max (044796AC-9000-4E6D-A32A-00D7015C660B) (Shutdown) 
+    iPhone 16 Pro Max (54B1A2D7-83AE-4598-8629-1098A98A0D06) (Shutdown) 
+    iPhone 16 Plus (125348CC-1441-4B03-9EAB-00DCEDF8AEAA) (Shutdown) 
+-- iOS 26.1 --
+    iPhone 17 Pro Max (E6992754-D228-42A1-B7EC-92B8FCD09B10) (Shutdown) 
+    iPhone 16 Pro Max (7ECC6382-9CBF-4BE8-B013-DDFC471B6FD2) (Shutdown) 
+    iPhone 16 Plus (6891EC68-44BD-48E0-AAC3-8C302C204D87) (Shutdown) 
+-- iOS 26.2 --
+    iPhone 17 Pro Max (8840226A-4221-483F-B96E-15FE0783427E) (Shutdown) 
+    iPhone 16 Pro Max (A66857B3-93B2-4247-BE12-745766188F35) (Shutdown) 
+    iPhone 16 Plus (DA06DE67-9433-47C5-A674-C5A8905E0123) (Shutdown) 
+-- tvOS 18.5 --
+-- tvOS 26.1 --
+-- tvOS 26.2 --
+-- watchOS 11.5 --
+-- watchOS 26.1 --
+-- watchOS 26.2 --
+-- visionOS 2.3 --
+-- visionOS 2.4 --
+-- visionOS 2.5 --
+-- visionOS 26.1 --
+-- visionOS 26.2 --
+dev DA06DE67-9433-47C5-A674-C5A8905E0123
+== h1.
+grep: /Users/runner/work/beitna/beitna/out/log.txt: No such file or directory
+grep: /Users/runner/work/beitna/beitna/out/log.txt: No such file or directory
+grep: /Users/runner/work/beitna/beitna/out/log.txt: No such file or directory
+grep: /Users/runner/work/beitna/beitna/out/log.txt: No such file or directory
+grep: /Users/runner/work/beitna/beitna/out/log.txt: No such file or directory
+grep: /Users/runner/work/beitna/beitna/out/log.txt: No such file or directory
+== h2.
+== h3.
+== h4.
+02:58:26 h1. load 430x932 dpr 3 Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1 BeitnaApp/1
+bg 2500
+02:58:29 h1. started true
+02:58:29 h1. bg at 0 19323
+02:58:30 h1. me true
+02:58:30 h1. play 1
+02:58:30 h1. bg back hidden=false 24646
+02:58:37 h1. {"h":0,"p":"sofa","bl":0.033,"dpr":2,"pr":44,"sk":23}
+02:58:43 h1. {"h":0,"p":"kit","bl":0.015,"dpr":1.75,"pr":53,"sk":18}
+02:58:43 h1. RELOAD
+02:59:06 h1. load 430x932 dpr 3 Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1 BeitnaApp/1
+02:59:07 h1. started true
+02:59:08 h1. me true
+02:59:08 h1. bg at 1 24946
+bg 2500
+02:59:13 h1. bg back hidden=false 30007
+02:59:14 h1. play 1
+02:59:22 h1. {"h":1,"p":"sofa","bl":0.005,"dpr":1.5,"pr":61,"sk":0}
+02:59:26 h1. {"h":1,"p":"kit","bl":0.011,"dpr":1.25,"pr":61,"sk":0}
+02:59:27 h1. RELOAD
+02:59:39 h1. load 430x932 dpr 3 Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1 BeitnaApp/1
+02:59:39 h1. started true
+02:59:40 h1. me true
+02:59:42 h1. play 1
+02:59:50 h1. bg at 2 24086
+bg 4000
+02:59:57 h1. bg back hidden=false 30593
+02:59:57 h1. {"h":2,"p":"sofa","bl":0.006,"dpr":1.25,"pr":59,"sk":0}
+03:00:01 h1. {"h":2,"p":"kit","bl":0.011,"dpr":1.25,"pr":59,"sk":0}
+03:00:01 h1. RELOAD
+03:00:14 h1. load 430x932 dpr 3 Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1 BeitnaApp/1
+03:00:14 h1. started true
+03:00:15 h1. me true
+03:00:16 h1. play 1
+03:00:24 h1. bg at 3 23429
+bg 25000
+03:00:35 h1. vis visible 26410
+03:00:35 h1. vis visible 26422
+03:00:53 h1. vis hidden 48789
+03:00:53 h1. bg back hidden=true 50946
+03:00:56 h1. {"h":3,"p":"sofa","bl":-2,"dpr":1,"pr":61,"sk":0}
+03:01:00 h1. vis visible 58127
+03:01:00 h1. {"h":3,"p":"kit","bl":0.01,"dpr":1,"pr":61,"sk":0}
+03:01:00 h1. RELOAD
+03:01:07 h1. load 430x932 dpr 3 Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1 BeitnaApp/1
+03:01:08 h1. started true
+03:01:09 h1. me true
+03:01:10 h1. play 1
+03:01:18 h1. {"h":4,"p":"sofa","bl":0.005,"dpr":2,"pr":61,"sk":0}
+03:01:21 h1. bg at 4 21064
+bg 4000
+03:01:28 h1. bg back hidden=false 27568
+03:01:29 h1. {"h":4,"p":"kit","bl":0.016,"dpr":1.75,"pr":61,"sk":0}
+03:01:29 h1. RELOAD
+03:01:34 h1. bg at 5 1699
+bg 2500
+03:01:39 h1. bg back hidden=false 7056
+03:01:47 h1. load 430x932 dpr 3 Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1 BeitnaApp/1
+03:01:47 h1. started true
+03:01:50 h1. me true
+03:01:50 h1. play 1
+03:01:58 h1. {"h":5,"p":"sofa","bl":0.006,"dpr":1.5,"pr":59,"sk":0}
+03:02:13 h1. {"h":5,"p":"kit","bl":0.011,"dpr":1,"pr":59,"sk":0}
+03:02:14 h1. END
+03:02:14 h1. vis visible 34785
+03:02:14 h1. vis visible 35280
+03:03:54 h2. load 430x932 dpr 3 Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1 BeitnaApp/1
+03:03:54 h2. bg at 0 6580
+bg 2500
+03:03:55 h2. started true
+03:03:55 h2. me true
+03:03:57 h2. play 1
+03:03:59 h2. bg back hidden=false 11768
+03:04:09 h2. {"h":0,"p":"sofa","bl":0.005,"dpr":2,"pr":61,"sk":0}
+03:04:11 h2. {"h":0,"p":"kit","bl":0.013,"dpr":1.5,"pr":61,"sk":0}
+03:04:11 h2. RELOAD
+03:04:22 h2. load 430x932 dpr 3 Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1 BeitnaApp/1
+03:04:22 h2. started true
+03:04:25 h2. me true
+03:04:25 h2. bg at 1 15801
+bg 2500
+03:04:33 h2. bg back hidden=false 20803
+03:04:33 h2. play 1
+03:04:41 h2. {"h":1,"p":"sofa","bl":0.005,"dpr":1.5,"pr":58,"sk":0}
+03:04:43 h2. {"h":1,"p":"kit","bl":0.014,"dpr":1.25,"pr":58,"sk":0}
+03:04:43 h2. RELOAD
+03:04:55 h2. load 430x932 dpr 3 Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1 BeitnaApp/1
+03:04:55 h2. started true
+03:04:55 h2. me true
+03:04:55 h2. play 1
+03:05:04 h2. bg at 2 18502
+bg 4000
+03:05:14 h2. bg back hidden=false 25108
+03:05:14 h2. {"h":2,"p":"sofa","bl":0.004,"dpr":1.5,"pr":61,"sk":0}
+03:05:14 h2. {"h":2,"p":"kit","bl":0.011,"dpr":1,"pr":61,"sk":0}
+03:05:14 h2. RELOAD
+03:05:27 h2. load 430x932 dpr 3 Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1 BeitnaApp/1
+03:05:27 h2. started true
+03:05:27 h2. me true
+03:05:27 h2. play 1
+03:05:35 h2. bg at 3 21163
+bg 25000
+03:06:02 h2. bg back hidden=false 48676
+03:06:02 h2. {"h":3,"p":"sofa","bl":0.006,"dpr":1,"pr":61,"sk":0}
+03:06:06 h2. {"h":3,"p":"kit","bl":0.013,"dpr":1,"pr":61,"sk":0}
+03:06:06 h2. RELOAD
+03:06:12 h2. vis hidden 5175
+03:06:13 h2. load 430x932 dpr 3 Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1 BeitnaApp/1
+03:06:14 h2. started true
+03:06:16 h2. me true
+03:06:19 h2. vis visible 11674
+03:06:21 h2. play 1
+03:06:28 h2. {"h":4,"p":"sofa","bl":0.005,"dpr":2,"pr":52,"sk":12}
+03:06:35 h2. bg at 4 25147
+bg 4000
+03:06:38 h2. bg back hidden=false 31666
+03:06:38 h2. {"h":4,"p":"kit","bl":0.013,"dpr":1,"pr":60,"sk":0}
+03:06:38 h2. RELOAD
+03:06:41 h2. bg at 5 1353
+bg 2500
+03:06:42 h2. load 430x932 dpr 3 Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1 BeitnaApp/1
+03:06:42 h2. started true
+03:06:45 h2. bg back hidden=false 6511
+03:06:45 h2. me true
+03:06:47 h2. play 1
+03:07:04 h2. {"h":5,"p":"sofa","bl":0.004,"dpr":2,"pr":61,"sk":14}
+03:07:05 h2. {"h":5,"p":"kit","bl":0.015,"dpr":1.5,"pr":61,"sk":0}
+03:07:05 h2. END
+03:09:36 h2. vis hidden 175153
+03:16:13 h3. load 430x932 dpr 3 Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1 BeitnaApp/1
+03:16:13 h3. started true
+03:16:13 h3. bg at 0 16116
+bg 2500
+03:16:15 h3. me true
+03:16:16 h3. play 1
+03:16:17 h3. bg back hidden=false 21153
+03:16:24 h3. {"h":0,"p":"sofa","bl":0.005,"dpr":1.75,"pr":61,"sk":0}
+03:16:28 h3. {"h":0,"p":"kit","bl":0.015,"dpr":1.25,"pr":61,"sk":0}
+03:16:28 h3. RELOAD
+03:16:38 h3. load 430x932 dpr 3 Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1 BeitnaApp/1
+03:16:38 h3. started true
+bg 2500
+03:16:38 h3. me true
+03:16:38 h3. bg at 1 10194
+03:16:43 h3. bg back hidden=false 15195
+03:16:46 h3. play 1
+03:16:52 h3. vis hidden 23942
+03:16:58 h3. {"h":1,"p":"sofa","bl":-2,"dpr":1.75,"pr":61,"sk":0}
+03:17:02 h3. vis visible 32383
+03:17:04 h3. {"h":1,"p":"kit","bl":0.011,"dpr":1.75,"pr":61,"sk":0}
+03:17:04 h3. RELOAD
+03:17:15 h3. load 430x932 dpr 3 Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1 BeitnaApp/1
+03:17:15 h3. started true
+03:17:15 h3. me true
+03:17:17 h3. play 1
+03:17:24 h3. bg at 2 22813
+bg 4000
+03:17:32 h3. vis visible 30016
+03:17:32 h3. bg back hidden=false 30023
+03:17:33 h3. {"h":2,"p":"sofa","bl":0,"dpr":2,"pr":23,"sk":574}
+03:17:37 h3. {"h":2,"p":"kit","bl":0.015,"dpr":1.75,"pr":36,"sk":4}
+03:17:37 h3. RELOAD
+03:17:43 h3. load 430x932 dpr 3 Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1 BeitnaApp/1
+03:17:43 h3. started true
+03:17:45 h3. me true
+03:17:47 h3. play 1
+03:17:54 h3. bg at 3 17283
+bg 25000
+03:18:04 h3. vis hidden 27358
+03:18:23 h3. vis visible 45193
+03:18:23 h3. bg back hidden=false 45204
+03:18:23 h3. {"h":3,"p":"sofa","bl":0.005,"dpr":2,"pr":61,"sk":0}
+03:18:27 h3. {"h":3,"p":"kit","bl":0.015,"dpr":1.75,"pr":61,"sk":0}
+03:18:27 h3. RELOAD
+03:18:32 h3. load 430x932 dpr 3 Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1 BeitnaApp/1
+03:18:32 h3. started true
+03:18:33 h3. me true
+03:18:34 h3. play 1
+03:18:42 h3. {"h":4,"p":"sofa","bl":0.007,"dpr":2,"pr":61,"sk":0}
+03:18:46 h3. bg at 4 18529
+bg 4000
+03:18:52 h3. vis hidden 24491
+03:18:52 h3. bg back hidden=true 25031
+03:18:54 h3. vis visible 26169
+03:18:54 h3. {"h":4,"p":"kit","bl":0.015,"dpr":2,"pr":61,"sk":0}
+03:18:54 h3. RELOAD
+03:18:57 h3. bg at 5 1228
+bg 2500
+03:19:00 h3. load 430x932 dpr 3 Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1 BeitnaApp/1
+03:19:00 h3. started true
+03:19:00 h3. me true
+03:19:01 h3. bg back hidden=false 6229
+03:19:01 h3. play 1
+03:19:05 h3. vis hidden 10738
+03:19:06 h3. vis visible 10985
+03:19:09 h3. {"h":5,"p":"sofa","bl":0.005,"dpr":2,"pr":61,"sk":0}
+03:19:12 h3. {"h":5,"p":"kit","bl":0.013,"dpr":2,"pr":61,"sk":0}
+03:19:12 h3. END
+03:19:43 h4. load 430x932 dpr 3 Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1 BeitnaApp/1
+03:19:43 h4. bg at 0 4685
+bg 2500
+03:19:43 h4. started true
+03:19:43 h4. me true
+03:19:45 h4. play 1
+03:19:47 h4. bg back hidden=false 9685
+03:19:53 h4. {"h":0,"p":"sofa","bl":0.007,"dpr":2,"pr":61,"sk":0}
+03:19:57 h4. {"h":0,"p":"kit","bl":0.013,"dpr":2,"pr":61,"sk":0}
+03:19:59 h4. RELOAD
+03:20:02 h4. load 430x932 dpr 3 Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1 BeitnaApp/1
+03:20:02 h4. started true
+03:20:04 h4. bg at 1 7480
+03:20:04 h4. me true
+bg 2500
+03:20:08 h4. vis hidden 11188
+03:20:09 h4. vis visible 11772
+03:20:09 h4. bg back hidden=false 12481
+03:20:11 h4. play 1
+03:20:19 h4. {"h":1,"p":"sofa","bl":0.006,"dpr":2,"pr":61,"sk":0}
+03:20:22 h4. {"h":1,"p":"kit","bl":0.013,"dpr":2,"pr":61,"sk":0}
+03:20:22 h4. RELOAD
+03:20:27 h4. load 430x932 dpr 3 Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1 BeitnaApp/1
+03:20:27 h4. started true
+03:20:27 h4. me true
+03:20:29 h4. play 1
+03:20:36 h4. bg at 2 13741
+bg 4000
+03:20:42 h4. vis hidden 18823
+03:20:43 h4. bg back hidden=true 20244
+03:20:43 h4. vis visible 20305
+03:20:44 h4. {"h":2,"p":"sofa","bl":0.006,"dpr":2,"pr":61,"sk":0}
+03:20:47 h4. {"h":2,"p":"kit","bl":0.013,"dpr":2,"pr":61,"sk":0}
+03:20:47 h4. RELOAD
+03:20:51 h4. load 430x932 dpr 3 Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1 BeitnaApp/1
+03:20:52 h4. started true
+03:20:52 h4. me true
+03:20:53 h4. play 1
+03:21:01 h4. bg at 3 13195
+bg 25000
+03:21:06 h4. vis hidden 18026
+03:21:30 h4. bg back hidden=true 40954
+03:21:30 h4. vis visible 41621
+03:21:30 h4. {"h":3,"p":"sofa","bl":0.004,"dpr":2,"pr":61,"sk":0}
+03:21:34 h4. {"h":3,"p":"kit","bl":0.014,"dpr":1.75,"pr":61,"sk":0}
+03:21:34 h4. RELOAD
+03:21:39 h4. load 430x932 dpr 3 Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1 BeitnaApp/1
+03:21:39 h4. started true
+03:21:39 h4. me true
+03:21:41 h4. play 1
+03:21:49 h4. {"h":4,"p":"sofa","bl":0.005,"dpr":2,"pr":61,"sk":0}
+03:21:52 h4. bg at 4 17971
+bg 4000
+03:21:57 h4. vis hidden 22720
+03:22:01 h4. vis visible 24625
+03:22:01 h4. bg back hidden=false 24651
+03:22:04 h4. bg at 5 1650
+bg 2500
+03:22:07 h4. load 430x932 dpr 3 Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1 BeitnaApp/1
+03:22:07 h4. started true
+03:22:07 h4. bg back hidden=false 6882
+03:22:09 h4. me true
+03:22:10 h4. play 1
+03:22:18 h4. {"h":5,"p":"sofa","bl":0.007,"dpr":2,"pr":61,"sk":0}
+03:22:22 h4. {"h":5,"p":"kit","bl":0.014,"dpr":1.75,"pr":61,"sk":0}
+03:22:22 h4. END
+03:22:34 h4. vis hidden 33589

@@ -1,0 +1,32 @@
+up 9102 /Users/runner/work/beitna/beitna/games/new
+up 9101 /Users/runner/work/beitna/beitna/games/base
+base  webkit h21 Apple GPU | true | 3 | 428x926 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15
+base  webkit h21 home     fps 57.4 p95 18.0 max 117 | js p50 5.0 p95 7.0 | picture ms 4.67 with-shadow 6.33 calls 131 tri 316722 w 856
+base  webkit h21 walk     fps 60.0 p95 18.0 max 32 | js p50 5.0 p95 6.0 | picture ms 4.5 with-shadow 5.5 calls 101 tri 272520 w 856
+base  webkit h21 near     fps 59.8 p95 18.0 max 34 | js p50 4.0 p95 5.0 | picture ms 4.83 with-shadow 5.83 calls 120 tri 325760 w 856
+base  webkit h21 fancy    fps 59.4 p95 18.0 max 44 | js p50 4.0 p95 5.0 | picture ms 6 with-shadow 6 calls 123 tri 302401 w 856
+base  webkit h21 garden   fps 60.0 p95 18.0 max 28 | js p50 4.0 p95 5.0 | picture ms 5.5 with-shadow 5.67 calls 114 tri 275860 w 856
+base  webkit h21 full     fps 58.8 p95 18.0 max 34 | js p50 6.0 p95 7.0 | picture ms 6.17 with-shadow 8.67 calls 129 tri 335961 w 856
+base  webkit h21 errs null
+new   webkit h21 home     fps 60.0 p95 18.0 max 21 | js p50 5.0 p95 6.0 | picture ms 6 with-shadow 7 calls 132 tri 352638 w 856
+new   webkit h21 walk     fps 60.0 p95 18.0 max 18 | js p50 4.0 p95 5.0 | picture ms 5.17 with-shadow 6 calls 102 tri 272608 w 856
+new   webkit h21 near     fps 60.0 p95 18.0 max 19 | js p50 4.0 p95 5.0 | picture ms 5.33 with-shadow 5 calls 133 tri 337832 w 856
+new   webkit h21 fancy    fps 59.8 p95 18.0 max 32 | js p50 4.0 p95 5.0 | picture ms 6.5 with-shadow 5.83 calls 137 tri 340289 w 856
+new   webkit h21 garden   fps 60.0 p95 18.0 max 28 | js p50 4.0 p95 5.0 | picture ms 5.5 with-shadow 4.67 calls 104 tri 309516 w 856
+new   webkit h21 full     fps 59.4 p95 18.0 max 47 | js p50 6.0 p95 7.0 | picture ms 6.5 with-shadow 7 calls 124 tri 319110 w 856
+new   webkit h21 errs null
+new   webkit h21 home     fps 60.0 p95 18.0 max 18 | js p50 4.0 p95 5.0 | picture ms 6 with-shadow 7 calls 132 tri 352306 w 856
+new   webkit h21 walk     fps 58.0 p95 18.0 max 84 | js p50 4.0 p95 5.0 | picture ms 4.67 with-shadow 5.17 calls 102 tri 272276 w 856
+new   webkit h21 near     fps 60.0 p95 18.0 max 21 | js p50 4.0 p95 7.0 | picture ms 5.67 with-shadow 5.33 calls 151 tri 365952 w 856
+new   webkit h21 fancy    fps 60.0 p95 18.0 max 20 | js p50 4.0 p95 9.0 | picture ms 6.5 with-shadow 5.17 calls 138 tri 365773 w 856
+new   webkit h21 garden   fps 60.0 p95 19.0 max 22 | js p50 4.0 p95 8.0 | picture ms 5 with-shadow 4.67 calls 104 tri 309184 w 856
+new   webkit h21 full     fps 57.3 p95 30.0 max 48 | js p50 6.0 p95 7.0 | picture ms 5.83 with-shadow 6.5 calls 134 tri 339201 w 856
+new   webkit h21 errs null
+base  webkit h21 Apple GPU | true | 3 | 428x926 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15
+base  webkit h21 home     fps 60.0 p95 18.0 max 21 | js p50 4.0 p95 5.0 | picture ms 5 with-shadow 6 calls 134 tri 316954 w 856
+base  webkit h21 walk     fps 60.0 p95 18.0 max 21 | js p50 4.0 p95 5.0 | picture ms 4.33 with-shadow 5.17 calls 101 tri 246284 w 856
+base  webkit h21 near     fps 60.0 p95 19.0 max 21 | js p50 4.0 p95 5.0 | picture ms 4.83 with-shadow 4.83 calls 121 tri 325340 w 856
+base  webkit h21 fancy    fps 60.0 p95 18.0 max 20 | js p50 4.0 p95 5.0 | picture ms 6 with-shadow 5.83 calls 124 tri 302513 w 856
+base  webkit h21 garden   fps 60.0 p95 19.0 max 22 | js p50 4.0 p95 8.0 | picture ms 4.5 with-shadow 4.33 calls 102 tri 248604 w 856
+base  webkit h21 full     fps 60.0 p95 19.0 max 22 | js p50 5.0 p95 6.0 | picture ms 5.5 with-shadow 6.5 calls 136 tri 337537 w 856
+base  webkit h21 errs null

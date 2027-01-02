@@ -1,6 +1,6 @@
 // شاشة لعب قريبة: شريط فوق، كلمة بتطلع، سطر مساعدة، وصباع واحد. والكاميرا بتقرّب وترجع بالراحة (نسخة 227)
 import * as THREE from 'three';
-import { ckCss } from './ckcss.js?v=263';
+import { ckCss } from './ckcss.js?v=264';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), S1 = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
 export function ckUI({ title, onX, down, move, up }) {
   ckCss(); const el = document.createElement('div'); el.className = 'ck'; el.innerHTML = '<div class="ck-top"><b></b><span class="ck-bar"><i></i></span><button class="ck-x" aria-label="اقفل">✕</button></div><div class="ck-say"></div><div class="ck-hint"></div>'; el.querySelector('b').textContent = title; document.body.appendChild(el); document.body.classList.add('cutting'); let id = null; const q = s => el.querySelector(s);

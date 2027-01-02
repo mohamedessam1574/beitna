@@ -6,6 +6,7 @@
 export function initWarm({ renderer, scene, camera }) {
   const props = renderer.properties, now = () => performance.now();
   const nap = ms => new Promise(r => setTimeout(r, ms));
+  const noHeal = /[?&]noheal/.test(location.search);
   let hard = 0;                       // ورا شاشة مغطية: من غير حد في اللقطة الواحدة
   const far = [], Q = [], seenQ = new WeakSet();
   const has = o => (o.isMesh || o.isPoints || o.isLine || o.isSprite) && o.material && !o.userData.caster;
@@ -50,6 +51,11 @@ export function initWarm({ renderer, scene, camera }) {
     };
     setTimeout(look, 30);
   }
+  // كل برنامج رسم بيحفظ الأرقام اللي بعتها لكارت الشاشة (النور واللون) ومبيبعتهاش تاني لو متغيرتش. على الآيفون ساعات أول مرة بتضيع، فالحيطة أو السجادة بتفضل سودا.
+  // فكل لقطة بنخلي برنامجين يبعتوا أرقامهم من الأول، يعني أي حاجة اسودّت بترجع لوحدها في ثانية أو اتنين (نسخة 264)
+  let hi = 0;
+  const wipe = u => { if (u.cache) u.cache.length = 0; if (u.seq) u.seq.forEach(wipe); };
+  function heal() { const P = renderer.info.programs; if (!P || !P.length) return; const p = P[hi = (hi + 1) % P.length]; if (p._used) try { wipe(p.getUniforms()); } catch { } }
   let odd = 0;
   return {
     ready, later, reveal, get left() { return Q.length; },
@@ -58,7 +64,7 @@ export function initWarm({ renderer, scene, camera }) {
     cover(on) { hard = Math.max(0, hard + (on ? 1 : -1)); },
     // قبل كل رسمة: قد إيه مسموح يتجهّز في اللقطة دي
     tick(busyMs) {
-      const r = renderer; r.skipped = 0;
+      const r = renderer; r.skipped = 0; if (!noHeal) { heal(); heal(); }
       if (hard) { r.newCompiles = r.newTextures = 1e3; r.newPrograms = 6; return; }
       r.newPrograms = busyMs > 60 ? 1 : 2; r.newCompiles = 2; r.newTextures = 1;   // اللقطة اللي فاتت كانت تقيلة: نسيب الموبايل ياخد نفسه
       if (Q.length && !(busyMs > 40 && (odd ^= 1))) {
